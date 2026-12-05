@@ -58,7 +58,7 @@ extern u8 ribbon_texture_command[12];
 /* Advances the color fade and creates two rows of animated textured geometry. */
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture
  * coordinates. */
-void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *color)
+void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     s32 bottom_y;
     u16 tick_count;
@@ -83,11 +83,11 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     state = animation->unk_12;
     switch ((u32)state) {
     case 0:
-        color->color.c.r =
+        sprite->color.c.r =
             (animation->unk_00 * (50 - animation->phase_timer)) / 10;
-        color->color.c.g =
+        sprite->color.c.g =
             (animation->base_g * (50 - animation->phase_timer)) / 10;
-        color->color.c.b =
+        sprite->color.c.b =
             (animation->base_b * (50 - animation->phase_timer)) / 10;
         animation->phase_timer--;
         if (animation->phase_timer >= 41) {
@@ -112,11 +112,11 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
     case 4:
         animation->phase_timer--;
-        color->color.c.r =
+        sprite->color.c.r =
             (animation->unk_00 * animation->phase_timer) / 20;
-        color->color.c.g =
+        sprite->color.c.g =
             (animation->base_g * animation->phase_timer) / 20;
-        color->color.c.b =
+        sprite->color.c.b =
             (animation->base_b * animation->phase_timer) / 20;
         if (animation->phase_timer > 0) {
             break;
@@ -162,9 +162,9 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             effect->unk_0C = 0x80;
 
             do {
-                part[color_index * 4] = color->color.c.r;
-                part[color_index * 4 + 1] = color->color.c.g;
-                part[color_index * 4 + 2] = color->color.c.b;
+                part[color_index * 4] = sprite->color.c.r;
+                part[color_index * 4 + 1] = sprite->color.c.g;
+                part[color_index * 4 + 2] = sprite->color.c.b;
                 color_index++;
             } while (color_index < 4);
 

@@ -34,7 +34,7 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, &hikewne_motion_frame_set);
+            begin_actor_display_action(motion_state, motion, tile_state, hikewne_motion_frame_set);
             return;
         }
         if (tile_state->flags & 0x8000) {
@@ -74,7 +74,7 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, &hikewne_motion_frame_set);
+            begin_actor_display_action(motion_state, motion, tile_state, hikewne_motion_frame_set);
             return;
         }
         motion_state->action_timer = 8;

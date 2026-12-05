@@ -2,8 +2,8 @@
 #include "common.h"
 #include "main.h"
 
-/* Set (*(s32 *)(&card_hardware_status)) to 3 and return zero. */
+/* Set card_hardware_status[0] to 3 and return zero. */
 s32 card_boot_latch_hw_timeout(void) {
-    (*(s32 *)(&card_hardware_status)) = 3;
+    card_hardware_status[0] = 3;
     return 0;
 }

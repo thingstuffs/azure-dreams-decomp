@@ -19,8 +19,8 @@ struct S_80098614_0;
 #include "dungeon/data.h"
 extern u8 player_carry_frames[8];
 
-/* Check the item, report restrictions, and create an action object for the actor and target. */
-void *begin_holding_item(void *actor, void *action, void *target, void *item)
+/* Check the item, report restrictions, and create an action object for the actor and sprite. */
+void *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
     DungeonItemEntry *item_data;
     void *message;
@@ -85,10 +85,10 @@ print_message:
 
         result->header.update_callback = update_held_item_attachment;
         primitive = result->header.position;
-        primitive->x.w.i = (((SpriteFrameState *)target)->tile_x << 6) + 0x20;
-        primitive->y.w.i = (((SpriteFrameState *)target)->tile_y << 6) + 0x20;
+        primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
+        primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
         height = ((u16)actor_state->ground_height);
-        message = target;
+        message = sprite;
         primitive->z.w.i = height - 0x30;
 
         state = &result->attachment;

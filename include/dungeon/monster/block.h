@@ -485,7 +485,7 @@ extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entit
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
+extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
@@ -515,7 +515,7 @@ void finish_actor_step_and_status(ActorRecord *state_arg, ObjectPosition *positi
 void finish_linked_motion_and_trap(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 
 void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity,
-    CB_80172BCC_S_func_80C953CC_4 *actor);
+    ActorRecord *actor);
 void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity);
 void remove_defeated_block(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void shrink_hopping_block(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);

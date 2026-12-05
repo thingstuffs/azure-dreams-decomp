@@ -111,10 +111,9 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                     actor->target_tile_x = position->tile_x;
                     actor->target_tile_y = position->tile_y;
                 } else {
-                    u8 *item_defs = item_action_definitions;
                     u8 item_id = *item_slot;
 
-                    if (item_defs[item_id * 20 + 0x12] == 2) {
+                    if (item_action_definitions[item_id].kind == 2) {
                         entity = actor->target;
 
                         if (entity != 0) {
@@ -235,7 +234,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                 if (animation != alternate_animation && (sprite->flags & 0x6000)) {
                     owner_flags->unk_04 |= 0x8000;
                     action->unk_A8 = 0;
-                    if (*(u8 **)&sprite->frameTable == kid_frame_set_1) {
+                    if (sprite->frameTable == kid_frame_set_1) {
                         next_animation = alternate_animation;
                     }
                     (sprite->frameTable) = next_animation;

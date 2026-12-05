@@ -30,6 +30,7 @@ extern s32 alternate_spell_audio_cues[];
  * movement and status. */
 void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
     ActorRecord *actor = actor_arg;
+    SpriteFrameState *target_sprite;
     s32 state;
     s32 action_value;
     u8 has_item;
@@ -87,15 +88,15 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     if (has_item != 0) {
         target = primary_actor_record;
         actor->target = target;
-        state = (s32)NODE_HEADER(target)->sprite;
-        actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
-        actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
+        target_sprite = NODE_HEADER(target)->sprite;
+        actor->target_tile_x = target_sprite->tile_x;
+        actor->target_tile_y = target_sprite->tile_y;
     } else if (item_action_definitions[*item_addr].kind == 2) {
         target = actor->target;
         if (target != 0) {
-            state = (s32)NODE_HEADER(target)->sprite;
-            actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
-            actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
+            target_sprite = NODE_HEADER(target)->sprite;
+            actor->target_tile_x = target_sprite->tile_x;
+            actor->target_tile_y = target_sprite->tile_y;
         }
     } else {
         resource = scan_actor_along_heading(actor, sprite->tile_x,

@@ -52,7 +52,7 @@ extern void register_node(void *object, void *callback);
 extern Packed12 nyuel_fade_object_sprite_source_template;
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
-void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *position, SpriteFrameState *color)
+void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
     EffectObject *object;
     u8 *effect_data;
@@ -69,9 +69,9 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *
 
     switch (state->phase) {
     case 0:
-        color->color.c.r = state->red * (50 - state->lifetime) / 10;
-        color->color.c.g = state->green * (50 - state->lifetime) / 10;
-        color->color.c.b = state->blue * (50 - state->lifetime) / 10;
+        sprite->color.c.r = state->red * (50 - state->lifetime) / 10;
+        sprite->color.c.g = state->green * (50 - state->lifetime) / 10;
+        sprite->color.c.b = state->blue * (50 - state->lifetime) / 10;
         if (state->lifetime < 41) {
             state->phase++;
         }
@@ -82,9 +82,9 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *
         }
         break;
     case 2:
-        color->color.c.r = state->red * state->lifetime / 10;
-        color->color.c.g = state->green * state->lifetime / 10;
-        color->color.c.b = state->blue * state->lifetime / 10;
+        sprite->color.c.r = state->red * state->lifetime / 10;
+        sprite->color.c.g = state->green * state->lifetime / 10;
+        sprite->color.c.b = state->blue * state->lifetime / 10;
         break;
     }
 
@@ -115,9 +115,9 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *
 
             do {
                 color_entry = effect_data + color_index * 4;
-                color_entry[4] = color->color.c.r;
-                color_entry[5] = color->color.c.g;
-                color_entry[6] = color->color.c.b;
+                color_entry[4] = sprite->color.c.r;
+                color_entry[5] = sprite->color.c.g;
+                color_entry[6] = sprite->color.c.b;
                 color_index++;
             } while (color_index < 4);
 

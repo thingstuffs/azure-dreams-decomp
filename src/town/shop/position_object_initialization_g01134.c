@@ -10,12 +10,12 @@
 #include "engine/menu.h"
 
 /* Initialize the record and active flag, then install the object handler. */
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_render) {
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render) {
     state->scene_active = 1;
-    record->velocity_x.v = 0;
-    record->velocity_y.v = 0;
-    record->velocity_z.v = 0xFFF20000;
-    add_motion_deltas_to_position(record);
+    position->velocity_x.v = 0;
+    position->velocity_y.v = 0;
+    position->velocity_z.v = 0xFFF20000;
+    add_motion_deltas_to_position(position);
     object->state_callback.as_pm = &D_8009BC44;
 }
 

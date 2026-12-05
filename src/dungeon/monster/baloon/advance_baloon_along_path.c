@@ -24,7 +24,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
     if ((((s8)actor->movement_queue_state) > 0) &&
         (actor->movement_queue_state > actor->unk_8A)) {
-        if (*(u8 **)&sprite->frameTable != baloon_default_frames) {
+        if (sprite->frameTable != baloon_default_frames) {
             (sprite->frameTable) = baloon_default_frames;
             select_sprite_entry(
                 sprite,

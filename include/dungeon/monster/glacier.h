@@ -55,7 +55,7 @@ void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, Sprite
 void spawn_brief_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused);
 void spawn_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused_sprite);
 
-void *find_eligible_actor_on_tile(u8 *current, s32 wanted_24, s32 wanted_25, s32 height_center);
+void *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center);
 
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 

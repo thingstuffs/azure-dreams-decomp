@@ -80,7 +80,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                             sprite->source = texture_page;
                         }
                     }
-                    ((S_81844800_2 *)spawned)->unk_20 = effect;
+                    particle_data->owner = effect;
                     particle_data->timer = rand() & 3;
                     particle_data->brightness_step.u = 8;
                     particle_data->state = 0;
@@ -127,8 +127,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         }
         {
             if (resolve_record_orientation_or_fallback(
-                ((S_81844800_16 *)(((S_81844800_10 *)owner_start)->unk_0C))->unk_08,
-                ((S_81844800_10 *)owner_start)->unk_0C, &delta, 0) == 0) {
+                owner_start->sprite->source,
+                owner_start->sprite, &delta, 0) == 0) {
                 delta.z = 0;
                 delta.y = 0;
                 delta.x = 0;
@@ -215,7 +215,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 spawned->update_callback = update_staged_color_flash_effect;
                 register_node(spawned, draw_layered_vertical_sprite_chain);
                 burst_data->unk_2A = 8;
-                ((S_81844800_2 *)spawned)->unk_20 = effect;
+                burst_data->unk_00 = effect;
                 burst_data->unk_04 = motion->x.w.i;
                 burst_data->unk_06 = motion->y.w.i;
                 burst_data->unk_08 = motion->z.w.i;
@@ -266,7 +266,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                         sprite->source = texture_page;
                     }
                 }
-                ((S_81844800_2 *)spawned)->unk_20 = effect;
+                particle_data->owner = effect;
                 particle_data->timer = rand() & 3;
                 particle_data->brightness_step.u = 16;
                 particle_data->state = 0;

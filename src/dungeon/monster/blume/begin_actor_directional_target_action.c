@@ -34,9 +34,9 @@ void begin_actor_directional_target_action(ActorRecord *action_state, ObjectPosi
             action_state->action_id = 0x17;
             action_state->unk_8C.word = 0;
             action_state->action_phase = 0;
-            (sprite->frameTable) = &blume_target_action_direction_frames;
+            (sprite->frameTable) = blume_target_action_direction_frames;
             select_sprite_entry(sprite,
-                          *(&blume_target_action_direction_frames + (((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+                          *(blume_target_action_direction_frames + (((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
                           0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

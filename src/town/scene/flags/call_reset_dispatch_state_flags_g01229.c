@@ -61,7 +61,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
             clear_script_flag_bit(F_sbs01_pad20);
         }
         if (get_script_flag_mask(F_ultima_egg_pickup) == 0) {
-            if (((TownPairCallback *)((u8 *)((S_80019560_0 *)(*(void **)((s8 *)(&town_scene_root))))->unk_20 + 0x350))[0](1,
+            if (((TownPairCallback *)((u8 *)town_scene_root->services + 0x350))[0](1,
                 0x12) != 0) {
                 set_script_flag_bit(F_ultima_egg_pickup);
                 clear_script_flag_bit(F_sbs01_pad21);
@@ -81,7 +81,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
     }
     state_page = state_page_addr;
     opcode_handlers = D_800178E8;
-    *(u8 **)(state_page - 0x16B0) = ((S_80019560_0 *)(*(void **)((s8 *)(&town_scene_root))))->unk_40 + 8;
+    *(u8 **)(state_page - 0x16B0) = (u8 *)town_scene_root->event_data + 8;
     do {
         state_page_addr = opcode_handlers[**(u8 **)(state_page - 0x16B0)]();
         opcode_result = state_page_addr;

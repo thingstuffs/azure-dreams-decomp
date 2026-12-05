@@ -1125,47 +1125,48 @@ void complete_timed_actor_animation(ActorRecord *action, ObjectPosition *motion,
 
 /* Starts a targeted spell with an expanding effect, then restores movement and status after the animation. */
 void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity,
-    CB_80172BCC_S_func_80C953CC_4 *actor)
+    ActorRecord *actor)
 {
-    CB_80172BCC_S_func_80C953CC_9 *part;
+    ActorAbility *part;
+    ObjectNodeHeader *effect;
     s32 alternate = 0;
 
     switch (work->action_phase) {
     case 0:
-        if (actor->unk_1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->unk_46 & 0x3FFF) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            switch (actor->action_flags & 0x3FFF) {
             case 7:
                 alternate = 1;
                 /* fallthrough */
             case 3:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xE);
+                part = &actor->abilities[2];
                 break;
             case 6:
                 alternate = 1;
                 /* fallthrough */
             case 2:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xB);
+                part = &actor->abilities[1];
                 break;
             case 5:
                 alternate = 1;
                 /* fallthrough */
             case 1:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 8);
+                part = &actor->abilities[0];
                 break;
             default:
                 part = 0;
                 break;
             }
         } else {
-            switch (actor->unk_46 & 0x3FFF) {
+            switch (actor->action_flags & 0x3FFF) {
             case 3:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xE);
+                part = &actor->abilities[2];
                 break;
             case 2:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xB);
+                part = &actor->abilities[1];
                 break;
             case 1:
-                part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 8);
+                part = &actor->abilities[0];
                 break;
             default:
                 part = 0;
@@ -1173,34 +1174,34 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             }
         }
 
-        if (part->unk_00 != 0) {
-            void *target_actor;
+        if (part->id != 0) {
+            ActorRecord *target_actor;
             SpriteFrameState *target_entity;
 
             (work->action_state_flags) &= 0xFF7F;
             if ((s8)alternate) {
-                actor->unk_60 = target_actor = primary_actor_record;
-                target_entity = *(SpriteFrameState **)((u8 *)target_actor - 0x14);
-                actor->unk_72 = target_entity->tile_x;
-                actor->unk_73 = target_entity->tile_y;
-            } else if (item_action_definitions[part->unk_00].kind == 2) {
-                if ((target_actor = actor->unk_60) != 0) {
-                    target_entity = *(SpriteFrameState **)((u8 *)target_actor - 0x14);
-                    actor->unk_72 = target_entity->tile_x;
-                    actor->unk_73 = target_entity->tile_y;
+                actor->target = target_actor = primary_actor_record;
+                target_entity = NODE_HEADER(target_actor)->sprite;
+                actor->target_tile_x = target_entity->tile_x;
+                actor->target_tile_y = target_entity->tile_y;
+            } else if (item_action_definitions[part->id].kind == 2) {
+                if ((target_actor = actor->target) != 0) {
+                    target_entity = NODE_HEADER(target_actor)->sprite;
+                    actor->target_tile_x = target_entity->tile_x;
+                    actor->target_tile_y = target_entity->tile_y;
                 }
             } else {
                 s32 target_x;
                 s32 target_y;
 
-                actor->unk_60 =
-                    scan_actor_along_heading(actor, entity->tile_x,
+                actor->target =
+                    (ActorRecord *)scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
-                                  actor->unk_2A, 0x10);
-                target_x = abs(actor->unk_72);
-                target_y = abs(actor->unk_73);
-                actor->unk_72 = target_x;
-                actor->unk_73 = target_y;
+                                  actor->facing, 0x10);
+                target_x = abs(actor->target_tile_x);
+                target_y = abs(actor->target_tile_y);
+                actor->target_tile_x = target_x;
+                actor->target_tile_y = target_y;
             }
 
             if (create_actor_spell_effect(actor, part, alternate, &work->action_state_flags) != 0) {
@@ -1218,11 +1219,11 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             g_dungeon_status.active_actor = 0;
             (active_actor->unk_A4.halves.high)--;
             advance_status_timers(actor);
-            actor->unk_6D--;
+            actor->pending_turn_updates--;
             work->unk_8C.address = dispatch_actor_turn_and_motion;
-            actor->unk_73 = 0;
-            actor->unk_72 = 0;
-            actor->unk_46 &= 0x7FFF;
+            actor->target_tile_y = 0;
+            actor->target_tile_x = 0;
+            actor->action_flags &= 0x7FFF;
         }
         break;
 
@@ -1234,29 +1235,29 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
 
         entity->flags &= 0xF7FF;
         work->action_phase++;
-        actor = allocate_flagged_object_node(0x212);
-        if (actor != 0) {
+        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        if (effect != 0) {
             CB_80172BCC_S_func_80C953CC_6 *transform;
-            CB_80172BCC_S_func_80C953CC_7 *node;
-            CB_80172BCC_S_func_80C953CC_8 *model;
+            ObjectPosition *node;
+            SpriteFrameState *model;
 
-            initialize_block_sprite_copy(actor, work, position);
-            transform = (CB_80172BCC_S_func_80C953CC_6 *)((u8 *)actor + 0x20);
+            initialize_block_sprite_copy(effect, work, position);
+            transform = (CB_80172BCC_S_func_80C953CC_6 *)((u8 *)effect + 0x20);
             transform->unk_24 = 10;
             transform->unk_26 = 10;
-            node = actor->unk_08;
-            actor->unk_10 = expand_then_shrink_effect;
-            node->unk_0A -= 0x1E;
-            model = actor->unk_0C;
-            model->unk_10 = 0x60;
-            model->unk_06 = 6;
-            model->unk_1E = 0;
-            model->unk_1C = 0;
-            model->unk_0E = 0;
-            model->unk_0D = 0;
-            model->unk_0C = 0;
-            *(CB_80172BCC_Copy12 *)((u8 *)actor + 0x9A) = block_item_effect_sprite_source_template;
-            model->unk_08 = (u8 *)actor + 0x9A;
+            node = effect->position;
+            effect->update_callback = expand_then_shrink_effect;
+            node->z.w.i -= 0x1E;
+            model = effect->sprite;
+            model->tpage_abr = 0x60;
+            model->depth_bias = 6;
+            model->scale_y = 0;
+            model->scale_x = 0;
+            model->color.c.b = 0;
+            model->color.c.g = 0;
+            model->color.c.r = 0;
+            *(CB_80172BCC_Copy12 *)((u8 *)effect + 0x9A) = block_item_effect_sprite_source_template;
+            model->source = (u8 *)effect + 0x9A;
         }
         play_sound_if_enabled(0x703);
         break;
@@ -1272,8 +1273,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         break;
 
     case 3:
-        part = (CB_80172BCC_S_func_80C953CC_9 *)((u8 *)((s32 *)&g_dungeon_status.active_actor) - 0x0C);
-        if (part->unk_0C == 0) {
+        if (g_dungeon_status.active_actor == 0) {
             work->action_timer = 0;
         }
         if (!(entity->flags & 0xE000)) {
@@ -1289,20 +1289,20 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             s32 direction;
 
             (entity->frameTable) = block_slot_g_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(entity, block_slot_g_direction_frames[direction & 7], 0);
         }
-        if (part->unk_0C != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             break;
         }
 
-        part->unk_0A--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         work->unk_8C.address = dispatch_actor_turn_and_motion;
         advance_status_timers(actor);
-        actor->unk_73 = 0;
-        actor->unk_72 = 0;
-        actor->unk_6D--;
-        actor->unk_46 &= 0x7FFF;
+        actor->target_tile_y = 0;
+        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        actor->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;
     }
@@ -2402,7 +2402,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         if ((effect_type << 0x10) < 0) {
             effect_index = rand() % 3;
         }
-        effect_data = (*((s32 *)&block_cd_effect_resource_offsets + (s16) effect_index) + (u8 *)&dungeon_resource_buffer);
+        effect_data = (*((s32 *)&block_cd_effect_resource_offsets + (s16) effect_index) + dungeon_resource_buffer);
         select_record_entry_and_value(render_obj, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
         state->timer = 0U;

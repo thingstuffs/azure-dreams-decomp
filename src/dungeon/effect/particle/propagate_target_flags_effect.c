@@ -266,17 +266,11 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        {
-            S_8196ACE4_4 *status_page = (S_8196ACE4_4 *)0x80080000;
-            status_page->unk_14A0 |= 0x8000;
-        }
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     if (sprite->flags & 0x8000) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        {
-            S_8196ACE4_4 *status_page = (S_8196ACE4_4 *)0x80080000;
-            status_page->unk_14A0 |= 0x8000;
-        }
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -769,7 +763,7 @@ void shrink_effect_and_step_texture(void *effect_arg, ObjectPosition *position, 
 }
 
    /* Updates and renders a shrinking object with collision and lifetime checks. */
-void advance_particle_emitting_projectile(StagedParticleEffectBody *object, ObjectPosition *position, void *render_state_arg)
+void advance_particle_emitting_projectile(StagedParticleEffectBody *object, ObjectPosition *position, struct SpriteFrameState *render_state_arg)
 {
     SpriteFrameState *render_state = render_state_arg;
     s32 height;

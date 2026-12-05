@@ -177,7 +177,7 @@ check_flag_8:
         goto fail;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), context, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), (ObjectPosition *)context, 8, 0x300);
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
         goto fail;
     }

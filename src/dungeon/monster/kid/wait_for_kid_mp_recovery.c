@@ -51,7 +51,7 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
             return;
         }
 
-        counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         sprite->frameTable = kid_alt_spawn_direction_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->facing + 0x100) >> 9;
@@ -68,13 +68,13 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, kid_frame_set_3[direction & 7], 0);
             saved_entity->flags1C |= 0x40000;
-            counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            counter_state = &g_dungeon_status;
             counter_state->activity_counts.parts.pending_action_count++;
             action->action_phase++;
             return;
         }
 
-        dungeon_state = &g_dungeon_status.turn_scale;
+        dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & 0x1000) {
             return;
         }
@@ -145,7 +145,7 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
             return;
         }
 
-        counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         saved_entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         action->unk_8C.address = kid_action_resume_address;

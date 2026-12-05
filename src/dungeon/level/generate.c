@@ -1450,7 +1450,7 @@ s32 generate_floor_layout(void)
         generation_room_link_pairs[i].from_room = 0;
     }
 
-    (*(s16 *)generation_room_link_count) = 0;
+    generation_room_link_count[0] = 0;
     if (((s16) random_dungeon_range_16(0, 512)) < 2) {
         j = 1;
     }
@@ -1602,7 +1602,7 @@ s32 generate_floor_layout(void)
                         bq = (u8 *) (&cn[next]);
                         (*bp)--;
                         bq[((dirv + 4) & 7) >> 1]--;
-                        x0 = (s32) (&(*(s16 *)generation_room_link_count));
+                        x0 = (s32) generation_room_link_count;
                         idx = ((s16 *) x0)[0];
                         room->flags = 1;
                         rp[next].flags = 1;
@@ -1839,7 +1839,7 @@ s32 has_generation_link_within_pair(s16 value_a, s16 value_b)
     DungeonRoomLink *pair;
     u8 value;
 
-    pair_index = ((s16 *)generation_room_link_count)[0] - 1;
+    pair_index = generation_room_link_count[0] - 1;
     if (pair_index >= 0) {
         first = value_a;
         second = value_b;
@@ -2946,8 +2946,8 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
 
 /* Writes corner and edge tile kinds, heights, and flags around a rectangle. */
 void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s32 tile_value_base) {
-    s16 *tile;
-    s16 *opposite_tile;
+    DungeonGenerationCell *tile;
+    DungeonGenerationCell *opposite_tile;
     u8 *info_page;
     MapGrid *info;
     s16 tile_value;
@@ -2957,58 +2957,58 @@ void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, 
     info_page = (u8 *)0x80080000;
     info = &g_game_work.map;
     bottom_row = bottom_y;
-    tile = (s16 *)(generation_border_cell_base_alias + (((((s16)top_y - 1) << info->shiftX) + left_x) * 6));
-    tile[0] = 0xE;
+    tile = &generation_border_cell_base_alias[(((s16)top_y - 1) << info->shiftX) + left_x];
+    tile->kind = 0xE;
     tile_value = tile_value_base + 0x40;
-    tile[1] = tile_value;
-    tile[2] = 9;
+    tile->value = tile_value;
+    tile->flags = 9;
 
-    tile = (s16 *)(generation_border_cell_base_alias + 6 + (((((s16)top_y - 1) << info->shiftX) + right_x) * 6));
-    tile[0] = 0xB;
-    tile[1] = tile_value;
-    tile[2] = 9;
+    tile = &generation_border_cell_base_alias[(((s16)top_y - 1) << info->shiftX) + right_x] + 1;
+    tile->kind = 0xB;
+    tile->value = tile_value;
+    tile->flags = 9;
 
-    tile = (s16 *)(generation_border_cell_base_alias + ((((bottom_row << info->shiftX) + left_x) * 6)));
-    tile[0] = 0xD;
-    tile[1] = tile_value;
-    tile[2] = 9;
+    tile = &generation_border_cell_base_alias[(bottom_row << info->shiftX) + left_x];
+    tile->kind = 0xD;
+    tile->value = tile_value;
+    tile->flags = 9;
 
-    tile = (s16 *)(generation_border_cell_base_alias + 6 + ((((bottom_row << info->shiftX) + right_x) * 6)));
-    tile[0] = 0xC;
-    tile[1] = tile_value;
-    tile[2] = 9;
+    tile = &generation_border_cell_base_alias[(bottom_row << info->shiftX) + right_x] + 1;
+    tile->kind = 0xC;
+    tile->value = tile_value;
+    tile->flags = 9;
 
-    tile = (s16 *)(generation_border_cell_base_alias + 6 + (((((s16)top_y - 1) << info->shiftX) + left_x) * 6));
-    opposite_tile = (s16 *)(generation_border_cell_base_alias + 6 + (((bottom_row << info->shiftX) + left_x) * 6));
+    tile = &generation_border_cell_base_alias[(((s16)top_y - 1) << info->shiftX) + left_x] + 1;
+    opposite_tile = &generation_border_cell_base_alias[(bottom_row << info->shiftX) + left_x] + 1;
     x = left_x;
     if (left_x < right_x) {
         do {
             x++;
-            tile[0] = 0x12;
-            opposite_tile[0] = 0x10;
-            opposite_tile[1] = tile_value;
-            tile[1] = tile_value;
-            opposite_tile[2] = 9;
-            tile[2] = 9;
-            tile += 3;
-            opposite_tile += 3;
+            tile->kind = 0x12;
+            opposite_tile->kind = 0x10;
+            opposite_tile->value = tile_value;
+            tile->value = tile_value;
+            opposite_tile->flags = 9;
+            tile->flags = 9;
+            tile++;
+            opposite_tile++;
         } while (x < right_x);
     }
 
     y = top_y;
-    tile = (s16 *)(generation_border_cell_base_alias + ((((y << info->shiftX) + left_x) * 6)));
-    opposite_tile = (s16 *)(generation_border_cell_base_alias + 6 + ((((y << info->shiftX) + right_x) * 6)));
+    tile = &generation_border_cell_base_alias[(y << info->shiftX) + left_x];
+    opposite_tile = &generation_border_cell_base_alias[(y << info->shiftX) + right_x] + 1;
     if (y < bottom_row) {
         do {
             y++;
-            tile[0] = 0x11;
-            opposite_tile[0] = 0xF;
-            opposite_tile[1] = tile_value;
-            tile[1] = tile_value;
-            opposite_tile[2] = 9;
-            tile[2] = 9;
-            tile = (s16 *)((u8 *)tile + (6 << info->shiftX));
-            opposite_tile = (s16 *)((u8 *)opposite_tile + (6 << info->shiftX));
+            tile->kind = 0x11;
+            opposite_tile->kind = 0xF;
+            opposite_tile->value = tile_value;
+            tile->value = tile_value;
+            opposite_tile->flags = 9;
+            tile->flags = 9;
+            tile += 1 << info->shiftX;
+            opposite_tile += 1 << info->shiftX;
         } while (y < bottom_row);
     }
 }
@@ -3018,10 +3018,8 @@ void clear_region_grid_rectangle(DungeonRoom *region)
 {
     s16 row;
     s16 cells_left;
-    s16 *cell;
-    u8 *cell_tail;
+    DungeonGenerationCell *cell;
     MapGrid *grid_config;
-    unsigned long grid_base;
     s16 first_row;
     s16 next_row;
     s16 end_row;
@@ -3033,22 +3031,18 @@ void clear_region_grid_rectangle(DungeonRoom *region)
     row = first_row;
     end_row = first_row + region->h + 2;
     if ((first_row << 16) < (end_row << 16)) {
-        grid_base = (unsigned long)generation_border_cell_base_alias;
         do {
-            cell = (s16 *)((((row << grid_config->shiftX) +
-                  region->x) * 6) + grid_base);
+            cell = &generation_border_cell_base_alias[(row << grid_config->shiftX) + region->x];
             row_width = region->w + 2;
             cells_left = row_width;
             if ((row_width << 16) > 0) {
-                cell_tail = (u8 *)cell + 4;
                 do {
                     remaining = cells_left - 1;
                     cells_left = remaining;
-                    *cell = 0;
-                    ((floor_generate_isolated_8028AC34_S_8001DC34_1_pre *)cell_tail)[-1].unk_00 = 0;
-                    ((floor_generate_isolated_8028AC34_S_8001DC34_1 *)cell_tail)->unk_00 = 0;
-                    cell_tail += 6;
-                    cell = (s16 *)((u8 *)cell + 6);
+                    cell->kind = 0;
+                    cell->value = 0;
+                    cell->flags = 0;
+                    cell++;
                 } while ((remaining << 16) > 0);
             }
             next_row = row + 1;

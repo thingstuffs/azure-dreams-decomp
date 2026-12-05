@@ -112,7 +112,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
         break;
     case 3:
         idle_anims = barong_direction_frames;
-        if (*(u8 **)&sprite->frameTable != idle_anims) {
+        if (sprite->frameTable != idle_anims) {
             (sprite->frameTable) = idle_anims;
             select_sprite_entry(sprite,
                 idle_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

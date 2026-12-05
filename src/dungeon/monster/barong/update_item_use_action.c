@@ -21,12 +21,6 @@ typedef struct {
     u32 words[3];
 } __attribute__((packed)) LocalPacket;
 
-typedef struct {
-    u8 bytes[0x12];
-    u8 kind;
-    u8 pad;
-} LocalItemInfo;
-
 
 #include "dungeon/monster/barong.h"
 #include "dungeon/item.h"
@@ -74,6 +68,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 next_state;
     s32 state;
     ActorRecord *target;
+    SpriteFrameState *target_sprite;
 
     is_special = 0;
     state = body->action_phase;
@@ -125,28 +120,27 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             if (is_special != 0) {
                 target = primary_actor_record;
                 actor->target = target;
-                state = (s32)(NODE_HEADER(target)->sprite);
-                actor->target_tile_x = ((SpriteFrameState *)((u8 *)state))->tile_x;
-                actor->target_tile_y = ((SpriteFrameState *)((u8 *)state))->tile_y;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (((LocalItemInfo *)item_action_definitions)[item_id].kind == 2) {
+                if (item_action_definitions[item_id].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        state = (s32)(NODE_HEADER(target)->sprite);
-                        actor->target_tile_x = ((SpriteFrameState *)((u8 *)state))->tile_x;
-                        actor->target_tile_y = ((SpriteFrameState *)((u8 *)state))->tile_y;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    dx = (s32)scan_actor_along_heading(
+                    actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
                         actor->facing, 0x10);
-                    actor->target = (void *)dx;
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;

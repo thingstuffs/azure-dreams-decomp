@@ -28,7 +28,7 @@ void update_player_spun_object(void *object_arg, ObjectPosition *origin, LitMesh
     s32 angle_step;
     s32 t;
 
-    if (classify_object_against_bounds(object_arg, position) != 0) {
+    if (classify_object_against_bounds(object, position) != 0) {
         active_flag = object->spawn_active;
         if (active_flag != 0) {
             *active_flag = 0;

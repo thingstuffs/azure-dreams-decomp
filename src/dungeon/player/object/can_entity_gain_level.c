@@ -27,7 +27,7 @@
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 extern u8 D_800E0000[];
 /* Checks whether an entity can level up with its current experience. */
-s32 can_entity_gain_level(void *entity) {
+s32 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
     s32 *exp_table;
     u8 *exp_entry;
@@ -839,17 +839,17 @@ u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
 #include "shared/dungeon_floor.h"
 
 /* Adds to the big-endian value at offset 0x41, saturates at 0xFFFF, and sets the update flag. */
-void accumulate_experience_award(u8 *record, u16 amount)
+void accumulate_experience_award(ActorRecord *record, u16 amount)
 {
     u32 value;
 
-    value = (record[0x41] << 8) | record[0x42];
+    value = ((u8)record->pending_experience_high << 8) | (u8)record->pending_experience_low;
     value += amount;
     if (value > 0xFFFF) {
         value = 0xFFFF;
     }
-    record[0x41] = value >> 8;
-    record[0x42] = value;
+    record->pending_experience_high = value >> 8;
+    record->pending_experience_low = value;
     dungeon_floor_flags |= 0x100000;
 }
 

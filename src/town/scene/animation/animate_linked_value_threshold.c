@@ -53,6 +53,7 @@ void animate_linked_value_threshold(void *record_ptr_arg) {
         if (threshold_value >= 0xF9U) {
             flags = &((ObjectStatusPrefix16 *)record_ptr)[-1].flags;
             *flags = (u16) (((ObjectStatusPrefix16 *)record_ptr)[-1].flags | 0x8000);
+            /* BYTES: keep the literal address; naming it as scene_object_flags changes the compiled unit. */
             *(s32 *) 0x80084D5C = scene_object_flags | 0x8000;
         }
     }

@@ -291,7 +291,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         actor->facing_sector = (s16) angle_delta;
     }
-    if (((u8 *)&dir_sprite_flag)[angle_delta] != 0) {
+    if (dir_sprite_flag[angle_delta] != 0) {
         sprite->flags |= 1;
     } else {
         sprite->flags &= 0xFFFE;

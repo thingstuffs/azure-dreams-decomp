@@ -58,7 +58,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         } while (copy_src != (void *)sprite_template + sizeof(*sprite_template));
         register_node(object, project_sprite_chain, copy_dst, copy_src);
         sprite->frameTable = beldo_frame_set_3;
-        select_sprite_entry(sprite, *((u8 *)&beldo_frame_set_3 + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle
+        select_sprite_entry(sprite, *(beldo_frame_set_3 + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_data->facing + 0x100) >> 9) & 7))), 0);
         sprite_flags = sprite->flags | 0xC;
         sprite->flags = sprite_flags;

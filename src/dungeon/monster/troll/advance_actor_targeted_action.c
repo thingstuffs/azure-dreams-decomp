@@ -21,16 +21,11 @@
 #include "dungeon/data.h"
 
 
-typedef struct S_8017472C_6 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_8017472C_6;   /* control in advance_actor_targeted_action */
-
 /* Updates an actor's action state, target coordinates, animation, and completion. */
 /* Starts a targeted Troll spell, emits ten particles per casting tick and a flash, then restores the
  * current item's idle frames. */
 void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+    SpriteFrameState *target_sprite;
     s32 state;
     register s32 use_player_target;
     s32 kind;
@@ -43,7 +38,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
     u8 *anim_table;
     void *current_anim;
     s32 delay_slot;
-    S_8017472C_6 *control;
+    DungeonGlobalStatus *control;
 
     state = action->action_phase;
     use_player_target = 0;
@@ -96,15 +91,15 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (use_player_target != 0) {
                 target = primary_actor_record;
                 actor->target = target;
-                state = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
-                actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else if (item_action_definitions[*move].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
-                    state = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
-                    actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
+                    target_sprite = NODE_HEADER(target)->sprite;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
                 target = scan_actor_along_heading(
@@ -201,7 +196,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
                     *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
             }
 
-            control = (S_8017472C_6 *)&g_dungeon_status;
+            control = &g_dungeon_status;
             break;
         case 0xE:
             current_anim = sprite->frameTable;
@@ -212,7 +207,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
                     *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
             }
 
-            control = (S_8017472C_6 *)&g_dungeon_status;
+            control = &g_dungeon_status;
             break;
         case 0xF:
             current_anim = sprite->frameTable;
@@ -223,17 +218,16 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
                     *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
             }
 
-            control = (S_8017472C_6 *)&g_dungeon_status;
+            control = &g_dungeon_status;
             break;
         default:
-            current_anim = &g_dungeon_status;
-            control = current_anim;
+            control = &g_dungeon_status;
             break;
         }
-        if (control->unk_0C != 0) {
+        if (control->active_actor != 0) {
             return;
         }
-        control->unk_0A--;
+        control->activity_counts.parts.pending_action_count--;
         action->unk_8C.handler = update_troll_behavior;
         advance_status_timers(actor);
         actor->target_tile_y = 0;

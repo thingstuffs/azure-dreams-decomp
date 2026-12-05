@@ -13,6 +13,6 @@ void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unu
 void initialize_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
 void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
-void initialize_emote_sprite_and_scene(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
+void initialize_emote_sprite_and_scene(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

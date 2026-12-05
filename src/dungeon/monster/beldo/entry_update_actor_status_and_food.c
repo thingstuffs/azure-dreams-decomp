@@ -50,7 +50,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
             func_80171BE0(saved_actor, action_context, sprite, saved_actor);
             return 0;
         case 0x10:
-            if (*(u8 **)&sprite->frameTable != beldo_frame_set_2) {
+            if (sprite->frameTable != beldo_frame_set_2) {
                 sprite->frameTable = beldo_frame_set_2;
                 select_sprite_entry(sprite,
                               beldo_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle +

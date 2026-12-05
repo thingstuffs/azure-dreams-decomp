@@ -36,6 +36,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
     u32 state;
     u32 prior_state;
     s32 kind;
+    SpriteFrameState *target_sprite;
     u32 kind_index;
     u16 ticks;
     s32 next_ticks;
@@ -94,17 +95,17 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                 if (use_player_target) {
                     target_link = primary_actor_record;
                     actor->target = target_link;
-                    kind = (s32)*(u8 * *)&((ObjectNodeHeader *)(target_link - 0x20))->sprite;
+                    target_sprite = ((ObjectNodeHeader *)(target_link - 0x20))->sprite;
 
-                    actor->target_tile_x = ((SpriteFrameState *)kind)->tile_x;
-                    actor->target_tile_y = ((SpriteFrameState *)kind)->tile_y;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 } else if (item_action_definitions[*action_entry].kind == 2) {
                     target_link = actor->target;
                     if (target_link != 0) {
-                        kind = (s32)*(u8 * *)&((ObjectNodeHeader *)(target_link - 0x20))->sprite;
+                        target_sprite = ((ObjectNodeHeader *)(target_link - 0x20))->sprite;
 
-                        actor->target_tile_x = ((SpriteFrameState *)kind)->tile_x;
-                        actor->target_tile_y = ((SpriteFrameState *)kind)->tile_y;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 x;
@@ -230,7 +231,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         action->action_phase++;
-        if (*(u8 **)&sprite->frameTable == beldo_frame_set_1) {
+        if (sprite->frameTable == beldo_frame_set_1) {
             return;
         }
         (sprite->frameTable) = beldo_frame_set_1;

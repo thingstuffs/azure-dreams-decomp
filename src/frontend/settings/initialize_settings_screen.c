@@ -86,7 +86,7 @@ void initialize_settings_screen(void) {
     LoadImage(frame.bytes + 0x270, frame.bytes + 0x70);
     screen_object = allocate_flagged_object_node(0x11);
     if (screen_object != NULL) {
-        screen_object->update_callback = (void *)handle_settings_menu_input;
+        screen_object->update_callback = handle_settings_menu_input;
         register_node(screen_object, build_settings_sprite_tiles);
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;

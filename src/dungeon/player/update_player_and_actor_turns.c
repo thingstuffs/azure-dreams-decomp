@@ -464,40 +464,40 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         linked_actor->height_offset.value = (s32) (linked_actor->height_offset.value
             + motion_or_count->velocity_z.v);
         floor_height = sample_terrain_surface_height((u16)motion_or_count->x.w.i,
-            (u16)motion_or_count->y.w.i, (*(u16 *)((u8 *)actor + 0x88)) - 0x20);
+            (u16)motion_or_count->y.w.i, ((u16)actor->ground_height) - 0x20);
         if (floor_height < 0x200) {
-            if ((linked_actor->height_offset.parts.high + (s16) (*(u16 *)((u8 *)actor + 0x88))) >= floor_height) {
+            if ((linked_actor->height_offset.parts.high + (s16) ((u16)actor->ground_height)) >= floor_height) {
                 if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z.v < 0)) {
                     linked_actor->unk_A0.parts.high =
-                        (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0xFFEF);
+                        (u16)(((u16)linked_actor->unk_A0.parts.high) & 0xFFEF);
                 } else {
                     linked_actor->height_offset.value = 0;
                     motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
-                    if (!((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0x10)) {
+                    if (!(((u16)linked_actor->unk_A0.parts.high) & 0x10)) {
                         if (!(((S_80089AA0_6 *)(&dungeon_floor_flags))->unk_00 & 0x80000)) {
                             play_sound_if_enabled(0x508);
                         }
                         emit_scattered_effects_unless_blocked(motion_or_count);
                     }
-                    linked_actor->unk_A0.parts.high = (u16) ((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x10);
+                    linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x10);
                 }
                 linked_actor->unk_A0.parts.high =
-                    (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0xF7FF);
+                    (u16)(((u16)linked_actor->unk_A0.parts.high) & 0xF7FF);
             } else {
-                air_flags = (*(u16 *)((u8 *)linked_actor + 0xA2));
+                air_flags = ((u16)linked_actor->unk_A0.parts.high);
                 if (air_flags & 0x800) {
                     linked_actor->unk_A0.parts.high = (u16) (air_flags & 0xFFEF);
                 }
-                linked_actor->unk_A0.parts.high = (u16) ((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x800);
+                linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x800);
             }
             flags_or_height = actor->flags1C;
             if (flags_or_height & 0x40000000) {
 
                 state_or_address = flags_or_height & 0xBFFFFFFF;
-                height_or_callback = (*(u16 *)((u8 *)actor + 0x88));
+                height_or_callback = ((u16)actor->ground_height);
                 actor->flags1C = state_or_address;
-                height_limit = (*(u16 *)((u8 *)actor + 0x88));
+                height_limit = ((u16)actor->ground_height);
                 height_limit -= 0x20;
                 height_limit <<= 16;
                 height_limit >>= 16;
@@ -505,24 +505,24 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
                 flags_or_height = (s16)sample_terrain_surface_height((((S_80089AA0_16 *)sprite_or_root)->unk_24 << 6) | 0x20,
                     (((S_80089AA0_16 *)sprite_or_root)->unk_25 << 6) | 0x20, height_limit);
                 linked_actor->height_offset.parts.high = (s16) ((u16) linked_actor->height_offset.parts.high
-                    + ((*(u16 *)((u8 *)actor + 0x88)) - flags_or_height));
+                    + (((u16)actor->ground_height) - flags_or_height));
                 actor->ground_height = (u16) flags_or_height;
                 if (g_dungeon_status.flags & 0x80) {
                     linked_actor->height_offset.value = 0;
                     motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
                     linked_actor->unk_A0.parts.high =
-                        (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x10);
+                        (u16)(((u16)linked_actor->unk_A0.parts.high) | 0x10);
                 }
             }
         } else {
-            fall_flags = (*(u16 *)((u8 *)linked_actor + 0xA2));
+            fall_flags = ((u16)linked_actor->unk_A0.parts.high);
             if (fall_flags & 0x800) {
                 linked_actor->unk_A0.parts.high = (u16) (fall_flags & 0xFFEF);
             }
-            linked_actor->unk_A0.parts.high = (u16) ((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x800);
+            linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x800);
         }
-        motion_or_count->z.w.i = (s16) ((*(u16 *)((u8 *)actor + 0x88))
+        motion_or_count->z.w.i = (s16) (((u16)actor->ground_height)
             + (u16) linked_actor->height_offset.parts.high);
     }
     update_dungeon_camera_from_pad(linked_actor, motion_or_count, sprite_or_root, actor);
@@ -534,14 +534,14 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
                 if ((lookup_definition_pair_value(((S_80089AA0_16 *)sprite_or_root)->unk_24,
                     ((S_80089AA0_16 *)sprite_or_root)->unk_25) << 0x10) != 0) {
                     linked_actor->unk_A0.parts.high =
-                        (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x200);
+                        (u16)(((u16)linked_actor->unk_A0.parts.high) | 0x200);
                 } else {
-                    linked_actor->unk_A0.parts.high = (u16) ((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0xFDFF);
+                    linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high & 0xFDFF);
                 }
             }
         }
         linked_actor = find_eligible_actor_at_tile_and_height((void *)actor, ((S_80089AA0_16 *)sprite_or_root)->unk_24,
-            ((S_80089AA0_16 *)sprite_or_root)->unk_25, (s16) (*(u16 *)((u8 *)actor + 0x88)));
+            ((S_80089AA0_16 *)sprite_or_root)->unk_25, (s16) ((u16)actor->ground_height));
         if (linked_actor != 0) {
             check_entity_relation(linked_actor, primary_actor_record);
             linked_actor->flags1C = (s32) (linked_actor->flags1C & 0x7FFFFFFF);

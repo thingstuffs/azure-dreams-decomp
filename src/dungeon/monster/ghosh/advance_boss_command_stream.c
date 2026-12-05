@@ -147,7 +147,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         break;
     case 0xE0:
         anim = ghosh_direction_frames + 0x50;
-        if (*(u8 **)&entity->frameTable != anim) {
+        if (entity->frameTable != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
                 anim[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],

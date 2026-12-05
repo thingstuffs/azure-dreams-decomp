@@ -82,7 +82,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
 
 void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *orientation);
 
-void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s32 target_height);
+void resolve_saber_hits_on_target_tile(ActorRecord *node, s32 target_x, s32 target_y, s32 target_height);
 
 void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor);
 
@@ -90,7 +90,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
 
 extern u8 D_80174E04;
 
-extern s32 saber_frame_set_1;
+extern u8 saber_frame_set_1[];
 extern u8 saber_action_direction_frames[];
 
 extern s32 D_8014D728;

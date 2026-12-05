@@ -51,7 +51,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             cyclone_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         {
-            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = &g_dungeon_status;
 
             counter_base->activity_counts.parts.pending_action_count--;
         }
@@ -69,7 +69,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             break;
         }
         {
-            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = &g_dungeon_status;
 
             body->action_phase++;
             counter_base->activity_counts.parts.pending_action_count++;
@@ -157,7 +157,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             break;
         }
         {
-            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = &g_dungeon_status;
 
             body->action_phase++;
             counter_base->activity_counts.parts.pending_action_count++;
@@ -167,7 +167,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
         if (sprite->flags & 0xE000) {
             DungeonGlobalStatus *counter_base;
 
-            counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            counter_base = &g_dungeon_status;
             counter_base->activity_counts.parts.pending_action_count--;
             body->unk_8C.address = dispatch_cyclone_actions;
         } else {

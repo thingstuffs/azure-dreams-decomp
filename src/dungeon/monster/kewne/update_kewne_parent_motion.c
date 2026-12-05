@@ -31,7 +31,7 @@ void update_kewne_parent_motion(Actor *actor, ObjectPosition *action, SpriteFram
             actor->action_handler = kewne_action_resume_address;
             return;
         }
-    } else if (*(u8 **)&entity->frameTable == kewne_frame_set_1 &&
+    } else if (entity->frameTable == kewne_frame_set_1 &&
                !(map_object->flags1C & 0x208)) {
         entity->frameTable = kewne_direction_frames;
         select_sprite_entry(entity,

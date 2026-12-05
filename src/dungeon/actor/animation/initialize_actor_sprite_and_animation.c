@@ -23,14 +23,14 @@ extern s32 loaded_entity_sprite_resource[];
 extern s8 spell_effect_selector_cache[];
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
-void initialize_actor_sprite_and_animation(ObjectNodeHeader *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
+void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
 {
     s32 extra_flags;
     s32 mode;
     s32 entity_kind;
     ActorRecord *entity_data;
 
-    entity_data = NODE_BODY(entity);
+    entity_data = NODE_BODY(node);
     extra_flags = init_flags & ~3;
     mode = init_flags & 3;
 
@@ -47,7 +47,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *entity, ObjectPosit
             load_and_upload_sprite_resource(entity_data->species);
         }
         entity_kind = entity_data->species;
-        bind_sprite_resource_slot_record((struct Source_827C *)entity, entity_kind);
+        bind_sprite_resource_slot_record((struct Source_827C *)node, entity_kind);
     }
 
     sprite->room_index =
@@ -72,7 +72,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *entity, ObjectPosit
                       ((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7],
                   0);
 
-    insert_node_before_primary_actor(entity);
+    insert_node_before_primary_actor(node);
     if ((entity_data->flags14 & 0x4000) == 0) {
         copy_species_name_to_actor(entity_data);
     }
@@ -83,7 +83,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *entity, ObjectPosit
 
     entity_data->movement_queue_state = 0;
     entity_data->flags1C |= 0x40000000;
-    create_tracked_effect(entity, 0, &sprite->frameTable, &entity_data->facing);
+    create_tracked_effect(node, 0, &sprite->frameTable, &entity_data->facing);
 
     if (dir_sprite_flag[
             ((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7] != 0) {

@@ -40,14 +40,15 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
             }
         }
     } else {
-        state_or_flags = (s32)&g_dungeon_status.turn_scale;
-        if ((((DungeonGlobalStatus *)state_or_flags)->flags & 0x2000) ||
-            (s16)((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count != 0) {
+        DungeonGlobalStatus *state = &g_dungeon_status;
+
+        if ((state->flags & 0x2000) ||
+            (s16)state->activity_counts.parts.pending_action_count != 0) {
             saved_entity->action_id = 14;
             return;
         }
-        ((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count =
-            ((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count + 1;
+        state->activity_counts.parts.pending_action_count =
+            state->activity_counts.parts.pending_action_count + 1;
     }
 
     {

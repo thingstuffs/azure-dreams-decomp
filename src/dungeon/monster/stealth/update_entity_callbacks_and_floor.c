@@ -106,7 +106,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + 0x100) >> 9;
             direction = view_direction & 7;
             if (body->sprite_direction != direction) {
-                direction_frames = *(u8 **)&sprite->frameTable;
+                direction_frames = sprite->frameTable;
                 if (direction_frames != 0) {
                     select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
                 }

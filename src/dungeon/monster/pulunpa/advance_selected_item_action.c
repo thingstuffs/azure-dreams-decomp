@@ -23,12 +23,6 @@
 
 
 
-typedef struct S_80172798_5 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172798_5;   /* global in advance_selected_item_action */
-
 /* Advances the selected item action and resets movement when it ends. */
 void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -36,7 +30,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
     u8 *selection;
     ActorRecord *active;
     SpriteFrameState *target_sprite;
-    S_80172798_5 *scratch_pointer;
+    DungeonGlobalStatus *scratch_pointer;
 
     special = 0;
     selection = (u8 *)(body->action_phase);
@@ -174,7 +168,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (((Rec_D_80082E80 *)sprite)->unk_2C != pulunpa_frame_set_1) {
+        if (sprite->frameTable != pulunpa_frame_set_1) {
             u8 *anim_table;
             s32 direction;
 
@@ -184,11 +178,11 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             select_sprite_entry(sprite, anim_table[direction], 0);
         }
         {
-            scratch_pointer = (S_80172798_5 *)&g_dungeon_status.turn_scale;
-            if (scratch_pointer->unk_0C != 0) {
+            scratch_pointer = &g_dungeon_status;
+            if (scratch_pointer->active_actor != 0) {
                 return;
             }
-            scratch_pointer->unk_0A--;
+            scratch_pointer->activity_counts.parts.pending_action_count--;
             body->unk_8C.address = pulunpa_action_resume_address;
             advance_status_timers(actor);
             actor->target_tile_y = 0;

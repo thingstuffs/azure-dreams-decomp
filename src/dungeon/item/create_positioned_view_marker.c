@@ -71,11 +71,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 
-typedef struct S_807AE960_5 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-} S_807AE960_5;   /* global_end in update_view_marker_rotation */
-
 typedef struct S_807AE960_6 {
     u8 pad_00[0x4];
     u16 unk_04;
@@ -95,12 +90,12 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     GameState *global;
     u32 cd_mode;
     s32 table_base;
-    u8 *global_end;
+    MapGrid *map_grid;
     GameWork *dungeon_data;
     S_807AE960_6 *entry;
 
     dungeon_data = &g_game_work;
-    global_end = (u8 *)dungeon_data + 0x1DC;
+    map_grid = &dungeon_data->map;
     table_base = ((s32)dungeon_data->map.cells);
     dispatch_index = (s16)(state->state - 1);
     switch (dispatch_index + 1) {
@@ -193,7 +188,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
         return;
     }
     state->state = 4U;
-    entry = ((0x3E << ((S_807AE960_5 *)global_end)->unk_14) * 6) + table_base + 0xBA;
+    entry = ((0x3E << map_grid->shiftX) * 6) + table_base + 0xBA;
     entry->unk_04 = (u16) (entry->unk_04 | 0x8000);
     return;
 }
@@ -293,11 +288,6 @@ typedef struct S_800F65CC_0 {
     s16 unk_24;
 } S_800F65CC_0;
 
-typedef struct S_800F65CC_1 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-} S_800F65CC_1;   /* the entry_info view in start_view_marker_transition */
-
 typedef struct S_800F65CC_2 {
     u8 pad_00[0x4];
     u16 unk_04;
@@ -331,7 +321,7 @@ void start_view_marker_transition(void) {
     s32 entries_base;
     s32 index;
     GameWork *world_state;
-    s16 *entry_info;
+    MapGrid *map_grid;
     RuntimeDispatchState *effect_state;
     SlotViewMarkerBody **state_table;
     s32 state_code;
@@ -340,7 +330,7 @@ void start_view_marker_transition(void) {
     S_800F65CC_2 *entry;
 
     world_state = &g_game_work;
-    entry_info = (s16 *)((u8 *)world_state + 0x1DC);
+    map_grid = &world_state->map;
     entries_base = ((s32 *)world_state->map.cells);
     index = 1;
     state_code = 0x11;
@@ -375,7 +365,7 @@ void start_view_marker_transition(void) {
     }
     index = 0x1E;
     do {
-        entry = ((index + (0x3E << ((S_800F65CC_1 *)entry_info)->unk_14)) * 6) + entries_base;
+        entry = ((index + (0x3E << map_grid->shiftX)) * 6) + entries_base;
         entry_flags = entry->unk_04;
         index += 1;
         entry->unk_04 = entry_flags | 0x8000;

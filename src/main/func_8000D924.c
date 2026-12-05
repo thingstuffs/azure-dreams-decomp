@@ -20,5 +20,5 @@ void card_boot_select_channel_mode(s32 mode_enabled)
         state_base[-0x1E0D] = 0;
     }
 
-    card_boot_request_info((*(s32 (*)[3])(&card_selected_channel_alias))[0]);
+    card_boot_request_info(card_selected_channel_alias[0]);
 }

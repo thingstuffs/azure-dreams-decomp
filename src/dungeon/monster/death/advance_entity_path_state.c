@@ -28,7 +28,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
         return;
     }
 
-    if (*(u8 **)&entity->frameTable != death_direction_frames) {
+    if (entity->frameTable != death_direction_frames) {
         (entity->frameTable) = death_direction_frames;
         select_sprite_entry(entity,
                       death_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + path_state->facing + 0x100) >> 9) & 7],

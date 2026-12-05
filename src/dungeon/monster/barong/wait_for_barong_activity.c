@@ -5,9 +5,9 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
+#include "dungeon/level.h"
 #include "dungeon/monster/barong.h"
 
-extern void apply_scaled_entity_velocity(void *);
 
 
 /*
@@ -24,7 +24,7 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
     state_data = D_80175660;
     *(u16 *)(state_data + 0x6C) = *(u16 *)((u8 *)actor + 0x6C);
     *(u16 *)(state_data + 0x6E) = *(u16 *)((u8 *)actor + 0x6E);
-    apply_scaled_entity_velocity(state_data);
+    apply_scaled_entity_velocity((ActorRecord *)state_data);
 
     if (*(s8 *)(state_data + 0x6D) != 0) {
         DungeonGlobalStatus *action_data;

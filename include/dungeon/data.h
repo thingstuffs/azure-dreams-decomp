@@ -358,7 +358,7 @@ extern u8 ghosh_object_callback_2[];
 extern u8 golem_object_callback[9];
 extern s8 jitter_phase_amplitudes[];
 extern s32 kid_effect_sprite_source;
-extern u8 nyuel_frame_set_8;
+extern u8 nyuel_frame_set_8[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
 extern u8 zu_action_direction_frames[];

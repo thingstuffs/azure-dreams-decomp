@@ -2,7 +2,7 @@
 #include "common.h"
 #include "main.h"
 
-/* Returns the first value in (*(s32 (*)[])(&card_operation_state)). */
+/* Returns the first value in card_operation_state. */
 s32 card_boot_get_operation_state(void) {
-    return *(*(s32 (*)[])(&card_operation_state));
+    return card_operation_state[0];
 }

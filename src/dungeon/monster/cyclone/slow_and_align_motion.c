@@ -33,7 +33,7 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile, &cyclone_defeat_direction_frames);
+            begin_actor_display_action(motion_state, motion, tile, cyclone_defeat_direction_frames);
             return;
         }
         if (tile->flags & 0x8000) {
@@ -71,7 +71,7 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile, &cyclone_defeat_direction_frames);
+            begin_actor_display_action(motion_state, motion, tile, cyclone_defeat_direction_frames);
             return;
         } else {
             motion_state->action_timer = 8;

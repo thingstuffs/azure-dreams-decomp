@@ -25,7 +25,7 @@ void dispatch_object_event_or_retire(void *object_arg, ObjectPosition *position,
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
     u8 *status_ptr;
 
-    if (classify_object_against_bounds(object_arg, position) != 0) {
+    if (classify_object_against_bounds(object, position) != 0) {
         unlink_scene_list_node(object);
         status_ptr = object->spawn_active;
         if (status_ptr != 0) {

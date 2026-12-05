@@ -792,7 +792,6 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     void *status_page;
     s32 mode;
     S_80026190_15 *flag_page;
-    S_80026190_8 *cleanup_page;
     GameWork *status;
     ActorRecord *source;
     SpriteFrameState *parent;
@@ -869,14 +868,13 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     if ((child->unk_14 = create_selection_blink_sprite((s32)child)) == NULL) {
         setup_container = owner->unk_00;
         owner_bits = NODE_HEADER(setup_container)->flags;
-        cleanup_page = (S_80026190_8 *)0x80080000;
         NODE_HEADER(setup_container)->flags = owner_bits | 0x8000;
         owner->unk_00 = NULL;
         mask_work = (s32)(child->unk_08);
-        cleanup_flags = cleanup_page->unk_14A0;
+        cleanup_flags = object_flag_block.flags;
         child_bits = ((S_80026190_9 *)((void *)mask_work))->unk_1E;
         cleanup_flags |= 0x8000;
-        cleanup_page->unk_14A0 = cleanup_flags;
+        object_flag_block.flags = cleanup_flags;
         ((S_80026190_9 *)((void *)mask_work))->unk_1E = child_bits | 0x8000;
         child->unk_08 = NULL;
         return;

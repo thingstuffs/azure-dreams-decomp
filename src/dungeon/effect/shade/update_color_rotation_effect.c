@@ -12,8 +12,8 @@ s32 create_random_rotation_effect();
 s32 create_dimmed_copy_effect();
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
-void animate_color_cycling_sprite_burst(void *effect_arg, void *motion_arg, SpriteFrameState *visual) {
-    ObjectPosition *motion = (ObjectPosition *)motion_arg;
+void animate_color_cycling_sprite_burst(void *effect_arg, struct ObjectPosition *motion_arg, SpriteFrameState *visual) {
+    ObjectPosition *motion = motion_arg;
     ColorCyclingBurstEffect *effect = (ColorCyclingBurstEffect *)effect_arg;
     s16 scale;
     s32 color_bits;

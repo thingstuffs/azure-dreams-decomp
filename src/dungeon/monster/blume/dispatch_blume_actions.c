@@ -51,7 +51,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
 
     if (status_in->mp == 0) {
         advance_actor_pending_action(actor_in, actor_data_in, sprite_in, status_in);
-        if (*(u8 **)&sprite_in->frameTable == blume_direction_frames_2) {
+        if (sprite_in->frameTable == blume_direction_frames_2) {
             return;
         }
         {
@@ -66,7 +66,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     }
 
     if (status_in->flags1C & 0x200) {
-        if (*(u8 **)&sprite_in->frameTable == blume_direction_frames_2) {
+        if (sprite_in->frameTable == blume_direction_frames_2) {
             actor_in->action_id = 13;
             actor_in->action_phase = 1;
             actor_in->unk_8C.word = 0;
@@ -90,7 +90,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
 
             if (current_state != next_state) {
                 anim_table = blume_direction_frames;
-                if (*(u8 **)&sprite_in->frameTable != anim_table) {
+                if (sprite_in->frameTable != anim_table) {
                     (sprite_in->frameTable) = anim_table;
                     select_sprite_entry(
                         sprite_in,
@@ -220,7 +220,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
         return;
     }
     anim_table = blume_direction_frames;
-    if (*(u8 **)&sprite_in->frameTable == anim_table) {
+    if (sprite_in->frameTable == anim_table) {
         return;
     }
 

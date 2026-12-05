@@ -107,13 +107,11 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                     actor_body->target_tile_x = item_data->tile_x;
                     actor_body->target_tile_y = item_data->tile_y;
                 } else {
-                    u8 *item_table;
                     u8 item_id;
                     u32 item_data;
 
-                    item_table = item_action_definitions;
                     item_id = *item_slot;
-                    item_data = (item_id * 20 + item_table)[0x12];
+                    item_data = item_action_definitions[item_id].kind;
                     if (item_data == 2) {
                         target_actor = actor_body->target;
                         if (target_actor != 0) {
@@ -125,10 +123,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                         s32 dx;
                         s32 dy;
 
-                        dx = (s32)scan_actor_along_heading(
+                        actor_body->target = scan_actor_along_heading(
                             actor_body, action_sprite->tile_x, action_sprite->tile_y,
                             actor_body->facing, 0x10);
-                        actor_body->target = (void *)dx;
                         dx = abs(actor_body->target_tile_x);
                         dy = abs(actor_body->target_tile_y);
                         actor_body->target_tile_x = dx;

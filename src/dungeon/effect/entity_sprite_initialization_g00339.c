@@ -8,9 +8,9 @@
 #include "dungeon/effect_callbacks_api.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
-void initialize_entity_sprite_effect(ObjectNodeHeader *entity, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
+void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
 {
-    ActorRecord *state = NODE_BODY(entity);
+    ActorRecord *state = NODE_BODY(node);
 
     sprite->room_index =
         find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
@@ -24,7 +24,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *entity, ObjectPosition *p
     sprite->scale_x = 0x1000;
     sprite->color.word = 0x2C808080;
     sprite->flags |= 0x8000;
-    insert_node_before_primary_actor(entity);
+    insert_node_before_primary_actor(node);
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                   (state->flags1C & 0x2000) ? 0x300 : 0x3000);
@@ -32,7 +32,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *entity, ObjectPosition *p
     state->unk_AC.parts.action_marker = 1;
     state->movement_queue_state = 0;
     state->flags1C |= 0x40000000;
-    create_tracked_effect(entity, 0, &sprite->frameTable, &state->facing);
+    create_tracked_effect(node, 0, &sprite->frameTable, &state->facing);
 }
 
 /* Create an object and initialize its components and flags from the mode and supplied values. */

@@ -330,7 +330,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (*(u8 **)&sprite->frameTable != picket_frame_set_1) {
+        if (sprite->frameTable != picket_frame_set_1) {
             sprite->frameTable = picket_frame_set_1;
             select_sprite_entry(sprite,
                 picket_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

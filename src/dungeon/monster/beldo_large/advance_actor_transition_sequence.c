@@ -105,7 +105,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
             return;
         }
         anim_table = beldo_large_frame_set_3;
-        if (*(u8 **)&actor->frameTable != anim_table) {
+        if (actor->frameTable != anim_table) {
             (actor->frameTable) = anim_table;
             select_sprite_entry(actor,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + ctx->facing + 0x100) >> 9) & 7],
@@ -148,11 +148,10 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
                 state->action_phase = 0;
 
                 for (object_index = 0; object_index < 2; object_index++) {
-                    object = (*(void **)((*(u8 **)((u8 *)(&dungeon_actor_ring_anchor))) + 0xAC + object_index * 4));
+                    object = (&dungeon_actor_ring_anchor->unk_AC.address)[object_index];
                     if (object != 0) {
                         func_80164BA4(object);
-                        object_header = (u8 *)(*(void **)((*(u8 **)((u8 *)(&dungeon_actor_ring_anchor))) + 0xAC
-                            + object_index * 4)) - 0x20;
+                        object_header = (u8 *)(&dungeon_actor_ring_anchor->unk_AC.address)[object_index] - 0x20;
                         ((S_8016BE20_6 *)object_header)->unk_10 |= 0x80000000;
                     }
                 }

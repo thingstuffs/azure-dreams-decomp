@@ -2,6 +2,7 @@
 #include "engine/graphics.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -15,7 +16,7 @@
 /* Transform sprite quads, clip them to the screen, and link visible packets into the ordering table. */
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    void (*callback)(void *, ObjectPosition *, SpriteFrameState *, u8 *);
+    void (*callback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
     s32 x;
     s32 packet_addr;
     s32 matrix_yy;
@@ -27,7 +28,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s32 any_visible;
     u32 addr_mask;
     s32 visible_3;
-    u8 *entry;
+    SpritePartCommand *entry;
     SpriteQuadScratch *scratchpad;
     GpuContext **frame_slot;
     GpuContext *frame;
@@ -76,41 +77,41 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     SetTransMatrix(&SPRITE_SCRATCH->matrix_50);
     SetRotMatrix(&SPRITE_SCRATCH->matrix_50);
 
-    entry = sprite->source;
+    entry = (SpritePartCommand *)sprite->source;
     scratchpad->sprite_flags = sprite->flags;
 
     for (;;) {
-    if (!(entry[0] & 0x20)) {
+    if (!(entry->flags & 0x20)) {
         u8 u_start;
         u8 width;
         u8 v_start;
         u8 height;
 
-        u_start = entry[8];
+        u_start = entry->data.texture.u0;
         scratchpad->uv_u_start = u_start;
-        width = entry[10];
+        width = entry->data.texture.width;
         scratchpad->uv_u_extent = width;
         if ((u_start + width >= 0x100) || sprite->angle_z != 0) {
             scratchpad->uv_u_extent = width - 1;
         }
 
-        v_start = entry[9];
+        v_start = entry->data.texture.v0;
         scratchpad->uv_v_start = v_start;
-        height = entry[11];
+        height = entry->data.texture.height;
         scratchpad->uv_v_extent = height;
         if ((v_start + height >= 0x100) || sprite->angle_z != 0) {
             scratchpad->uv_v_extent = height - 1;
         }
 
-        if ((entry[0] ^ scratchpad->sprite_flags) & 1) {
-            sx = -((s8 *)entry)[2] - scratchpad->extent_x;
+        if ((entry->flags ^ scratchpad->sprite_flags) & 1) {
+            sx = -entry->offset_x - scratchpad->extent_x;
             scratchpad->vertices[2].vx = sx;
             scratchpad->vertices[0].vx = sx;
             ex = sx - (u16)scratchpad->uv_u_extent;
             scratchpad->vertices[3].vx = ex;
             scratchpad->vertices[1].vx = ex;
         } else {
-            sx = ((s8 *)entry)[2] - scratchpad->extent_x;
+            sx = entry->offset_x - scratchpad->extent_x;
             scratchpad->vertices[2].vx = sx;
             scratchpad->vertices[0].vx = sx;
             ex = sx + (u16)scratchpad->uv_u_extent;
@@ -118,15 +119,15 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
             scratchpad->vertices[1].vx = ex;
         }
 
-        if ((entry[0] ^ scratchpad->sprite_flags) & 2) {
-            sy = -((s8 *)entry)[3] - scratchpad->extent_y;
+        if ((entry->flags ^ scratchpad->sprite_flags) & 2) {
+            sy = -entry->offset_y - scratchpad->extent_y;
             scratchpad->vertices[1].vy = sy;
             scratchpad->vertices[0].vy = sy;
             ey = sy - (u16)scratchpad->uv_v_extent;
             scratchpad->vertices[3].vy = ey;
             scratchpad->vertices[2].vy = ey;
         } else {
-            sy = ((s8 *)entry)[3] - scratchpad->extent_y;
+            sy = entry->offset_y - scratchpad->extent_y;
             scratchpad->vertices[1].vy = sy;
             scratchpad->vertices[0].vy = sy;
             ey = sy + (u16)scratchpad->uv_v_extent;
@@ -186,7 +187,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                 if (scratchpad->sprite_flags & 0x100) {
                     packet->clut = sprite->clut;
                 } else {
-                    packet->clut = sprite->clut + *(u16 *)(entry + 6);
+                    packet->clut = sprite->clut + entry->clut;
                 }
 
                 *(u16 *)&packet->u0 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
@@ -195,13 +196,13 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     u16 tpage;
                     visible_3 = sprite->tpage_abr;
                     if (visible_3 != 0) {
-                        tpage = visible_3 + (*(u16 *)(entry + 4) & 0xFF9F);
+                        tpage = visible_3 + (entry->tpage & 0xFF9F);
                         packet->tpage = tpage;
                         *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
                         *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                         matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                     } else {
-                        tpage = *(u16 *)(entry + 4);
+                        tpage = entry->tpage;
                         packet->tpage = tpage;
                         *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
                         *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
@@ -234,7 +235,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     packet->v3--;
                 }
 
-                visible_2 = entry[1];
+                visible_2 = entry->code;
                 sprite->color.c.code = visible_2;
                 visible_3 = scratchpad->sprite_flags;
                 if (visible_3 & 8) {
@@ -263,16 +264,16 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
             }
         }
     } else {
-        callback = *(void (**)(void *, ObjectPosition *, SpriteFrameState *, u8 *))(entry + 8);
+        callback = *(void (**)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *))&entry->data.callback;
         if (callback != NULL) {
             callback(context, position, sprite, entry);
         }
     }
 
-    if ((s8)entry[0] < 0) {
+    if ((s8)entry->flags < 0) {
         break;
     }
-    entry += 0xC;
+    entry++;
     }
 
     PopMatrix();

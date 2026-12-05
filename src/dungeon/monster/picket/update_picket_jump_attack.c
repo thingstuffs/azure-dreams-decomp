@@ -42,9 +42,9 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        sprite->frameTable = &picket_frame_set_7;
+        sprite->frameTable = picket_frame_set_7;
         select_sprite_entry(sprite,
-            *(&picket_frame_set_7 +
+            *(picket_frame_set_7 +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         body->action_phase++;

@@ -79,7 +79,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             void *current =
                 sprite->frameTable;
             void *table;
-            table = (u8 *)&mandara_frame_set_1;
+            table = mandara_frame_set_1;
             post_current = current;
             post_table = table;
             if (post_current != post_table) {
@@ -420,7 +420,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
         !(sprite->flags & 0x40)) {
         post_current =
             sprite->frameTable;
-        post_table = (u8 *)&mandara_direction_frames;
+        post_table = mandara_direction_frames;
         if (post_current != post_table) {
             u32 post_index;
 

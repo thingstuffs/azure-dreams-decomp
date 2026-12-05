@@ -25,12 +25,6 @@ typedef __SIZE_TYPE__ uptr;
 
 
 
-typedef struct S_801728E4_5 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_801728E4_5;   /* global in update_actor_item_use_animation */
-
 extern u8 manoeva_action_resume_address[8];
 extern u8 manoeva_frame_set_1[8];
 extern u8 manoeva_frame_set_2[8];
@@ -45,7 +39,7 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
     u16 action_flags;
     s32 item_kind;
     SpriteFrameState *target_sprite;
-    ObjectNodeHeader *source_sprite;
+    DungeonGlobalStatus *source_sprite;
 
     state = action->action_phase;
     use_global_source = 0;
@@ -193,11 +187,11 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
             item_view->unk_0C = 0;
         }
         set_record_integer_tile_center(item, sprite->tile_x, sprite->tile_y);
-        source_sprite = ((u8 *)(&g_dungeon_status));
-        if (source_sprite->sprite != 0) {
+        source_sprite = &g_dungeon_status;
+        if (source_sprite->active_actor != 0) {
             return;
         }
-        ((S_801728E4_5 *)source_sprite)->unk_0A--;
+        source_sprite->activity_counts.parts.pending_action_count--;
         action->unk_8C.byte_ptr = manoeva_action_resume_address;
         advance_status_timers(act);
         act->target_tile_y = 0;

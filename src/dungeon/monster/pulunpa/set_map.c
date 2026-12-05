@@ -72,7 +72,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
         if (sprite->frameTable == pulunpa_frame_set_3) {
             return;
         }
-        set_map(sprite, creature, (u8 *)&D_80176358);
+        set_map(sprite, creature, D_80176358);
         return;
     }
     if (creature->flags1C & ACTOR_ASLEEP) {

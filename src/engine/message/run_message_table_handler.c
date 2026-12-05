@@ -9,7 +9,7 @@ void run_message_table_handler(MessageWindow *window) {
     Func8003875CHandler *group;
     s32 result;
 
-    group = *(Func8003875CHandler **)((u8 *)&script_group_callback_tables + (window->service_index * 4));
+    group = *(Func8003875CHandler **)(script_group_callback_tables + (window->service_index * 4));
     result = group[window->service_entry](window->service_value);
     if (result != 0) {
         window->service_value = result;

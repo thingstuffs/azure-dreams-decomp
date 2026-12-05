@@ -263,7 +263,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                     case 0x98:
                         looked_up = select_item_record_pointer(record->unk_00 & 0x1F);
                         if (((S_8008EAC8_9 *)looked_up)->unk_03 & 0x20) {
-                            resolve_familiar_deployment_request(object, aux_entity, sprite, looked_up);
+                            resolve_familiar_deployment_request(object, aux_entity, sprite, (DungeonItemEntry *)looked_up);
                             return;
                         }
                         begin_familiar_summoning(object, aux_entity, sprite, looked_up);

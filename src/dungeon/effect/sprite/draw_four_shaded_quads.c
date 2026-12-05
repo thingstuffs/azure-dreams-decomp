@@ -10,10 +10,10 @@
 
 
 
-static inline u32 *projected_ordering_entry(ProjectedQuadScratch *scratch)
+static inline GpuLinkTag *projected_ordering_entry(ProjectedQuadScratch *scratch)
 {
     /* BYTES: Compute the scaled depth before adding the ordering-table base. Pointer indexing changes which temporary holds the loaded table base. */
-    return (u32 *)((scratch->ot_index << 2) + (unsigned long)scratch->ordering_table);
+    return (GpuLinkTag *)((scratch->ot_index << 2) + (unsigned long)scratch->ordering_table);
 }
 
 /* Draw four shaded textured quads around the given position. */
@@ -209,28 +209,28 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             page_x = 0x280;
 
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)draw_mode)->addr = ((GpuLinkTag *)ot)->addr;
+                ((GpuLinkTag *)draw_mode)->addr = ot->addr;
             }
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)ot)->addr = (u32)draw_mode;
+                ot->addr = (u32)draw_mode;
             }
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)ot)->addr;
+                ((GpuLinkTag *)&packet->tag)->addr = ot->addr;
             }
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)ot)->addr = (u32)packet;
+                ot->addr = (u32)packet;
             }
 
             tile_window.x = 0;
@@ -243,16 +243,16 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             SetDrawMode(draw_mode_2, 0, 0, GetTPage(page_depth, page_blend, page_x, 0x100), &tile_window);
 
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)draw_mode_2)->addr = ((GpuLinkTag *)ot)->addr;
+                ((GpuLinkTag *)draw_mode_2)->addr = ot->addr;
             }
             {
-                u32 *ot;
+                GpuLinkTag *ot;
 
                 ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)ot)->addr = (u32)draw_mode_2;
+                ot->addr = (u32)draw_mode_2;
             }
         }
         quad_index++;

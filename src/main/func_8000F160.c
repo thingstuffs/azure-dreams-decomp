@@ -11,7 +11,7 @@ s32 card_boot_count_cached_slots(void) {
 
     active_count = 0;
     for (i = 0; i < 5; i++) {
-        if ((*(s32 (*)[])(&card_save_slot_metadata))[i * 0x20] != 0) {
+        if (card_save_slot_metadata[i].words[0] != 0) {
             active_count += 1;
         }
     }

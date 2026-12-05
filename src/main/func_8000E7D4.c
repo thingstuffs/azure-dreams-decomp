@@ -28,22 +28,22 @@ s32 *card_boot_debounce_card_presence(void)
 
             repeat_count = &card_presence_repeats[state_index];
             if (*repeat_count >= 4) {
-                (*(s32 (*)[])(&card_presence_flags))[state_index] = 1;
+                card_presence_flags[state_index] = 1;
                 *repeat_count = 0;
                 card_last_presence_event[state_index] = 0;
             }
         } else {
             s32 *repeat_count;
 
-            (*(s32 (*)[])(&card_slot_completion_flags))[state_index] = 0;
+            card_slot_completion_flags[state_index] = 0;
             repeat_count = &card_presence_repeats[state_index];
             if (*repeat_count >= 4) {
-                (*(s32 (*)[])(&card_presence_flags))[state_index] = 0;
+                card_presence_flags[state_index] = 0;
                 *repeat_count = 0;
                 card_last_presence_event[state_index] = 0;
             }
         }
         card_boot_toggle_channel();
     }
-    return (*(s32 (*)[])(&card_presence_flags));
+    return card_presence_flags;
 }

@@ -425,7 +425,9 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     B32_818CF0E8_S_818CF0E8_2 *star;
     B32_818CF0E8_S_818CF0E8_7 *env;
     ObjectNodeHeader *obj;
-    B32_818CF0E8_S_818CF0E8_6 *p;
+    SpriteFrameState *sprite;
+    ObjectPosition *motion;
+    s32 loop_count;
     s32 dv;
     s32 av;
     u16 flags;
@@ -439,7 +441,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     linked_point_effect_updated[0] = 1;
     env = entity->unk_2C;
     if (entity->unk_00 == 0) {
-        p = (void *)0;
+        loop_count = 0;
         loop_0: {
             s32 a3v;
             s32 rv;
@@ -448,8 +450,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
             src = (u8 *)(0xC0C0C0);
             a3v = (rv & 0xFF) | 0x80;
             create_jittered_terrain_seeking_point(w1, entity->unk_16, (s32)src, a3v, 0, 0, 0);
-            p = (B32_818CF0E8_S_818CF0E8_6 *)((u8 *)p + 1);
-        } if ((s32)p < 4) goto loop_0;
+            loop_count += 1;
+        } if (loop_count < 4) goto loop_0;
         if ((check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i,
                            pos->z.w.i, entity->unk_30) << 0x10) != 0) {
             entity->unk_34->unk_86 = 1;
@@ -642,18 +644,18 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
             child->ticks_left = 0x34;
             obj->update_callback = advance_damped_ground_sliding_sprite;
             register_node(obj, project_sprite_chain);
-            p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-            p->unk_14 |= 0xC;
-            p->unk_10 = 0x60;
-            p->unk_14 |= 2;
-            p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
+            sprite = obj->sprite;
+            sprite->flags |= 0xC;
+            sprite->tpage_abr = 0x60;
+            sprite->flags |= 2;
+            motion = obj->position;
             {
                 s32 r2;
                 s32 b2;
                 r2 = rand() & 0x1F;
                 b2 = (u16)pos->x.w.i - 0x10;
                 b2 += r2;
-                p->unk_02 = b2;
+                motion->x.w.i = b2;
             }
             {
                 s32 r2;
@@ -661,21 +663,21 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 r2 = rand() & 0x1F;
                 b2 = (u16)pos->y.w.i - 0x10;
                 b2 += r2;
-                p->unk_06 = b2;
+                motion->y.w.i = b2;
             }
-            p->unk_08.at02.v = pos->z.w.i;
+            motion->z.w.i = pos->z.w.i;
             child->velocity_z = rand() + 0x30000;
             child->accel_z = 0x6000;
-            p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-            p->unk_1C = 0x800;
-            p->unk_1E = 0x800;
-            p->unk_0E = 0x80;
-            p->unk_0D = 0x80;
-            p->unk_0C = 0x80;
-            flags = p->unk_14 | 0x100;
-            p->unk_12 = 0x7DCF;
-            p->unk_14 = flags;
-            select_record_entry_and_value(p, effect_sprite_sources, 0);
+            sprite = obj->sprite;
+            sprite->scale_x = 0x800;
+            sprite->scale_y = 0x800;
+            sprite->color.c.b = 0x80;
+            sprite->color.c.g = 0x80;
+            sprite->color.c.r = 0x80;
+            flags = sprite->flags | 0x100;
+            sprite->clut = 0x7DCF;
+            sprite->flags = flags;
+            select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
         }
         if ((entity->unk_02 & 3) == 1) {
@@ -686,11 +688,11 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 ((GrowingTimedSpriteBody *)w1)->remaining = 0x14;
                 obj->update_callback = move_and_grow_timed_sprite;
                 register_node(obj, project_sprite_chain);
-                p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-                flags = p->unk_14 | 0xC;
-                p->unk_10 = 0;
-                p->unk_14 = flags;
-                p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
+                sprite = obj->sprite;
+                flags = sprite->flags | 0xC;
+                sprite->tpage_abr = 0;
+                sprite->flags = flags;
+                motion = obj->position;
                 star = ((B32_818CF0E8_S_818CF0E8_8_pre *)(entity->unk_30))[-1].unk_00;
                 {
                     s32 r2;
@@ -698,7 +700,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     r2 = rand() & 0x1F;
                     b2 = (u16)star->unk_02 - 0x10;
                     b2 += r2;
-                p->unk_02 = b2;
+                motion->x.w.i = b2;
                 }
                 {
                     s32 r2;
@@ -706,7 +708,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     r2 = rand() & 0x1F;
                     b2 = (u16)star->unk_06 - 0x10;
                     b2 += r2;
-                p->unk_06 = b2;
+                motion->y.w.i = b2;
                 }
                 {
                     s32 r2;
@@ -714,19 +716,19 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     r2 = (rand() & 0x3F) + 0x20;
                     b2 = (u16)star->unk_08.w.i;
                     b2 -= r2;
-                    p->unk_08.at02u.v = b2;
+                    motion->z.w.i = b2;
                 }
-                p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-                p->unk_1C = 0x800;
-                p->unk_1E = 0x800;
+                sprite = obj->sprite;
+                sprite->scale_x = 0x800;
+                sprite->scale_y = 0x800;
                 ((GrowingTimedSpriteBody *)w1)->velocity_z = rand() + (s32)0xFFFE0000;
-                p->unk_0E = 0x80;
-                p->unk_0D = 0x80;
-                p->unk_0C = 0x80;
-                flags = p->unk_14 | 0x100;
-                p->unk_12 = 0x7DC0;
-                p->unk_14 = flags;
-                select_record_entry_and_value(p, directional_sprite_entries, 0);
+                sprite->color.c.b = 0x80;
+                sprite->color.c.g = 0x80;
+                sprite->color.c.r = 0x80;
+                flags = sprite->flags | 0x100;
+                sprite->clut = 0x7DC0;
+                sprite->flags = flags;
+                select_record_entry_and_value(sprite, directional_sprite_entries, 0);
             }
             }
         }
@@ -763,50 +765,50 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         ((B32_818CF0E8_S_818CF0E8_5 *)obj)->unk_22 = 1;
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-        flags = p->unk_14 | 0xC;
-        p->unk_10 = 0x60;
-        p->unk_14 = flags;
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
-        p->unk_02 = pos->x.w.i;
-        p->unk_06 = pos->y.w.i;
-        p->unk_08.at02.v = pos->z.w.i;
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-        p->unk_1E = 0x1000;
-        p->unk_1C = 0x1000;
-        p->unk_06 = -1;
-        p->unk_0C = gfx->color.c.r;
-        p->unk_0D = gfx->color.c.g;
-        p->unk_0E = gfx->color.c.b;
+        sprite = obj->sprite;
+        flags = sprite->flags | 0xC;
+        sprite->tpage_abr = 0x60;
+        sprite->flags = flags;
+        motion = obj->position;
+        motion->x.w.i = pos->x.w.i;
+        motion->y.w.i = pos->y.w.i;
+        motion->z.w.i = pos->z.w.i;
+        sprite = obj->sprite;
+        sprite->scale_y = 0x1000;
+        sprite->scale_x = 0x1000;
+        sprite->depth_bias = -1;
+        sprite->color.c.r = gfx->color.c.r;
+        sprite->color.c.g = gfx->color.c.g;
+        sprite->color.c.b = gfx->color.c.b;
         hi = rand() & 0xFFF;
-        p->unk_1A = hi;
+        sprite->angle_z = hi;
         *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_first_trail_sprite_command;
-        p->unk_08.at00.v = (u8 *)obj + 0x40;
+        sprite->source = (u8 *)obj + 0x40;
     }
     obj = allocate_flagged_object_node(0x12);
     if (obj != 0) {
         ((B32_818CF0E8_S_818CF0E8_5 *)obj)->unk_22 = 1;
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-        flags = p->unk_14 | 0xC;
-        p->unk_10 = 0x60;
-        p->unk_14 = flags;
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
-        p->unk_02 = pos->x.w.i;
-        p->unk_06 = pos->y.w.i;
-        p->unk_08.at02.v = pos->z.w.i;
-        p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
-        p->unk_1E = 0x1000;
-        p->unk_1C = 0x1000;
-        p->unk_06 = -2;
-        p->unk_0C = gfx->color.c.r;
-        p->unk_0D = gfx->color.c.g;
-        p->unk_0E = gfx->color.c.b;
+        sprite = obj->sprite;
+        flags = sprite->flags | 0xC;
+        sprite->tpage_abr = 0x60;
+        sprite->flags = flags;
+        motion = obj->position;
+        motion->x.w.i = pos->x.w.i;
+        motion->y.w.i = pos->y.w.i;
+        motion->z.w.i = pos->z.w.i;
+        sprite = obj->sprite;
+        sprite->scale_y = 0x1000;
+        sprite->scale_x = 0x1000;
+        sprite->depth_bias = -2;
+        sprite->color.c.r = gfx->color.c.r;
+        sprite->color.c.g = gfx->color.c.g;
+        sprite->color.c.b = gfx->color.c.b;
         hi = rand() & 0xFFF;
-        p->unk_1A = hi;
+        sprite->angle_z = hi;
         *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_second_sparkle_sprite_commands;
-        p->unk_08.at00.v = (u8 *)obj + 0x40;
+        sprite->source = (u8 *)obj + 0x40;
     }
     gfx->angle_z = rand() & 0xFFF;
 }
@@ -816,13 +818,13 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
 extern B32_818CFB74_PackedTemplate chasing_star_sprite_commands_template;
 
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
-void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Vec12 *position, B32_818CFB74_Graphic *graphic)
+void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition *position, SpriteFrameState *graphic)
 {
     B32_818CFB74_ShortVec delta;
     B32_818CFB74_PackedOffsets offsets;
     B32_818CFB74_Entity *entity;
-    B32_818CFB74_EntityHeader *header;
-    B32_818CFB74_Vec12 *source;
+    ObjectNodeHeader *header;
+    ObjectPosition *source;
     B32_818CFB74_Spawned *spawn;
     u16 next_state;
     u16 source_z;
@@ -836,13 +838,13 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
     entity = state->entity0;
     offsets = sprite_route_direction_offsets;
     state_index = state->stateA;
-    header = (B32_818CFB74_EntityHeader *)((u8 *)entity - 0x20);
-    source = header->source8;
+    header = NODE_HEADER(entity);
+    source = header->position;
     switch (state_index) {
     case 0:
-        graphic->flagsC = 0x00808080;
-        graphic->scale1E = 0x1000;
-        graphic->scale1C = 0x1000;
+        graphic->color.word = 0x00808080;
+        graphic->scale_y = 0x1000;
+        graphic->scale_x = 0x1000;
         select_record_entry_and_value(graphic, directional_sprite_entries, 0);
         flags = entity->flags2A;
         linked_point_effect_updated[0] = 1;
@@ -853,24 +855,24 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
         state->stateA = next_state;
 
     case 1:
-        flags_or_result = get_sprite_attachment_vector(header->componentC->unk8,
-            header->componentC, &delta, 0);
+        flags_or_result = get_sprite_attachment_vector(header->sprite->source,
+            header->sprite, &delta, 0);
         if (flags_or_result == 0) {
-            if (!(header->componentC->flags14 & 0x8000)) {
+            if (!(header->sprite->flags & 0x8000)) {
                 break;
             }
         }
-        position->x = source->x;
-        position->y = source->y;
-        source_z = source->z;
-        position->z = source_z;
+        position->x.w.i = source->x.w.i;
+        position->y.w.i = source->y.w.i;
+        source_z = source->z.w.i;
+        position->z.w.i = source_z;
 
-        if (!(header->componentC->flags14 & 0x8000)) {
-            position->x += delta.x;
-            position->y += delta.y;
-            position->z += delta.z;
+        if (!(header->sprite->flags & 0x8000)) {
+            position->x.w.i += delta.x;
+            position->y.w.i += delta.y;
+            position->z.w.i += delta.z;
         } else {
-            position->z = source_z - 64;
+            position->z.w.i = source_z - 64;
         }
 
         advance = *state->flags4 & 0x80;
@@ -882,13 +884,13 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
 
     case 2:
     {
-        B32_818CFB74_RoomData *room;
+        SpriteFrameState *room;
         B32_818CFB74_SpawnData *data;
         s32 coord_or_variant;
         s32 offset_x;
         s32 offset_y;
         s16 steps;
-        s32 *path_position;
+        ObjectPosition *path_position;
         s32 path_z;
 
         spawn = allocate_flagged_object_node(0x12);
@@ -905,26 +907,26 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             data->ownerIndex15 = state->index9;
             data->variant16 = state->variant7E;
 
-            room = (B32_818CFB74_RoomData *)((B32_818CFB74_EntityHeader *)((u8 *)entity - 0x20))->componentC;
-            state->valueA0 = room->x24 + (u8)dir_step_x[(s16)state->variant7E];
+            room = NODE_HEADER(entity)->sprite;
+            state->valueA0 = room->tile_x + (u8)dir_step_x[(s16)state->variant7E];
             coord_or_variant = (s16)state->variant7E;
-            state->valueA1 = room->y25 + (u8)dir_step_y[coord_or_variant];
+            state->valueA1 = room->tile_y + (u8)dir_step_y[coord_or_variant];
 
             if (entity->path60 != 0) {
                 s32 target_coord;
                 data->startX38 = (s8)entity->startX72;
                 data->startY3A = (s8)entity->startY73;
-                data->targetX3C = room->x24;
-                data->targetY3E = room->y25;
+                data->targetX3C = room->tile_x;
+                data->targetY3E = room->tile_y;
                 data->active8 = 1;
 
                 flags_or_result = (u32)((s8)entity->startX72);
-                target_coord = room->x24;
+                target_coord = room->tile_x;
                 if ((s32)flags_or_result != target_coord) {
                     flags_or_result = (u32)(((s32)flags_or_result) - (target_coord));
                 } else {
                     flags_or_result = (u32)((s8)entity->startY73);
-                    target_coord = room->y25;
+                    target_coord = room->tile_y;
                     flags_or_result = (u32)(((s32)flags_or_result) - (target_coord));
                 }
                 if ((s32)flags_or_result < 0) {
@@ -933,12 +935,12 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
                     data->step2 = (s32)flags_or_result * 2;
                 }
 
-                path_position = (s32 *)((B32_818CFB74_EntityHeader *)((u8 *)entity->path60 - 0x20))->source8;
+                path_position = NODE_HEADER(entity->path60)->position;
                 steps = data->step2;
                 if (steps != 0) {
-                    path_z = path_position[2];
+                    path_z = path_position->z.v;
                     data->dx54 =
-                        (path_z - ((s32 *)position)[2] + (s32)0xFF800000) /
+                        (path_z - position->z.v + (s32)0xFF800000) /
                         (steps - 1);
                 }
             } else {
@@ -951,20 +953,20 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             spawn->update10 = update_chasing_star_effect;
             register_node(spawn, project_sprite_chain);
             graphic = spawn->graphicC;
-            graphic->field10 = 0;
-            graphic->flags14 |= 0xC;
+            graphic->tpage_abr = 0;
+            graphic->flags |= 0xC;
             spawn_position = spawn->position8;
-            spawn_position->x.v = ((s32 *)position)[0];
-            spawn_position->y.v = ((s32 *)position)[1];
-            spawn_position->z.v = ((s32 *)position)[2];
+            spawn_position->x.v = position->x.v;
+            spawn_position->y.v = position->y.v;
+            spawn_position->z.v = position->z.v;
             graphic = spawn->graphicC;
-            ((u8 *)graphic)[0xE] = 0x80;
-            ((u8 *)graphic)[0xD] = 0x80;
-            ((u8 *)graphic)[0xC] = 0x80;
-            graphic->scale1E = 0x1000;
-            graphic->scale1C = 0x1000;
+            graphic->color.c.b = 0x80;
+            graphic->color.c.g = 0x80;
+            graphic->color.c.r = 0x80;
+            graphic->scale_y = 0x1000;
+            graphic->scale_x = 0x1000;
             data->template20 = chasing_star_sprite_commands_template;
-            graphic->unk8 = &data->template20;
+            graphic->source = &data->template20;
             state->spawnA8 = spawn;
             state->savedPositionAC = spawn_position;
             state->sentinel88 = 99;
@@ -982,9 +984,9 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             if (spawn->flags1E & 0x8000) {
                 state->sentinel88 = 0;
             } else {
-                ((s32 *)position)[0] = spawn_position->x.v;
-                ((s32 *)position)[1] = spawn_position->y.v;
-                ((s32 *)position)[2] = spawn_position->z.v;
+                position->x.v = spawn_position->x.v;
+                position->y.v = spawn_position->y.v;
+                position->z.v = spawn_position->z.v;
             }
         }
         advance = state->advance86;

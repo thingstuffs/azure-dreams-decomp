@@ -39,7 +39,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     ActorRecord *active_object;
     ActorRecord *copy_object;
     SpriteFrameState *target_sprite;
-    u8 *action_status;
+    DungeonGlobalStatus *action_status;
     s32 use_shared_object;
 
     special_mode = 0;
@@ -108,11 +108,10 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                     actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                target_x = (s32)scan_actor_along_heading(actor,
+                actor->target = scan_actor_along_heading(actor,
                     sprite->tile_x,
                     sprite->tile_y,
                     actor->facing, 0x10);
-                actor->target = (void *)target_x;
                 target_x = __builtin_abs(actor->target_tile_x);
                 target_y = __builtin_abs(actor->target_tile_y);
                 actor->target_tile_x = target_x;
@@ -186,11 +185,11 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                 0);
         }
 
-        action_status = (u8 *)&g_dungeon_status.turn_scale;
-        if (((ObjectNodeHeader *)action_status)->sprite != 0) {
+        action_status = &g_dungeon_status;
+        if (action_status->active_actor != 0) {
             break;
         }
-        ((DungeonGlobalStatus *)action_status)->activity_counts.parts.pending_action_count--;
+        action_status->activity_counts.parts.pending_action_count--;
         body->unk_8C.run = &golem_action_continuation_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;

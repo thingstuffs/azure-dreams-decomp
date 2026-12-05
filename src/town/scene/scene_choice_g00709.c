@@ -12,12 +12,12 @@ void invoke_handler_with_code_79_e(void) {
 void prepare_progress_choice_table(void)
 {
     void *choices[2] = { &D_8001AB94, &D_8001ABE8 };
-    void *town = *(void **)((s8 *)*(void **)((s8 *)(&town_scene_root)) + 0x40);
+    TownProgressState *town = town_scene_root->event_data;
 
     invoke_alternate_handler_with_code_780();
     invoke_handler_with_code_79_e();
     if (get_script_flag_mask(D_8001A91E) == 0) {
         clear_script_flag_bit(F_sbs22_pad39);
     }
-    D_8001B320 = choices[*(s32 *)((s8 *)town + 0xB0)];
+    D_8001B320 = choices[town->unk_B0];
 }

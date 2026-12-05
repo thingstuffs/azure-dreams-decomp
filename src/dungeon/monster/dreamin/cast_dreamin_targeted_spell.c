@@ -18,12 +18,6 @@
 
    /* arg2 in cast_dreamin_targeted_spell */
 
-typedef struct S_80172870_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172870_7;   /* block in cast_dreamin_targeted_spell */
-
 
 
 extern u8 dreamin_action_continuation_address[];
@@ -39,7 +33,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
     s16 special_mode;
     ActorRecord *target;
     s32 wait_frames;
-    ObjectNodeHeader *action_counters;
+    DungeonGlobalStatus *action_counters;
     SpriteFrameState *target_sprite;
 
     special_mode = 0;
@@ -173,11 +167,11 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
                     0);
             }
         }
-        action_counters = (u8 *)&g_dungeon_status.turn_scale;
-        if (action_counters->sprite != 0) {
+        action_counters = &g_dungeon_status;
+        if (action_counters->active_actor != 0) {
             return;
         }
-        ((S_80172870_7 *)action_counters)->unk_0A = ((S_80172870_7 *)action_counters)->unk_0A - 1;
+        action_counters->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         action_state->unk_8C.address = dreamin_action_continuation_address;
         advance_status_timers(actor);

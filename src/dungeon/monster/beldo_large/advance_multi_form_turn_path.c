@@ -37,7 +37,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
     behavior = actor->unk_AC.parts.mode;
     switch (behavior) {
     case 0:
-        if (*(u8 **)&sprite->frameTable != beldo_large_frame_set_10) {
+        if (sprite->frameTable != beldo_large_frame_set_10) {
             (sprite->frameTable) = beldo_large_frame_set_10;
             select_sprite_entry(sprite,
                 beldo_large_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
@@ -45,7 +45,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         }
         break;
     case 1:
-        if (*(u8 **)&sprite->frameTable != beldo_large_frame_set) {
+        if (sprite->frameTable != beldo_large_frame_set) {
             (sprite->frameTable) = beldo_large_frame_set;
             select_sprite_entry(sprite,
                 beldo_large_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
@@ -53,7 +53,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         }
         break;
     case 2:
-        if (*(u8 **)&sprite->frameTable != beldo_large_frame_set_15) {
+        if (sprite->frameTable != beldo_large_frame_set_15) {
             (sprite->frameTable) = beldo_large_frame_set_15;
             select_sprite_entry(sprite,
                 beldo_large_frame_set_15[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
@@ -61,7 +61,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         }
         break;
     case 3:
-        if (*(u8 **)&sprite->frameTable != beldo_large_frame_set_16) {
+        if (sprite->frameTable != beldo_large_frame_set_16) {
             (sprite->frameTable) = beldo_large_frame_set_16;
             select_sprite_entry(sprite,
                 beldo_large_frame_set_16[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],

@@ -38,7 +38,7 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
 
     i = 0;
     do {
-        object = *(void **)(((u8 *)dungeon_actor_ring_anchor) + (i * 4) + 0xAC);
+        object = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

@@ -321,7 +321,7 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
                 primary_seen_base[0x10] = (u8) seen_mark;
             }
             result_primary_data = (void *)result + (result_primary * 3);
-            element_mask = (s16) find_slot_by_item_group(donor, result_primary_data->unk_08);
+            element_mask = (s16) find_slot_by_item_group((ActorRecord *)donor, result_primary_data->unk_08);
             if (element_mask >= 0) {
                 donor_seen[element_mask] = (u8) seen_mark;
                 donor_ability = (void *)donor + (element_mask * 3);
@@ -363,7 +363,7 @@ merge_donor_primary:
             }
             if (*visited_slot == 0) {
                 donor_primary_data = (void *)donor + (donor_primary * 3);
-                merge_out = (u8 *)find_slot_by_item_group(result, donor_primary_data->unk_08);
+                merge_out = (u8 *)find_slot_by_item_group((ActorRecord *)result, donor_primary_data->unk_08);
                 if (((s16)merge_out) >= 0) {
                     merge_buffer[((s16)merge_out)] = 1;
                 }
@@ -436,7 +436,7 @@ merge_donor_primary:
                     key_source = result;
                 }
                 merge_key = ((S_800277F4_10 *)((key_source + ability_offset)))->unk_08;
-                other_match = find_slot_by_item_group(other, merge_key);
+                other_match = find_slot_by_item_group((ActorRecord *)other, merge_key);
                 if (other_match >= 0) {
                     other_data = (u8 *)result_seen;
                     if (source_side == 0) {

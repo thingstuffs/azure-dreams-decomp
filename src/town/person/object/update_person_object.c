@@ -22,7 +22,7 @@ void update_person_object(void *object_arg, s32 update_ctx, SpriteFrameState *di
     s32 frame_index;
     s8 *active_flag;
 
-    if (classify_object_against_bounds(object_arg, (void *)(update_ctx)) != 0) {
+    if (classify_object_against_bounds((TownObjectRecord *)object_arg, (void *)(update_ctx)) != 0) {
         unlink_scene_list_node(object_arg);
         active_flag = object->unk_98.as_ps8;
         if (active_flag != 0) {

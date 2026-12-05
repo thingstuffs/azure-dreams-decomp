@@ -22,7 +22,7 @@ void advance_tyrant_attack_animation(T_801727CC_Obj0 *action, ObjectPosition *co
         if (sprite->flags & 0x8000) {
             action->field9B = 0xFF;
             sprite->flags |= 0x6000;
-            resolve_attack_damage_and_effects(actor, sprite, actor->field2A, 1);
+            resolve_attack_damage_and_effects((ActorRecord *)actor, sprite, actor->field2A, 1);
             return;
         }
         if (action->field98 & 0x8000) {
@@ -41,7 +41,7 @@ void advance_tyrant_attack_animation(T_801727CC_Obj0 *action, ObjectPosition *co
         if ((ticks_left << 16) > 0)
             return;
         play_sound_if_enabled(0x809);
-        resolve_attack_damage_and_effects(actor, sprite, actor->field2A, 1);
+        resolve_attack_damage_and_effects((ActorRecord *)actor, sprite, actor->field2A, 1);
         action->field9B = 0xFF;
         return;
     case 0xFF:

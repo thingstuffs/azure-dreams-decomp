@@ -13,7 +13,7 @@ void run_callbacks_unless_suppressed(void *object, ObjectPosition *position)
     TownObjectRecord *body = object;
     u8 *status_byte;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_against_bounds(body, position) != 0) {
         status_byte = body->spawn_active;
         if (status_byte != 0) {
             *status_byte = 0;

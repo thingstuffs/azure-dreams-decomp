@@ -29,6 +29,7 @@
 void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 *action_data;
+    SpriteFrameState *target_sprite;
     s32 phase;
     s32 is_special;
     ActorRecord *target;
@@ -85,15 +86,15 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
             if (x != 0) {
                 target = primary_actor_record;
                 actor->target = target;
-                phase = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
-                actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else if (item_action_definitions[*action_data].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
-                    phase = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
-                    actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
+                    target_sprite = NODE_HEADER(target)->sprite;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
                 actor->target =

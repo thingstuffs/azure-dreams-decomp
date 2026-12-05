@@ -24,8 +24,8 @@ typedef struct DungeonSlot {
 extern DungeonSlot *familiar_record_slots[];
 
 /* Check the forward tile and selected slot, then clear the actor action flags on success. */
-s32 check_familiar_deployment_placement(void *actor_arg, void *unused, void *position_arg, s16 *out_x, s16 *out_y, void *target) {
-    SpriteFrameState *position = position_arg;
+s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct SpriteFrameState *sprite_arg, s16 *out_x, s16 *out_y, void *target) {
+    SpriteFrameState *position = sprite_arg;
     PlayerRecord *actor = actor_arg;
     s32 shifted_result;
     s16 next_y;

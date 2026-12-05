@@ -282,7 +282,7 @@ s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPo
 struct RectangleCopy;
 
 /* Processes linked entries with position values staged in scratchpad memory. */
-s32 queue_linked_rectangles_at_position(void *entry_data, void *initial_position) {
+s32 queue_linked_rectangles_at_position(void *entry_data, struct ObjectPosition *initial_position) {
     ObjectPosition *position = initial_position;
     register RectangleCopy *data = entry_data;
     register SpriteQuadScratch *scratch = SPRITE_SCRATCH;

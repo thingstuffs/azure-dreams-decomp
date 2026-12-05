@@ -27,7 +27,7 @@ void leave_map_screen_and_release_objects(void)
 
     i = 0;
     do {
-        object = *(void **)(((u8 *)dungeon_actor_ring_anchor) + 0xAC + i * 4);
+        object = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

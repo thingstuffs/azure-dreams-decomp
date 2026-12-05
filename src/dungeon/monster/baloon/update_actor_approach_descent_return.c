@@ -125,7 +125,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                 if (actor->level >= current_dungeon_floor) {
                     slot = 0;
                     do {
-                        companion = *(ActorRecord **)(((u8 *)dungeon_actor_ring_anchor) + 0xAC + slot * 4);
+                        companion = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[slot];
                         if ((companion != 0) && (companion != actor)) {
                             companion_type = get_entity_class(companion);
                             create_orbiting_teleport_effect(companion, actor_event_values[companion_type], (s16)slot, 0);

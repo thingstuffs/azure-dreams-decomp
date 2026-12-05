@@ -13,7 +13,7 @@
 #include "shared/dungeon_height_query.h"
 
 /* Fade the primitive color by one step and flag completion when the counter reaches zero. */
-void update_stepped_rgb_flash(T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *primitive)
+void update_stepped_rgb_flash(T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     u16 steps_left;
     u8 red;
@@ -22,9 +22,9 @@ void update_stepped_rgb_flash(T_8017121C_S_8017121C_0 *fade_state, ObjectPositio
     red = fade_state->unk_00 - 0x40;
     fade_state->unk_00 = red;
     fade_state->unk_01 = (u8)(fade_state->unk_01 - 0x40);
-    primitive->color.c.r = red;
-    primitive->color.c.g = fade_state->unk_01;
-    primitive->color.c.b = fade_state->unk_02;
+    sprite->color.c.r = red;
+    sprite->color.c.g = fade_state->unk_01;
+    sprite->color.c.b = fade_state->unk_02;
     steps_left = fade_state->unk_18 - 1;
     fade_state->unk_18 = steps_left;
     if ((steps_left << 0x10) <= 0) {
@@ -409,7 +409,9 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
 /* Creates an effect at an offset position with randomized attributes and motion. */
 void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *position, void *unused_sprite, void *unused_actor) {
     ObjectPosition *source_pos;
+    ObjectNodeHeader *node;
     s32 obj_or_angle;
+    SpriteFrameState *effect_sprite;
     s32 data_or_speed;
     T_80171790_S_80171790_0 *effect_state;
     void *init_obj;
@@ -418,34 +420,32 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
     u8 random_byte_2;
 
     source_pos = position;
-    obj_or_angle = (s32) allocate_flagged_object_node(0x212);
-    if (obj_or_angle != 0) {
-        init_obj = (void *) obj_or_angle;
-        effect_state = (void *) obj_or_angle + 0x20;
+    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    if (node != 0) {
+        init_obj = node;
+        effect_state = NODE_BODY(node);
         effect_state->unk_18 = 6;
         effect_state->unk_1A = 6;
-        ((T_80171790_S_80171790_1 *)((void *) obj_or_angle))->unk_10 = &update_saved_rgb_fade;
+        node->update_callback = &update_saved_rgb_fade;
         register_node(init_obj, ((s32 *)update_rotating_actor_aura));
-        data_or_speed = (s32) ((T_80171790_S_80171790_1 *)((void *) obj_or_angle))->unk_0C;
-        ((SpriteFrameState *)data_or_speed)->tpage_abr = 0x60;
-        ((SpriteFrameState *)data_or_speed)->flags =
-            (u16) (((SpriteFrameState *)data_or_speed)->flags | 0xC);
-        effect_pos = ((T_80171790_S_80171790_1 *)((void *) obj_or_angle))->unk_08;
+        effect_sprite = node->sprite;
+        effect_sprite->tpage_abr = 0x60;
+        effect_sprite->flags = (u16) (effect_sprite->flags | 0xC);
+        effect_pos = node->position;
         effect_pos->x.w.i = ((u16)(source_pos->x.w.i));
         effect_pos->y.w.i = ((u16)(source_pos->y.w.i));
         effect_pos->z.w.i =
             (s16) (((u16)(source_pos->z.w.i)) - 0x50);
-        data_or_speed = (s32) ((T_80171790_S_80171790_1 *)((void *) obj_or_angle))->unk_0C;
-        ((SpriteFrameState *)data_or_speed)->scale_y = 0x1000;
-        ((SpriteFrameState *)data_or_speed)->scale_x = 0x1000;
-        ((SpriteFrameState *)data_or_speed)->color.c.r = rand();
-        ((SpriteFrameState *)data_or_speed)->color.c.g = rand();
-        ((SpriteFrameState *)data_or_speed)->color.c.b = rand();
-        ((T_80171790_S_80171790_1 *)((void *) obj_or_angle))->unk_20 =
-            ((SpriteFrameState *)data_or_speed)->color.c.r;
-        random_byte_1 = ((SpriteFrameState *)data_or_speed)->color.c.g;
+        effect_sprite = node->sprite;
+        effect_sprite->scale_y = 0x1000;
+        effect_sprite->scale_x = 0x1000;
+        effect_sprite->color.c.r = rand();
+        effect_sprite->color.c.g = rand();
+        effect_sprite->color.c.b = rand();
+        effect_state->unk_00 = effect_sprite->color.c.r;
+        random_byte_1 = effect_sprite->color.c.g;
         effect_state->unk_01 = random_byte_1;
-        random_byte_2 = ((SpriteFrameState *)data_or_speed)->color.c.b;
+        random_byte_2 = effect_sprite->color.c.b;
         effect_state->unk_60 = 0;
         effect_state->unk_5C = 0;
         effect_state->unk_58 = 0;

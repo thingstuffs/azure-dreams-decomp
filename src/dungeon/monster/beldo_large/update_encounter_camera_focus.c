@@ -5,6 +5,7 @@
 #include "shared/entity_objects.h"
 #include "shared/game_work.h"
 #include "engine/camera.h"
+#include "engine/camera/interpolation.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large.h"
 
@@ -35,7 +36,7 @@ void update_encounter_camera_focus(Entity *entity) {
     s16 height_slot;
     s32 state = entity->state;
     void *focus_arg;
-    void *offset_arg;
+    CameraRotationTarget *offset_arg;
     s32 transition_ticks;
     u16 previous_state;
 
@@ -58,7 +59,7 @@ void update_encounter_camera_focus(Entity *entity) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, beldo_camera_rotation, 0xA);
+        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 0xA);
         return;
     }
 
@@ -68,7 +69,7 @@ void update_encounter_camera_focus(Entity *entity) {
             return;
         } else {
             focus_arg = beldo_camera_position;
-            offset_arg = beldo_camera_rotation;
+            offset_arg = (CameraRotationTarget *)beldo_camera_rotation;
             previous_state = entity->state;
             transition_ticks = 0x14;
             entity->timer = 0;
@@ -116,7 +117,7 @@ void update_encounter_camera_focus(Entity *entity) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, beldo_camera_rotation, 0xA);
+        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 0xA);
         return;
     }
 
@@ -144,7 +145,7 @@ void update_encounter_camera_focus(Entity *entity) {
         globals->view.slot[0].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
-        set_camera_targets(beldo_camera_position, beldo_camera_rotation, 2);
+        set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 2);
         break;
     }
 
@@ -172,7 +173,7 @@ void update_encounter_camera_focus(Entity *entity) {
             globals->view.slot[0].callback = 0;
             queue_view_slot(1);
             queue_view_slot(0);
-            set_camera_targets(beldo_camera_position, beldo_camera_rotation, 4);
+            set_camera_targets(beldo_camera_position, (CameraRotationTarget *)beldo_camera_rotation, 4);
         }
     }
 

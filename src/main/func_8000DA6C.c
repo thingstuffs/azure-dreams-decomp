@@ -6,6 +6,6 @@
 
 /* Latches card_hardware_status as 4 and returns zero. */
 s32 card_boot_latch_hw_new_card(void) {
-    (*(s32 *)(&card_hardware_status)) = 4;
+    card_hardware_status[0] = 4;
     return 0;
 }

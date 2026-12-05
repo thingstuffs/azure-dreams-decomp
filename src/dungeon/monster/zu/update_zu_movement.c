@@ -1030,7 +1030,7 @@ s32 check_zu_action_ready(ActorRecord *actor, ObjectPosition *primary_context, S
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 update_actor_movement_to_tile(ActorRecord *, void *, void *, ActorRecord *);
+extern s32 update_actor_movement_to_tile(ActorRecord *, struct ObjectPosition *, void *, ActorRecord *);
 
 
 /* Select the bank actor callback when the resident checks succeed. */
@@ -1322,8 +1322,6 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
     s32 state;
     s32 slot_kind;
     s32 special_copy;
-    u8 *item_entry;
-    u8 *item_table;
     ActorRecord *target;
     SpriteFrameState *target_record;
     s32 target_x;
@@ -1391,10 +1389,8 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
                 object->target_tile_x = target_record->tile_x;
                 object->target_tile_y = target_record->tile_y;
             } else {
-                item_table = item_action_definitions;
                 item_id = *item_slot;
-                item_entry = item_table + item_id * 20;
-                if (item_entry[0x12] == 2) {
+                if (item_action_definitions[item_id].kind == 2) {
                     target = object->target;
                     if (target != 0) {
                         target_record = NODE_HEADER(target)->sprite;
@@ -1473,7 +1469,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         object->flags1C = (object->flags1C | (ACTOR_GROUNDED));
         object->flags1C = (object->flags1C | (0x00040000));
 
-        if (*(u8 **)&actor_input->frameTable != zu_default_frames) {
+        if (actor_input->frameTable != zu_default_frames) {
             (actor_input->frameTable) = zu_default_frames;
             select_sprite_entry(actor_input,
                           zu_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
@@ -1837,8 +1833,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         select_sprite_entry(sprite,
             zu_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A = ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A
-        - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         controller->action_phase++;
         return;
     case 1:
@@ -1855,8 +1850,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
             } else {
                 controller->action_timer = 3;
 
-                ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A =
-                    ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A + 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 controller->action_phase++;
             }
             return;
@@ -1929,8 +1923,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         } else {
             controller->action_timer = 3;
 
-            ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A =
-                ((TrailHeightView *)(u8 *)&g_dungeon_status.turn_scale)->unk_0A + 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             controller->action_phase++;
         }
         return;
@@ -1973,7 +1966,7 @@ extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition 
 /* Advances entity animation states and updates the shared activity count. */
 void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectPosition *saved_context;
-    register UnsignedPositionXZView *dungeon_state;
+    register DungeonGlobalStatus *dungeon_state;
     ActorRecord *saved_entity;
     u8 state;
     s32 direction;
@@ -1991,7 +1984,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
     {
         DungeonGlobalStatus *activity_counts;
 
-        if ((((Rec_D_80082E80 *)sprite)->unk_14.at00_u16.v & 0xE000) == 0) {
+        if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
@@ -2018,7 +2011,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             return;
         }
 
-        dungeon_state = (UnsignedPositionXZView *)&g_dungeon_status.turn_scale;
+        dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & 0x1000) {
             return;
         }
@@ -2067,7 +2060,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
         entity->flags1C |= 0x40000;
-        dungeon_state->pending_action_count++;
+        dungeon_state->activity_counts.parts.pending_action_count++;
 
         controller->action_phase++;
         return;
@@ -2076,7 +2069,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
     {
         DungeonGlobalStatus *activity_counts;
 
-        if ((((Rec_D_80082E80 *)sprite)->unk_14.at00_u16.v & 0xE000) == 0) {
+        if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 

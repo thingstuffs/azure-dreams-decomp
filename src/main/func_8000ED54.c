@@ -18,7 +18,7 @@ s32 card_boot_load_slot_metadata(s32 slot) {
     result = 1;
     card_boot_build_slot_path(record_data, slot);
     source_id = &card_directory_counts[0];
-    if ((*(s32 *)(&card_selected_channel_alias)) != 0) {
+    if (card_selected_channel_alias[0] != 0) {
         source_id = &card_directory_counts[1];
     }
     lookup_result = card_boot_has_directory_name_prefix(*source_id, (u8 *)record_data + 5);

@@ -45,18 +45,17 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     if (town_event_state->dispatchState == 0) {
         second_or_base = 0x80010000;
         page = (void *)second_or_base;
-        (*(UseValue *)((u8 *)page->scene_root->services + 0x2EC))(
+        page->scene_root->services->callback_2EC(
             (*(s16 *)((indexed_values.value)
-                + (*(GetIndex *)((u8 *)page->scene_root->services
-                + 0x2D4))(0) * 2)),
+                + page->scene_root->services->callback_2D4(0) * 2)),
             0x100);
 
-        (*(CallPair *)((u8 *)page->scene_root->services + 0x2F8))(0x27, 0x200);
+        page->scene_root->services->callback_2F8(0x27, 0x200);
 
         /* BYTES: The named scene-root load changes the script store's compiler output. */
         (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
 
-        if ((*(GetIndex *)((u8 *)page->scene_root->services + 0x2D4))(0) == 2) {
+        if (page->scene_root->services->callback_2D4(0) == 2) {
             *(*(GetHalfword *)((u8 *)page->scene_root->services + 0x314))(0xC20,
                 0x4A0) = 0x25;
 

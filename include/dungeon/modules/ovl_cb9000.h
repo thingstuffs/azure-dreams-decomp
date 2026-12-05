@@ -19,7 +19,7 @@ void dispatch_block_turn_actions_slot_f(ActorRecord *state, ObjectPosition *moti
 void begin_block_hop_slot_f(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 void finish_block_tile_move_slot_f(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_spell_slot_f(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
-    CL_CB9000_80172BCC_S_func_80C953CC_4 *actor);
+    struct ActorRecord *actor);
 void create_gray_fading_sprite_slot_f(void *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_f(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_f(void *point, struct ObjectPosition *position, SpriteFrameState *color);

@@ -34,12 +34,6 @@ typedef struct Copy48 {
 
    /* target in advance_actor_item_action */
 
-typedef struct S_80173A60_9 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80173A60_9;   /* global in advance_actor_item_action */
-
 /* Advances an actor's item action, spawning its visual effect and restoring idle state. */
 /* Starts a targeted spell, creates a directional sprite copy at frame 3, signals it at frame 19, then
  * updates status. */
@@ -122,11 +116,10 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 s32 offset_y;
 
                 s32 abs_x;
-                offset_x = (s32)scan_actor_along_heading(actor,
+                actor->target = scan_actor_along_heading(actor,
                                        sprite->tile_x,
                                        sprite->tile_y,
                                        actor->facing, 0x10);
-                actor->target = (void *)offset_x;
                 abs_x = abs(actor->target_tile_x);
                 offset_y = abs(actor->target_tile_y);
                 actor->target_tile_x = abs_x;
@@ -250,17 +243,17 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
     case 3:
     {
-        S_80173A60_9 *action_status;
+        DungeonGlobalStatus *action_status;
 
-        action_status = ((S_80173A60_9 *)(&g_dungeon_status));
-        if (action_status->unk_0C != 0) {
+        action_status = &g_dungeon_status;
+        if (action_status->active_actor != 0) {
             return;
         }
         actor_state->action_timer = 0;
-        if (action_status->unk_0C != 0) {
+        if (action_status->active_actor != 0) {
             return;
         }
-        action_status->unk_0A--;
+        action_status->activity_counts.parts.pending_action_count--;
         actor_state->unk_8C.handler = update_actor_turn_and_action;
         advance_status_timers(actor);
         actor->target_tile_y = 0;

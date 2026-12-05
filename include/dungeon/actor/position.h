@@ -43,7 +43,7 @@ s32 interpolate_actor_to_terrain_tile(struct ActorRecord *move_state, ObjectPosi
 void move_actor_to_destination_tile(Rec_func_8008ACDC_arg0 *actor, ObjectPosition *motion, SpriteFrameState *destination, void *context);
 
 /* update_actor_movement_to_tile.c */
-s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
+s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 
 /* Body of the status panel create_actor_status_panel attaches above an actor (allocate_list_node flags 0x12):
  * update_attached_effect_position updates it and transform_linked_quad_batches draws it, reading the first two

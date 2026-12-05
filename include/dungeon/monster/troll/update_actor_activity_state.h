@@ -80,9 +80,9 @@ extern s32 update_actor_transform_from_parent(T_801759A0_Obj0 *, void *, void *,
 extern u8 troll_kind13_recovery_frames[];
 extern u8 troll_kind14_recovery_frames[];
 extern u8 troll_kind15_recovery_frames[];
-extern s32 troll_stored_path_frames;
-extern s32 troll_frame_set;
-extern s32 troll_frame_set_4;
+extern u8 troll_stored_path_frames[];
+extern u8 troll_frame_set[];
+extern u8 troll_frame_set_4[];
 
 
 

@@ -99,7 +99,7 @@ extern void *familiar_record_slots[];
 extern D_800E3E48_Entry familiar_record_storage[];
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
-s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, void *actor) {
+s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor) {
     s32 effect_flags;
     s16 actor_slot16;
     s16 fade_ticks;
@@ -134,10 +134,10 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     register void *state4_result;
     s32 flags_mask;
 
-    actor_flags = ((Rec_D_80082E80 *)actor)->unk_14.at00_s32.v;
+    actor_flags = actor->flags14;
     if (actor_flags & 0x20000000) {
-        ((Rec_D_80082E80 *)actor)->unk_14.at00_s32.v = actor_flags | 0x400000;
-        begin_actor_flagged_action(state, unused_context, visual, actor);
+        actor->flags14 = actor_flags | 0x400000;
+        begin_actor_flagged_action(state, unused_context, visual, (EntityRec *)actor);
         return 0;
     }
 
@@ -147,7 +147,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     {
         register s32 next_state;
 
-        if (((Rec_D_80082E80 *)actor)->unk_43 != 0xFD) {
+        if (actor->town_monster_slot != 0xFD) {
             if ((has_active_actor_or_pending_action(actor) << 0x10) != 0) {
                 break;
             }
@@ -161,10 +161,10 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     }
 
     case 3:
-        if (((Rec_D_80082E80 *)actor)->unk_1C.at00_s32.v & 0x80000) {
+        if (actor->flags1C & 0x80000) {
             clear_player_linked_action_flags();
         }
-        if (((Rec_D_80082E80 *)actor)->unk_43 < 0x40U) {
+        if (actor->town_monster_slot < 0x40U) {
             s32 event_index;
             s32 event_mode;
 
@@ -186,7 +186,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         visual->tpage_abr = 0x20;
         visual->flags |= 0xC;
         state->action_timer = 0x10;
-        ((Rec_D_80082E80 *)actor)->unk_1C.at00_s32.v |= 0x10000000;
+        actor->flags1C |= 0x10000000;
         state->action_phase++;
         break;
 
@@ -211,7 +211,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         event_source = get_unused_text_buffer();
         event_arg = write_text_byte_and_advance(8, event_source);
-        state_or_type = ((Rec_D_80082E80 *)actor)->unk_43;
+        state_or_type = actor->town_monster_slot;
         if (state_or_type == 0xFF) {
             state4_result = append_entity_display_text(actor, event_arg);
             state4_event = &summoned_creature_removed_message;
@@ -229,7 +229,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             (*state4_global)--;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        mark_owned_linked_actor_actions(actor);
+        mark_owned_linked_actor_actions((struct Entity *)actor);
         actor_slot4 = (s16)find_linked_object_slot_index(actor);
         if (actor_slot4 >= 0) {
             void *actor_base4;
@@ -241,7 +241,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         globals_page4 = (void *)0x800E0000;
         if (((S_800AB778_22 *)globals_page4->unk_3D7C)->unk_110 != NULL) {
-            decrement_monster_entry_count(((Rec_D_80082E80 *)actor)->unk_12.at01_u8.v, 3);
+            decrement_monster_entry_count(actor->species, 3);
             object_id4 =
                 ((DungeonItemEntry *)(((S_800AB778_22 *)globals_page4->unk_3D7C)->unk_110))->flags & 0x1F;
             object_slot4 = &familiar_record_slots[object_id4];
@@ -251,10 +251,10 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             *object_slot4 = NULL;
             clear_item_slot(globals4->unk_110);
         } else {
-            decrement_monster_entry_count(((Rec_D_80082E80 *)actor)->unk_12.at01_u8.v, 2);
+            decrement_monster_entry_count(actor->species, 2);
         }
         if ((get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
-            effect_actor_flags = ((Rec_D_80082E80 *)actor)->unk_1C.at00_s32.v;
+            effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = 0x3000;
@@ -269,7 +269,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
              */
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
-        unlink_entity_node(actor);
+        unlink_entity_node((struct EntityLinkNode *)actor);
         NODE_HEADER(actor)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         state4_count = g_dungeon_status.activity_counts.parts.pending_action_count;
@@ -283,22 +283,22 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         return 0;
 
     case 16:
-        ((Rec_D_80082E80 *)actor)->unk_14.at00_s32.v = actor_flags | 0x4000;
+        actor->flags14 = actor_flags | 0x4000;
         flags_mask = actor_flags & 0x4000;
         adjust_source_value_and_finalize(actor, dungeon_actor_returned_to_town_tail_message);
         if (flags_mask == 0) {
-            ((Rec_D_80082E80 *)actor)->unk_14.at00_s32.v &= ~0x4000;
+            actor->flags14 &= ~0x4000;
         }
-        mark_owned_linked_actor_actions(actor);
-        actor_type = ((Rec_D_80082E80 *)actor)->unk_43;
-        ((Rec_D_80082E80 *)actor)->unk_44 = 0;
+        mark_owned_linked_actor_actions((struct Entity *)actor);
+        actor_type = actor->town_monster_slot;
+        actor->unk_44 = 0;
         if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-            ((Rec_D_80082E80 *)actor)->unk_12.at01_u8.v = ((Rec_D_80082E80 *)actor)->unk_A8;
+            actor->species = ((Rec_D_80082E80 *)actor)->unk_A8;
         }
         template_base = 0x80010A80;
         template_index = actor_type;
-        build_entity_slot_snapshot(&((u8 *)template_base)[template_index * 0x54], actor);
-        decrement_monster_entry_count(((Rec_D_80082E80 *)actor)->unk_12.at01_u8.v, 3);
+        build_entity_slot_snapshot(&((u8 *)template_base)[template_index * 0x54], (struct S_800422DC_Other *)actor);
+        decrement_monster_entry_count(actor->species, 3);
         actor_slot16 = find_linked_object_slot_index(actor);
         if (actor_slot16 >= 0) {
             void *actor_base16;
@@ -318,7 +318,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         *object_slot16 = NULL;
         clear_item_slot(globals16->unk_110);
         if ((get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
-            effect_actor_flags = ((Rec_D_80082E80 *)actor)->unk_1C.at00_s32.v;
+            effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = 0x3000;
@@ -333,7 +333,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
              */
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
-        unlink_entity_node(actor);
+        unlink_entity_node((struct EntityLinkNode *)actor);
         update_flags = &object_flag_block.flags;
         NODE_HEADER(actor)->flags |= 0x8000;
         *update_flags |= OBJECT_REMOVE_PENDING;

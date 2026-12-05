@@ -108,7 +108,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
             facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing + 0x100) >> 9) & 7;
             state_or_facing = (s16) facing;
             if (actor_arg->sprite_direction != state_or_facing) {
-                select_indirect_table_entry(object_arg, *(((SpriteAnimationTableView *)object_arg)->frame_table + state_or_facing),
+                select_indirect_table_entry(object_arg, *(((u8 *)object_arg->frameTable) + state_or_facing),
                     object_arg->frame_index);
                 actor_arg->sprite_direction = facing;
             }
@@ -137,7 +137,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     anim_flags = actor_arg->action_state_flags;
                     if (anim_flags & 0x8000) {
                         actor_arg->action_state_flags = (u16) (anim_flags & 0x7FFF);
-                        anim_table = ((SpriteAnimationTableView *)object_arg)->frame_table;
+                        anim_table = object_arg->frameTable;
                         if (anim_table == kid_alt_direction_frames) {
                             object_arg->frameTable = kid_direction_frames;
                             frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
@@ -166,7 +166,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     }
                     if (object_arg->flags & 0x6000) {
                         actor_arg->action_state_flags = (u16) (actor_arg->action_state_flags | 0x8000);
-                        if (((SpriteAnimationTableView *)object_arg)->frame_table == kid_direction_frames) {
+                        if (object_arg->frameTable == kid_direction_frames) {
                             actor_arg->unk_A8 = 0;
                         }
                     }
@@ -234,7 +234,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     hidden_anim_flags = actor_arg->action_state_flags;
                     if (hidden_anim_flags & 0x8000) {
                         actor_arg->action_state_flags = (u16) (hidden_anim_flags & 0x7FFF);
-                        hidden_anim_table = ((SpriteAnimationTableView *)object_arg)->frame_table;
+                        hidden_anim_table = object_arg->frameTable;
                         if (hidden_anim_table == kid_alt_direction_frames) {
                             object_arg->frameTable = kid_direction_frames;
                             frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
@@ -263,7 +263,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     }
                     if (object_arg->flags & 0x6000) {
                         actor_arg->action_state_flags = (u16) (actor_arg->action_state_flags | 0x8000);
-                        if (((SpriteAnimationTableView *)object_arg)->frame_table == kid_direction_frames) {
+                        if (object_arg->frameTable == kid_direction_frames) {
                             actor_arg->unk_A8 = 0;
                         }
                     }

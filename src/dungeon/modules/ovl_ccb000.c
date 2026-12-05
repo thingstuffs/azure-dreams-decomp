@@ -453,15 +453,15 @@ void advance_block_path_slot_c(ActorRecord *motion, ObjectPosition *update_param
     heading = get_rounded_facing_and_rounding_flag(
         old_x,
         old_y,
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + state->unk_8A))->unk_74,
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + state->unk_8A))->unk_7C,
+        state->path_x[state->unk_8A],
+        state->path_y[state->unk_8A],
         &rounding_owner->action_state_flags);
     move_result = check_movement_clearance_and_height(heading, entity, state, 0x20);
 
     entity->tile_x =
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + state->unk_8A))->unk_74;
+        state->path_x[state->unk_8A];
     entity->tile_y =
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + state->unk_8A))->unk_7C;
+        state->path_y[state->unk_8A];
     state->unk_8A++;
 
     new_x = entity->tile_x;
@@ -578,11 +578,11 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
                     TileObject *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
-                        ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
+                        (actor_data->approach_direction + ((s16)target_facing >> 9)) & 7;
                     target_x = target_position->tile_position.parts.tile_x +
-                        *(u16 *)((u8 *)dir_step_x + offset_index);
+                        (u16)dir_step_x[offset_index];
                     target_y = target_position->tile_position.parts.tile_y +
-                        *(u16 *)((u8 *)dir_step_y + offset_index);
+                        (u16)dir_step_y[offset_index];
                 }
 
                 if (position_data->tile_x == (u16)target_x &&
@@ -678,8 +678,8 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
 
             actor_data->facing = trial_angle;
             /* remember the cell in the actor's trail of visited cells */
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x74] = position_data->tile_x;
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x7C] = position_data->tile_y;
+            actor_data->path_x[actor_data->movement_queue_state & 0x7F] = position_data->tile_x;
+            actor_data->path_y[actor_data->movement_queue_state & 0x7F] = position_data->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
@@ -821,7 +821,7 @@ void begin_block_attack_slot_c(ActorRecord *state, ObjectPosition *position, Spr
 }
 
 /* Checks actor proximity and dungeon activity, dispatching movement or reporting readiness for an action. */
-s32 check_block_action_ready_slot_c(void *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg) {
+s32 check_block_action_ready_slot_c(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = entity_arg;
@@ -1102,47 +1102,48 @@ void update_block_attack_slot_c(ActorRecord *action, ObjectPosition *motion, Spr
 
 /* Selects a queued spell and target, creates its visual effect, and waits for animation and CD completion. */
 void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity,
-    CL_CCB000_80172BCC_S_func_80C953CC_4 *actor)
+    ActorRecord *actor)
 {
-    CL_CCB000_80172BCC_S_func_80C953CC_9 *part;
+    ActorAbility *part;
+    ObjectNodeHeader *spawned;
     s32 alternate = 0;
 
     switch (work->action_phase) {
     case 0:
-        if (actor->unk_1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->unk_46 & 0x3FFF) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            switch (actor->action_flags & 0x3FFF) {
             case 7:
                 alternate = 1;
                 /* fallthrough */
             case 3:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xE);
+                part = &actor->abilities[2];
                 break;
             case 6:
                 alternate = 1;
                 /* fallthrough */
             case 2:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xB);
+                part = &actor->abilities[1];
                 break;
             case 5:
                 alternate = 1;
                 /* fallthrough */
             case 1:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 8);
+                part = &actor->abilities[0];
                 break;
             default:
                 part = 0;
                 break;
             }
         } else {
-            switch (actor->unk_46 & 0x3FFF) {
+            switch (actor->action_flags & 0x3FFF) {
             case 3:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xE);
+                part = &actor->abilities[2];
                 break;
             case 2:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 0xB);
+                part = &actor->abilities[1];
                 break;
             case 1:
-                part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)actor + 8);
+                part = &actor->abilities[0];
                 break;
             default:
                 part = 0;
@@ -1150,34 +1151,34 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             }
         }
 
-        if (part->unk_00 != 0) {
-            void *target_actor;
+        if (part->id != 0) {
+            ActorRecord *target_actor;
             SpriteFrameState *target_entity;
 
             (work->action_state_flags) &= 0xFF7F;
             if ((s8)alternate) {
-                actor->unk_60 = target_actor = primary_actor_record;
+                actor->target = target_actor = primary_actor_record;
                 target_entity = NODE_HEADER(target_actor)->sprite;
-                actor->unk_72 = target_entity->tile_x;
-                actor->unk_73 = target_entity->tile_y;
-            } else if (item_action_definitions[part->unk_00].kind == 2) {
-                if ((target_actor = actor->unk_60) != 0) {
+                actor->target_tile_x = target_entity->tile_x;
+                actor->target_tile_y = target_entity->tile_y;
+            } else if (item_action_definitions[part->id].kind == 2) {
+                if ((target_actor = actor->target) != 0) {
                     target_entity = NODE_HEADER(target_actor)->sprite;
-                    actor->unk_72 = target_entity->tile_x;
-                    actor->unk_73 = target_entity->tile_y;
+                    actor->target_tile_x = target_entity->tile_x;
+                    actor->target_tile_y = target_entity->tile_y;
                 }
             } else {
                 s32 target_x;
                 s32 target_y;
 
-                actor->unk_60 =
-                    scan_actor_along_heading(actor, entity->tile_x,
+                actor->target =
+                    (ActorRecord *)scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
-                                  actor->unk_2A, 0x10);
-                target_x = abs(actor->unk_72);
-                target_y = abs(actor->unk_73);
-                actor->unk_72 = target_x;
-                actor->unk_73 = target_y;
+                                  actor->facing, 0x10);
+                target_x = abs(actor->target_tile_x);
+                target_y = abs(actor->target_tile_y);
+                actor->target_tile_x = target_x;
+                actor->target_tile_y = target_y;
             }
 
             if (create_actor_spell_effect(actor, part, alternate, &work->action_state_flags) != 0) {
@@ -1195,11 +1196,11 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             g_dungeon_status.active_actor = 0;
             (active_actor->unk_A4.halves.high)--;
             advance_status_timers(actor);
-            actor->unk_6D--;
+            actor->pending_turn_updates--;
             work->unk_8C.handler = dispatch_block_turn_actions_slot_c;
-            actor->unk_73 = 0;
-            actor->unk_72 = 0;
-            actor->unk_46 &= 0x7FFF;
+            actor->target_tile_y = 0;
+            actor->target_tile_x = 0;
+            actor->action_flags &= 0x7FFF;
         }
         break;
 
@@ -1211,29 +1212,29 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
 
         entity->flags &= 0xF7FF;
         work->action_phase++;
-        actor = allocate_flagged_object_node(0x212);
-        if (actor != 0) {
+        spawned = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        if (spawned != 0) {
             CL_CCB000_80172BCC_S_func_80C953CC_6 *transform;
             ObjectPosition *node;
-            CL_CCB000_80172BCC_S_func_80C953CC_8 *model;
+            SpriteFrameState *model;
 
-            initialize_block_sprite_copy_slot_c(actor, work, position);
-            transform = NODE_BODY(actor);
+            initialize_block_sprite_copy_slot_c(spawned, work, position);
+            transform = NODE_BODY(spawned);
             transform->unk_24 = 10;
             transform->unk_26 = 10;
-            node = actor->unk_08;
-            actor->unk_10 = expand_then_shrink_effect;
+            node = spawned->position;
+            spawned->update_callback = expand_then_shrink_effect;
             node->z.w.i -= 0x1E;
-            model = actor->unk_0C;
-            model->unk_10 = 0x60;
-            model->unk_06 = 6;
-            model->unk_1E = 0;
-            model->unk_1C = 0;
-            model->unk_0E = 0;
-            model->unk_0D = 0;
-            model->unk_0C = 0;
-            *(CL_CCB000_80172BCC_Copy12 *)((u8 *)actor + 0x9A) = block_slot_c_spell_sprite_source;
-            model->unk_08 = (u8 *)actor + 0x9A;
+            model = spawned->sprite;
+            model->tpage_abr = 0x60;
+            model->depth_bias = 6;
+            model->scale_y = 0;
+            model->scale_x = 0;
+            model->color.c.b = 0;
+            model->color.c.g = 0;
+            model->color.c.r = 0;
+            *(CL_CCB000_80172BCC_Copy12 *)((u8 *)spawned + 0x9A) = block_slot_c_spell_sprite_source;
+            model->source = (u8 *)spawned + 0x9A;
         }
         play_sound_if_enabled(0x703);
         break;
@@ -1249,8 +1250,7 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
         break;
 
     case 3:
-        part = (CL_CCB000_80172BCC_S_func_80C953CC_9 *)((u8 *)((s32 *)&g_dungeon_status.active_actor) - 0x0C);
-        if (part->unk_0C == 0) {
+        if (g_dungeon_status.active_actor == 0) {
             work->action_timer = 0;
         }
         if (!(entity->flags & 0xE000)) {
@@ -1266,20 +1266,20 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             s32 direction;
 
             (entity->frameTable) = block_slot_c_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(entity, block_slot_c_direction_frames[direction & 7], 0);
         }
-        if (part->unk_0C != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             break;
         }
 
-        part->unk_0A--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         work->unk_8C.handler = dispatch_block_turn_actions_slot_c;
         advance_status_timers(actor);
-        actor->unk_73 = 0;
-        actor->unk_72 = 0;
-        actor->unk_6D--;
-        actor->unk_46 &= 0x7FFF;
+        actor->target_tile_y = 0;
+        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        actor->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;
     }

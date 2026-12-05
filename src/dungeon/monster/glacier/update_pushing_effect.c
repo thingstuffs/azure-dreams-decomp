@@ -266,7 +266,7 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                         }
                     }
 
-                    if (find_eligible_actor_on_tile(object_data, display->unk_24,
+                    if (find_eligible_actor_on_tile((ActorRecord *)object_data, display->unk_24,
                                       display->unk_25, object_data->unk_88) != 0) {
                         blocked = 1;
                     }

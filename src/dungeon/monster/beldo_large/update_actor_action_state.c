@@ -63,7 +63,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
     case 1:
         obj_kind = obj_arg->unk_AC.parts.mode;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            if (*(u8 **)&target_arg->frameTable != beldo_large_frame_set_4) {
+            if (target_arg->frameTable != beldo_large_frame_set_4) {
                 (target_arg->frameTable) = beldo_large_frame_set_4;
                 select_sprite_entry(target_arg, beldo_large_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
                     >> 9) & 7], 0);

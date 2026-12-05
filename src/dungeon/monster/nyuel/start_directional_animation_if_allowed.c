@@ -22,9 +22,9 @@ void start_directional_animation_if_allowed(ActorRecord *action_state, ObjectPos
             action_state->action_id = 0x11;
             action_state->unk_8C.word = 0;
             action_state->action_phase = 0;
-            (sprite->frameTable) = &nyuel_frame_set_8;
+            (sprite->frameTable) = nyuel_frame_set_8;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                + &nyuel_frame_set_8), 0);
+                + nyuel_frame_set_8), 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

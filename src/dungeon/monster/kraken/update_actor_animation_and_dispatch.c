@@ -80,7 +80,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             return;
         }
         sprite->frameTable = kraken_frame_set_6;
-        select_sprite_entry(sprite, *(((u8 *)&kraken_frame_set_6) + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
+        select_sprite_entry(sprite, *(kraken_frame_set_6 + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
             >> 9) & 7)), 0);
         return;
     }
@@ -118,7 +118,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
         }
         if (sprite->frameTable != &kraken_frame_set_1) {
             sprite->frameTable = kraken_frame_set_1;
-            select_sprite_entry(sprite, *(((u8 *)&kraken_frame_set_1) + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
+            select_sprite_entry(sprite, *(kraken_frame_set_1 + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
                 >> 9) & 7)), 0);
             sprite->frame_ticks = 1;
             actor->unk_AC.halves.high = 0;

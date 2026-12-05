@@ -18,7 +18,7 @@ extern u8 reference_tile_object[];
 #include "dungeon/item/message.h"
 
 /* Processes an actor's item and updates its object entry, effects, and item count. */
-s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 action) {
+s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action) {
     ActorRecord *user = actor;
     s16 entry_index;
     void *message_handle;
@@ -29,7 +29,7 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
     CentralChildEffectState *placed_effect;
     DungeonFloorObjectPosition *entries;
 
-    if (actor == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (actor == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)user)->pending_item_action = item;
         begin_mode_selected_item_action(actor, &view_reference_entity, reference_tile_object, actor);
         return 0;

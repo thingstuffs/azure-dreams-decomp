@@ -355,7 +355,7 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
 
 /* Creates an effect with saved endpoints, one-eighth travel steps, a phase setting, and copied
    transform data. */
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params) {
     s32 start_x;
     s32 start_y;
@@ -383,14 +383,14 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
         start_z = start_pos->z.v;
         state->start_z = start_z;
         state->pos_z = start_z;
-        state->end_x = ((ObjectPosition *)end_pos)->x.v;
-        state->end_y = ((ObjectPosition *)end_pos)->y.v;
-        state->end_z = ((ObjectPosition *)end_pos)->z.v;
-        state->step_x = (s32) ((s32) (((ObjectPosition *)end_pos)->x.v - start_pos->x.v)
+        state->end_x = end_pos->x.v;
+        state->end_y = end_pos->y.v;
+        state->end_z = end_pos->z.v;
+        state->step_x = (s32) ((s32) (end_pos->x.v - start_pos->x.v)
             >> 3);
-        state->step_y = (s32) ((s32) (((ObjectPosition *)end_pos)->y.v - start_pos->y.v)
+        state->step_y = (s32) ((s32) (end_pos->y.v - start_pos->y.v)
             >> 3);
-        state->step_z = (s32) ((s32) (((ObjectPosition *)end_pos)->z.v - start_pos->z.v)
+        state->step_z = (s32) ((s32) (end_pos->z.v - start_pos->z.v)
             >> 3);
         word_0 = params_a.words[0];
         word_1 = params_a.words[1];
@@ -414,11 +414,11 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
 
 /* Sends three effects toward a monster or forward tile, tints and attacks the target, then waits for cleanup. */
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
-    s32 fallback_pos[6];
+    ObjectPosition fallback_pos;
     Row_8194D1E4_Packed8 direction;
     Row_8194D1E4_FourWords transform[2];
     SVECTOR offset;
-    Row_8194D354_S_80024B54_7 *target_pos;
+    ObjectPosition *target_pos;
     TileObject *tile_or_y_steps;
     DungeonGlobalStatus *effect_pool;
     u8 *effect_pool_page;
@@ -517,41 +517,41 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             tile_or_y_steps->tile_position.parts.tile_y, (s16)actor_or_frame->facing, 8);
         effect_arg->target = target;
         if (target != NULL) {
-            target_pos = (Row_8194D354_S_80024B54_7 *)*(M2C_UNK * *)&NODE_HEADER(target)->position;
+            target_pos = NODE_HEADER(target)->position;
         } else {
-            target_pos = (Row_8194D354_S_80024B54_7 *)fallback_pos;
+            target_pos = &fallback_pos;
             step_count = 0;
-            target_pos->unk_02 = (tile_or_y_steps->tile_position.parts.tile_x << 6) + 0x20;
+            target_pos->x.w.i = (tile_or_y_steps->tile_position.parts.tile_x << 6) + 0x20;
             tile_y = tile_or_y_steps->tile_position.parts.tile_y;
-            target_pos->unk_06 = (tile_y << 6) + 0x20;
+            target_pos->y.w.i = (tile_y << 6) + 0x20;
             do {
                 actor_or_frame = primary_actor_record;
                 forward_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
-                target_pos->unk_02 = target_pos->unk_02 + (forward_dx << 6);
+                target_pos->x.w.i = (u16)target_pos->x.w.i + (forward_dx << 6);
                 forward_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
-                target_pos->unk_06 = target_pos->unk_06 + (forward_dy << 6);
-                target_pos->unk_0A = (u16)actor_or_frame->ground_height;
+                target_pos->y.w.i = (u16)target_pos->y.w.i + (forward_dy << 6);
+                target_pos->z.w.i = (u16)actor_or_frame->ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
-                target_pos->unk_0A = ground_height;
+                target_pos->z.w.i = ground_height;
                 if ((s16)ground_height > 0x200) {
-                    target_pos->unk_0A =
+                    target_pos->z.w.i =
                         primary_actor_record->ground_height;
                 }
-                position_valid = check_left_tile_and_center_height(target_pos->unk_02,
-                    target_pos->unk_06, target_pos->unk_0A);
+                position_valid = check_left_tile_and_center_height((u16)target_pos->x.w.i,
+                    (u16)target_pos->y.w.i, (u16)target_pos->z.w.i);
                 if ((position_valid << 0x10) != 0) {
                     actor_or_frame = primary_actor_record;
                     backtrack_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
-                    target_pos->unk_02 = (target_pos->unk_02 - (backtrack_dx
+                    target_pos->x.w.i = ((u16)target_pos->x.w.i - (backtrack_dx
                         << 5));
                     backtrack_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
-                    target_pos->unk_06 = (target_pos->unk_06 - (backtrack_dy
+                    target_pos->y.w.i = ((u16)target_pos->y.w.i - (backtrack_dy
                         << 5));
-                    target_pos->unk_0A = (u16)actor_or_frame->ground_height;
+                    target_pos->z.w.i = (u16)actor_or_frame->ground_height;
                     near_height = get_surface_height_at_record(target_pos);
-                    target_pos->unk_0A = near_height;
+                    target_pos->z.w.i = near_height;
                     if ((s16)near_height > 0x200) {
-                        target_pos->unk_0A =
+                        target_pos->z.w.i =
                             primary_actor_record->ground_height;
                     }
                     break;
@@ -560,8 +560,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             } while (step_count < 8);
         }
         compute_direction_angles_between_points(position->x.w.i, position->y.w.i,
-            position->z.w.i, target_pos->unk_02,
-            (s32)target_pos->unk_06, (s32)target_pos->unk_0A, &direction);
+            position->z.w.i, (u16)target_pos->x.w.i,
+            (s32)(u16)target_pos->y.w.i, (s32)(u16)target_pos->z.w.i, &direction);
         RotMatrix(&direction, transform);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform[0], transform[1], direction);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0x555), transform[0], transform[1], direction);

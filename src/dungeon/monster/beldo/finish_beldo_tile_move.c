@@ -20,7 +20,7 @@ void finish_beldo_tile_move(void *entity_ptr, ObjectPosition *motion, SpriteFram
     void *check_value = check_arg;
     void *actor = actor_arg;
 
-    if (update_actor_movement_to_tile(entity_ptr, motion, check_value, actor) != 0) {
+    if (update_actor_movement_to_tile(entity_ptr, motion, check_value, actor_arg) != 0) {
         spend_actor_mp(actor, 0);
         advance_status_timers(actor);
         if ((check_actor_floor_trap(check_value, actor) << 0x10) <= 0) {

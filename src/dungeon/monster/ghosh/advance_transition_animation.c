@@ -80,7 +80,7 @@ void advance_transition_animation(DungeonState *state, Arg1 *motion, SpriteFrame
     case 2:
         state->action_timer = state->action_timer + 1;
         if ((s16)state->action_timer == 10 || (animation->flags & 0x8000)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects((ActorRecord *)actor, animation, actor->facing, 1);
             state->action_timer = 0;
             state->action_phase = state->action_phase + 1;
         }

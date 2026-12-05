@@ -143,12 +143,6 @@ typedef struct {
     u8 unused[0x146E];
     s16 level;
 } floor_generate_isolated_8028A5D8_DungeonPage;
-typedef struct floor_generate_isolated_8028AC34_S_8001DC34_1_pre {
-    s16 unk_00;
-} floor_generate_isolated_8028AC34_S_8001DC34_1_pre;
-typedef struct floor_generate_isolated_8028AC34_S_8001DC34_1 {
-    s16 unk_00;
-} floor_generate_isolated_8028AC34_S_8001DC34_1;
 #define M2C_SYNC() 0
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
@@ -207,7 +201,7 @@ extern floor_generate_isolated_8028A0F4_DungeonGroup item_category_groups[];
 extern u8 D_800E3549[];
 extern s32 generation_special_feature_placed;
 extern u8 resident_globals_page[];
-extern u8 generation_border_cell_base_alias[];
+extern DungeonGenerationCell generation_border_cell_base_alias[];
 void clear_generation_cell_grid(void);
 void mask_generation_cell_rect(s16 start_x, s16 start_y, s16 rect_width, s16 rect_height, u16 mask);
 void clear_generation_cell_masks(void);
@@ -261,7 +255,7 @@ extern u8 scene_geometry[];
 extern u8 gpu_scratch_buffer_base[];
 extern u8 gpu_scratch_write_pointer[];
 extern u8 floor_species_pool[];
-extern u8 generation_room_link_count[];
+extern s16 generation_room_link_count[];
 extern DungeonRoomLink generation_room_link_pairs[];
 extern u8 generation_blocked_direction_marks[];
 extern u8 generation_search_side_marks_alias[];

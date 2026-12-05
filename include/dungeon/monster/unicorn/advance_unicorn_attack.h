@@ -21,8 +21,8 @@
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/monster/unicorn.h"
-extern u8 unicorn_attack_launch_direction_frames;
-extern u8 unicorn_attack_strike_direction_frames;
-extern u8 unicorn_attack_landing_direction_frames;
+extern u8 unicorn_attack_launch_direction_frames[];
+extern u8 unicorn_attack_strike_direction_frames[];
+extern u8 unicorn_attack_landing_direction_frames[];
 void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

@@ -4,10 +4,6 @@
 #include "sdk/libetc.h"
 
 
-typedef struct {
-    s32 unk0[32];
-} func_8000F19C_Unk80083E98Elem;
-
 /* Erase a memory card file, wait for completion, and clear its cached entry. */
 s32 card_boot_erase_slot_file(s32 file_index) {
     char file_path[32];
@@ -25,7 +21,7 @@ s32 card_boot_erase_slot_file(s32 file_index) {
         }
     } while (erase_status == 0);
     if (file_index < 5) {
-        (*(func_8000F19C_Unk80083E98Elem (*)[])(&card_save_slot_metadata))[file_index].unk0[0] = 0;
+        card_save_slot_metadata[file_index].words[0] = 0;
         card_boot_refresh_directory_summary();
     }
     return erase_status == 1;

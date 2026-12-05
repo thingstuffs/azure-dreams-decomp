@@ -47,7 +47,7 @@ void *spawn_dragon(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = ((u8 *)update_dragon_motion_and_facing);
+        obj->update_callback = update_dragon_motion_and_facing;
         work->species = MONSTER_DRAGON;
         register_node(obj, project_sprite_chain);
 
@@ -153,9 +153,9 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         direction_index = state_or_direction;
         direction_copy = state_or_direction;
         if (entity->sprite_direction != direction_copy) {
-            if (((SpriteAnimationTableView *)part)->frame_table != 0) {
+            if (part->frameTable != 0) {
                 select_indirect_table_entry(part,
-                              ((SpriteAnimationTableView *)part)->frame_table[direction_copy],
+                              ((u8 *)part->frameTable)[direction_copy],
                               part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
@@ -441,7 +441,7 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
         return;
     }
 
-    if (((Rec_D_80082E80 *)sprite)->unk_2C != dragon_frame_set_5) {
+    if (sprite->frameTable != dragon_frame_set_5) {
         sprite->frameTable = dragon_frame_set_5;
         select_sprite_entry(
             sprite,
@@ -1273,7 +1273,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         {
             u8 *direction_table = dragon_direction_frames;
 
-            if (*(u8 **)&sprite->frameTable != direction_table) {
+            if (sprite->frameTable != direction_table) {
                 sprite->frameTable = direction_table;
                 select_sprite_entry(sprite,
                     direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -1609,7 +1609,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
     }
     actor->flags1C &= ~ACTOR_ASLEEP;
     in_controller = (ActorRecord *)((u8 *)in_controller + 0x8C);
-    *(void **)in_controller = ((u8 *)dispatch_dragon_actions);
+    *(void **)in_controller = dispatch_dragon_actions;
 }
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */

@@ -815,7 +815,7 @@ s32 begin_actor_directional_attack(ActorRecord *action_state, ObjectPosition *ac
         action_state->unk_8C.word = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        direction_table = &volcano_frame_set_10;
+        direction_table = volcano_frame_set_10;
         (sprite->frameTable) = direction_table;
         select_sprite_entry(sprite, direction_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -836,9 +836,9 @@ void begin_actor_attack_after_status_check(ActorRecord *action_state, ObjectPosi
             action_state->action_id = 0x11;
             action_state->unk_8C.word = 0;
             action_state->action_phase = 0;
-            (sprite->frameTable) = &volcano_frame_set_10;
+            (sprite->frameTable) = volcano_frame_set_10;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                + &volcano_frame_set_10), 0);
+                + volcano_frame_set_10), 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -968,7 +968,7 @@ void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition 
             sprite->frameTable = &volcano_frame_set_9;
             select_sprite_entry(sprite,
                           *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                            + (u8 *)&volcano_frame_set_9),
+                            + volcano_frame_set_9),
                           0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -1304,7 +1304,7 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
+            begin_actor_display_action(action, motion, tile_state, volcano_frame_set_8);
             return;
         }
         if (tile_state->flags & 0x8000) {
@@ -1344,7 +1344,7 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
+        begin_actor_display_action(action, motion, tile_state, volcano_frame_set_8);
         return;
 
     case 2:
@@ -1373,7 +1373,7 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
+            begin_actor_display_action(action, motion, tile_state, volcano_frame_set_8);
             return;
         } else {
             motion->velocity_z.v = 0;
@@ -1436,7 +1436,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (((Rec_D_80082E80 *)sprite)->unk_14.at00_u16.v & 0xE000) {
+        if (sprite->flags & 0xE000) {
             u8 *direction_anims;
 
             direction_anims = volcano_frame_set_2;
@@ -1513,7 +1513,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((Rec_D_80082E80 *)sprite)->unk_26;
+                coordinate = sprite->room_index;
                 if ((((coordinate == origin->room_index) &&
                             (coordinate >= 0)) ||
                      (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
@@ -1557,7 +1557,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
     {
         u8 *initial_effect;
 
-        if ((((Rec_D_80082E80 *)sprite)->unk_14.at00_u16.v & 0xE000) == 0) {
+        if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
@@ -1925,13 +1925,12 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
     u16 offsets[3];
     s32 effect_index;
     ActorRecord *owner;
-    s32 *effect_data;
+    void *effect_data;
     SpriteFrameState *origin;
     void *render_config;
     SpriteFrameState *render_data;
-    E_80174084_S_80DE6884_4 *motion;
+    ObjectPosition *motion;
     ObjectNodeHeader *effect;
-    void *motion_storage;
 
     origin = origin_arg;
     offsets[2] = 0;
@@ -1940,7 +1939,7 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
     owner = owner_arg;
     resolve_record_orientation_or_fallback(origin->source, origin, (struct SVECTOR *)offsets, 0);
     effect_index = 0;
-    effect_data = (s32 *)(update_gray_sprite_burst_effect);
+    effect_data = update_gray_sprite_burst_effect;
     do {
         effect = allocate_flagged_object_node(0x212);
         if (effect != 0) {
@@ -1958,15 +1957,14 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
             render_data->scale_y = 0x1000;
             render_data->scale_x = 0x1000;
             register_node(effect, project_sprite_chain);
-            motion_storage = effect->position;
-            motion = motion_storage;
-            *(E_80174084_S_80DE6884_3 *)motion = *(E_80174084_S_80DE6884_3 *)motion_arg;
-            motion->unk_02 = offset_coord(motion->unk_02, offsets[0]);
-            motion->unk_06 = offset_coord(motion->unk_06, offsets[1]);
-            motion->unk_0A = offset_coord(motion->unk_0A, offsets[2]);
-            motion->unk_0C = (s32)((rcos(owner->facing) >> 4) << 0xB);
-            motion->unk_10 = (s32)((rsin(owner->facing) >> 4) << 0xB);
-            motion->unk_14 = 0x9C40;
+            motion = effect->position;
+            *motion = *motion_arg;
+            motion->x.w.i = offset_coord(motion->x.w.i, offsets[0]);
+            motion->y.w.i = offset_coord(motion->y.w.i, offsets[1]);
+            motion->z.w.i = offset_coord(motion->z.w.i, offsets[2]);
+            motion->velocity_x.v = (s32)((rcos(owner->facing) >> 4) << 0xB);
+            motion->velocity_y.v = (s32)((rsin(owner->facing) >> 4) << 0xB);
+            motion->velocity_z.v = 0x9C40;
         }
         effect_index += 1;
     } while (effect_index < 4);
@@ -1980,12 +1978,12 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
  * Increments the 16-bit counter and, while its signed value is below nine, adds 0x100 to Y scale
  * and copies it to X scale. Advances sprite animation each update.
  */
-void update_growing_gray_sprite_effect(u16 *counter, ObjectPosition *unused_position, SpriteFrameState *record) {
+void update_growing_gray_sprite_effect(E_801742AC_S_80DE6AAC_1 *state, ObjectPosition *unused_position, SpriteFrameState *record) {
     u16 step;
     u16 field_value;
 
-    step = *counter + 1;
-    *counter = step;
+    step = state->counter + 1;
+    state->counter = step;
     if ((s16) step < 9) {
         field_value = record->scale_y + 0x100;
         record->scale_y = field_value;
@@ -2021,7 +2019,7 @@ void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_pos
         sprite->scale_x = 0x800;
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        *(E_801742AC_Copy24 *)position = *(E_801742AC_Copy24 *)initial_position;
+        *position = *initial_position;
         {
             s32 world_y;
             s32 direction_offset;

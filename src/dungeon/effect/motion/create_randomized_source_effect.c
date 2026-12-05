@@ -149,6 +149,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosi
 
     case 3:
         ((Row_8191CA88_S_8191CA88_0_pre *)object)[-1].unk_00 |= 0x8000;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         global_base = (Row_8191CA88_S_8191CA88_4 *)0x80080000;
         global_base->unk_14A0 |= 0x8000;
 

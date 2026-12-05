@@ -34,7 +34,7 @@ typedef struct S_800CB9DC_9 {
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
-void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *motion_state_in, void *animation_in) {
+void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state_in, struct SpriteFrameState *animation_in) {
     ObjectPosition *motion_state = motion_state_in;
     SpriteFrameState *animation= animation_in;
     SpriteFrameState *actor_data;
@@ -101,6 +101,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
                 s32 global_flags;
                 u16 actor_count;
 
+                /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
                 status_page = (S_800CB9DC_7 *)0x80080000;
                 actor_counts = &g_dungeon_status;
                 NODE_HEADER(actor)->flags |= NODE_REMOVE;
@@ -113,15 +114,13 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
         }
         {
             s32 global_flags;
-            S_800CB9DC_9 *status_page_again;
             u16 removal_flags;
 
             removal_flags = NODE_HEADER(trap_state)->flags;
-            status_page_again = (S_800CB9DC_9 *)0x80080000;
             NODE_HEADER(trap_state)->flags = removal_flags | 0x8000;
-            global_flags = status_page_again->unk_14A0;
+            global_flags = object_flag_block.flags;
             global_flags |= 0x8000;
-            status_page_again->unk_14A0 = global_flags;
+            object_flag_block.flags = global_flags;
         }
     }
 }

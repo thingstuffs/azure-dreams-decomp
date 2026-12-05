@@ -40,7 +40,7 @@ void create_settings_controller(void) {
     object = allocate_flagged_object_node(0x11);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
-        object->update_callback = (void *)update_settings_menu_animation;
+        object->update_callback = update_settings_menu_animation;
         register_node(object, queue_settings_sprite_grid);
         parent_state->counter = 0x708;
         object->position->y.w.i = 0xF0;
@@ -59,7 +59,7 @@ void create_settings_controller(void) {
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
-            object->update_callback = (void *)update_settings_effect_object;
+            object->update_callback = update_settings_effect_object;
             register_node(object, &draw_linked_sprites);
             object->position->x.w.i = -0x40;
             object->position->y.w.i = sprite_y;
@@ -82,7 +82,7 @@ void create_settings_controller(void) {
     } while (child_index >= 0);
     object = allocate_flagged_object_node(1);
     if (object != NULL) {
-        object->update_callback = (void *)sync_settings_object_with_child;
+        object->update_callback = sync_settings_object_with_child;
         register_node(object, &display_registration_tag);
         effect_state = NODE_BODY(object);
         effect_state->panel.x = 0x60;
@@ -102,7 +102,7 @@ void create_settings_controller(void) {
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
-            object->update_callback = (void *)update_settings_phase_motion;
+            object->update_callback = update_settings_phase_motion;
             register_node(object, &draw_linked_sprites);
             object->position->y.w.i = 0xE9;
             if (child_index != 0) {
@@ -125,7 +125,7 @@ void create_settings_controller(void) {
     } while (child_index >= 0);
     object = allocate_flagged_object_node(1);
     if (object != NULL) {
-        object->update_callback = (void *)update_settings_effect;
+        object->update_callback = update_settings_effect;
         visual = NODE_BODY(object);
         visual->owner = parent_state;
         visual->angle = 0xE00;

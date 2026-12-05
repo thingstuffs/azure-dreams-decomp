@@ -50,7 +50,7 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = ((u8 *)update_griffon_motion_and_facing);
+        obj->update_callback = update_griffon_motion_and_facing;
         work->species = MONSTER_GRIFFON;
         register_node(obj, project_sprite_chain);
 
@@ -1278,6 +1278,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             action->action_state_flags &= 0xFF7F;
             {
                 s32 use_existing;
+                SpriteFrameState *target_sprite;
                 u32 item_def;
 
                 use_existing = is_special;
@@ -1285,21 +1286,20 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
                     node = primary_actor_record;
                     (object->target) = node;
                     {
-                        item_def = (u32)NODE_HEADER(node)->sprite;
-                        object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
-                        object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
+                        target_sprite = NODE_HEADER(node)->sprite;
+                        object->target_tile_x = target_sprite->tile_x;
+                        object->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    u8 *item_defs = item_action_definitions;
                     u8 item_id = item_slot->id;
-                    item_def = (item_id * 20 + item_defs)[0x12];
+                    item_def = item_action_definitions[item_id].kind;
                     if (item_def == 2) {
                         node = (object->target);
                         if (node != 0) {
                             {
-                                item_def = (u32)NODE_HEADER(node)->sprite;
-                                object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
-                                object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
+                                target_sprite = NODE_HEADER(node)->sprite;
+                                object->target_tile_x = target_sprite->tile_x;
+                                object->target_tile_y = target_sprite->tile_y;
                             }
 
                         }
@@ -2020,7 +2020,7 @@ void create_black_sprite_effect(M2C_UNK unused, ObjectPosition *source_pos, void
         node_storage = effect_node;
         effect = node_storage + 0x20;
         effect->ticks_remaining = 0x2D;
-        effect_node->update_callback = ((void *)expand_tinted_sprite_and_expire);
+        effect_node->update_callback = expand_tinted_sprite_and_expire;
         register_node(effect_node, project_sprite_chain);
         effect_pos = effect_node->position;
         effect_pos->x.w.i = source_pos->x.w.i;
@@ -2177,7 +2177,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             if (effect_node == 0) {
                 return;
             }
-            effect_node->update_callback = ((u8 *)finish_griffon_effect_and_tint);
+            effect_node->update_callback = finish_griffon_effect_and_tint;
             register_node(effect_node, ((u8 *)project_griffon_sprite_chain));
             color = 0x00808080;
             effect_state->unk_AC.address = effect_node;

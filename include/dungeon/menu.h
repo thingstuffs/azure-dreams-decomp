@@ -108,7 +108,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused
 s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *placement, SpriteFrameState *sprite);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
+void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
 void *create_actor_status_panel(ActorRecord *owner);
 
 void *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);

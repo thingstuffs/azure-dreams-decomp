@@ -10,7 +10,7 @@
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, s16 action_type);
 
 /* apply_malicious_light_tile_item.c */
-s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 action);
+s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action);
 
 /* create_and_initialize_player_tile_actor.c */
 s32 create_and_initialize_player_tile_actor(void);

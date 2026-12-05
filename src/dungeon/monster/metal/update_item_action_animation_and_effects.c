@@ -106,10 +106,9 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                     s32 dx;
                     s32 dy;
 
-                    dx = (s32)scan_actor_along_heading(
+                    actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
                         actor->facing, 0x10);
-                    actor->target = (void *)dx;
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;

@@ -45,7 +45,7 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
         return;
     }
 
-    if (*(u8 **)&sprite->frameTable != ghosh_frame_set_7) {
+    if (sprite->frameTable != ghosh_frame_set_7) {
         (sprite->frameTable) = ghosh_frame_set_7;
         select_sprite_entry(
             sprite,

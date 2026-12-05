@@ -32,14 +32,6 @@ typedef struct GrowingTimedSpriteBody {
     s32 velocity_z;
 } GrowingTimedSpriteBody;
 typedef struct {
-    u16 unk0;
-    u16 x;
-    u16 unk4;
-    u16 y;
-    u16 unk8;
-    u16 z;
-} B32_818CFB74_Vec12;
-typedef struct {
     u16 x;
     u16 y;
     u16 z;
@@ -54,23 +46,6 @@ typedef struct {
 typedef struct {
     u8 bytes[12];
 } __attribute__((packed)) B32_818CFB74_PackedTemplate;
-typedef struct {
-    u8 pad0[8];
-    void *unk8;
-    u8 padC[8];
-    u16 flags14;
-} B32_818CFB74_Component;
-typedef struct {
-    u8 pad0[8];
-    void *unk8;
-    u32 flagsC;
-    u16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    u16 scale1C;
-    u16 scale1E;
-} B32_818CFB74_Graphic;
 typedef struct {
     u8 pad0[2];
     s16 step2;
@@ -97,7 +72,7 @@ typedef struct {
 typedef struct B32_818CFB74_Spawned {
     u8 pad0[8];
     ObjectPosition *position8;
-    B32_818CFB74_Graphic *graphicC;
+    SpriteFrameState *graphicC;
     void (*update10)(struct B32_818CF0E8_S_818CF0E8_0 *, ObjectPosition *, SpriteFrameState *);
     u8 pad14[0xA];
     u16 flags1E;
@@ -123,11 +98,6 @@ typedef struct {
     ObjectPosition *savedPositionAC;
 } B32_818CFB74_State;
 typedef struct {
-    u8 pad0[8];
-    B32_818CFB74_Vec12 *source8;
-    B32_818CFB74_Component *componentC;
-} B32_818CFB74_EntityHeader;
-typedef struct {
     u8 pad0[0x2A];
     u16 flags2A;
     u8 pad2C[0x34];
@@ -136,11 +106,6 @@ typedef struct {
     u8 startX72;
     u8 startY73;
 } B32_818CFB74_Entity;
-typedef struct {
-    u8 pad0[0x24];
-    u8 x24;
-    u8 y25;
-} B32_818CFB74_RoomData;
 typedef struct B32_818CF0E8_S_818CF0E8_0 {
     s16 unk_00;
     s16 unk_02;
@@ -183,24 +148,6 @@ typedef struct B32_818CF0E8_S_818CF0E8_5 {
     u8 pad_14[0xE];
     s16 unk_22;
 } B32_818CF0E8_S_818CF0E8_5;
-typedef struct B32_818CF0E8_S_818CF0E8_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    union { struct { void * v; } at00; struct { u8 pad[0x2]; u16 v; } at02; struct { u8 pad[0x2]; s16 v; } at02u; } unk_08;   /* overlapping accesses */
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x4];
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} B32_818CF0E8_S_818CF0E8_6;
 typedef struct B32_818CF0E8_S_818CF0E8_7 {
     u8 pad_00[0x60];
     s32 unk_60;
@@ -254,7 +201,7 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *p
 void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx);
-void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Vec12 *position, B32_818CFB74_Graphic *graphic);
+void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition *position, SpriteFrameState *graphic);
 void *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);
 s16 sample_terrain_surface_height(s32, s32, s16);

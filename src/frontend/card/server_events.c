@@ -111,26 +111,18 @@ void card_boot_open_events(void) {
 
 /* Initialize shared state once, run its update, and clear the reset fields. */
 void card_boot_init_server(void) {
-    MainCardPair *pair;
-
     if (card_server_initialized[0] == 0) {
         card_server_initialized[0] = 1;
-        {
-            MainCardPair *init_pair;
-            card_slot_completion_flags.a = 0;
-            init_pair = &card_slot_completion_flags;
-            init_pair->b = 0;
-            bzero(card_save_slot_metadata, 0x280);
-        }
+        card_slot_completion_flags[0] = 0;
+        card_slot_completion_flags[1] = 0;
+        bzero(card_save_slot_metadata, 0x280);
     }
     card_boot_open_events();
-    card_filtered_status.a = 0;
-    pair = &card_filtered_status;
-    pair->b = 0;
-    card_presence_flags.a = 0;
-    pair = &card_presence_flags;
-    pair->b = 0;
-    card_operation_state.a = 0;
+    card_filtered_status[0] = 0;
+    card_filtered_status[1] = 0;
+    card_presence_flags[0] = 0;
+    card_presence_flags[1] = 0;
+    card_operation_state[0] = 0;
 }
 
 /* Closes memory card events, exiting if any close fails. */

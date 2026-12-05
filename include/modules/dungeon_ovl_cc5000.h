@@ -532,7 +532,7 @@ extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unuse
 extern s32 begin_ready_actor_directional_action(void *, void *, void *, u8 *);
 extern void begin_actor_move_to_target_facing(void *, void *, void *, void *);
 extern s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames);
-extern s32 update_actor_movement_to_tile(ActorRecord *,void *,void *,void *);
+extern s32 update_actor_movement_to_tile(ActorRecord *, struct ObjectPosition *, void *, ActorRecord *);
 extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
@@ -555,12 +555,12 @@ void advance_block_path_slot_d(ActorRecord *motion, ObjectPosition *update_param
 void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_begin_block_attack_slot_d(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
 void begin_block_attack_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s32 check_block_action_ready_slot_d(void *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
+s32 check_block_action_ready_slot_d(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
 void finish_block_tile_move_slot_d(ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entry, ActorRecord *actor);
 void finish_block_linked_motion_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_block_spell_slot_d(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity, CL_CC5000_80172BCC_S_func_80C953CC_4 *actor);
+void update_block_spell_slot_d(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void update_block_value_reaction_slot_d(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity);
 void update_block_defeat_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_shrink_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);

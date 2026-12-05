@@ -63,7 +63,7 @@ extern u8 poisoned_message[];
 extern u8 species_default_ability[];
 extern s8 loaded_resource_package_index;
 
-void *build_status_effect_name_list(void *obj, void *fallback);
+void *build_status_effect_name_list(struct ActorRecord *actor, void *fallback);
 
 extern s8 loaded_resource_package_index;
 

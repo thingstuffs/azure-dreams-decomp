@@ -17,14 +17,14 @@ extern struct Ent *prepare_directional_attack();
 
 /* Attempt an actor transition and update its state and sprite on success. */
 s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 *status;
+    DungeonGlobalStatus *status;
     s32 transitioned;
     ActorRecord *target;
 
     actor->movement_queue_state &= 0x7F;
-    status = ((u16 *)(&g_dungeon_status));
+    status = &g_dungeon_status;
     transitioned = 0;
-    if (status[1] & 0x2000) {
+    if (status->flags & 0x2000) {
         return -1;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
@@ -33,7 +33,7 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
         return transitioned;
     }
     {
-        u16 status_flags = status[1];
+        u16 status_flags = status->flags;
 
         if (status_flags & 0x2000) {
             return -1;

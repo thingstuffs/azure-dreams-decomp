@@ -320,7 +320,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (((Rec_D_80082E80 *)sprite)->unk_2C != death_direction_frames) {
+        if (sprite->frameTable != death_direction_frames) {
             u8 *anim_table;
             s32 direction;
             s32 saved_a4;

@@ -27,6 +27,6 @@ extern void register_node(void *, void *);
 
 
 /* Functions defined in this translation unit. */
-void initialize_entity_sprite_effect(ObjectNodeHeader *entity, ObjectPosition *position,struct SpriteFrameState *sprite, s16 unused);
+void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position,struct SpriteFrameState *sprite, s16 unused);
 
 #endif

@@ -20,7 +20,7 @@ typedef struct S_8004D45C_Buf {
 } S_8004D45C_Buf;
 
 /* Packs the source's high halfwords, preserving NULL, and calls set_camera_targets with a 16-bit value. */
-void set_camera_targets_packed(S_8004D45C_Src *source, void *forwarded_ptr, u32 value, s32 forwarded_value) {
+void set_camera_targets_packed(S_8004D45C_Src *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value) {
     S_8004D45C_Buf high_words;
     void *packed_source = 0;
 

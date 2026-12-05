@@ -19,12 +19,6 @@
 
    /* arg2 in advance_battnel_spell_cast */
 
-typedef struct S_80172A04_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172A04_7;   /* block in advance_battnel_spell_cast */
-
 
 
 #include "dungeon/data.h"
@@ -40,7 +34,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
     s16 special_motion;
     ActorRecord *target;
     s32 ticks_left;
-    ObjectNodeHeader *action_state;
+    DungeonGlobalStatus *action_state;
     SpriteFrameState *target_sprite;
 
     special_motion = 0;
@@ -178,11 +172,11 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
                     0);
             }
         }
-        action_state = (u8 *)&g_dungeon_status.turn_scale;
-        if (action_state->sprite != 0) {
+        action_state = &g_dungeon_status;
+        if (action_state->active_actor != 0) {
             return;
         }
-        ((S_80172A04_7 *)action_state)->unk_0A = ((S_80172A04_7 *)action_state)->unk_0A - 1;
+        action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         state->unk_8C.address = battnel_action_resume_address;
         advance_status_timers(actor);

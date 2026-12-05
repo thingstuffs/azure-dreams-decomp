@@ -8,7 +8,7 @@
 typedef struct Ent Ent;
 
 typedef struct S_80098864_0 {
-    s32 unk_00;
+    SpriteFrameState *unk_00;
     u8 pad_04[0x3A];
     s16 unk_3E;
     u8 pad_40[0x34];
@@ -24,14 +24,14 @@ Ent *prepare_directional_attack();
 
 /* Processes a record and updates its linked state on success. */
 s32 resolve_item_attack(DungeonItemEntry *request, void *record_data) {
-    s32 record_id;
+    SpriteFrameState *record_id;
     S_80098864_1 *linked_record;
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     record_id = ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_00;
     copy_item_category_damage(record_data, request);
     prepare_directional_attack(record_data, record_id, ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_3E, 0, 0);
-    if (resolve_attack_damage_and_effects(record_data, record_id, ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_3E, 0) == 0) {
+    if (resolve_attack_damage_and_effects((ActorRecord *)record_data, record_id, ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_3E, 0) == 0) {
         return 0;
     }
     linked_record = ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_74;

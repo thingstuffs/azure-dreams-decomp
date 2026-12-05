@@ -342,9 +342,7 @@ void dispatch_menu_state_update(s32 *state, s32 mode, s32 value, s32 extra_value
  * Installs the countdown callback with the saved count, restores default object data, and clears
  * the embedded menu state.
  */
-void reset_menu_countdown_object(void *record) {
-    MenuProgressState *progress = (MenuProgressState *)record;
-
+void reset_menu_countdown_object(MenuProgressState *progress) {
     NODE_HEADER(progress)->update_callback = (void *)tick_menu_countdown;
     progress->current = progress->maximum;
     reset_object_to_default_data(progress->parent);
@@ -718,8 +716,7 @@ void run_menu_countdown_callback(MenuProgressState *state) {
  * Reduces the linked fade halfword from 0x400 using the counter-to-limit ratio and advances the
  * counter. Switches to the enabled updater and clears the count after the limit.
  */
-void advance_menu_value_fade(void *state) {
-    MenuProgressState *progress = (MenuProgressState *)state;
+void advance_menu_value_fade(MenuProgressState *progress) {
     s32 nextStep;
 
     progress->display_binding.fade->fade_value =
@@ -730,7 +727,7 @@ void advance_menu_value_fade(void *state) {
         progress->current = 0;
         NODE_HEADER(progress)->update_callback = (void *)update_enabled_menu_callback;
     }
-    invoke_enabled_menu_callback(state);
+    invoke_enabled_menu_callback(progress);
 }
 
 /*
@@ -825,8 +822,7 @@ void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts)
  * Stores the parent node and body, sets the fade limit and clears the count. Installs the
  * value-fade callback.
  */
-void initialize_menu_record_range(void *record, s32 range_start, s32 value) {
-    MenuProgressState *progress = (MenuProgressState *)record;
+void initialize_menu_record_range(MenuProgressState *progress, s32 range_start, s32 value) {
     progress->parent = (ObjectNodeHeader *)(unsigned long)range_start;
     range_start += sizeof(ObjectNodeHeader);
     progress->maximum = 4;

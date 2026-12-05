@@ -22,7 +22,7 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
     switch (state) {
     case 0:
         anim_table = ghosh_frame_bank + 0x4A7C;
-        if (*(u8 **)&animation->frameTable != anim_table) {
+        if (animation->frameTable != anim_table) {
             (animation->frameTable) = anim_table;
             select_sprite_entry(
                 animation,
@@ -63,7 +63,7 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
         actor->action_phase++;
         return;
     case 3:
-        if (*(u8 **)&animation->frameTable != ghosh_frame_set_8 - 0x50) {
+        if (animation->frameTable != ghosh_frame_set_8 - 0x50) {
             (animation->frameTable) = ghosh_frame_set_8 - 0x50;
             select_sprite_entry(
                 animation,

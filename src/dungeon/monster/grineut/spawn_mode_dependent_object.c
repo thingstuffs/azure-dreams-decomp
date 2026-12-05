@@ -47,7 +47,7 @@ void *spawn_grineut(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = ((u8 *)update_grineut_motion_and_facing);
+        obj->update_callback = update_grineut_motion_and_facing;
         work->species = MONSTER_GRINEUT;
         register_node(obj, project_sprite_chain);
 
@@ -1269,10 +1269,8 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             }
 
             {
-                u8 *item_table = item_action_definitions;
                 u8 item_id = *item;
-                u8 *item_entry = item_table + item_id * 20;
-                if (item_entry[0x12] == 2) {
+                if (item_action_definitions[item_id].kind == 2) {
                     node = actor->target;
                     if (node != 0) {
 copy_existing:

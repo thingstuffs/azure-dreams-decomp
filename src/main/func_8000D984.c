@@ -10,5 +10,5 @@ void card_boot_recheck_selected_channel(void) {
     card_boot_drain_software_events();
     _card_wait(0);
     _card_wait(1);
-    card_boot_request_info((*(s32 *)(&card_selected_channel_alias)));
+    card_boot_request_info(card_selected_channel_alias[0]);
 }

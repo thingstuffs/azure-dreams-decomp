@@ -81,7 +81,7 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
         }
         fill_packet->y = packet_y;
         fill_packet->wordC = rect->data.word4;
-        AddPrim(draw_list, (u8 *)fill_packet);
+        AddPrim(draw_list, fill_packet);
     }
 
     active_state = *state_slot;
@@ -955,12 +955,10 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
             }
 
             {
-                u8 *draw_packet;
                 s32 color_code;
                 color_code = sprite->color.word;
-                draw_packet = (u8 *)packet;
                 packet->color = color_code;
-                AddPrim(scratch->ordering_table, draw_packet);
+                AddPrim(scratch->ordering_table, packet);
                 packet++;
 
             }

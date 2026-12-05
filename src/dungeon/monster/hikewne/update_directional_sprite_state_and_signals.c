@@ -46,7 +46,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, void *
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
             controller->unk_8C.handler = update_hikewne_actor_behavior;
         }
-    } else if ((*(u8 **)&sprite->frameTable == hikewne_frame_set_2) &&
+    } else if ((sprite->frameTable == hikewne_frame_set_2) &&
                !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         (sprite->frameTable) = hikewne_direction_frames;
         select_sprite_entry(

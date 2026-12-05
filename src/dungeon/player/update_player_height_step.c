@@ -42,8 +42,8 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 }
                 motion->velocity_z.v = motion_value;
             }
-            process_unflagged_linked_entries_alt(model->unk_5C);
-            process_unflagged_linked_entries(model->unk_5C);
+            process_unflagged_linked_entries_alt((ObjectNodeHeader *)model->unk_5C);
+            process_unflagged_linked_entries((ObjectNodeHeader *)model->unk_5C);
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
             sprite->frameTable = player_height_step_frames;

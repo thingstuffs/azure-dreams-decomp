@@ -11,7 +11,7 @@
 
 typedef struct Ent Ent;
 Ent *prepare_directional_attack(); /* extern */
-extern u8 kewne_frame_set_3;
+extern u8 kewne_frame_set_3[];
 
 /* Clears the actor flag and conditionally updates its state and directional animation. */
 void start_kewne_attack_action(ActorRecord *controller, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -22,9 +22,9 @@ void start_kewne_attack_action(ActorRecord *controller, ObjectPosition *action_c
             controller->action_id = 0x17;
             controller->unk_8C.word = 0;
             controller->action_phase = 0;
-            (sprite->frameTable) = &kewne_frame_set_3;
+            (sprite->frameTable) = kewne_frame_set_3;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                + &kewne_frame_set_3), 0);
+                + kewne_frame_set_3), 0);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             controller->action_state_flags = (u16) (controller->action_state_flags | 8);
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

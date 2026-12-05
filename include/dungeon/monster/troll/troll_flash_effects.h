@@ -123,7 +123,7 @@ typedef struct T_801714FC_S_801714FC_7 {
 
 
 typedef struct T_80171790_S_80171790_0 {
-    u8 pad_00[0x1];
+    u8 unk_00;
     u8 unk_01;
     u8 unk_02;
     u8 pad_03[0x15];
@@ -137,15 +137,6 @@ typedef struct T_80171790_S_80171790_0 {
     s16 unk_60;
     s16 unk_62;
 } T_80171790_S_80171790_0;   /* saved_tail in func_80171790 */
-
-typedef struct T_80171790_S_80171790_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    u8 unk_20;
-} T_80171790_S_80171790_1;   /* (void *) saved_obj_angle in func_80171790 */
 
 typedef struct {
     u8 data[12];
@@ -204,7 +195,7 @@ extern u8 D_801720B4[];
 
 
 
-void update_stepped_rgb_flash(struct T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *primitive);
+void update_stepped_rgb_flash(struct T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused, SpriteFrameState *output);
 void update_saved_rgb_fade(T_80170E2C_FadeState *fade, ObjectPosition *unused, SpriteFrameState *output);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);

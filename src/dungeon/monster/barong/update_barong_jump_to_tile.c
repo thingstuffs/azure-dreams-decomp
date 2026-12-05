@@ -111,7 +111,7 @@ void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Spr
         break;
     case 3:
         idle_anims = D_80157554;
-        if (*(u8 **)&sprite->frameTable != idle_anims) {
+        if (sprite->frameTable != idle_anims) {
             (sprite->frameTable) = idle_anims;
             select_sprite_entry(sprite,
                 idle_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

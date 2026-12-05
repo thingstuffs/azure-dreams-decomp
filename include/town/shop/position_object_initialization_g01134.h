@@ -77,7 +77,7 @@ extern TownRecord shop_record_queue[20];
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_render);
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render);
 void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position);
 void clear_shop_record_queue(void);
 void enqueue_shop_record(TownRecord *record);

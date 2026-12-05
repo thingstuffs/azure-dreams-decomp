@@ -25,7 +25,8 @@ typedef struct DirectionalRenderObjectBody {
     s16 facing_angle;
 } DirectionalRenderObjectBody;
 
-void advance_cyclone_frame_effect(u16 *anim_state, u32 *motion, u16 *sprite);
+struct FuncTail;
+void advance_cyclone_frame_effect(struct FuncTail *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
@@ -41,7 +42,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
 
 /* Callback entry points. */
-void advance_eight_tick_animation(u16 *anim, u32 *motion, u16 *sprite);
+void advance_eight_tick_animation(struct FuncTail *anim, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 request_random_slot_effect(ActorRecord *actor);
 void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initial_state);
 
@@ -62,14 +63,15 @@ void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input
 s32 clear_anorexia_if_present(void *object);
 void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input);
 
-typedef struct {
-    u8 pad00[4];
+typedef struct FuncTail {
+    u16 step;
+    u8 pad02[2];
     s16 direction_index;
     u16 base_clut;
 } FuncTail;
 
-extern u8 cyclone_attack_start_direction_frames;
-extern u8 cyclone_defeat_direction_frames;
+extern u8 cyclone_attack_start_direction_frames[];
+extern u8 cyclone_defeat_direction_frames[];
 extern u8 dungeon_cyclone_exclamation_message[];
 extern u8 cyclone_hurt_direction_frames[];
 extern u8 cyclone_palette_row[];

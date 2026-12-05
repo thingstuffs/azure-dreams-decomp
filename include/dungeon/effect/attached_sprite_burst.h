@@ -4,16 +4,19 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/effect/spell_effect.h"
 
-/* The selector-52 creator stores its action in the new body and initializes
- * these three fixed-point coordinates from the caster's attachment. */
-typedef struct BurstParent {
-    u8 reserved[0x52];
+/* Body of the tinted sprite copy spell: the common spell prefix, then the countdown and flag halfwords of
+ * the copy sequence; the burst effects it spawns keep a pointer to it and set bit 0x8000 of its flags. */
+typedef struct TintedSpriteCopySpell {
+    SpellEffectHeader effect;
+    u8 reserved_0c[0x44];
+    u16 ticks_left;
     u16 flags;
-} BurstParent;
+} TintedSpriteCopySpell;
 
 typedef struct AttachedSpriteBurst {
-    BurstParent *parent;
+    TintedSpriteCopySpell *parent;
     u8 reserved_04[8];
     s16 origin_x, origin_y, origin_z;
     u8 reserved_12[0x0a];
@@ -25,7 +28,7 @@ typedef struct AttachedSpriteBurst {
 } AttachedSpriteBurst;
 
 typedef struct DriftingEffect {
-    BurstParent *parent;
+    TintedSpriteCopySpell *parent;
 } DriftingEffect;
 
 void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *position, SpriteFrameState *sprite);

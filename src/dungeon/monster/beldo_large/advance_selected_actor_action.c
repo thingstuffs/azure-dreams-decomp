@@ -35,6 +35,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
     u8 *action_slot;
     u8 *direction_table;
     u8 *action_control;
+    DungeonGlobalStatus *status_block;
     s32 target_mode;
     s32 flagged_action;
     s32 action_kind;
@@ -217,11 +218,11 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             break;
         }
 
-        action_control = (u8 *)&g_dungeon_status.turn_scale;
-        if (((ObjectNodeHeader *)action_control)->sprite != 0) {
+        status_block = &g_dungeon_status;
+        if (status_block->active_actor != 0) {
             return;
         }
-        ((DungeonGlobalStatus *)action_control)->activity_counts.parts.pending_action_count--;
+        status_block->activity_counts.parts.pending_action_count--;
         action->unk_8C.address = beldo_large_action_resume_address;
         advance_status_timers(actor);
         actor->pending_turn_updates--;

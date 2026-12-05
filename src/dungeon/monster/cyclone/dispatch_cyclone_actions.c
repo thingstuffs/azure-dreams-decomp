@@ -44,7 +44,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
 
     if (stats->mp == 0) {
         advance_actor_pending_action(actor_arg, context_arg, sprite_arg, stats);
-        if (*(u8 **)&sprite_arg->frameTable == cyclone_direction_frames) {
+        if (sprite_arg->frameTable == cyclone_direction_frames) {
             return;
         }
         {
@@ -59,7 +59,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
     }
 
     if (stats->flags1C & 0x200) {
-        if (*(u8 **)&sprite_arg->frameTable == cyclone_direction_frames) {
+        if (sprite_arg->frameTable == cyclone_direction_frames) {
             actor_arg->action_id = 13;
             actor_arg->action_phase = 1;
             actor_arg->unk_8C.word = 0;
@@ -81,7 +81,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             actor_arg->action_id = 14;
         }
 
-        if (*(u8 **)&sprite_arg->frameTable != cyclone_move_direction_frames) {
+        if (sprite_arg->frameTable != cyclone_move_direction_frames) {
             u8 *animations = cyclone_move_direction_frames;
             (sprite_arg->frameTable) = animations;
             select_sprite_entry(

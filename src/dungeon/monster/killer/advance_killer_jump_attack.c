@@ -62,7 +62,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
             action_record->action_phase = 3;
             action_record->action_timer = 0;
             status_record->flags |= 0x6000;
-            resolve_attack_damage_and_effects(entity_data, status_record, entity_data->unk_2A, 1);
+            resolve_attack_damage_and_effects((ActorRecord *)entity_data, status_record, entity_data->unk_2A, 1);
             break;
         }
         status_record->frameTable = killer_jump_attack_leap_direction_frames;
@@ -91,7 +91,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         timer = action_record->action_timer - 1;
         action_record->action_timer = timer;
         if (((timer << 16) == 0) || (status_record->flags & 0x8000)) {
-            resolve_attack_damage_and_effects(entity_data, status_record, entity_data->unk_2A, 1);
+            resolve_attack_damage_and_effects((ActorRecord *)entity_data, status_record, entity_data->unk_2A, 1);
         }
         if (!(status_record->flags & 0xE000)) {
             break;

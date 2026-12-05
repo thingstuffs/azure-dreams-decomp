@@ -26,7 +26,7 @@ typedef struct {
    /* arg2 in update_spinning_actor_fall */
 
 /* Advance the object's timed animation and perform its final cleanup. */
-s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, void *object) {
+s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *object) {
     s32 force;
     u16 ticks_left;
     s32 state;
@@ -36,11 +36,11 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
     state = animation->action_phase;
     switch (state) {
     case 0:
-        ((Rec_D_80082E80 *)object)->unk_6A = ((Rec_D_80082E80 *)object)->unk_2A & 0xFFF;
+        object->movement_facing = object->facing & 0xFFF;
         animation->action_phase++;
                 /* fall through */
     case 1:
-        ((Rec_D_80082E80 *)object)->unk_2A += 0x200;
+        object->facing += 0x200;
         position->velocity_z.v -= 0x10000;
 
         ticks_left = animation->action_timer - 1;
@@ -53,25 +53,25 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         set_record_integer_tile_center(position, tile->tile_x, tile->tile_y);
         animation->action_timer = 0x10;
 
-        if (!(((Rec_D_80082E80 *)object)->unk_14.at00_s32.v & 0x4000)) {
+        if (!(object->flags14 & 0x4000)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             detach_record_and_update_slot_state(object);
-            unlink_entity_node(object);
+            unlink_entity_node((struct EntityLinkNode *)object);
             NODE_HEADER(object)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {
-            ((Rec_D_80082E80 *)object)->unk_88 = sample_terrain_surface_height(
+            object->ground_height = sample_terrain_surface_height(
                 (tile->tile_x << 6) | 0x20,
                 (tile->tile_y << 6) | 0x20,
                 -0x400);
             animation->action_state_flags &= 0xFFF7;
-            ((Rec_D_80082E80 *)object)->unk_1C.at00_s32.v &= 0xFFFEFFFF;
+            object->flags1C &= 0xFFFEFFFF;
             animation->action_timer = 0x10;
             animation->action_phase++;
         }
         break;
     case 2:
-        ((Rec_D_80082E80 *)object)->unk_2A += 0x200;
+        object->facing += 0x200;
         ticks_left = animation->action_timer - 1;
         animation->action_timer = ticks_left;
         if ((s16)ticks_left > 0) {
@@ -81,7 +81,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         animation->height_offset.value = 0;
         tile_x = tile->tile_x;
         tile_y = tile->tile_y;
-        if (((Rec_D_80082E80 *)object)->unk_1C.at00_s32.v & 0x2000) {
+        if (object->flags1C & 0x2000) {
             force = 0x300;
         } else {
             force = 0x3000;
@@ -92,9 +92,9 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
             u16 saved_angle;
             s32 finished;
 
-            saved_angle = ((Rec_D_80082E80 *)object)->unk_6A;
+            saved_angle = object->movement_facing;
             finished = 1;
-            ((Rec_D_80082E80 *)object)->unk_2A = saved_angle;
+            object->facing = saved_angle;
             return finished;
         }
     }

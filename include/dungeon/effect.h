@@ -97,12 +97,12 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data);
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
 void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
 
-s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s32 helper_arg, s32 slot_value);
+s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value);
 
 void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount);
 void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_data, s32 reverse_offset);
 void create_five_part_target_effect(u16 x, u16 y, s16 z);
-void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *owner);
+void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
 void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config);
 struct DampedParticleBurstBody;
 void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive);

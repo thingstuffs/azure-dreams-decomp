@@ -21,7 +21,7 @@ void retire_object_on_check_or_callback(void *object, ObjectPosition *position, 
     u8 *status_byte;
     S_800A9590_Callback callback;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_against_bounds(body, position) != 0) {
         unlink_scene_list_node(object);
         status_byte = body->spawn_active;
         if (status_byte != 0) {

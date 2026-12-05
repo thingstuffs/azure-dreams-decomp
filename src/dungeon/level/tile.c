@@ -23,77 +23,47 @@ struct ObjectNodeHeader;
 #include "slus.h"
 #include "dungeon/system.h"
 
-typedef struct {
-    s8 pad_00[0x14];
-    u32 flags_14;
-    u8 pad_18[4];
-    u32 flags_1C;
-    u8 pad_20[0x21];
-    s8 pending_experience_high;
-    s8 pending_experience_low;
-    u8 pad_43[0x29];
-    u16 value_6C;
-    s16 velocity_6E;
-    u8 pad_70;
-    u8 movement_queue_state;
-} Entity94744;
 
 /* Apply scaled velocity and reset the entity motion state. */
-void apply_scaled_entity_velocity(Entity94744 *entity) {
+void apply_scaled_entity_velocity(ActorRecord *entity) {
     entity->movement_queue_state = 0x80;
-    entity->value_6C += ((s32)(entity->velocity_6E * g_dungeon_status.turn_scale)) >> 8;
+    *(u16 *)&entity->turn_fraction += ((s32)(entity->turn_speed * g_dungeon_status.turn_scale)) >> 8;
     entity->pending_experience_low = 0;
     entity->pending_experience_high = 0;
-    entity->flags_1C &= 0x7FFFFFFF;
-    entity->flags_14 &= 0x7FFE7FFF;
+    entity->flags1C &= 0x7FFFFFFF;
+    entity->flags14 &= 0x7FFE7FFF;
 }
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 
-void apply_scaled_entity_velocity();                      /* extern */
-
-typedef struct S_80099F04_1 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x44];
-    s32 unk_5C;
-} S_80099F04_1;
 
 /* Walk the linked entries and process those without flag 0x4000. */
-void process_unflagged_linked_entries(void *firstEntryBase) {
-    S_80099F04_1 *entry;
+void process_unflagged_linked_entries(ObjectNodeHeader *first_node) {
+    ActorRecord *entry;
 
-    entry = (S_80099F04_1 *)((u8 *)firstEntryBase + 0x20);
-    if (entry != ((EntityRec *)(((s32 *)&primary_actor_record)))->x.v) {
+    entry = NODE_BODY(first_node);
+    if (entry != primary_actor_record) {
         do {
-            if (!(entry->unk_14 & 0x4000)) {
+            if (!(entry->flags14 & 0x4000)) {
                 apply_scaled_entity_velocity(entry);
             }
-            entry = entry->unk_5C + 0x20;
-        } while (entry != ((EntityRec *)(((s32 *)&primary_actor_record)))->x.v);
+            entry = NODE_BODY(entry->next_actor_header);
+        } while (entry != primary_actor_record);
     }
 }
-void apply_scaled_entity_velocity();                      /* extern */
-
-typedef struct S_80099F70_1 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x44];
-    s32 unk_5C;
-} S_80099F70_1;
 
 // Process linked entries with flag 0x4000 until reaching the global sentinel.
-void process_unflagged_linked_entries_alt(void *firstNodeBase) {
-    S_80099F70_1 *currentEntry;
+void process_unflagged_linked_entries_alt(ObjectNodeHeader *first_node) {
+    ActorRecord *entry;
 
-    currentEntry = (S_80099F70_1 *)((u8 *)firstNodeBase + 0x20);
-    if (currentEntry != ((EntityRec *)(((s32 *)&primary_actor_record)))->x.v) {
+    entry = NODE_BODY(first_node);
+    if (entry != primary_actor_record) {
         do {
-            if (currentEntry->unk_14 & 0x4000) {
-                apply_scaled_entity_velocity(currentEntry);
+            if (entry->flags14 & 0x4000) {
+                apply_scaled_entity_velocity(entry);
             }
-            currentEntry = currentEntry->unk_5C + 0x20;
-        } while (currentEntry != ((EntityRec *)(((s32 *)&primary_actor_record)))->x.v);
+            entry = NODE_BODY(entry->next_actor_header);
+        } while (entry != primary_actor_record);
     }
 }
 

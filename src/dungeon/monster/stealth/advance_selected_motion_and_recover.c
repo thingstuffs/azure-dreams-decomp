@@ -19,12 +19,6 @@
 
    /* arg2 in advance_selected_motion_and_recover */
 
-typedef struct S_80172AA8_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172AA8_7;   /* block in advance_selected_motion_and_recover */
-
 
 
 #include "dungeon/monster/stealth.h"
@@ -41,7 +35,7 @@ void advance_selected_motion_and_recover(ActorRecord *motion_state, ObjectPositi
     s16 use_player_target;
     ActorRecord *target;
     s32 recovery_ticks;
-    ObjectNodeHeader *action_state;
+    DungeonGlobalStatus *action_state;
     SpriteFrameState *target_sprite;
 
     use_player_target = 0;
@@ -180,11 +174,11 @@ void advance_selected_motion_and_recover(ActorRecord *motion_state, ObjectPositi
                     0);
             }
         }
-        action_state = (u8 *)&g_dungeon_status.turn_scale;
-        if (action_state->sprite != 0) {
+        action_state = &g_dungeon_status;
+        if (action_state->active_actor != 0) {
             return;
         }
-        ((S_80172AA8_7 *)action_state)->unk_0A = ((S_80172AA8_7 *)action_state)->unk_0A - 1;
+        action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         motion_state->unk_8C.address = stealth_behavior_entry;
         advance_status_timers(actor);

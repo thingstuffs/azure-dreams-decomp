@@ -36,7 +36,7 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
         return;
     }
 
-    anim_table = *(u8 **)&actor->frameTable;
+    anim_table = actor->frameTable;
     if (anim_table != hikewne_direction_frames && anim_table != hikewne_alt_direction_frames) {
         (actor->frameTable) = hikewne_direction_frames;
         select_sprite_entry(

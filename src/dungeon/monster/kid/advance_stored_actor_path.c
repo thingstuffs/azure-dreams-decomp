@@ -31,7 +31,7 @@ void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused, Sprite
         return;
     }
 
-    direction_table = *(u8 **)&sprite->frameTable;
+    direction_table = sprite->frameTable;
     if (direction_table != kid_direction_frames && direction_table != kid_alt_direction_frames) {
         (sprite->frameTable) = kid_direction_frames;
         select_sprite_entry(

@@ -56,7 +56,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         return;
     }
     if (entity->flags1C & ACTOR_ASLEEP) {
-        if (*(u8 **)&map_actor->frameTable == ghosh_frame_set_12) {
+        if (map_actor->frameTable == ghosh_frame_set_12) {
             flag_mask_hi = (s32)0xFFFB0000;
             actor->action_id = 0xDU;
             actor->action_phase = 1;
@@ -64,7 +64,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             entity->flags1C &= flag_mask_hi | 0xFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, context, map_actor, (u8 *)(&ghosh_sleep_enter_direction_frames)) != 0) {
+        if (reset_actor_action_state(actor, context, map_actor, ghosh_sleep_enter_direction_frames) != 0) {
             return;
         }
     }
@@ -79,7 +79,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         if (actor->action_id != 0xE) {
             if (actor->unk_B0.parts.phase == 0) {
                 current_anim = map_actor->frameTable;
-                idle_anim = (u8 *)&ghosh_frame_set_3;
+                idle_anim = ghosh_frame_set_3;
             } else {
                 current_anim = map_actor->frameTable;
                 idle_anim = ghosh_frame_set_4;
@@ -190,7 +190,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         case 2:
         case 3:
             action_data = ghosh_action_resume_address;
-            begin_actor_spell_action(actor, context, map_actor, (u8 *)(&ghosh_spell_direction_frames), (action_data));
+            begin_actor_spell_action(actor, context, map_actor, ghosh_spell_direction_frames, (action_data));
             return;
         case 11:
         default:

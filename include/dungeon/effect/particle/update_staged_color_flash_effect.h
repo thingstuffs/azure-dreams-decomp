@@ -35,14 +35,6 @@ typedef struct S_81844800_1_pre {
 } S_81844800_1_pre;   /* the 0x14 bytes before root in func_80024020, addressed as root[-1] */
 
 
-typedef struct S_81844800_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_81844800_2;   /* object in func_80024020 */
 
 
 /* Owner and staged fade counters for particles spawned by a fading projectile. */
@@ -55,14 +47,10 @@ typedef struct FadingProjectileEffectBody {
 } FadingProjectileEffectBody;
 
 
-typedef struct S_81844800_10 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_81844800_10;   /* base_before in func_80024020 */
 
 
 typedef struct S_81844800_12 {
-    u8 pad_00[0x4];
+    void *unk_00;
     u16 unk_04;
     u16 unk_06;
     u16 unk_08;
@@ -72,10 +60,6 @@ typedef struct S_81844800_12 {
 } S_81844800_12;   /* initial_part in func_80024020 */
 
 
-typedef struct S_81844800_16 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_81844800_16;
 
 
 typedef struct Vec3 {

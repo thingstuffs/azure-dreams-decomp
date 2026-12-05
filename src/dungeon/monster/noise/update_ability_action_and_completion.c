@@ -98,15 +98,10 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
                         actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    u8 *ability_table;
                     u8 ability_kind;
-                    u32 ability_entry;
 
                     ability_kind = *ability;
-                    ability_table = (u8 *)item_action_definitions;
-                    ability_entry = ability_kind * 20;
-                    ability_entry += (u32)ability_table;
-                    if (((u8 *)ability_entry)[0x12] == 2) {
+                    if (item_action_definitions[ability_kind].kind == 2) {
                         target = actor->target;
                         if (target != NULL) {
                             {

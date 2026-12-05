@@ -228,6 +228,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             effect_object->ground_height, return_effect_sprite_source, 0x2800, 0x208020, &return_magic_begin_address) == 0) {
             return;
         }
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         flags_page = (S_800C2824_10 *)0x80080000;
         marked_object = effect->unk_00;
         NODE_HEADER(marked_object)->flags = (u16) (NODE_HEADER(marked_object)->flags
@@ -264,6 +265,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             finished_object = effect->unk_00;
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
+            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
             flags_page = (S_800C2824_10 *)0x80080000;
             effect_flags = flags_page->unk_14A0;
         } else {
@@ -282,6 +284,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             finished_object = effect->unk_00;
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
+            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
             flags_page = (S_800C2824_10 *)0x80080000;
             effect_flags = flags_page->unk_14A0;
         }

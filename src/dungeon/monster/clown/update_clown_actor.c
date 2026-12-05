@@ -420,7 +420,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                         player = primary_actor_record;
                         creature->facing = facing_angle;
                         if (player->action_id == 0x11) {
-                            begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, ((u8 *)dispatch_clown_actions));
+                            begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, dispatch_clown_actions);
                             return;
                         }
                     }
@@ -432,7 +432,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                 case 0:
                 case 1:
                 case 2:
-                    begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, ((u8 *)dispatch_clown_actions));
+                    begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, dispatch_clown_actions);
                     return;
 
                 case 3:
@@ -484,7 +484,7 @@ void advance_clown_path_step(ActorRecord *motion_state, ObjectPosition *unused, 
         return;
     }
 
-    if (*(u8 **)&entity->frameTable != clown_direction_frames) {
+    if (entity->frameTable != clown_direction_frames) {
         (entity->frameTable) = clown_direction_frames;
         select_sprite_entry(entity,
                       clown_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + path_state->facing + 0x100) >> 9) & 7],
@@ -962,9 +962,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
     s32 kind;
     u32 kind_index;
     void *spawn;
-    u8 *action_entry;
     SpriteFrameState *record;
-    u8 *action_table;
     u32 action_id;
     s32 state;
     state = body->action_phase;
@@ -1023,10 +1021,8 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
                 x = record->tile_y;
                 object->target_tile_y = x;
             } else {
-                action_table = item_action_definitions;
                 action_id = action_data->id;
-                action_entry = action_table + (action_id * 20);
-                if (action_entry[0x12] == 2) {
+                if (item_action_definitions[action_id].kind == 2) {
                     spawn = object->target;
                     if (spawn != 0) {
                         record = NODE_HEADER(spawn)->sprite;
@@ -1658,7 +1654,7 @@ void create_angled_source_effect(
         state->lifetime = 0x14;
         state->radius = 0x14;
         state->angle = angle;
-        object->update_callback = ((void *)update_expanding_spiral_effect);
+        object->update_callback = update_expanding_spiral_effect;
         register_node(object, project_sprite_chain);
 
         display = object->sprite;
@@ -1703,7 +1699,7 @@ void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused
     s32 kind = 0x17;
 
     other[0x71] &= 0x7F;
-    entity->unk_8C.address = ((void *)wait_for_clown_action_slot);
+    entity->unk_8C.address = wait_for_clown_action_slot;
     entity->action_id = kind;
     entity->action_phase = 0;
     other[0x6D] = 0;

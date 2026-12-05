@@ -49,7 +49,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
 
     if (actor_data->mp == 0) {
         advance_actor_pending_action(actor_state_in, update_context_in, map_object, actor_data);
-        if (*(u8 **)&map_object->frameTable == manoeva_sleep_frames) {
+        if (map_object->frameTable == manoeva_sleep_frames) {
             return;
         }
         (map_object->frameTable) = manoeva_frame_set_3;
@@ -61,7 +61,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     }
 
     if (actor_data->flags1C & 0x200) {
-        if (*(u8 **)&map_object->frameTable == manoeva_sleep_frames) {
+        if (map_object->frameTable == manoeva_sleep_frames) {
             actor_state_in->action_id = 13;
             actor_state_in->action_phase = 1;
             actor_state_in->unk_8C.word = 0;
@@ -82,7 +82,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         {
             u8 default_state = 14;
             if (actor_state_in->action_id != default_state) {
-                if (*(u8 **)&map_object->frameTable != manoeva_frame_set_1) {
+                if (map_object->frameTable != manoeva_frame_set_1) {
                     (map_object->frameTable) = manoeva_frame_set_1;
                     select_sprite_entry(
                         map_object,
@@ -222,7 +222,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         return;
     }
     animation_table = manoeva_frame_set_1;
-    if (*(u8 **)&map_object->frameTable == animation_table) {
+    if (map_object->frameTable == animation_table) {
         return;
     }
     (map_object->frameTable) = animation_table;

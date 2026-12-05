@@ -17,6 +17,7 @@ void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_va
         devkit_list_methods[0]->func68(devkit_rekey_assert_format, devkit_rekey_assert_filename, 0x4B);
         devkit_list_methods[0]->func74(1);
     }
+    /* BYTES: keep the literal address; naming it as devkit_rekey_list_busy_flag changes the compiled unit. */
     *(s32 *)0x807007B0 = 1;
     shift_index_and_add_offset();
     devkit_rekey_list_owner_ptr[0]->data = devkit_rekey_scene_list_rows;

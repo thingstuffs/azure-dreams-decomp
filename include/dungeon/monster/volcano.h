@@ -287,9 +287,9 @@ extern u8 volcano_frame_set_1[];
 extern u8 volcano_hop_start_direction_frames[8];
 extern u8 volcano_frame_set_7[];
 extern u8 volcano_frame_set_2[];
-extern u8 volcano_frame_set_10;
+extern u8 volcano_frame_set_10[];
 extern u8 volcano_hurt_direction_frames[];
-extern s32 volcano_frame_set_8;
+extern u8 volcano_frame_set_8[];
 extern u8 volcano_frame_set_9[];
 extern u8 volcano_spell_direction_frames[];
 extern E_80170A58_Callback volcano_callbacks[];
@@ -332,7 +332,7 @@ extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entit
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
+extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
@@ -377,7 +377,7 @@ void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *en
 s32 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
 void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *motion_arg, SpriteFrameState *origin_arg);
-void update_growing_gray_sprite_effect(u16 *counter, ObjectPosition *unused_position, SpriteFrameState *record);
+void update_growing_gray_sprite_effect(E_801742AC_S_80DE6AAC_1 *state, ObjectPosition *unused_position, SpriteFrameState *record);
 void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin);
 void display_formatted_actor_message(ActorRecord *record);
 void display_entity_action_message(void *record);

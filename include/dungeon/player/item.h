@@ -39,7 +39,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                                  struct SpriteFrameState *visual);
 
 void begin_deferred_item_action(ActorRecord *record_data, void *unused_position, void *unused_sprite, void *unused_actor);
-void *begin_holding_item(void *actor, void *action, void *target, void *item);
+void *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
 void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
 void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, void *unused_2, ActorRecord *actor);

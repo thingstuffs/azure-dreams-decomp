@@ -492,27 +492,27 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &troll_stored_path_frames;
+        display->frameTable = troll_stored_path_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_stored_path_frames), 0);
+        select_sprite_entry(display, troll_stored_path_frames[direction_index & 7], 0);
         return;
     case 14:
         if (display->frameTable != troll_kind14_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &troll_frame_set;
+        display->frameTable = troll_frame_set;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_frame_set), 0);
+        select_sprite_entry(display, troll_frame_set[direction_index & 7], 0);
         return;
     case 15:
         if (display->frameTable != troll_kind15_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &troll_frame_set_4;
+        display->frameTable = troll_frame_set_4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_frame_set_4), 0);
+        select_sprite_entry(display, troll_frame_set_4[direction_index & 7], 0);
         return;
     default:
         return;

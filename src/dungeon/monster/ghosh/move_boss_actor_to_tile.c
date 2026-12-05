@@ -87,7 +87,7 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
         }
         break;
     case 3:
-        if (*(u8 **)&tile->frameTable != ghosh_direction_frames) {
+        if (tile->frameTable != ghosh_direction_frames) {
             tile->frameTable = ghosh_direction_frames;
             select_sprite_entry(tile, ghosh_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
         }

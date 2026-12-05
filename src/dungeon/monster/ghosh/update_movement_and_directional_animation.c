@@ -95,7 +95,7 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
     case 3:
         if (state->unk_B3 == 0) {
             current_anims = actor->frameTable;
-            anims = (u8 *)&ghosh_frame_set_3;
+            anims = ghosh_frame_set_3;
             if (current_anims != anims) {
                 (actor->frameTable) = anims;
                 select_sprite_entry(actor, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)

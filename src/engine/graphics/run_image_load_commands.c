@@ -107,6 +107,7 @@ call_tile:
         entry_size = entry->size;
         entry = (S_80041344 *)((u8 *)entry + entry_size);
         if (entry_size == 0) {
+            /* BYTES: keep the literal address; naming it as image_load_data_base changes the compiled unit. */
             *(u32 *)0x80080A8C = 0;
             return;
         }

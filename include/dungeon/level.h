@@ -54,8 +54,9 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, struct ObjectNodeHeader *attached_node);
 
-void process_unflagged_linked_entries(void *firstEntryBase);
-void process_unflagged_linked_entries_alt(void *firstNodeBase);
+void apply_scaled_entity_velocity(struct ActorRecord *entity);
+void process_unflagged_linked_entries(struct ObjectNodeHeader *first_node);
+void process_unflagged_linked_entries_alt(struct ObjectNodeHeader *first_node);
 
 
 struct Source;

@@ -256,7 +256,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         action->action_phase++;
-        if (*(u8 **)&actor->frameTable == hikewne_direction_frames) {
+        if (actor->frameTable == hikewne_direction_frames) {
             return;
         }
         {

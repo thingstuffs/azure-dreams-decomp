@@ -48,7 +48,7 @@ struct Elem;
    /* global_base in create_owned_tile_center_effect */
 
 /* Creates an effect at the tile center, links it to its owner, and increments the effect count. */
-void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *owner) {
+void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner) {
     s16 saved_height = height;
     ActorRecord *saved_owner = owner;
     u16 saved_tile_x = tile_x;

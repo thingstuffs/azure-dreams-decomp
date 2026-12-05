@@ -14,7 +14,7 @@ void finalize_transform_object_or_callback(void *object, ObjectPosition *positio
     Callback callback;
     u8 *status_byte;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_against_bounds(body, position) != 0) {
         unlink_scene_list_node(object);
         status_byte = body->spawn_active;
         if (status_byte != 0) {

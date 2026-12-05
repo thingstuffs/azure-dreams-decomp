@@ -25,24 +25,6 @@ typedef struct GarudaPartnerLinkView {
     u8 pad_00[0xA8];
     void *unk_A8;
 } GarudaPartnerLinkView;
-typedef struct S_func_81008664_2 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[8];
-    s32 unk_1C;
-    u8 pad_20[0x68];
-    u16 unk_88;
-} S_func_81008664_2;
-typedef struct S_func_81008664_4 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    s8 unk_26;
-    u8 pad_27[5];
-    u8 *unk_2C;
-} S_func_81008664_4;
 typedef struct S_func_81008664_5 {
     s32 unk_00;
     s32 unk_04;
@@ -51,10 +33,6 @@ typedef struct S_func_81008664_5 {
     s32 unk_10;
     s32 unk_14;
 } S_func_81008664_5;
-typedef struct S_func_81008664_6 {
-    void *unk_00;
-    void *unk_04;
-} S_func_81008664_6;
 typedef struct S_func_81008664_9 {
     u8 unk_00;
 } S_func_81008664_9;
@@ -75,7 +53,7 @@ typedef struct S_func_81008664_12 {
 /* Relocates Garuda and its partner to adjacent tiles of equal height, restores occupancy, and spends MP. */
 void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 **direction_slot;
-    S_func_81008664_5 *partner_motion;
+    ObjectPosition *partner_motion;
     s16 saved_x;
     s16 saved_y;
     s32 partner_tile_mask;
@@ -133,19 +111,19 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     u32 idle_anim;
     s16 *angle_or_count;
     void *tile_x_ptr;
-    S_func_81008664_4 *partner_sprite;
-    S_func_81008664_2 *partner;
+    SpriteFrameState *partner_sprite;
+    ActorRecord *partner;
     ActorRecord *partner_actor;
 
-    partner = ((GarudaPartnerLinkView *)actor)->unk_A8;
+    partner = (ActorRecord *)((GarudaPartnerLinkView *)actor)->unk_A8;
     state = actor->action_phase;
-    partner_actor = (ActorRecord *) partner;
-    partner_motion = ((S_func_81008664_6 *) ((u8 *) partner - 0x18))->unk_00;
-    partner_sprite = ((S_func_81008664_6 *) ((u8 *) partner - 0x18))->unk_04;
+    partner_actor = partner;
+    partner_motion = NODE_HEADER(partner)->position;
+    partner_sprite = NODE_HEADER(partner)->sprite;
     switch (state) {
     case 0:
         actor->unk_AC.value = (s32) partner_actor->unk_8C.word;
-        if (partner->unk_1C & 0x40000) {
+        if (partner->flags1C & 0x40000) {
             actor->action_state_flags = (u16) (actor->action_state_flags | 0x1000);
         } else {
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xEFFF);
@@ -158,17 +136,17 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         if (partner_actor->action_state_flags & 4) {
             actor->action_state_flags = (u16) (actor->action_state_flags | 0x2000);
             partner_actor->unk_8C.word = 0;
-            partner_flags = partner->unk_1C;
-            partner_sprite = ((S_func_81008664_6 *) ((u8 *) partner - 0x18))->unk_04;
+            partner_flags = partner->flags1C;
+            partner_sprite = NODE_HEADER(partner)->sprite;
         } else {
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xDFFF);
             partner_actor->unk_8C.word = 0;
-            partner_flags = partner->unk_1C;
-            partner_sprite = ((S_func_81008664_6 *) ((u8 *) partner - 0x18))->unk_04;
+            partner_flags = partner->flags1C;
+            partner_sprite = NODE_HEADER(partner)->sprite;
         }
         partner_flags &= 0x2000;
-        partner_x = partner_sprite->unk_24;
-        partner_y = partner_sprite->unk_25;
+        partner_x = partner_sprite->tile_x;
+        partner_y = partner_sprite->tile_y;
         partner_tile_mask = 0x3000;
         if (partner_flags) {
             partner_tile_mask = 0x300;
@@ -198,7 +176,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         direction = angle & 7;
         if (!sprite_grounded) {
             actor->action_timer = 0xC;
-        } else if (!(partner_sprite->unk_14 & 0x8000)) {
+        } else if (!(partner_sprite->flags & 0x8000)) {
             actor->action_timer = 0xC;
         } else {
             actor->action_timer = 0;
@@ -220,7 +198,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         y_velocity = y_velocity / actor->action_timer;
         motion->unk_14 = 0;
         motion->unk_10 = y_velocity;
-        partner->unk_1C = (s32) (partner->unk_1C & 0xFFFBFFFF);
+        partner->flags1C = (s32) (partner->flags1C & 0xFFFBFFFF);
         partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags | 0xC);
         anim_table0 = D_801748F0;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
@@ -233,13 +211,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         launch_ticks = actor->action_timer - 1;
         actor->action_timer = launch_ticks;
         if (launch_ticks == 8) {
-            height_offset = entity_height_offsets[partner->unk_13];
-            height_value = partner_motion->unk_08.w.i;
+            height_offset = entity_height_offsets[partner->species];
+            height_value = partner_motion->z.w.i;
             entity_height = (entity->ground_height);
             motion->unk_14 = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
                 << 0x10) / launch_ticks);
-            partner_actor->height_offset.parts.high = partner_actor->height_offset.parts.high + partner->unk_88;
-            partner->unk_88 = 0U;
+            partner_actor->height_offset.parts.high = partner_actor->height_offset.parts.high + partner->ground_height;
+            partner->ground_height = 0U;
         }
         if (actor->action_timer > 0) {
             return;
@@ -262,30 +240,30 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         return;
     case 2:
         motion->unk_14 = (s32) (motion->unk_14 + 0xFFFE0000);
-        height_adjust = entity_height_offsets[partner->unk_13];
+        height_adjust = entity_height_offsets[partner->species];
         partner_actor->height_offset.parts.high = (motion->unk_08.w.i + height_adjust) - 0x10;
         fall_ticks = actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
-            if (!(partner_sprite->unk_14 & 0x8000)) {
+            if (!(partner_sprite->flags & 0x8000)) {
                 return;
             }
         }
-        saved_x = partner_sprite->unk_24;
+        saved_x = partner_sprite->tile_x;
         attempts = 0x40;
         reverse_angle = entity->facing;
-        saved_y = partner_sprite->unk_25;
+        saved_y = partner_sprite->tile_y;
         reverse_angle = (reverse_angle + 0x800) & 0xFFF;
         direction = reverse_angle >> 9;
         for (;;) {
             attempts -= 1;
-            tile_x_ptr = &partner_sprite->unk_24;
+            tile_x_ptr = &partner_sprite->tile_x;
             if (attempts <= 0) {
-                partner_sprite->unk_24 = saved_x;
-                partner_sprite->unk_25 = saved_y;
+                partner_sprite->tile_x = saved_x;
+                partner_sprite->tile_y = saved_y;
                 goto place_actors;
             }
-            tile_type = (s16) select_dungeon_spawn_tile(tile_x_ptr, &partner_sprite->unk_25);
+            tile_type = (s16) select_dungeon_spawn_tile(tile_x_ptr, &partner_sprite->tile_y);
             if (tile_type < 0) {
                 continue;
             }
@@ -295,23 +273,23 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
                     continue;
                 }
             }
-            tile_blocked = is_neighbor_tile_blocked(partner_sprite->unk_24, partner_sprite->unk_25, direction);
+            tile_blocked = is_neighbor_tile_blocked(partner_sprite->tile_x, partner_sprite->tile_y, direction);
             if ((tile_blocked << 0x10) != 0) {
                 continue;
             }
-            partner_sprite->unk_26 = (s8) tile_type;
+            partner_sprite->room_index = (s8) tile_type;
             sprite->room_index = (s8) tile_type;
-            sprite->tile_x = partner_sprite->unk_24 + dir_step_x[direction];
-            sprite->tile_y = partner_sprite->unk_25 + dir_step_y[direction];
+            sprite->tile_x = partner_sprite->tile_x + dir_step_x[direction];
+            sprite->tile_y = partner_sprite->tile_y + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
                 motion->unk_08.w.i - 0x80);
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
-            partner_height = sample_terrain_surface_height((partner_sprite->unk_24 << 6) | 0x20, (partner_sprite->unk_25 << 6) | 0x20,
+            partner_height = sample_terrain_surface_height((partner_sprite->tile_x << 6) | 0x20, (partner_sprite->tile_y << 6) | 0x20,
                 motion->unk_08.w.i - 0x80);
-            partner->unk_88 = partner_height;
+            partner->ground_height = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
             }
@@ -320,15 +298,15 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             }
         }
 place_actors:
-        world_coord = partner_sprite->unk_24;
+        world_coord = partner_sprite->tile_x;
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
-        partner_motion->unk_00 = world_coord;
+        partner_motion->x.v = world_coord;
         motion->unk_00 = world_coord;
-        world_coord = partner_sprite->unk_25;
+        world_coord = partner_sprite->tile_y;
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
-        partner_motion->unk_04 = world_coord;
+        partner_motion->y.v = world_coord;
         motion->unk_04 = world_coord;
-        motion->unk_08.v = (s32) (((s16) partner->unk_88 - 0x100) << 0x10);
+        motion->unk_08.v = (s32) (((s16) partner->ground_height - 0x100) << 0x10);
         partner_actor->height_offset.value = (s32) actor->height_offset.value;
         actor->action_timer = 8;
         motion->unk_14 = (s32) ((s32) ((entity->ground_height << 0x10)
@@ -359,7 +337,7 @@ place_actors:
         actor->height_offset.value = 0;
         partner_actor->height_offset.value = 0;
         if (actor->action_state_flags & 0x1000) {
-            partner->unk_1C = (s32) (partner->unk_1C | 0x40000);
+            partner->flags1C = (s32) (partner->flags1C | 0x40000);
         }
         if (!(actor->action_state_flags & 0x4000)) {
             partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFF7);
@@ -368,7 +346,7 @@ place_actors:
             partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFFB);
         }
         entity->flags1C = (entity->flags1C | 0x40000000);
-        partner->unk_1C = (s32) (partner->unk_1C | 0x40000000);
+        partner->flags1C = (s32) (partner->flags1C | 0x40000000);
         {
             s16 angle_or_duration;
             s32 return_step_offset;
@@ -381,7 +359,7 @@ place_actors:
             angle_or_duration = 8;
             motion->unk_0C = -(((S_func_81008664_10 *)((u8 *)dir_step_x + return_step_offset))->unk_00 << 0x16) / angle_or_duration;
             motion->unk_10 = -(((S_func_81008664_10 *)((u8 *)dir_step_y + return_step_offset))->unk_00 << 0x16) / actor->action_timer;
-            partner_motion->unk_14 = 0;
+            partner_motion->velocity_z.v = 0;
             motion->unk_14 = 0;
             actor->action_phase = actor->action_phase + 1;
             return;
@@ -390,7 +368,7 @@ place_actors:
         return_ticks = actor->action_timer - 1;
         actor->action_timer = return_ticks;
         if ((return_ticks << 0x10) > 0) {
-            if (!(partner_sprite->unk_14 & 0x8000)) {
+            if (!(partner_sprite->flags & 0x8000)) {
                 return;
             }
         }
@@ -439,9 +417,9 @@ place_actors:
             u32 restore_x;
             u32 restore_y;
 
-            restore_flags = partner->unk_1C;
-            restore_x = partner_sprite->unk_24;
-            restore_y = partner_sprite->unk_25;
+            restore_flags = partner->flags1C;
+            restore_x = partner_sprite->tile_x;
+            restore_y = partner_sprite->tile_y;
             restore_flags &= 0x2000;
             restore_partner_mask = 0x3000;
             if (restore_flags) {

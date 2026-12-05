@@ -125,7 +125,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     }
     playerAndIndex = 0;
     mapEntry = dungeon_ground_item_positions;
-    info = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
+    info = dungeon_ground_items;
     colour[2] = brightness;
     colour[0] = 0;
     do {

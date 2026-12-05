@@ -49,7 +49,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     }
 
     if (state->flags1C & 0x200) {
-        if (*(u8 **)&part->frameTable == beldo_sleep_direction_frames) {
+        if (part->frameTable == beldo_sleep_direction_frames) {
             obj->action_id = 13;
             obj->action_phase = 1;
             obj->unk_8C.word = 0;
@@ -70,7 +70,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         if (obj->action_id != 14) {
             obj->action_id = 14;
         }
-        if (*(u8 **)&part->frameTable != beldo_frame_set_1) {
+        if (part->frameTable != beldo_frame_set_1) {
             (part->frameTable) = beldo_frame_set_1;
             select_sprite_entry(
                 part,

@@ -15,7 +15,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
     void *check_value = check_arg;
     void *actor = actor_arg;
 
-    if (update_actor_movement_to_tile(entity, motion, check_value, actor) != 0) {
+    if (update_actor_movement_to_tile(entity, motion, check_value, actor_arg) != 0) {
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {

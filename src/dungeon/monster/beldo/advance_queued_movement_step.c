@@ -25,7 +25,7 @@ void advance_queued_movement_step(ActorRecord *motion, ObjectPosition *unused, S
         return;
     }
 
-    if (*(u8 **)&sprite->frameTable != beldo_frame_set_1) {
+    if (sprite->frameTable != beldo_frame_set_1) {
         (sprite->frameTable) = beldo_frame_set_1;
         select_sprite_entry(
             sprite,

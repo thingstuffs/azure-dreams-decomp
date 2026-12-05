@@ -17,7 +17,7 @@
 
 extern u8 tyrant_direction_frames[];
 extern s32 tyrant_action_resume_address;
-extern u8 tyrant_hop_start_direction_frames;
+extern u8 tyrant_hop_start_direction_frames[];
 extern M2C_UNK tyrant_landing_direction_frames;
 
 /* Run the actor's eight-step sink animation, advancing its state and swapping the sprite each step. */
@@ -43,8 +43,8 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         if (!(flags & 0xE000)) {
             return;
         }
-        part_b->frameTable = &tyrant_hop_start_direction_frames;
-        select_sprite_entry(part_b, (&tyrant_hop_start_direction_frames)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        part_b->frameTable = tyrant_hop_start_direction_frames;
+        select_sprite_entry(part_b, (tyrant_hop_start_direction_frames)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         work->action_state_flags = (u16) (work->action_state_flags | 8);
         part_a->velocity_z.v = 0xFFF00000;
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);

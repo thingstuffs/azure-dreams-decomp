@@ -212,6 +212,7 @@ case 2:
         unlink_node(shifted);
         update_flags = 0x80000000;
         flags_result = ((S_800A504C_4 *)shifted)->unk_10.at00.v;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         global_page = (S_800A504C_6 *)0x80080000;
         ((S_800A504C_4 *)shifted)->unk_10.at00.v = flags_result | update_flags;
         update_flags = NODE_HEADER(entity)->flags;

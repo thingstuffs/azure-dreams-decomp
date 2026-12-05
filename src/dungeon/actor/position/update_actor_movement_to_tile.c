@@ -17,7 +17,7 @@ typedef struct ObjA3 ObjA3;
 
 
 /* Update motion toward the target tile and finalize movement when the countdown expires. */
-s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, void *motion_arg, void *target_tile_arg, ActorRecord *actor) {
+s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, struct ObjectPosition *motion_arg, void *target_tile_arg, ActorRecord *actor) {
     Rec_D_80082E80 *target_tile = target_tile_arg;
     ObjectPosition *motion = motion_arg;
     ActorRecord *move_state = move_state_arg;

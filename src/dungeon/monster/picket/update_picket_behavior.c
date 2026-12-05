@@ -31,7 +31,7 @@
 extern void func_80174060(void *, void *, void *, void *);
 extern void start_picket_steal_attempt(ActorRecord *, ObjectPosition *, void *, void *);
 
-extern u8 picket_frame_set_3;
+extern u8 picket_frame_set_3[];
 
 /* Updates dungeon actor behavior, facing, and animation from its current state. */
 /* Selects Picket's movement, attacks, spells, and turn processing; suppresses its special action while
@@ -52,7 +52,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
     if (entity->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, entity);
         if (sprite->frameTable != picket_frame_set_6) {
-            u8 *next_anim_table = &picket_frame_set_3;
+            u8 *next_anim_table = picket_frame_set_3;
 
             (sprite->frameTable) = next_anim_table;
             select_sprite_entry(sprite,
@@ -71,7 +71,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, &picket_frame_set_3) != 0) {
+        if (reset_actor_action_state(actor, context, sprite, picket_frame_set_3) != 0) {
             return;
         }
     }
@@ -185,7 +185,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             player = primary_actor_record;
             entity->facing = facing_angle;
             if (player->action_id == 0x11) {
-                begin_actor_spell_action(actor, context, sprite, &picket_frame_set_9, update_picket_behavior);
+                begin_actor_spell_action(actor, context, sprite, picket_frame_set_9, update_picket_behavior);
                 return;
             }
         }
@@ -197,7 +197,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor, context, sprite, &picket_frame_set_9, update_picket_behavior);
+            begin_actor_spell_action(actor, context, sprite, picket_frame_set_9, update_picket_behavior);
             return;
 
         case 11:

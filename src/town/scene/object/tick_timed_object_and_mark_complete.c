@@ -31,6 +31,7 @@ void tick_timed_object_and_mark_complete(TownCollectionText *entry)
             u16 *flags = &NODE_HEADER(entry)->flags;
             *flags |= 0x8000;
             /* This image stores to the absolute address of scene_object_flags. */
+            /* BYTES: keep the literal address; naming it as scene_object_flags changes the compiled unit. */
             *(s32 *)0x80084D5C = scene_object_flags | 0x8000;
         }
     }

@@ -11,8 +11,8 @@ struct ObjectNodeHeader;
 
 extern s32 clown_object_callback_2;
 extern s32 D_80159014;
-extern s32 clown_slot_c_direction_frames;
-extern s32 clown_slot_c_sleep_direction_frames;
+extern u8 clown_slot_c_direction_frames[];
+extern u8 clown_slot_c_sleep_direction_frames[];
 
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);

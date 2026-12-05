@@ -674,7 +674,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
 }
 
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
-void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
+void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
     u16 saved_flags;
     DungeonItemEntry *item = owner;
     s32 a_held = value_a;

@@ -59,7 +59,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
         return 0;
 
     case 0x10:
-        if (*(u8 **)&sprite->frameTable != ghosh_frame_set_3) {
+        if (sprite->frameTable != ghosh_frame_set_3) {
             sprite->frameTable = ghosh_frame_set_3;
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite, ghosh_frame_set_3[direction_index], 0);
@@ -67,7 +67,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
         break;
 
     case 0xF8:
-        if (*(u8 **)&sprite->frameTable != ghosh_frame_set_13) {
+        if (sprite->frameTable != ghosh_frame_set_13) {
             sprite->frameTable = ghosh_frame_set_13;
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite, ghosh_frame_set_13[direction_index], 0);
@@ -77,7 +77,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     case 0xF0:
         if (actor->action_phase == 0) {
             actor->facing = get_direction_toward_target_position(action_context) << 9;
-            if (*(u8 **)&sprite->frameTable != ghosh_frame_set_9) {
+            if (sprite->frameTable != ghosh_frame_set_9) {
                 sprite->frameTable = ghosh_frame_set_9;
                 direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 select_sprite_entry(sprite, ghosh_frame_set_9[direction_index], 0);

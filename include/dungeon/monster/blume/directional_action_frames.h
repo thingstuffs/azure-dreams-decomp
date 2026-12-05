@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern u8 D_8017540C[];
-extern u8 blume_target_action_direction_frames;
+extern u8 blume_target_action_direction_frames[];
 
 #endif

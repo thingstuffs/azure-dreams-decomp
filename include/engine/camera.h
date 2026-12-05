@@ -5,6 +5,7 @@
 #include "common.h"
 
 struct S_8004D45C_Src;
+struct CameraRotationTarget;
 struct S_8004D75C;
 
 /* advance_three_component_interpolation.c */
@@ -32,10 +33,10 @@ void run_view_callbacks(void);
 void run_view_slot_callback(void (**callback_slot)(void *), s32 *poll_enabled, s32 slot_selector);
 
 /* set_camera_targets.c */
-void set_camera_targets(void *target_position, void *target_rotation, u16 transition_param);
+void set_camera_targets(void *target_position, struct CameraRotationTarget *target_rotation, u16 transition_param);
 
 /* set_camera_targets_packed.c */
-void set_camera_targets_packed(struct S_8004D45C_Src *source, void *forwarded_ptr, u32 value, s32 forwarded_value);
+void set_camera_targets_packed(struct S_8004D45C_Src *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);
 
 /* state_defaults.c */
 void reset_camera_transition_fields(void);

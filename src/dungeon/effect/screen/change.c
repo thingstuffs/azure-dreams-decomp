@@ -165,28 +165,6 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 extern u8 D_800E0000[];
 
 
-typedef struct S_8009C12C_0 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    union { s32 s32; u16 u16; } unk_14;   /* accessed as both */
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u16 unk_20;
-    u8 pad_22[0x8];
-    s16 unk_2A;
-    u8 pad_2C[0x20];
-    u16 * unk_4C;
-    u8 pad_50[0x10];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-    u8 pad_74[0x14];
-    s16 unk_88;
-    u8 pad_8A[0x1C];
-    s16 unk_A6;
-    u8 unk_A8;
-} S_8009C12C_0;   /* arg0 in resolve_attack_damage_and_effects */
 
 
 typedef struct S_8009C12C_4 {
@@ -197,7 +175,7 @@ typedef struct S_8009C12C_4 {
 } S_8009C12C_4;
 
 /* Resolve an attack against the linked target and display its damage and effects. */
-void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 direction, s16 distance) {
+void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
     s16 tile_result;
     s16 height_diff;
     s32 damage;
@@ -236,15 +214,15 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     void *null_result;
 
     modifier = 0;
-    ((S_8009C12C_0 *)attacker_in)->unk_73 = 0;
-    ((S_8009C12C_0 *)attacker_in)->unk_72 = 0;
-    target = ((S_8009C12C_0 *)attacker_in)->unk_60;
+    attacker->target_tile_y = 0;
+    attacker->target_tile_x = 0;
+    target = attacker->target;
     message_state = modifier;
     if (target == NULL) {
         null_result = NULL;
-        if (attacker_in == (void *)dungeon_actor_ring_anchor) {
-            tile_result = find_directional_entry_and_clear_flag(((SpriteFrameState *)(tile_in))->tile_x, ((SpriteFrameState *)(tile_in))->tile_y,
-                direction, ((S_8009C12C_0 *)attacker_in)->unk_88);
+        if (attacker == dungeon_actor_ring_anchor) {
+            tile_result = find_directional_entry_and_clear_flag(sprite->tile_x, sprite->tile_y,
+                direction, attacker->ground_height);
             null_result = NULL;
             if (tile_result >= 0) {
                 message_start = get_unused_text_buffer();
@@ -254,30 +232,30 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
                 clear_byte_and_advance(message_cursor);
                 display_text_with_fullwidth_adjustment(message_start);
                 play_sound_if_enabled(0x700);
-                accumulate_experience_award(attacker_in, 8);
-                create_actor_value_popup(0x82, attacker_in, 8, 1);
+                accumulate_experience_award(attacker, 8);
+                create_actor_value_popup(0x82, attacker, 8, 1);
             }
         }
         return NULL;
     }
     message_start = get_unused_text_buffer();
     message_cursor = message_start;
-    attacker_kind = ((S_8009C12C_0 *)attacker_in)->unk_13;
-    kind_check = *(u8 *)((s8 *)attacker_in + 0x13);
+    attacker_kind = *(s8 *)&attacker->species;
+    kind_check = attacker->species;
     if (attacker_kind >= 0) {
         target_data = NODE_HEADER(target)->sprite;
         target_traits = target_data->unk_14;
-        if (!(((SpriteFrameState *)(tile_in))->flags & target_traits & 0x8000)
-            || ((kind_check == MONSTER_STEALTH) && (((S_8009C12C_0 *)attacker_in)->unk_A6 != 0) && !(target_traits & 0x8000))) {
-            message_cursor = append_entity_display_text(attacker_in, message_start);
+        if (!(sprite->flags & target_traits & 0x8000)
+            || ((kind_check == MONSTER_STEALTH) && (attacker->unk_A4.halves.high != 0) && !(target_traits & 0x8000))) {
+            message_cursor = append_entity_display_text(attacker, message_start);
             message_cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, message_cursor);
             message_cursor = write_text_byte_and_advance(0xA, message_cursor);
         } else {
-            attacker_blocked = ((S_8009C12C_0 *)attacker_in)->unk_14.s32 & 0x4000;
+            attacker_blocked = attacker->flags14 & 0x4000;
             if ((attacker_blocked != 0) || (message_state = -1, ((target->flags14 & ACTOR_PARTY_MEMBER) != 0))) {
                 blocked_actor = target;
                 if (attacker_blocked != 0) {
-                    blocked_actor = attacker_in;
+                    blocked_actor = attacker;
                 }
                 message_cursor = append_entity_display_text(blocked_actor, message_cursor);
                 message_cursor = expand_text_control_codes(dungeon_battle_in_battle_tail_message, message_cursor);
@@ -288,9 +266,9 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     } else {
         target->flags14 = (s32) (target->flags14 | 0x01000000);
     }
-    if (((S_8009C12C_0 *)attacker_in)->unk_14.s32 & 0x04000000) {
+    if (attacker->flags14 & 0x04000000) {
         create_actor_value_popup(3, target, -1, 0);
-        if (((S_8009C12C_0 *)attacker_in)->unk_13 >= 0) {
+        if (*(s8 *)&attacker->species >= 0) {
             signed_value = message_state << 16;
             modifier = signed_value >> 16;
             if (modifier == 0) {
@@ -307,7 +285,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         }
         return 0;
     }
-    attack_script = ((S_8009C12C_0 *)attacker_in)->unk_4C;
+    attack_script = (u16 *)attacker->weapon;
     if ((attack_script != NULL) && (*attack_script == 0xF0D)) {
         target->defense_power = target->current_defense;
     } else {
@@ -323,11 +301,11 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
             target->defense_power = (u16) (defense_raw + 1);
         }
     }
-    attack_elements = get_masked_record_flags(attacker_in, 7, 1);
+    attack_elements = get_masked_record_flags(attacker, 7, 1);
     target_elements = get_masked_record_flags(target, 7, 0);
     if (attack_elements & 1) {
         if ((get_entity_effect_value(target, STATUS_WATER_PROTECT) << 0x10) != 0) {
-            ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
+            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
                 >> 0x12);
         } else {
             if (target_elements & 4) {
@@ -342,7 +320,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     element_match = attack_elements & 2;
     if (element_match != 0) {
         if ((get_entity_effect_value(target, STATUS_WIND_PROTECT) << 0x10) != 0) {
-            ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
+            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
                 >> 0x12);
         } else {
             if (target_elements & 1) {
@@ -357,7 +335,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     element_check = attack_elements & 4;
     if (element_check != 0) {
         if ((get_entity_effect_value(target, STATUS_FIRE_PROTECT) << 0x10) != 0) {
-            ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
+            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
                 >> 0x12);
         } else {
             element_check = target_elements & 2;
@@ -370,7 +348,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
             }
         }
     }
-    height_diff = (u16) ((S_8009C12C_0 *)attacker_in)->unk_88 - target->ground_height;
+    height_diff = (u16) attacker->ground_height - target->ground_height;
     if (height_diff >= 0x20) {
         modifier -= 1;
     } else {
@@ -387,27 +365,27 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         s32 attack_value;
         u16 attack_raw;
         void *bonus_actor;
-        attack_value = (s16)((S_8009C12C_0 *)attacker_in)->unk_20;
+        attack_value = (s16)attacker->attack_power;
         element_product = attack_value * (scaled_modifier >> 0x10);
-        bonus_actor = attacker_in;
-        attack_raw = ((S_8009C12C_0 *)attacker_in)->unk_20;
+        bonus_actor = attacker;
+        attack_raw = (u16)attacker->attack_power;
         attack_value = element_product >> 3;
-        ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16)(attack_raw + attack_value);
+        attacker->attack_power = (u16)(attack_raw + attack_value);
         attack_bonus = count_occupied_entity_slots(bonus_actor);
     }
     if (attack_bonus != 0) {
         u16 bonus_base;
-        bonus_base = ((S_8009C12C_0 *)attacker_in)->unk_20;
-        ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
+        bonus_base = (u16)attacker->attack_power;
+        attacker->attack_power = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
     }
-    if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
+    if (attacker->flags1C & 0x01000000) {
         half_delta = (s32) (target->defense_power
-            - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2;
+            - (s16) attacker->attack_power) / 2;
         quarter_delta = (s32) ((s16) half_delta + ((u32) (half_delta << 0x10) >> 0x1F)) >> 1;
         target->hp_delta = (s16) (half_delta + quarter_delta);
     } else {
         target->hp_delta = (s16) ((s32) (target->defense_power
-            - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2);
+            - (s16) attacker->attack_power) / 2);
     }
     if (target->hp_delta >= 0) {
         target->hp_delta = -1;
@@ -418,7 +396,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     if (signed_value == 0) {
         message_cursor = append_entity_display_text(target, message_cursor);
         {
-            if (((S_8009C12C_0 *)attacker_in)->unk_14.s32 & 0x2000) {
+            if (attacker->flags14 & 0x2000) {
                 message_cursor = expand_text_control_codes(D_800E0000 + 0xDD0, message_cursor);
             } else {
                 message_cursor = expand_text_control_codes(dungeon_battle_suffered_infix_message, message_cursor);
@@ -443,7 +421,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         display_text_with_fullwidth_adjustment(message_start);
     }
     if (distance == 1) {
-        prepare_quarter_damage_return(attacker_in, target);
+        prepare_quarter_damage_return((struct Object *)attacker, target);
     }
     effect_flags = 0xDFFFFFFF;
     target_data = (S_8009C12C_4 *)D_800E0000;
@@ -451,7 +429,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     target_data = target_data->unk_3D7C;
     target->flags1C = target_flags;
     if (target == target_data) {
-        pass_quarter_damage_to_target(target, attacker_in);
+        pass_quarter_damage_to_target(target, attacker);
     }
     signed_value = modifier << 0x10;
     damage = 0;
@@ -464,39 +442,39 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     if (target == (void *)dungeon_actor_ring_anchor) {
         clear_player_linked_action_flags();
     }
-    target->target = attacker_in;
-    ((S_8009C12C_0 *)attacker_in)->unk_60 = target;
+    target->target = attacker;
+    attacker->target = target;
     g_dungeon_status.pending_display_owner = NODE_HEADER(target);
-    if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
+    if (attacker->flags1C & 0x01000000) {
         opposite_x_ptr = (s16 *)(4);
         play_sound_if_enabled(0x700);
-        effect_flags = ((S_8009C12C_0 *)attacker_in)->unk_14.u16;
+        effect_flags = *(u16 *)&attacker->flags14;
         effect_flags &= 0x2000;
         effect_flags <<= 0x10;
         effect_flags >>= 0x10;
         create_fullscreen_fade(effect_flags, (s32)opposite_x_ptr);
     }
     play_sound_if_enabled(0x601);
-    if (!(((SpriteFrameState *)(tile_in))->flags & 0x8000)) {
+    if (!(sprite->flags & 0x8000)) {
         initialize_timed_motion_step(8, 0x10);
     }
     effect_elements = attack_elements << 0x10;
-    if (attacker_in == (void *)dungeon_actor_ring_anchor) {
-        if (((S_8009C12C_0 *)attacker_in)->unk_A8 != 0) {
+    if (attacker == dungeon_actor_ring_anchor) {
+        if (*(u8 *)&attacker->unk_A8 != 0) {
             return target;
         }
     }
     effect_elements = attack_elements << 0x10;
     effect_elements >>= 0x10;
     d = (u16)direction >> 9 & 7;
-    x = ((SpriteFrameState *)tile_in)->tile_x + dir_step_x[d] * distance;
+    x = sprite->tile_x + dir_step_x[d] * distance;
     opp = (d + 4) & 7;
     ox = (dir_step_x[opp] << 5) + 0x20;
-    y = ((SpriteFrameState *)tile_in)->tile_y + dir_step_y[d] * distance;
+    y = sprite->tile_y + dir_step_y[d] * distance;
     oy = (dir_step_y[opp] << 5) + 0x20;
     transition_effect_legacy((s16)((x << 6) + ox), (s16)((y << 6) + oy),
-        (s16)(((ActorRecord *)((S_8009C12C_0 *)attacker_in)->unk_60)->ground_height - 0x30), effect_elements,
-        ((S_8009C12C_0 *)attacker_in)->unk_2A);
+        (s16)(attacker->target->ground_height - 0x30), effect_elements,
+        attacker->facing);
     return target;
 }
 

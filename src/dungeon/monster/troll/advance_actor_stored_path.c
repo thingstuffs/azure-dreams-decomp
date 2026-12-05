@@ -40,7 +40,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     switch (move_kind) {
     case 0xD:
         current_table = actor->frameTable;
-        direction_table = (u8 *)&troll_stored_path_frames;
+        direction_table = troll_stored_path_frames;
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =
@@ -51,7 +51,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         break;
     case 0xE:
         current_table = actor->frameTable;
-        direction_table = (u8 *)&troll_frame_set;
+        direction_table = troll_frame_set;
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =
@@ -62,7 +62,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         break;
     case 0xF:
         current_table = actor->frameTable;
-        direction_table = (u8 *)&troll_frame_set_4;
+        direction_table = troll_frame_set_4;
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =

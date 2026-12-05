@@ -67,6 +67,7 @@ void dispatch_dragon_actions(ActorRecord *, ObjectPosition *, SpriteFrameState *
 void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *action) {
     s32 action_id;
     s32 action_value;
+    SpriteFrameState *target_sprite;
     s32 effect_anim;
     s16 use_player;
     u16 saved_pos[4];
@@ -126,15 +127,15 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             if (use_player != 0) {
                 target = primary_actor_record;
                 action->target = target;
-                action_value = ((ObjectNodeHeader *)target - 1)->sprite;
-                action->target_tile_x = (s8) ((SpriteFrameState *)action_value)->tile_x;
-                action->target_tile_y = (s8) ((SpriteFrameState *)action_value)->tile_y;
+                target_sprite = ((ObjectNodeHeader *)target - 1)->sprite;
+                action->target_tile_x = (s8) target_sprite->tile_x;
+                action->target_tile_y = (s8) target_sprite->tile_y;
             } else if (item_action_definitions[*slot_or_effect].kind == 2) {
                 target = action->target;
                 if (target != NULL) {
-                    action_value = ((ObjectNodeHeader *)target - 1)->sprite;
-                    action->target_tile_x = (s8) ((SpriteFrameState *)action_value)->tile_x;
-                    action->target_tile_y = (s8) ((SpriteFrameState *)action_value)->tile_y;
+                    target_sprite = ((ObjectNodeHeader *)target - 1)->sprite;
+                    action->target_tile_x = (s8) target_sprite->tile_x;
+                    action->target_tile_y = (s8) target_sprite->tile_y;
                 }
             } else {
                 action->target = scan_actor_along_heading(action, sprite->tile_x, sprite->tile_y,

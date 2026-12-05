@@ -16,12 +16,6 @@ typedef s32 (*TownPairCallback)(s32, s32);
 
 typedef void *(*EventOpcodeHandler)(void);
 
-typedef struct S_80019560_0 {
-    u8 pad_00[0x20];
-    void * unk_20;
-    u8 pad_24[0x1C];
-    s32 unk_40;
-} S_80019560_0;
 
 extern s32 func_8001E82C(void);
 extern u8 D_80018A30[];

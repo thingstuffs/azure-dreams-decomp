@@ -221,7 +221,7 @@ u32 check_entity_interaction_compatibility();
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
+s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
@@ -297,7 +297,7 @@ void update_thrown_snowman(ActorRecord *state, ObjectPosition *entity, SpriteFra
 void settle_snowman_on_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void resume_snowman_after_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void fade_in_snowman(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void resolve_snowman_attack_at_tile(void *node, s32 target_x, s32 target_y, s32 target_height);
+void resolve_snowman_attack_at_tile(ActorRecord *node, s32 target_x, s32 target_y, s32 target_height);
 void prepare_directional_attacks_for_neighbor_entities(ActorRecord *node, s32 tile_x, s32 tile_y, s16 target_height);
 void begin_snowman_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor);
 void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -305,7 +305,7 @@ s32 project_snowman_sprite_chain(void *initial_payload, ObjectPosition *position
 void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *render);
 void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_for_snowman_action_slot(ActorRecord *entity_data, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *other_data);
-void restore_snowman_scene_tint(MonsterTintTransition *task, struct ObjectPosition *position, struct SpriteFrameState *input);
+void restore_snowman_scene_tint(MonsterTintTransition *task, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_snowman_cd_image_sequence(struct ActorRecord *transition, struct ObjectPosition *position, struct SpriteFrameState *record, struct ActorRecord *actor);
 void resolve_snowman_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void propagate_snowman_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

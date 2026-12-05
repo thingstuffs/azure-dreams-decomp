@@ -23,12 +23,6 @@
 
    /* arg2 in advance_motion_and_reset_action */
 
-typedef struct S_80172F5C_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172F5C_7;   /* block in advance_motion_and_reset_action */
-
 
 
 extern u8 viper_action_continuation_address[];
@@ -44,7 +38,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
     s32 abs_y;
     s32 target_y;
     s32 wait_ticks;
-    ObjectNodeHeader *action_state;
+    DungeonGlobalStatus *action_state;
     SpriteFrameState *target_sprite;
 
     use_player = 0;
@@ -182,11 +176,11 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
                     0);
             }
         }
-        action_state = (u8 *)&g_dungeon_status.turn_scale;
-        if (action_state->sprite != 0) {
+        action_state = &g_dungeon_status;
+        if (action_state->active_actor != 0) {
             return;
         }
-        ((S_80172F5C_7 *)action_state)->unk_0A = ((S_80172F5C_7 *)action_state)->unk_0A - 1;
+        action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         state->unk_8C.address = viper_action_continuation_address;
         advance_status_timers(actor);

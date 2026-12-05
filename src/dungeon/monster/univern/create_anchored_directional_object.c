@@ -64,7 +64,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
             object = NODE_BODY(allocated);
             init_root = allocated;
             setup = project_sprite_chain;
-            init_root->update_callback = ((u8 *)update_univern_motion_and_facing);
+            init_root->update_callback = update_univern_motion_and_facing;
             object->species = MONSTER_UNIVERN;
             register_node(init_root, setup);
         }
@@ -117,7 +117,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
-        stable_object->unk_8C.address = ((u8 *)dispatch_univern_actions);
+        stable_object->unk_8C.address = dispatch_univern_actions;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -48;
         stable_object->unk_A8 = 0;
@@ -298,7 +298,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                 }
                 if (object->flags & 0x6000) {
                     actor->action_state_flags |= 0x8000;
-                    if (*(u8 **)&object->frameTable == univern_direction_frames) {
+                    if (object->frameTable == univern_direction_frames) {
                         actor->unk_A8 = 0;
                     }
                 }
@@ -384,7 +384,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                 }
                 if (object->flags & 0x6000) {
                     actor->action_state_flags |= 0x8000;
-                    if (*(u8 **)&object->frameTable == univern_direction_frames) {
+                    if (object->frameTable == univern_direction_frames) {
                         actor->unk_A8 = 0;
                     }
                 }
@@ -448,7 +448,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
 
     if (status->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, status);
-        if (*(u8 **)&sprite->frameTable == univern_alt_spawn_direction_frames) {
+        if (sprite->frameTable == univern_alt_spawn_direction_frames) {
             return;
         }
         (sprite->frameTable) = univern_frame_set_1;
@@ -459,7 +459,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
     }
 
     if ((status->flags1C) & ACTOR_ASLEEP) {
-        if (*(u8 **)&sprite->frameTable == univern_alt_spawn_direction_frames) {
+        if (sprite->frameTable == univern_alt_spawn_direction_frames) {
             actor->action_id = 13;
             actor->action_phase = 2;
             actor->unk_8C.word = 0;
@@ -481,8 +481,8 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             actor->action_id = 14;
         }
 
-        if ((*(u8 **)&sprite->frameTable != univern_direction_frames) &&
-            (*(u8 **)&sprite->frameTable != univern_alt_direction_frames)) {
+        if ((sprite->frameTable != univern_direction_frames) &&
+            (sprite->frameTable != univern_alt_direction_frames)) {
             actor->unk_A8 = 0;
             (sprite->frameTable) = univern_alt_direction_frames;
             select_sprite_entry(
@@ -1937,14 +1937,14 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
     switch (state) {
     case 0:
     {
-        R17_80173F10_S_80173ED8_2 *counter_state;
+        DungeonGlobalStatus *counter_state;
 
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
-        counter_state = (R17_80173F10_S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-        counter_state->unk_0A--;
+        counter_state = &g_dungeon_status;
+        counter_state->activity_counts.parts.pending_action_count--;
         (sprite->frameTable) = univern_frame_set_2;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite,(u8)(univern_frame_set_2[direction & 7]), 0);
@@ -1954,19 +1954,19 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
 
     case 1:
         if (entity->mp != 0) {
-            register R17_80173F10_S_80173ED8_2 *counter_state;
+            register DungeonGlobalStatus *counter_state;
 
             (sprite->frameTable) = univern_frame_set_1;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite,(u8)(univern_frame_set_1[direction & 7]), 0);
             entity->flags1C |= 0x40000;
-            counter_state = (R17_80173F10_S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-            counter_state->unk_0A++;
+            counter_state = &g_dungeon_status;
+            counter_state->activity_counts.parts.pending_action_count++;
             action->action_phase++;
             return;
         }
 
-        dungeon_state = &g_dungeon_status.turn_scale;
+        dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & 0x1000) {
             return;
         }
@@ -2022,14 +2022,14 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
 
     case 2:
     {
-        R17_80173F10_S_80173ED8_2 *counter_state;
+        DungeonGlobalStatus *counter_state;
 
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
-        counter_state = (R17_80173F10_S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-        counter_state->unk_0A--;
+        counter_state = &g_dungeon_status;
+        counter_state->activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         ((R17_80173F10_S_80173ED8_0 *)action)->unk_8C = ((u8 *)dispatch_univern_actions);
         return;

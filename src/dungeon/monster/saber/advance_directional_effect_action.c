@@ -95,7 +95,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion,
                 sprite->tile_x, sprite->tile_y);
-            if (*(u8 **)&sprite->frameTable != saber_direction_frames) {
+            if (sprite->frameTable != saber_direction_frames) {
                 sprite->frameTable = saber_direction_frames;
                 sprite->flags &= 0xF7FF;
                 select_sprite_entry(sprite,

@@ -6,7 +6,6 @@
 struct CardSaveImage;
 
 /* Runtime/storage views. This diagnostic header makes no allocation claim. */
-typedef struct MainCardPair { s32 a; s32 b; } MainCardPair;
 #include "modules/main_server_callbacks.h"
 typedef struct CallbackSet { card_event_callback_fn value[5]; } CallbackSet;
 typedef struct CallbackWork { CallbackSet first; s32 pad; CallbackSet second; } CallbackWork;
@@ -33,13 +32,13 @@ extern s32 card_hw_error_event[];
 extern s32 card_hw_timeout_event[];
 extern s32 card_hw_new_event[];
 extern MainCardDirectoryEntry boot_card_directory[15];
-extern MainCardPair card_operation_state;
+extern s32 card_operation_state[2];
 extern s32 card_selected_channel_alias[];
-extern MainCardPair card_filtered_status;
-extern MainCardPair card_presence_flags;
+extern s32 card_filtered_status[2];
+extern s32 card_presence_flags[2];
 extern s32 card_event_backend_mode[];
 extern s32 card_hardware_status[];
-extern MainCardPair card_slot_completion_flags;
+extern s32 card_slot_completion_flags[2];
 extern s32 card_remaining_block_counts[];
 extern s32 card_directory_counts[];
 

@@ -1514,7 +1514,7 @@ typedef struct S_800C7930_3 {
 } S_800C7930_3;   /* destination in apply_camera_offset_and_select_target */
 
 /* Apply table offsets to a position near the camera and pass it to select_nearby_target_and_initialize_slot. */
-s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s32 helper_arg, s32 slot_value)
+s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value)
 {
     s32 delta;
     s32 source_coord;

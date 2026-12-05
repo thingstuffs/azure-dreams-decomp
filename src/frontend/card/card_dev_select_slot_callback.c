@@ -14,11 +14,11 @@ void card_dev_select_slot_callback(CardSaveOperationBody *task) {
     if (card_slot_header_cache[task->entry_index].fields.marker != 0) {
         task->completion_callback = finish_save_slot_operation;
         card_dev_show_delete_confirmation(owner, &task->dialog_answer);
-        owner->update_callback = (void *)func_80405A64;
+        owner->update_callback = func_80405A64;
         return;
     }
     task->completion_callback = handle_object_menu_input;
     initialize_card_message_object_with_code_7(owner);
 
-    owner->update_callback = (void *)func_80405A64;
+    owner->update_callback = func_80405A64;
 }

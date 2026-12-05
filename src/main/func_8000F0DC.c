@@ -13,7 +13,7 @@ void card_boot_refresh_directory_summary(void) {
     s32 state_index;
     s32 source_value;
 
-    state_index = (*(s32 *)(&card_selected_channel_alias)) != 0;
+    state_index = card_selected_channel_alias[0] != 0;
     source_value = count_entries_matching_search_path();
     card_directory_counts[state_index] = source_value;
     card_remaining_block_counts[state_index] = card_boot_calc_remaining_8k_blocks(source_value);

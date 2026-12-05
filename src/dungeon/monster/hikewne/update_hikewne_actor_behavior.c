@@ -49,7 +49,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
     if (stats->mp == 0) {
         advance_actor_pending_action(actor_arg, context_arg, sprite, stats);
-        if (*(u8 **)&sprite->frameTable == hikewne_frame_set_2) {
+        if (sprite->frameTable == hikewne_frame_set_2) {
             return;
         }
         (sprite->frameTable) = hikewne_frame_set_1;
@@ -61,7 +61,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
 
     if ((stats->flags1C) & ACTOR_ASLEEP) {
-        if (*(u8 **)&sprite->frameTable == hikewne_frame_set_2) {
+        if (sprite->frameTable == hikewne_frame_set_2) {
             actor_arg->action_id = 13;
             actor_arg->action_phase = 1;
             actor_arg->unk_8C.word = 0;
@@ -83,8 +83,8 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             actor_arg->action_id = 14;
         }
 
-        if ((*(u8 **)&sprite->frameTable != hikewne_direction_frames) &&
-            (*(u8 **)&sprite->frameTable != hikewne_alt_direction_frames)) {
+        if ((sprite->frameTable != hikewne_direction_frames) &&
+            (sprite->frameTable != hikewne_alt_direction_frames)) {
             (sprite->frameTable) = hikewne_direction_frames;
             select_sprite_entry(
                 sprite,

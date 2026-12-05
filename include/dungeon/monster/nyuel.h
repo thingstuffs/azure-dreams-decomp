@@ -23,7 +23,7 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
 void func_80171B58(void *action, s32 context, SpriteFrameState *sprite, void *state);
 
 struct EffectState;
-void fade_effect_and_spawn_textured_objects(struct EffectState *state, ObjectPosition *position, SpriteFrameState *color);
+void fade_effect_and_spawn_textured_objects(struct EffectState *state, ObjectPosition *position, SpriteFrameState *sprite);
 void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin);
 
 void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);

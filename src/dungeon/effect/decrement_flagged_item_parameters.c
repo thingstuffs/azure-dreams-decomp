@@ -12,9 +12,9 @@ TintedSpriteActionEntry const dungeon_1966800_entry = decrement_flagged_item_par
 
 /* Creates a tinted sprite copy at the actor's attachment offset, plays its sound, and waits for
    completion. */
-void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_position)
+void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
 {
-    ObjectNodeHeader *owner_work;
+    ActorRecord *owner_work;
     ObjectNodeHeader *owner;
     ObjectNodeHeader *effect;
     SpriteFrameState *effect_part;
@@ -31,11 +31,11 @@ void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_posit
     s32 event_code;
     s32 color_index;
     u8 *colors;
-    timer = (*((u16 *) (((u8 *) action) + 0x50))) - 1;
-    owner_work = *((void **) (((u8 *) action) + 0));
-    state = *((s16 *) (((u8 *) action) + 0xA));
+    timer = action->ticks_left - 1;
+    owner_work = action->effect.caster;
+    state = action->effect.phase;
     owner = NODE_HEADER(owner_work);
-    *((u16 *) (((u8 *) action) + 0x50)) = timer;
+    action->ticks_left = timer;
     switch (state) {
     case 0:
         *((s32 *) (((u8 *) primary_actor_record) + 0xF4)) = 0;
@@ -43,16 +43,16 @@ void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_posit
         saved_position->x.v = owner->position->x.v;
         saved_position->y.v = owner->position->y.v;
         saved_position->z.v = owner->position->z.v;
-        (*((u16 *) (((u8 *) action) + 0xA)))++;
+        action->effect.phase++;
     case 1:
-        if (((*((u16 *) (((u8 *) (*((void **) (((u8 *) action) + 4)))) + 0))) & 0x80) == 0) {
+        if ((*action->effect.context & 0x80) == 0) {
             return;
         }
 
         shared_data = primary_actor_record;
-        *((u16 *) (((u8 *) action) + 0x50)) = 10;
+        action->ticks_left = 10;
         shared_data->unk_A4.halves.high--;
-        (*(u8 *)&shared_data->unk_A8) = *((((u8 *) action) + 8));
+        (*(u8 *)&shared_data->unk_A8) = action->effect.spell_id;
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
             offset_part = owner->sprite;
@@ -71,7 +71,7 @@ void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_posit
             effect_part->flags = source_part->flags & 0x97FF;
             colors = source_part->frameTable;
             effect_part->frameTable = colors;
-            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + (*((s16 *) (((u8 *) owner_work) + 0x2A)))) + 0x100) >> 9;
+            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + 0x100) >> 9;
             colors += color_index & 7;
             select_sprite_entry(effect_part, *colors, 0);
             effect_part->scale_y = ONE;
@@ -115,30 +115,30 @@ void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_posit
             }
             play_sound_if_enabled(event_code);
         }
-        (*((u16 *) (((u8 *) action) + 0xA)))++;
+        action->effect.phase++;
         return;
     case 2:
         if (((s32) (timer << 16)) > 0) {
             return;
         }
 
-        *((u16 *) (((u8 *) action) + 0x50)) = 8;
-        (*((u16 *) (((u8 *) action) + 0xA)))++;
+        action->ticks_left = 8;
+        action->effect.phase++;
         return;
     case 3:
         if (((reference_tile_object.sprite_flags & 0x8000) == 0) && (((s32) (timer << 16)) >= 0)) {
             return;
         }
 
-        action_flags = *((u16 *) (((u8 *) action) + 0x52));
-        if ((*((s16 *) (((u8 *) action) + 0x52))) & 0x8000) {
-            *((u16 *) (((u8 *) action) + 0x52)) = action_flags & 0x7FFF;
+        action_flags = action->flags;
+        if ((*((s16 *) &action->flags)) & 0x8000) {
+            action->flags = action_flags & 0x7FFF;
             return;
         }
         shared_state = &g_dungeon_status;
         shared_state->active_actor = 0;
         shared_state->activity_counts.parts.pending_action_count--;
-        *((u16 *) (((u8 *) action) + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(action)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

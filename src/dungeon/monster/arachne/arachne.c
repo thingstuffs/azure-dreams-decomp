@@ -392,7 +392,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             owner = primary_actor_record;
             actor->facing = target_angle;
             if (owner->action_id == 0x11) {
-                begin_actor_spell_action(entity, context, sprite, arachne_frame_set, ((u8 *)update_arachne_turn_action));
+                begin_actor_spell_action(entity, context, sprite, arachne_frame_set, update_arachne_turn_action);
                 return;
             }
 
@@ -403,7 +403,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         case 0:
         case 1:
         case 2:
-            begin_actor_spell_action(entity, context, sprite, arachne_frame_set, ((u8 *)update_arachne_turn_action));
+            begin_actor_spell_action(entity, context, sprite, arachne_frame_set, update_arachne_turn_action);
             return;
 
         default:
@@ -1175,7 +1175,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
     s16 special_motion;
     ActorRecord *target;
     s32 wait_ticks;
-    u8 *action_state;
+    DungeonGlobalStatus *action_state;
 
     special_motion = 0;
     switch (action->action_phase) {
@@ -1305,18 +1305,18 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         {
             u8 *idle_frames = arachne_direction_frames;
 
-            if (((SpriteAnimationTableView *)sprite)->frame_table != idle_frames) {
+            if (sprite->frameTable != idle_frames) {
                 sprite->frameTable = idle_frames;
                 select_sprite_entry(sprite,
                     idle_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0);
             }
         }
-        action_state = (u8 *)&g_dungeon_status.turn_scale;
-        if (((R12_80172AF8_S_80172AF8_7 *)action_state)->unk_0C != 0) {
+        action_state = &g_dungeon_status;
+        if (action_state->active_actor != 0) {
             return;
         }
-        ((R12_80172AF8_S_80172AF8_7 *)action_state)->unk_0A = ((R12_80172AF8_S_80172AF8_7 *)action_state)->unk_0A - 1;
+        action_state->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         action->unk_8C.handler = update_arachne_turn_action;
         advance_status_timers(actor);
@@ -1680,7 +1680,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
     }
     actor->flags1C &= ~ACTOR_ASLEEP;
     in_controller = (ActorRecord *)((u8 *)in_controller + 0x8C);
-    *(void **)in_controller = ((u8 *)update_arachne_turn_action);
+    *(void **)in_controller = update_arachne_turn_action;
 }
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
@@ -2440,7 +2440,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             meridian_line = NODE_BODY(meridian_object);
             meridian_line->unk_1A = 1;
             meridian_line->unk_1C = 1;
-            meridian_object->update_callback = ((u8 *)count_down_lifetime_and_flag_removal);
+            meridian_object->update_callback = count_down_lifetime_and_flag_removal;
             register_node(meridian_object, &queue_line_packets_for_node_chain);
             meridian_render = meridian_object->sprite;
             meridian_render->tpage_abr = 0x20;
@@ -2484,7 +2484,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 meridian_line = NODE_BODY(ring_object);
                 meridian_line->unk_1A = 1;
                 meridian_line->unk_1C = 1;
-                ring_object->update_callback = ((u8 *)count_down_lifetime_and_flag_removal);
+                ring_object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(ring_object, &queue_line_packets_for_node_chain);
                 ring_render = ring_object->sprite;
                 {
@@ -2583,7 +2583,7 @@ void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_
     s32 kind = 0x17;
 
     other[0x71] &= 0x7F;
-    entity->unk_8C.address = ((void *)wait_for_arachne_activity);
+    entity->unk_8C.address = wait_for_arachne_activity;
     entity->action_id = kind;
     entity->action_phase = 0;
     other[0x6D] = 0;

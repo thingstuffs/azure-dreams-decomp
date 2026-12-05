@@ -133,7 +133,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 }
             } else {
                 if (!(sprite->flags & 0x40)) {
-                    if (*(u8 **)&sprite->frameTable == hikewne_direction_frames) {
+                    if (sprite->frameTable == hikewne_direction_frames) {
                         if (*(u16 *)&sprite->frame_index == 0x100) {
                             entity->unk_9E = 0;
                         }
@@ -146,7 +146,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                             select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                                 + entity_state->facing + 0x100) >> 9) & 7], 0);
                         }
-                    } else if (*(u8 **)&sprite->frameTable == hikewne_alt_direction_frames) {
+                    } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                         bob_tick = entity->unk_9E++;
                         signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                         bob_angle = signed_tick * 0xE3;
@@ -200,7 +200,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             }
         } else {
             if (!(sprite->flags & 0x40)) {
-                if (*(u8 **)&sprite->frameTable == hikewne_direction_frames) {
+                if (sprite->frameTable == hikewne_direction_frames) {
                     if (*(u16 *)&sprite->frame_index == 0x100) {
                         entity->unk_9E = 0;
                     }
@@ -213,7 +213,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                         select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                             + entity_state->facing + 0x100) >> 9) & 7], 0);
                     }
-                } else if (*(u8 **)&sprite->frameTable == hikewne_alt_direction_frames) {
+                } else if (sprite->frameTable == hikewne_alt_direction_frames) {
                     bob_tick = entity->unk_9E++;
                     signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                     bob_angle = signed_tick * 0xE3;

@@ -19,7 +19,7 @@ typedef struct S_80097AF8_4 {
     u8 pad_00[0x1C];
     s32 unk_1C;
     u8 pad_20[0x3C];
-    void * unk_5C;
+    struct ObjectNodeHeader *unk_5C;
 } S_80097AF8_4;   /* arg3 in advance_timed_motion_continuation */
 
 /* Advance the timed motion sequence and select its continuation when status flags allow. */

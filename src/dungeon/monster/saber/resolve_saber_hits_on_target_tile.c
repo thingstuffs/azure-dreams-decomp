@@ -50,50 +50,50 @@ typedef struct S_801745BC_4 {
 
 
 /* Process nodes at the target tile and height, triggering type-specific effects. */
-void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s32 target_height)
+void resolve_saber_hits_on_target_tile(ActorRecord *node, s32 target_x, s32 target_y, s32 target_height)
 {
     SaberTileOffsets offsets = saber_direction_tile_offsets;
-    void *head = node;
-    register S_801745BC_4 *owner = head;
+    ActorRecord *head = node;
+    register ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
-    register void *owner_data = ((S_801745BC_0_pre *)head)[-1].unk_04;
-    void *next_link = ((S_801745BC_0 *)head)->unk_5C;
-    ObjectPosition *position = ((S_801745BC_0_pre *)head)[-1].unk_00;
+    register void *owner_data = NODE_HEADER(head)->sprite;
+    ObjectNodeHeader *next_link = head->next_actor_header;
+    ObjectPosition *position = NODE_HEADER(head)->position;
     u16 height_arg = target_height;
     s32 center_height;
     s32 low_height;
 
-    node = (u8 *)next_link + 0x20;
+    node = NODE_BODY(next_link);
     match_y = target_y;
 
     if (node != head) {
         center_height = (s32)(height_arg << 16) >> 16;
         low_height = center_height - 0x40;
         do {
-            SpriteFrameState *node_data = ((S_801745BC_1_pre *)node)[-1].unk_04;
-            ObjectPosition *node_position = ((S_801745BC_1_pre *)node)[-1].unk_00;
+            SpriteFrameState *node_data = NODE_HEADER(node)->sprite;
+            ObjectPosition *node_position = NODE_HEADER(node)->position;
             s32 height;
 
             if ((node_data->tile_x == (match_x & 0xFFFF)) &&
                 (node_data->tile_y == (match_y & 0xFFFF))) {
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
-                    S_801745BC_1 *current = node;
-                    if ((u32)(current->unk_13 - 0x33) < 4U) {
+                    ActorRecord *current = node;
+                    if ((u32)(current->species - 0x33) < 4U) {
                         u16 angle;
                         SaberTileOffset *offset;
 
-                        current->unk_28 = 0;
-                        current->unk_64 = -1;
+                        current->hp = 0;
+                        current->hp_delta = -1;
                         initialize_timed_motion_step(6, 0xC);
                         target_y = 0x601;
-                        if (current->unk_13 == 0x34) {
+                        if (current->species == 0x34) {
                             target_y = 0x80B;
                         }
                         play_sound_if_enabled(target_y);
 
-                        angle = owner->unk_2A;
+                        angle = owner->facing;
                         offset = (SaberTileOffset *)((u8 *)&offsets +
                             (((s16)angle >> 7) & 0x1C));
                         spawn_radial_particle_burst(
@@ -101,15 +101,15 @@ void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s
                             (s16)(position->y.w.i +
                                   ((s32)(offset->y << 16) >> 11)),
                             (s16)(position->z.w.i - 0x20),
-                            owner->unk_14,
+                            (s16)owner->flags14,
                             (s32)(s16)angle);
                     } else {
-                        resolve_attack_damage_and_effects(owner, owner_data,
-                            (s16)owner->unk_2A, 1);
+                        resolve_attack_damage_and_effects(owner, (SpriteFrameState *)owner_data,
+                            (s16)owner->facing, 1);
                     }
                 }
             }
-            node = (u8 *)((S_801745BC_1 *)node)->unk_5C + 0x20;
+            node = NODE_BODY(node->next_actor_header);
         } while (node != head);
     }
 

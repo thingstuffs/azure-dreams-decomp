@@ -22,10 +22,9 @@ void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition
             action_state->action_id = 0x17;
             action_state->unk_8C.word = 0;
             action_state->action_phase = 0;
-            (anim_state->frameTable) = &saber_frame_set_1;
+            (anim_state->frameTable) = saber_frame_set_1;
             select_sprite_entry(anim_state,
-                          *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                            + (u8 *)&saber_frame_set_1),
+                          saber_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                           0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

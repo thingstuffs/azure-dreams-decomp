@@ -9,9 +9,9 @@ s32 card_boot_fail_operation(void) {
     s32 status;
 
     status = 0;
-    if (card_operation_state.a != 0) {
+    if (card_operation_state[0] != 0) {
         status = 5;
-        card_operation_state.a = 0;
+        card_operation_state[0] = 0;
     }
     return status;
 }

@@ -52,7 +52,7 @@ typedef struct TrapOwnedTimedEffectBody {
     u8 pad_04[2];
     u16 ticks_remaining;
 } TrapOwnedTimedEffectBody;
-void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *motion_state, void *animation);
+void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *animation);
 void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *effect);
 void advance_timed_z_transition(s16 *transition);
 

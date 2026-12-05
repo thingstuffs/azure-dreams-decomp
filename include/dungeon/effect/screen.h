@@ -66,7 +66,7 @@ void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct Sprite
 struct DungeonItemEntry;
 void *create_item_target_selector(struct DungeonItemEntry *selection_data);
 
-void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 direction, s16 distance);
+void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 direction, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);

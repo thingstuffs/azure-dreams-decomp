@@ -213,14 +213,6 @@ typedef struct Row_8194D354_S_80024B54_1 {
 } Row_8194D354_S_80024B54_1;   /* temp_v1_2 in func_80024B54 */
 
 
-typedef struct Row_8194D354_S_80024B54_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_8194D354_S_80024B54_7;   /* var_s1 in func_80024B54 */
 
 
 typedef struct Row_8194D354_S_80024B54_9 {
@@ -261,7 +253,7 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *position,struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *object);
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"

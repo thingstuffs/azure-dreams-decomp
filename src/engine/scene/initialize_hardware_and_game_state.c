@@ -78,6 +78,7 @@ void initialize_hardware_and_game_state(void)
         *(u8 *)0x800814AC = config_byte4;
         config_byte6 = 3;
         GAME_STATE->options.toggle_flags = config_byte6; /* D_80013186 */
+        /* BYTES: keep the literal address; naming it as runtime_saved_state_byte_06 changes the compiled unit. */
         *(u8 *)0x800814A4 = config_byte6;
         GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
         GAME_STATE->message_speed = 0;    /* D_80012D6E */

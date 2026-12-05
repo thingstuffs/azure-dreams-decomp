@@ -53,7 +53,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             set_sprite_animation_frame(animation, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->action_frames = 0;
-            if ((u16) player->actor.unk_A4.halves.high >= 2U) {
+            if (player->actor.unk_A4.halves.high >= 2U) {
                 return;
             }
         } else {

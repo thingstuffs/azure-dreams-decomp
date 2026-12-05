@@ -54,7 +54,7 @@ void populate_floor_item_records(void)
     if (floor_loaded_content_flags[0] & 2) {
         count = 0;
         saved_record = dungeon_ground_item_positions;
-        item_state = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
+        item_state = dungeon_ground_items;
         do {
             if (item_state->subtype != 0) {
                 cycle_map_cell_flags(saved_record->x, saved_record->y, TILE_HAS_ITEM);
@@ -109,7 +109,7 @@ void populate_floor_item_records(void)
                     } while (is_floor_item_tile_occupied(spawn_index, tile_x, tile_y) != 0);
 
                     {
-                        s32 *spawn_table = (s32 *)((u8 *)dungeon_ground_items);
+                        s32 *spawn_table = (s32 *)dungeon_ground_items;
                         spawn_table[spawn_index] = 0x603;
                     }
                     spawn_records = dungeon_ground_item_positions;
@@ -125,7 +125,7 @@ void populate_floor_item_records(void)
     count = 0;
     spawn_check = (s32)((u8 *)0x80010000);
     item_category_table = ((floor_spawns_isolated_8028B18C_DungeonGroup *)item_category_groups);
-    item_state = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
+    item_state = dungeon_ground_items;
     item_record = dungeon_ground_item_positions;
 main_loop:
     if (item_state->kind == ITEM_KIND_NONE) {
@@ -208,7 +208,7 @@ cleanup:
         DungeonItemEntry *cleanup_base;
         DungeonItemEntry *cleanup_state;
 
-        cleanup_base = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
+        cleanup_base = dungeon_ground_items;
         cleanup_state = cleanup_base + count;
 cleanup_loop:
             cleanup_state->kind = ITEM_KIND_NONE;
@@ -542,7 +542,7 @@ void generate_random_dungeon_item_drops(void)
     }
 
     if (budget >= 0) {
-        entry_base = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
+        entry_base = dungeon_ground_items;
         cell_page = (u8 *)0x800E0000;
         do {
         cell_index = (s16)find_first_empty_floor_item_slot();

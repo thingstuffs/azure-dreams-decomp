@@ -217,7 +217,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_state_flags |= 8;
 
         animations = baloon_default_frames;
-        if (*(u8 **)&sprite->frameTable != animations) {
+        if (sprite->frameTable != animations) {
             (sprite->frameTable) = animations;
             select_sprite_entry(sprite,
                 animations[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],

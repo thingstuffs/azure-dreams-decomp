@@ -312,7 +312,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     case 0x98:
                         target = select_item_record_pointer(command->unk_00 & 0x1F, old_angle);
                         if (((S_8008ACDC_9 *)target)->unk_03 & 0x20) {
-                            resolve_familiar_deployment_request(actor, motion, sprite, target);
+                            resolve_familiar_deployment_request(actor, motion, sprite, (DungeonItemEntry *)target);
                         } else {
                             begin_familiar_summoning(actor, motion, sprite, target);
                         }

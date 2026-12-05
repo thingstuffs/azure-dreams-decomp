@@ -95,18 +95,17 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
 }
 
 /* Return the first of three entries matching the target's group, or -1. */
-s32 find_slot_by_item_group(void *entry, s16 target) {
+s32 find_slot_by_item_group(ActorRecord *entry, s16 target) {
     s32 index;
 
     index = 0;
     do {
-        u8 value = *((u8 *)entry + 8);
+        u8 value = entry->abilities[index].id;
 
         if (value != 0 && (target - 1) / 3 == (value - 1) / 3) {
             return (s16)index;
         }
         index++;
-        entry = (u8 *)entry + 3;
     } while (index < 3);
     return -1;
 }
@@ -293,9 +292,9 @@ void update_effect_position_and_scale_transition(FloorLabelTransitionBody *trans
 s32 check_action_available_without_nearby_actor(void) {
     u16 buttons;
     TileObject *origin_coords;
-    void **entry_addr;
-    void *entry;
-    void *first_entry;
+    ActorRecord **entry_addr;
+    ActorRecord *entry;
+    ActorRecord *first_entry;
     SpriteFrameState *entry_coords;
 
     entry_addr = &dungeon_actor_ring_anchor;
@@ -314,7 +313,7 @@ s32 check_action_available_without_nearby_actor(void) {
     origin_coords = &reference_tile_object;
     first_entry = entry;
     do {
-        if (!(((ActorRecord *)entry)->flags1C & 0x2208)) {
+        if (!(entry->flags1C & 0x2208)) {
             s32 axis_distance;
             s32 abs_axis_distance;
             s32 abs_axis_distance_2;
@@ -328,7 +327,7 @@ s32 check_action_available_without_nearby_actor(void) {
                 }
             }
         }
-        entry = (u8 *)((ActorRecord *)entry)->next_actor_header + 0x20;
+        entry = NODE_BODY(entry->next_actor_header);
     } while (entry != first_entry);
 
     return 1;

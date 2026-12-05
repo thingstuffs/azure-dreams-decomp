@@ -456,7 +456,7 @@ typedef struct S_818330F0_3 {
 
 
 /* Ease the position toward its target, brighten the primitive, and flag completion. */
-void update_homing_brightening_effect(void *effect_arg, void *position_arg, SpriteFrameState *primitive) {
+void update_homing_brightening_effect(void *effect_arg, struct ObjectPosition *position_arg, SpriteFrameState *primitive) {
     ObjectPosition *position = position_arg;
     S_818330F0_1 *effect = effect_arg;
     s16 target_z;

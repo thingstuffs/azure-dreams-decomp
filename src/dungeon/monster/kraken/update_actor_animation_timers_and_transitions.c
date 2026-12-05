@@ -161,7 +161,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
-                animate_counter_base = (u8 *)&g_dungeon_status.turn_scale;
+                animate_counter_base = &g_dungeon_status;
                 count = (animate_counter_base->activity_counts.parts.pending_action_count) + 1;
                 animate_counter_base->activity_counts.parts.pending_action_count = count;
                 entity->action_phase++;
@@ -179,7 +179,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
-                animate_counter_base = (u8 *)&g_dungeon_status.turn_scale;
+                animate_counter_base = &g_dungeon_status;
                 count = (animate_counter_base->activity_counts.parts.pending_action_count) + 1;
                 animate_counter_base->activity_counts.parts.pending_action_count = count;
                 entity->action_phase++;

@@ -194,7 +194,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             player = primary_actor_record;
             creature->facing = facing_angle;
             if (player->action_id == 0x11) {
-                begin_actor_spell_action(actor, context, sprite, &garuda_frame_set, update_creature_animation_action);
+                begin_actor_spell_action(actor, context, sprite, garuda_frame_set, update_creature_animation_action);
                 return;
             }
         }
@@ -204,7 +204,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         case 0:
         case 1:
         case 2:
-            begin_actor_spell_action(actor, context, sprite, &garuda_frame_set, update_creature_animation_action);
+            begin_actor_spell_action(actor, context, sprite, garuda_frame_set, update_creature_animation_action);
             return;
         case 3:
         case 9:

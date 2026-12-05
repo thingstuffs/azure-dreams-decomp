@@ -24,12 +24,6 @@
 
    /* arg2 in advance_actor_motion_action */
 
-typedef struct S_80172810_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_80172810_7;   /* block in advance_actor_motion_action */
-
 
 
 #include "dungeon/data.h"
@@ -43,7 +37,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
     s32 offset_x;
     s32 offset_y;
     s32 wait_ticks;
-    ObjectNodeHeader *action_globals;
+    DungeonGlobalStatus *action_globals;
     SpriteFrameState *target_sprite;
 
     use_player = 0;
@@ -183,11 +177,11 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
                     0);
             }
         }
-        action_globals = (u8 *)&g_dungeon_status.turn_scale;
-        if (action_globals->sprite != 0) {
+        action_globals = &g_dungeon_status;
+        if (action_globals->active_actor != 0) {
             return;
         }
-        ((S_80172810_7 *)action_globals)->unk_0A = ((S_80172810_7 *)action_globals)->unk_0A - 1;
+        action_globals->activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         action_state->unk_8C.address = ashra_action_continuation_address;
         advance_status_timers(actor);

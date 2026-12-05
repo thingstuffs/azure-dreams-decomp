@@ -1,5 +1,5 @@
 {
- "count": 314,
+ "count": 312,
  "ids": [
   "include/dungeon/actor/action_target_selection_g00359.h::S_800CA444_0.unk_24",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
@@ -35,7 +35,6 @@
   "include/dungeon/effect/sprite.h::OffsetColorEffectBody.elapsed_ticks",
   "include/dungeon/effect/sprite/offset_parent.h::Row_818E6F98_WorkOutput.Row_818E6F98_WorkOutput",
   "include/dungeon/effect/sprite/project_and_queue_shaded_quad.h::Row_81922FB8_S_800247B8_0.unk_18",
-  "include/dungeon/effect/sprite/route.h::B32_818CF0E8_S_818CF0E8_6.unk_08",
   "include/dungeon/effect/state.h::OppositeOffsetEffectBody.blue",
   "include/dungeon/effect/state.h::OppositeOffsetEffectBody.green",
   "include/dungeon/effect/state.h::OppositeOffsetEffectBody.red",
@@ -209,7 +208,6 @@
   "src/dungeon/effect/particle/update_effect_particles_and_cleanup.c::Local28.Local28",
   "src/dungeon/effect/particle/update_effect_particles_and_cleanup.c::Local38.Local38",
   "src/dungeon/effect/particle/update_staged_color_flash_effect.c::effect.effect",
-  "src/dungeon/effect/screen/change.c::S_8009C12C_0.unk_14",
   "src/dungeon/effect/screen/menu.c::EllipseWork.cur",
   "src/dungeon/effect/screen/menu.c::S_800BB2E4_2.unk_04",
   "src/dungeon/effect/screen/menu.c::S_800BB2E4_2.unk_08",
@@ -316,6 +314,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after the actor scratch halves became plain signed members.",
+ "reason": "Record the live union inventory after two generated views of the chasing star and the damage routine were deleted.",
  "schema": 1
 }

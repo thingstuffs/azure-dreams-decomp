@@ -17,7 +17,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
     void *action_data = sprite;
     void *actor = actor_arg;
 
-    if (update_actor_movement_to_tile(body, motion, action_data, actor) != 0) {
+    if (update_actor_movement_to_tile(body, motion, action_data, actor_arg) != 0) {
         if (body->unk_B4.parts.aura_active == 0) {
             spend_actor_mp(actor, 4);
             advance_status_timers(actor);

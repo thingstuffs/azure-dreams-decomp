@@ -37,7 +37,7 @@ typedef struct S_8008F428_4 {
     u8 pad_20[0xA];
     s16 unk_2A;
     u8 pad_2C[0x30];
-    void * unk_5C;
+    struct ObjectNodeHeader *unk_5C;
 } S_8008F428_4;   /* arg3 in update_lift_object */
 
    /* flags_base in update_lift_object */

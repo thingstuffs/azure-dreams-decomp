@@ -35,7 +35,7 @@ extern u8 dreamin_action_continuation_address[];
 
 /* Dispatch actor behavior and update its facing animation from dungeon state. */
 void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
-    u16 *dungeon_status;
+    DungeonGlobalStatus *dungeon_status;
     s32 initial_flags;
     s32 flags;
     s32 result;
@@ -47,8 +47,8 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
     s16 distance;
     u16 status_flags;
 
-    dungeon_status = (u16 *)&g_dungeon_status.turn_scale;
-    if (dungeon_status[1] & 0x1000) {
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->flags & 0x1000) {
         actor->action_id = 14;
         advance_grineut_stored_path(actor, context, sprite, state);
         return;
@@ -60,7 +60,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         initial_flags = (state->flags1C);
         state->flags1C = initial_flags & -0x201;
 
-        status_flags = dungeon_status[1];
+        status_flags = dungeon_status->flags;
 
         if ((status_flags & 0x2000) == 0) {
             if (initial_flags & 0x100) {
@@ -69,7 +69,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             }
 
             if (actor->action_id != 14) {
-                if (*(u8 **)&sprite->frameTable != dreamin_direction_frames) {
+                if (sprite->frameTable != dreamin_direction_frames) {
                     sprite->frameTable = dreamin_direction_frames;
                     select_sprite_entry(
                         sprite,
@@ -215,7 +215,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             return;
         }
     }
-    if (*(u8 **)&sprite->frameTable != dreamin_direction_frames) {
+    if (sprite->frameTable != dreamin_direction_frames) {
         sprite->frameTable = dreamin_direction_frames;
         select_sprite_entry(
             sprite,

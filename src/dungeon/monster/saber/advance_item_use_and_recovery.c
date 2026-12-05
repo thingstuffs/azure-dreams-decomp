@@ -136,8 +136,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = ability->id;
-                u8 *item_defs = item_action_definitions;
-                if (item_defs[item_id * 20 + 0x12] == 2) {
+                if (item_action_definitions[item_id].kind == 2) {
                     item_target = actor->target;
                     if (item_target != 0) {
                         target_sprite = NODE_HEADER(item_target)->sprite;
@@ -148,10 +147,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                     s32 dx;
                     s32 dy;
 
-                    dx = (s32)scan_actor_along_heading(
+                    actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
                         actor->facing, 0x10);
-                    actor->target = (void *)dx;
                     dx = abs(actor->target_tile_x);
                     dy = abs(actor->target_tile_y);
                     actor->target_tile_x = dx;

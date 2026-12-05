@@ -44,7 +44,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
             world_page = 0x80080000;
-            world_state = (u8 *)(&g_dungeon_status.turn_scale);
+            world_state = &g_dungeon_status;
             if (world_state->flags & 0x1000) {
                 return;
             }
@@ -200,15 +200,15 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
     switch (state) {
     case 0:
     {
-        s32 *dungeon_state;
+        DungeonGlobalStatus *dungeon_state;
         u8 *direction_frames;
 
         if (!(animation->flags & 0xE000)) {
             return;
         }
 
-        dungeon_state = &g_dungeon_status.turn_scale;
-        ((DungeonGlobalStatus *)dungeon_state)->activity_counts.parts.pending_action_count--;
+        dungeon_state = &g_dungeon_status;
+        dungeon_state->activity_counts.parts.pending_action_count--;
         direction_frames = death_frame_set_2;
         (animation->frameTable) = direction_frames;
         select_sprite_entry(animation,
@@ -223,20 +223,20 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         u32 entity_flags;
 
         if (entity->mp != 0) {
-            s32 *status_page;
+            DungeonGlobalStatus *status_page;
 
             (animation->frameTable) = death_frame_set_3;
             select_sprite_entry(animation,
                 death_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);
             entity->flags1C |= 0x40000;
-            status_page = &g_dungeon_status.turn_scale;
-            ((DungeonGlobalStatus *)status_page)->activity_counts.parts.pending_action_count++;
+            status_page = &g_dungeon_status;
+            status_page->activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
         }
 
-        dungeon_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & 0x1000) {
             return;
         }
@@ -314,10 +314,10 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         return;
     case 2:
         if (animation->flags & 0xE000) {
-            s32 *dungeon_state;
+            DungeonGlobalStatus *dungeon_state;
 
-            dungeon_state = &g_dungeon_status.turn_scale;
-            ((DungeonGlobalStatus *)dungeon_state)->activity_counts.parts.pending_action_count--;
+            dungeon_state = &g_dungeon_status;
+            dungeon_state->activity_counts.parts.pending_action_count--;
             actor->unk_8C.address = &death_action_resume_address;
         }
 

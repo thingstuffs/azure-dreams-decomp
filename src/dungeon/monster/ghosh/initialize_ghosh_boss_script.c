@@ -54,12 +54,12 @@ void initialize_ghosh_boss_script(void)
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = (ActorRecord *)*(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
+        ActorRecord *entry = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);
-            unlink_entity_node(*(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC));
-            entry_header = *(u8 **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
+            unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
+            entry_header = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
             entry_header -= 0x20;
             *(u32 *)(entry_header + 0x10) |= 0x80000000;
         }

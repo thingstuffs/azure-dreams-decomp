@@ -298,7 +298,7 @@ typedef struct S_8190AEB4_2 {
  * and 44 row indices to clear its VRAM area over 44 updates. Signals the linked state and flags
  * removal when the clearing sequence finishes.
  */
-void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, void *transform_arg)
+void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *transform_arg)
 {
     SpriteFrameState *transform = transform_arg;
     Rect rect;

@@ -37,7 +37,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 is_special;
     u8 *item_slot;
     ActorRecord *target;
-    ObjectNodeHeader *scratch_pointer;
+    DungeonGlobalStatus *scratch_pointer;
     SpriteFrameState *target_sprite;
 
     is_special = 0;
@@ -117,10 +117,9 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                         s32 dx;
                         s32 dy;
 
-                        dx = (s32)scan_actor_along_heading(
+                        actor->target = scan_actor_along_heading(
                             actor, sprite->tile_x, sprite->tile_y,
                             actor->facing, 0x10);
-                        actor->target = (void *)dx;
                         dx = abs(actor->target_tile_x);
                         dy = abs(actor->target_tile_y);
                         actor->target_tile_x = dx;
@@ -196,8 +195,8 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             select_sprite_entry(sprite, direction_frames[direction], 0);
         }
         {
-            scratch_pointer = (u8 *)&g_dungeon_status.turn_scale;
-            if (scratch_pointer->sprite != 0) {
+            scratch_pointer = &g_dungeon_status;
+            if (scratch_pointer->active_actor != 0) {
                 return;
             }
             ((S_8017293C_5 *)scratch_pointer)->unk_0A--;

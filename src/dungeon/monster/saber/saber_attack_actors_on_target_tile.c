@@ -32,11 +32,11 @@ void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_
     ActorRecord *actor = head;
     void *owner;
 
-    owner = ((S_80174800_0_pre *)head)[-1].unk_00;
+    owner = NODE_HEADER(head)->sprite;
     node = NODE_BODY(actor->next_actor_header);
     while (node != head) {
-        SpriteFrameState *tile = ((S_80174800_1_pre *)node)[-1].unk_04;
-        ObjectPosition *height_data = ((S_80174800_1_pre *)node)[-1].unk_00;
+        SpriteFrameState *tile = NODE_HEADER(node)->sprite;
+        ObjectPosition *height_data = NODE_HEADER(node)->position;
         s16 height;
 
         if ((tile->tile_x == (match_x & 0xFFFF)) &&
@@ -50,6 +50,6 @@ void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_
             prepare_directional_attack(actor, owner,
                           actor->facing, 1, 0);
         }
-        node = NODE_BODY(((Rec_func_80174800_arg0 *)node)->unk_5C);
+        node = NODE_BODY(node->next_actor_header);
     }
 }
