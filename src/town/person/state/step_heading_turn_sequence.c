@@ -42,7 +42,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         if ((value << 16) != 0) {
             return;
         }
-        value = sequence->phase;
+        value = (u16)sequence->phase;
         sequence->heading = 0;
         sequence->timer = state;
         sequence->sequence_step = 0;

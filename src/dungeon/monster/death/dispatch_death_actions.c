@@ -92,7 +92,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
                         1);
                     entity_in->frame_ticks = 1;
                     motion_value = motion_in->unk_A4.value;
-                    motion_in->unk_A4.halves.high.s = 0;
+                    motion_in->unk_A4.halves.high = 0;
                     /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
                     *(u16 *)&motion_in->unk_B8 = 0;
                     motion_in->unk_AC.value = 0;
@@ -120,9 +120,9 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
 
             begin_actor_move_to_target_facing(motion_in, context_in, entity_in, actor_in);
             base_offset = motion_in->height_offset.parts.high;
-            offset_delta = motion_in->unk_A4.halves.high.u;
+            offset_delta = motion_in->unk_A4.halves.high;
             motion_value = motion_in->unk_A4.value;
-            motion_in->unk_A4.halves.high.s = 0;
+            motion_in->unk_A4.halves.high = 0;
             /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
             *(u16 *)&motion_in->unk_B8 = 0;
             motion_in->unk_AC.value = 0;
@@ -263,7 +263,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
                 1);
             entity_in->frame_ticks = 1;
             motion_value = motion_in->unk_A4.value;
-            motion_in->unk_A4.halves.high.s = 0;
+            motion_in->unk_A4.halves.high = 0;
             /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
             *(u16 *)&motion_in->unk_B8 = 0;
             motion_in->unk_AC.value = 0;

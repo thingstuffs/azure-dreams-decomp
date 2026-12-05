@@ -1,5 +1,5 @@
 {
- "count": 316,
+ "count": 314,
  "ids": [
   "include/dungeon/actor/action_target_selection_g00359.h::S_800CA444_0.unk_24",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
@@ -125,8 +125,6 @@
   "include/shared/entity.h::ActorRecord.unk_AC",
   "include/shared/entity.h::ActorRecord.unk_B0",
   "include/shared/entity.h::ActorRecord.unk_B4",
-  "include/shared/entity.h::ActorScratchHalves.high",
-  "include/shared/entity.h::ActorScratchHalves.low",
   "include/shared/entity.h::Fixed1616.Fixed1616",
   "include/shared/entity.h::UFixed1616.UFixed1616",
   "include/shared/fade_effect.h::FadeEffect.current",
@@ -318,6 +316,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after the retired generated views and the two town coordinate views.",
+ "reason": "Record the live union inventory after the actor scratch halves became plain signed members.",
  "schema": 1
 }

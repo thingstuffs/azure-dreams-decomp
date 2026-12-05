@@ -32,7 +32,7 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
         work->action_phase = 0;
         work->action_timer = 0;
         if (!(work->action_state_flags & 0x8000)) {
-            work->unk_A4.halves.high.u = (u16) part_b->clut;
+            work->unk_A4.halves.high = part_b->clut;
             work->unk_AA = (s16) (actor->flags14 & 7);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);

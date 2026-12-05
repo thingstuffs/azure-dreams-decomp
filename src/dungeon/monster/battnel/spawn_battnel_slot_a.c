@@ -17,7 +17,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
-    S_8014C854_4 *actor;
+    ActorRecord *actor;
     s32 left;
     s32 right;
     s8 saved_arg1;
@@ -32,7 +32,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
     if (obj != 0) {
         body = obj + 1;
         work = body;
-        actor = body;
+        actor = (ActorRecord *)body;
         obj->update_callback = D_8014CA30;
         work->species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);
@@ -68,11 +68,11 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = &D_8014CE5C;
-        actor->unk_A4 = -1;
-        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.address = &D_8014CE5C;
+        actor->unk_A4.halves.low = -1;
+        try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
 }

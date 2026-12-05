@@ -229,11 +229,11 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             {
                 ActorRecord *leader = dungeon_actor_ring_anchor;
 
-                if (leader->unk_A4.halves.high.u != 0) {
+                if ((unsigned short)leader->unk_A4.halves.high != 0) {
                     choose_and_execute_actor_step(entity, context, sprite, actor);
                     return;
                 }
-                leader->unk_A4.halves.high.u = 2;
+                leader->unk_A4.halves.high = 2;
                 begin_actor_exclusive_action(entity, context, sprite, 1, 2);
                 return;
             }

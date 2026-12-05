@@ -97,7 +97,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
 
     case 1:
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 0);
-        action->unk_B0.halves.low.s = 0;
+        action->unk_B0.halves.low = 0;
         action->action_phase++;
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
@@ -199,11 +199,11 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         u16 old_timer = action->action_timer;
         action->action_timer = old_timer + 1;
         if ((s16)old_timer < 30) {
-            s32 angle_step = action->unk_B0.halves.low.s;
+            s32 angle_step = action->unk_B0.halves.low;
 
             create_orbiting_tinted_sprite(action, position, entity, actor,
                           (s16)(angle_step << 7), 0);
-            action->unk_B0.halves.low.u++;
+            action->unk_B0.halves.low++;
         }
     }
         object = ((S_80174704_0 *)action)->unk_AC;

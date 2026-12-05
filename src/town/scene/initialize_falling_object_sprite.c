@@ -7,10 +7,10 @@
 #include "shared/sprite_source.h"
 #include "town/person/falling_effect_data.h"
 #include "town/data.h"
-void initialize_falling_object_sprite(FallingObjectState *object, ObjectPosition *context, SpriteFrameState *sprite) {
+void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);
     init_scene_list_node(object, context, &common_object_bounds);
     initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
-    object->phase = 13;
-    object->mode = 5;
+    object->item_kind = 13;
+    object->item_subtype = 5;
 }

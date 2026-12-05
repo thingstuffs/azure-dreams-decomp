@@ -717,7 +717,7 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
 }
 
    /* Advance the effect animation, offset its sprite, and mark it expired when its lifetime ends. */
-void expand_and_animate_sprite_effect(void *effect_data, s32 unused, SpriteFrameState *sprite) {
+void expand_and_animate_sprite_effect(void *effect_data, ObjectPosition *position, SpriteFrameState *sprite) {
     S_8196BE48_0 *effect = effect_data;
     u16 frame_ticks;
     u16 frame_index;
@@ -749,7 +749,7 @@ void expand_and_animate_sprite_effect(void *effect_data, s32 unused, SpriteFrame
 }
 
    /* Advance the effect animation and flag completion when its countdown expires. */
-void shrink_effect_and_step_texture(void *effect_arg, s32 unused, SpriteFrameState *transform) {
+void shrink_effect_and_step_texture(void *effect_arg, ObjectPosition *position, SpriteFrameState *transform) {
     S_8196BF24_0 *effect = effect_arg;
     u8 next_u;
 

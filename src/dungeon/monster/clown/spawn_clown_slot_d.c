@@ -21,17 +21,6 @@ extern M2C_UNK clown_slot_d_alt_direction_frames;
 
 
 
-typedef struct S_80BFD000_4 {
-    u8 pad_00[0x8C];
-    s32 * unk_8C;
-    u8 pad_90[0x2];
-    s16 unk_92;
-    u8 pad_94[0x6];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_80BFD000_4;   /* actor in spawn_clown_slot_d */
-
 
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
@@ -44,7 +33,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     ObjectNodeHeader *object;
     SpriteFrameState *placement;
     ObjectPosition *attributes;
-    S_80BFD000_4 *actor;
+    ActorRecord *actor;
     s8 saved_x;
     s16 saved_value;
     s8 saved_y;
@@ -62,7 +51,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     if (object != NULL) {
         body = object + 1;
         actor_state = body;
-        actor = body;
+        actor = (ActorRecord *)body;
         object->update_callback = clown_object_callback_3;
         actor_state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);
@@ -97,12 +86,12 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
             }
         }
         initialize_actor_sprite_and_animation(object, attributes, placement, spawn_flags);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = &D_8015F014;
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.word_ptr = &D_8015F014;
         actor_state->flags1C = (actor_state->flags1C | 0x40000);
-        actor->unk_92 = -0x20;
-        try_move_actor_to_valid_position((ActorRecord *)actor, attributes, placement, actor_state);
+        actor->height_offset.parts.high = -0x20;
+        try_move_actor_to_valid_position(actor, attributes, placement, actor_state);
     }
     return actor_state;
 }

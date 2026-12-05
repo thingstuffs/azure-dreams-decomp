@@ -76,13 +76,13 @@ void select_item_window_entry_data(void *object)
     **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = inventory_default_entry_data;
 }
 
-/* Returns whether the context is type 4 and its linked object fails the byte-pair content check. */
-s32 is_final_action_text_empty(Rec_func_80025850_arg0 *context) {
+/* Returns whether the selected action is 4 and the item view's selection node fails the byte-pair content check. */
+s32 is_final_action_text_empty(ItemWindowBody *window) {
     s32 check_passed;
 
     check_passed = 0;
-    if (context->unk_08 == 4) {
-        check_passed = has_text_editor_content(((ovl_1830850_818109CC_S_800259CC_2 *)context->unk_18)->unk_28) == 0;
+    if (window->selected_action == 4) {
+        check_passed = has_text_editor_content(window->owner_body->children[ITEM_VIEW_SELECTION]) == 0;
     }
     return check_passed;
 }

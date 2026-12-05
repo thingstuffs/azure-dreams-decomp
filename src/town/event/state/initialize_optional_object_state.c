@@ -10,9 +10,7 @@
 #include "town/event.h"
 
 /* Initialize object and state, using the supplied value or default data. */
-void initialize_optional_object_state(void *object_arg, ObjectPosition *context, SpriteFrameState *state, void *init_value) {
-    TownObjectRecord *object = object_arg;
-
+void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *state, void *init_value) {
     NODE_HEADER(object)->update_callback = dispatch_object_event_or_retire;
     register_node_if_unregistered(object, project_sprite_chain);
     object->roam_range_x = 0;

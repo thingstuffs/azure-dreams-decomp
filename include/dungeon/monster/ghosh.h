@@ -145,7 +145,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
 
 void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, void *unused_sprite);
 
-void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data);
+void update_boss_actor_direction_state(ActorRecord *actor_data, ObjectPosition *output_data, SpriteFrameState *context_data);
 s32 read_or_increment_second_capped_counter(s32 read_only);
 
 extern u8 ghosh_boss_flag_event_script[9];

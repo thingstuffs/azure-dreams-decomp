@@ -9,7 +9,7 @@ void initialize_object_and_clear_state(ActorRecord *object, ObjectPosition *posi
 
     update_actor_hop_and_shrink(object, position, init_context, actor);
     saved_a4 = object->unk_A4.value;
-    object->unk_A4.halves.high.s = 0;
+    object->unk_A4.halves.high = 0;
     object->unk_AC.value = 0;
     object->unk_B0.value = 0;
     /* BYTES: Splitting the saved scratch word changes the store. */

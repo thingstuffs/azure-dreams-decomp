@@ -36,7 +36,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move
     if (!(GAME_STATE->log.head.flags & 1) && !(g_dungeon_status.flags & 4) && (((s32)input_state->buttons) & 0x80)) {
         actor->unk_8A = 2;
         menu_action_argument[0] = 2;
-        begin_player_menu_action(controller, move_state, entity, &create_animated_selection_menu_owner);
+        begin_player_menu_action(&controller->actor, move_state, entity, &create_animated_selection_menu_owner);
         reference_tile_object.selected_item = 0;
         controller->wait_object = 0;
         controller->selected_familiar = 0;

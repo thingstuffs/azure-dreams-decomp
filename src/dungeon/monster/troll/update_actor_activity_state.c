@@ -337,7 +337,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 s32 actor_flags = ((ActorRecord *)actor)->flags1C;
 
                 if (actor_flags & 0x100) {
-                    begin_pushed_actor_move(controller, context, animation, actor);
+                    begin_pushed_actor_move((ActorRecord *)controller, context, animation, (ActorRecord *)actor);
                     return;
                 }
                 if (actor_flags & 0x80000) {

@@ -21,7 +21,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
     SpriteFrameState *sprite;
     s32 tile_mask;
     u8 tile_x, tile_y;
-    void *call_object;
+    ObjectNodeHeader *call_object;
 
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     call_object = object;

@@ -98,7 +98,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     void *resource;
-    T_80171190_Work *actor;
+    ActorRecord *actor;
     s32 left;
     s32 right;
     s8 saved_kind_id;
@@ -126,7 +126,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         part_b = part_storage;
         kind = flags & 3;
         part_b->tile_y = saved_variant;
-        actor = body;
+        actor = (ActorRecord *)body;
         part_b->frameTable = resource;
         part_b->tile_x = saved_kind_id;
 
@@ -156,11 +156,11 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             }
         }
         call_a1 = obj;
-        initialize_actor_sprite_and_animation(call_a1, part_a, part_b, flags);
-        actor->byte9a = 0xFF;
-        actor->byte9c = -1;
-        actor->ptr8c = &update_noise_behavior;
-        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
+        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.address = &update_noise_behavior;
+        try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
 }

@@ -12,20 +12,13 @@
 #include "dungeon.h"
 
 
-typedef struct S_800C9F34_3 {
-    u8 pad_00[0x24];
-    u8 tile_x;
-    u8 tile_y;
-    s8 room_index;
-} S_800C9F34_3;   /* arg2 in dispatch_actor_behavior_state */
-
 
 /* Updates entity action state and dispatches the appropriate handler. */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C9F34_3 *position, ActorRecord *entity) {
+void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity) {
 
     if (g_dungeon_status.flags & 0x1000) {
         actor_state->action_id = 0xE;
-        advance_actor_along_path_points(actor_state, context, position, entity);
+        advance_actor_along_path_points(actor_state, context, sprite, entity);
         return;
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
@@ -34,7 +27,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
             entity->flags1C | 0x40000;
         actor_state->action_state_flags = actor_state->action_state_flags & 0xFFF7;
         if (entity->hp == 0 || ((*(u16 *)0x80013714) & 8) != 0) {
-            set_actor_action_state_eight(actor_state, context, position);
+            set_actor_action_state_eight(actor_state, context, sprite);
             return;
         }
         if ((can_entity_gain_level(entity) << 0x10) != 0) {
@@ -47,12 +40,12 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
             return;
         }
     }
-    position->room_index = find_active_rect_containing_point(
-        position->tile_x, position->tile_y);
+    sprite->room_index = find_active_rect_containing_point(
+        sprite->tile_x, sprite->tile_y);
     if ((entity->pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & 0x2000) ||
          ((check_entity_relation(entity,
             NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) == 0))) {
-        choose_best_eligible_entry_for_actor(actor_state, context, position);
+        choose_best_eligible_entry_for_actor(actor_state, context, sprite);
     }
 }

@@ -47,7 +47,7 @@ void try_lower_actor_level(void *target, s32 threshold_arg, void *owner_context)
     s32 value_index;
     s32 threshold;
 
-    if (try_trigger_target_record_effect(target, 4, owner_context) != 0) {
+    if (try_trigger_target_record_effect((ActorRecord *)target, 4, owner_context) != 0) {
         return;
     }
 
@@ -298,7 +298,7 @@ typedef struct S_8190AEB4_2 {
  * and 44 row indices to clear its VRAM area over 44 updates. Signals the linked state and flags
  * removal when the clearing sequence finishes.
  */
-void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *position, void *transform_arg)
+void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, void *transform_arg)
 {
     SpriteFrameState *transform = transform_arg;
     Rect rect;
@@ -331,9 +331,9 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
 
         model = effect->target;
         source_position = *(s32 **)(model - 0x18);
-        position[0] = source_position[0];
-        position[1] = source_position[1];
-        position[2] = source_position[2];
+        position->x.v = source_position[0];
+        position->y.v = source_position[1];
+        position->z.v = source_position[2];
 
         transform->scale_x -= 0x20;
         transform->scale_y += 0x80;
@@ -350,7 +350,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
 
     case 1:
         transform->scale_x += 0x140;
-        position[2] -= 0x140000;
+        position->z.v -= 0x140000;
         transform->scale_y -= 0x500;
         timer = effect->timer + 1;
         effect->timer = timer;
@@ -364,7 +364,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
         return;
 
     case 2:
-        position[2] -= 0x100000;
+        position->z.v -= 0x100000;
         next_y = transform->scale_y - 0x200;
         next_x = transform->scale_x + 0x200;
         transform->scale_y = next_y;
@@ -375,7 +375,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
         return;
 
     case 3:
-        position[2] += 0x180000;
+        position->z.v += 0x180000;
         next_y = transform->scale_y + 0x300;
         next_x = transform->scale_x - 0x300;
         transform->scale_y = next_y;
@@ -386,7 +386,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
         return;
 
     case 4:
-        position[2] -= 0x80000;
+        position->z.v -= 0x80000;
         next_y = transform->scale_y - 0x100;
         next_x = transform->scale_x + 0x100;
         transform->scale_y = next_y;

@@ -80,9 +80,9 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
 
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
                 current_amount = body->height_offset.parts.high;
-                pending_amount = body->unk_A4.halves.high.u;
+                pending_amount = body->unk_A4.halves.high;
                 packed_adjustment = body->unk_A4.value;
-                body->unk_A4.halves.high.u = 0;
+                body->unk_A4.halves.high = 0;
                 /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
                 *(u16 *)&body->unk_B8 = 0;
                 body->unk_AC.value = 0;
@@ -264,9 +264,9 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
 
             begin_actor_move_to_target_facing(actor, context, animation, entity);
             actor_value = actor->height_offset.parts.high;
-            value_delta = actor->unk_A4.halves.high.u;
+            value_delta = actor->unk_A4.halves.high;
             packed_delta = actor->unk_A4.value;
-            actor->unk_A4.halves.high.u = 0;
+            actor->unk_A4.halves.high = 0;
             /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
             *(u16 *)&actor->unk_B8 = 0;
             actor->unk_AC.value = 0;

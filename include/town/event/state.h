@@ -22,7 +22,7 @@ struct SpriteFrameState;
 void initialize_object_state_from_selector(TownObjectRecord *context, ObjectPosition *selector, SpriteFrameState *state);
 
 /* initialize_optional_object_state.c */
-void initialize_optional_object_state(void *object, ObjectPosition *context, SpriteFrameState *state, void *init_value);
+void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *state, void *init_value);
 
 /* init_trigger_action_object.c */
 void init_trigger_action_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);

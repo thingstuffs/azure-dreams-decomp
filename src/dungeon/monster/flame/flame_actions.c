@@ -42,7 +42,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     s32 kind;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
-    R06_8017087C_S_8017087C_5 *slot_base;
+    ActorRecord *slot_base;
     ActorRecord *child_slot;
     s32 entry_id_fixed;
     SpriteFrameState *part_b;
@@ -74,7 +74,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         part_a = obj->position;
         part_a->z.w.i = saved_part_id;
         part_b = obj->sprite;
-        slot_base = (R06_8017087C_S_8017087C_5 *)work;
+        slot_base = work;
         kind = kind_flags & 3;
         part_b->frameTable = flame_direction_frames;
         part_b->tile_x = saved_x;
@@ -110,10 +110,10 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         entry_id_fixed = 0x00190000;
         slot = (u8 *)slot_base;
         ((R06_8017087C_S_8017087C_4 *)slot)->unk_9A = 0xFF;
-        slot_base->unk_9C = -1;
-        slot_base->unk_8C = dispatch_flame_actions;
+        slot_base->route_room = -1;
+        slot_base->unk_8C.address = dispatch_flame_actions;
         work->flags1C |= 0x40000;
-        slot_base->unk_92 = -24;
+        slot_base->height_offset.parts.high = -24;
         slot_base->unk_9E = 3;
         do {
             void *child_obj;
@@ -165,8 +165,8 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
             entry_id_fixed += 0x10000;
             slot += 4;
         } while (++child_index < slot_base->unk_9E);
-        slot_base->unk_98 = slot_base->unk_98 | 0x2000;
-        try_move_actor_to_valid_position((ActorRecord *)slot_base, part_a, part_b, work);
+        slot_base->action_state_flags = slot_base->action_state_flags | 0x2000;
+        try_move_actor_to_valid_position(slot_base, part_a, part_b, work);
     }
     return work;
 }
@@ -498,7 +498,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
             motion->z.w.i = subject->ground_height +
                                       actor->height_offset.parts.high -
-                                      actor->unk_B4.halves.high.u;
+                                      actor->unk_B4.halves.high;
             entity->flags |= 0x40;
         }
     }
@@ -566,7 +566,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                 animation_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
                 0);
             sprite->frame_ticks = 1;
-            actor->unk_B4.halves.high.s = 0;
+            actor->unk_B4.halves.high = 0;
             /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
             *(u16 *)&actor->unk_B8 = 0;
         }
@@ -584,8 +584,8 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             s16 adjusted_offset;
 
             begin_actor_move_to_target_facing(actor, actor_context, sprite, creature);
-            adjusted_offset = actor->height_offset.parts.high - actor->unk_B4.halves.high.u;
-            actor->unk_B4.halves.high.s = 0;
+            adjusted_offset = actor->height_offset.parts.high - actor->unk_B4.halves.high;
+            actor->unk_B4.halves.high = 0;
             /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
             *(u16 *)&actor->unk_B8 = 0;
             actor->height_offset.parts.high = adjusted_offset;
@@ -1291,7 +1291,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         action->unk_8C.handler = dispatch_flame_actions;
@@ -1594,7 +1594,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
 /* Runs the shared hop and shrink update, then clears the record halfword at offset 0xB6. */
 void update_flame_hop_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, motion, sprite, actor);
-    body->unk_B4.halves.high.s = 0;
+    body->unk_B4.halves.high = 0;
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
@@ -1687,8 +1687,8 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
 
                 begin_actor_move_to_target_facing(in_actor, context, in_sprite, in_entity);
                 stat_value = in_actor->height_offset.parts.high;
-                stat_delta = in_actor->unk_B4.halves.high.u;
-                in_actor->unk_B4.halves.high.u = 0;
+                stat_delta = in_actor->unk_B4.halves.high;
+                in_actor->unk_B4.halves.high = 0;
                 /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
                 *(u16 *)&in_actor->unk_B8 = 0;
                 in_actor->height_offset.parts.high = stat_value - stat_delta;
@@ -1837,8 +1837,8 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
 
             begin_actor_move_to_target_facing(entity, context, anim, actor);
             entity_value = entity->height_offset.parts.high;
-            pending_delta = entity->unk_B4.halves.high.u;
-            entity->unk_B4.halves.high.u = 0;
+            pending_delta = entity->unk_B4.halves.high;
+            entity->unk_B4.halves.high = 0;
             /* BYTES: This action reads and clears the scratch value as one unsigned halfword. Another actor action uses its two bytes independently. */
             *(u16 *)&entity->unk_B8 = 0;
             entity->height_offset.parts.high = entity_value - pending_delta;

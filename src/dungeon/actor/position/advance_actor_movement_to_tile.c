@@ -23,8 +23,8 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, void *input_arg_1, 
 
     if (update_actor_movement_to_tile(entity_ptr, update_arg_1, update_arg_2, actor) != 0) {
         advance_status_timers(actor);
-        remaining_count = entity_ptr->unk_B4.halves.high.u - 1;
-        entity_ptr->unk_B4.halves.high.u = remaining_count;
+        remaining_count = entity_ptr->unk_B4.halves.high - 1;
+        entity_ptr->unk_B4.halves.high = remaining_count;
 
         if (((remaining_count << 16) <= 0 || ((GAME_STATE->log.head.flags) & 8)) &&
             actor->movement_queue_state == actor->unk_8A) {

@@ -310,15 +310,15 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
 
 /* Advance and damp effect motion, fade its primitive, and mark it expired when its lifetime ends. */
-void damp_effect_motion_and_fade(DampedParticleBurstBody *body, s32 *motion, SpriteFrameState *primitive)
+void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive)
 {
     s16 remaining;
 
-    motion[0] += motion[3];
-    motion[1] += motion[4];
-    motion[2] += motion[5];
-    motion[3] -= motion[3] >> 3;
-    motion[4] -= motion[4] >> 3;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v -= motion->velocity_x.v >> 3;
+    motion->velocity_y.v -= motion->velocity_y.v >> 3;
 
     advance_sprite_animation_and_textures(primitive);
 

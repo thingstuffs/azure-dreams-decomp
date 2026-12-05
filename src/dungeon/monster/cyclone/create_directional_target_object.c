@@ -32,8 +32,8 @@ void *create_directional_target_object(ActorRecord *emitter, ObjectPosition *pos
     target_position = *position_data;
     direction_offset = (direction_flags >> 8) & 0xE;
     target_position.x.w.i += (dir_step_x[direction_offset >> 1]
-        * emitter->unk_B0.halves.high.s) * 0x40;
-    target_position.y.w.i += (dir_step_y[direction_offset >> 1] * emitter_copy->unk_B0.halves.high.s) * 0x40;
+        * emitter->unk_B0.halves.high) * 0x40;
+    target_position.y.w.i += (dir_step_y[direction_offset >> 1] * emitter_copy->unk_B0.halves.high) * 0x40;
     object = allocate_flagged_object_node(0x312);
     if (object != 0) {
         object->update_callback = advance_cyclone_bobbing_effect;

@@ -86,7 +86,7 @@ void *spawn_picket(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             }
         }
         call_a1 = obj;
-        initialize_actor_sprite_and_animation(call_a1, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = &update_picket_behavior;

@@ -13,7 +13,6 @@
 
 struct Rec_D_80082D58;
 struct DoorProjectionChild;
-struct EmoteCallbackObject;
 struct S_func_800A9F90;
 struct SpriteFrameState;
 struct TownObject;
@@ -37,14 +36,6 @@ typedef struct DoorDisplayBody {
     u8 *active_flag;
 } DoorDisplayBody;
 
-/* Body finalized when its bounds check or countdown expires. */
-typedef struct BoundsExpiryObject {
-    /* 0x00 */ u8 pad_00[0x6C];
-    /* 0x6C */ u16 timer;
-    /* 0x6E */ u8 pad_6E[0x2A];
-    /* 0x98 */ u8 *linked_flag;
-} BoundsExpiryObject;
-
 /* allocate_and_initialize_display_object_g01137.c */
 struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize);
@@ -61,10 +52,10 @@ ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *pa
 
 /* create_positioned_sprite_object_g01142.c */
 ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id);
-void load_emote_launch_velocity(struct EmoteCallbackObject *object, ObjectPosition *output, struct SpriteFrameState *unused);
-void invoke_emote_object_callback(struct EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void advance_emote_motion(struct EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *unused);
-void advance_position_and_handle_ground_contact(struct EmoteCallbackObject *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *output, struct SpriteFrameState *unused);
+void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_emote_motion(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused);
+void advance_position_and_handle_ground_contact(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* create_preset_sprite_object.c */
 ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
@@ -76,7 +67,7 @@ void create_timed_effect_object(struct TownObjectRecord *owner, ObjectPosition *
 void decrement_callback_object_timer(struct S_func_800A9F90 *self, ObjectPosition *expiry_arg);
 
 /* retire_object_on_check_or_timeout.c */
-void retire_object_on_check_or_timeout(BoundsExpiryObject *object, ObjectPosition *position);
+void retire_object_on_check_or_timeout(struct TownObjectRecord *object, ObjectPosition *position);
 
 /* initialize_effect_object.c */
 void initialize_effect_object(struct TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);

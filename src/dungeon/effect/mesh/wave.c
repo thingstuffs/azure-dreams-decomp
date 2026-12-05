@@ -1463,7 +1463,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             }
         }
         if ((s16)self->timer == 80) {
-            if (try_trigger_target_record_effect(parent->target.p2, 4, parent) == 0) {
+            if (try_trigger_target_record_effect((ActorRecord *)parent->target.p2, 4, parent) == 0) {
                 random_bonus = generate_random_value();
                 power_bonus = self->variant >> 2;
                 random_bonus = (random_bonus & 3) + 4;

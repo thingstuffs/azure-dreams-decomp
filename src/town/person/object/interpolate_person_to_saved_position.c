@@ -18,5 +18,5 @@ void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPositi
 
     position->x.w.i += (object->origin_x - position->x.w.i) / steps_left;
     /* BYTES: Sign-extend the timer for the second signed division. */
-    position->y.w.i += (object->origin_y - position->y.w.i) / (s16)object->timer;
+    position->y.w.i += (object->origin_y - position->y.w.i) / object->timer;
 }

@@ -37,7 +37,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
     ObjectNodeHeader *created;
     ObjectPosition *position;
     SpriteFrameState *part_b;
-    R16_80170878_S_80170878_4 *actor;
+    ActorRecord *actor;
     s16 held_a;
     s32 held_c;
     s16 held_b;
@@ -63,7 +63,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
         part_b = created->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
-        actor = (R16_80170878_S_80170878_4 *)result;
+        actor = result;
         part_b->frameTable = clown_direction_frames;
         part_b->tile_x = held_a;
 
@@ -88,12 +88,12 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
         }
 
         initialize_actor_sprite_and_animation(created, position, part_b, (s16)flags_copy);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = ((u8 *)dispatch_clown_actions);
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.address = ((u8 *)dispatch_clown_actions);
         result->flags1C |= 0x40000;
-        actor->unk_92 = -0x20;
-        try_move_actor_to_valid_position((ActorRecord *)actor, position, part_b, result);
+        actor->height_offset.parts.high = -0x20;
+        try_move_actor_to_valid_position(actor, position, part_b, result);
     }
     return result;
 }
@@ -1064,7 +1064,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(object);
         object->pending_turn_updates--;
         body->unk_8C.handler = dispatch_clown_actions;
@@ -1788,7 +1788,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     {
         Rec_D_80082E80 *model_view = model;
         run_cd_image_commands(((s32 *)clown_image_commands), &clown_image_load_done, 0);
-        state->unk_A4.halves.high.s = 0;
+        state->unk_A4.halves.high = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         model_view->unk_8A = (u16) model_view->unk_2A;
         model_view->unk_1C.at00_s32.v =

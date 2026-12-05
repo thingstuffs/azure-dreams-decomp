@@ -22,14 +22,14 @@ typedef struct {
 extern Pair paired_radial_effect_spreads;
 
 /* Process a position and its raised copy using a local vector pair. */
-void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, s32 *position) {
+void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, ObjectPosition *position) {
     Pair pair;
     Work raised_pos;
 
     pair = paired_radial_effect_spreads;
-    raised_pos.x = position[0];
-    raised_pos.y = position[1];
-    raised_pos.z = position[2] + 0x100000;
+    raised_pos.x = position->x.v;
+    raised_pos.y = position->y.v;
+    raised_pos.z = position->z.v + 0x100000;
     spawn_radial_effect_objects(position, &pair, (scale_random_by_limit(2) & 0xFFFF) + 2);
     spawn_radial_objects(&raised_pos, &pair, (scale_random_by_limit(2) & 0xFFFF) + 2);
 }

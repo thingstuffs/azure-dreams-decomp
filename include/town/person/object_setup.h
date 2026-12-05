@@ -28,7 +28,7 @@ struct Rec_D_800CFCB4;
 
 void initialize_reaction_context(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 void initialize_record_from_table_index(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
-void initialize_object_sprite(struct Rec_D_800CFCB4 *object, ObjectPosition *position, struct SpriteFrameState *state);
+void initialize_object_sprite(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 

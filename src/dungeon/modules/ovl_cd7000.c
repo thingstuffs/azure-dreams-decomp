@@ -479,7 +479,7 @@ void advance_block_path_slot_a(ActorRecord *motion, ObjectPosition *update_param
         if (!(g_dungeon_status.flags & 0x80)) {
             if (!(entity->flags & 0x8000)) {
                 begin_block_hop_slot_a(motion, update_param, entity, state);
-                motion->unk_A4.halves.low.s = stored_result;
+                motion->unk_A4.halves.low = stored_result;
             } else {
                 motion->action_id = 15;
             }
@@ -489,7 +489,7 @@ void advance_block_path_slot_a(ActorRecord *motion, ObjectPosition *update_param
     } else {
         if (result_code == 3 && !(g_dungeon_status.flags & 0x80) && !(entity->flags & 0x8000)) {
             begin_block_hop_slot_a(motion, update_param, entity, state);
-            motion->unk_A4.halves.low.s = stored_result;
+            motion->unk_A4.halves.low = stored_result;
         } else {
             motion->action_id = 15;
         }
@@ -905,7 +905,7 @@ void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, Sprite
         action->unk_9E = 5;
         action->unk_A0.value = 0;
         action->action_phase = (u8) (action->action_phase + 1);
-        action->unk_A4.halves.high.s = sample_terrain_surface_height((map_entry->tile_x << 6) | 0x20,
+        action->unk_A4.halves.high = sample_terrain_surface_height((map_entry->tile_x << 6) | 0x20,
             (map_entry->tile_y << 6) | 0x20, (s16) (actor->ground_height - 0x20));
         action->unk_A8 = motion->z.w.i;
                         /* fall through */
@@ -927,7 +927,7 @@ void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, Sprite
             move_operand = action->unk_9E;
             move_value = (move_value << 0x10) / move_operand;
             motion->velocity_y.v = move_value;
-            if (action->unk_A4.halves.low.s == 3) {
+            if (action->unk_A4.halves.low == 3) {
                 action->unk_A0.value = (s32) ((0 - rsin(action->unk_9E * 0x155))
                     << 9);
                 action->height_offset.value += action->unk_A0.value;
@@ -937,26 +937,26 @@ void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, Sprite
                 switch (height_frame) {
                 case 6:
                     flags_mask = 0xF7FF0000;
-                    action->height_offset.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high
                         - action->unk_A8) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 5:
                     flags_mask = 0xF7FF0000;
-                    action->height_offset.value = (s32) (0 - ((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0 - ((action->unk_A4.halves.high
                         - action->unk_A8) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 4:
-                    scaled_height_delta = (action->unk_A4.halves.high.s
+                    scaled_height_delta = (action->unk_A4.halves.high
                         - action->unk_A8) * 3;
                     action->height_offset.value = (s32) (0 - ((scaled_height_delta / 4) << 0x10));
                     actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
                     break;
                 case 3:
-                    action->height_offset.value = (s32) (0 - ((((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0 - ((((action->unk_A4.halves.high
                         - action->unk_A8) * 2) / 5) << 0x10));
                     break;
                 default:
@@ -1194,7 +1194,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
                           entity->tile_y);
             active_actor = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (active_actor->unk_A4.halves.high.u)--;
+            (active_actor->unk_A4.halves.high)--;
             advance_status_timers(actor);
             actor->unk_6D--;
             work->unk_8C.handler = dispatch_block_turn_actions_slot_a;
@@ -2281,7 +2281,7 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         return;
     case 1:
         run_cd_image_commands(&block_slot_a_image_commands, &block_slot_a_image_load_done, 0);
-        state->unk_A4.halves.low.s = 0;
+        state->unk_A4.halves.low = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         actor->unk_8A = (u16) actor->facing;
     case 2:

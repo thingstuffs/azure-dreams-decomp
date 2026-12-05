@@ -172,7 +172,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         body->unk_8C.address = &saber_behavior_entry;
@@ -262,7 +262,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_timer = 0x14;
             body->action_state_flags |= 0x80;
             sprite->flags |= 0x100;
-            body->unk_AC.halves.low.u = sprite->clut;
+            body->unk_AC.halves.low = sprite->clut;
             sprite->clut = 0x7E80;
             body->action_phase++;
         }
@@ -282,7 +282,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             }
             if (body->action_timer == 0x12) {
                 sprite->flags &= 0xFEFF;
-                sprite->clut = body->unk_AC.halves.low.u;
+                sprite->clut = body->unk_AC.halves.low;
             }
             if (!(sprite->flags & 0xE000)) {
                 return;
@@ -293,7 +293,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->flags &= 0xFEFF;
-            sprite->clut = body->unk_AC.halves.low.u;
+            sprite->clut = body->unk_AC.halves.low;
 
             if (*(u8 * *)&sprite->frameTable != saber_direction_frames) {
                 u8 *animations;

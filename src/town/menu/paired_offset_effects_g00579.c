@@ -34,7 +34,7 @@ void create_paired_offset_effects(S_800A6F48_10 *owner, S_800A6F48_0 *spawn_stat
     s32 z_component;
     u32 offset_sum;
     ObjectNodeHeader *first_object;
-    EmoteCallbackObject *object_body;
+    TownObjectRecord *object_body;
     ObjectPosition *first_y_data;
     ObjectPosition *first_z_data;
     ObjectPosition *second_y_data;
@@ -54,7 +54,7 @@ void create_paired_offset_effects(S_800A6F48_10 *owner, S_800A6F48_0 *spawn_stat
     z_component = first_z_data->velocity_z.v;
     first_z_data->velocity_z.v = (z_component / 4);
     object_body = NODE_BODY(first_object);
-    object_body->frame = 0;
+    object_body->unk_90 = 0;
     spawn_person_radial_effects(position);
     second_offset_data = spawn_state->unk_0C;
     position[0] = origin->x - ((second_offset_data->first_component
@@ -64,7 +64,7 @@ void create_paired_offset_effects(S_800A6F48_10 *owner, S_800A6F48_0 *spawn_stat
     second_y_data = first_object->position;
     second_y_data->velocity_y.v = (second_y_data->velocity_y.v / 3);
     object_body = NODE_BODY(first_object);
-    object_body->frame = 0;
+    object_body->unk_90 = 0;
     spawn_person_radial_effects(position);
     owner->unk_50 = update_three_axis_scale_effect;
     owner->unk_6C = 0xA;

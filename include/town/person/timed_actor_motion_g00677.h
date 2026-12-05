@@ -11,7 +11,7 @@
 
 extern void D_800C8FF0();
 extern s32 mia_stalker_turn_heading_entries[];
-void slide_until_countdown_expires(TownObjectRecord *object, s32 *position);
+void slide_until_countdown_expires(TownObjectRecord *object, ObjectPosition *position);
 
 /* Functions defined in this translation unit. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, void *updateContext);

@@ -18,17 +18,6 @@
 #include "m2c_compat.h"
 #include "town/scene/list_setup.h"
 
-typedef struct S_800A022C_0 {
-    u8 pad_00[0x15];
-    s8 unk_15;
-} S_800A022C_0;
-
-/* arg1 in start_item_object_motion */
-typedef struct S_800A022C_2 {
-    u8 pad_00[0x50];
-    s32 * unk_50;
-} S_800A022C_2;
-
 /* arg1 in create_item_object_at */
 typedef struct S_800A027C_3 {
     u8 pad_00[0x8];
@@ -38,21 +27,6 @@ typedef struct S_800A027C_3 {
     s16 unk_1C;
     s16 unk_1E;
 } S_800A027C_3;
-
-typedef struct S_800A027C_4 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 pad_10[0x38];
-    s32 unk_48;
-    u8 unk_4C;
-    u8 unk_4D;
-    u8 unk_4E;
-    u8 unk_4F;
-    u8 pad_50[0x43];
-    s8 unk_93;
-    u8 pad_94[0x4];
-    s32 unk_98;
-} S_800A027C_4;
 
 typedef struct S_800A027C_5 {
     u8 unk_00;
@@ -103,7 +77,7 @@ extern TownRecord shop_record_queue[20];
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;
-void start_item_object_motion(S_800A022C_2 *object, S_800A022C_0 *state, ObjectPosition *record, struct SpriteFrameState *unused_render);
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_render);
 void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position);
 void clear_shop_record_queue(void);
 void enqueue_shop_record(TownRecord *record);

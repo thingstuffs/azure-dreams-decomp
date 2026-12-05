@@ -16,7 +16,7 @@ typedef struct S_80172538_0 {
 void finish_pulunpa_linked_move(void *state, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {
     S_80172538_0 *object = state;
 
-    if ((update_linked_actor_motion(state, motion, entity, actor) != 0) &&
+    if ((update_linked_actor_motion((ActorRecord *)state, motion, entity, actor) != 0) &&
         ((check_actor_floor_trap(entity, actor) << 0x10) > 0)) {
         if (object->unk_A7 != 0) {
             object->unk_8C = pulunpa_variant_action_address;

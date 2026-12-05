@@ -154,8 +154,8 @@ void bob_entity_and_wait_for_event(TownObjectRecord *state, SceneCollider *event
     SceneCollider *active_event;
 
     target->z.v = (s32) (state->unk_A0
-        + (rsin(((s16)state->timer)) << 7));
-    state->timer = (s16) ((u16) ((s16)state->timer) + 0x40);
+        + (rsin((state->timer)) << 7));
+    state->timer = (s16) (state->timer + 0x40);
     active_event = town_actor_control.collider.head.selected;
     if ((active_event == event) && (scene_object_payload_alias.action_callback == D_800935BC)) {
         spawn_randomized_motion_burst(target);
@@ -176,9 +176,9 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *s
     s32 scale_y_wave;
 
     position->z.v = (s32) (entity->unk_A0 + (((scale_random_by_limit(0x10) & 0xFFFF) - 8) << 0x10));
-    scale_x_wave = rsin((s16)entity->timer * 0x199);
+    scale_x_wave = rsin(entity->timer * 0x199);
     sprite->scale_x = (s16) ((scale_x_wave / 4) + 0x1000);
-    scale_y_wave = rsin((s16)entity->timer * 0x199);
+    scale_y_wave = rsin(entity->timer * 0x199);
     sprite->scale_y = (s16) (0x1000 - (scale_y_wave / 4));
     ticks_left = entity->timer - 1;
     entity->timer = ticks_left;

@@ -26,7 +26,7 @@ struct ObjectPosition;
 
 extern u8 cyclone_frame_set_2[];
 /* arg0 in search_ahead_and_start_action */
-extern s32 check_entity_interaction_compatibility(void *, void *);
+extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 
 /* Shared import declarations; data casts preserve each measured view. */
 #include "engine/graphics/select_sprite_entry_api.h"

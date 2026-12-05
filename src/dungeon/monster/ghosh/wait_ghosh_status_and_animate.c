@@ -49,7 +49,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
     TileObject *reference_pos;
     DungeonGlobalStatus *counter_base;
     DungeonGlobalStatus *reference_base;
-    void *action_actor;
+    ActorRecord *action_actor;
     s32 state;
     s32 entity_flags;
     s32 action_flag;

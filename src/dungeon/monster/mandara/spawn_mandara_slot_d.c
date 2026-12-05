@@ -47,7 +47,7 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_heig
     created = allocate_list_node(kind_id, &scene_object_list_anchor.next);
     saved_flags = (s32)flags;
     if (created != 0) {
-        void *init_arg0;
+        ObjectNodeHeader *init_arg0;
         s32 flags0;
         s32 flags1;
         s32 value;
@@ -99,7 +99,7 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_heig
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = mandara_slot_d_action_resume_address;
-        actor->unk_AC.halves.high.s = value;
+        actor->unk_AC.halves.high = value;
 
         entry = monster->source;
         while (1) {

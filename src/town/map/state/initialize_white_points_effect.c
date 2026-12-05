@@ -11,7 +11,7 @@
 
 /* Initializes an object's header and state, including its associated state value. */
 void initialize_white_points_effect(void *body, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
-    TownMapPhaseObject *objectState = body;
+    TownObjectRecord *objectState = (TownObjectRecord *)body;
     ObjectPosition *associatedState = placement;
 
     ObjectNodeHeader *objectHeader;
@@ -19,9 +19,9 @@ void initialize_white_points_effect(void *body, ObjectPosition *placement, struc
     objectHeader = NODE_HEADER(objectState);
     objectHeader->update_callback = &update_four_phase_animation;
     register_node(objectHeader, &draw_randomized_white_points);
-    objectState->radius_bias = 0x48;
-    objectState->phase.s = 0;
-    objectState->ticks.s = 0;
-    objectState->height_bias = 0;
+    objectState->work_97 = 0x48;
+    objectState->phase = 0;
+    objectState->timer = 0;
+    objectState->unk_66 = 0;
     associatedState->z.v = 0xFFA00000;
 }

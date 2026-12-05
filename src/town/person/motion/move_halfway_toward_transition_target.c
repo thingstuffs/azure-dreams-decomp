@@ -12,7 +12,7 @@ void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosit
     s32 adjusted_y;
     s16 timer;
 
-    timer = (u16)object->timer - 1;
+    timer = object->timer - 1;
     object->timer = timer;
     if (timer <= 0) {
         object->unk_90 = 1;

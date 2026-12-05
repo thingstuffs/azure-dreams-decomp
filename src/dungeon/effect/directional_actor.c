@@ -192,7 +192,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
     case 0xF0:
         select_target_sprite_scale(actor->unk_60, (s16)effect_arg->unk_50);
         if (((s16)effect_arg->unk_50) == 2 &&
-            !try_trigger_target_record_effect(actor->unk_60, 2, actor)) {
+            !try_trigger_target_record_effect((ActorRecord *)actor->unk_60, 2, actor)) {
             if (((Row_818E0800_S_818E0800_15 *)(actor->unk_60))->unk_14 & 1) {
                 if (actor->unk_60 != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;

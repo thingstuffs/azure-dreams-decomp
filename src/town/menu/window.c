@@ -156,7 +156,7 @@ void build_entry_list_and_process_items(void) {
 }
 
 /* Classify an object using its state and two positions relative to the geometry bounds. */
-s32 classify_object_against_bounds(func_8009F880_S_8009CFE0_0 *object, ObjectPosition *position_data)
+s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *position_data)
 {
     ObjectPosition *position = position_data;
     s32 result;
@@ -165,7 +165,7 @@ s32 classify_object_against_bounds(func_8009F880_S_8009CFE0_0 *object, ObjectPos
     s32 state_result;
     TownSpawnEntry *state;
 
-    state = object->spawn_entry;
+    state = (TownSpawnEntry *)object->spawn_active;
     if (state != NULL) {
         if (!(state->flags & 1)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
@@ -198,14 +198,14 @@ s32 classify_object_against_bounds(func_8009F880_S_8009CFE0_0 *object, ObjectPos
             (s32)(s16)(scaled_window_quad_points[0xC] - position->x.w.i),
             (s32)(s16)(scaled_window_quad_points[0xD] - position->y.w.i)) == 0) {
         geometry_result = check_four_vector_half_turn_gaps(
-            (s16)(scaled_window_quad_points[0] - object->start_x),
-            (s16)(scaled_window_quad_points[1] - object->start_y),
-            (s16)(scaled_window_quad_points[4] - object->start_x),
-            (s16)(scaled_window_quad_points[5] - object->start_y),
-            (s32)(s16)(scaled_window_quad_points[8] - object->start_x),
-            (s32)(s16)(scaled_window_quad_points[9] - object->start_y),
-            (s32)(s16)(scaled_window_quad_points[0xC] - object->start_x),
-            (s32)(s16)(scaled_window_quad_points[0xD] - object->start_y));
+            (s16)(scaled_window_quad_points[0] - object->origin_x),
+            (s16)(scaled_window_quad_points[1] - object->origin_y),
+            (s16)(scaled_window_quad_points[4] - object->origin_x),
+            (s16)(scaled_window_quad_points[5] - object->origin_y),
+            (s32)(s16)(scaled_window_quad_points[8] - object->origin_x),
+            (s32)(s16)(scaled_window_quad_points[9] - object->origin_y),
+            (s32)(s16)(scaled_window_quad_points[0xC] - object->origin_x),
+            (s32)(s16)(scaled_window_quad_points[0xD] - object->origin_y));
         result = 2;
         if (geometry_result == 0) {
             return result;

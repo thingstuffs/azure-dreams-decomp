@@ -183,7 +183,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             player_state = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            player_state->unk_A4.halves.high.u--;
+            player_state->unk_A4.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
             body->unk_8C.address = ifrit_action_resume_address;

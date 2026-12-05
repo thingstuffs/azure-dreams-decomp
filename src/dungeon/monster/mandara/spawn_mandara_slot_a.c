@@ -23,22 +23,6 @@ typedef struct ActorMotion ActorMotion;
 typedef struct ActorSprite ActorSprite;
 typedef struct CreatureState CreatureState;
 
-typedef struct S_80FD5000_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x6C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x11];
-    s16 unk_AE;
-} S_80FD5000_1;
-
 
 typedef struct S_80FD5000_4 {
     u8 unk_00;
@@ -66,7 +50,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
     ObjectNodeHeader *created;
     ObjectPosition *position;
     SpriteFrameState *monster;
-    S_80FD5000_1 *actor;
+    ActorRecord *actor;
     RECT palette_strip;
     s32 appearance_id;
     s32 palette_y;
@@ -92,7 +76,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         monster = created->sprite;
         kind = spawn_flags & 3;
         monster->tile_y = tile_y;
-        actor = body;
+        actor = (ActorRecord *)body;
         monster->frameTable = &mandara_slot_a_direction_frames;
         monster->tile_x = tile_x;
 
@@ -116,10 +100,10 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 
         entry_index = 0;
         appearance_id = monster->clut;
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = &update_creature_action_and_animation;
-        actor->unk_AE = appearance_id;
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.handler = &update_creature_action_and_animation;
+        actor->unk_AC.halves.high = appearance_id;
 
         entry = monster->source;
         while (1) {
@@ -150,7 +134,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
             palette_strip.x += 0x40;
         } while (palette_strip.x < 0x100);
 
-        try_move_actor_to_valid_position((ActorRecord *)actor, position, monster, actor_state);
+        try_move_actor_to_valid_position(actor, position, monster, actor_state);
     }
 
     return actor_state;

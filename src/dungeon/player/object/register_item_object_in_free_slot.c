@@ -78,7 +78,7 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
         }
         *(s32 *)*(void **)((u8 *)primary_actor_record + 0xF0) = 0;
     }
-    entry_base = (u8 *)0x80010248;
+    entry_base = (u8 *)GAME_STATE->items;
     narrowed = first << 16;
     narrowed >>= 14;
     address = narrowed + (s32)entry_base;

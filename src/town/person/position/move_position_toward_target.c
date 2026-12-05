@@ -32,7 +32,7 @@ void move_position_toward_target(TownObjectRecord *work, ObjectPosition *positio
 
             current_y = pos->y.v;
             *&pos->y.v = current_y +
-                ((work->target_y << 16) - current_y) / (s16)work->timer;
+                ((work->target_y << 16) - current_y) / work->timer;
         }
     }
 

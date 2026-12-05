@@ -14,13 +14,9 @@ typedef struct S_818BCFB0_0 {
     s32 unk_20;
 } S_818BCFB0_0;   /* obj in create_offset_color_effect */
 
-typedef struct {
-    s32 word[6];
-} Copy24;
-
 
 /* Create an object, initialize its state, and copy data with a scaled component offset. */
-s32 create_offset_color_effect(s32 *initial_word, void *source_data, s16 offset)
+s32 create_offset_color_effect(s32 *initial_word, ObjectPosition *source_data, s16 offset)
 {
     s32 offset_numerator;
     ObjectPosition *object_data;
@@ -53,7 +49,7 @@ s32 create_offset_color_effect(s32 *initial_word, void *source_data, s16 offset)
 
         object_data = obj->position;
         offset_numerator = offset * 3;
-        *(Copy24 *)object_data = *(Copy24 *)source_data;
+        *object_data = *source_data;
 
         if (offset_numerator < 0) {
             offset_numerator += 3;

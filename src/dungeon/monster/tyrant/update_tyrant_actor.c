@@ -67,14 +67,14 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     if (body->action_state_flags & 0x8000) {
-        wobble = body->unk_AC.halves.low.u + 1;
-        body->unk_AC.halves.low.s = wobble;
+        wobble = (unsigned short)body->unk_AC.halves.low + 1;
+        body->unk_AC.halves.low = wobble;
         if (((s16)wobble >> 2) >= 2) {
-            body->unk_AC.halves.low.s = -8;
+            body->unk_AC.halves.low = -8;
             play_sound_if_enabled(0x60B);
         }
-        wobble = body->unk_AC.halves.low.u;
-        wobble_base = body->unk_A4.halves.high.u;
+        wobble = (unsigned short)body->unk_AC.halves.low;
+        wobble_base = (unsigned short)body->unk_A4.halves.high;
         wobble = (s16)wobble >> 2;
         if (wobble < 0) {
             wobble = -wobble;

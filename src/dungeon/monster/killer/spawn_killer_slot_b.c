@@ -19,15 +19,6 @@
 
 
 
-typedef struct S_80FF9000_4 {
-    u8 pad_00[0x8C];
-    s32 * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_80FF9000_4;   /* actor in spawn_killer_slot_b */
-
 #if 0 /* rowbase_rename_reverify precondition marker: dead declaration, never
 seen by the real compiler;
 satisfies the tool's textual defines()
@@ -58,7 +49,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
     SpriteFrameState *part_b;
     ObjectPosition *part_a;
     ObjectNodeHeader *obj;
-    S_80FF9000_4 *actor;
+    ActorRecord *actor;
 
     work = NULL;
     alloc_kind = 0x112;
@@ -79,7 +70,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
-        actor = body;
+        actor = (ActorRecord *)body;
         part_b->frameTable = &killer_slot_b_direction_frames;
         part_b->tile_x = saved_x;
 
@@ -108,10 +99,10 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, init_flags);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = &killer_slot_b_action_resume_address;
-        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.word_ptr = &killer_slot_b_action_resume_address;
+        try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
 }

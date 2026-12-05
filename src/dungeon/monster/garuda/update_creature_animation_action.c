@@ -90,8 +90,8 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                 sprite->frameTable = anim_table;
                 select_sprite_entry(sprite, ((u8 *) anim_table)[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
                 sprite->frame_ticks = 1;
-                actor->unk_A4.halves.high.s = 0;
-                actor->unk_B0.halves.high.s = 0;
+                actor->unk_A4.halves.high = 0;
+                actor->unk_B0.halves.high = 0;
             }
         }
         creature->flags1C = (creature->flags1C | (0x40000));
@@ -104,9 +104,9 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         if (creature->flags1C & 0x80000) {
             s16 adjusted_offset;
             begin_actor_move_to_target_facing(actor, context, sprite, creature);
-            adjusted_offset = actor->height_offset.parts.high - actor->unk_A4.halves.high.u;
-            actor->unk_A4.halves.high.s = 0;
-            actor->unk_B0.halves.high.s = 0;
+            adjusted_offset = actor->height_offset.parts.high - actor->unk_A4.halves.high;
+            actor->unk_A4.halves.high = 0;
+            actor->unk_B0.halves.high = 0;
             actor->height_offset.parts.high = adjusted_offset;
             func_80173834(actor, context, sprite, creature);
             return;

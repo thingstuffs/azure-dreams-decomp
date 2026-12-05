@@ -30,7 +30,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     GameWork *work;
     ObjectNodeHeader *node;
     ObjectPosition *obj;
-    MapParticleEffect *entity;
+    TownObjectRecord *entity;
     void *sprite_callback;
     void *sprite_texture;
     s32 brightness;
@@ -62,7 +62,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     parent->unk_66 = angle_random % 0x1000;
     variation_random = rand();
     initial_angle = parent->unk_66;
-    parent->angle_step = (variation_random % 9) + 12;
+    parent->work_97 = (variation_random % 9) + 12;
     if (initial_angle < 0) {
         initial_angle += 511;
     }
@@ -84,9 +84,9 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             active_flag = parent->spawn_active;
             entity = NODE_BODY(node);
             entity->parent = parent;
-            entity->angle = 0;
-            entity->index = part_index;
-            entity->active_flag = active_flag;
+            entity->unk_66 = 0;
+            entity->work_97 = part_index;
+            entity->spawn_active = active_flag;
             sprite = node->sprite;
             sprite->scale_x = 0x1000;
             sprite->scale_y = 0x1000;
@@ -100,10 +100,10 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             obj->x.v = position->x.v;
             obj->y.v = position->y.v;
             angle = (s8)quadrant;
-            if (entity->index == angle) {
+            if (entity->work_97 == angle) {
                 angle = entity->parent->unk_66;
                 obj->z.v = -((rsin(((angle % 0x200) << 16) >> 15) >> 4) * 0x1E00);
-                entity->angle = 0x1E;
+                entity->unk_66 = 0x1E;
             } else {
                 obj->z.v = 0;
             }
@@ -125,8 +125,8 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             active_flag = parent->spawn_active;
             entity = NODE_BODY(node);
             entity->parent = parent;
-            entity->index = part_index;
-            entity->active_flag = active_flag;
+            entity->work_97 = part_index;
+            entity->spawn_active = active_flag;
             sprite = node->sprite;
             sprite->source = sprite_texture;
             sprite->color.c.b = brightness;
@@ -162,7 +162,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         active_flag = parent->spawn_active;
         entity = NODE_BODY(node);
         entity->parent = parent;
-        entity->active_flag = active_flag;
+        entity->spawn_active = active_flag;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
         sprite->color.c.b = 0x80;
@@ -193,7 +193,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         active_flag = parent->spawn_active;
         entity = NODE_BODY(node);
         entity->parent = parent;
-        entity->active_flag = active_flag;
+        entity->spawn_active = active_flag;
         sprite = node->sprite;
         sprite->scale_x = 0x1000;
         sprite->scale_y = 0x1000;

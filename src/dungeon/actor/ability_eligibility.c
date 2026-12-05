@@ -15,8 +15,7 @@
 #include "dungeon/item.h"
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
-void copy_species_name_to_actor(void *entity) {
-    ActorRecord *actor = (ActorRecord *)entity;
+void copy_species_name_to_actor(ActorRecord *actor) {
     const char *entry_data;
 
     entry_data = monster_species_table[0][actor->species].text_04;

@@ -1462,7 +1462,7 @@ use_kind:
     {
         ActorRecord *active_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
-        active_actor->unk_A4.halves.high.u--;
+        active_actor->unk_A4.halves.high--;
     }
     advance_status_timers(action);
     action->pending_turn_updates--;
@@ -2467,7 +2467,7 @@ void wait_for_snowman_action_slot(ActorRecord *entity_data, ObjectPosition *moti
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void restore_snowman_scene_tint(MonsterTintTransition *task, void *context, SpriteFrameState *input)
+void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *position, SpriteFrameState *input)
 {
     s16 frames_left;
     GameWork *fade_state = &g_game_work;
@@ -2514,7 +2514,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
 
     case 1:
         run_cd_image_commands(snowman_image_commands, snowman_image_load_done, 0);
-        transition->unk_AC.halves.low.s = 0;
+        transition->unk_AC.halves.low = 0;
         transition->action_phase++;
         actor->unk_8A = actor->facing;
 

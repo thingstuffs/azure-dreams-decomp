@@ -705,7 +705,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             coord_delta -= 0x50;
             boost_speed_x += coord_delta;
             effect->target_z = boost_speed_x;
-            state1_actor->unk_A4.halves.high.u = state1_actor->unk_A4.halves.high.u - 1;
+            state1_actor->unk_A4.halves.high = state1_actor->unk_A4.halves.high - 1;
             effect->phase = (s16) ((u16) effect->phase + 1);
             break;
         case 2:

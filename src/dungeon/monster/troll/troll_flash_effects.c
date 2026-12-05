@@ -13,9 +13,8 @@
 #include "shared/dungeon_height_query.h"
 
 /* Fade the primitive color by one step and flag completion when the counter reaches zero. */
-void update_stepped_rgb_flash(void *fade_state_arg, ObjectPosition *unused, SpriteFrameState *primitive)
+void update_stepped_rgb_flash(T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *primitive)
 {
-    T_80170D40_S_80170D40_0 *fade_state = fade_state_arg;
     u16 steps_left;
     u8 red;
 
@@ -453,9 +452,9 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
         effect_state->unk_02 = random_byte_2;
         obj_or_angle = rand() & 0xFFF;
         data_or_speed =
-            (source->unk_AC.halves.high.s * rcos(obj_or_angle)) >> 0xC;
+            (source->unk_AC.halves.high * rcos(obj_or_angle)) >> 0xC;
         effect_state->unk_62 =
-            (source->unk_AC.halves.high.s * rsin(obj_or_angle)) >> 0xC;
+            (source->unk_AC.halves.high * rsin(obj_or_angle)) >> 0xC;
         obj_or_angle = rand() & 0xFFF;
         effect_state->unk_5A =
             (data_or_speed * rcos(obj_or_angle)) >> 0xC;

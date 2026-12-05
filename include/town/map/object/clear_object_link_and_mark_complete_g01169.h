@@ -12,7 +12,7 @@ struct LitMeshSprite;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 classify_object_against_bounds(void *, struct ObjectPosition *position);
+#include "town/menu.h"
 extern void unlink_node_if_registered(void *object);
 #include "engine/node.h"
 #include "shared/town_object.h"

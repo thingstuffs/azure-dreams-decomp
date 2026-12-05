@@ -38,14 +38,10 @@ typedef struct S_818BD52C_2 {
 
 #define NORETURN
 
-typedef struct {
-    s32 word[6];
-} Copy24;
-
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an effect node with phase-based color, random rotation, and offset coordinates. */
-void *create_phase_colored_effect(S_818BD52C_1 *owner, void *source_coords, s32 phase_index, s32 effect_param)
+void *create_phase_colored_effect(S_818BD52C_1 *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param)
 {
     s32 scaled_color;
     s32 color_level;
@@ -99,7 +95,7 @@ void *create_phase_colored_effect(S_818BD52C_1 *owner, void *source_coords, s32 
         register_node(node, project_sprite_chain);
 
         coords = node->position;
-        *(Copy24 *)coords = *(Copy24 *)source_coords;
+        *coords = *source_coords;
         coords->velocity_x.v = coords->x.v;
         coords->velocity_y.v = coords->y.v;
         coords->velocity_z.v = coords->z.v;

@@ -65,7 +65,7 @@ void play_reset_pose_until_player_input(ActorRecord *actor, void *context, void 
 
         if (*(u16 *)((u8 *)animation + 0x14) & 0xE000) {
             actor->action_id = 0xE;
-            actor->unk_A4.halves.low.s = 0;
+            actor->unk_A4.halves.low = 0;
             actor->unk_8C.handler = handle_player_input;
         }
         break;

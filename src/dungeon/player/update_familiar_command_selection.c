@@ -115,7 +115,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(state, context_a, sprite, &familiar_menu_action_data);
+                        begin_player_menu_action(&state->actor, context_a, sprite, &familiar_menu_action_data);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;
@@ -126,7 +126,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(state, context_a, sprite, &D_80023C58);
+                        begin_player_menu_action(&state->actor, context_a, sprite, &D_80023C58);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;
@@ -139,7 +139,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(state, context_a, sprite, D_8004F5F4);
+                        begin_player_menu_action(&state->actor, context_a, sprite, D_8004F5F4);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;

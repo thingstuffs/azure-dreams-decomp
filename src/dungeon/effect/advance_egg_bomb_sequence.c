@@ -30,7 +30,7 @@
 
 
 /* Spawns and levels the egg bomb monster, then advances its activation and cleanup. */
-void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, void *effect) {
+void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 spawn_x;
     s16 spawn_y;
     s32 held_x;
@@ -129,7 +129,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     case 1:
         remaining_frames = egg_bomb->unk_0C - 1;
         egg_bomb->unk_0C = remaining_frames;
-        if (((remaining_frames << 0x10) > 0) && !(((SpriteFrameState *)effect)->flags & 0x8000)
+        if (((remaining_frames << 0x10) > 0) && !(sprite->flags & 0x8000)
             && ((state_base->pressed_buttons) == 0)) {
             break;
         }

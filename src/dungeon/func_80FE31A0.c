@@ -273,7 +273,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor_data);
         actor_data->actionsLeft--;
         actor->handler = update_dungeon_entity_action_and_facing;

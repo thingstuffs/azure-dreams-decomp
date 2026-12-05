@@ -93,7 +93,7 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         pin_actor->action_id = 0xFF;
         pin_actor->route_room = -1;
         pin_actor->unk_8C.address = mandara_slot_c_action_resume_address;
-        pin_actor->unk_AC.halves.high.u = actor_value;
+        pin_actor->unk_AC.halves.high = actor_value;
 
         entry = *(u8 * *)&part_b->source;
         do {

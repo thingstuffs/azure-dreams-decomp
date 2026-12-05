@@ -19,17 +19,6 @@
 
 
 
-typedef struct S_8106B000_4 {
-    u8 pad_00[0x8C];
-    s32 * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0xD];
-    s16 unk_AA;
-} S_8106B000_4;
-
 extern M2C_UNK D_8015EAA4;
 extern M2C_UNK D_8015EF68;
 extern M2C_UNK tyrant_slot_d_direction_frames;
@@ -44,7 +33,7 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
     u16 flags98;
     SpriteFrameState *child_0C;
     ObjectPosition *child_08;
-    S_8106B000_4 *record_alias;
+    ActorRecord *record_alias;
     ObjectNodeHeader *allocation;
     s8 saved_input1;
     s16 saved_input3;
@@ -68,7 +57,7 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
         child_0C = allocation->sprite;
         value = input0 & 3;
         child_0C->tile_y = saved_input2;
-        record_alias = body;
+        record_alias = (ActorRecord *)body;
         child_0C->frameTable = &tyrant_slot_d_direction_frames;
         child_0C->tile_x = saved_input1;
         if (value == 1) {
@@ -97,12 +86,12 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
             }
         }
         initialize_actor_sprite_and_animation(allocation, child_08, child_0C, input0);
-        record_alias->unk_9A = 0xFF;
-        record_alias->unk_9C = -1;
-        record_alias->unk_8C = &D_8015EF68;
+        record_alias->action_id = 0xFF;
+        record_alias->route_room = -1;
+        record_alias->unk_8C.word_ptr = &D_8015EF68;
         child_0C->flags = (u16) (child_0C->flags | 0xC);
         record_alias->unk_AA = (s16) ((u16) record->flags14 & ACTOR_ELEMENT_MASK);
-        try_move_actor_to_valid_position((ActorRecord *)record_alias, child_08, child_0C, record);
+        try_move_actor_to_valid_position(record_alias, child_08, child_0C, record);
     }
     return record;
 }

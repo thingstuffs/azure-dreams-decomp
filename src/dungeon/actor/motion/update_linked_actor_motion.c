@@ -6,9 +6,7 @@
 #include "dungeon/player/object.h"
 
 /* Follows the linked position until the countdown expires, then resets and marks completion. */
-s32 update_linked_actor_motion(void *state_data, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object) {
-    ActorRecord *state = state_data;
-
+s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object) {
     s16 ticks_left;
     ObjectPosition *linked_transform;
 

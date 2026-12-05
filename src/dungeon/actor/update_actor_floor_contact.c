@@ -14,7 +14,7 @@ extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 
 
 /* Run entity callbacks, advance movement, and resolve floor contact. */
-void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, SpriteFrameState *sprite)
+void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
     ActorRecord *object = object_arg;
     register ObjectPosition *motion = motion_arg;

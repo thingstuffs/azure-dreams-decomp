@@ -12,7 +12,7 @@ void animate_scale_and_restore(TownObjectRecord *state, ObjectPosition *position
     s32 grow_value;
     s32 shrink_amount;
 
-    frames_left = (u16) ((s16)state->timer) - 1;
+    frames_left = state->timer - 1;
     state->timer = frames_left;
     if (frames_left <= 0) {
         scale->scale_y = 0x1000;
@@ -23,6 +23,6 @@ void animate_scale_and_restore(TownObjectRecord *state, ObjectPosition *position
     shrink_value = rsin(frames_left * 0x199);
     shrink_amount = (shrink_value / 4);
     scale->scale_x = (s16) (0x1000 - shrink_amount);
-    grow_value = rsin(((s16)state->timer) * 0x199);
+    grow_value = rsin((state->timer) * 0x199);
     scale->scale_y = (s16) ((grow_value / 4) + 0x1000);
 }

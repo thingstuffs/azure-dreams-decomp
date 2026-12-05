@@ -97,7 +97,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         tail_entity = part_data;
         tail_flags |= 0xC;
         tail_entity->flags = tail_flags;
-        tail_actor->unk_AA = ((S_8016A898_0 *)result)->unk_14.u16 & 7;
+        tail_actor->unk_AA = result->flags14 & 7;
         try_move_actor_to_valid_position(tail_actor, motion, tail_entity, result);
     }
     return result;

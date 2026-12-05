@@ -60,14 +60,14 @@ void create_viewport_transition_object(void) {
                 object_state->frames_left = 8;
                 color = 0x808080;
                 render_data->color.word = color;
-                config_word = ((struct ConfigWord *)0x80013630)->value;
+                config_word = ((struct ConfigWord *)&GAME_STATE->map_view)->value;
                 render_data->angle_y = 0;
                 render_data->angle_x = 0;
                 render_data->angle_y = 0;
                 render_data->angle_x = 0;
                 *(s32 *)&object_state->view_x = config_word;
                 *(s32 *)&object_state->target_x = config_word;
-                config_word2 = ((struct ConfigWord *)0x80013634)->value;
+                config_word2 = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
                 *(s32 *)&object_state->view_width = config_word2;
                 *(s32 *)&object_state->target_width = config_word2;
                 flags = dungeon_floor_flags;

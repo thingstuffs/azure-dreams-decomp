@@ -13,5 +13,5 @@ struct SpriteFrameState;
 /* Calls update_actor_hop_and_shrink on the record, then clears unk_A6. */
 void update_cyclone_hop_shrink(ActorRecord *record, ObjectPosition *motion, SpriteFrameState *scale, ActorRecord *render) {
     update_actor_hop_and_shrink(record, motion, scale, render);
-    record->unk_A4.halves.high.s = 0;
+    record->unk_A4.halves.high = 0;
 }

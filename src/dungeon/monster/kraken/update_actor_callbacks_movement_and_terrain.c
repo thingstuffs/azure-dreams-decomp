@@ -239,7 +239,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 actor_base->ground_height = tile_height;
             }
         }
-        motion->z.w.i = body->unk_AC.halves.high.u +
+        motion->z.w.i = body->unk_AC.halves.high +
             (actor_base->ground_height + body->height_offset.parts.high);
         sprite_arg->flags |= 0x40;
     }

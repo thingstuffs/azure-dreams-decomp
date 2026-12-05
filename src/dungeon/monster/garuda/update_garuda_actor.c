@@ -122,7 +122,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             s16 landing_delta;
             s32 landing_offset;
             landing_offset = (body->unk_A4.value);
-            (body->unk_B0.halves.high.u) = 0;
+            (body->unk_B0.halves.high) = 0;
             (body->unk_A4.value) = 0;
             (body->height_offset.value) -= landing_offset;
             if (!((body->action_state_flags) & 8)) {
@@ -141,8 +141,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
             if (!(sprite->flags & 0x40) &&
                 sprite->frameTable == garuda_walk_direction_frames) {
-                bob_phase = (body->unk_B0.halves.high.u);
-                (body->unk_B0.halves.high.u) = bob_phase + 1;
+                bob_phase = (body->unk_B0.halves.high);
+                (body->unk_B0.halves.high) = bob_phase + 1;
                 (body->unk_A4.value) += rsin((s16)bob_phase * 0xAA) << 5;
             }
             if (!((body->action_state_flags) & 8)) {
@@ -170,7 +170,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         mode_or_dir = (state->flags1C &= state_mask_b);
         if (!(mode_or_dir & 0x40000)) {
             bob_offset = (body->unk_A4.value);
-            (body->unk_B0.halves.high.u) = 0;
+            (body->unk_B0.halves.high) = 0;
             (body->unk_A4.value) = 0;
             (body->height_offset.value) -= bob_offset;
             if (!((body->action_state_flags) & 8)) {
@@ -189,8 +189,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (!(sprite->flags & 0x40) &&
                 sprite->frameTable == garuda_walk_direction_frames) {
                 u16 wave_phase;
-                wave_phase = (body->unk_B0.halves.high.u);
-                (body->unk_B0.halves.high.u) = wave_phase + 1;
+                wave_phase = (body->unk_B0.halves.high);
+                (body->unk_B0.halves.high) = wave_phase + 1;
                 (body->unk_A4.value) += rsin((s16)wave_phase * 0xAA) << 5;
             }
             if (!((body->action_state_flags) & 8)) {
@@ -222,6 +222,6 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
     motion->z.w.i = state->ground_height +
         (body->height_offset.parts.high)
-            - (body->unk_A4.halves.high.u);
+            - (body->unk_A4.halves.high);
     sprite->flags |= 0x40;
 }

@@ -571,7 +571,7 @@ state1_cleanup:
             s32 room_id;
             actor->timer84 = 40;
             actor->state++;
-            if (try_trigger_target_record_effect(entity->target, 4, entity) == 0) {
+            if (try_trigger_target_record_effect((ActorRecord *)entity->target, 4, entity) == 0) {
                 s32 effect_kind;
                 effect_kind = (generate_random_value() & 3) + 4;
                 effect_type = (actor->spell_variant >> 2) + effect_kind;

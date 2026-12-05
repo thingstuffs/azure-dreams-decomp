@@ -119,13 +119,13 @@ void initialize_input_driven_scene_object(s32 **outputSlot, EntityRec *state, s3
 /* Selects D_800D0148 and installs update_threshold_object_with_interaction. */
 void initialize_threshold_interaction_object(ovl_16b08_local_7FFF6EC0_InitState *state, void *unused, void *context) {
     dispatch_selected_entry_if_nonzero(D_800D0148, state, context);
-    state->callback = (void *)update_threshold_object_with_interaction;
+    state->callback = update_threshold_object_with_interaction;
 }
 
 /* Selects action_object_handler_table and installs update_actor_movement_with_radial_effects. */
 void init_radial_effects_action(ovl_16b08_local_7FFF6F00_InitState *state, ObjectPosition *unused_position, void *context) {
     dispatch_selected_entry_if_nonzero(action_object_handler_table, state, context);
-    state->callback = (void *)update_actor_movement_with_radial_effects;
+    state->callback = update_actor_movement_with_radial_effects;
 }
 
 /*

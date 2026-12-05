@@ -48,12 +48,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         attack_spell_used_flag[0] = 0;
         return;
     case 1:
-        if (player->actor.unk_A4.halves.high.u != 0) {
+        if ((unsigned short)player->actor.unk_A4.halves.high != 0) {
             animation->frameTable = actor_attack_frames;
             set_sprite_animation_frame(animation, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->action_frames = 0;
-            if ((u16) player->actor.unk_A4.halves.high.u >= 2U) {
+            if ((u16) player->actor.unk_A4.halves.high >= 2U) {
                 return;
             }
         } else {
@@ -62,7 +62,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xDFFF);
         player->actor.action_phase = (u8) (player->actor.action_phase + 1);
     case 2:
-        if (player->actor.unk_A4.halves.high.u == 0) {
+        if ((unsigned short)player->actor.unk_A4.halves.high == 0) {
             select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
             animation->frameTable = player_attack_target_select_direction_frames;
             set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,

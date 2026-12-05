@@ -105,7 +105,7 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z);
 void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *owner);
 void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config);
 struct DampedParticleBurstBody;
-void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, s32 *motion, SpriteFrameState *primitive);
+void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive);
 struct FloorCollapseWork;
 void dispatch_action_callback_by_opcode(struct FloorCollapseWork *w);
 void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
@@ -167,6 +167,6 @@ extern SpritePartTexture D_800263EC[];
 extern SpritePartTexture pulsing_orb_sprite_part;
 
 struct EggBombBody;
-void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, void *effect);
+void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

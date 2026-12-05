@@ -9,6 +9,7 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect.h"
 #include "shared/dungeon_height_query.h"
+#include "shared/dungeon_status.h"
 
 /* Computes two orientation angles from the difference between the supplied positions and sets the
    third angle to zero. */
@@ -419,7 +420,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     SVECTOR offset;
     Row_8194D354_S_80024B54_7 *target_pos;
     TileObject *tile_or_y_steps;
-    s32 *effect_pool;
+    DungeonGlobalStatus *effect_pool;
+    u8 *effect_pool_page;
     ObjectPosition *origin;
 
     s16 phase;
@@ -427,7 +429,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 rounded_phase;
     s32 phase_random;
     s32 step_count;
-    u16 *input_page;
+    u8 *input_page;
     s32 position_valid;
     s32 origin_x, shifted_height, view_heading;
     s32 clear_tint_mask;
@@ -462,7 +464,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     case 1:
         if (*effect_arg->spell.context & 0x80) {
             effect_arg->ticks_left = 0xAU;
-            primary_actor_record->unk_A4.halves.high.u--;
+            primary_actor_record->unk_A4.halves.high--;
             (*(u8 *)&primary_actor_record->unk_A8) = effect_arg->spell.spell_id;
             next_state_c1 = primary_actor_record->facing;
             effect_arg->spell.phase++;
@@ -586,7 +588,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E < 0x20U) {
                     ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = 0x20U;
                 }
-                input_page = (u16 *)0x80080000;
+                input_page = (u8 *)0x80080000;
             } else {
                 ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C - 8);
                 ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D + 8);
@@ -597,14 +599,14 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D >= 0x81U) {
                     ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = 0x80U;
                 }
-                input_page = (u16 *)(u32)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E;
+                input_page = (u8 *)(u32)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E;
                 if ((u32)input_page >= 0x81U) {
                     ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = 0x80U;
                 }
-                input_page = (u16 *)0x80080000;
+                input_page = (u8 *)0x80080000;
             }
         } else {
-            input_page = (u16 *)0x80080000;
+            input_page = (u8 *)0x80080000;
         }
         if (!(((Row_8194D354_S_80024B54_10 *)input_page)->unk_2E94 & 0x8000)) {
             tint_delay = effect_arg->ticks_left - 1;
@@ -623,20 +625,20 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             effect_data = NODE_HEADER(actor_value_2)->sprite;
             (effect_data->sprite) = neutral_color;
         }
-        effect_pool = (s32 *)0x80080000;
+        effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             next_state_c3 = effect_arg->spell.phase;
             effect_arg->spell.phase = next_state_c3 + 1;
             break;
         }
     case 4:
-        effect_pool = (s32 *)0x80080000;
+        effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             break;
         }
-        effect_pool = (s32 *)((u8 *)effect_pool + 0x3460);
-        (*(s32 *)((u8 *)effect_pool + 0xC)) = 0;
-        ((Row_8194D354_S_80024B54_11 *)effect_pool)->unk_0A = (u16)(((Row_8194D354_S_80024B54_11 *)effect_pool)->unk_0A - 1);
+        effect_pool = (DungeonGlobalStatus *)(effect_pool_page + 0x3460);
+        effect_pool->active_actor = NULL;
+        effect_pool->activity_counts.parts.pending_action_count = effect_pool->activity_counts.parts.pending_action_count - 1;
         (*(u16 *)((u8 *)effect_arg + -2)) = (u16)(((Row_8194D354_S_80024B54_0_pre *)effect_arg)[-1].unk_00 | 0x8000);
         (*&object_flag_block.flags) = (s32)((*(s32 *)((u8 *)(&object_flag_block.flags) + 0)) | 0x8000);
         return;

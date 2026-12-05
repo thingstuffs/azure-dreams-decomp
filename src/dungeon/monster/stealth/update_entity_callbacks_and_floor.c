@@ -80,24 +80,24 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             try_move_actor_to_valid_position(body, motion, sprite, body);
         }
 
-        if ((dungeon_floor_flags & 4) && (body->unk_A4.halves.low.s < 0)) {
-            if (body->unk_A4.halves.high.s != 0) {
-                body->unk_A4.halves.low.s = 0;
-                body->unk_A4.halves.high.s = 0;
+        if ((dungeon_floor_flags & 4) && (body->unk_A4.halves.low < 0)) {
+            if (body->unk_A4.halves.high != 0) {
+                body->unk_A4.halves.low = 0;
+                body->unk_A4.halves.high = 0;
                 sprite->color.word = 0;
                 register_node(NODE_HEADER(body), project_sprite_chain);
             }
         }
 
-        if (body->unk_A4.halves.low.s >= 0) {
+        if (body->unk_A4.halves.low >= 0) {
             sprite->color.word += 0x101010;
-            fade_frame = body->unk_A4.halves.low.u;
-            body->unk_A4.halves.low.s = fade_frame + 1;
+            fade_frame = body->unk_A4.halves.low;
+            body->unk_A4.halves.low = fade_frame + 1;
             if ((s16)fade_frame >= 9) {
                 sprite->color.word = 0x808080;
                 sprite->flags &= 0xFFF3;
                 sprite->clut += 0x80;
-                body->unk_A4.halves.low.s = -1;
+                body->unk_A4.halves.low = -1;
             }
         }
 

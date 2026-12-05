@@ -23,17 +23,6 @@ typedef struct CreatureState CreatureState;
 
 
 
-typedef struct S_81029000_4 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0x2];
-    s16 unk_92;
-    u8 pad_94[0x6];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_81029000_4;   /* actor in spawn_garuda_slot_a */
-
 void func_8014CA78(void *obj, void *input_motion, SpriteFrameState *input_part);
 void update_creature_animation_and_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature);
 extern M2C_UNK garuda_slot_a_direction_frames;
@@ -51,7 +40,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
-    S_81029000_4 *actor;
+    ActorRecord *actor;
     s8 held_a;
     s16 held_c;
     s8 held_b;
@@ -72,7 +61,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
-        actor = body;
+        actor = (ActorRecord *)body;
         part_b->frameTable = &garuda_slot_a_direction_frames;
         part_b->tile_x = held_a;
         if (kind == 1) {
@@ -95,12 +84,12 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, final_arg0);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = &update_creature_animation_and_action;
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.handler = &update_creature_animation_and_action;
         work->flags1C |= 0x40000;
-        actor->unk_92 = -0x18;
-        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
+        actor->height_offset.parts.high = -0x18;
+        try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
 }

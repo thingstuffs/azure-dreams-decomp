@@ -47,7 +47,6 @@ struct S_800A878C_2;
 struct S_800A895C_1;
 struct S_800BC764_0;
 struct YorozuMeshProp;
-struct S_func_800A0708_0;
 struct ScratchQuad;
 struct SpriteFrameState;
 struct TownCameraState;
@@ -151,7 +150,7 @@ void create_two_text_display_entries(void *data_id, s32 position_offset);
 
 /* door.c */
 void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void update_door_object(struct S_func_800A0708_0 *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_door_object(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_data);
 void open_door_to_target(TownObjectRecord *object, TownObjectRecord *context);
 void door_no_op(void);
@@ -175,7 +174,7 @@ void into_dn_door_jobs(void);
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body);
 
 /* draw_randomized_white_points.c */
-s32 draw_randomized_white_points(TownMapPhaseObject *object, ObjectPosition *coords);
+s32 draw_randomized_white_points(struct TownObjectRecord *object, ObjectPosition *coords);
 
 /* draw_shaded_quad_ring.c */
 void draw_shaded_quad_ring(SpriteFrameState *shape, ObjectPosition *source);
@@ -434,7 +433,7 @@ s32 tw_sd_se_ld_call(s32 sound_id, s32 sequence_id);
 s32 tw_seq_end_chk(void);
 
 /* update_angle_driven_offset.c */
-void update_angle_driven_offset(void *object, ObjectPosition *offset_state);
+void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset_state);
 
 /* update_current_and_saved_coordinates.c */
 void update_current_and_saved_coordinates(struct MapSecondaryCallbackState *object);

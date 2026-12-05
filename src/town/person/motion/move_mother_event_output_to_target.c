@@ -38,5 +38,5 @@ void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition
     out->y.w.i =
         (s16)((u16)out->y.w.i +
               ((s16)target_y - out->y.w.i) /
-              (s16)object->timer);
+              object->timer);
 }

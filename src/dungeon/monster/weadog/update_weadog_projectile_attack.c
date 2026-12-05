@@ -86,7 +86,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 direction_ptr = direction_index + (u8 *)direction_ptr;
                 direction_y = *(volatile u16 *)((u8 *)direction_ptr + 2);
                 spawned_sprite->depth_bias = direction_y * 6;
-                action_work->unk_A4.halves.low.s = 0x4D;
+                action_work->unk_A4.halves.low = 0x4D;
                 tile_coord = position->x.w.i;
                 if (tile_coord < 0) {
                     tile_coord += 0x3F;
@@ -140,7 +140,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         action_work->action_phase = action_work->action_phase + 1;
         return;
     case 3:
-        if (action_work->unk_A4.halves.low.s != 0x4D) {
+        if (action_work->unk_A4.halves.low != 0x4D) {
             spend_actor_mp(actor, 0x2000);
             action_work->unk_8C.address = weadog_action_resume_address;
             g_dungeon_status.active_actor = 0;

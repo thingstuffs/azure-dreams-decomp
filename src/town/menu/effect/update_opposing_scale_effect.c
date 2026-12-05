@@ -31,6 +31,6 @@ void update_opposing_scale_effect(TownObjectRecord *state, ObjectPosition *posit
         scale_offset = (s32) (scale_wave + 3) >> 2;
     }
     scale->scale_x = (s16) (0x1000 - scale_offset);
-    rounded_wave = rsin((s16) state->timer * 0xBA);
+    rounded_wave = rsin( state->timer * 0xBA);
     scale->scale_y = (s16) ((rounded_wave / 4) + 0x1000);
 }

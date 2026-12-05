@@ -114,7 +114,7 @@ void *create_gray_sprite_user_object(s32 user_data);
 /* initialize_object_slot_data.c */
 
 /* initialize_object_sprite.c */
-void initialize_object_sprite(Rec_D_800CFCB4 *object, ObjectPosition *context, SpriteFrameState *sprite);
+void initialize_object_sprite(struct TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
 
 /* initialize_object_tables.c */
 void initialize_object_tables(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);

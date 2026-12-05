@@ -10,29 +10,9 @@
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
 
-typedef struct S_80158854_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} S_80158854_1;   /* result in func_80158854 */
-
    /* part0 in func_80158854 */
 
    /* part1 in func_80158854 */
-
-typedef struct S_80158854_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x7];
-    s16 unk_A4;
-    s16 unk_A6;
-} S_80158854_4;   /* actor in func_80158854 */
 
 extern void func_80158A8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
 extern u8 stealth_slot_c_direction_frames[];

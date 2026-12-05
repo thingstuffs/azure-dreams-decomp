@@ -6,7 +6,7 @@
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 
 #include "dungeon/monster/u_boat.h"
 

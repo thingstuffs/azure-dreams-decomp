@@ -201,7 +201,7 @@ s32 pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count
         entry_index = find_menu_entry_occurrence(held_entry_set, start_entry);
         copied_count = 0;
         if (copy_count > 0) {
-            entries = (ovl_1831cd8_81812008_Entry19 *)0x800157C0;
+            entries = (ovl_1831cd8_81812008_Entry19 *)GAME_STATE->text_records;
             write_ptr = buffer;
             do {
                 strncpy(write_ptr,

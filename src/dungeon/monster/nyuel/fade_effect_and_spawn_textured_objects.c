@@ -37,7 +37,7 @@ typedef struct RenderData {
 
 typedef struct EffectObject {
     u8 pad00[8];
-    s32 *position;
+    ObjectPosition *position;
     RenderData *render;
     void *update;
     u8 pad14[0xC];
@@ -52,12 +52,12 @@ extern void register_node(void *object, void *callback);
 extern Packed12 nyuel_fade_object_sprite_source_template;
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
-void fade_effect_and_spawn_textured_objects(EffectState *state, s32 *position, SpriteFrameState *color)
+void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *position, SpriteFrameState *color)
 {
     EffectObject *object;
     u8 *effect_data;
     RenderData *render;
-    s32 *object_position;
+    ObjectPosition *object_position;
     u8 *texture;
     u8 *color_entry;
     s16 object_index;
@@ -102,10 +102,10 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, s32 *position, S
             render->tpage_abr = 0x20;
             render->flags |= 0xC;
             object_position = object->position;
-            object_position[0] = position[0];
-            object_position[1] = position[1];
+            object_position->x.v = position->x.v;
+            object_position->y.v = position->y.v;
             color_index = 0;
-            object_position[2] = position[2];
+            object_position->z.v = position->z.v;
             render = object->render;
             render->scale_x = 0x1000;
             render->scale_y = 0x1000;

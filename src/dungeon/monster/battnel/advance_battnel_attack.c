@@ -57,9 +57,9 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (actor->target != 0) {
             ActorRecord *linked = actor->target;
             ObjectPosition *height_entry = NODE_HEADER(linked)->position;
-            action->unk_A4.halves.high.s = height_entry->z.w.i - 0x34;
+            action->unk_A4.halves.high = height_entry->z.w.i - 0x34;
         } else {
-            action->unk_A4.halves.high.s =
+            action->unk_A4.halves.high =
                 sample_terrain_surface_height(
                     ((sprite->tile_x + x_step) << 6) & 0xFFC0,
                     ((sprite->tile_y + y_step) << 6) & 0xFFC0,
@@ -71,7 +71,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     case 1:
         action->height_offset.parts.high +=
-            (action->unk_A4.halves.high.s - motion->z.w.i) / 3;
+            (action->unk_A4.halves.high - motion->z.w.i) / 3;
         if (action->action_timer > 0) {
             return;
         }
@@ -88,7 +88,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     case 2:
         action->height_offset.value +=
-            ((action->unk_A4.halves.high.s - motion->z.w.i) / 3) << 16;
+            ((action->unk_A4.halves.high - motion->z.w.i) / 3) << 16;
         if (action->action_timer > 0) {
             return;
         }

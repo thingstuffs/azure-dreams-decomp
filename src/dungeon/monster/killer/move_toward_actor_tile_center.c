@@ -83,13 +83,13 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
         body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low.s = 5;
+        body->unk_A4.halves.low = 5;
         body->unk_A0.value = 0;
         body->action_phase++;
                         /* fallthrough */
     case 1:
         body->height_offset.value -= body->unk_A0.value;
-        if (body->unk_A4.halves.low.s != 0) {
+        if (body->unk_A4.halves.low != 0) {
             s32 target_x;
             s32 x_origin;
             s32 x_velocity;
@@ -98,16 +98,16 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             target_x = sprite->tile_x << 6;
             x_origin = motion->x.w.i - 0x20;
             x_velocity = ((target_x - x_origin) << 16) /
-                         body->unk_A4.halves.low.s;
+                         body->unk_A4.halves.low;
             y_origin = motion->y.w.i - 0x20;
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
-                         body->unk_A4.halves.low.s;
-            body->unk_A0.value = -rsin(body->unk_A4.halves.low.s * 0x199) << 10;
+                         body->unk_A4.halves.low;
+            body->unk_A0.value = -rsin(body->unk_A4.halves.low * 0x199) << 10;
         }
         body->height_offset.value += body->unk_A0.value;
-        body->unk_A4.halves.low.s--;
-        if (body->unk_A4.halves.low.s < 0) {
+        body->unk_A4.halves.low--;
+        if (body->unk_A4.halves.low < 0) {
             body->action_state_flags &= 0xFFF7;
             body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;

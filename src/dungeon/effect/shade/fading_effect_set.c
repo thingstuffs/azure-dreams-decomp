@@ -25,7 +25,7 @@ void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags) {
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
-        if ((s16)check_entity_interaction_compatibility(kind, actor) != 0) {
+        if ((s16)check_entity_interaction_compatibility((ActorRecord *)kind, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
             if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && (s16)check_entity_eligibility(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);

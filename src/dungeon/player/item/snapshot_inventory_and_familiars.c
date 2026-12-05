@@ -37,7 +37,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
         slot_index = 0x13;
         record_table = familiar_record_slots;
         record_buffer = familiar_record_storage;
-        entry_flags_ptr = (u8 *)0x8001024B;
+        entry_flags_ptr = &GAME_STATE->items[0].flags;
         do {
             if (entry_flags_ptr[-2] == 0x13) {
                 entry_flags = entry_flags_ptr[0];

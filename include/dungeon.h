@@ -25,10 +25,10 @@ s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *posi
 void apply_actor_delta_and_cap_value(s32 unused_0, s32 unused_1, s32 unused_2, u8 *record);
 
 /* func_800C47D4.c */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, struct S_800C9F34_3 *position, ActorRecord *entity);
+void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* func_800C497C.c */
-void advance_actor_along_path_points(ActorRecord *motion, s32 unused, void *position, ActorRecord *path);
+void advance_actor_along_path_points(ActorRecord *motion, s32 unused, SpriteFrameState *sprite, ActorRecord *path);
 
 /* func_800D7364.c */
 void initialize_nine_entry_links(void *entry_data, s32 enable_flag);

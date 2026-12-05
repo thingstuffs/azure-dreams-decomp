@@ -104,7 +104,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
             actor->unk_A0.parts.high = actor->unk_A0.parts.high & 0xFEFF;
             sprite->flags = (u16) (sprite->flags & 0xF7FF);
             player_actor->action_phase = 0;
-            actor->unk_A4.halves.low.u = 0U;
+            actor->unk_A4.halves.low = 0U;
             position->velocity_y.v = 0;
             position->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -341,7 +341,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     return;
                 } else {
                     if ((has_action_input_without_modifier() << 0x10) != 0) {
-                        actor->unk_A4.halves.low.u = 0U;
+                        actor->unk_A4.halves.low = 0U;
                     }
                     if ((actor->unk_A0.parts.high & 0x200) && ((has_pending_actor_or_turn_action(stats) << 0x10) == 0)
                         && !(g_dungeon_status.flags & 4)) {
@@ -413,13 +413,13 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                             }
                         }
                         if ((GAME_STATE->log.head.flags) & 9) {
-                            actor->unk_A4.halves.low.u = 0U;
+                            actor->unk_A4.halves.low = 0U;
                         }
                         if (actor->action_id == 0xE) {
-                            idle_ticks = actor->unk_A4.halves.low.u + 1;
-                            actor->unk_A4.halves.low.u = idle_ticks;
+                            idle_ticks = actor->unk_A4.halves.low + 1;
+                            actor->unk_A4.halves.low = idle_ticks;
                             if ((s16) idle_ticks >= 0x3D) {
-                                actor->unk_A4.halves.low.u = 0x3CU;
+                                actor->unk_A4.halves.low = 0x3CU;
                                 enter_idle_timeout_pose(actor, motion, sprite, stats);
                                 return;
                             }

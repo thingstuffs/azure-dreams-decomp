@@ -18,9 +18,9 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     void *object_base;
     SpriteFrameState *part1;
     ObjectPosition *part0;
-    S_80158854_4 *actor;
+    ActorRecord *actor;
     ObjectNodeHeader *object;
-    S_80158854_1 *result;
+    ActorRecord *result;
 
     result = 0;
     mode = 1;
@@ -28,26 +28,26 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (object != 0) {
         result = NODE_BODY(object);
         object->update_callback = func_80158A8C;
-        result->unk_13 = MONSTER_STEALTH;
+        result->species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         part0 = *(void ** *)&object->position;
         part0->z.w.i = spawn_height;
         part1 = object->sprite;
         part1->tile_y = tile_y;
-        actor = (S_80158854_4 *)result;
+        actor = result;
         part1->frameTable = stealth_slot_c_direction_frames;
         kind = flags & 3;
         part1->tile_x = tile_x;
         if (kind == 1) {
-            result->unk_14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            result->unk_1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else if (kind >= 2) {
-            result->unk_14 |= ACTOR_CLASS_ENABLED;
-            result->unk_1C |= ACTOR_PLAYER_SIDE;
+            result->flags14 |= ACTOR_CLASS_ENABLED;
+            result->flags1C |= ACTOR_PLAYER_SIDE;
         } else if (((flags & ~3) << 16) == 0) {
-            if (!(result->unk_14 & ACTOR_RESIST_SLEEP)) {
+            if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    result->unk_1C |= ACTOR_ASLEEP;
+                    result->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     part1->frameTable = stealth_slot_c_sleep_direction_frames;
                 }
@@ -55,22 +55,22 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             mode = generate_random_value() & 3;
         }
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
-        actor->unk_9A = 0xFF;
-        actor->unk_9C = -1;
-        actor->unk_8C = func_80158F74;
-        actor->unk_A4 = -1;
+        actor->action_id = 0xFF;
+        actor->route_room = -1;
+        actor->unk_8C.address = func_80158F74;
+        actor->unk_A4.halves.low = -1;
         if (mode != 0) {
-            actor->unk_A6 = 0;
+            actor->unk_A4.halves.high = 0;
         } else {
             object_base = (u8 *)actor - 0x20;
-            actor->unk_A6 = 1;
+            actor->unk_A4.halves.high = 1;
             part1->tpage_abr = 0x60;
             part1->flags |= 0xC;
             part1->clut -= 0x80;
             unlink_node(object_base);
             retire_tracked_effect_by_id(object_base);
         }
-        try_move_actor_to_valid_position((ActorRecord *)actor, part0, part1, (ActorRecord *)result);
+        try_move_actor_to_valid_position(actor, part0, part1, result);
     }
 
     return result;

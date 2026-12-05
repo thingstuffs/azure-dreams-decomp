@@ -9,7 +9,7 @@
 #include "shared/gpu_packets.h"
 
 struct SpriteFrameState;
-extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 
 
 /* Updates the kind-specific display table and selects its direction entry. */

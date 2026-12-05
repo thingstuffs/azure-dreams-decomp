@@ -10,7 +10,7 @@ void initialize_ghosh_script_state(void) {
         ActorRecord *state = NODE_BODY(node);
 
         state->unk_B0.parts.substep = 1;
-        state->unk_AC.halves.high.s = 1;
+        state->unk_AC.halves.high = 1;
         ghosh_script_cursor = ghosh_default_action_script;
         ghosh_script_repeat_count = 0;
     }

@@ -39,5 +39,5 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     position->x.v +=
         (u32)((s32)(coord_x - position->x.v) / ticks_left);
     position->y.v +=
-        (u32)((s32)(coord_y - position->y.v) / (s16)actor->timer);
+        (u32)((s32)(coord_y - position->y.v) / actor->timer);
 }

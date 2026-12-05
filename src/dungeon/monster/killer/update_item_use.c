@@ -259,7 +259,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
         motion->dx = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor_data);
         actor_data->pending_turn_updates--;
         actor->unk_8C = &killer_action_resume_address;

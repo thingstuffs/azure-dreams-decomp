@@ -74,7 +74,7 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
             work_copy->action_id = 0xFF;
             work_copy->route_room = -1;
             work_copy->unk_8C.byte_ptr = ghosh_action_resume_address;
-            work_copy->unk_AC.halves.high.s = 0;
+            work_copy->unk_AC.halves.high = 0;
             /* Reset the low bytes of the callback scratch words. */
             work_copy->unk_B4.parts.mode = 0;
             work_copy->unk_B0.parts.state = 0;

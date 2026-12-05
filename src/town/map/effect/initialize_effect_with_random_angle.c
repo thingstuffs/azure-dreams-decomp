@@ -38,7 +38,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
     s32 center_y;
     u8 particle_blue;
     ObjectNodeHeader *child_obj;
-    MapParticleEffect *child_core;
+    TownObjectRecord *child_core;
     ObjectNodeHeader **child_list;
     LitMeshSprite *mesh;
     SpriteFrameState *texture_prim;
@@ -53,7 +53,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
 
     child_index = 0;
     effect->unk_66 = random_angle - ((biased_angle >> 12) << 12);
-    effect->angle_step = 0;
+    effect->work_97 = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(effect)->next);
         if (child_obj != NULL) {
@@ -62,9 +62,9 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             active_flag = effect->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = effect;
-            child_core->angle = 0;
-            child_core->index = child_index;
-            child_core->active_flag = active_flag;
+            child_core->unk_66 = 0;
+            child_core->work_97 = child_index;
+            child_core->spawn_active = active_flag;
             mesh = (LitMeshSprite *)child_obj->sprite;
             mesh->scale[0] = 0x1000;
             mesh->scale[1] = 0x1000;
@@ -93,8 +93,8 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             active_flag = effect->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = effect;
-            child_core->index = child_index;
-            child_core->active_flag = active_flag;
+            child_core->work_97 = child_index;
+            child_core->spawn_active = active_flag;
             texture_prim = child_obj->sprite;
             texture_prim->source = map_particle_first_sprite_entries;
             texture_prim->color.c.b = 0x80;
@@ -123,7 +123,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         active_flag = effect->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = effect;
-        child_core->active_flag = active_flag;
+        child_core->spawn_active = active_flag;
         texture_prim = child_obj->sprite;
         texture_prim->source = map_particle_second_sprite_entries;
         texture_prim->color.c.b = 0x80;
@@ -149,7 +149,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         active_flag = effect->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = effect;
-        child_core->active_flag = active_flag;
+        child_core->spawn_active = active_flag;
         mesh = (LitMeshSprite *)child_obj->sprite;
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;

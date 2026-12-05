@@ -58,7 +58,7 @@ extern u8 ribbon_texture_command[12];
 /* Advances the color fade and creates two rows of animated textured geometry. */
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture
  * coordinates. */
-void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *origin, SpriteFrameState *color)
+void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *color)
 {
     s32 bottom_y;
     u16 tick_count;
@@ -72,7 +72,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
     ObjectNodeHeader *object;
     u8 *part;
     S_8016E4E8_4 *effect;
-    s32 *position;
+    ObjectPosition *position;
     u8 *texture;
     u8 *src_vertices;
     u8 *dst_vertices;
@@ -149,11 +149,11 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
             state |= 0xC;
             effect->unk_14 = state;
 
-            position = *(s32 * *)&object->position;
-            position[0] = origin[0];
-            position[1] = origin[1];
+            position = object->position;
+            position->x.v = origin->x.v;
+            position->y.v = origin->y.v;
             color_index = 0;
-            position[2] = origin[2];
+            position->z.v = origin->z.v;
             effect = (S_8016E4E8_4 *)object->sprite;
             effect->unk_1E = 0x1000;
             effect->unk_1C = 0x1000;

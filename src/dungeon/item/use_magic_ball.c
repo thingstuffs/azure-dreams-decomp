@@ -38,7 +38,8 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
     u8 *object_record;
     DungeonGlobalStatus *status;
     ActorRecord *current_object;
-    u8 *tail_status;
+    DungeonGlobalStatus *tail_status;
+    u8 *status_page;
     ActorRecord *active_object;
     ActorRecord *search_actor;
     void *search_body;
@@ -74,7 +75,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
             slot = ((data->subtype - 1) * 3) + 1;
             if ((s16)find_slot_by_item_group(object, slot) >= 0) {
                 clear_item_slot(data);
-                tail_status = (u8 *)0x80080000;
+                status_page = (u8 *)0x80080000;
             } else {
                 message_table = item_action_definitions;
                 slot_scan = (u8 *)object;
@@ -114,10 +115,10 @@ scan_next:
                     }
                 }
                 clear_item_slot(data);
-                tail_status = (u8 *)0x80080000;
+                status_page = (u8 *)0x80080000;
             }
         } else {
-            void *body = object;
+            ActorRecord *body = object;
             ActorRecord *actor = body;
 
             if (feed_actor_restore_mp(actor,
@@ -126,15 +127,15 @@ scan_next:
                 return 1;
             }
             clear_item_slot(data);
-            tail_status = (u8 *)0x80080000;
+            status_page = (u8 *)0x80080000;
         }
-        tail_status += 0x3460;
-        ((DungeonGlobalStatus *)tail_status)->activity_counts.parts.pending_action_count--;
+        tail_status = (DungeonGlobalStatus *)(status_page + 0x3460);
+        tail_status->activity_counts.parts.pending_action_count--;
     } else if (data->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
-        tail_status = ((u8 *)(&g_dungeon_status));
+        tail_status = &g_dungeon_status;
         data->flags &= 0xDF;
-        ((DungeonGlobalStatus *)tail_status)->activity_counts.parts.pending_action_count--;
+        tail_status->activity_counts.parts.pending_action_count--;
     } else {
         current_object->action_state_flags &= 0xFF7F;
         object->abilities[0].effective_level = 0xFF;

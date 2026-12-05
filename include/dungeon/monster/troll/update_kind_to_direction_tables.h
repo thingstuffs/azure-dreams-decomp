@@ -16,7 +16,7 @@ extern u8 D_80163E5C[8];
 extern u8 troll_slot_d_ranged_form_dormant_direction_frames[8];
 
 #include "engine/graphics/select_sprite_entry_api.h"
-extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 
 
 void update_kind_13_to_15_direction_tables(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);

@@ -6,7 +6,7 @@
 #include "sdk/libc.h"
 
 
-extern s32 create_offset_color_effect(void *, void *, s16);
+extern s32 create_offset_color_effect(void *, ObjectPosition *, s16);
 extern s32 create_channel_tinted_effect(void *, ObjectPosition *, s16, s32);
 extern void *create_phase_colored_effect(void *, void *, s16, s16);
 

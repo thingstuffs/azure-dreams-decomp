@@ -23,7 +23,7 @@ void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             body->height_offset.parts.high = body->height_offset.parts.high + actor->ground_height;
-            body->unk_B4.halves.low.u = actor->ground_height;
+            body->unk_B4.halves.low = actor->ground_height;
             actor->ground_height = 0U;
             body->action_state_flags = (u16) (body->action_state_flags | 8);
             advance_status_timers(actor);

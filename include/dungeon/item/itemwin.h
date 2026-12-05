@@ -8,7 +8,6 @@ struct DisplayPositionWords;
 #include "shared/menu_display.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_80025850_arg0.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 typedef void (*DispatchFunc)(void *context, void *self);
@@ -22,10 +21,6 @@ typedef struct {
     ovl_1830850_818108B8_ItemRecord *records;
     u8 pad10[4];
 } ovl_1830850_818108B8_ItemCategory;
-typedef struct ovl_1830850_818109CC_S_800259CC_2 {
-    u8 pad_00[0x28];
-    struct ObjectNodeHeader *unk_28;
-} ovl_1830850_818109CC_S_800259CC_2;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -110,7 +105,7 @@ s32 inventory_menu_returns_zero(void *menu);
 void restore_item_text_before_edit(void *item_object);
 s32 store_item_text_if_changed(ItemWindowBody *window);
 void select_item_window_entry_data(void *object);
-s32 is_final_action_text_empty(Rec_func_80025850_arg0 *context);
+s32 is_final_action_text_empty(ItemWindowBody *window);
 void handle_item_window_input(ItemWindowBody *menu);
 void update_inventory_menu(void *menu);
 void step_inventory_open_animation(ItemWindowBody *entity);

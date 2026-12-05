@@ -168,11 +168,10 @@ struct SpriteFrameState;
 typedef void (*ActorActionHandler)(struct ActorRecord *body, struct ObjectPosition *position,
                                    struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
-/* Two halfwords of a 4-byte action-scratch slot (+0xA4/+0xAC/+0xB0/+0xB4); action handlers read either
- * signedness, so each half keeps both views. */
+/* Two signed halfwords of a 4-byte action-scratch slot (+0xA4/+0xAC/+0xB0/+0xB4). */
 typedef struct ActorScratchHalves {
-    union { short s; unsigned short u; } low;
-    union { short s; unsigned short u; } high;
+    short low;
+    short high;
 } ActorScratchHalves;
 
 /* Live monster, familiar or player statistics and action state.
@@ -301,7 +300,7 @@ typedef struct ActorRecord {
     /* 0x0B0 */ union {
         void *address;
         int value;
-        ActorScratchHalves halves;
+        ActorScratchHalves halves; /* plain signed halves: two reads of the low half are unsigned and carry a cast */
         struct {
             unsigned char state; /* Handler scratch: U-Boat movement state or Ghosh child-effect progress; the large Beldo control and recovery handlers and the Shade facing update also use it. */
             unsigned char step; /* Handler scratch: U-Boat movement step or Beldo callback progress; Ghosh and Shade handlers also use it. */
@@ -313,7 +312,7 @@ typedef struct ActorRecord {
      * The same U-Boat actor saves its X tile halfword in update_actor_timed_effect_action. */
     /* 0x0B4 */ union {
         int value;
-        ActorScratchHalves halves;
+        ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
         struct {
             unsigned char mode; /* Handler scratch: U-Boat exclusive-action mode or Ghosh action counter. */
             unsigned char aura_active; /* Handler scratch: U-Boat aura flag. */

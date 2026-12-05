@@ -809,7 +809,7 @@ void build_dungeon_floor(void) {
         GameWork *xor_base;
         u16 entry_flags;
 
-        state = (floor_generate_isolated_80285A70_State13710 *)0x80013710;
+        state = (floor_generate_isolated_80285A70_State13710 *)&GAME_STATE->log;
         entry_flags = state->flags;
         xor_base = &g_game_work;
 
@@ -829,7 +829,7 @@ void build_dungeon_floor(void) {
             fl &= 0xFFFC;
             state->flags = fl;
             bind_view_triplet_source(((&view_reference_entity)));
-            bzero((void *)0x80013720, 0x2000);
+            bzero(GAME_STATE->log_data, 0x2000);
         } else if (entry_flags & 1) {
             state->field8 = 0;
             state->fieldA = 0;
@@ -848,7 +848,7 @@ void build_dungeon_floor(void) {
             state->field10 = 0;
             state->seed = floor_generation_state.seed = (value | (hi << 16)) ^ xor_base->frame_counter;
             bind_view_triplet_source(((&view_reference_entity)));
-            bzero((void *)0x80013720, 0x2000);
+            bzero(GAME_STATE->log_data, 0x2000);
         }
     }
 
@@ -1194,7 +1194,7 @@ void advance_current_entry_code(void)
     index = D_80012D52;
 
     if (index >= 0) {
-        base = (u8 *)0x800121E8;
+        base = (u8 *)GAME_STATE->carry.items;
 
         index *= 4;
 
@@ -3061,12 +3061,12 @@ void clear_region_grid_rectangle(DungeonRoom *region)
  * While the step count is below nine, increments both counters and advances the paired offset by
  * 0x20.
  */
-void advance_generation_step_pair(void *step_state, s32 update_id)
+void advance_generation_step_pair(DungeonGenerationCell *step_state, s32 update_id)
 {
-    if ((*((u16 *) (((u8 *) step_state) + 4))) < 9) {
-        *((u16 *) (((u8 *) step_state) + 0)) = (*((u16 *) (((u8 *) step_state) + 0))) + 1;
-        *((u16 *) (((u8 *) step_state) + 2)) = (*((u16 *) (((u8 *) step_state) + 2))) + 0x20;
-        *((u16 *) (((u8 *) step_state) + 4)) = (*((u16 *) (((u8 *) step_state) + 4))) + 1;
+    if (step_state->flags < 9) {
+        step_state->kind = step_state->kind + 1;
+        step_state->value = step_state->value + 0x20;
+        step_state->flags = step_state->flags + 1;
     }
 }
 
@@ -3074,12 +3074,12 @@ void advance_generation_step_pair(void *step_state, s32 update_id)
  * While the signed step count is positive, decrements both counters and retreats the paired offset
  * by 0x20.
  */
-void retreat_generation_step_pair(void *step_state, s32 update_id)
+void retreat_generation_step_pair(DungeonGenerationCell *step_state, s32 update_id)
 {
-    if (((s16 *) step_state)[2] > 0) {
-        ((u16 *) step_state)[0] = (u16) (((u16 *) step_state)[0] - 1);
-        ((u16 *) step_state)[1] = (u16) (((u16 *) step_state)[1] - 0x20);
-        ((u16 *) step_state)[2] = (u16) (((u16 *) step_state)[2] - 1);
+    if ((s16)step_state->flags > 0) {
+        step_state->kind = (u16) (step_state->kind - 1);
+        step_state->value = (u16) (step_state->value - 0x20);
+        step_state->flags = (u16) (step_state->flags - 1);
     }
 }
 

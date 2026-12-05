@@ -111,7 +111,7 @@ void update_directional_actor_effect(void *object)
             if (created_obj != 0) {
                 display = primary_actor_record;
                 object_bytes->unk_1C = 0x10;
-                display->unk_A4.halves.high.u--;
+                display->unk_A4.halves.high--;
                 object_bytes->unk_0A++;
             }
         }

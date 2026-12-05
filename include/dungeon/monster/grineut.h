@@ -76,7 +76,7 @@ typedef struct R07_80171570_S_80171570_3 {
 
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
+void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"

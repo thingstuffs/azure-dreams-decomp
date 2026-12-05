@@ -42,7 +42,7 @@ typedef struct {
 void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
 {
     s16 segment;
-    void (*callback)(struct EffectState *, s32 *, SpriteFrameState *);
+    void (*callback)(struct EffectState *, ObjectPosition *, SpriteFrameState *);
     s32 base_color;
 
     segment = 0;

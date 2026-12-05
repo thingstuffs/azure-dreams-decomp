@@ -39,7 +39,7 @@ typedef void (*FuncPtr)(void *, void *, void *);
 struct Rec_func_8008F074_arg0;
 
 void unlink_node_if_registered(void *block_data);
-s32 classify_object_against_bounds(TownObjectRecord *, void *);
+#include "town/menu.h"
 /* extern */
 void clear_object_slot_and_mark_removed(void *);
 void call_object_callback(S_800C3960_0 *object, ObjectPosition *context, struct SpriteFrameState *motion);

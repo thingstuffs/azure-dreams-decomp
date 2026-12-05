@@ -150,7 +150,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(item);
         (*((u8 *)item + 0x6D))--;
         action->unk_8C.handler = update_hikewne_actor_behavior;

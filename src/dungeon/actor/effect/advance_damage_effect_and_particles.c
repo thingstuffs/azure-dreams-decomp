@@ -52,7 +52,7 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
             effect->action_phase = 4U;
             return;
         }
-        effect->unk_B0.halves.low.s = actor->facing;
+        effect->unk_B0.halves.low = actor->facing;
         effect->action_phase = (u8) (effect->action_phase + 1);
     case 1:
         effect->action_state_flags |= 8;
@@ -100,7 +100,7 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         effect->action_phase = (u8) (phase_or_ticks + 1);
         return;
     case 3:
-        if (effect->unk_B0.halves.low.s !=  actor->facing) {
+        if (effect->unk_B0.halves.low !=  actor->facing) {
             actor->facing = (s16) ((u16) actor->facing + 0x200);
             rotation_done = 0;
         } else {
@@ -139,8 +139,8 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         g_dungeon_status.active_actor = 0;
         actor->action_flags = (u16) ((actor->action_flags) & 0x7FFF);
         advance_status_timers(actor);
-        cycles_left = effect->unk_B4.halves.high.u - 1;
-        effect->unk_B4.halves.high.u = cycles_left;
+        cycles_left = effect->unk_B4.halves.high - 1;
+        effect->unk_B4.halves.high = cycles_left;
         if ((cycles_left << 0x10) <= 0 || ((GAME_STATE->log.head.flags) & 8)) {
             set_actor_action_state_eight(effect, context, record);
         } else {

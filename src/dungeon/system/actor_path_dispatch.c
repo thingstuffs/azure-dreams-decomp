@@ -8,24 +8,18 @@
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
-static void advance_actor_along_path_points(ActorRecord *motion, s32 unused, void *position, ActorRecord *path);
+static void advance_actor_along_path_points(ActorRecord *motion, s32 unused, SpriteFrameState *sprite, ActorRecord *path);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
-typedef struct S_800C9F34_3 {
-    u8 pad_00[0x24];
-    u8 tile_x;
-    u8 tile_y;
-    s8 room_index;
-} S_800C9F34_3;
 #include "shared/dungeon_moving_views.h"
 #include "shared/actor_status.h"
 #include "dungeon/item.h"
 /* Routes actor updates through path movement, defeat or level checks, and pending action selection. */
-void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C9F34_3 *position, ActorRecord *entity) {
+void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity) {
 
     if (g_dungeon_status.flags & 0x1000) {
         actor_state->action_id = 0xE;
-        advance_actor_along_path_points(actor_state, context, position, entity);
+        advance_actor_along_path_points(actor_state, context, sprite, entity);
         return;
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
@@ -34,7 +28,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
             entity->flags1C | 0x40000;
         actor_state->action_state_flags = actor_state->action_state_flags & 0xFFF7;
         if (entity->hp == 0 || ((*(u16 *)0x80013714) & 8) != 0) {
-            set_actor_action_state_eight(actor_state, context, position);
+            set_actor_action_state_eight(actor_state, context, sprite);
             return;
         }
         if ((can_entity_gain_level(entity) << 0x10) != 0) {
@@ -47,20 +41,20 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
             return;
         }
     }
-    position->room_index = find_active_rect_containing_point(
-        position->tile_x, position->tile_y);
+    sprite->room_index = find_active_rect_containing_point(
+        sprite->tile_x, sprite->tile_y);
     if ((entity->pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & 0x2000) ||
          ((check_entity_relation(entity,
             NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) == 0))) {
-        choose_best_eligible_entry_for_actor(actor_state, context, position);
+        choose_best_eligible_entry_for_actor(actor_state, context, sprite);
     }
 }
 
 /* Advances to the next stored path tile, updates facing, and sets the movement animation duration. */
-static void advance_actor_along_path_points(ActorRecord *motion_arg, s32 unused, void *position_arg, ActorRecord *path_arg)
+static void advance_actor_along_path_points(ActorRecord *motion_arg, s32 unused, SpriteFrameState *sprite_arg, ActorRecord *path_arg)
 {
-    SpriteFrameState *position = position_arg;
+    SpriteFrameState *sprite = sprite_arg;
     ActorRecord *motion = motion_arg;
     s32 step_count;
     s32 old_x;
@@ -74,17 +68,17 @@ static void advance_actor_along_path_points(ActorRecord *motion_arg, s32 unused,
         return;
     }
 
-    old_x = position->tile_x;
-    old_y = position->tile_y;
-    position->tile_x =
+    old_x = sprite->tile_x;
+    old_y = sprite->tile_y;
+    sprite->tile_x =
         ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_x;
-    position->tile_y =
+    sprite->tile_y =
         ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_y;
     path->unk_8A = path->unk_8A + 1;
 
     path->facing =
-        get_rounded_facing_and_rounding_flag(old_x, old_y, position->tile_x,
-                      position->tile_y, &motion->action_state_flags);
+        get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
+                      sprite->tile_y, &motion->action_state_flags);
     path->flags1C |= 0x40000000;
     motion->action_id = 0xF;
     motion->unk_8C.word = 0;

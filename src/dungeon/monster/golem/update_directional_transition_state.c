@@ -44,7 +44,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
                 golem_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +
                     actor->facing + 0x100) >> 9) & 7], 0);
             entity->unk_8C.address = golem_action_continuation_address;
-            entity->unk_A4.halves.high.s = 0;
+            entity->unk_A4.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
     }

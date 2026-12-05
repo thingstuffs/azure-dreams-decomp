@@ -23,14 +23,14 @@ extern s32 loaded_entity_sprite_resource[];
 extern s8 spell_effect_selector_cache[];
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
-void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags)
+void initialize_actor_sprite_and_animation(ObjectNodeHeader *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
 {
     s32 extra_flags;
     s32 mode;
     s32 entity_kind;
     ActorRecord *entity_data;
 
-    entity_data = (ActorRecord *)((ObjectNodeHeader *)entity + 1);
+    entity_data = NODE_BODY(entity);
     extra_flags = init_flags & ~3;
     mode = init_flags & 3;
 
@@ -47,7 +47,7 @@ void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteF
             load_and_upload_sprite_resource(entity_data->species);
         }
         entity_kind = entity_data->species;
-        bind_sprite_resource_slot_record(entity, entity_kind);
+        bind_sprite_resource_slot_record((struct Source_827C *)entity, entity_kind);
     }
 
     sprite->room_index =
@@ -58,9 +58,9 @@ void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteF
                   sprite->tile_y);
 
     entity_data->ground_height =
-        sample_terrain_surface_height(*(u16 *)((u8 *)position + 2),
-                      *(u16 *)((u8 *)position + 6),
-                      *(u16 *)((u8 *)position + 0xA) - 0x20);
+        sample_terrain_surface_height((u16)position->x.w.i,
+                      (u16)position->y.w.i,
+                      (u16)position->z.w.i - 0x20);
 
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;

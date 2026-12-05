@@ -61,7 +61,7 @@ typedef struct PositionedSpriteEffectBody {
 extern s32 Control_CD();
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
+void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 s32 resolve_record_orientation_or_fallback();

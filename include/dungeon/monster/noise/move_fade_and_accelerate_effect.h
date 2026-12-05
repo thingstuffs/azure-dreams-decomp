@@ -85,20 +85,6 @@ struct ObjectNodeHeader;
    /* part_a in func_80171190 */
 
 
-typedef struct T_80171190_Work {
-    u8 pad0[0x13];
-    s8 byte13;
-    s32 flags14;
-    u8 pad18[4];
-    s32 flags1c;
-    u8 pad20[0x6C];
-    void *ptr8c;
-    u8 pad90[0xA];
-    u8 byte9a;
-    u8 pad9b;
-    s8 byte9c;
-} T_80171190_Work;
-
 extern s32 generate_random_value(void);
 extern u8 D_80171358[];
 #include "dungeon/monster/noise_frames.h"

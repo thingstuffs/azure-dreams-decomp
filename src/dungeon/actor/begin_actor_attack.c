@@ -21,7 +21,7 @@ s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, void *action_p
     body->action_phase = 0;
     body->unk_8C.word = 0;
     g_dungeon_status.active_actor = actor;
-    body->unk_A4.halves.high.s = 0;
+    body->unk_A4.halves.high = 0;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
     append_packed_action_record(actor, 0x18, 0, 0);
     if (check_action_available_without_nearby_actor() != 0) {

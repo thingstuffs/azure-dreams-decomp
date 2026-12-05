@@ -45,7 +45,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
     u8 *action_data;
     register void *current_anim;
     u8 *idle_anim;
-    void *action_actor;
+    ActorRecord *action_actor;
     s32 flag_mask_hi;
     DungeonRoom *tile_table;
     DungeonRoom *tile_entry;

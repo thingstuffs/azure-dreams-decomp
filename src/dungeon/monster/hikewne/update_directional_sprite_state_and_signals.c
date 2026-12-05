@@ -9,7 +9,7 @@
 #include "records/Rec_func_8017360C_arg0.h"
 #include "dungeon/monster/hikewne_frames.h"
 
-extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 
 #include "dungeon/monster/hikewne.h"
 

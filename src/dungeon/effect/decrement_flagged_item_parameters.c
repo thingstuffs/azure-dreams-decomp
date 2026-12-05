@@ -51,7 +51,7 @@ void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_posit
 
         shared_data = primary_actor_record;
         *((u16 *) (((u8 *) action) + 0x50)) = 10;
-        shared_data->unk_A4.halves.high.u--;
+        shared_data->unk_A4.halves.high--;
         (*(u8 *)&shared_data->unk_A8) = *((((u8 *) action) + 8));
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {

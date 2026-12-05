@@ -1323,7 +1323,7 @@ copy_existing:
         g_dungeon_status.active_actor = 0;
         {
             ActorRecord *active_entity = primary_actor_record;
-            active_entity->unk_A4.halves.high.u--;
+            active_entity->unk_A4.halves.high--;
         }
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;

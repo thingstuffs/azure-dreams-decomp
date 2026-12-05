@@ -12,7 +12,7 @@
 
 
 /* Advance motion and handle ground contact or continued movement. */
-void step_falling_object(OwnerCallbackObject *entity, ObjectPosition *motion, SpriteFrameState *output)
+void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *output)
 {
     s32 *velocity;
     u16 contacts_left;
@@ -23,14 +23,14 @@ void step_falling_object(OwnerCallbackObject *entity, ObjectPosition *motion, Sp
     motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
-        contacts_left = entity->contacts_left - 1;
-        entity->contacts_left = contacts_left;
+        contacts_left = object->unk_90 - 1;
+        object->unk_90 = contacts_left;
         if ((s16)contacts_left < 0) {
-            unlink_node_if_registered(entity);
-            initialize_falling_object_sprite(entity, motion, output);
+            unlink_node_if_registered(object);
+            initialize_falling_object_sprite(object, motion, output);
             return;
         }
-        set_bounce_velocity(entity, motion, output);
+        set_bounce_velocity(object, motion, output);
         return;
     }
     add_vertical_gravity(motion);

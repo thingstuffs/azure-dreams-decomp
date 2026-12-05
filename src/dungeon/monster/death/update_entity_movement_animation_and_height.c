@@ -267,6 +267,6 @@ void update_entity_movement_animation_and_height(ActorRecord *body, ObjectPositi
     }
     motion->z.w.i = entity_base->ground_height +
                              body->height_offset.parts.high -
-                             body->unk_A4.halves.high.u;
+                             body->unk_A4.halves.high;
     sprite->flags |= 0x40;
 }

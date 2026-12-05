@@ -6,6 +6,7 @@
 #include "town/menu/motion.h"
 #include "town/map/object_setup.h"
 #include "shared/sprite_frame_state.h"
+#include "town/menu.h"
 
 struct S_800A0C30_0;
 
@@ -41,13 +42,6 @@ typedef struct S_800A06A4_0 {
     u8 pad_A2[0x2];
     u8 unk_A4;
 } S_800A06A4_0;
-
-typedef struct S_func_800A0708_0 {
-    u8 pad_00[0x50];
-    void (*unk_50)(void *, void *, ObjectPosition *, SpriteFrameState *);
-    u8 pad_54[0x44];
-    s8 *unk_98;
-} S_func_800A0708_0;
 
 typedef struct {
     u8 pad00[0x50];
@@ -97,11 +91,10 @@ typedef struct S_800A0CC0_0 {
 
 s32 check_door_status_inverted(TownObjectRecord *door);
 
-void update_door_object(S_func_800A0708_0 *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *collision_body, ObjectPosition *position);
 
 #include "engine/node.h"
-extern s32 classify_object_against_bounds(void *, struct ObjectPosition *position);
 #include "town/menu/object.h"
 #include "town/player/object.h"
 extern void change_map(struct InputRecord *input);

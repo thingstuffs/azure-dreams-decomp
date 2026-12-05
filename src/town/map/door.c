@@ -46,18 +46,18 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
 }
 
 /* Clear and flag the object on a nonzero check result, or invoke its callback. */
-void update_door_object(S_func_800A0708_0 *object, ObjectPosition *position, SpriteFrameState *sprite)
+void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s8 *linked_flag;
+    u8 *linked_flag;
     s32 check_result;
     void (*callback)(void *, void *, ObjectPosition *, SpriteFrameState *);
 
     check_result = classify_object_against_bounds(object, position);
     {
-        register S_func_800A0708_0 *callback_object = object;
+        register TownObjectRecord *callback_object = object;
 
         if (check_result != 0) {
-            linked_flag = object->unk_98;
+            linked_flag = object->spawn_active;
             if (linked_flag != 0) {
                 *linked_flag = 0;
             }
@@ -66,7 +66,7 @@ void update_door_object(S_func_800A0708_0 *object, ObjectPosition *position, Spr
             object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
             return;
         } else {
-            callback = callback_object->unk_50;
+            callback = callback_object->state_callback.as_pm;
             callback(callback_object, callback_object, position, sprite);
         }
     }
@@ -85,7 +85,7 @@ void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unuse
 /* Set the entity effect and emit it at the supplied position when the checks pass. */
 void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *collision_body, ObjectPosition *position) {
     s32 position_x;
-    if ((s16)entity->phase == 0) {
+    if (entity->phase == 0) {
         if (check_door_status_inverted(entity) != 0) {
             return;
         }
@@ -226,7 +226,7 @@ void into_dn_door_demo_set(void) {
 
 /* Check interaction conditions, apply the target value, and trigger a positional effect. */
 void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *target, ObjectPosition *position) {
-    if ((s16)actor->phase == 0) {
+    if (actor->phase == 0) {
         if (check_door_status_inverted(actor) != 0) {
             return;
         }

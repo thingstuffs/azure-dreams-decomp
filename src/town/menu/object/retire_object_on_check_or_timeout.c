@@ -8,13 +8,13 @@
 
 
 /* Finalizes and flags the object when its check succeeds or its countdown expires. */
-void retire_object_on_check_or_timeout(BoundsExpiryObject *object, ObjectPosition *position)
+void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition *position)
 {
     u8 *linked_flag;
     u16 ticks_left;
 
     if (classify_object_against_bounds(object, position) != 0) {
-        linked_flag = object->linked_flag;
+        linked_flag = object->spawn_active;
         if (linked_flag != 0) {
             *linked_flag = 0;
         }

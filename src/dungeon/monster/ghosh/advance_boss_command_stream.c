@@ -50,7 +50,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
     command_byte = stream[1];
     command = command_byte & 0xFF;
     if (command == 0) {
-        obj->unk_B0.halves.high.s = 0;
+        obj->unk_B0.halves.high = 0;
         update_actor_status_and_mp(obj);
         return 0;
     }

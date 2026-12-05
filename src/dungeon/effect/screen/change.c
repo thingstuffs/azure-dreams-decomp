@@ -907,7 +907,7 @@ s32 generate_random_value(void); /* Retail RNG at 0x800A6D30 reads no argument r
  * Tests actor effects and a linked item chance, creating a pulsing effect and returning 1 when an
  * effect is triggered.
  */
-s32 try_trigger_target_record_effect(void *entity_in, s32 flags, void *record_in) {
+s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *record_in) {
     ActorRecord *entity = entity_in;
     Rec_D_800287A4 *record = record_in;
     u8 *value_ptr;

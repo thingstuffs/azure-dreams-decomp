@@ -139,7 +139,7 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
 void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *action_ctx, SpriteFrameState *position, ActorRecord *actor);
-void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *origin, SpriteFrameState *color);
+void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *color);
 void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position);
 void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void upload_encounter_texture(void);

@@ -33,7 +33,7 @@ void snapshot_inventory_familiar_records(void)
     count = 0;
     record_type = 0x13;
     slot_table = familiar_record_slots;
-    record = (u8 *)0x8001024B;
+    record = &GAME_STATE->items[0].flags;
 loop_1:
     {
         if (record[-2] == record_type) {

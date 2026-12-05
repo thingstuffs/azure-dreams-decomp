@@ -83,7 +83,7 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
 
             if (actor->action_id != 0xE) {
                 actor->action_id = 0xE;
-                actor->unk_B0.halves.high.s = 0;
+                actor->unk_B0.halves.high = 0;
             }
 
             current_anim = sprite->frameTable;

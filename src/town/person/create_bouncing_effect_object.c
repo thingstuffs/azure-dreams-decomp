@@ -21,7 +21,7 @@ struct Elem;
 /* Allocate and initialize an object at an offset from the supplied position. */
 void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     ObjectPosition *position;
-    OwnerCallbackObject *object_state;
+    TownObjectRecord *object_state;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     s32 offset_z;
@@ -40,7 +40,7 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     position->velocity_y.v = 0;
     position->z.v = offset_z;
     object->update_callback = &call_owner_callback;
-    object_state->contacts_left = 2;
+    object_state->unk_90 = 2;
     set_bounce_velocity(object_state, position, render_state);
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;

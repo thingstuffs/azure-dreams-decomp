@@ -12,7 +12,7 @@ void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *posit
     s16 ticks_left;
     GameWork *game = &g_game_work;
 
-    if ((s16)object->timer == 8) {
+    if (object->timer == 8) {
         game->view.unk_08C = 0x10;
     }
 

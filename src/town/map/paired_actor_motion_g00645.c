@@ -268,7 +268,7 @@ case 0x32:
                 height = motion->z.v + 0x100000;
                 motion->velocity_z.v =
                     (floor_fixed - height) /
-                    (s16)actor->timer;
+                    actor->timer;
                 sequence = tori_ascend_sprite_entries;
                 actor->phase = 0x33;
             }

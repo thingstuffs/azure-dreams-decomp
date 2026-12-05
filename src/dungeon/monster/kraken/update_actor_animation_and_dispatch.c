@@ -86,7 +86,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
     }
     if (status->flags1C & ACTOR_ASLEEP) {
         {
-            void *action_actor = actor;
+            ActorRecord *action_actor = actor;
             if (sprite->frameTable == &kraken_frame_set_2) {
                 {
                     ActorRecord *reset_actor = actor;
@@ -121,7 +121,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             select_sprite_entry(sprite, *(((u8 *)&kraken_frame_set_1) + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
                 >> 9) & 7)), 0);
             sprite->frame_ticks = 1;
-            actor->unk_AC.halves.high.s = 0;
+            actor->unk_AC.halves.high = 0;
             actor->unk_A8 = 0;
         }
         status->flags1C = (status->flags1C | 0x40000);

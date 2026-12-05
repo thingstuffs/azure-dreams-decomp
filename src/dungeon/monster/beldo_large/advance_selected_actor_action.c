@@ -138,7 +138,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         action->unk_8C.address = beldo_large_action_resume_address;

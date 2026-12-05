@@ -8,34 +8,34 @@
 void init_dungeon_view(void)
 {
     GameWork *render_data = &g_game_work;
-    S_804FE87C_0 *render_state = (S_804FE87C_0 *)((u8 *)render_data + 0x18);
+    GameView *render_state = &render_data->view;
     void *light_matrix;
 
-    render_state->unk_88 = 0x200;
+    render_state->projection_distance = 0x200;
     SetGeomScreen(0x200);
 
-    render_state->unk_78 = 0;
-    render_state->unk_7C = 0;
-    render_state->unk_80 = 0;
+    render_state->far_color_r = 0;
+    render_state->far_color_g = 0;
+    render_state->far_color_b = 0;
     SetFarColor(0, 0, 0);
 
-    render_state->unk_58 = 0x200;
-    render_state->unk_5E = 0x200;
-    render_state->unk_64 = 0x200;
-    render_state->unk_5A = -0x100;
-    render_state->unk_60 = -0x100;
-    render_state->unk_66 = -0x100;
-    render_state->unk_5C = 0;
-    render_state->unk_62 = 0;
-    render_state->unk_68 = 0;
+    render_state->color_matrix.m[0][0] = 0x200;
+    render_state->color_matrix.m[1][0] = 0x200;
+    render_state->color_matrix.m[2][0] = 0x200;
+    render_state->color_matrix.m[0][1] = -0x100;
+    render_state->color_matrix.m[1][1] = -0x100;
+    render_state->color_matrix.m[2][1] = -0x100;
+    render_state->color_matrix.m[0][2] = 0;
+    render_state->color_matrix.m[1][2] = 0;
+    render_state->color_matrix.m[2][2] = 0;
     SetColorMatrix(&render_data->view.color_matrix);
 
     light_matrix = &render_data->view.light_matrix;
     set_light_vectors(render_state, -0x800, 0x800);
     SetLightMatrix(light_matrix);
 
-    render_state->unk_84 = 0x1000;
-    SetFogFar(0x1000, render_state->unk_88);
+    render_state->fog_far = 0x1000;
+    SetFogFar(0x1000, render_state->projection_distance);
     SetBackColor(0xA0, 0xA0, 0xA0);
 
     upper_draw_context[0].draw.r0 = 0;

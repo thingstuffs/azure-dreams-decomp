@@ -1232,7 +1232,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->unk_24, sprite->unk_25);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u = (u16) (primary_actor_record->unk_A4.halves.high.u - 1);
+        primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         state->unk_8C = update_volcano_turn_action;
@@ -1585,7 +1585,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
             }
 
             {
-                void *call_controller = controller;
+                ActorRecord *call_controller = controller;
 
                 if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
                     /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_80DE5D7C). */

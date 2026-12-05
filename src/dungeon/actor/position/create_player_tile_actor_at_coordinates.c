@@ -90,7 +90,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
             tail->action_id = 0xFF;
             tail->route_room = -1;
             tail->unk_8C.address = &actor_motion_resume_address;
-            tail->unk_B4.halves.high.s = 0x10;
+            tail->unk_B4.halves.high = 0x10;
             state->flags1C |= 0x40000;
             tail->height_offset.parts.high = -0x20;
             tail->unk_AC.value = tint;

@@ -99,7 +99,7 @@ void run_warp_effect_sequence(EventState *event) {
         event->mode20 = -1;
         event->timer22 = 0x20;
         event->timer1C = 0x10;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         event->state++;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;

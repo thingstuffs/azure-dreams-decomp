@@ -23,7 +23,7 @@ s32 check_entity_eligibility(ActorRecord *actor);
 s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target);
 s32 check_tile_path_clear(ActorRecord *source, void *target);
 s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *origin);
-void copy_species_name_to_actor(void *entity);
+void copy_species_name_to_actor(ActorRecord *entity);
 ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRecord *owner);
 void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state);
 void run_saved_actor_action(ActorRecord *object, void *unused, SpriteFrameState *animation, ActorRecord *actor);
@@ -111,7 +111,7 @@ void begin_actor_floor_trap_action(struct SpriteFrameState *unused, ActorRecord 
 void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity);
 s32 check_entity_flag_4000(ActorRecord *entity);
 void store_cached_value_at_pointer(void);
-void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, SpriteFrameState *sprite);
+void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite);
 
 s32 update_actor_hop_and_shrink(struct ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render_arg);
 

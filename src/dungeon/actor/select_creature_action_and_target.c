@@ -714,7 +714,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {
         break;
     }
-    if (creature->unk_A4.halves.high.s != 0) {
+    if (creature->unk_A4.halves.high != 0) {
         break;
     }
     if (dungeon_floor_flags & 4) {

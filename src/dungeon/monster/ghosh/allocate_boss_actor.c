@@ -70,7 +70,7 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
         actor_state->route_room = -1;
         actor_state->unk_8C.address = &ghosh_motion_resume_address;
         actor_state->action_phase = 0;
-        actor_state->unk_B0.halves.low.s = 0;
+        actor_state->unk_B0.halves.low = 0;
         part_b->flags |= 0x80;
         try_move_actor_to_valid_position(actor_state, part_a, part_b, work);
     }

@@ -55,7 +55,7 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
     created = allocate_list_node(value1, &scene_object_list_anchor.next);
     mode_copy = (s32)mode;
     if (created != 0) {
-        void *init_object;
+        ObjectNodeHeader *init_object;
         s32 flags0;
         s32 flags1;
         s32 value;
@@ -107,7 +107,7 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = update_mandara_behavior;
-        actor->unk_AC.halves.high.s = value;
+        actor->unk_AC.halves.high = value;
 
         entry = *(u8 * *)&monster->source;
         while (1) {

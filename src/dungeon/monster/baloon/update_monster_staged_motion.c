@@ -89,7 +89,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase = next_state + 1;
             state_or_height = ((u16) motion->z.w.i);
             state_or_height += height_offset;
-            body->unk_B4.halves.high.u = state_or_height;
+            body->unk_B4.halves.high = state_or_height;
             *sound_flags |= 0x40;
             play_sound_if_enabled(0x807);
         }
@@ -107,33 +107,33 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         case 1:
         case 2:
-            body->unk_AC.halves.high.s = 0x30;
+            body->unk_AC.halves.high = 0x30;
             sprite->angle_z += 0x100;
             break;
 
         case 3: case 4: case 5: case 6: case 7: case 8:
-            body->unk_AC.halves.high.s = 0x28;
+            body->unk_AC.halves.high = 0x28;
             sprite->angle_z += 0x200;
             break;
 
         case 9:
         case 10:
-            body->unk_AC.halves.high.s = 0x30;
+            body->unk_AC.halves.high = 0x30;
             sprite->angle_z += 0x100;
             break;
 
         case 11: case 12: case 13: case 14:
-            body->unk_AC.halves.high.s = 0x70;
+            body->unk_AC.halves.high = 0x70;
             sprite->angle_z += 0x100;
             break;
 
         case 15: case 16: case 17:
-            body->unk_AC.halves.high.s = 0x60;
+            body->unk_AC.halves.high = 0x60;
             sprite->angle_z += 0x200;
             break;
 
         case 18: case 19: case 20: case 21:
-            body->unk_AC.halves.high.s = 0x50;
+            body->unk_AC.halves.high = 0x50;
             sprite->angle_z += 0x80;
             break;
 
@@ -157,7 +157,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             angle = (s16)angle;
 
             trig_value = rcos(angle);
-            scaled_speed = body->unk_AC.halves.high.s * trig_value;
+            scaled_speed = body->unk_AC.halves.high * trig_value;
             {
                 s32 original_angle = angle;
 
@@ -165,7 +165,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
                 trig_value = rsin(original_angle);
             }
 
-            scaled_speed = body->unk_AC.halves.high.s * trig_value;
+            scaled_speed = body->unk_AC.halves.high * trig_value;
             {
                 u8 *direction_entry = (u8 *)&direction_table;
                 direction.x = (*(u16 *)(direction_entry + (((actor->facing - 0x400) >> 7) & 0x1C)));
@@ -190,10 +190,10 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_x.v = 0;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
-        motion->z.w.i = body->unk_B4.halves.high.u;
+        motion->z.w.i = body->unk_B4.halves.high;
         motion->velocity_z.v = 0x280000;
         body->unk_A0.value = 0;
-        body->height_offset.parts.high = body->unk_B4.halves.high.u - 0x12C;
+        body->height_offset.parts.high = body->unk_B4.halves.high - 0x12C;
         sprite->scale_x = 0x600;
 
         for (attempt = 0; attempt < 0xA; attempt++) {

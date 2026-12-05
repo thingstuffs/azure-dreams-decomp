@@ -91,11 +91,11 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
             saved_part = obj;
 
         } while (0);
-        initialize_actor_sprite_and_animation(saved_part, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation((ObjectNodeHeader *)saved_part, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &D_8016AE5C;
-        actor->unk_A4.halves.low.s = -1;
+        actor->unk_A4.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

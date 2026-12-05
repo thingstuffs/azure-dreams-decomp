@@ -108,8 +108,8 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         work->unk_8C.word_ptr = &tyrant_action_resume_address;
         work->action_state_flags = (u16) (work->action_state_flags | 0x8000);
-        work->unk_AC.halves.high.s = (s16) ((generate_random_value() & 7) + 8);
-        set_or_clear_actor_status_slot(actor, 0x1A, (s8) work->unk_AC.halves.high.s);
+        work->unk_AC.halves.high = (s16) ((generate_random_value() & 7) + 8);
+        set_or_clear_actor_status_slot(actor, 0x1A, (s8) work->unk_AC.halves.high);
         return;
     default:
         return;

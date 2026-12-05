@@ -41,5 +41,5 @@ void move_toward_offset_target(TownObjectRecord *object, ObjectPosition *positio
 
     position->x.v += (u32)((s32)(coord_x - position->x.v) / frames_left);
     position->y.v +=
-        (u32)((s32)(coord_y - position->y.v) / (s16)object->timer);
+        (u32)((s32)(coord_y - position->y.v) / object->timer);
 }

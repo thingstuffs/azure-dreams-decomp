@@ -18,30 +18,22 @@ typedef struct {
 } D_80082660_entry;
 
 
-typedef struct S_func_800AA760_0 {
-    u8 pad_00[0x60];
-    u8 unk_60;
-    u8 pad_61[0x37];
-    s8 *unk_98;
-} S_func_800AA760_0;
-
-
 /* Updates the linked position, or clears the object flag and sets cleanup bits. */
-void follow_linked_position_or_retire(S_func_800AA760_0 *object, ObjectPosition *out_position)
+void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *out_position)
 {
     s32 x_offset;
     s32 y_offset;
-    s8 *object_flag;
+    u8 *object_flag;
     u8 link_id;
     u8 link_index;
     ObjectNodeHeader *linked_record;
     TownObjectRecord *linked_entity;
     ObjectPosition *linked_position;
 
-    link_id = object->unk_60;
+    link_id = object->slot;
     link_index = link_id & 0xFF;
     if (classify_object_against_bounds(object, out_position) != 0) {
-        object_flag = object->unk_98;
+        object_flag = object->spawn_active;
         if (object_flag != 0) {
             *object_flag = 0;
         }

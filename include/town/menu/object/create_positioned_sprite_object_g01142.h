@@ -16,16 +16,6 @@
 #include "town/person/position.h"
 #include "shared/town_object.h"
 
-struct EmoteCallbackObject;
-
-/* Body shared by the positioned-emote creator and callback dispatcher. */
-typedef struct EmoteCallbackObject {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ EmoteObjectCallback callback;
-    /* 0x54 */ EmoteObjectCallback on_ground;
-    /* 0x58 */ u8 pad_58[0x38];
-    /* 0x90 */ s16 frame;
-} EmoteCallbackObject;
 
 
 
@@ -40,7 +30,7 @@ struct ObjectNodeHeader;
 
 void * allocate_list_node(s32, struct ObjectNodeHeader * *);
 extern s32 emote_initial_xy_velocity;
-extern void D_800A7360(EmoteCallbackObject *, ObjectPosition *, struct SpriteFrameState *);
+extern void D_800A7360(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 emote_launch_z_velocities[];
 extern void unlink_node_if_registered(void *);
 
@@ -48,9 +38,9 @@ extern void unlink_node_if_registered(void *);
 
 /* Functions defined in this translation unit. */
 ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
-void load_emote_launch_velocity(struct EmoteCallbackObject *object, ObjectPosition *output, struct SpriteFrameState *unused);
-void invoke_emote_object_callback(EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void advance_emote_motion(EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *unused);
-void advance_position_and_handle_ground_contact(struct EmoteCallbackObject *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *output, struct SpriteFrameState *unused);
+void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused);
+void advance_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

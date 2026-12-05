@@ -1339,7 +1339,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
         g_dungeon_status.active_actor = 0;
         {
             ActorRecord *active_object = primary_actor_record;
-            active_object->unk_A4.halves.high.u--;
+            active_object->unk_A4.halves.high--;
         }
         advance_status_timers(object);
         object->pending_turn_updates--;
@@ -2112,7 +2112,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
 
     case 1:
         run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 0);
-        effect_state->unk_B0.halves.low.s = 0;
+        effect_state->unk_B0.halves.low = 0;
         effect_state->action_phase++;
         saved_angle = actor->facing;
         actor->unk_8A = saved_angle;

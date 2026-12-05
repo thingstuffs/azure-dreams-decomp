@@ -2,6 +2,7 @@
 #ifndef TOWN_MENU_H
 #define TOWN_MENU_H
 struct SpriteFrameState;
+struct TownObjectRecord;
 struct Rec_D_80100B70;
 
 #include "common.h"
@@ -27,7 +28,7 @@ s32 load_menu_display_resource(struct MenuResourceOwner *, s32);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct func_8009F880_S_8009CFE0_0;
 struct ObjectPosition;
-s32 classify_object_against_bounds(struct func_8009F880_S_8009CFE0_0 *object, struct ObjectPosition *position);
+s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 void initialize_sprite_defaults(void *body, SpriteFrameState *sprite, s32 mesh_index);
 

@@ -28,35 +28,35 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     case 0:
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low.s = 7;
+        body->unk_A4.halves.low = 7;
         body->unk_A0.value = 0;
         body->action_phase++;
 
     case 1:
         body->height_offset.value -= body->unk_A0.value;
-        if (body->unk_A4.halves.low.s != 0) {
+        if (body->unk_A4.halves.low != 0) {
             {
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = position->x.w.i - 32;
 
                 position->velocity_x.v =
-                    ((target_x - current_x) << 16) / body->unk_A4.halves.low.s;
+                    ((target_x - current_x) << 16) / body->unk_A4.halves.low;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = position->y.w.i - 32;
 
                 position->velocity_y.v =
-                    ((target_y - current_y) << 16) / body->unk_A4.halves.low.s;
+                    ((target_y - current_y) << 16) / body->unk_A4.halves.low;
             }
             body->unk_A0.value =
-                (-rsin(body->unk_A4.halves.low.s * 292)) << 9;
+                (-rsin(body->unk_A4.halves.low * 292)) << 9;
         }
 
         body->height_offset.value += body->unk_A0.value;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low.s--;
-        if (body->unk_A4.halves.low.s < 0) {
+        body->unk_A4.halves.low--;
+        if (body->unk_A4.halves.low < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;

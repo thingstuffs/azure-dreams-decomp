@@ -19,10 +19,9 @@ struct S_800C830C_0;
 struct S_8065C17C_0;
 struct TownRecord;
 
-/* The slots hold routines of one to four parameters, all receiving the state itself
- * (select_title_handler_when_script_idle declares three more it never reads), so the slot is declared
- * without a parameter list. */
-typedef void (*MapSecondaryCallback)();
+/* The slots hold routines that receive the state itself. */
+struct MapSecondaryCallbackState;
+typedef void (*MapSecondaryCallback)(struct MapSecondaryCallbackState *);
 typedef struct MapSecondaryCallbackState {
     s16 current_x;
     s16 current_y;

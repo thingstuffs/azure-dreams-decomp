@@ -464,7 +464,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         {
             ActorRecord *actor = primary_actor_record;
             effect->timer = (u32)(0x14);
-            actor->unk_A4.halves.high.u = (u16)(actor->unk_A4.halves.high.u - 1);
+            actor->unk_A4.halves.high = actor->unk_A4.halves.high - 1;
             (*(u8 *)&actor->unk_A8) = effect->variant;
         }
         component = (u16)primary_actor_record->facing;

@@ -16,17 +16,17 @@
 #include "dungeon/player.h"
 
 /* Writes opposing (x, y, x) and (-x, -y, -x) light vectors and clears the third vector. */
-static __inline__ void set_light_vectors(u8 *view_state, s16 x, s16 y)
+static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y)
 {
-    *(s16 *)(view_state + 0x38) = x;
-    *(s16 *)(view_state + 0x3A) = y;
-    *(s16 *)(view_state + 0x3C) = x;
-    *(s16 *)(view_state + 0x3E) = -x;
-    *(s16 *)(view_state + 0x40) = -y;
-    *(s16 *)(view_state + 0x42) = -x;
-    *(s16 *)(view_state + 0x44) = 0;
-    *(s16 *)(view_state + 0x46) = 0;
-    *(s16 *)(view_state + 0x48) = 0;
+    view_state->light_matrix.m[0][0] = x;
+    view_state->light_matrix.m[0][1] = y;
+    view_state->light_matrix.m[0][2] = x;
+    view_state->light_matrix.m[1][0] = -x;
+    view_state->light_matrix.m[1][1] = -y;
+    view_state->light_matrix.m[1][2] = -x;
+    view_state->light_matrix.m[2][0] = 0;
+    view_state->light_matrix.m[2][1] = 0;
+    view_state->light_matrix.m[2][2] = 0;
 }
 
 /* Initialize projection, lighting, colors, and view bounds. */
@@ -57,7 +57,7 @@ void init_dungeon_view(void) {
     SetColorMatrix(&view_state->color_matrix);
 
     light_matrix = &view_state->light_matrix;
-    set_light_vectors((u8 *)view_state, -0x800, 0x800);
+    set_light_vectors(view_state, -0x800, 0x800);
     SetLightMatrix(light_matrix);
 
     view_state->fog_far = 0x1000;

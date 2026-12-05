@@ -882,7 +882,7 @@ s16 has_recorded_value_pair(s32 highByte, s32 lowByte) {
     packedBytes |= lowByte & 0xFF;
     remainingEntries = 0x3F;
     searchKey = packedBytes & 0xFFFF;
-    entry = (u16 *)0x8001207C;
+    entry = (u16 *)&GAME_STATE->storage_items[63];
 
     while (1) {
         if (*entry == searchKey)

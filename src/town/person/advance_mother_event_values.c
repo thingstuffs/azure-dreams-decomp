@@ -22,5 +22,5 @@ void advance_mother_event_values(TownObjectRecord *state, ObjectPosition *values
     values->x.w.i = (s16) (values->x.w.i + ((s32) ((s16) ((u16)state->origin_x)
         - values->x.w.i) / (s16) steps_left));
     values->y.w.i = (s16) ((u16) values->y.w.i + ((s32) (state->origin_y
-        - values->y.w.i) / (s16) state->timer));
+        - values->y.w.i) /  state->timer));
 }

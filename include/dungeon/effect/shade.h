@@ -23,7 +23,7 @@ void *create_fading_particle_ring(void *owner_body, void *source, int unused, in
 struct RotatingFadeQuadBody;
 struct RadialEffectSegmentBody;
 int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry);
-void advance_damped_effect_and_expire(struct FadeEffect *effect, int *motion);
+void advance_damped_effect_and_expire(struct FadeEffect *effect, ObjectPosition *motion);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *orientation);

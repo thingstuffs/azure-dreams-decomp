@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Registers a window node, attaches it to its owner, and initializes its model, transform and appearance. */
-void create_window_object(void *object_addr, S_func_80035484_4 *model, ScriptController *config) {
+void create_window_object(void *object_addr, WindowModelPrefix *model, ScriptController *config) {
     S_func_80035484_1 *state;
     ObjectPosition *transform;
     SpriteFrameState *appearance;
@@ -24,7 +24,7 @@ void create_window_object(void *object_addr, S_func_80035484_4 *model, ScriptCon
     state->model = model;
     model->unk_60 = 6;
     state->model->unk_10 = 0;
-    state->model->unk_08 = 0x400;
+    state->model->rotation_x = 0x400;
     state->unk_04 = 0;
     state->unk_08 = 0;
     prepend_embedded_object_node(config, state);

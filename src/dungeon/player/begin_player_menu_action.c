@@ -13,9 +13,7 @@ typedef struct ActionActor { u8 pad[0x8C]; s32 action; } ActionActor;
 extern void *dungeon_menu_action_state[];
 
 /* Initialize the actor action state or signal that the action is blocked. */
-void begin_player_menu_action(void *actor_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value) {
-    ActorRecord *actor = actor_data;
-
+void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value) {
     if (!(GAME_STATE->log.head.flags & 1)) {
         if (dungeon_floor_flags & 0x200000) {
             if ((g_game_work.pressed_buttons) & 0x80) {

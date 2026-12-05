@@ -267,6 +267,6 @@ void update_actor_animation_movement(ActorRecord *body, ObjectPosition *motion, 
     }
     motion->z.w.i = entity_base->ground_height +
                              body->height_offset.parts.high -
-                             body->unk_A4.halves.high.u;
+                             body->unk_A4.halves.high;
     sprite->flags |= 0x40;
 }

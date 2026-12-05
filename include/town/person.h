@@ -32,15 +32,6 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
 void advance_mother_event_values(TownObjectRecord *state, ObjectPosition *values, SpriteFrameState *setup_context);
 void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *update_context, SpriteFrameState *state_context);
 
-/* Effect body allocated by create_bouncing_effect_object: callback at +0x50
- * and signed/unsigned contact counter at +0x90. */
-typedef struct OwnerCallbackObject {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ void (*callback)(struct OwnerCallbackObject *, ObjectPosition *, SpriteFrameState *);
-    /* 0x54 */ u8 pad_54[0x3C];
-    /* 0x90 */ s16 contacts_left;
-} OwnerCallbackObject;
-
 /* The callback's third context has a halfword at +0x12; its other fields
  * are not established by the recovered initializer. */
 
@@ -58,7 +49,7 @@ s32 get_clamped_transform_coordinate(ObjectPosition *position);
 /* Handlers the person callbacks install in TownObjectRecord.handler. */
 void advance_weedy_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState);
 void tick_countdown_toward_target(TownObjectRecord *state, ObjectPosition *current, SpriteFrameState *sprite);
-void call_owner_callback(OwnerCallbackObject *owner, ObjectPosition *motion, SpriteFrameState *output);
+void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, SpriteFrameState *output);
 
 
 /* Zero-terminated entry list shared by the quarter-turn and timed-countdown
@@ -131,9 +122,9 @@ s32 check_town_target_and_callback(const void *object);
 #include "records/Rec_D_80082D58.h"
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index);
 void initialize_mother_event_actor(TownObjectRecord *actor, struct ObjectPosition *state, SpriteFrameState *init_param);
-void set_bounce_velocity(OwnerCallbackObject *object, ObjectPosition *position, SpriteFrameState *unused_output);
-void move_object_velocity(OwnerCallbackObject *owner, ObjectPosition *position, SpriteFrameState *unused_output);
-void step_falling_object(OwnerCallbackObject *entity, ObjectPosition *motion, SpriteFrameState *output);
+void set_bounce_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_output);
+void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_output);
+void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *output);
 void set_record_data_pointer(TownObjectRecord *record);
 
 void update_person_coordinates(TownObjectRecord *state, ObjectPosition *coords);

@@ -68,7 +68,7 @@ extern s16 get_tile_chebyshev_distance();
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
 extern void update_actor_status_and_mp();
-extern void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *position_in, void *actor_in);
+extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action();
 extern void begin_actor_move_to_target_facing();
 extern void create_tracked_attachment_sprite();

@@ -13,7 +13,10 @@ typedef void (*Callback)(void);
 
 extern s32 generate_random_value(void);
 extern void set_or_clear_actor_status_slot(void *object, s32 attr_a, s16 attr_b);
-extern void initialize_actor_sprite_and_animation(void *object, void *attr_a, void *attr_b, s32 attr_c);
+struct ObjectNodeHeader;
+struct ObjectPosition;
+struct SpriteFrameState;
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *object, struct ObjectPosition *attr_a, struct SpriteFrameState *attr_b, s32 attr_c);
 
 extern void func_8014CE5C(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 volcano_frame_set[];

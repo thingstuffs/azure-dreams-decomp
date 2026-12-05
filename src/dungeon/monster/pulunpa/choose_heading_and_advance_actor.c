@@ -245,14 +245,14 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                 }
             } else if (body->unk_A4.bytes[2] == 0) {
                 body->unk_A4.bytes[2] = 1;
-                body->unk_A4.halves.low.s = ((generate_random_value() & 3) << 10) + 0x200;
+                body->unk_A4.halves.low = ((generate_random_value() & 3) << 10) + 0x200;
             }
         }
     }
     {
         for (move_index = 0; move_index < 8; move_index++) {
             if (body->unk_A4.bytes[2] != 0) {
-                s32 base_heading = body->unk_A4.halves.low.s;
+                s32 base_heading = body->unk_A4.halves.low;
                 if (body->action_state_flags & 2) {
                     y_offset = actor_turn_angle_offsets[move_index];
                     heading = base_heading - y_offset;

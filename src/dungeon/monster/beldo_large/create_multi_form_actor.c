@@ -16,24 +16,6 @@ extern s32 clear_center_tile_flags_when_enabled(void);
 
 extern M2C_UNK beldo_initial_direction_frames;
 
-typedef struct S_80169D28_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x6C];
-    u8 * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0xD];
-    s8 unk_AA;
-    u8 pad_AB[0x1];
-    s8 unk_AC;
-} S_80169D28_1;   /* child in create_multi_form_actor */
-
 
 /* Creates Beldo's multi-form actor when the center-tile check allows it, then initializes its hidden
  * sprite and state. */
@@ -41,7 +23,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
     u8 *result;
     s32 mode;
     ObjectNodeHeader *obj;
-    S_80169D28_1 *child;
+    ActorRecord *child;
     ObjectPosition *first;
     SpriteFrameState *second;
     s16 saved_init_flags;
@@ -61,7 +43,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             beldo_actor_nodes = obj;
             obj->update_callback = &update_actor_callbacks_and_motion;
             child = NODE_BODY(obj);
-            child->unk_13 = 0x38;
+            child->species = 0x38;
             register_node(obj, project_sprite_chain);
             first = obj->position;
             first->z.w.i = saved_value0A;
@@ -71,21 +53,21 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             second->frameTable = &beldo_initial_direction_frames;
             second->tile_y = saved_value25;
             if (mode == 1) {
-                child->unk_14 = child->unk_14 | 0x6000;
-                child->unk_1C = child->unk_1C | 0x6000;
+                child->flags14 = child->flags14 | 0x6000;
+                child->flags1C = child->flags1C | 0x6000;
             } else if (mode >= 2) {
-                child->unk_14 = child->unk_14 | 0x2000;
-                child->unk_1C = child->unk_1C | 0x2000;
+                child->flags14 = child->flags14 | 0x2000;
+                child->flags1C = child->flags1C | 0x2000;
             }
-            child->unk_AC = 0;
+            child->unk_AC.parts.mode = 0;
             second->flags = second->flags | 0x400;
             initialize_actor_sprite_and_animation(obj, first, second, saved_init_flags);
-            child->unk_9A = 0xFF;
-            child->unk_9C = -1;
-            child->unk_8C = beldo_large_action_resume_address;
-            child->unk_AA = 0;
+            child->action_id = 0xFF;
+            child->route_room = -1;
+            child->unk_8C.address = beldo_large_action_resume_address;
+            *(s8 *)&child->unk_AA = 0;
             second->flags = second->flags | 0x80;
-            try_move_actor_to_valid_position((ActorRecord *)child, first, second, (ActorRecord *)result);
+            try_move_actor_to_valid_position(child, first, second, (ActorRecord *)result);
         }
     }
     return result;

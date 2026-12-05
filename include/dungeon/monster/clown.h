@@ -47,17 +47,6 @@ struct ObjectPosition;
 #define NULL 0
 
 
-typedef struct R16_80170878_S_80170878_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x2];
-    s16 unk_92;
-    u8 pad_94[0x6];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} R16_80170878_S_80170878_4;
-
 
 
 

@@ -157,7 +157,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             ActorRecord *player = primary_actor_record;
 
             g_dungeon_status.active_actor = 0;
-            player->unk_A4.halves.high.u--;
+            player->unk_A4.halves.high--;
         }
         advance_status_timers(actor);
         actor->pending_turn_updates--;

@@ -20,7 +20,7 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *targe
 void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
 /* dungeon/player/object/can_entity_gain_level.c */
-u32 check_entity_interaction_compatibility(void *entity, ActorRecord *other_entity);
+u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */

@@ -39,7 +39,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     s32 center_particle_y;
     u8 particle_blue;
     ObjectNodeHeader *child_obj;
-    MapParticleEffect *child_core;
+    TownObjectRecord *child_core;
     ObjectNodeHeader **child_list;
     LitMeshSprite *mesh;
     SpriteFrameState *texture_prim;
@@ -59,7 +59,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     do {
         parent_core->unk_66 = quotient;
     } while (0);
-    parent_core->angle_step = 0;
+    parent_core->work_97 = 0;
     child_index = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(parent_core)->next);
@@ -69,9 +69,9 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             active_flag = parent_core->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
-            child_core->angle = 0;
-            child_core->index = child_index;
-            child_core->active_flag = active_flag;
+            child_core->unk_66 = 0;
+            child_core->work_97 = child_index;
+            child_core->spawn_active = active_flag;
             mesh = (LitMeshSprite *)child_obj->sprite;
             mesh->scale[0] = 0x1000;
             mesh->scale[1] = 0x1000;
@@ -100,8 +100,8 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             active_flag = parent_core->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
-            child_core->index = child_index;
-            child_core->active_flag = active_flag;
+            child_core->work_97 = child_index;
+            child_core->spawn_active = active_flag;
             texture_prim = child_obj->sprite;
             texture_prim->source = map_particle_first_sprite_entries;
             texture_prim->color.c.b = 0x80;
@@ -130,7 +130,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         active_flag = parent_core->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
-        child_core->active_flag = active_flag;
+        child_core->spawn_active = active_flag;
         texture_prim = child_obj->sprite;
         texture_prim->source = map_particle_second_sprite_entries;
         texture_prim->color.c.b = 0x80;
@@ -156,7 +156,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         active_flag = parent_core->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
-        child_core->active_flag = active_flag;
+        child_core->spawn_active = active_flag;
         mesh = (LitMeshSprite *)child_obj->sprite;
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;

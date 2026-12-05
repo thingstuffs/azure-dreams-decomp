@@ -75,14 +75,14 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
             return;
         }
         consume_pending_flag(actor, stats);
-        if (reset_actor_action_state(actor, context, sprite, golem_frame_set_2)) {
+        if (reset_actor_action_state((ActorRecord *)actor, context, sprite, golem_frame_set_2)) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
         if (stats->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, stats);
+            begin_pushed_actor_move((ActorRecord *)actor, context, sprite, (ActorRecord *)stats);
             return;
         }
 

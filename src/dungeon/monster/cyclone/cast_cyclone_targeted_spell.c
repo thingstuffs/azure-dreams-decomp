@@ -167,7 +167,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         set_record_integer_tile_center(transform_arg, sprite->tile_x, sprite->tile_y);
         main_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
-        main_actor->unk_A4.halves.high.u--;
+        main_actor->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         anim->unk_8C.address = dispatch_cyclone_actions;
@@ -182,12 +182,12 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             return;
         }
         sprite->flags &= 0xF7FF;
-        anim->unk_AC.halves.high.u = 8;
+        anim->unk_AC.halves.high = 8;
         anim->action_phase++;
 
     case 2:
-        timer = anim->unk_AC.halves.high.u - 1;
-        anim->unk_AC.halves.high.u = timer;
+        timer = anim->unk_AC.halves.high - 1;
+        anim->unk_AC.halves.high = timer;
         if ((s16)timer > 0) {
             u16 scale;
 
@@ -239,7 +239,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
                         transform_arg->x.w.i += offset.distance[0];
                         transform_arg->y.w.i += offset.distance[1];
                         height_offset = offset.distance[2];
-                        anim->unk_B0.halves.high.u = height_offset;
+                        anim->unk_B0.halves.high = height_offset;
                         anim->height_offset.parts.high =
                             transform_arg->z.w.i - actor->ground_height +
                             (s16)height_offset / 2;
@@ -260,32 +260,32 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
 
             next_state = anim->action_phase;
             timer = 8;
-            anim->unk_AC.halves.high.u = timer;
+            anim->unk_AC.halves.high = timer;
             next_state++;
             anim->action_phase = next_state;
             return;
         }
 
     case 3:
-        timer = anim->unk_AC.halves.high.u - 1;
-        anim->unk_AC.halves.high.u = timer;
+        timer = anim->unk_AC.halves.high - 1;
+        anim->unk_AC.halves.high = timer;
         if ((s16)timer >= 0) {
             u16 scale;
 
             scale = sprite->scale_y + 0x100;
             sprite->scale_y = scale;
             sprite->scale_x = scale;
-            anim->height_offset.parts.high += (s16)anim->unk_B0.halves.high.u >> 4;
+            anim->height_offset.parts.high += anim->unk_B0.halves.high >> 4;
             return;
         }
-        anim->unk_AC.halves.high.u = 4;
+        anim->unk_AC.halves.high = 4;
         anim->action_state_flags |= 0x80;
         anim->action_phase++;
         return;
 
     case 4:
-        timer = anim->unk_AC.halves.high.u - 1;
-        anim->unk_AC.halves.high.u = timer;
+        timer = anim->unk_AC.halves.high - 1;
+        anim->unk_AC.halves.high = timer;
         if ((s16)timer >= 0) {
             return;
         }
@@ -298,25 +298,25 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             u8 next_state;
 
             next_state = anim->action_phase;
-            anim->unk_AC.halves.high.u = timer;
+            anim->unk_AC.halves.high = timer;
             next_state++;
             anim->action_phase = next_state;
             return;
         }
 
     case 5:
-        timer = anim->unk_AC.halves.high.u - 1;
-        anim->unk_AC.halves.high.u = timer;
+        timer = anim->unk_AC.halves.high - 1;
+        anim->unk_AC.halves.high = timer;
         if ((s16)timer <= 0) {
             return;
         }
         actor->flags1C |= 0x10000000;
         sprite->flags |= 0xC;
         sprite->tpage_abr |= 0x20;
-        sprite->color.c.r -= sprite->color.c.r / (s16)anim->unk_AC.halves.high.u;
-        sprite->color.c.g -= sprite->color.c.g / (s16)anim->unk_AC.halves.high.u;
-        sprite->color.c.b -= sprite->color.c.b / (s16)anim->unk_AC.halves.high.u;
-        if (anim->unk_AC.halves.high.s != 1) {
+        sprite->color.c.r -= sprite->color.c.r / anim->unk_AC.halves.high;
+        sprite->color.c.g -= sprite->color.c.g / anim->unk_AC.halves.high;
+        sprite->color.c.b -= sprite->color.c.b / anim->unk_AC.halves.high;
+        if (anim->unk_AC.halves.high != 1) {
             return;
         }
         {
@@ -324,15 +324,15 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
 
             next_state = anim->action_phase;
             timer = 8;
-            anim->unk_AC.halves.high.u = timer;
+            anim->unk_AC.halves.high = timer;
             next_state++;
             anim->action_phase = next_state;
             return;
         }
 
     case 6:
-        timer = anim->unk_AC.halves.high.u - 1;
-        anim->unk_AC.halves.high.u = timer;
+        timer = anim->unk_AC.halves.high - 1;
+        anim->unk_AC.halves.high = timer;
         if ((s16)timer > 0 && !(sprite->flags & 0x8000)) {
             return;
         }
@@ -344,7 +344,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             u32 child_flags;
 
             pool_flags = D_800814A0;
-            anim->unk_AC.halves.low.s = 0;
+            anim->unk_AC.halves.low = 0;
             anim->unk_A4.value = 0;
             anim->height_offset.value = 0;
             active_child = ((S_80172FC0_0 *)anim)->unk_A0;

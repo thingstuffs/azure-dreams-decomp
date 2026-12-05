@@ -4,7 +4,6 @@
 #include "common.h"
 #include "shared/dir_step.h"
 #include "m2c_compat.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level.h"
@@ -21,7 +20,7 @@
 
 
 /* Updates the actor's position and facing relative to its parent. */
-s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor_body) {
+s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, void *actor_body) {
 
     ActorRecord *actor = (ActorRecord *)actor_body;
     SVECTOR offset;
@@ -44,7 +43,7 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
     void *parent_body;
     ActorRecord *parent_rotation;
 
-    tile->unk_06 = 0;
+    sprite->depth_bias = 0;
     phase = state->action_phase;
     if (phase != 0) {
         if (phase != 1) {
@@ -64,36 +63,36 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
         update_actor_status_and_mp(actor);
     }
     if (actor->flags1C & 0x200000) {
-        begin_actor_throw_from_attachment(state, position, tile, actor);
+        begin_actor_throw_from_attachment(state, position, sprite, actor);
         return 0;
     }
     parent_body = actor->target;
     parent_data = NODE_HEADER(parent_body)->sprite;
     parent_position = NODE_HEADER(parent_body)->position;
-    tile->unk_24 = (u8) parent_data->tile_x;
-    tile->unk_25 = (u8) parent_data->tile_y;
+    sprite->tile_x = (u8) parent_data->tile_x;
+    sprite->tile_y = (u8) parent_data->tile_y;
     if (!(actor->flags1C & ACTOR_LIFTED)) {
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
         facing = actor->target->facing;
         actor->movement_facing = facing;
-        tile->unk_24 = (u8) (parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7]);
-        tile->unk_25 = (u8) (parent_data->tile_y + (u8)dir_step_y[(actor->movement_facing >> 9) & 7]);
-        set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
+        sprite->tile_x = (u8) (parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7]);
+        sprite->tile_y = (u8) (parent_data->tile_y + (u8)dir_step_y[(actor->movement_facing >> 9) & 7]);
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), actor->ground_height - 0x20);
         if (ground_height < 0x200) {
             state->height_offset.parts.high = 0;
             actor->ground_height = ground_height;
         }
-        if ((find_valid_nearby_position(actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
-            tile->unk_24 = dest_x;
-            tile->unk_25 = dest_y;
-            set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
+        if ((find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) << 0x10) != 0) {
+            sprite->tile_x = dest_x;
+            sprite->tile_y = dest_y;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             flags = actor->flags1C | ACTOR_REFRESH_GROUND;
             actor->flags1C = flags;
-            tile_x = tile->unk_24;
-            tile_y = tile->unk_25;
+            tile_x = sprite->tile_x;
+            tile_y = sprite->tile_y;
             tile_mask = 0x3000;
             if (flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = 0x300;
@@ -102,8 +101,8 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
             actor->movement_queue_state = 0;
             return 1;
         }
-        set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
-        try_move_actor_to_valid_position(state, position, (SpriteFrameState *)tile, actor);
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        try_move_actor_to_valid_position(state, position, sprite, actor);
         return 0;
     }
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
@@ -112,7 +111,7 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
         parent_height = actor->target->ground_height;
         actor->ground_height = parent_height;
         state->height_offset.parts.high = (s16) (((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8);
-        tile->unk_06 = 0x10;
+        sprite->depth_bias = 0x10;
         actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
         parent_rotation = actor->target;
         prev_parent_angle = actor->movement_facing;

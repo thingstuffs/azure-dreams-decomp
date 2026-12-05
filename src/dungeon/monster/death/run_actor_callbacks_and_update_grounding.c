@@ -267,6 +267,6 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
     }
     motion->z.w.i = entity_base->ground_height +
                              body->height_offset.parts.high -
-                             body->unk_A4.halves.high.u;
+                             body->unk_A4.halves.high;
     sprite->flags |= 0x40;
 }

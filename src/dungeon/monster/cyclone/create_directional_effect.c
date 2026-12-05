@@ -55,7 +55,7 @@ s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, Sprit
         direction_state = &effect->tail;
         biased_angle = angle;
         direction_state->direction_index = (s16) (((angle % 4096) << 0x10) >> 0x19);
-        direction_state->base_clut = body->unk_B0.halves.low.u;
+        direction_state->base_clut = body->unk_B0.halves.low;
         sprite = effect->header.sprite;
         sprite->animation_resource = render_source->animation_resource;
         sprite->flags |= 0x100;

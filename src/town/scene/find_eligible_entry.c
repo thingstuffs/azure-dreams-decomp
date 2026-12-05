@@ -3,9 +3,8 @@
 #include "town/player/script_flags.h"
 
 /* Return the first choice whose flag is clear and whose predicate returns zero. */
-s32 find_eligible_entry(void *context, s32 unused_group_bits)
+s32 find_eligible_entry(TownObjectSet *set, s32 unused_group_bits)
 {
-    TownObjectSet *set = context;
     s32 *flag_page;
     s32 entry_index;
 

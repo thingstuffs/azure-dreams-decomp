@@ -31,7 +31,7 @@ struct Owner_800A48F0;
 /* Applies an interaction to an entity and displays the outcome. */
 s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 mode) {
     void *current_entity = (dungeon_actor_ring_anchor);
-    void *target = entity;
+    ActorRecord *target = entity;
     s32 special_case = 0;
     register s32 original_id;
     void *message_handle;

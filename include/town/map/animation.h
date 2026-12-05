@@ -75,20 +75,8 @@ typedef struct ShortLivedSpawnerObject {
     s16 count;
 } ShortLivedSpawnerObject;
 
-/* initialize_white_points_effect installs the phase callback and
- * clears these fields; completion clears the linked activity byte. */
-typedef struct TownMapPhaseObject {
-    u8 pad_00[0x66];
-    s16 height_bias;
-    TownMapAnimHalf phase;
-    u8 pad_6A[2];
-    TownMapAnimHalf ticks;
-    u8 pad_6E[0x29];
-    s8 radius_bias;
-    s8 *activity;
-} TownMapPhaseObject;
-
 struct ObjectPosition;
+struct TownObjectRecord;
 struct SpriteFrameState;
 
 /* Node update callback installed by spawn_burst_particles_around_origin. */
@@ -96,7 +84,7 @@ void update_effect_motion_size_and_brightness(void *effect_fields, struct Object
 
 void update_falling_object(TownMapFallingObject *object);
 void spawn_randomized_timed_objects(TownMapSpawnState *source);
-void update_four_phase_animation(TownMapPhaseObject *entity, ObjectPosition *context);
+void update_four_phase_animation(struct TownObjectRecord *object, ObjectPosition *context);
 
 /* Callback entry points. */
 void advance_building_animation_frame(BuildingSelectionHandlerBody *state);

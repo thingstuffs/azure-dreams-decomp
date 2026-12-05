@@ -254,6 +254,6 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     }
     motion->z.w.i = entity_base->ground_height +
                      entity->height_offset.parts.high -
-                     entity->unk_A4.halves.high.s;
+                     entity->unk_A4.halves.high;
     sprite->flags |= 0x40;
 }

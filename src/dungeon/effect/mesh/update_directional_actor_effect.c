@@ -59,8 +59,8 @@ void update_directional_actor_effect(TargetTintWork *state_data)
                 *(void **)(resident_globals_page + 0x14A8);
 
             state->timer = 0x12;
-            result = manager->unk_A4.halves.high.u - 1;
-            manager->unk_A4.halves.high.u = result;
+            result = (unsigned short)manager->unk_A4.halves.high - 1;
+            manager->unk_A4.halves.high = result;
         }
         result = read_sound_mode_blocking_status(4);
         if (result != 2) {

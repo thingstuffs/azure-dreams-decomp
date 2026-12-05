@@ -745,7 +745,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
         }
         player_2 = primary_actor_record;
         effect->countdown = 33;
-        player_2->unk_A4.halves.high.u = player_2->unk_A4.halves.high.u - 1;
+        player_2->unk_A4.halves.high = player_2->unk_A4.halves.high - 1;
         (*(u8 *)&player_2->unk_A8) = effect->spell.spell_id;
         player = primary_actor_record;
         heading = player->facing;

@@ -224,7 +224,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
         state->wait_object = NULL;
         return;
     case 14:
-        begin_deferred_item_action(state, context, sprite, actor);
+        begin_deferred_item_action(&state->actor, context, sprite, actor);
         state->wait_object = NULL;
         goto block_64;
     case 12:

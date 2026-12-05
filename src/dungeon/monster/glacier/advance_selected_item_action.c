@@ -147,7 +147,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
             inner_active_actor = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (inner_active_actor->unk_A4.halves.high.u)--;
+            (inner_active_actor->unk_A4.halves.high)--;
         }
         advance_status_timers(actor);
         (actor->pending_turn_updates)--;

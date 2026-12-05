@@ -10,19 +10,19 @@
 #include "engine/menu.h"
 
 /* Initialize the record and active flag, then install the object handler. */
-void start_item_object_motion(S_800A022C_2 *object, S_800A022C_0 *state, ObjectPosition *record, struct SpriteFrameState *unused_render) {
-    state->unk_15 = 1;
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_render) {
+    state->scene_active = 1;
     record->velocity_x.v = 0;
     record->velocity_y.v = 0;
     record->velocity_z.v = 0xFFF20000;
     add_motion_deltas_to_position(record);
-    object->unk_50 = &D_8009BC44;
+    object->state_callback.as_pm = &D_8009BC44;
 }
 
 /* Creates an object at the supplied position and initializes its graphics and state. */
 void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     u8 type;
-    S_800A027C_4 *state;
+    TownObjectRecord *state;
     SpriteFrameState *render;
     ObjectPosition *coords;
     ProjectileObject *object;
@@ -40,26 +40,26 @@ void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     render->scale_y = 0x1000;
     render->scale_x = 0x1000;
     render->color.word = 0x808080;
-    state->unk_48 = 0;
-    state->unk_98 = 0;
-    state->unk_93 = 0;
-    state->unk_4C = (u8) config->unk_00;
-    state->unk_4D = (u8) config->unk_01;
+    state->creation_argument = 0;
+    state->spawn_active = 0;
+    state->shared_animation = 0;
+    state->item_subtype = (u8) config->unk_00;
+    state->item_kind = (u8) config->unk_01;
     state->unk_4E = (u8) config->unk_02;
     state->unk_4F = (u8) config->unk_03;
     init_scene_node_mode_4(state, coords, &item_object_bounds);
     initialize_optional_object_state(state, coords, render, &item_object_state_handlers);
-    type = state->unk_4D;
+    type = state->item_kind;
     if (type == 0x12) {
-        state->unk_0C = &tall_item_object_bounds;
+        (*(void **)((u8 *)state + 0xC)) = &tall_item_object_bounds;
     }
-    if (type == 0x12 && type == state->unk_4D) {
+    if (type == 0x12 && type == state->item_kind) {
         render->source = &item_effect_descriptor;
     } else {
-        render->source = lookup_item_category_mapped_value(state->unk_4D, state->unk_4C);
+        render->source = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
     }
     object->update_callback = &dispatch_object_or_switch_alternate_state;
-    start_item_object_motion((S_800A022C_2 *)state, (S_800A022C_0 *)state, coords, render);
+    start_item_object_motion(state, state, coords, render);
 
     return object;
 }

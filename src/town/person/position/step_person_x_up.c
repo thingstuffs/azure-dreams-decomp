@@ -5,7 +5,7 @@ void step_person_x_up(TownObjectRecord *object, ObjectPosition *position, Sprite
 {
     position->z.w.i = get_clamped_transform_coordinate(position);
     object->timer--;
-    if ((s16)object->timer < 0) {
+    if (object->timer < 0) {
         apply_object_setup_and_update(object, position, output);
     } else {
         position->x.v += 0x20000;

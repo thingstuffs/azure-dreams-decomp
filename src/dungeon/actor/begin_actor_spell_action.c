@@ -51,9 +51,9 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
             ((((s16)object->action_flags) & 0x3FFF) >= 5)) {
             special_action = 1;
             if (((((S_800AAF00_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_98 & 0x3000) == 0x2000) &&
-                (dungeon_actor_ring_anchor->unk_A4.halves.high.u == 0)) {
+                ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 0)) {
                 dungeon_actor_ring_anchor->action_state_flags |= 0x1000;
-                dungeon_actor_ring_anchor->unk_A4.halves.high.u++;
+                dungeon_actor_ring_anchor->unk_A4.halves.high++;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             } else {
                 advance_status_timers(object);

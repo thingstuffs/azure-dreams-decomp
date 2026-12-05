@@ -162,7 +162,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         body->unk_8C.address = &death_action_resume_address;
@@ -331,7 +331,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             select_sprite_entry(sprite, anim_table[direction], 2);
             sprite->frame_ticks = 1;
             saved_a4 = body->unk_A4.value;
-            body->unk_A4.halves.high.u = 0;
+            body->unk_A4.halves.high = 0;
             /* BYTES: this action handler clears or keeps its +0xB8 action scratch as one halfword (sh/lhu) over the two bytes ActorRecord declares there (kewne uses them as two bytes) */
             *(u16 *)&body->unk_B8 = 0;
             body->unk_AC.value = 0;

@@ -80,12 +80,12 @@ BODY_STORAGE void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = stealth_behavior_entry;
-        actor->unk_A4.halves.low.s = -1;
+        actor->unk_A4.halves.low = -1;
         if (mode != 0) {
-            actor->unk_A4.halves.high.s = 0;
+            actor->unk_A4.halves.high = 0;
         } else {
             object_base = NODE_HEADER(actor);
-            actor->unk_A4.halves.high.s = 1;
+            actor->unk_A4.halves.high = 1;
             part1->tpage_abr = 0x60;
             part1->flags |= 0xC;
             part1->clut -= 0x80;

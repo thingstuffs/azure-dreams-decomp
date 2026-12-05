@@ -7,7 +7,7 @@
 /* Decrement the countdown, setting completion flags on expiry or advancing the position. */
 #include "town/person/timed_actor_motion_g00677.h"
 
-void slide_until_countdown_expires(TownObjectRecord *object, s32 *position) {
+void slide_until_countdown_expires(TownObjectRecord *object, ObjectPosition *position) {
     u16 countdown;
 
     countdown = object->timer - 1;
@@ -16,6 +16,6 @@ void slide_until_countdown_expires(TownObjectRecord *object, s32 *position) {
         NODE_HEADER(object)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     } else {
-        *position += 0xFFEAAAAB;
+        position->x.v += 0xFFEAAAAB;
     }
 }

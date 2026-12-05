@@ -18,17 +18,6 @@ typedef s32 M2C_UNK;
 
    /* part_b in func_8014C854 */
 
-typedef struct S_8014C854_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x7];
-    s16 unk_A4;
-} S_8014C854_4;   /* actor in func_8014C854 */
-
 extern s32 generate_random_value(void);
 extern u8 D_8014CA30[];
 extern M2C_UNK D_8014CE5C;

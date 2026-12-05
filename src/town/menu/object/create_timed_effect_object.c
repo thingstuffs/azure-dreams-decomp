@@ -11,7 +11,7 @@ struct IntVector3;        /* extern */
 
 /* Creates an object, copies its source data fields, and initializes its state. */
 void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source) {
-    BoundsExpiryObject *objectState;
+    TownObjectRecord *objectState;
     ObjectNodeHeader *createdObject;
     SpriteFrameState *objectData;
 

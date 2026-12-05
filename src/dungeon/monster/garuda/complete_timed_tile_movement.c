@@ -49,7 +49,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         select_sprite_entry(sprite, D_801748A0[facing_index & 7], 0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_B0.halves.low.s = 5;
+        action->unk_B0.halves.low = 5;
         action->unk_A0.value = 0;
         action->action_phase++;
         break;
@@ -63,13 +63,13 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         select_sprite_entry(sprite, D_801748A8[facing_index & 7], 0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_B0.halves.low.s = 5;
+        action->unk_B0.halves.low = 5;
         action->unk_A0.value = 0;
         action->height_offset.value -= 0x400000;
         action->action_phase++;
                         /* fall through */
     case 2:
-        move_ticks = action->unk_B0.halves.low.s;
+        move_ticks = action->unk_B0.halves.low;
         action->height_offset.value -= action->unk_A0.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
@@ -82,18 +82,18 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
             world_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - world_y) << 16) /
-                action->unk_B0.halves.low.s;
+                action->unk_B0.halves.low;
 
-            arc_base = (0 - rsin(action->unk_B0.halves.low.s * 0x199)) << 10;
+            arc_base = (0 - rsin(action->unk_B0.halves.low * 0x199)) << 10;
             action->unk_A0.value = arc_base + (arc_base >> 1);
         }
 
         height_offset = action->height_offset.value;
         arc_offset = action->unk_A0.value;
-        next_move_ticks = action->unk_B0.halves.low.u;
+        next_move_ticks = (unsigned short)action->unk_B0.halves.low;
         height_offset += arc_offset;
         next_move_ticks -= 1;
-        action->unk_B0.halves.low.u = next_move_ticks;
+        action->unk_B0.halves.low = next_move_ticks;
         action->height_offset.value = height_offset;
         if ((next_move_ticks << 16) < 0) {
 

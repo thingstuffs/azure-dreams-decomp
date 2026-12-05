@@ -88,9 +88,9 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 
             begin_actor_move_to_target_facing(actor, action_ctx, anim, entity);
             stat_value = actor->height_offset.parts.high;
-            stat_delta = actor->unk_A4.halves.high.u;
-            actor->unk_A4.halves.high.u = 0;
-            actor->unk_AC.halves.low.u = 0;
+            stat_delta = actor->unk_A4.halves.high;
+            actor->unk_A4.halves.high = 0;
+            actor->unk_AC.halves.low = 0;
             actor->height_offset.parts.high = stat_value - stat_delta;
             func_80174520(actor, action_ctx, anim, entity);
             return;

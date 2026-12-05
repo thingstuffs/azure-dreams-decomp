@@ -15,8 +15,8 @@ typedef struct {
 } TownRecord;
 
 extern s32 project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
-extern s32 classify_object_against_bounds(void *object, struct ObjectPosition *position);
 #include "engine/node.h"
+#include "town/menu.h"
 extern s32 D_800D0E40[3];
 
 extern s32 dish_counter;

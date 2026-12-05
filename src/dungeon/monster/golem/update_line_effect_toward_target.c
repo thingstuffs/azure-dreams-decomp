@@ -265,7 +265,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
                 if (actor->unk_AC.parts.effect_state == 2) {
                     ActorRecord *source = motion->source_actor;
                     resolve_attack_damage_and_effects(source, motion->owner_sprite,
-                                  source->facing, actor->unk_AC.halves.low.s);
+                                  source->facing, actor->unk_AC.halves.low);
                 }
             }
             trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps + 1);

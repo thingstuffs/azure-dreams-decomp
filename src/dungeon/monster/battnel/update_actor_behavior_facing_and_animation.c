@@ -82,7 +82,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
             if (sprite->frameTable != battnel_direction_frames) {
                 s32 anim_delay = 10;
 
-                actor->unk_A4.halves.low.s = anim_delay;
+                actor->unk_A4.halves.low = anim_delay;
                 (sprite->frameTable) = battnel_idle_transition_direction_frames;
                 select_sprite_entry(sprite,
                     battnel_idle_transition_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
@@ -223,12 +223,12 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
     if (sprite->frameTable == anim_table) {
         return;
     }
-    anim_ticks = actor->unk_A4.halves.low.u - 1;
-    actor->unk_A4.halves.low.s = anim_ticks;
+    anim_ticks = actor->unk_A4.halves.low - 1;
+    actor->unk_A4.halves.low = anim_ticks;
     if (anim_ticks > 0) {
         return;
     }
-    actor->unk_A4.halves.low.s = -1;
+    actor->unk_A4.halves.low = -1;
 
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,

@@ -97,7 +97,7 @@ void build_object_set_and_select_lists(TownObjectSet *records, void *ost_w, void
                     record = (void *)((u32)(record_index * 0x1C) + (unsigned long)records);
                     if (record->unk_08 != 0) {
                         data_page->scene_root->unk_14 = record_index;
-                        variant_index = find_eligible_entry(record, group_bits);
+                        variant_index = find_eligible_entry((TownObjectSet *)record, group_bits);
                         updated_flags = (record->unk_00 & ~0xFF) |
                                    (variant_index & 0xFF);
                         record->unk_00 = updated_flags;

@@ -66,7 +66,7 @@ s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFra
     body->action_phase = 0;
     body->unk_8C.word = 0;
     g_dungeon_status.active_actor = entity;
-    body->unk_A4.halves.high.s = 0;
+    body->unk_A4.halves.high = 0;
     body->action_state_flags = (u16) ((body->action_state_flags | 0x2000) & 0xEFFF);
     g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x400);
     process_unflagged_linked_entries_alt(entity->unk_5C);

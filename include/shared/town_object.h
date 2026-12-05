@@ -51,20 +51,20 @@ typedef struct TownObjectRecord {
     /* 0x40 */ s32 index_slot;
     /* 0x44 */ s32 **handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */
     /* 0x48 */ s32 creation_argument; /* creation argument word stored by spawn_town_entry_object */
-    /* 0x4C */ u8 item_subtype;
-    /* 0x4D */ u8 item_kind;
+    /* 0x4C */ u8 item_subtype; /* The id half of one kind/id pair: the item id within its category for window and shop items; event objects test the same encoding, and the emote and falling objects store it. */
+    /* 0x4D */ u8 item_kind; /* The kind half of the same pair: the item category of window and shop items; event objects test it, and the emote and falling objects store it. */
     /* 0x4E */ u8 unk_4E;
     /* 0x4F */ u8 unk_4F;
     /* 0x50 */ union { void * as_pm; void * as_pv; s32 as_s32; } state_callback;   /* opaque handler address and alternate pointer/word views; callable views retain their contracts */
-    /* 0x54 */ void * handler; /* stored handler address; callable views retain their own contracts */
+    /* 0x54 */ void * handler; /* A routine: the per-tick countdown routine of person objects, the landing routine of positioned sprite objects, the unlink routine of carried objects (callable views retain their own contracts). */
     /* 0x58 */ void *state_handlers; /* Person states and event scripts use different callback signatures. */
     /* 0x5C */ TownIndexedHandler *indexed_handlers; /* dispatch_record_handler indexes this table for IDs starting at 0x16. */
     /* 0x60 */ s32 slot;
     /* 0x64 */ u16 direction_count;
     /* 0x66 */ s16 unk_66; /* Particle angle, spin speed, or map-state table index, depending on the handler. */
-    /* 0x68 */ u16 phase;
+    /* 0x68 */ s16 phase;
     /* 0x6A */ u16 sequence_step;
-    /* 0x6C */ u16 timer;
+    /* 0x6C */ s16 timer;
     /* 0x6E */ u16 origin_heading; /* facing angle seeded at creation (the same town_facing_angles entry as +0x72) */
     /* 0x70 */ u8 bounds_index;
     /* 0x71 */ u8 flip_inverted;
@@ -85,9 +85,9 @@ typedef struct TownObjectRecord {
     /* 0x94 */ s8 state_index;
     /* 0x95 */ u8 item_slot;
     /* 0x96 */ u8 variant;
-    /* 0x97 */ s8 angle_step;
+    /* 0x97 */ s8 work_97; /* Per-kind work byte: the spin step of a map particle parent and of a spinning object, the child index of particle children and random-angle effects, the radius of the four-phase animation and the white points. */
     /* 0x98 */ u8 *spawn_active; /* Scene spawns retain the entry at its active byte. Door and particle children borrow that byte. */
-    /* 0x9C */ s32 parent;
+    /* 0x9C */ struct TownObjectRecord *parent; /* particle children hold the effect that spawned them */
     /* 0xA0 */ s32 unk_A0;
     /* 0xA4 */ s32 unk_A4;
     /* 0xA8 */ s32 unk_A8;

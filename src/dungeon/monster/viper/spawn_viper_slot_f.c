@@ -70,7 +70,7 @@ void *spawn_viper(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
         call_a1 = obj;
-        initialize_actor_sprite_and_animation(call_a1, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &func_8016AE94;

@@ -59,19 +59,6 @@ typedef struct R06_8017087C_S_8017087C_4 {
     u8 pad_9B[0x9];
     void * unk_A4;
 } R06_8017087C_S_8017087C_4;
-typedef struct R06_8017087C_S_8017087C_5 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x2];
-    s16 unk_92;
-    u8 pad_94[0x4];
-    u16 unk_98;
-    u8 pad_9A[0x2];
-    s8 unk_9C;
-    u8 pad_9D[0x1];
-    s16 unk_9E;
-} R06_8017087C_S_8017087C_5;
-
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 typedef struct R06_80170BB8_S_80170BB8_2 {
     u8 pad_00[0xC];

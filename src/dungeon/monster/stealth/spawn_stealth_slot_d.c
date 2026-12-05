@@ -18,7 +18,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
     void *objectBaseForCallbacks;
     SpriteFrameState *data0C;
     ObjectPosition *data08;
-    S_8015E854_4 *objectState;
+    ActorRecord *objectState;
     ObjectNodeHeader *objectBase;
     ActorRecord *result;
     void *body;
@@ -36,7 +36,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
         data08->z.w.i = value0A;
         data0C = objectBase->sprite;
         data0C->tile_y = value25;
-        objectState = body;
+        objectState = (ActorRecord *)body;
         data0C->frameTable = stealth_slot_d_direction_frames;
         modeBits = mode & 3;
         data0C->tile_x = value24;
@@ -57,22 +57,22 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
             optionValue = generate_random_value() & 3;
         }
         initialize_actor_sprite_and_animation(objectBase, data08, data0C, mode);
-        objectState->unk_9A = 0xFF;
-        objectState->unk_9C = -1;
-        objectState->unk_8C = func_8015EF74;
-        objectState->unk_A4 = -1;
+        objectState->action_id = 0xFF;
+        objectState->route_room = -1;
+        objectState->unk_8C.address = func_8015EF74;
+        objectState->unk_A4.halves.low = -1;
         if (optionValue != 0) {
-            objectState->unk_A6 = 0;
+            objectState->unk_A4.halves.high = 0;
         } else {
             objectBaseForCallbacks = (u8 *)objectState - 0x20;
-            objectState->unk_A6 = 1;
+            objectState->unk_A4.halves.high = 1;
             data0C->tpage_abr = 0x60;
             data0C->flags |= 0xC;
             data0C->clut -= 0x80;
             unlink_node(objectBaseForCallbacks);
             retire_tracked_effect_by_id(objectBaseForCallbacks);
         }
-        try_move_actor_to_valid_position((ActorRecord *)objectState, data08, data0C, result);
+        try_move_actor_to_valid_position(objectState, data08, data0C, result);
     }
     return result;
 }

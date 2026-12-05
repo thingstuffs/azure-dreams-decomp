@@ -44,7 +44,7 @@ void initialize_midpoint_tracking(struct TownCameraState *state);
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* retire_record_when_status_clear.c */
-void retire_record_when_status_clear(void *record);
+void retire_record_when_status_clear(TownObjectRecord *record);
 
 /* select_flag_test_page_and_redraw_grid.c */
 s32 select_flag_test_page_and_redraw_grid(void);
@@ -53,7 +53,7 @@ s32 select_flag_test_page_and_redraw_grid(void);
 void store_state_and_update_grid_center(s8 state);
 
 /* spin_object_until_outside_bounds.c */
-void spin_object_until_outside_bounds(void *object, ObjectPosition *position);
+void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position);
 
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state);

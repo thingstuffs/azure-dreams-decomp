@@ -186,10 +186,9 @@ typedef struct {
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "records/Rec_D_800FE490.h"
-struct FallingObjectState;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void func_800C8D34(struct FallingObjectState *object, ObjectPosition *context, SpriteFrameState *sprite);
+void func_800C8D34(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
 struct TownMotionListNode;
 struct CollisionBounds;
 void init_secondary_list_record(struct TownMotionListNode *record, ObjectPosition *position, struct CollisionBounds *bounds);
@@ -251,7 +250,7 @@ s32 blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
 void init_scene_node_mode_4(void *record, struct ObjectPosition *position, void *bounds);
 void set_dispatch_mode_two(s32 state_input);
-s32 find_eligible_entry(void *context, s32 unused_group_bits);
+s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
 s32 get_min_surface_probe_capped(ObjectPosition *source, s32 *out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
@@ -282,7 +281,7 @@ s32 is_next_entry_zero_after_skipping_80700ce8(s32 list_index);
 s32 *select_alternate_data_for_conditions(s32 **out_data);
 
 struct TownInput;
-void initialize_falling_object_sprite(struct FallingObjectState *object, ObjectPosition *context, SpriteFrameState *sprite);
+void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
 s32 match_input_low_bits_to_state(struct TownInput *input);
 s32 is_player_in_target_region(void);
 s32 find_first_enabled_paired_entry(void);

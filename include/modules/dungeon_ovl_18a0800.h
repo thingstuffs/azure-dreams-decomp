@@ -21,7 +21,7 @@ void *create_brightening_follower(TrackingEffect *,ObjectPosition *,s16,ActorRec
 void advance_sprite_every_other_tick(SparkBurstEffectBody *,struct ObjectPosition *,SpriteFrameState *);
 void *create_spark_burst_effect(ObjectPosition *);
 
-void *spawn_ring_effects(void *,s16);
+void *spawn_ring_effects(ObjectPosition *,s16);
 struct TravelSpriteEffectBody;
 void move_and_fade_effect(struct TravelSpriteEffectBody *,ObjectPosition *,SpriteFrameState *);
 struct JitteredSparkEffectBody;

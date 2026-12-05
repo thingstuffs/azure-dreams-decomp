@@ -15,7 +15,7 @@
 void initialize_enabled_scene_object(void) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    s8 *state;
+    TownObjectRecord *state;
     s32 *saved_position;
     void *object_resource;
     s32 *default_position;
@@ -39,7 +39,7 @@ void initialize_enabled_scene_object(void) {
             object_resource = object->sprite;
             saved_position = bike_saved_position;
             position->x.v = bike_saved_position[0];
-            state = ((s8 *)object) + 0x20;
+            state = NODE_BODY(object);
             position->y.v = saved_position[1];
             position->z.v = saved_position[2];
             position->z.w.i = query_lowered_transform_position(position);
@@ -58,11 +58,11 @@ void initialize_enabled_scene_object(void) {
             }
 
             position_y = position->y.v;
-            *(s32 *)(state + 0xA4) = position_y;
-            *(s32 *)(state + 0xA0) = position_y;
+            state->unk_A4 = position_y;
+            state->unk_A0 = position_y;
             init_scene_list_node(state, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
-            initialize_object_entries((TownObjectRecord *)state, object_resource, (s32 *)D_80100E24_R);
+            initialize_object_entries(state, object_resource, (s32 *)D_80100E24_R);
             NODE_HEADER(state)->update_callback = D_800A6684;
             set_flagged_entry_values((u32 *)bicycle_flagged_entry_lists, 0);
         }

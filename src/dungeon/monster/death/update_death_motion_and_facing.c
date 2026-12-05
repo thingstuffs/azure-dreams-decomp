@@ -268,6 +268,6 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     }
     motion->z.w.i = entity_base->ground_height +
                              body->height_offset.parts.high -
-                             body->unk_A4.halves.high.u;
+                             body->unk_A4.halves.high;
     sprite->flags |= 0x40;
 }

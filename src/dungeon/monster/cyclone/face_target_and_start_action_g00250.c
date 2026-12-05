@@ -79,7 +79,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     x_step = (s16 *)((u8 *)dir_step_x + step_offset);
-    action_state->unk_B0.halves.high.u = 0;
+    action_state->unk_B0.halves.high = 0;
     call_direction = direction;
 
     do {
@@ -88,12 +88,12 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         s32 floor_x;
         s32 floor_y;
 
-        action_state->unk_B0.halves.high.u++;
+        action_state->unk_B0.halves.high++;
         if ((check_layer_offset_height((try_x << 6) & 0xFFC0,
                            (try_y << 6) & 0xFFC0,
                            actor->ground_height, call_direction << 9)
              << 16) != 0) {
-            action_state->unk_B0.halves.high.u--;
+            action_state->unk_B0.halves.high--;
             return 2;
         }
 
@@ -105,11 +105,11 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
                               floor_y,
                               actor->ground_height - 0x20);
         if (floor_height >= 0x201) {
-            action_state->unk_B0.halves.high.u--;
+            action_state->unk_B0.halves.high--;
             return 3;
         }
         if ((u16)(floor_height - actor->ground_height + 0x3F) >= 0x7F) {
-            action_state->unk_B0.halves.high.u--;
+            action_state->unk_B0.halves.high--;
             return 3;
         }
 

@@ -13,7 +13,7 @@
 /* Creates a positioned object and initializes its state and sprite. */
 ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id) {
     ObjectNodeHeader *object;
-    EmoteCallbackObject *object_state;
+    TownObjectRecord *object_state;
     ObjectPosition *transform;
     SpriteFrameState *sprite;
 
@@ -30,8 +30,8 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
     transform->velocity_x.v = emote_initial_xy_velocity;
     transform->velocity_y.v = ((ObjectPosition *)(&emote_initial_xy_velocity))->y.v;
     object->update_callback = &invoke_emote_object_callback;
-    object_state->on_ground = on_ground;
-    object_state->frame = 2;
+    object_state->handler = on_ground;
+    object_state->unk_90 = 2;
     load_emote_launch_velocity(object_state, transform, sprite);
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;
@@ -42,29 +42,31 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
 }
 
 /* Copy the indexed table value to the output and advance the object state. */
-void load_emote_launch_velocity(EmoteCallbackObject *object, ObjectPosition *output, SpriteFrameState *unused) {
-    output->velocity_z.v = emote_launch_z_velocities[object->frame];
-    object->callback = &D_800A7360;
+void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *output, SpriteFrameState *unused) {
+    output->velocity_z.v = emote_launch_z_velocities[object->unk_90];
+    object->state_callback.as_pm = &D_800A7360;
 }
 
 /* Invoke the object's callback. */
-void invoke_emote_object_callback(EmoteCallbackObject *object, ObjectPosition *motion, SpriteFrameState *sprite) {
-    object->callback(object, motion, sprite);
+void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+    EmoteObjectCallback callback = object->state_callback.as_pm;
+
+    callback(object, motion, sprite);
 }
 
 /* Accumulate motion offsets and switch the object handler when the final offset is nonnegative. */
-void advance_emote_motion(EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *unused) {
+void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused) {
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     motion->z.v = (s32) (motion->z.v + (motion->velocity_z.v));
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
-        object->callback = &advance_position_and_handle_ground_contact;
+        object->state_callback.as_pm = &advance_position_and_handle_ground_contact;
     }
 }
 
 /* Advances position and handles ground contact or continued motion. */
-void advance_position_and_handle_ground_contact(EmoteCallbackObject *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
+void advance_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 x;
     s32 velocity_x;
     s32 velocity_y;
@@ -82,15 +84,15 @@ void advance_position_and_handle_ground_contact(EmoteCallbackObject *entity, Obj
     motion->z.v += velocity_z;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
-        counter = (u16)entity->frame - 1;
-        entity->frame = counter;
+        counter = (u16)object->unk_90 - 1;
+        object->unk_90 = counter;
         if ((s16)counter < 0) {
-            unlink_node_if_registered(entity);
-            callback = entity->on_ground;
-            callback(entity, motion, sprite);
+            unlink_node_if_registered(object);
+            callback = object->handler;
+            callback(object, motion, sprite);
             return;
         }
-        load_emote_launch_velocity(entity, motion, sprite);
+        load_emote_launch_velocity(object, motion, sprite);
         return;
     }
     add_vertical_gravity(motion);

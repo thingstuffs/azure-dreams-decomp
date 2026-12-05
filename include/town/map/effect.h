@@ -36,7 +36,6 @@ typedef struct TownRingProjection {
     s32 previous_outer_xy;
 } TownRingProjection;
 
-struct MapParticleEffect;
 struct SpriteFrameState;
 
 /* initialize_effect_with_child_sprites.c */
@@ -56,15 +55,5 @@ void no_op_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosi
 
 /* update_projected_effect_points.c */
 void update_projected_effect_points(TownRingProjection *object, s32 phase, ObjectPosition *source, SpriteFrameState *extent);
-
-
-typedef struct MapParticleEffect {
-    u8 pad0[0x66];
-    s16 angle;
-    u8 pad68[0x2F];
-    s8 index;
-    u8 *active_flag;
-    struct TownObjectRecord *parent;
-} MapParticleEffect;
 
 #endif

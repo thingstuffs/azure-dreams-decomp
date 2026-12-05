@@ -148,10 +148,10 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         sprite->frameTable = ghosh_frame_set_2;
         select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_x.v = 0xFFF80000;
-        actor->unk_B4.halves.low.s = 5;
+        actor->unk_B4.halves.low = 5;
         actor->action_timer = 0x10U;
         path_start = ghosh_motion_path;
-        path_step = path_start + actor->unk_B4.halves.low.s * 2;
+        path_step = path_start + actor->unk_B4.halves.low * 2;
         start_direction = path_step[1] & 7;
         start_vector = &direction_vectors.pair[start_direction];
         motion->velocity_x.w.i = (s16) (start_vector->x * 0x10);
@@ -161,8 +161,8 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     case 10:
         if (actor->action_timer <= 0) {
             path_table = ghosh_motion_path;
-            actor->action_timer = (path_table[actor->unk_B4.halves.low.s * 2] * 4) + 1;
-            path_direction = path_table[actor->unk_B4.halves.low.s * 2 + 1] & 7;
+            actor->action_timer = (path_table[actor->unk_B4.halves.low * 2] * 4) + 1;
+            path_direction = path_table[actor->unk_B4.halves.low * 2 + 1] & 7;
             path_vector = &direction_vectors.pair[path_direction];
             motion->velocity_x.w.i = (s16) (path_vector->x * 0x10);
             motion->velocity_y.w.i = (s16) (path_vector->y * 0x10);
@@ -173,13 +173,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
                 actor->action_timer = actor->action_timer - 1;
             }
             scripted_actor->facing = path_angle;
-            if ((path_table[actor->unk_B4.halves.low.s * 2 + 1] & 0xF8) == 0xF8) {
+            if ((path_table[actor->unk_B4.halves.low * 2 + 1] & 0xF8) == 0xF8) {
                 actor->action_timer = 0x13U;
                 actor->action_id = (u8) (actor->action_id + 1);
                 motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
                 motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
             }
-            actor->unk_B4.halves.low.u = (u16) (actor->unk_B4.halves.low.u + 1);
+            actor->unk_B4.halves.low = actor->unk_B4.halves.low + 1;
         } else {
             motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
             motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);

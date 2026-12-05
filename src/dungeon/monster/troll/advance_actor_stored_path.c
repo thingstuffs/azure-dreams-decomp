@@ -488,7 +488,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
         actor->target =
             scan_actor_along_heading(actor, origin->tile_x,
                           origin->tile_y, actor->facing, 10);
-        action_state->unk_AC.halves.low.s = 0;
+        action_state->unk_AC.halves.low = 0;
         if (actor->target != 0) {
             {
                 s16 target_distance = get_tile_chebyshev_distance(
@@ -594,7 +594,7 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
         actor->target =
             scan_actor_along_heading(actor, position_input->tile_x,
                           position_input->tile_y, actor->facing, 10);
-        action_input->unk_AC.halves.low.s = 0;
+        action_input->unk_AC.halves.low = 0;
         if (actor->target != 0) {
             {
                 s16 travel_steps = get_tile_chebyshev_distance(

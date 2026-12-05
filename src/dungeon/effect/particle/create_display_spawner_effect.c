@@ -377,7 +377,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
         if (*state->flags & 0x80) {
             actor = primary_actor_record;
             state->countdown = 0x14;
-            actor->unk_A4.halves.high.u -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
+            actor->unk_A4.halves.high -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
             (*(u8 *)&actor->unk_A8) = state->event_id;
             actor_facing = primary_actor_record->facing;
             state->phase++;

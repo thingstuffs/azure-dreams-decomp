@@ -258,7 +258,7 @@ void trigger_view_marker_rotation(void *data)
     s32 slot_index;
     DungeonGlobalStatus *flags;
 
-    if (*(s32 *)0x80013718 == 3) {
+    if (*(s32 *)&GAME_STATE->log.head.repeat == 3) {
         slot_index = 1;
         flags = &g_dungeon_status;
         state_table = view_marker_slots;

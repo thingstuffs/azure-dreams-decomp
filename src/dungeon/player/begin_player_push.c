@@ -65,7 +65,7 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, 
                 action->unk_96 = 4;
                 append_packed_action_record(actor, 8, 0, 0);
                 play_sound_if_enabled(0x50B);
-                check_tile_entry_at_adjusted_height(action, context, sprite, actor);
+                check_tile_entry_at_adjusted_height((ActorRecord *)action, context, sprite, actor);
             }
         }
     }

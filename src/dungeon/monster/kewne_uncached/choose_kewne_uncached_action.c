@@ -81,7 +81,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
 
             if (current_state != next_state) {
                 actor->action_id = next_state;
-                actor->unk_B4.halves.high.s = 0;
+                actor->unk_B4.halves.high = 0;
             }
             current_anim = sprite->frameTable;
             if (current_anim == kewne_uncached_slot_f_turn_direction_frames) {

@@ -95,7 +95,7 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
         }
         call_a1 = obj;
-        initialize_actor_sprite_and_animation(call_a1, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = update_arachne_turn_action;
@@ -1265,7 +1265,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u = primary_actor_record->unk_A4.halves.high.u - 1;
+        primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         action->unk_8C.handler = update_arachne_turn_action;
@@ -1476,7 +1476,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
         }
         object->flags1C |= 0x10000000;
         entity->table = arachne_wake_and_fade_direction_frames;
-        body->unk_A4.halves.low.u = 0x80;
+        body->unk_A4.halves.low = 0x80;
         body->action_timer = 0;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
         select_sprite_entry(entity,(u8)(entity->table[direction_index]), 0);
@@ -1496,8 +1496,8 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
             entity->flags |= 0x800;
         } else {
             entity->flags &= 0xF7FF;
-            timer = body->unk_A4.halves.low.u + 0x60;
-            body->unk_A4.halves.low.u = timer;
+            timer = body->unk_A4.halves.low + 0x60;
+            body->unk_A4.halves.low = timer;
             body->action_timer = (timer << 16) >> 24;
         }
         if ((entity->type == 2) && (entity->flags & 0x1000)) {
@@ -2664,7 +2664,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
 
     case 1:
         run_cd_image_commands(arachne_image_commands, arachne_image_load_done, 0);
-        sequence->unk_AC.halves.low.s = 0;
+        sequence->unk_AC.halves.low = 0;
         sequence->action_phase++;
         actor->unk_8A = actor->facing;
         return;

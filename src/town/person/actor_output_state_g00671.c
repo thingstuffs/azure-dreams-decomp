@@ -18,8 +18,8 @@ void set_object_z_from_lookup(TownObjectRecord *source, ObjectPosition *object) 
 /* Update the output, adding eight while the state's countdown is positive. */
 void raise_object_while_counter_runs(TownObjectRecord *state, ObjectPosition *output) {
     set_object_z_from_lookup(state, output);
-    if ((s16)state->timer > 0) {
+    if (state->timer > 0) {
         output->y.w.i = (u16) (output->y.w.i + 8);
-        state->timer = (s16) ((u16) state->timer - 1);
+        state->timer = (s16) (state->timer - 1);
     }
 }

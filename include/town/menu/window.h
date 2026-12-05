@@ -135,7 +135,7 @@ void create_entry_builder_controller(void);
 void update_entry_builder(void);
 void update_script_entry_lists(void);
 void build_entry_list_and_process_items(void);
-s32 classify_object_against_bounds(func_8009F880_S_8009CFE0_0 *object, struct ObjectPosition *position);
+s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, struct ObjectPosition *position);
 s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, u8 *active_flag);
 void initialize_town_resource_context(TownRectangle **entries);

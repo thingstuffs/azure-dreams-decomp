@@ -74,12 +74,12 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
         work_copy->action_id = 0xFF;
         work_copy->route_room = -1;
         work_copy->unk_8C.address = &D_8014CF74;
-        work_copy->unk_A4.halves.low.s = -1;
+        work_copy->unk_A4.halves.low = -1;
         if (variant != 0) {
-            work_copy->unk_A4.halves.high.s = 0;
+            work_copy->unk_A4.halves.high = 0;
         } else {
             obj_alt = NODE_HEADER(work_copy);
-            work_copy->unk_A4.halves.high.s = 1;
+            work_copy->unk_A4.halves.high = 1;
             part_b->tpage_abr = 0x60;
             part_b->flags = (u16) (part_b->flags | 0xC);
             part_b->clut = (u16) (part_b->clut - 0x80);

@@ -20,18 +20,6 @@ typedef s32 M2C_UNK;
 
    /* data0C in func_8015E854 */
 
-typedef struct S_8015E854_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x7];
-    s16 unk_A4;
-    s16 unk_A6;
-} S_8015E854_4;   /* objectState in func_8015E854 */
-
 extern void func_8015EA8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
 extern u8 stealth_slot_d_direction_frames[];
 extern u8 stealth_slot_d_sleep_direction_frames[];

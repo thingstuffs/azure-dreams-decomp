@@ -74,7 +74,7 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
         }
         actor = primary_actor_record;
         effect->ticks_left = 0xAU;
-        actor->unk_A4.halves.high.u = actor->unk_A4.halves.high.u - 1;
+        actor->unk_A4.halves.high = actor->unk_A4.halves.high - 1;
         *(u8 *)&actor->unk_A8 = effect->effect.spell_id;
         object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
         if (object_data != 0) {

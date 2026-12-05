@@ -89,9 +89,9 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
 
                 begin_actor_move_to_target_facing(body, context, sprite, actor);
                 current_value = body->height_offset.parts.high;
-                value_adjustment = body->unk_A4.halves.high.u;
-                body->unk_A4.halves.high.u = 0;
-                body->unk_B0.halves.high.u = 0;
+                value_adjustment = body->unk_A4.halves.high;
+                body->unk_A4.halves.high = 0;
+                body->unk_B0.halves.high = 0;
                 body->height_offset.parts.high = current_value - value_adjustment;
                 func_80173834(body, context, sprite, actor);
                 return;
@@ -246,9 +246,9 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
 
             begin_actor_move_to_target_facing(entity_arg, context, sprite, actor);
             previous_total = entity->height_offset.parts.high;
-            pending_decrease = entity->unk_A4.halves.high.u;
-            entity->unk_A4.halves.high.u = 0;
-            entity->unk_B0.halves.high.u = 0;
+            pending_decrease = entity->unk_A4.halves.high;
+            entity->unk_A4.halves.high = 0;
+            entity->unk_B0.halves.high = 0;
             entity->height_offset.parts.high = previous_total - pending_decrease;
             func_80173834(entity, context, sprite, actor);
             return;

@@ -26,13 +26,6 @@ typedef struct T_80170D40_S_80170D40_0_pre {
     u16 unk_00;
 } T_80170D40_S_80170D40_0_pre;   /* the 0x2 bytes before arg0 in func_80170D40, addressed as arg0[-1] */
 
-typedef struct T_80170D40_S_80170D40_0 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 pad_03[0x15];
-    u16 unk_18;
-} T_80170D40_S_80170D40_0;
 
 
 typedef struct {
@@ -211,7 +204,7 @@ extern u8 D_801720B4[];
 
 
 
-void update_stepped_rgb_flash(void *fade_state, ObjectPosition *unused, SpriteFrameState *primitive);
+void update_stepped_rgb_flash(struct T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *primitive);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused, SpriteFrameState *output);
 void update_saved_rgb_fade(T_80170E2C_FadeState *fade, ObjectPosition *unused, SpriteFrameState *output);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);

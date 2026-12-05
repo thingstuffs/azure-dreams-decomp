@@ -21,7 +21,6 @@ check for the proven-region rename of create_randomized_flagged_object_2. */
 #endif
 
 typedef struct DungeonSub2 DungeonSub2;
-typedef struct DungeonSub1 DungeonSub1;
 typedef struct DungeonNode DungeonNode;
 
 struct DungeonSub2 {
@@ -38,20 +37,6 @@ struct DungeonNode {
     DungeonSub2 *field0c;
     void *field10;
     u8 pad14[0x0c];
-};
-
-struct DungeonSub1 {
-    u8 pad00[0x13];
-    s8 field13;
-    s32 field14;
-    u8 pad18[4];
-    s32 field1c;
-    u8 pad20[0x6c];
-    void *action_handler;
-    u8 pad90[0x0a];
-    u8 action_id;
-    u8 pad9b[1];
-    s8 field9c;
 };
 
 extern M2C_UNK killer_slot_d_action_resume_address;
@@ -72,7 +57,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
     s32 mode;
     s32 flags;
     SpriteFrameState *placement;
-    DungeonSub1 *init_state;
+    ActorRecord *init_state;
 
     saved_grid_x = grid_x;
     saved_placement = placement_value;
@@ -93,7 +78,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         placement = node->sprite;
         mode = setup_bits & 3;
         placement->tile_y = saved_grid_y;
-        init_state = body;
+        init_state = (ActorRecord *)body;
         placement->frameTable = (void *) flags;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {
@@ -116,9 +101,9 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         }
         initialize_actor_sprite_and_animation(node, node_data, placement, (s16)(s32) setup_bits);
         init_state->action_id = 0xff;
-        init_state->field9c = -1;
-        init_state->action_handler = &killer_slot_d_action_resume_address;
-        try_move_actor_to_valid_position((ActorRecord *)init_state, node_data, placement, state);
+        init_state->route_room = -1;
+        init_state->unk_8C.address = &killer_slot_d_action_resume_address;
+        try_move_actor_to_valid_position(init_state, node_data, placement, state);
     }
     return state;
 }

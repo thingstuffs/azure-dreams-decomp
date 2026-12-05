@@ -199,7 +199,7 @@ extern void draw_linked_model_chain(void);
 extern s32 has_enough_available_nodes(s32 limit);
 extern void *allocate_list_node(s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
-extern s32 check_entity_interaction_compatibility(void *, void *);
+extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void advance_image_tint_transition(void *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);

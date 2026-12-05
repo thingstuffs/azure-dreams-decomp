@@ -814,7 +814,7 @@ void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position,
 /* Complete callable clone in selector 72. */
 
 /* Draw each linked mesh with zero depth bias; follow the node stored before its mesh. */
-s32 draw_linked_meshes(void *initial_mesh, void *transform, void *object) {
+s32 draw_linked_meshes(void *initial_mesh, ObjectPosition *transform, SpriteFrameState *object) {
     void *mesh = initial_mesh;
     ObjectNodeHeader *node;
 

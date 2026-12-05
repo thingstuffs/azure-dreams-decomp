@@ -126,7 +126,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
                 return;
             }
             action->action_timer = 0x16;
-            action->unk_AC.halves.high.s = 0xE;
+            action->unk_AC.halves.high = 0xE;
             action->action_phase++;
             return;
         }
@@ -157,8 +157,8 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
     case 2:
         step = 0;
         if (!(action->action_timer & 1) &&
-            action->unk_AC.halves.high.s != 0) {
-            action->unk_AC.halves.high.u--;
+            action->unk_AC.halves.high != 0) {
+            action->unk_AC.halves.high--;
         }
         for (step = 0; step < 10; step++) {
             spawn_random_color_burst_particle(action, transform, sprite, actor);

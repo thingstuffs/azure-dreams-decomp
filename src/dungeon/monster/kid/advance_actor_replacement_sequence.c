@@ -103,7 +103,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         return;
     case 1:
         run_cd_image_commands(&kid_image_commands, &kid_image_load_done, 0);
-        state->unk_B0.halves.low.s = 0;
+        state->unk_B0.halves.low = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & 0xFFFBFFFF);

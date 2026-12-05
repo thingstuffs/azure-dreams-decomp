@@ -818,9 +818,7 @@ s32 has_low_actor_mp(ActorRecord *record) {
 
 
 /* Checks entity status and shared flags against another entity. */
-u32 check_entity_interaction_compatibility(void *entity_arg, ActorRecord *other_entity) {
-    ActorRecord *entity = entity_arg;
-
+u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity) {
     if (other_entity == NULL) {
         return 0;
     }

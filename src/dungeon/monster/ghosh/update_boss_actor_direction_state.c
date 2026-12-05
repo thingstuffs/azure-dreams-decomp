@@ -25,7 +25,7 @@ typedef struct S_80172610_8 {
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Update actor direction, copy linked output state, and propagate status flags. */
-void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data)
+void update_boss_actor_direction_state(ActorRecord *actor_data, ObjectPosition *output_data, SpriteFrameState *context_data)
 {
     ActorRecord *actor;
     ObjectPosition *output;

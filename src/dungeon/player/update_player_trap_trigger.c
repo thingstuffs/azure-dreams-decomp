@@ -50,7 +50,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             cursor = get_unused_text_buffer();
             buffer_start = cursor;
             cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(8, cursor)));
-            patch_pos = cursor - 2;
+            patch_pos = (u8 *)(cursor - 2);
             cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
             entry_pos = (u8 *)cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->trap_index], entry_pos);

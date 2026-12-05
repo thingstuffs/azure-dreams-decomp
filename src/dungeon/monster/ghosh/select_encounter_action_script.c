@@ -10,5 +10,5 @@ void select_encounter_action_script(s32 table_index) {
     state = (ActorRecord *)NODE_BODY(ghosh_actor_node);
     ghosh_script_cursor = ghosh_encounter_action_scripts[table_index];
     state->unk_B0.parts.substep = 1;
-    state->unk_AC.halves.low.s = table_index;
+    state->unk_AC.halves.low = table_index;
 }

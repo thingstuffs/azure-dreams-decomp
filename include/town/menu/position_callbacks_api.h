@@ -8,7 +8,7 @@ struct LitMeshSprite;
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPosition *position, struct LitMeshSprite *state);
 
-struct S_func_800AA760_0;
-void follow_linked_position_or_retire(struct S_func_800AA760_0 *object, ObjectPosition *position);
+struct TownObjectRecord;
+void follow_linked_position_or_retire(struct TownObjectRecord *object, ObjectPosition *position);
 
 #endif

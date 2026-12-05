@@ -546,7 +546,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
    /* saved_arg0 in spawn_ring_effects */
 
 /* Spawns sixteen effects in a ring around the source position. */
-void *spawn_ring_effects(void *source_pos, s16 effect_param) {
+void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
     register ObjectPosition *origin = source_pos;
     register s16 state_param = effect_param;
     register s32 effect_index = 0;

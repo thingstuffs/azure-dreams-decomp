@@ -18,7 +18,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     void *obj_alt;
     SpriteFrameState *part_b;
     ObjectPosition *part_a;
-    S_8016A854_4 *work_copy;
+    ActorRecord *work_copy;
     ObjectNodeHeader *object;
     ActorRecord *work;
     void *body;
@@ -36,7 +36,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_a->z.w.i = attr_c;
         part_b = object->sprite;
         part_b->tile_y = attr_b;
-        work_copy = body;
+        work_copy = (ActorRecord *)body;
         part_b->frameTable = stealth_slot_f_direction_frames;
         kind = spawn_flags & 3;
         part_b->tile_x = attr_a;
@@ -57,22 +57,22 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             variant = generate_random_value() & 3;
         }
         initialize_actor_sprite_and_animation(object, part_a, part_b, spawn_flags);
-        work_copy->unk_9A = 0xFF;
-        work_copy->unk_9C = -1;
-        work_copy->unk_8C = func_8016AF74;
-        work_copy->unk_A4 = -1;
+        work_copy->action_id = 0xFF;
+        work_copy->route_room = -1;
+        work_copy->unk_8C.address = func_8016AF74;
+        work_copy->unk_A4.halves.low = -1;
         if (variant != 0) {
-            work_copy->unk_A6 = 0;
+            work_copy->unk_A4.halves.high = 0;
         } else {
             obj_alt = (u8 *)work_copy - 0x20;
-            work_copy->unk_A6 = 1;
+            work_copy->unk_A4.halves.high = 1;
             part_b->tpage_abr = 0x60;
             part_b->flags |= 0xC;
             part_b->clut -= 0x80;
             unlink_node(obj_alt);
             retire_tracked_effect_by_id(obj_alt);
         }
-        try_move_actor_to_valid_position((ActorRecord *)work_copy, part_a, part_b, work);
+        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
     }
 
     return work;

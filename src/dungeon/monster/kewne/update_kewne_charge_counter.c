@@ -23,10 +23,10 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
     get_offset_map_cell_value_and_flags(sprite->tile_x - 1, sprite->tile_y,
                   (actor->facing >> 9) & 7, &tile_flags);
     if (!(tile_flags & 0x8400)) {
-        counter_value = actor_state->unk_B0.halves.high.u + 1;
-        actor_state->unk_B0.halves.high.u = counter_value;
+        counter_value = actor_state->unk_B0.halves.high + 1;
+        actor_state->unk_B0.halves.high = counter_value;
         if ((u32)(counter_value & 0xFFFF) >= 0x3D) {
-            actor_state->unk_B0.halves.high.u = 0x3C;
+            actor_state->unk_B0.halves.high = 0x3C;
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
             actor_state->action_id = 0x19;
@@ -37,7 +37,7 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
             select_sprite_entry(sprite,
                           direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                           0);
-            actor_state->unk_B0.halves.low.u = actor->facing;
+            actor_state->unk_B0.halves.low = actor->facing;
             actor->flags1C = (actor->flags1C & 0xFFFBFFFF);
             counter_value = actor_state->height_offset.parts.high - actor_state->unk_A0.parts.high;
             actor_state->unk_A0.parts.high = 0;

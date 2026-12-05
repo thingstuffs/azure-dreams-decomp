@@ -4,7 +4,7 @@
 #include "dungeon/actor.h"
 
 /* Try to move the entity, update positional sounds, and select the next action state. */
-s32 try_move_actor_to_valid_position(ActorRecord *action, ObjectPosition *context, SpriteFrameState *position, ActorRecord *entity) {
+s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 move_result;
     s16 old_x;
     s16 old_y;
@@ -13,29 +13,29 @@ s32 try_move_actor_to_valid_position(ActorRecord *action, ObjectPosition *contex
     u8 player_state;
 
     if (((has_pending_dungeon_activity(entity) << 16) == 0) &&
-        ((*(u16 *)((u8 *)action - 2) & NODE_REMOVE) == 0) &&
+        ((*(u16 *)((u8 *)actor - 2) & NODE_REMOVE) == 0) &&
         ((entity->flags1C & 0x80000) == 0) &&
         ((entity->flags14 & 0x100000) == 0) &&
         ((player_state = primary_actor_record->action_id) != 0x18) &&
         (player_state != 0x11) &&
         ((check_entity_eligibility(entity) << 16) != 0)) {
-        old_x = position->tile_x;
-        old_y = position->tile_y;
-        move_result = (s16)update_object_coordinates_if_valid(position, entity);
+        old_x = sprite->tile_x;
+        old_y = sprite->tile_y;
+        move_result = (s16)update_object_coordinates_if_valid(sprite, entity);
         if (move_result != 0) {
             entity_flags = entity->flags1C | 0x40000000;
             entity->flags1C = entity_flags;
             update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & 0x2000) ? 0x300 : 0x3000);
             post_flags = entity->flags1C;
-            cycle_map_cell_flags(position->tile_x,
-                          position->tile_y,
+            cycle_map_cell_flags(sprite->tile_x,
+                          sprite->tile_y,
                           (post_flags & 0x2000) ? 0x300 : 0x3000);
 
             if (move_result == 1) {
-                begin_actor_overlap_wait(action, context, position, entity);
+                begin_actor_overlap_wait(actor, position, sprite, entity);
                 return 1;
             } else {
-                begin_actor_random_warp(action, context, position, entity);
+                begin_actor_random_warp(actor, position, sprite, entity);
                 return 1;
             }
         }

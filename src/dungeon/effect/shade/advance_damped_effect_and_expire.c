@@ -6,16 +6,16 @@
 
 
 /* Advance and damp effect motion, fade its colors, and flag expiration. */
-void advance_damped_effect_and_expire(FadeEffect *effect, s32 *motion)
+void advance_damped_effect_and_expire(FadeEffect *effect, ObjectPosition *motion)
 {
     s16 ticks_left;
 
-    motion[0] += motion[3];
-    motion[1] += motion[4];
-    motion[2] += motion[5];
-    motion[3] /= 2;
-    motion[4] /= 2;
-    motion[5] /= 2;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v /= 2;
 
     effect->current.color.red = (effect->base_color.c.r * effect->remaining) /
                 effect->total;

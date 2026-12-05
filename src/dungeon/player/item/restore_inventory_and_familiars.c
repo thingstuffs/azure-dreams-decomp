@@ -106,7 +106,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     do {
         *(Unaligned4 *)(cursor_ptr + 0x248 + i * 4) = *(Unaligned4 *)(cursor_ptr + 0x21E8 + i * 4);
         if (state->carry.item_list[i] != 0xFF) {
-            *(s32 *)(cursor_ptr + 0x29C + i * 4) = (s32)((void **)0x80010248 + state->carry.item_list[i]);
+            *(s32 *)(cursor_ptr + 0x29C + i * 4) = (s32)((void **)GAME_STATE->items + state->carry.item_list[i]);
         } else {
             *(s32 *)(cursor_ptr + 0x29C + i * 4) = 0;
         }

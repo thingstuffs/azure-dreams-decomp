@@ -14,7 +14,7 @@ s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, Sprit
     ActorRecord *entity_data = body;
     s16 action_result;
 
-    if (entity_data->unk_B0.halves.low.u != 0) {
+    if ((unsigned short)entity_data->unk_B0.halves.low != 0) {
         action_result = relink_entity_and_clear_high_flag(position, sprite, entity_data, 3, 6, &entity_data->route_room);
         if (action_result < 0) {
             return 0;

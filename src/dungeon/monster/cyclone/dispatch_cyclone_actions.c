@@ -89,8 +89,8 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
                 animations[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
                 0);
             sprite_arg->frame_ticks = 1;
-            actor_arg->unk_A4.halves.high.s = 0;
-            actor_arg->unk_AC.halves.low.s = 0;
+            actor_arg->unk_A4.halves.high = 0;
+            actor_arg->unk_AC.halves.low = 0;
         }
 
         {
@@ -115,9 +115,9 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
 
         if (stats->flags1C & 0x80000) {
             begin_actor_move_to_target_facing(actor_arg, context_arg, sprite_arg, stats);
-            actor_arg->height_offset.parts.high -= actor_arg->unk_A4.halves.high.u;
-            actor_arg->unk_A4.halves.high.u = 0;
-            actor_arg->unk_AC.halves.low.u = 0;
+            actor_arg->height_offset.parts.high -= actor_arg->unk_A4.halves.high;
+            actor_arg->unk_A4.halves.high = 0;
+            actor_arg->unk_AC.halves.low = 0;
             func_80174520(actor_arg, context_arg, sprite_arg, stats);
             return;
         }

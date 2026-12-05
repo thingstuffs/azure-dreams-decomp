@@ -140,16 +140,16 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     entity->facing =
                         (entity->movement_facing + 0x800) & 0xFFF;
                     sprite->flags &= 0x9FFF;
-                    self_object->unk_A4.halves.high.u = 300;
+                    self_object->unk_A4.halves.high = 300;
                 }
                 self_object->unk_A8++;
                 return;
 
             case 1:
             {
-                u16 timer = self_object->unk_A4.halves.high.u - 1;
+                u16 timer = self_object->unk_A4.halves.high - 1;
 
-                self_object->unk_A4.halves.high.u = timer;
+                self_object->unk_A4.halves.high = timer;
                 if (((s32)timer << 16) <= 0 ||
                     entity->hp_delta != 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -167,7 +167,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     select_sprite_entry(sprite,
                         mandara_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                         0);
-                    self_object->unk_A4.halves.high.u = 0;
+                    self_object->unk_A4.halves.high = 0;
                     return;
                 }
                 return;
@@ -187,10 +187,10 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     dir_step_x[((s32)((u16)entity->movement_facing << 16)) >> 25] << 16;
                 aux_entity->velocity_y.v =
                     dir_step_y[((s32)((u16)entity->movement_facing << 16)) >> 25] << 16;
-                scale = rsin((s16)self_object->unk_A4.halves.high.u << 8);
+                scale = rsin(self_object->unk_A4.halves.high << 8);
                 aux_entity->velocity_x.v = aux_entity->velocity_x.v +
                     (aux_entity->velocity_x.v * scale >> 9);
-                scale = rsin((s16)self_object->unk_A4.halves.high.u << 8);
+                scale = rsin(self_object->unk_A4.halves.high << 8);
                 aux_entity->velocity_y.v = aux_entity->velocity_y.v +
                     (aux_entity->velocity_y.v * scale >> 9);
 
@@ -222,13 +222,13 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 }
 
                 {
-                    u16 old_timer = self_object->unk_A4.halves.high.u;
-                    self_object->unk_A4.halves.high.u = old_timer + 1;
+                    u16 old_timer = self_object->unk_A4.halves.high;
+                    self_object->unk_A4.halves.high = old_timer + 1;
                     if ((s16)old_timer >= 3) {
                         sprite->flags &= 0xF7FF;
                         aux_entity->velocity_y.v = 0;
                         aux_entity->velocity_x.v = 0;
-                        self_object->unk_A4.halves.high.u = 4;
+                        self_object->unk_A4.halves.high = 4;
                         self_object->unk_A8++;
                         return;
                     }
@@ -238,14 +238,14 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
             case 3:
             {
-                u16 timer = self_object->unk_A4.halves.high.u - 1;
+                u16 timer = self_object->unk_A4.halves.high - 1;
 
-                self_object->unk_A4.halves.high.u = timer;
+                self_object->unk_A4.halves.high = timer;
                 if (((s32)timer << 16) <= 0) {
                     sprite->flags &= 0xF7FF;
                     aux_entity->velocity_y.v = 0;
                     aux_entity->velocity_x.v = 0;
-                    self_object->unk_A4.halves.high.u = 3;
+                    self_object->unk_A4.halves.high = 3;
                     self_object->unk_A8++;
                     return;
                 }
@@ -270,8 +270,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 delta = aux_entity->y.w.i - 0x20;
                 y = coord - delta;
                 aux_entity->velocity_y.v = (s32)((u32)y << 15) >> 1;
-                timer = self_object->unk_A4.halves.high.u - 1;
-                self_object->unk_A4.halves.high.u = timer;
+                timer = self_object->unk_A4.halves.high - 1;
+                self_object->unk_A4.halves.high = timer;
                 if (((s32)timer << 16) <= 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
                     aux_entity->velocity_y.v = 0;

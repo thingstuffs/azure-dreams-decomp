@@ -113,27 +113,27 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     case 3:
         if (sprite->frame_index < 3) {
             if (resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0) == 0) {
-                body->unk_B0.halves.low.u = 0U;
-                body->unk_AC.halves.high.u = 0U;
-                body->unk_AC.halves.low.u = 0U;
+                body->unk_B0.halves.low = 0U;
+                body->unk_AC.halves.high = 0U;
+                body->unk_AC.halves.low = 0U;
             }
-            body->unk_AC.halves.low.u = (u16) (body->unk_AC.halves.low.u + ((u16)motion->x.w.i));
-            body->unk_AC.halves.high.u = (u16) (body->unk_AC.halves.high.u + ((u16)motion->y.w.i));
-            body->unk_B0.halves.low.u = (u16) (body->unk_B0.halves.low.u + ((u16)motion->z.w.i));
+            body->unk_AC.halves.low = body->unk_AC.halves.low + ((u16)motion->x.w.i);
+            body->unk_AC.halves.high = body->unk_AC.halves.high + ((u16)motion->y.w.i);
+            body->unk_B0.halves.low = body->unk_B0.halves.low + ((u16)motion->z.w.i);
         } else {
             effect = allocate_list_node(1, &scene_object_list_anchor.next);
             if (effect != NULL) {
                 effect->update_callback = &expire_node_when_counter_below_limit;
                 register_node(effect, &draw_fading_linked_quads);
                 effect_data = NODE_BODY(effect);
-                effect_data->x1 = (u16) body->unk_AC.halves.low.u;
-                effect_data->y1 = (u16) body->unk_AC.halves.high.u;
-                effect_data->z1 = (u16) body->unk_B0.halves.low.u;
+                effect_data->x1 = body->unk_AC.halves.low;
+                effect_data->y1 = body->unk_AC.halves.high;
+                effect_data->z1 = body->unk_B0.halves.low;
                 has_offset = resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0);
                 if (has_offset == 0) {
-                    body->unk_B0.halves.low.u = 0U;
-                    body->unk_AC.halves.high.u = 0U;
-                    body->unk_AC.halves.low.u = 0U;
+                    body->unk_B0.halves.low = 0U;
+                    body->unk_AC.halves.high = 0U;
+                    body->unk_AC.halves.low = 0U;
                 }
                 {
                     s32 texture_span;
@@ -142,14 +142,14 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
 
                     texture_span = 0x200020;
                     light_gray = 0xC0C0C0;
-                    effect_coord = body->unk_AC.halves.low.u + ((u16)motion->x.w.i);
-                    body->unk_AC.halves.low.u = effect_coord;
+                    effect_coord = body->unk_AC.halves.low + ((u16)motion->x.w.i);
+                    body->unk_AC.halves.low = effect_coord;
                     effect_data->x0 = effect_coord;
-                    effect_coord = body->unk_AC.halves.high.u + ((u16)motion->y.w.i);
-                    body->unk_AC.halves.high.u = effect_coord;
+                    effect_coord = body->unk_AC.halves.high + ((u16)motion->y.w.i);
+                    body->unk_AC.halves.high = effect_coord;
                     effect_data->y0 = effect_coord;
-                    effect_coord = body->unk_B0.halves.low.u + ((u16)motion->z.w.i);
-                    body->unk_B0.halves.low.u = effect_coord;
+                    effect_coord = body->unk_B0.halves.low + ((u16)motion->z.w.i);
+                    body->unk_B0.halves.low = effect_coord;
                     effect_data->z0 = effect_coord;
                     effect_data->facing = actor->facing;
                     effect_data->width = 0x10;

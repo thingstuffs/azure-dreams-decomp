@@ -38,7 +38,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
     u16 saved_tile_x;
     ActorRecord *object;
     void *outer;
-    R17_8017089C_S_8017089C_4 *stable_object;
+    ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
     ObjectNodeHeader *allocated;
@@ -75,7 +75,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
             part_callback = univern_direction_frames;
             copy = root->position;
             copy->z.w.i = saved_copy_value;
-            stable_object = (R17_8017089C_S_8017089C_4 *)object;
+            stable_object = object;
             part = root->sprite;
             part->frameTable = part_callback;
         }
@@ -115,14 +115,14 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
         outer = stable_object;
         outer_index = 0;
-        stable_object->unk_9A = 0xFF;
-        stable_object->unk_9C = -1;
-        stable_object->unk_8C = ((u8 *)dispatch_univern_actions);
+        stable_object->action_id = 0xFF;
+        stable_object->route_room = -1;
+        stable_object->unk_8C.address = ((u8 *)dispatch_univern_actions);
         object->flags1C |= 0x40000;
-        stable_object->unk_92 = -48;
+        stable_object->height_offset.parts.high = -48;
         stable_object->unk_A8 = 0;
         stable_object->unk_9E = 1;
-        stable_object->unk_98 |= 0x4000;
+        stable_object->action_state_flags |= 0x4000;
 
         do {
 
@@ -183,7 +183,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
             }
         } while (1);
 
-        try_move_actor_to_valid_position((ActorRecord *)stable_object, copy, part, object);
+        try_move_actor_to_valid_position(stable_object, copy, part, object);
     }
     return object;
 }

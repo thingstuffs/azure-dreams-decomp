@@ -265,7 +265,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         if (effect->ticks >= 0x29) {
             effect->phase = 2;
             effect->ticks = 0;
-            if (try_trigger_target_record_effect(source->target, 1, source) == 0) {
+            if (try_trigger_target_record_effect((ActorRecord *)source->target, 1, source) == 0) {
                 s16 random_bonus;
                 u32 effect_scale;
                 random_bonus = generate_random_value();

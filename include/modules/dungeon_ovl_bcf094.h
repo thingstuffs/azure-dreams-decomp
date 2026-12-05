@@ -29,7 +29,10 @@ typedef struct S_80158894_4 {
 extern void *allocate_list_node(s32, void *);
 extern void register_node(void *, void *);
 extern s32 generate_random_value(void);
-extern void initialize_actor_sprite_and_animation(void *, void *, void *, s16);
+struct ObjectNodeHeader;
+struct ObjectPosition;
+struct SpriteFrameState;
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
 extern u8 nyuel_slot_c_action_callback[];
 extern u8 nyuel_frame_set_6[];

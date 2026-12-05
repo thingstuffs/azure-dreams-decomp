@@ -15,11 +15,8 @@ typedef struct {
 
 
 /* Resets actor action state and selects a sprite frame for its facing direction. */
-s32 reset_actor_action_state(void *actor_data, ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames)
+s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames)
 {
-    ActorRecord *actor = actor_data;
-
-
     actor->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 0x2008) {
         actor->action_id = 0xE;

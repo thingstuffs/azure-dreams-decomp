@@ -18,7 +18,7 @@ void raise_effect_toward_terrain_height(struct EffectRecord *,struct ObjectPosit
 void spawn_rising_effect_under_parent(ObjectNodeHeader *,s16,s32,s16,s16,s16,s16);
 s32 random_below_limit(s32);
 struct ShuffledSpriteClearBody;
-void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *,s32 *,void *);
+void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *, ObjectPosition *,void *);
 struct S_func_8190B2D0_0;
 void update_rising_capture_effect(struct S_func_8190B2D0_0 *,void *,void *);
 void draw_transformed_sprite_with_clip_rect(void *,void *,void *,s32,s32);

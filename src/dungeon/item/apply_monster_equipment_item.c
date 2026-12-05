@@ -72,7 +72,7 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
     if ((u32) entity <= (u32) compare_ptr) {
         if (((S_800C08A4_0 *)(entity - 0x18))->unk_2B != MONSTER_TROLL) {
             void *body = entity;
-            ActorRecord *actor = body;
+            ActorRecord *actor = (ActorRecord *)body;
 
             display_actor_item_status_message(entity, target);
             if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 4) & 3, 0) == 0) {
@@ -123,12 +123,12 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
 
             external_entity_value = append_value_seven_suffix(external_event_value);
             result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = external_entity_value - 2;
+            node_offset = (u8 *)(external_entity_value - 2);
             external_entity_value = result;
             result = append_item_name_with_value(target, external_entity_value);
             {
 
-                entity_value = external_entity_value;
+                entity_value = (u8 *)external_entity_value;
                 external_entity_value = result;
                 copy_fullwidth_vowel_bytes(node_offset, entity_value);
             }

@@ -240,7 +240,7 @@ typedef struct R12_80175470_S_80175470_2 {
 } R12_80175470_S_80175470_2;
 s32 Control_CD();
 s32 generate_random_value(void);
-void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
+void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"

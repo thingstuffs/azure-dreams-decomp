@@ -48,7 +48,8 @@ struct SpriteFrameState;
 
 
 
-extern void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
+struct ObjectNodeHeader;
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
 /* Creates Zu with default frames at zu_default_frames, applies spawn flags, and attempts valid tile placement. */
@@ -65,7 +66,7 @@ void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     s8 saved_kind_id;
     s16 saved_spawn;
     s8 saved_variant;
-    register void *call_a0;
+    register ObjectNodeHeader *call_a0;
     void *call_a1;
 
     saved_kind_id = kind_id;
@@ -360,7 +361,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void update_actor_status_and_mp(ActorRecord *entity);
-extern void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *position_in, void *actor_in);
+extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *position_in, ActorRecord *actor_in);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Updates actor behavior, animation, and facing from its status and dungeon state. */
@@ -1054,7 +1055,7 @@ void select_zu_tile_movement_callback(ActorRecord *state, ObjectPosition *motion
 #include "shared/sprite_frame_state.h"
 
 
-extern s32 update_linked_actor_motion(void *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
 /* Select the bank actor callback when the resident checks succeed. */
 void select_zu_linked_motion_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && ((check_actor_floor_trap(sprite, actor) << 0x10) > 0)) {
@@ -1432,7 +1433,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         motion_input->velocity_x.v = 0;
         set_record_integer_tile_center(motion_input, actor_input->tile_x, actor_input->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(object);
         object->pending_turn_updates--;
         owner_input->unk_8C.address = update_zu_behavior;
@@ -2097,7 +2098,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 update_actor_transform_from_parent(ActorRecord *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 
 
 /* Update actor and sprite state after checking the target entity. */

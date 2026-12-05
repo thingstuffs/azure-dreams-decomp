@@ -74,16 +74,6 @@ void initialize_scene_slot_forty_sprite(TownObjectRecord *object, ObjectPosition
 
 void initialize_scene_slot_ten(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-typedef struct FallingObjectState {
-    u8 pad_00[0x4C];
-    s8 mode;
-    s8 phase;
-    u8 pad_4E[2];
-    void *callback;
-    u8 pad_54[0x18];
-    s16 timer;
-} FallingObjectState;
-
 void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, LitMeshSprite *mesh);
 
 /* Callback entry points. */

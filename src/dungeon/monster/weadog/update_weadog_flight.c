@@ -172,7 +172,7 @@ interpolate:
             command[3] = 0;
             place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
                           position->unk_16, render->unk_08, command);
-            motion->owner->unk_A4.halves.low.s = 0;
+            motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
@@ -197,7 +197,7 @@ fall:
                 (motion->spawner_tile_y << 6) & 0xFFC0,
                 (u16)position->unk_08.parts.unk_0A - 0x20);
             position->unk_08.parts.unk_08 = 0;
-            motion->owner->unk_A4.halves.low.s = 0;
+            motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;

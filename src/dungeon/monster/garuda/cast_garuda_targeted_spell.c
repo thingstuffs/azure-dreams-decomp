@@ -128,7 +128,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high.u--;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         action_state->unk_8C.address = update_creature_animation_action;

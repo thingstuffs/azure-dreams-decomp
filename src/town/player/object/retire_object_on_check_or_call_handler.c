@@ -18,7 +18,7 @@ void retire_object_on_check_or_call_handler(S_func_800A6C4C_0 *object, ObjectPos
     s8 *status_flag;
     s32 (*callback)(void *, ObjectPosition *, s32);
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_against_bounds((TownObjectRecord *)object, position) != 0) {
         status_flag = object->unk_98;
         if (status_flag != 0) {
             *status_flag = 0;

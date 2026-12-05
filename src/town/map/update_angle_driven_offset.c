@@ -12,39 +12,38 @@
 
 
 /* Updates an angle-driven offset and handles inactive objects. */
-void update_angle_driven_offset(void *object_arg, ObjectPosition *offset_state)
+void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset_state)
 {
-    MapParticleEffect *effect = object_arg;
     s16 angle;
     s16 decay_angle;
     s32 sector;
     s32 phase_value;
 
-    if (*effect->active_flag == 0) {
-        unlink_scene_list_node(object_arg);
-        unlink_node_if_registered(object_arg);
-        NODE_HEADER(object_arg)->flags |= NODE_REMOVE;
+    if (*object->spawn_active == 0) {
+        unlink_scene_list_node(object);
+        unlink_node_if_registered(object);
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 
-    angle = effect->parent->unk_66;
+    angle = object->parent->unk_66;
     sector = angle / 0x200;
-    if ((s8)(sector % 4) == effect->index) {
+    if ((s8)(sector % 4) == object->work_97) {
         phase_value = rsin((s16)(angle % 0x200) * 2);
         offset_state->z.v = -((phase_value >> 4) * 0x1E00);
-        effect->angle = 30;
+        object->unk_66 = 30;
         return;
     }
 
-    if (effect->angle != 0) {
+    if (object->unk_66 != 0) {
         s32 offset;
         s32 amplitude;
 
-        effect->angle = effect->angle - 3;
-        decay_angle = effect->parent->unk_66;
+        object->unk_66 = object->unk_66 - 3;
+        decay_angle = object->parent->unk_66;
         amplitude = ((rcos((s16)(decay_angle % 0x200) * 0x18) >> 4)
-                     * effect->angle) << 8;
+                     * object->unk_66) << 8;
         offset = -amplitude;
 
         offset_state->z.v = offset;

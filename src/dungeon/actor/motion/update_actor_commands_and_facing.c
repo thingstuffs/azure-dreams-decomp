@@ -203,7 +203,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
 
             if ((has_action_input_without_modifier() << 16) != 0) {
-                actor->unk_A4.halves.low.s = 0;
+                actor->unk_A4.halves.low = 0;
             }
 
             if ((actor->unk_A0.parts.high & 0x200) &&

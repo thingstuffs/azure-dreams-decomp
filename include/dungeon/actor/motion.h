@@ -3,7 +3,7 @@
 struct ActorRecord;
 struct ActorRecord;
 struct ObjectPosition;
-struct ObjectPosition;
+struct SpriteFrameState;
 
 #include "common.h"
 #include "shared/entity.h"
@@ -21,7 +21,7 @@ typedef struct RisingLandingEffectBody {
 } RisingLandingEffectBody;
 
 
-void begin_pushed_actor_move(void *state_in, struct ObjectPosition *unused, void *position_in, void *actor_in);
+void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void resolve_actor_turn_status(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
@@ -41,7 +41,7 @@ void run_terrain_tile_interpolation(void *owner, ObjectPosition *motion, SpriteF
 
 struct CallbackOwner;
 struct Rec_D_80082E80;
-s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct Rec_D_80082E80 *tile, void *actor);
+s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, void *actor);
 
 void install_actor_action_handler_after_thrown_travel(struct CallbackOwner *owner, ObjectPosition *position, void *tile, ActorRecord *actor);
 
@@ -89,7 +89,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 update_linked_actor_motion(void *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
 
 extern ActorCallback actor_brightness_callbacks[];
 extern ActorCallback actor_facing_callbacks[];

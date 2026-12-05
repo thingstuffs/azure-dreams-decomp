@@ -1,6 +1,7 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/actor_status_ids.h"
 #include "shared/dungeon_item_entries.h"
+#include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "common.h"
@@ -61,7 +62,7 @@ s32 apply_monster_egg_reversion_item(void *entity, DungeonItemEntry *source, s16
 
     if (entity == ((u8 *)dungeon_actor_ring_anchor)) {
         ((PlayerRecord *)entity)->pending_item_action = source;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action((ActorRecord *)entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
 
@@ -115,7 +116,7 @@ s32 apply_monster_egg_reversion_item(void *entity, DungeonItemEntry *source, s16
         if (linked_entity != 0) {
             entity_index = release_entity_slot_and_update_flags(linked_entity, 0);
             if (entity_index < 0x40) {
-                entity_table = (s32 *)0x80010980;
+                entity_table = (s32 *)GAME_STATE->town_monster_entries;
                 entity_base = (u8 *)0x80010000;
                 entity_base[entity_index * 0x54 + 0xA93] = 0;
                 entity_table[entity_index] = 0;

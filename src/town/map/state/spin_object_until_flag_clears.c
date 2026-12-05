@@ -8,17 +8,17 @@
 #include "town/map/effect.h"
 
 /* Mark inactive objects or advance their wrapped 12-bit state value. */
-void spin_object_until_flag_clears(MapParticleEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 t;
-    if (*effect->active_flag == 0) {
-        unlink_node_if_registered(effect);
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
+    if (*object->spawn_active == 0) {
+        unlink_node_if_registered(object);
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 
-    sprite->angle_z += effect->parent->angle_step;
+    sprite->angle_z += object->parent->work_97;
     t = sprite->angle_z;
     sprite->angle_z = t & 0xFFF;
 }

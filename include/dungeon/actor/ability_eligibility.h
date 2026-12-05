@@ -76,7 +76,7 @@ typedef struct S_800A4A9C_0 {
 #include "sdk/abs.h"
 #include "dungeon/item/position.h"
 extern s32 generate_random_value(void);
-extern s32 check_entity_interaction_compatibility(void *, void *);
+extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 /* data in find_eligible_nearby_entry */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern DungeonSlot *familiar_record_slots[];

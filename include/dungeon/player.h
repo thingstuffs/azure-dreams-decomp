@@ -56,7 +56,7 @@ void dispatch_object_renderers(void);
 
 void begin_parameterized_actor_action(void *object, void *unused_1, void *unused_2, void *word_value, s32 halfword_value);
 
-void begin_player_menu_action(void *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value);
+void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value);
 
 void begin_player_trap_trigger(void *object, void *unused_1, void *unused_2, void *shared_value);
 

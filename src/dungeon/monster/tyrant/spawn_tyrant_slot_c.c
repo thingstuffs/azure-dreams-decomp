@@ -21,17 +21,6 @@ typedef struct ActorSpriteView ActorSpriteView;
 
 
 
-typedef struct S_func_80158898_4 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0xD];
-    s16 unk_AA;
-} S_func_80158898_4;
-
 void func_80158AA4(void *actor, T_80170AA4_S_80170AA4_2 *motion, void *part);
 void update_a_dungeon_actor_s_behavior_facing_animation_state(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
 extern M2C_UNK tyrant_slot_c_direction_frames;
@@ -47,7 +36,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
     u16 state_flags;
     SpriteFrameState *placement;
     ObjectPosition *config;
-    S_func_80158898_4 *behavior;
+    ActorRecord *behavior;
     ObjectNodeHeader *object;
     s8 saved_x;
     s16 saved_config_value;
@@ -70,7 +59,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
         placement = object->sprite;
         mode_or_roll = spawn_flags & 3;
         placement->tile_y = saved_y;
-        behavior = body;
+        behavior = (ActorRecord *)body;
         placement->frameTable = &tyrant_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_roll == 1) {
@@ -95,12 +84,12 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
             }
         }
         initialize_actor_sprite_and_animation(object, config, placement, spawn_flags);
-        behavior->unk_9A = 0xFF;
-        behavior->unk_9C = -1;
-        behavior->unk_8C = &update_a_dungeon_actor_s_behavior_facing_animation_state;
+        behavior->action_id = 0xFF;
+        behavior->route_room = -1;
+        behavior->unk_8C.handler = &update_a_dungeon_actor_s_behavior_facing_animation_state;
         placement->flags = (u16) (placement->flags | 0xC);
         behavior->unk_AA = (s16) ((u16) object_state->flags14 & 7);
-        try_move_actor_to_valid_position((ActorRecord *)behavior, config, placement, object_state);
+        try_move_actor_to_valid_position(behavior, config, placement, object_state);
     }
     return object_state;
 }
