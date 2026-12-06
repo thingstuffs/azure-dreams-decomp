@@ -4,8 +4,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/hooks.h"
 
-extern s32 advance_mia_bikou_counter(SquareSceneEntry *, s32);
-extern void *select_record_by_mode(SquareSceneEntry *, s32, s32);
 
 s32 apply_entry_mia_bikou_start(TownObjectSet *entry, s32 entry_index) {
     if (get_script_flag_mask(5217) != 0) {

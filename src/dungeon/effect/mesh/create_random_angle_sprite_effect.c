@@ -5,16 +5,8 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-typedef struct S_81976BC0_0 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    ObjectNodeHeader *unk_20;
-} S_81976BC0_0;   /* object in create_random_angle_sprite_effect */
-
 typedef struct S_81976BC0_1 {
-    u8 pad_00[0x4];
+    ObjectNodeHeader *unk_00;
     void * unk_04;
     s32 unk_08;
     s16 unk_0C;
@@ -38,7 +30,7 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, s32 field
         fields->unk_0C = 0;
         fields->unk_0E = 0;
         fields->unk_10 = 0;
-        ((S_81976BC0_0 *)object)->unk_20 = object_value;
+        fields->unk_00 = object_value;
         fields->unk_04 = ((&scene_object_list_anchor));
         fields->unk_08 = field_value;
         child = object->sprite;

@@ -38,7 +38,7 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 extern s16 get_surface_height_at_record(void *);
 extern u8 countdown_sprite_entries[];
 static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);
-void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags);
+void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags);
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *unused, SpriteFrameState *effect);
 void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *source);
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, ObjectPosition *context,struct SpriteFrameState *target);

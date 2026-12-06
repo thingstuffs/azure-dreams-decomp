@@ -26,7 +26,6 @@ typedef struct TownSceneListNode {
 
 s32 prepend_scene_list_node(SceneCollider *node);
 void init_scene_list_node(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
-void init_scene_node_mode_1(void *record, struct ObjectPosition *position, void *bounds);
 void init_scene_node_mode_2(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
 extern u8 devkit_setup_assert_format[];

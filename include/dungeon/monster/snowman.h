@@ -213,7 +213,7 @@ s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *posi
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s32 check_movement_clearance_and_height();
-s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 struct Ent *prepare_directional_attack();
@@ -234,7 +234,6 @@ s32 get_tile_chebyshev_distance();
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
-void unlink_node();
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
@@ -242,6 +241,7 @@ void unlink_entity_node(struct EntityLinkNode *node);
 #include "dungeon/item.h"
 void *create_status_linked_render_effect();
 #include "dungeon/effect/sprite/shared_entries.h"
+#include "engine/node.h"
 extern u8 snowman_direction_frames[];
 extern u8 snowman_alt_direction_frames[];
 extern u8 snowman_frame_set_2[];

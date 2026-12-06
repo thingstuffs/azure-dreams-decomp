@@ -46,7 +46,7 @@ ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node);
 void *ensure_menu_pair_close(CachedItemList *list);
 void start_menu_pair_close(CachedItemList *list);
 void finish_menu_pair_cleanup(ObjectNodeHeader *node);
-void poll_action_notice_cancel(void *body);
+void poll_action_notice_cancel(CachedItemActionMenu *body);
 void poll_cached_action_owner_cancel(void *body);
 void check_action_close_signal(void *body);
 void schedule_action_menu_close(ObjectNodeHeader *node);
@@ -107,7 +107,7 @@ void release_storage_components(CachedStoragePanel *panel);
 ObjectNodeHeader *release_item_display(ObjectNodeHeader *node);
 ObjectNodeHeader *release_storage_display(ObjectNodeHeader *node);
 void release_menu_pair_active_panel(ObjectNodeHeader *node);
-void release_menu_pair_and_queue_message(void *body);
+void release_menu_pair_and_queue_message(CachedItemList *body);
 
 void schedule_menu_pair_close(ObjectNodeHeader *node);
 extern SpritePartCommand cached_fixed_storage_cursor[];

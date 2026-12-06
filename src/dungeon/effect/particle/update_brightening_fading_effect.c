@@ -811,7 +811,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
         render_state->color.word = 0x808080;
         object_data = NODE_BODY(object);
         render_state->tpage_abr = 0x20;
-        ((S_8195FB34_0 *)object)->unk_20 = 0xF8F82CC0;
+        object_data->unk_00 = 0xF8F82CC0;
         object_data->unk_04 = 0x13D;
         render_state->source = object_data;
         object_data->unk_4C = 0x10;

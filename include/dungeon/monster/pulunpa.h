@@ -46,4 +46,6 @@ extern u8 pulunpa_action_resume_address[];
 extern u8 pulunpa_variant_action_address[];
 
 
+s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);
+s32 select_pulunpa_action(ActorRecord *object, s32 query_x, void *query_y, s32 action_override);
 #endif

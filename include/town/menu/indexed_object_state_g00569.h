@@ -16,7 +16,7 @@ typedef struct {
     s32 unk10;
 } Unk800A5C88;
 
-extern void *allocate_list_node(s32, void *);
+extern void *allocate_list_node(s32, ObjectNodeHeader **);
 extern u8 D_800A34E0[];
 extern u8 D_800A3508[];
 

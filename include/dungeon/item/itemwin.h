@@ -79,7 +79,6 @@ typedef struct ovl_1830850_81811168_DungeonObj81811168 {
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
-extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 extern u8 inventory_default_entry_data[];
 extern void SD_Call(s32 value);
 extern void install_mode_gated_callback(void *object);
@@ -98,13 +97,14 @@ extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayP
 extern void register_node(ovl_1830850_81811168_DungeonObj81811168 *, void *);
 extern void release_null_terminated_entries(void *);
 #include "engine/graphics.h"
+#include "dungeon/menu.h"
 void flag_optional_object_for_removal(void *object);
-void dispatch_item_window_action(void *context, s32 handler_index);
+void dispatch_item_window_action(ItemWindowBody *context, s32 handler_index);
 void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index);
-s32 inventory_menu_returns_zero(void *menu);
-void restore_item_text_before_edit(void *item_object);
+s32 inventory_menu_returns_zero(ItemWindowBody *menu);
+void restore_item_text_before_edit(ItemWindowBody *item_object);
 s32 store_item_text_if_changed(ItemWindowBody *window);
-void select_item_window_entry_data(void *object);
+void select_item_window_entry_data(ItemWindowBody *object);
 s32 is_final_action_text_empty(ItemWindowBody *window);
 void handle_item_window_input(ItemWindowBody *menu);
 void update_inventory_menu(void *menu);
@@ -113,7 +113,7 @@ void clear_item_window_entry_data(struct ItemMenuPart **parts);
 void set_item_window_entry_default_data(struct ItemMenuPart **parts);
 void *init_action_row_sprites(void *entryBuffer);
 void init_large_editor_descriptor(ovl_1830850_81810CD8_S_80025CD8_0 *packet);
-void init_item_window_display_defaults(void *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
+void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
                                        DisplayPositionWords *state);
 void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners);
 void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text);

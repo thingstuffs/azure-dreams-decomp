@@ -9,6 +9,8 @@
 #include "town/player/object/entity_record_fields.h"
 #include "town/player/object.h"
 #include "town.h"
+#include "town/player/action_initializers.h"
+#include "town/player.h"
 
 /*
  * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and the

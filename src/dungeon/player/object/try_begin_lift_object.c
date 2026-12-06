@@ -27,7 +27,7 @@ typedef struct S_8008C5C4_4 {
 
 
 /* Find a target ahead of the actor and initialize the interaction state. */
-s32 try_begin_lift_object(PlayerRecord *action, void *unused, SpriteFrameState *position, ActorRecord *actor) {
+s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *actor) {
     ActorRecord *target;
     s32 target_result;
     s32 direction_offset;

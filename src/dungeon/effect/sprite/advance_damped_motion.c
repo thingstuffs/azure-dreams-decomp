@@ -29,8 +29,8 @@ void advance_damped_motion(void *actor, ObjectPosition *motion) {
     sprite_effect_update_count = counter;
 
     if ((s16)timer > 0) {
-        speed = *(s16 *)((u8 *)motion + 0xE);
-        y_speed = *(s16 *)((u8 *)motion + 0x12);
+        speed = motion->velocity_x.w.i;
+        y_speed = motion->velocity_y.w.i;
         speed += y_speed;
         speed = abs(speed);
         if (speed >= 4) {

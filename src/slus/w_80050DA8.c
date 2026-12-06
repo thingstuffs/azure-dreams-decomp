@@ -3,6 +3,7 @@
 #include "slus.h"
 #include "engine/effect.h"
 #include "engine/menu/selection_menu.h"
+#include "engine/runtime.h"
 
 extern s32 D_800814A0_abs __attribute__((section(".data")));
 /* Starts the fade callback, releases the attachment, and sets global and child flags. */

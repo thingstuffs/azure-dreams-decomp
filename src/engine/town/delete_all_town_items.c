@@ -2,8 +2,8 @@
 #include "shared/dungeon_item_entries.h"
 
 #include "engine/town.h"
+#include "town/menu/window.h"
 
-void del_t_item_w_ptr(DungeonItemEntry *item);
 extern s32 town_item_list; /* BYTES: the typed form changes the compiled bytes; the scalar view keeps the small-data load. */
 
 /* Process the global value repeatedly until it becomes zero. */

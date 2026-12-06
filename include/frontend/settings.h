@@ -140,7 +140,6 @@ void update_settings_effect_color(struct ColorEffect *effect);
 
 /* update_settings_effect_object.c */
 void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
-void sync_settings_object_with_child(SettingsSyncObjectBody *object);
 
 /* update_settings_menu_animation.c */
 void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position);

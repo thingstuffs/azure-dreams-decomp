@@ -194,4 +194,8 @@ extern ActorActionHandler beldo_large_callbacks[];
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 get_player_relative_point_octant(ObjectPosition *target);
 
+void advance_multi_form_ring_phase(void);
+void advance_secondary_object_state(void);
+void apply_script_direction_record(void *unused_0, ObjectPosition *record, SpriteFrameState *unused_2);
+void create_action_offset_object(void);
 #endif

@@ -8,7 +8,7 @@
 #include "dungeon/data.h"
 
 /* Initialize the action state and select the actor's directional sprite. */
-void begin_player_jump(ActorRecord *state, void *unused, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     state->action_id = 0x1A;
     state->action_phase = 0;
     state->unk_8C.word = 0;

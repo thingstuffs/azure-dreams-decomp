@@ -3,6 +3,7 @@
 /* Updates pending actor actions, motion, and rendering. */
 #include "dungeon/effect/actor_motion_rendering_g00340.h"
 #include "dungeon/effect.h"
+#include "dungeon/item.h"
 
 /* Updates actor state from pending entity flags when entity processing is allowed. */
 void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg1, SpriteFrameState *update_arg2, ActorRecord *entity) {
@@ -102,7 +103,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     }
 
     if (!(render->flags & 0x8000)) {
-        apply_monster_koyaw_data((void *)actor->flags1C, &render->color);
+        apply_monster_koyaw_data(actor->flags1C, (s8 *)&render->color);
     }
     render->flags |= 0x7000;
 

@@ -54,7 +54,7 @@ void finish_action_cleanup(ObjectNodeHeader *node)
     destroy_selection_menu_and_release_owner(menu->owner);
 }
 
-void poll_action_notice_cancel(void *body)
+void poll_action_notice_cancel(CachedItemActionMenu *body)
 {
     if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20) != 0) {
         SD_Call(AUDIO_CANCEL);

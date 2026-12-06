@@ -90,7 +90,7 @@ extern u8 traveling_strip_mask_command[12];
 extern u8 traveling_strip_pulse_command[12];
 extern u8 traveling_strip_animation_slot_commands[24];
 extern u8 traveling_strip_main_command[12];
-void try_halve_actor_counter(ActorRecord *entity, s32 chance, void *unused_context);
+void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster);
 void build_textured_sprite_strips(void *screen_pos, struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
 s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position);
@@ -98,7 +98,7 @@ void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source);
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
 void tick_strip_effect_countdown(StripCountdownBody *record);
-void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, void *unused, SpriteFrameState *effect_data);
+void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, ObjectPosition *unused, SpriteFrameState *effect_data);
 void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *render);
 void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused, SpriteFrameState *target);
 #endif

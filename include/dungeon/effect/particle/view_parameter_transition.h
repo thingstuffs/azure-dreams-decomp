@@ -74,7 +74,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start_coords);
 void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position, DungeonEffect *input_effect);
 void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosition *position);
-void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, void *context);
+void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor);
 void spawn_parent_attached_effect( ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 extern s32 dungeon_flame_protection_gained_tail_message;
 #endif

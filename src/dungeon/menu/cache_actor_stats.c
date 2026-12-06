@@ -8,6 +8,7 @@
 #include "engine/effect.h"
 #include "engine/text.h"
 #include "town/shop/stat_display.h"
+#include "town/shop.h"
 
 /* Append experience markers and restore the default text style. */
 char *format_cached_gauge_text(char *output, ActorRecord *actor)

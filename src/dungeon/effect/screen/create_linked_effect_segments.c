@@ -8,10 +8,10 @@
 #include "sdk/libgte.h"
 
 extern struct DungeonParameters shared_effect_ellipse_parameters;
-void compute_direction_angles_between_points();
 #include "engine/node/allocation.h"
 #include "dungeon/item/position.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/shade/update_directional_actor_effect.h"
 extern M2C_UNK linked_effect_segment_sprite_commands;
 extern M2C_UNK D_80024728;
 
@@ -33,7 +33,8 @@ typedef struct S_80024ED4_2 {
 typedef struct S_80024ED4_4 {
     u8 pad_00[0x8];
     void *unk_08;
-    u8 pad_0C[0x8];
+    s16 direction_angles[3];
+    u8 pad_12[0x2];
     s16 unk_14;
     s16 unk_16;
     s16 unk_18;
@@ -95,7 +96,7 @@ void *create_linked_effect_segments(ObjectPosition *position) {
                 segment_state->unk_16 = (s16) (coords->unk_06 + (rsin(angle) >> 5));
                 segment_state->unk_18 = (s16) (coords->unk_0A - 0x40);
                 compute_direction_angles_between_points((s16) coords->unk_02, (s16) coords->unk_06, (s16) coords->unk_0A, segment_state->unk_14,
-                    (s32) segment_state->unk_16, (s32) segment_state->unk_18, ((void *)segment) + 0x2C);
+                    (s32) segment_state->unk_16, (s32) segment_state->unk_18, segment_state->direction_angles);
                 setup_params.words[0] = 0x01200340;
                 setup_params.words[1] = 0x200020;
                 draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params.rect, 1, 0);

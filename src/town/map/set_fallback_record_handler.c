@@ -6,6 +6,7 @@
 
 extern s32 D_800A5638;
 #include "town/player/effect/initialize_effect_and_adjust_value_g01140.h"
+#include "town/player/effect.h"
 
 
 /* Set the record parameters and handler when the global handlers do not match. */

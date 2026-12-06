@@ -10,6 +10,8 @@
 #include "town/player/object.h"
 #include "town.h"
 #include "town/data.h"
+#include "town/player/action_initializers.h"
+#include "town/player.h"
 
 void init_four_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {
     dispatch_selected_entry_if_nonzero(&player_event_handler_entries, object, handler_context);

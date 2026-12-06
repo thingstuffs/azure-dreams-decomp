@@ -1,6 +1,6 @@
 #include "common.h"
+#include "dungeon/effect/particle/create_display_spawner_effect.h"
 
-extern void update_palette_particle_transition(void *, void *, void *);
 
 /* jump_table; owner: dungeon/func_81994D8C. */
 const void *const D_80024048[5] __attribute__((aligned(4))) = {

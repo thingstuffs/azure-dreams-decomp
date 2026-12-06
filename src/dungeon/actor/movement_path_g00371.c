@@ -570,7 +570,7 @@ mask_and_return:
  * Sets action state 0x10, clears its substate, and selects movement frames from the actor heading
  * relative to the camera.
  */
-void initialize_actor_direction_table(void *object, void *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource) {
+void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource) {
     s32 direction;
 
     *((u8 *)object + 0x9A) = 0x10;

@@ -10,7 +10,7 @@ typedef short s16;
 typedef unsigned int u32;
 typedef int s32;
 extern void clear_resident_bit(s16 flag_id);
-extern void *allocate_list_node(s32 flags, void *list_head);
+extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 
 /* Creates an object and initializes its data pointer and three input values. */
 s32 create_burst_particle_spawner(struct ObjectPosition *origin)
@@ -18,9 +18,9 @@ s32 create_burst_particle_spawner(struct ObjectPosition *origin)
     ObjectNodeHeader *object;
     u8 (*object_data)[16];
     ObjectNodeHeader *created_object;
-    u8 (*init_data)[16];
+    ObjectNodeHeader **init_data;
     clear_resident_bit(0x97);
-    init_data = ((u8 *)(&scene_object_list_anchor));
+    init_data = &scene_object_list_anchor.next;
     object = allocate_list_node(0x312, init_data);
     created_object = object;
     if (created_object != 0) {

@@ -18,7 +18,7 @@ void redraw_busy_entry_list(void) {
         devkit_runtime_callback_owner[0]->func68(devkit_redraw_assert_format, devkit_redraw_assert_filename, 0x4B);
         devkit_runtime_callback_owner[0]->func74(1);
     }
-    /* BYTES: keep the literal address; naming it as devkit_entry_list_busy_flag changes the compiled unit. */
+    /* BYTES: keep the literal address; naming it as devkit_entry_list_busy_flag changes the compiled code. */
     *(s32 *)0x80700740 = 1;
     scale_stored_value_and_base_alt();
     devkit_list_owner_ptr[0]->data = devkit_scene_list_rows;

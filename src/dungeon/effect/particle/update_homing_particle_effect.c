@@ -427,7 +427,7 @@ typedef struct StructA2 {
 } StructA2;
 
 /* Decreases paired state values by 0x80, invokes the state handler, and sets flags. */
-void update_shrinking_effect_sprite(StructA0 *owner, void *unused, SpriteFrameState *state) {
+void update_shrinking_effect_sprite(StructA0 *owner, ObjectPosition *unused, SpriteFrameState *state) {
     u16 adjusted_value;
 
     adjusted_value = state->scale_y - 0x80;

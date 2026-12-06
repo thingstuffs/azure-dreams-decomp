@@ -663,7 +663,7 @@ typedef struct CursorView {
 } CursorView;
 
 /* Update the effect's fade and rotation, draw it, and flag completion at its final frame. */
-void update_expanding_wave_impact_effect(ParticleState *effect, void *unused, SpriteFrameState *output)
+void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused, SpriteFrameState *output)
 {
     GpuRect source;
     Pair16 derived;

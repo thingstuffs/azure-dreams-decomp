@@ -6,6 +6,7 @@
 #include "town/player/state.h"
 
 #include "town/player/action_initializers.h"                            /* extern */
+#include "town/player/object.h"
 
 /* Clears town_action_reset_byte before initializing the object transform and handler. */
 void clear_shared_flag_and_initialize_object(TownPlayerRecord *state, void *context, void *mode) {

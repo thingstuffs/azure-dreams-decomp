@@ -9,6 +9,6 @@ struct ObjectPosition;
 void update_directional_actor_effect(TimedTargetHitSpellBody *state, struct ObjectPosition *position);
 s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item);
 void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *object);
-void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, void *unused, SpriteFrameState *target);
+void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, ObjectPosition *unused, SpriteFrameState *target);
 void update_directional_grid_segments(struct DirectionalGridEffectBody *effect);
 #endif

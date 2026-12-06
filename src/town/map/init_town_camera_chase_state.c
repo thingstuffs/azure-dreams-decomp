@@ -1,6 +1,8 @@
 #include "town/map/camera.h"
 #include "shared/entity_objects.h"
 #include "town/map.h"
+#include "town/map/object.h"
+#include "town/map/state.h"
 
 /* Copy the default position and initialize the primary camera callbacks. */
 void init_town_camera_chase_state(TownCameraState *control) {

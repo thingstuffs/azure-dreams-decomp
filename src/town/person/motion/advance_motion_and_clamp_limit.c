@@ -7,6 +7,7 @@
 #include "town/player.h"
 
 #include "town/person/object_setup.h"
+#include "town/person/object.h"
 void func_800CDF94(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initValue);
 
 

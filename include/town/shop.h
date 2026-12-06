@@ -160,4 +160,9 @@ extern DungeonItemEntry *item_pool_base_pointers[];
 
 extern u8 D_800D16FC[0x30];
 
+s32 check_entry_limit_or_combined_value(GridMenuObject *entry);
+void forward_source_data_to_component(StorageOwner *object);
+void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts);
+void update_storage_page_indicators(StorageOwner *control);
+void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *object);
 #endif

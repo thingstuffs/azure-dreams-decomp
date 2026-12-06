@@ -9,7 +9,7 @@ struct StorageMenuObject;
 struct StorageMenuNode;
 
 #include "slus.h"
-extern void release_null_terminated_entries(void *entries);
+extern void release_null_terminated_entries(u16 **entries);
 
 /* Functions defined in this translation unit. */
 void release_paired_entry_objects(struct StorageMenuObject *owner);

@@ -4,6 +4,5 @@
 struct CardMessageDialogBody;
 struct CardSlotWindow;
 void card_boot_close_dialog_when_response_clears(struct CardMessageDialogBody *record);
-void card_boot_handle_message_dialog_input(struct CardMessageDialogBody *menu);
 
 #endif

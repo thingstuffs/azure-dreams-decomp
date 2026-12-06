@@ -8,7 +8,7 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *handler_param);
 
 
 /* Initializes the global object and resets its state pointers and flag. */

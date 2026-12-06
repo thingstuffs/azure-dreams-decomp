@@ -36,24 +36,26 @@ const struct {
 };
 
 /* Stores the owner value, copies the source position, and initializes a gray sprite for rendering. */
-void initialize_block_sprite_copy(CB_8017087C_Object *object, ActorRecord *field60_value, ObjectPosition *source_coords)
+void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords)
 {
     SpriteFrameState *part;
     ObjectPosition *copy;
+    CB_8017087C_Body *body;
 
-    object->field60 = field60_value;
-    register_node(&object->header, project_sprite_chain);
+    body = NODE_BODY(object);
+    body->actor = owner;
+    register_node(object, project_sprite_chain);
 
-    part = object->header.sprite;
+    part = object->sprite;
     part->tpage_abr = 0x20;
     part->flags |= 0xC;
 
-    copy = object->header.position;
+    copy = object->position;
     copy->x.w.i = source_coords->x.w.i;
     copy->y.w.i = source_coords->y.w.i;
     copy->z.w.i = source_coords->z.w.i;
 
-    part = object->header.sprite;
+    part = object->sprite;
     part->scale_y = 0x1000;
     part->scale_x = 0x1000;
     part->color.c.b = 0x80;
@@ -63,7 +65,7 @@ void initialize_block_sprite_copy(CB_8017087C_Object *object, ActorRecord *field
 
 
 /* Expands and brightens the rotating effect, then shrinks and fades it until its timer expires. */
-void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState *visual_arg)
+void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual_arg)
 {
     SpriteFrameState *visual = visual_arg;
     CB_80170920_S_80170920_0 *effect = effect_arg;
@@ -1195,7 +1197,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
                 s32 target_y;
 
                 actor->target =
-                    (ActorRecord *)scan_actor_along_heading(actor, entity->tile_x,
+                    scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
                                   actor->facing, 0x10);
                 target_x = abs(actor->target_tile_x);

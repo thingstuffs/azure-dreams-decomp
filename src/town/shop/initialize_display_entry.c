@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town/shop/display_element_layout_g00630.h"
 #include "town/shop.h"
+#include "town/shop/monster_status_display_chains_g00632.h"
 
-void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts);
 
 /* Run four setup routines with the supplied context and data. */
 void initialize_display_entry(ActorRecord *actor, ItemMenuPart **data, SpritePartCommand *value) {

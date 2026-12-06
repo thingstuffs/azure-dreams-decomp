@@ -30,7 +30,6 @@ typedef struct S_800C5214_0 {
     s32 unk_BC;
 } S_800C5214_0;
 
-void create_resource_display_object(s16 resource_index);
 /* extern */
 /* extern */
 extern M2C_UNK camera_chase_heading_entries;
@@ -39,8 +38,8 @@ extern M2C_UNK camera_chase_descriptor;
 extern M2C_UNK camera_chase_state_handlers;
 extern M2C_UNK camera_chase_script_action_handlers;
 extern Rec_D_80100D98 town_position_reference_state;
-extern void tcame_chase_fix(s32 *chase_fix);
-extern s32 camera_chase_override_target[];
+extern void tcame_chase_fix(IntVector3 *chase_fix);
+extern IntVector3 camera_chase_override_target;
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 /* object in create_gray_sprite_user_object */
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
@@ -55,6 +54,5 @@ extern u8 dimmed_sprite_source[];
 
 /* Functions defined in this translation unit. */
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state);
-void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

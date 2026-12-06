@@ -12,6 +12,7 @@ extern M2C_UNK D_800F8F68;
 
 /* Clear the object state field and initialize its resource data and callback. */
 #include "town/menu/object_setup.h"
+#include "town/system.h"
 
 void initialize_resource_object(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context) {
     NODE_HEADER(object)->update_callback = &retire_object_or_animate_sprite;

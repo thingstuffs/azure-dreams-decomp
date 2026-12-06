@@ -17,7 +17,7 @@
 
 
 
-extern void show_entity_message(s32, void *);
+extern void show_entity_message(s32, ActorRecord *entity);
 extern void func_801763CC(s32, void *);
 
 /* Advances the timed target interaction and updates the directional animation. */

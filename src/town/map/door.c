@@ -9,6 +9,7 @@
 #include "engine/script.h"
 #include "town/person.h"
 #include "town/player/input.h"
+#include "town/scene/motion.h"
 
 /* Test the object status, reversing the result when the linked record has bit 3 set. */
 s32 check_door_status_inverted(TownObjectRecord *door) {

@@ -155,9 +155,5 @@ extern u16 town_display_offset_y;
 struct MenuAnimationPhaseObject;
 struct ObjectPosition;
 struct SpriteFrameState;
-s32 emit_linked_segment_chain(struct MenuAnimationPhaseObject *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void *project_visible_textured_strips(struct MenuAnimationPhaseObject *origin, struct SpriteFrameState *sprite, TownStripScratch *draw_state, void *prim_buffer, u16 texture_index);
-void create_resource_display_object(s16 resource_index);
 
 #endif

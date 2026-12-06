@@ -17,7 +17,7 @@ struct ObjectPosition;
 extern s8  D_80080AA0;
 
 /* Starts the selected target's action when ready and reports whether a target is active. */
-s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, SpriteFrameState *sprite, ActorRecord *target) {
+s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *action_arg, SpriteFrameState *sprite, ActorRecord *target) {
     if (!(dungeon_floor_flags & 0x100000) || g_dungeon_status.active_actor == 0) {
         return 0;
     }

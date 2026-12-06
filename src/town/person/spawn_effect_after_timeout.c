@@ -7,7 +7,6 @@
 #include "shared/vector.h"
 #include "town/person.h"
 extern M2C_UNK D_800C84B8;
-void * create_bouncing_effect_object(ObjectPosition *source_pos);                     /* extern */
 
 
 /* Decrement the object's countdown and advance its state when it expires. */

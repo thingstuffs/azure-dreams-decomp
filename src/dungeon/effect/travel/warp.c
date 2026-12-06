@@ -258,7 +258,6 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 
 /* Render data the node's sprite member points at. */
 
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 
 /* Allocate and initialize an effect object from the supplied part data. */
 void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
@@ -577,7 +576,6 @@ void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *posit
 }
 
 
-extern s32 queue_linked_visible_rectangle_copies(RectangleCopy *, ObjectPosition *, SpriteFrameState *);
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
@@ -683,7 +681,6 @@ typedef struct Rect {
     s32 second;
 } Rect;
 
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 
 /* Creates an object at its owner's position and initializes its sprite and angle. */
 void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
@@ -849,7 +846,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                 }
                 node = primary_actor_record;
                 head = node;
-                link = ((S_819AD81C_3 *)node)->unk_5C;
+                link = node->next_actor_header;
                 node = NODE_BODY(link);
                 if (node != head) {
                     do {

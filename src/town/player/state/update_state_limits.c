@@ -4,6 +4,7 @@
 #include "town/data.h"
 
 #include "shared/entity.h"
+#include "town/player/state.h"
 
 /* Adjust the inner X edges of the third and fourth blocking rectangles outside mode 12. */
 void update_state_limits(ObjectPosition *position) {

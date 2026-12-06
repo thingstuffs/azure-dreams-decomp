@@ -2,6 +2,7 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/person/object.h"
+#include "dungeon/actor/object.h"
 
 
 /* Decrements an object's countdown and invokes both handlers when it expires. */

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
+#include "town/person/object.h"
 
 
 /* Register person slot 81 with its four data tables. */

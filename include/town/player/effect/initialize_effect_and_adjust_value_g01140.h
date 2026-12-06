@@ -84,7 +84,7 @@ extern u8 town_position_reference_state[];
 extern u8 D_800D0000[];
 extern u8 D_800A5DF8;
 #include "engine/resource.h"
-extern short SD_Call(int flags);
+#include "slus.h"
 void spawn_directional_effects(ObjectPosition *, s32);
 /* extern */
 extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
@@ -93,10 +93,6 @@ extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 extern u8 D_800903FC[];
 extern s32 town_movement_speed;
 
-/* Functions defined in this translation unit. */
-void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *object);
 void update_actor_movement_and_actions(State *state, ObjectPosition *actor);
-void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
-void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
 
 #endif

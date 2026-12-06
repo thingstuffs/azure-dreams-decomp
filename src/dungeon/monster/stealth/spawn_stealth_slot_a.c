@@ -14,6 +14,7 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/monster/stealth.h"
 
 
 
@@ -22,7 +23,6 @@ extern M2C_UNK D_8014CF74;
 extern M2C_UNK stealth_slot_a_direction_frames;
 extern M2C_UNK stealth_slot_a_sleep_direction_frames;
 
-void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Stealth with frames at stealth_slot_a_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */

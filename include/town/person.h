@@ -68,8 +68,6 @@ extern u8 D_800D6718[], D_800D671C[], D_800D66E8[], D_800D66F0[];
 extern u8 D_800D57A4[], D_800D57A8[], D_800D5774[], D_800D577C[];
 extern u8 D_800D6C7C[], D_800D6C80[], D_800D6C4C[], D_800D6C54[];
 
-void reset_person_descriptor_entries(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
-void init_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
 void reset_person_heading_three_quarter_turn(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
 void step_person_y_up(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
 void step_person_y_down(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
@@ -80,7 +78,6 @@ void init_person_heading_quarter_turn(TownObjectRecord *object, s32 unused, Spri
 
 void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
 
-void install_update_after_flag_clear(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
 
 
 
@@ -166,4 +163,8 @@ extern u8 D_800C9F58[];
 extern u8 D_800CA020[];
 extern TownIndexedHandler reaction_action_handlers[];
 
+void randomize_person_color(TownObjectRecord *object, TownObjectRecord *context, ObjectPosition *position, SpriteFrameState *sprite);
+void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *param_1, SpriteFrameState *param_2);
+void *create_bouncing_effect_object(ObjectPosition *source_pos);
+void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
 #endif

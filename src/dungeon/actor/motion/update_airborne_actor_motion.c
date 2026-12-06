@@ -14,19 +14,6 @@ struct ObjectPosition;
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
 
-typedef struct S_800974DC_0 {
-    u8 pad_00[0x8C];
-    void (*unk_8C)(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-    u8 pad_90[0x8];
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x6];
-    u16 unk_A2;
-    u8 pad_A4[0x5E];
-    u8 unk_102;
-} S_800974DC_0;   /* arg0 in update_airborne_actor_motion */
-
 extern void *actor_default_frames[];
 extern u8 actor_alternate_frames[8];
 
@@ -127,7 +114,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);
-        ((S_800974DC_0 *)body)->unk_8C = &update_actor_commands_and_facing;
+        body->unk_8C.handler = &update_actor_commands_and_facing;
         g_dungeon_status.active_actor = 0;
         body->action_timer = 0U;
         return;

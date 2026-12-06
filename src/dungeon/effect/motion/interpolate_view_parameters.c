@@ -91,7 +91,6 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
 {
     s32 y_step;
     DeceleratingSpriteEffect *motion_state;
-    void *page;
     TargetedDamageSpell *owner;
     owner = effect->owner;
     owner->active_child_count = (owner->active_child_count + 1);
@@ -107,8 +106,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
     transform->y.v = (s32) ((transform->y.v) + y_step);
     if ((motion_state->elapsed_ticks) > (motion_state->lifetime)) {
         *((u16 *) (((s8 *) motion_state) + (-2))) = (u16) ((*((u16 *) (((s8 *) motion_state) + (-2)))) | 0x8000);
-        page = (void *) 0x80080000;
-        *((s32 *) (((s8 *) page) + 0x14A0)) = (s32) ((*((s32 *) (((s8 *) page) + 0x14A0))) | 0x8000);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -202,7 +200,7 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
 
 /* Advances sprite animation and, when it finishes, removes the child and increments the owner's
    completion counter. */
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, void *unused, SpriteFrameState *target)
+void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *target)
 {
     B22_81893474_EffectState *post_object;
     B22_81893474_EffectState *pre_object;
@@ -299,7 +297,8 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
     effect = allocate_list_node(alloc_kind, alloc_source);
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
-        ((Row_81917004_S_80024804_0 *)effect)->unk_20 = source->unk_00;
+        effect_state = NODE_BODY(effect);
+        effect_state->unk_00 = source->unk_00;
 
         step_word = (s32)saved_step << 16;
         part = effect->sprite;
@@ -314,7 +313,6 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
         part->flags |= 0x0100;
 
         random_value = rand();
-        effect_state = NODE_BODY(effect);
         part->angle_z = random_value % 0x1000;
 
         part_scale = ((step_word >> 16) << 8) + 0x500;
@@ -363,6 +361,7 @@ void burst_orbit_projectile(void *object, Rec_func_80024600_arg1 *position, Spri
     Row_81917234_S_80024A34_0 *node;
 
     node_index = 0;
+    /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
     flags_base = (s32 *)(u32)0x80080000;
     node_slot = object;
     do {
@@ -510,7 +509,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
     if (effect != 0) {
         effect->update_callback = D_80024C0C;
         state = NODE_BODY(effect);
-        ((Row_81917680_S_80024E80_0 *)effect)->unk_20 = ((Row_81917680_S_80024E80_1 *)owner)->unk_00;
+        state->owner = owner->owner;
         state->unk_04 = 0;
 
         render = effect->sprite;

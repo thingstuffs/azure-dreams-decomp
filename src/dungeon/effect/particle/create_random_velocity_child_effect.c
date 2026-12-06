@@ -16,15 +16,9 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/data.h"
 
-typedef struct S_80164ED0_0 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_80164ED0_0;
-
 typedef struct S_80164ED0_1 {
-    u8 pad_00[0x8];
+    s32 unk_00;
+    u8 pad_04[0x4];
     s32 unk_08;
     u8 pad_0C[0x26];
     s16 unk_32;
@@ -57,7 +51,7 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
         effect_data->unk_32 = pair_value;
         effect_data->unk_34 = pair_value;
         register_node(effect, child_particle_draw_address);
-        ((S_80164ED0_0 *)effect)->unk_20 = state_value;
+        effect_data->unk_00 = state_value;
         effect_data->unk_08 = state_value;
     }
 }

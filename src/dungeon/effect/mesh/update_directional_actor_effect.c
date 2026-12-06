@@ -203,7 +203,6 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     u32 position_z;
     u16 tail_z;
     u16 tail_z_2;
-    s32 *global_flags;
     void *delta_out;
     child_effects_alive_count[0]++;
 
@@ -256,14 +255,13 @@ finish:
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i,
                       coords->z.w.i);
         tail_z = NODE_HEADER(self)->flags;
-        global_flags = (s32 *)0x80080000;
         NODE_HEADER(self)->flags = tail_z | 0x8000;
         count = self->state.p;
-        flags_value = ((S_8199AAD4_4 *)global_flags)->unk_14A0;
+        flags_value = object_flag_block.flags;
         count++;
         flags_value |= 0x8000;
         self->state.p = count;
-        ((S_8199AAD4_4 *)global_flags)->unk_14A0 = flags_value;
+        object_flag_block.flags = flags_value;
         return;
 
     case 2:

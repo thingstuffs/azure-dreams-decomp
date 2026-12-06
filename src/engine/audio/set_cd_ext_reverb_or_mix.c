@@ -1,42 +1,28 @@
 #include "common.h"
 #include "engine/audio.h"
-
-typedef struct S_8005A4E8 {
-    s32 type;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-} S_8005A4E8;
-
-extern void SpuSetCommonAttr(S_8005A4E8 *s);
+#include "slus/jtbl_8005EDA0.h"
 
 /*
  * Selects a common-attribute type and byte field from the two selectors, then submits the record
  * to SpuSetCommonAttr.
  */
 void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value) {
-    S_8005A4E8 tagged_value;
+    SpuCommonAttr tagged_value;
     if (type_group == 0) {
         if (type_variant == 0) {
-            tagged_value.type = 0x200;
-            tagged_value.unk18 = value;
+            tagged_value.mask = 0x200;
+            tagged_value.cd.mix = value;
         } else {
-            tagged_value.type = 0x100;
-            tagged_value.unk14 = value;
+            tagged_value.mask = 0x100;
+            tagged_value.cd.reverb = value;
         }
     } else {
         if (type_variant == 0) {
-            tagged_value.type = 0x2000;
-            tagged_value.unk24 = value;
+            tagged_value.mask = 0x2000;
+            tagged_value.ext.mix = value;
         } else {
-            tagged_value.type = 0x1000;
-            tagged_value.unk20 = value;
+            tagged_value.mask = 0x1000;
+            tagged_value.ext.reverb = value;
         }
     }
     SpuSetCommonAttr(&tagged_value);

@@ -24,7 +24,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern void update_kewne_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
+extern void update_kewne_parent_motion(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 
 /* Advances the actor action state, updating its directional animation and callback. */

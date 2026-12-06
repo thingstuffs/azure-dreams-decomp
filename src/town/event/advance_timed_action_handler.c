@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/player/record.h"
 #include "town/event.h"
-void advance_player_state_table(struct TownPlayerRecord *state, ObjectPosition *update_arg, SpriteFrameState *shared_arg);
+#include "town/player/state_update_g00548.h"
 
 
 /* Decrement the countdown, then reset it and switch handlers when it expires. */

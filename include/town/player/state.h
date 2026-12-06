@@ -111,4 +111,5 @@ extern s16 D_800D0454[];
 
 extern s32 town_item_menu_bag_full_message;
 
+void update_state_limits(ObjectPosition *position);
 #endif

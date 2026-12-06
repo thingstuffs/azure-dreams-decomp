@@ -5,6 +5,7 @@
 
 /* Registers the object in scene slot 8 using the four local setup tables. */
 #include "town/scene/object_slots.h"
+#include "town/person/object.h"
 
 void init_patty_pool_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {

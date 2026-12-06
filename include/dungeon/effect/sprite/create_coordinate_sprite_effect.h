@@ -55,17 +55,8 @@ typedef struct Row_818A4B40_S_818A4B40_1 {
 
 /* Advance the height offset, randomize position on wrap, and update the object. */
 
-typedef struct Row_818A4CA0_S_818A4CA0_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} Row_818A4CA0_S_818A4CA0_0;   /* temp_v0 in func_800244A0 */
-
 typedef struct Row_818A4CA0_S_818A4CA0_1 {
-    u8 pad_00[0x4];
+    void * unk_00;
     s16 unk_04;
     s16 unk_06;
     u16 unk_08;

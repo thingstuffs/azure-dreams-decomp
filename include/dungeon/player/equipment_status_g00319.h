@@ -42,8 +42,6 @@ extern u8 shield_unequipped_suffix_text[];
 
 struct DungeonItemEntry;
 #include "dungeon/item/message/text.h"
-
-/* Functions defined in this translation unit. */
-void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *requested_item);
+#include "dungeon/player.h"
 
 #endif

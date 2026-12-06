@@ -30,18 +30,14 @@ typedef struct {
     TownVtable *vtable;
 } TownObject;
 
-extern void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern void D_800924EC(void *context, EntityRec *entity, s32 update_arg);
 extern s32 D_800CFCCC;
 extern s32 selected_face_owner_flag_indices[];
 extern void actor_surface_callback_address(void *actor, void *subject, void *motion, void *context);
 extern void actor_output_update_address(void *state_owner, void *update_target, void *update_context, void *output);
 
-extern void set_actor_motion_state(TownObjectRecord *object, Rec_D_800CFCB4 *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite); /* Unprototyped: retail call passes more arguments than the callee reads */
 
 /* Functions defined in this translation unit. */
 s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr);
-void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectPosition *motion, struct SpriteFrameState *context);
-void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_target, ObjectPosition *update_context, struct SpriteFrameState *output);
 
 #endif

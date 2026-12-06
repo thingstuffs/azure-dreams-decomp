@@ -4,6 +4,7 @@
 #include "town/scene/slot_initializers.h"
 #include "town/scene/scene_slot_context_initialization_g00669.h"
 #include "town/scene.h"
+#include "town/person/object.h"
 
 /* Registers the object in scene slot 41 using the four local setup tables. */
 void initialize_scene_slot_41_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)

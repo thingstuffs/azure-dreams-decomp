@@ -47,13 +47,13 @@ void initialize_action_object_type_six(TownObjectRecord *object);
 void initialize_action_object(s32 **object);
 void initialize_movement_actions(TownObjectRecord *object, s32 setup_arg, s32 context, s32 setup_extra);
 void initialize_action_object_and_play_sound(s32 **object, s32 unused, s32 context);
-void initialize_interaction_fallback_action(struct TownPlayerRecord *state, void *unused, void *context);
+void initialize_interaction_fallback_action(struct TownPlayerRecord *state, ObjectPosition *unused, SpriteFrameState *context);
 void initialize_action_object_with_counter(TownObjectRecord *object, s32 unused, s32 context);
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *state, void *unused, void *context);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *state, ObjectPosition *unused, void *context);
 void initialize_actor_position_interaction_action(TownObjectRecord *object, s32 setup_arg, s32 context, s32 setup_extra);
 void initialize_input_driven_scene_object(s32 **outputSlot, EntityRec *state, s32 initContext);
 void initialize_threshold_interaction_object(ovl_16b08_local_7FFF6EC0_InitState *state, void *unused, void *context);
 void init_radial_effects_action(ovl_16b08_local_7FFF6F00_InitState *state, ObjectPosition *unused_position, void *context);
-void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, void *argument, void *context);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, void *context);
 void install_actor_interaction_handler(TownObjectRecord *record);
 #endif

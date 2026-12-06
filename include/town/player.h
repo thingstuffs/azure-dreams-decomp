@@ -13,7 +13,6 @@ struct ObjectPosition;
 struct TownRectangle;
 struct S_800935BC_0;
 struct TownObjectRecord;
-void approach_target_tile_until_timeout(struct TownPlayerRecord *target, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* get_linked_record_field.c */
 s32 get_town_state_count(void);

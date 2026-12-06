@@ -1,13 +1,13 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "shared/tile_object.h"
+#include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "dungeon/item/state.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 
 /* Updates and returns the state flag using a source index and two thresholds. */
-s32 update_actor_proximity_flag(void *source_arg, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result) {
-    TileObject *source = source_arg;
+s32 update_actor_proximity_flag(SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result) {
     u32 flags = state->flags1C;
     s8 source_index;
 

@@ -6,7 +6,6 @@
 struct SpriteFrameState;
 typedef void (*EmoteObjectCallback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
-void initialize_effect_object(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_resource_object(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 

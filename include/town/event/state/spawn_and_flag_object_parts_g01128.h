@@ -17,6 +17,8 @@
 #include "town/person/position.h"
 #include "shared/town_object.h"
 #include "sdk/rand.h"
+#include "slus.h"
+#include "town/menu/window.h"
 
 #ifndef NULL
 #define NULL 0
@@ -76,11 +78,7 @@ typedef struct S_8009C648_3 {
     u8 pad_00[0x60];
     s32 unk_60;
 } S_8009C648_3;
-
-
-extern void SD_Call(s32 flags);
 extern void spawn_queued_item_object(s32 check_value);
-extern void *allocate_list_node();
 extern u8 D_8009C4E8[];
 extern u8 D_8009C5D8[];
 extern u8 randomized_effect_part_source_indices[8];
@@ -90,8 +88,6 @@ extern M2C_UNK randomized_effect_part_callbacks[3];
 extern void unlink_node_if_registered(void *block_data);
 extern u8 D_800814A0[];
 
-/* Functions defined in this translation unit. */
-void run_object_secondary_callback(S_8009C46C_0 *object, ObjectPosition *motion, SpriteFrameState *context);
 void initialize_timed_fade_object(Struct8009ED34Arg0 *context, ObjectPosition *unused, Struct8009ED34Arg2 *state);
 
 #endif

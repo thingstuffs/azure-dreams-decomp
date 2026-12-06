@@ -48,7 +48,7 @@ void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_dat
 
 
 /* Creates and initializes an object at an offset from the supplied origin. */
-void create_offset_paletted_sprite(void *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z) {
+void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z) {
     SpriteFrameState *asset;
     ObjectNodeHeader *object;
     s32 asset_param;

@@ -13,6 +13,7 @@
 
 extern void PushMatrix(s32);
 #include "sdk/libgte_matrix.h"
+#include "dungeon/effect/shade_callbacks_api.h"
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void RotTransSV(void *, void *, void *);

@@ -28,7 +28,7 @@ s32 resolve_item_attack(DungeonItemEntry *request, void *record_data) {
     S_80098864_1 *linked_record;
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    record_id = ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_00;
+    record_id = NODE_HEADER(record_data)->sprite;
     copy_item_category_damage(record_data, request);
     prepare_directional_attack(record_data, record_id, ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_3E, 0, 0);
     if (resolve_attack_damage_and_effects((ActorRecord *)record_data, record_id, ((S_80098864_0 *)((u8 *)record_data - 0x14))->unk_3E, 0) == 0) {

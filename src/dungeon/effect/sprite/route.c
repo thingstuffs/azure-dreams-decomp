@@ -33,7 +33,7 @@ const B32_818CFB74_PackedOffsets sprite_route_direction_offsets = {{{32,0},{32,3
 #include "shared/game_work.h"
 
    /* Project linked nodes and enqueue shaded point primitives with their draw modes. */
-s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, void *start_coords)
+s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, ObjectPosition *start_coords)
 {
     GameWork *state_page;
     LinkedPointScratch *scratch;
@@ -166,7 +166,7 @@ void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *obj
     height_limit = sample_terrain_surface_height(x, y, (s16)probe_z);
     if (source->z.w.i < height_limit) {
         random_value = rand();
-        *(u32 *)(((u8 *)source) + 8) += 0x20000 + (random_value & 0xFFF);
+        source->z.v += 0x20000 + (random_value & 0xFFF);
     }
 
     object->brightness -= 8;
@@ -437,6 +437,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     u8 *src;
     void *w1;
     u32 hi;
+    ChasingStarEffectBody *countdown;
 
     linked_point_effect_updated[0] = 1;
     env = entity->unk_2C;
@@ -762,7 +763,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     }
     obj = allocate_flagged_object_node(0x12);
     if (obj != 0) {
-        ((B32_818CF0E8_S_818CF0E8_5 *)obj)->unk_22 = 1;
+        countdown = NODE_BODY(obj);
+        countdown->remaining = 1;
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
@@ -787,7 +789,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     }
     obj = allocate_flagged_object_node(0x12);
     if (obj != 0) {
-        ((B32_818CF0E8_S_818CF0E8_5 *)obj)->unk_22 = 1;
+        countdown = NODE_BODY(obj);
+        countdown->remaining = 1;
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;

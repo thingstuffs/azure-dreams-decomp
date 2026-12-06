@@ -18,9 +18,8 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 
-extern void advance_grineut_stored_path(void *, void *, void *, void *);
+extern void advance_grineut_stored_path(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
-void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80173478(void *, void *, void *, void *);
 
 extern u8 dreamin_action_continuation_address[];

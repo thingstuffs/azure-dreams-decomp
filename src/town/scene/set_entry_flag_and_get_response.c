@@ -2,6 +2,7 @@
 #include "m2c_compat.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/scene/entry_requests.h"
 
 extern M2C_UNK library_entry_flag_response;
 

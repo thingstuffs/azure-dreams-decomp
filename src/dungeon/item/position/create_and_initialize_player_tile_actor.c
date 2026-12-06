@@ -5,6 +5,7 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "engine/entity.h"
+#include "dungeon/item/position.h"
 
 extern void *create_player_tile_actor_at_coordinates();
 

@@ -41,7 +41,7 @@ typedef struct Unit {
 #include "engine/item.h"
 
 /* Picks up an item, applying special effects or moving it into inventory. */
-s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *unit) {
+s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sprite, Unit *unit) {
     GameWork *sys;
     s32 item_lookup;
     s16 item_id;
@@ -75,7 +75,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
         if (ctx->mode < 0) {
             return 1;
         }
-        begin_player_trap_trigger(ctx, text, sprite, unit);
+        begin_player_trap_trigger(ctx, position, sprite, unit);
         return 0;
     }
     message_handle = get_unused_text_buffer();

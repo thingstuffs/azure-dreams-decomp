@@ -4,16 +4,11 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor/object.h"
 
-typedef struct State {
-    u8 pad[3];
-    u8 divisor;
-} State;
+#include "dungeon/actor/status.h"
 
-extern s32 set_or_clear_actor_status_slot(State *, s32, s8);
-
-/* Rolls against the actor's divisor and limit to set status slot 3, returning 1 on success. */
-s32 roll_blind_effect(State *state_ptr, s16 limit_input, s16 byte_input) {
-    State *state = state_ptr;
+/* Rolls against the actor's luck and limit to set status slot 3, returning 1 on success. */
+s32 roll_blind_effect(ActorRecord *state_ptr, s16 limit_input, s16 byte_input) {
+    ActorRecord *state = state_ptr;
     s16 limit = limit_input;
     s8 byte_value = byte_input;
     s32 dividend;
@@ -23,8 +18,8 @@ s32 roll_blind_effect(State *state_ptr, s16 limit_input, s16 byte_input) {
         return 0;
     }
     dividend = generate_random_value() & 0xFFFF;
-    if (state->divisor != 0) {
-        roll = dividend % state->divisor;
+    if (state->luck != 0) {
+        roll = dividend % state->luck;
     } else {
         roll = 0;
     }

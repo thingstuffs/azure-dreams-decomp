@@ -9,6 +9,7 @@
 #include "engine/text.h"
 #include "dungeon/system.h"
 #include "slus.h"
+#include "town/shop.h"
 
 /* Transfer pending texture and palette data, then clear the transfer state. */
 void complete_display_transfer(ShopFirstCallbackObject *state) {

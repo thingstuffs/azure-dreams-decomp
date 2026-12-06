@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/shop.h"
 #include "shared/object_node.h"
+#include "town/shop/shop_state_initialization_g00599.h"
 
 /* Decrement the countdown and select the next dispatch when it expires. */
 void advance_dispatch_when_countdown_expires(GridMenuObject *state_data) {

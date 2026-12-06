@@ -57,6 +57,7 @@ void *create_dungeon_menu_object(void) {
             return object;
         }
         object->flags |= 0x8000;
+        /* BYTES: Naming the object flag block here needs a symbol import that the module's recorded import list does not hold; the literal stays until that import is recorded. */
         status_page = (s32 *)0x80080000;
         object = 0;
         status_page[0x528] |= 0x8000;

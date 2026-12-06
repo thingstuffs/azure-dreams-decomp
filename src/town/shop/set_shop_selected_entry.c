@@ -3,6 +3,7 @@
 #include "m2c_compat.h"
 #include "town/shop.h"
 #include "slus.h"
+#include "town/shop/position.h"
 
 
 

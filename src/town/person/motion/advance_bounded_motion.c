@@ -6,6 +6,7 @@
 #include "town/person/motion.h"
 #include "town/person/state.h"
 #include "town/data.h"
+#include "town/person/object.h"
 extern s16 get_clamped_transform_coordinate(void *object, s32 step_x, s32 step_y);
 
 

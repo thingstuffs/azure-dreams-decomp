@@ -22,8 +22,6 @@
 
 
 
-extern void * find_species_actor_on_tile(ActorRecord *node, u16 key_a, u16 key_b, s16 range_center);
-extern void create_facing_offset_object(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 #include "dungeon/monster/glacier.h"
 

@@ -72,7 +72,6 @@ typedef struct KeimaExitState {
 void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);
 
-void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *record);
 
 extern u8 path_actor_direction_frames[];
 extern u8 keima_sprite_callback[];

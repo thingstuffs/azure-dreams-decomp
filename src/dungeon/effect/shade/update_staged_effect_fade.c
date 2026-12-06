@@ -7,6 +7,7 @@
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/shade_callbacks_api.h"
 
 /* Update the effect position, staged motion, and color fades, then mark completion. */
 void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *tint)

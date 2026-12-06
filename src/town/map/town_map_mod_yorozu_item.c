@@ -7,6 +7,7 @@
 #include "sdk/libc.h"
 #include "town/map.h"
 #include "town/data.h"
+#include "town/scene.h"
 typedef union
 {
     s32 coord;

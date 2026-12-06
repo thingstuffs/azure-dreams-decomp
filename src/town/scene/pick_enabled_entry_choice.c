@@ -15,7 +15,6 @@ typedef struct TownContext {
     TownEntry *entries;
 } TownContext;
 
-s32 select_next_eligible_wrapped_entry(void);
 
 /* Selects a value with a fallback and stores its converted result in the town entry. */
 s32 pick_enabled_entry_choice(TownContext *context, s32 entry_index) {

@@ -51,11 +51,11 @@ spawn:
         register_node(effect, data);
         positions = effect->position;
         positions->x.w.i = pos_x;
-        *(s16 *)(((u8 *)positions) + 0xE) = pos_x;
+        positions->velocity_x.w.i = pos_x;
         positions->y.w.i = pos_y;
-        *(s16 *)(((u8 *)positions) + 0x12) = pos_y;
+        positions->velocity_y.w.i = pos_y;
         positions->z.w.i = pos_z;
-        *(s16 *)(((u8 *)positions) + 0x16) = pos_z;
+        positions->velocity_z.w.i = pos_z;
         sample_angle = sample_index << 7;
         effect_state = NODE_BODY(effect);
         *(s32 *)(effect_state + 0xC) = (rcos(motion_angle) * rcos(sample_angle)) >> scale_shift;

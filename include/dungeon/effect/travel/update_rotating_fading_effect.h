@@ -57,7 +57,6 @@ extern void func_8002488C(void);
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-extern s32 get_random_scaled_value(s16 input_value);
 #include "engine/graphics/sprite_animation.h"
 extern void register_node(void *, void *);
 #include "shared/sprite_source.h"

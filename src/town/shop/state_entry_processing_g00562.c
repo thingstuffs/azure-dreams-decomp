@@ -3,6 +3,7 @@
 #include "town/shop/state_entry_processing_g00562.h"
 #include "town/shop.h"
 #include "engine/object.h"
+#include "engine/scene.h"
 
 /* Load a record into the shared buffer, process it, and write it back. */
 void refresh_entity_slot_snapshot(s32 record_ref) {

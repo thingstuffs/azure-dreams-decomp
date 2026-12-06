@@ -11,12 +11,12 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/dragon.h"
 
 /* dragon.h owns these declarations but also declares a different
  * advance_dragon_attack than ashra.h, so the two headers
  * cannot be combined in this file. */
 extern void update_entity_facing_motion_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
-extern void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *actor_state);
 
 /* Allocate Ashra, set its spawn state and frames, and try a valid tile. */
 void *spawn_ashra(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

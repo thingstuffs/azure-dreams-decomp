@@ -11,9 +11,8 @@
 #include "town/shop.h"
 
 
-int get_item_name(struct DungeonItemEntry *object);
 #include "engine/menu.h"
-extern void SD_Call(s32 sound_id);
+#include "slus.h"
 extern void confirm_selected_entry(GridMenuObject *menu);
 
 /* Functions defined in this translation unit. */

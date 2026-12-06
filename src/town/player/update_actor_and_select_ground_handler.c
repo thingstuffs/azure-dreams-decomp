@@ -10,6 +10,7 @@
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
 #include "shared/sprite_frame_state.h"
+#include "town/player/position.h"
 
 /* Updates the record and selects a handler based on its computed threshold. */
 void update_actor_and_select_ground_handler(TownPlayerRecord *context, ObjectPosition *record, SpriteFrameState *action_data) {

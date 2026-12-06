@@ -8,6 +8,7 @@
 
 /* Registers the object in scene slot 45 using the four local setup tables. */
 #include "town/person/object_slots.h"
+#include "town/person/object.h"
 
 void initialize_scene_slot_45_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {

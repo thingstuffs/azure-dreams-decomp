@@ -46,6 +46,11 @@
 #include "slus/data.h"
 #include "town/event/object.h"
 #include "town/person/state.h"
+#include "town/person.h"
+#include "town/person/object.h"
+#include "town/event.h"
+#include "town/map/motion.h"
+#include "town/player/motion.h"
 
 
 
@@ -1060,14 +1065,11 @@ extern void initialize_flagged_actor_action_d(TownObjectRecord *, ObjectPosition
 extern void initialize_projected_sprite_chain_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_projected_sprite_chain_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_projected_sprite_chain_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void init_player_spun_object(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_camera_chase_object(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void func_800C60DC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void func_800C620C(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void init_cherrl_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_scene_slot_6_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void init_mia_person(TownObjectRecord *object, ObjectPosition *position_unused, struct SpriteFrameState *sprite_unused);
 extern void func_800C83F0(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_scene_slot_11(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_scene_slot_18_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

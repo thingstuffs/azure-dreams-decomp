@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/scene.h"
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 struct TownObjectSet;
 

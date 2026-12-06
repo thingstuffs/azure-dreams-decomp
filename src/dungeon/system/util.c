@@ -705,19 +705,6 @@ s32 select_status_text(void *object) {
     return selected_value;
 }
 
-typedef struct S_800A6620_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800A6620_1_pre;   /* the 0x14 bytes before object in release_entity_slot_and_update_flags, addressed as object[-1] */
-
-typedef struct S_800A6620_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x23];
-    u8 unk_43;
-    u8 unk_44;
-} S_800A6620_1;   /* object in release_entity_slot_and_update_flags */
-
 typedef struct S_800A6620_2 {
     u8 pad_00[0xAC];
     s32 unk_AC;
@@ -739,7 +726,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     s32 index;
     void **object_slot;
     void **object_table;
-    void *object;
+    ActorRecord *object;
     S_800A6620_2 *state_entry;
     SpriteFrameState *owner;
     u8 sound_x;
@@ -748,13 +735,13 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     object_table = familiar_record_slots;
     index = handle->flags & 0x1F;
     object_slot = &object_table[index];
-    object = *object_slot;
+    object = (ActorRecord *)*object_slot;
     *object_slot = 0;
-    index = ((S_800A6620_1 *)object)->unk_43;
+    index = object->town_monster_slot;
 
     if (index < 0x40) {
-        ((S_800A6620_1 *)object)->unk_44 = 0;
-        build_entity_slot_snapshot((void *)(0x80010A80 + index * 0x54), object);
+        object->unk_44 = 0;
+        build_entity_slot_snapshot((void *)(0x80010A80 + index * 0x54), (struct S_800422DC_Other *)object);
     }
 
     if (handle->flags & 0x20) {
@@ -766,11 +753,11 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
         }
 
         if ((get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
-            owner = ((S_800A6620_1_pre *)object)[-1].unk_00;
+            owner = NODE_HEADER(object)->sprite;
             sound_x = owner->tile_x;
             sound_y = owner->tile_y;
             sound_mode = 0x3000;
-            if (((S_800A6620_1 *)object)->unk_1C & ACTOR_PLAYER_SIDE) {
+            if (object->flags1C & ACTOR_PLAYER_SIDE) {
                 sound_mode = 0x300;
             }
             update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_mode);
@@ -779,7 +766,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
         if (extra_cleanup != 0) {
             detach_record_and_update_slot_state(object);
         }
-        unlink_entity_node(object);
+        unlink_entity_node((struct EntityLinkNode *)object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -969,6 +956,7 @@ void restore_marked_item_flags(void)
 
     group_index = 0;
     clear_flag_mask = -0x401;
+    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     ram_page = (RamPage *)0x80010000;
     do {
         group = (S_800A6A9C_0 *)((u8 *)item_category_groups + group_index * sizeof(DungeonGroup));

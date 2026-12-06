@@ -112,7 +112,7 @@ void *create_selection_blink_sprite(s32 user_data) {
 
 /* Animates the direction-selection menu, handles familiar direction changes, and retires its child
    objects. */
-void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrameState *appearance_in) {
+void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in) {
     s32 *side_ptr;
     u16 target_y;
     u16 entry_counter;
@@ -152,7 +152,6 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
     void *side_cursor;
     GameWork *state_base;
     SpriteFrameState *appearance;
-    u8 *direction_page;
     s32 *world_page;
     S_8002520C_0 *menu = menu_in;
     void *motion_data = motion_in;
@@ -315,15 +314,12 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                 }
                 {
                     s32 turned_dir;
-                    S_8002520C_13 *direction_entry;
 
                     turned_dir = direction - 2;
                     step_index = menu->unk_26;
-                    direction_page = (u8 *)0x80010000;
-                    direction_entry = (S_8002520C_13 *)(((s16)step_index * 2) + direction_page);
-                    if ((turned_dir & 7) != direction_entry->unk_2094) {
+                    if ((turned_dir & 7) != GAME_STATE->familiar_direction[(s16)step_index]) {
                         direction = (direction - 2) & 7;
-                        direction_entry->unk_2094 = direction;
+                        GAME_STATE->familiar_direction[(s16)step_index] = direction;
                         actor->unk_45 = (s8) direction;
                         append_packed_action_record(((S_8002520C_9 *)world_page)->unk_3D7C, 0x90, menu->unk_26,
                             direction);
@@ -332,7 +328,7 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                         if (selected_side == 0) {
                             other_dir = &GAME_STATE->familiar_direction[1];
                         }
-                        if (*other_dir == ((S_8002520C_23 *)(((selected_side * 2) + direction_page)))->unk_2094) {
+                        if (*other_dir == GAME_STATE->familiar_direction[selected_side]) {
                             next_dir_dst = &GAME_STATE->familiar_direction[0];
                             if (selected_side == 0) {
                                 next_dir_dst = &GAME_STATE->familiar_direction[1];
@@ -599,7 +595,6 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
     s32 red;
     s32 green;
     s32 blue;
-    u16 *direction_table;
     S_80025C94_1 *motion;
     S_80025C94_0 *object;
     SpriteFrameState *sprite;
@@ -627,8 +622,7 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
         sprite->color.c.r = 0U;
         object->unk_73 = 8;
         object->unk_2A = 0x400;
-        direction_table = (u16 *)0x80010000;
-        direction = (((S_80025C94_6 *)((s8 *)direction_table + (object->unk_6A * 2)))->unk_2094 + 2) & 7;
+        direction = (GAME_STATE->familiar_direction[object->unk_6A] + 2) & 7;
         position->unk_00.w.i = direction_x_offsets[direction];
         start_y = direction_y_offsets[direction];
         position->unk_0A = 0;
@@ -743,7 +737,6 @@ void switch_selected_preview(void *object, s16 new_index) {
     S_800260C8_3 *linked_state;
     S_800260C8_0 *index_state;
     void *entries;
-    ResidentPage *resident_page;
 
     index_state = object + 0x20;
     old_index = index_state->unk_26;
@@ -751,11 +744,10 @@ void switch_selected_preview(void *object, s16 new_index) {
         entries = ((S_800260C8_1 *)object)->unk_20;
         if (entries != NULL) {
             ((S_800260C8_6 *)(((S_800260C8_4 *)(((old_index * 4) + entries)))->unk_0C))->unk_B6 = 4;
-            resident_page = (ResidentPage *)0x80010000;
             entry_index = index_state->unk_26;
             entry_offsets = ((S_800260C8_7 *)(((S_800260C8_5 *)(((entry_index * 4)
                 + ((S_800260C8_1 *)object)->unk_20)))->unk_0C))->unk_0C;
-            direction = (resident_page->table[entry_index] + 2) & 7;
+            direction = (GAME_STATE->familiar_direction[entry_index] + 2) & 7;
             entry_offsets->unk_24 = dir_step_x[direction] + 1;
             entry_offsets->unk_25 = dir_step_y[direction] + 1;
         }

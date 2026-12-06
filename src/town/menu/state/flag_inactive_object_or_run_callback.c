@@ -3,6 +3,7 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "town/menu/state.h"
+#include "town/menu/state_callbacks_api.h"
 
 /* Flags inactive objects; otherwise copies shared bytes and invokes the callback. */
 void flag_inactive_object_or_run_callback(DoorDisplayBody *object, ObjectPosition *position, LitMeshSprite *mesh) {

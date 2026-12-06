@@ -30,7 +30,6 @@ s32 switch_callback_beyond_distance_limit(CallbackEntry *entry);
 void run_map_object_callback(TownMapBody *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
-void run_callbacks_unless_suppressed(void *object, struct ObjectPosition *position);
 /* Registered code-address alias for run_callbacks_unless_suppressed. */
 
 

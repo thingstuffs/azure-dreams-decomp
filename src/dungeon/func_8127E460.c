@@ -40,6 +40,7 @@ void reset_state_occupied_entries(void) {
     slot_index = 0;
     table_page = (u8 *)0x800E0000;
     high_bit = 0x80000000;
+    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     flags_base = (FlagsPage *)0x80010000;
     active_state = (ActiveState *)(beldo_active_entity_stale_bank + 0x20);
     active_state->script_active = 1;

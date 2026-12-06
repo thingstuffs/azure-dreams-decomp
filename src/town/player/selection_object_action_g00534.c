@@ -9,6 +9,7 @@
 #include "town/scene/collision.h"
 #include "town/player.h"
 #include "town/menu.h"
+#include "town/player/item.h"
 
 /* Returns whether the town state matches one of the accepted state pairs. */
 s32 is_town_state_pair_accepted(void) {

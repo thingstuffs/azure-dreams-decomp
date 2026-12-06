@@ -94,7 +94,7 @@ typedef struct TargetCompletionEffectBody {
     u16 completion_count;
 } TargetCompletionEffectBody;
 
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, void *unused, SpriteFrameState *target);
+void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *target);
 
 /* Creates an object with default rendering settings and copies its initial data. */
 
@@ -126,15 +126,6 @@ typedef struct Row_81917004_Copy24 {
     s32 word[6];
 } Row_81917004_Copy24;
 
-typedef struct Row_81917004_S_80024804_0 {
-    u8 pad_00[0x8];
-    Row_81917004_Copy24 * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81917004_S_80024804_0;   /* obj in func_80024804 */
-
 typedef struct Row_81917004_S_80024804_1 {
     s32 unk_00;
     u8 pad_04[0xA];
@@ -143,7 +134,8 @@ typedef struct Row_81917004_S_80024804_1 {
 } Row_81917004_S_80024804_1;   /* held_arg0 in func_80024804 */
 
 typedef struct Row_81917004_S_80024804_3 {
-    u8 pad_00[0xE];
+    s32 unk_00;
+    u8 pad_04[0xA];
     s16 unk_0E;
     s16 unk_10;
 } Row_81917004_S_80024804_3;   /* work in func_80024804 */
@@ -171,25 +163,8 @@ typedef struct Row_8191740C_S_80024C0C_1 {
 } Row_8191740C_S_80024C0C_1;   /* object in func_80024C0C */
 
 /* Move the effect toward its target, then expand and fade it until completion. */
-typedef struct Row_81917680_S_80024E80_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81917680_S_80024E80_0;   /* obj in func_80024E80 */
-
-typedef struct Row_81917680_S_80024E80_1 {
-    s32 unk_00;
-    u8 pad_04[0x1C];
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-} Row_81917680_S_80024E80_1;
-
 typedef struct Row_81917680_S_80024E80_2 {
-    u8 pad_00[0x4];
+    void *owner;
     u16 unk_04;
     u8 pad_06[0x8];
     s16 unk_0E;
@@ -307,7 +282,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
 void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source);
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, void *unused, struct SpriteFrameState *target);
+void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, struct SpriteFrameState *target);
 void *create_rotating_particle_sprite(s32 *owner_data, Row_81916E00_Copy24 *initial_data);
 void *create_radial_effect_from_source(void *source, Row_81917004_Copy24 *origin, s16 size_step);
 void burst_orbit_projectile(void *object, Rec_func_80024600_arg1 *position, struct SpriteFrameState *visual);

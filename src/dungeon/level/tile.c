@@ -120,18 +120,18 @@ void unlink_entity_node(EntityLinkNode *node) {
 /* Mark and process entries without flag 0x4000, then set the global update flag. */
 void remove_non_party_actors(void)
 {
-    void *entry;
+    ActorRecord *entry;
     ObjectNodeHeader *node;
-    void *next_entry;
+    ActorRecord *next_entry;
 
     entry = dungeon_actor_ring_anchor;
     do {
-        node = *(void **)((u8 *)entry + 0x5C);
+        node = entry->next_actor_header;
         next_entry = NODE_BODY(node);
-        if (!(*(s32 *)((u8 *)entry + 0x14) & 0x4000)) {
+        if (!(entry->flags14 & 0x4000)) {
             node = NODE_HEADER(entry);
             node->flags = (u16)(node->flags | 0x1000);
-            unlink_entity_node(entry);
+            unlink_entity_node((EntityLinkNode *)entry);
         }
         entry = next_entry;
     } while (entry != dungeon_actor_ring_anchor);
@@ -151,7 +151,6 @@ extern struct {
 } active_node_list_head;
 
 
-extern void insert_node_before_primary_actor(struct ObjectNodeHeader *entry);
 
 /*
  * Processes active nodes with flag 0x1000, then clears dungeon_floor_flags bit 28 unless the word
@@ -416,7 +415,7 @@ s32 check_movement_clearance_and_height(u32 move_flags, FuncArg1 *position, Func
     y_base = y_shifted + 0x20;
 
     if ((check_diagonal_side_height(direction, (u32)x_base >> 6, (u32)y_base >> 6,
-                       (s16)(height - height_offset)) << 16) != 0) {
+                       height - height_offset) << 16) != 0) {
 
         call_direction = direction;
         flags_out = &flags;
@@ -1056,9 +1055,9 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
     direction = (source->facing >> 9) & 7;
 
     probe_result = check_diagonal_side_height(direction,
-                                 (s16)(target_x - dir_step_x[direction]),
-                                 (s16)(target_y - dir_step_y[direction]),
-                                 (s16)(source->ground_height - 0x20));
+                                 target_x - dir_step_x[direction],
+                                 target_y - dir_step_y[direction],
+                                 source->ground_height - 0x20);
     spawn_x = (u16)target_x;
     spawn_y = (u16)target_y;
     probe_result <<= 0x10;

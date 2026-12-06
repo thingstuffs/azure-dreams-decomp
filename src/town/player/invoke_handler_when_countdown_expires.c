@@ -7,6 +7,7 @@
 #include "town/player/call_the_handler_selects_nonzero_entry_api.h"  /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                     /* extern */
 #include "town/player/action_initializers.h"
+#include "town/player/position.h"
 
 
 /* Decrements the state countdown and invokes its handler when it expires. */

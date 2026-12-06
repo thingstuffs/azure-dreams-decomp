@@ -25,7 +25,5 @@ extern void bzero(void *ptr, s32 size);
 extern u8 menu_backdrop_tag[];
 extern u8 card_boot_message_dialog_node[];
 
-/* Functions defined in this translation unit. */
-void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *record, ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result);
 
 #endif

@@ -3,6 +3,7 @@
 #include "shared/object_flags.h"
 #include "engine/resource.h"
 #include "town/shop.h"
+#include "town/map/display_fade_g00643.h"
 
 typedef struct Inner_800B45A0 {
     u8 pad0[8];
@@ -20,7 +21,6 @@ typedef struct Obj_800B45A0 {
     void **field54;
 } Obj_800B45A0;
 
-extern void noop_release_notification(void *ptr_a); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Advance the inner value and mark completion when it exceeds the object's threshold. */
 void ease_value_and_remove_node(Obj_800B45A0 *obj)

@@ -76,7 +76,6 @@ typedef struct CdCueEffectNode {
     CdCueEffectBody body;
 } CdCueEffectNode;
 
-void init_arc_motion_sprite(CdCueEffectNode *object, struct Controller *owner);
 
 /* Sprite sources the fade-in-out effect cycles through (seven retail pointers), indexed by its entry index. */
 extern void *fade_effect_visual_table[7];
@@ -218,4 +217,5 @@ s32 calc_gauge_fill(ActorRecord *state);
 
 extern u8 color_fade_visual_data[0x10];
 
+void release_selection_menu_object(ObjectNodeHeader *object);
 #endif

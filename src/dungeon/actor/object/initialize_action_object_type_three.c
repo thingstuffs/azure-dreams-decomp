@@ -71,7 +71,7 @@ void initialize_action_object_and_play_sound(s32 **object, s32 unused, s32 conte
 }
 
 /* Selects D_800D0118 and installs dispatch_actor_interaction_with_fallback with count 6. */
-void initialize_interaction_fallback_action(TownPlayerRecord *state, void *unused, void *context) {
+void initialize_interaction_fallback_action(TownPlayerRecord *state, ObjectPosition *unused, SpriteFrameState *context) {
     dispatch_selected_entry_if_nonzero(D_800D0118, state, context);
     state->action_callback = (void *)dispatch_actor_interaction_with_fallback;
     state->timer = 6;
@@ -89,7 +89,7 @@ void initialize_action_object_with_counter(TownObjectRecord *object, s32 unused,
 }
 
 /* Selects movement_action_handler_table and installs update_actor_movement_and_interaction. */
-void initialize_actor_movement_interaction_action(TownPlayerRecord *state, void *unused, void *context) {
+void initialize_actor_movement_interaction_action(TownPlayerRecord *state, ObjectPosition *unused, void *context) {
     dispatch_selected_entry_if_nonzero(movement_action_handler_table, state, context);
     state->action_callback = update_actor_movement_and_interaction;
 }
@@ -132,7 +132,7 @@ void init_radial_effects_action(ovl_16b08_local_7FFF6F00_InitState *state, Objec
  * Stores the shared angle, selects countdown_action_handler_table, and installs
  * update_ground_countdown_unless_busy with count 6.
  */
-void initialize_busy_checked_countdown_action(TownPlayerRecord *state, void *argument, void *context) {
+void initialize_busy_checked_countdown_action(TownPlayerRecord *state, ObjectPosition *argument, void *context) {
     store_input_angle(state);
     dispatch_selected_entry_if_nonzero(countdown_action_handler_table, state, context);
     state->action_callback = update_ground_countdown_unless_busy;

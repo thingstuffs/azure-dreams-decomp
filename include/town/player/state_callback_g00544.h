@@ -14,8 +14,5 @@ typedef void (*TownPlayerStateCallback)(void *, struct ObjectPosition *, struct 
 
 extern TownPlayerStateCallback slot_status_callbacks[];
 
-/* Functions defined in this translation unit. */
-void dispatch_state_callback_by_mode(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
-void forward_state_callback_dispatch(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
 
 #endif

@@ -5,6 +5,7 @@
 #include "town/person/object.h"
 
 #include "town/scene/active_object_overlap_g00529.h"
+#include "town/scene.h"
 extern M2C_UNK D_800C26C0[3];
 
 

@@ -6,29 +6,29 @@
 #include "dungeon/player/object.h"
 
 /* Follows the linked position until the countdown expires, then resets and marks completion. */
-s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object) {
+s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
     ObjectPosition *linked_transform;
 
-    if (config->flags & 0x8000) {
-        state->action_timer = 0;
+    if (sprite->flags & 0x8000) {
+        body->action_timer = 0;
     }
-    if (state->action_timer != 0) {
-        linked_transform = NODE_HEADER(object->target)->position;
-        transform->velocity_x.v = linked_transform->velocity_x.v;
-        transform->velocity_y.v = linked_transform->velocity_y.v;
+    if (body->action_timer != 0) {
+        linked_transform = NODE_HEADER(actor->target)->position;
+        position->velocity_x.v = linked_transform->velocity_x.v;
+        position->velocity_y.v = linked_transform->velocity_y.v;
     }
-    ticks_left = state->action_timer - 1;
-    state->action_timer = ticks_left;
+    ticks_left = body->action_timer - 1;
+    body->action_timer = ticks_left;
     if ((ticks_left << 0x10) > 0) {
         return 0;
     }
-    transform->velocity_z.v = 0;
-    transform->velocity_y.v = 0;
-    transform->velocity_x.v = 0;
-    set_record_integer_tile_center(transform, config->tile_x, config->tile_y);
-    state->action_state_flags &= 0xFFF7;
-    object->flags1C |= 0x40000000;
+    position->velocity_z.v = 0;
+    position->velocity_y.v = 0;
+    position->velocity_x.v = 0;
+    set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+    body->action_state_flags &= 0xFFF7;
+    actor->flags1C |= 0x40000000;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     return 1;
 }

@@ -5,6 +5,9 @@
 #include "town/person.h"
 #include "town/scene/object.h"
 #include "engine/node.h"
+#include "town/system.h"
+#include "town/scene.h"
+#include "town/person/object.h"
 
 /* Update the object motion or clear its state and clean it up when the position check fails. */
 void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *motion) {

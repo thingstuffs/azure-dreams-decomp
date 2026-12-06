@@ -30,7 +30,6 @@ typedef struct CardSlotScreenEffect CardSlotScreenEffect;
 
 struct CardChooserBody;
 void release_devkit_node_handles(struct ObjectNodeHeader *node);
-void release_card_screen_parts(struct ObjectNodeHeader *node);
 void assert_card_slot_and_set_high_bit(struct ObjectNodeHeader *slot);
 void set_record_values(struct CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
 CardSlotScreenEffect *create_card_dev_slot_screen_effect(struct ObjectNodeHeader *request, s32 mode);
@@ -56,18 +55,11 @@ void *initialize_four_paired_drawing_records(void *buffer, struct CardDevDialogD
 void position_linked_dialog_and_bind_object_data(struct CardDevDialogDisplay *dialog);
 struct CardDevCommandPanel;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
-void card_dev_init_row_panel(struct CardDevCommandPanel *panel);
-void card_dev_set_word(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);   /* card_dev_set_word */
 void func_80404708(void *templates, void *primary, void *secondary);
-void card_background_init_components(struct CardBackgroundBody *record);   /* card_background_init_components */
-void card_background_set_word(struct CardBackgroundBody *record, struct ObjectNodeHeader *owner);   /* card_background_set_word */
 void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, struct DisplayPositionWords *secondary);   /* card_dev_init_view_defaults */
-void init_dialog_object(struct CardDevDialogDisplay *record);   /* init_dialog_object */
 void func_80403DA0(struct CardDevMenuEntry *entry, union CardDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
 void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
 void card_dev_initialize_slot_window(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);
-void card_dev_layout_selected_slot_entries(struct CardDevMenu10 *window);
-void set_layout_params(struct CardDevDialogDisplay *record, struct ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result_slot);   /* set_layout_params */
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */
 
 /* Imported declarations, one per address. */

@@ -380,20 +380,18 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
         coords->z.v = target_pos[2];
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i, coords->z.w.i);
         {
-            S_800B8830_9 *flags_page;
             s32 final_flags;
             u16 object_flags;
 
             object_flags = NODE_HEADER(motion)->flags;
-            flags_page = (void *)0x80080000;
             object_flags |= 0x8000;
             NODE_HEADER(motion)->flags = object_flags;
             counter = (u16)motion->phase;
-            final_flags = flags_page->unk_14A0;
+            final_flags = object_flag_block.flags;
             counter += 1;
             final_flags |= 0x8000;
             motion->phase = (s16)counter;
-            flags_page->unk_14A0 = final_flags;
+            object_flag_block.flags = final_flags;
         }
         return;
     }
@@ -1247,6 +1245,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                 u16 *node_flags;
                 node_flags = &NODE_HEADER(work)->flags;
                 work_flags = *node_flags;
+                /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
                 flags_page = (u8 *)0x80080000;
                 *node_flags = work_flags | NODE_REMOVE;
                 *(u32 *)(flags_page + 0x14A0) |= 0x8000;
@@ -1302,6 +1301,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
             u16 *node_flags;
             node_flags = &NODE_HEADER(work)->flags;
             work_flags = *node_flags;
+            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
             flags_page = (u8 *)0x80080000;
             *node_flags = work_flags | NODE_REMOVE;
             *(u32 *)(flags_page + 0x14A0) |= 0x8000;
@@ -1508,7 +1508,7 @@ extern void SetPolyF4(void *);
 extern void SetDrawMode(void *, s32, s32, s32, s32);
 
 /* Project a quad and enqueue it with its draw mode when depth and screen bounds allow. */
-void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
+void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     SpriteQuadScratch *scratch;
     POLY_F4 *prim;

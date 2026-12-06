@@ -17,7 +17,6 @@
 
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 /* Bank copy of update_kewne_parent_motion. */
 extern void func_801743E8(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);

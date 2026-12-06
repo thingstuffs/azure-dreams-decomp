@@ -55,12 +55,12 @@ extern struct SpriteAttachmentEntry *get_sprite_attachment_vector();
 
 /* Attempts status slot 0x12 with a randomized value and displays the result when the target's message
    flag is set. */
-void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, void *context)
+void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor)
 {
     void *message_end;
     void *message_start;
 
-    if (try_trigger_target_record_effect(entity, 1, context) == 0) {
+    if (try_trigger_target_record_effect(entity, 1, actor) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.

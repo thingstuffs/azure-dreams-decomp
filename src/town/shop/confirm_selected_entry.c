@@ -6,8 +6,8 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 #include "town/system.h"
+#include "town/shop/twin_shop_input_g00597.h"
 
-extern s32 check_entry_limit_or_combined_value(GridMenuObject *entry);
 
 
 /* Handles the selected entry according to its type, flags, and availability. */

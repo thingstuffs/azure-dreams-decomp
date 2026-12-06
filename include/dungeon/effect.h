@@ -169,4 +169,6 @@ extern SpritePartTexture pulsing_orb_sprite_part;
 struct EggBombBody;
 void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, SpriteFrameState *sprite);
 
+void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render);
+
 #endif

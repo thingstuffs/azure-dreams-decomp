@@ -13,13 +13,13 @@
 #include "town/data.h"
 #include "town/map/state.h"
 #include "town/map/state_callbacks_api.h"
+#include "town/menu/window.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
 
 
-extern void *allocate_list_node();
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 

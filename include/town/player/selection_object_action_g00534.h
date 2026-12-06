@@ -24,7 +24,7 @@ typedef struct {
 } Unk96134Work;
 
 extern void write_resource_command(void *ptr, s32 value);
-extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *object, void *position, void *callback_data);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *object, ObjectPosition *position, void *callback_data);
 #include "town/player/action_initializers.h"
 #include "town/shop.h"
 extern s32 count_live_item_links(void);

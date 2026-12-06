@@ -4,6 +4,8 @@
 #include "town/scene/collision.h"
 #include "engine/window.h"
 #include "town/person/motion.h"
+#include "town/scene/motion.h"
+#include "town/person/object.h"
 
 /* Applies a motion offset or interpolates the position toward the object coordinates. */
 void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg) {

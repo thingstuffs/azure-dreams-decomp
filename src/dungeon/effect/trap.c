@@ -29,6 +29,7 @@
 #include "engine/scene.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/menu.h"
+#include "dungeon/system/random_range.h"
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
@@ -650,7 +651,6 @@ typedef struct {
 
 
 s32 generate_random_value(void);
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 
 /* Take the item in map slot `slot`: with no object, drop the slot's 0x80 flag and bump the pickup count; otherwise roll the object's 0x3 chance and give the fallback cue at or above 0x40, then cue 0x817 for the slot's item. */
 s32 take_map_item_slot(ActorRecord *object, s16 slot)
@@ -967,7 +967,7 @@ s32 check_trap_record_and_trigger_effects(ActorRecord *record_data) {
     if (trap_request_blocked != 0) {
         check_mask = 0x400;
     }
-    if (roll_blind_effect((struct State *)record_data, check_mask, 0x10) == 0) {
+    if (roll_blind_effect(record_data, check_mask, 0x10) == 0) {
         if (record_data->species == 0) {
             display_fixed_item_action_message();
             return 1;
@@ -999,7 +999,7 @@ s32 attempt_poison_trap(ActorRecord *object) {
     if (trap_request_blocked != 0) {
         amount = 0x400;
     }
-    if (roll_poison_effect((struct State *)object, amount, 8) == 0) {
+    if (roll_poison_effect(object, amount, 8) == 0) {
         if (object->flags14 & ACTOR_PARTY_MEMBER) {
             display_fixed_item_action_message();
             return 1;
@@ -1521,7 +1521,6 @@ typedef struct {
     u16 other;
 } DungeonTile;
 
-extern void refresh_packed_grid_nibbles(void);
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 
 /* Animate a 5x5 tile patch to target heights, wait, then restore its initial heights. */
@@ -1728,7 +1727,6 @@ typedef struct {
 } GridEffectObject;
 
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
-extern s32 random_dungeon_range_16(u32 bound_a, u32 bound_b);
 
 
 /* Creates a dungeon object with two 5x5 value grids and sets its effect flags. */
@@ -2002,7 +2000,6 @@ typedef MonsterFactory SpawnFunc;
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 extern void SD_Call(s32);
 extern s32 generate_random_value(void);
-extern s32 random_dungeon_range_16(u32 bound_a, u32 bound_b);
 
 /* Spawns and levels monster den monsters, then advances the event delays and cleanup. */
 void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) {

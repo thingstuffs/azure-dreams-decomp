@@ -25,7 +25,7 @@ s32 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s
         if (start_room == end_room) {
             return 1;
         }
-        if ((s16)check_diagonal_side_height((get_rounded_facing_and_rounding_flag(x0, y0, x1, y1, &query_aux) << 16 >> 25) & 0xFFFF, x0, y0, check_param - 0x20) != 0) {
+        if (check_diagonal_side_height((get_rounded_facing_and_rounding_flag(x0, y0, x1, y1, &query_aux) << 16 >> 25) & 0xFFFF, x0, y0, check_param - 0x20) != 0) {
             return 1;
         }
     }

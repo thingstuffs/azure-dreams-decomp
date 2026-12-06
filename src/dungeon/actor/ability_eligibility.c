@@ -118,7 +118,7 @@ s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrame
 }
 
 /* Checks whether the tile path from source to target is clear. */
-s32 check_tile_path_clear(ActorRecord *source, void *target) {
+s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
     s32 step_y;
     s32 step_x;
     SpriteFrameState *source_pos;
@@ -225,7 +225,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     angle = get_rounded_facing_and_rounding_flag(actor_entity->tile_x, actor_entity->tile_y, target_entity->tile_x, target_entity->tile_y, &tile_flags);
     *out_angle = angle;
     if (prefer_ability == 0 && distance == 1) {
-        if ((s16)check_diagonal_side_height((u16)((s16)angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
+        if (check_diagonal_side_height((u16)((s16)angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
                 actor->ground_height - 0x20) != 0) {
             return 8;
         }
@@ -310,7 +310,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
         }
     }
     if (prefer_ability != 0 && distance == 1) {
-        if ((s16)check_diagonal_side_height((u16)((s16)*out_angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
+        if (check_diagonal_side_height((u16)((s16)*out_angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
                 actor->ground_height - 0x20) != 0) {
             if (selected_action < 0) {
                 selected_action = 8;
@@ -462,22 +462,19 @@ s32 check_active_object_state_567(void) {
     s32 index;
     s32 result;
     u16 state;
-    void *object;
-    void *base;
+    ActorRecord *object;
 
     index = 0;
-    base = primary_actor_record;
     do {
-        object = *(void **)(base + 0xAC);
+        object = (ActorRecord *)(&primary_actor_record->unk_AC.address)[index];
         if ((object != NULL) &&
-            (state = *(u16 *)(object + 0x46), (state & 0x8000) != 0) &&
+            (state = object->action_flags, (state & 0x8000) != 0) &&
             ((u32)((state & 0x3FFF) - 5) < 3U)) {
             result = 1;
             return result;
         }
 
         index++;
-        base += 4;
     } while (index < 2);
 
     result = 0;

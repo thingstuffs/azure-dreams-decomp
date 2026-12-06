@@ -12,7 +12,7 @@
 
 
 /* Advance effect motion, color, rotation, and size, and flag lifetime expiration. */
-void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void *motion_data, SpriteFrameState *sprite) {
+void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *motion_data, SpriteFrameState *sprite) {
     s16 size;
     s32 color_step;
     s32 color_index;
@@ -24,7 +24,7 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void
     ObjectFlagBlock *global_flags;
 
     owner = effect->owner;
-    motion = (ObjectPosition *)motion_data;
+    motion = motion_data;
     owner->active_child_count = (u16) (owner->active_child_count + 1);
     frame = effect->elapsed_ticks;
     frame = (u16) (frame + 1);

@@ -23,7 +23,6 @@ typedef struct S_800917EC_2 {
 #include "town/player/action_initializers.h"
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
 #include "town/player.h"
-void resolve_collision_axis_order(ObjectPosition *position);
 void spawn_radial_effect_objects();
 extern u8 periodic_radial_effect_spread[];
 extern s32 periodic_effect_position;

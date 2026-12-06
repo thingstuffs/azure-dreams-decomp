@@ -757,7 +757,7 @@ void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode) {
 }
 
 /* Copies default header records, links their buffers, and sets menu position and display fields. */
-void initialize_menu_header_records(void *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b) {
+void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b) {
     MenuDisplayBlock *defaults_a = &display_block_defaults;
     DisplayPositionWords *defaults_b = &display_vector_defaults;
     s32 *first_word;

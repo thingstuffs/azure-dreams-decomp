@@ -5,6 +5,7 @@
 #include "shared/town_root.h"
 #include "town/scene/record_actions.h"
 #include "town/player/state.h"
+#include "town/scene/flags/event_checks.h"
 
 
 

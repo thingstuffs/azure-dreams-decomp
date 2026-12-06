@@ -8,19 +8,11 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 
-typedef struct S_80165018_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_80165018_0;   /* obj in create_jittered_child_effect */
-
    /* pos in create_jittered_child_effect */
 
 typedef struct S_80165018_4 {
-    u8 pad_00[0x8];
+    s32 unk_00;
+    u8 pad_04[0x4];
     s32 unk_08;
     u8 pad_0C[0x26];
     s16 unk_32;
@@ -70,7 +62,7 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
         effect_data->unk_32 = effect_size;
         effect_data->unk_34 = effect_size;
         register_node(effect, child_particle_draw_address);
-        ((S_80165018_0 *)effect)->unk_20 = effect_value;
+        effect_data->unk_00 = effect_value;
         effect_data->unk_08 = effect_value;
     }
 }

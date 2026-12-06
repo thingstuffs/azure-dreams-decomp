@@ -19,9 +19,8 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
 extern s32 item_menu_page_indicator_flash_color;
 extern u8 D_800AF96C[];
 #include "engine/menu.h"
-extern int get_item_name(struct DungeonItemEntry *entry);
 #include "slus/sort_rank_81540.h"
-extern void SD_Call(s32);
+#include "slus.h"
 void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
 extern s32 item_menu_record_callback[];
 

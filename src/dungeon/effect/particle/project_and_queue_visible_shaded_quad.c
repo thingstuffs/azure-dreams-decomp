@@ -455,7 +455,6 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, s32 unused, 
     s16 countdown;
     s32 step_index;
     u16 field_value;
-    u8 *flags_page;
 
     countdown = effect->ticks_left;
     fading_quad_effect_updated = 1;
@@ -489,11 +488,9 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, s32 unused, 
     if (effect->ticks_left > 0) {
         return;
     }
-    /* This overlay accesses object_flag_block through the fixed page base. */
-    flags_page = (u8 *)0x80080000;
     field_value = NODE_HEADER(effect)->flags | NODE_REMOVE;
     NODE_HEADER(effect)->flags = field_value;
-    ((ObjectFlagBlock *)(flags_page + 0x14A0))->flags |= OBJECT_REMOVE_PENDING;
+    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
 #include "shared/slus_callbacks.h"
@@ -602,7 +599,7 @@ typedef struct {
 } OffsetYZ;
 
 /* Creates an effect at a randomized offset from the origin and initializes its rendering data. */
-void create_origin_following_fade_sprite(void *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 offset_x, OffsetYZ offset_yz) {
+void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 offset_x, OffsetYZ offset_yz) {
     u16 jittered_x;
     u16 coord;
     s32 random_value;

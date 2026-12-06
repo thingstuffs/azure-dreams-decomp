@@ -3,6 +3,7 @@
 #include "town/person/slot_callbacks.h"
 #include "town/person/scene_slot_pair_offsets_g00693.h"
 #include "shared/sprite_frame_state.h"
+#include "town/person/object.h"
 
 /*
  * Registers the object in scene slot 62 using the four local setup tables and sets the context

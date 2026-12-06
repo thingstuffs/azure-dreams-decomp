@@ -8,6 +8,7 @@
 #include "engine/script.h"
 #include "town/person/person_object_lifecycle_g00659.h"
 #include "town/person/position_callbacks_api.h"
+#include "town/map.h"
 
 /* Initialize object resources and display state, then copy its position to shared state. */
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
@@ -35,15 +36,15 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
 
 /* Set camera chase data and the object handler when the request succeeds. */
 void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data, SpriteFrameState *request_param, s32 check_param) {
-    s32 *chase_fix;
+    IntVector3 *chase_fix;
     s32 second_value;
 
     if (service_script_controller() != 0) {
-        camera_chase_override_target[0] = chase_data->x.v;
+        camera_chase_override_target.x = chase_data->x.v;
         second_value = chase_data->y.v;
-        chase_fix = camera_chase_override_target;
-        chase_fix[2] = 0;
-        chase_fix[1] = second_value;
+        chase_fix = &camera_chase_override_target;
+        chase_fix->z = 0;
+        chase_fix->y = second_value;
         tcame_chase_fix(chase_fix);
         NODE_HEADER(object)->update_callback = update_object_motion_and_flags;
     }

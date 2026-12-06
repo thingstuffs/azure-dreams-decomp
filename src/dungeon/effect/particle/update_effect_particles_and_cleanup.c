@@ -34,12 +34,12 @@ typedef union {
 } Local38;
 
 
-void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record);          /* extern */
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
+#include "dungeon/actor/value_adjustment.h"
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
 void draw_transformed_sprite_with_clip_rect(); /* extern */
 extern Packed8 D_80024028;

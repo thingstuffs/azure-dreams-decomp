@@ -8,6 +8,7 @@
  * halfword at offset 0x12 to 0x40.
  */
 #include "town/person/object_slots.h"
+#include "town/person/object.h"
 
 void initialize_scene_slot_60(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {

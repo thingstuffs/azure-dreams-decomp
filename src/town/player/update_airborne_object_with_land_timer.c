@@ -16,6 +16,7 @@
 #include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+#include "town/player/position.h"
 
 /* Advance the state counter and update the entity, handling threshold and flag transitions. */
 void update_airborne_object_with_land_timer(TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context) {

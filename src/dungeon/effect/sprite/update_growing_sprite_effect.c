@@ -6,7 +6,7 @@
 
 
 /* Increment the object counter, advance paired state values, and propagate status flags. */
-void update_growing_sprite_effect(void *object_ref, void *unused, SpriteFrameState *state) {
+void update_growing_sprite_effect(void *object_ref, ObjectPosition *unused, SpriteFrameState *state) {
     void *object;
     u16 next_value;
 

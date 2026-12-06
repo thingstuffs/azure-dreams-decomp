@@ -316,7 +316,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
  * The two signed comparisons explicitly narrow that slot; the other caller
  * performs modulo-16-bit arithmetic. One whole-bank declaration is used. */
 extern s32 get_actor_height_difference(void *,void *);
-extern s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
 s32 has_pending_dungeon_activity(void *unused_actor);
@@ -327,16 +327,16 @@ extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern s32 generate_random_value(void);
 extern void update_actor_status_and_mp(ActorRecord *entity);
 struct ObjectNodeHeader;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
-extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
-extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
+extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 

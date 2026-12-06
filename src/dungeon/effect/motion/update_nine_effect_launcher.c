@@ -1183,7 +1183,6 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
     s32 signed_target;
     s32 angle_bits;
     s32 angle_delta;
-    u8 *allocation_page;
     ObjectNodeHeader *prev_object;
 
     spawn_angle = angle;
@@ -1200,7 +1199,6 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
     target_pos = &view_reference_entity;
     object_slot = object_base;
     do {
-        allocation_page = (u8 *)0x80080000;
         if (object_index != 0) {
             prev_object = object_slot[-1];
         } else {

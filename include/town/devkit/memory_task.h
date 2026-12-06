@@ -5,6 +5,5 @@
 
 struct CardDevSlotDetails;
 void select_memory_task_exit(struct CardDevSlotDetails *panel);
-void build_memory_task_text(struct CardDevSlotDetails *panel);
 
 #endif

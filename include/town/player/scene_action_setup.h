@@ -25,6 +25,5 @@ void init_stopped_target_action(struct TownPlayerRecord *object, void *position,
 
 struct TownObjectRecord;
 void initialize_player_linked_record(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void advance_player_state(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *output);
 
 #endif

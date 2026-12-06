@@ -26,8 +26,6 @@ extern void D_800A8248(IndexedEffectObject *object, ObjectPosition *position, Sp
 extern s32 town_target_height_offset;
 #include "engine/node.h"
 
-/* Functions defined in this translation unit. */
-void create_item_category_effect(s32 index, s32 kind);
 void follow_view_reference_or_retire(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused);
 
 #endif

@@ -10,6 +10,7 @@ struct ActorRecord;
 #include "shared/slus_callbacks.h"
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libc.h"
+#include "dungeon/actor/state.h"
 struct ObjectPosition;
 typedef struct B31_818C8FD0_S_func_818C8FD0_1 {
     void *unk_00;
@@ -118,7 +119,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct 
 void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_818C8FD0_S_func_818C8FD0_4 *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
-s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);        /* extern */
+        /* extern */
 extern s32 generate_random_value(void); /* extern */
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 extern void *func_8003DF74(void *, void *, void *, s32);

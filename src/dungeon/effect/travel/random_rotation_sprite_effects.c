@@ -145,11 +145,8 @@ void update_counted_sprite_effect(CountedSpriteEffectBody *entry, ObjectPosition
         break;
     case 0x10:
     {
-        u8 *global_page;
-
-        global_page = (u8 *)0x80080000;
         NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        ((ObjectFlagBlock *)(global_page + 0x14A0))->flags |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }
     }

@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "town/person/position.h"
 #include "shared/object_node.h"
+#include "town/person/position_callbacks_api.h"
 
 
 typedef struct S_800C52D0_7 {

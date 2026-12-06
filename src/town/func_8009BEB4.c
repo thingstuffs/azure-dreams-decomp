@@ -8,6 +8,7 @@
 #include "town/player/object.h"
 #include "town.h"
 #include "town/player/state.h"
+#include "town/player.h"
 
 
 

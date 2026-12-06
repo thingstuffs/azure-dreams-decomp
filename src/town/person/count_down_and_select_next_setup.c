@@ -9,6 +9,7 @@ void func_800CDE4C(void *, s32, void *);    /* extern */
 #include "engine/window.h"
 #include "town/person.h"
 #include "town/person/mother_event_motion_g00670.h"
+#include "town/scene/motion.h"
 
 /* Count down when the object is ready and choose its next setup when the timer expires. */
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param) {

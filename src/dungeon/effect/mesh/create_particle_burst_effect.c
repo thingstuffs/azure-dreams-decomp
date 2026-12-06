@@ -9,13 +9,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_81977B40_0 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_81977B40_0;   /* object in create_particle_burst_effect */
-
 typedef struct S_81977B40_1 {
     u8 pad_00[0x4];
     s16 unk_04;
@@ -33,7 +26,7 @@ typedef struct S_81977B40_1 {
 
 
 typedef struct S_81977B40_2 {
-    u8 pad_00[0x4];
+    s32 unk_00;
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
@@ -54,7 +47,7 @@ void create_particle_burst_effect(void *source_data)
     if (object != NULL) {
         object->update_callback = D_800251E8;
         data = NODE_BODY(object);
-        ((S_81977B40_0 *)object)->unk_20 = ((S_81977B40_1 *)source_data)->unk_20;
+        data->unk_00 = ((S_81977B40_1 *)source_data)->unk_20;
         data->unk_04 = 0;
         data->unk_06 = 0;
         data->unk_08 = 0;

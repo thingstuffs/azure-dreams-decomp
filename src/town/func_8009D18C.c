@@ -9,7 +9,7 @@
 #include "town/player/object.h"
 
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *handler_param);
 
 
 

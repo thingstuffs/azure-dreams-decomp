@@ -40,6 +40,5 @@ extern s32 attached_node_initial_word_18;
 
 /* Initializes a list node with callbacks, attached objects, and rendering state. */
 
-void initialize_attached_message_window_node(void *node_storage, void *attached_object, s32 *init_data, s16 object_id, void *owner);
 
 #endif

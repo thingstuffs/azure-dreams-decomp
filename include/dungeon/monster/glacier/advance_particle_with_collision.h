@@ -18,6 +18,5 @@ typedef struct DirectionalEffectBody {
     s32 acceleration_z;
 } DirectionalEffectBody;
 
-void advance_particle_with_collision(DirectionalEffectBody *motion, struct ObjectPosition *position, SpriteFrameState *update);
 
 #endif

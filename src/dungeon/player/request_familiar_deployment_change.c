@@ -21,7 +21,7 @@ extern u8 dungeon_familiar_blue_collar_label_message[16];
 #include "shared/object_node.h"
 
 /* Use or equip the item in the given slot: build the result message for the outcome, or fall through to the failure path. */
-s32 request_familiar_deployment_change(void *actor_arg, s32 context, void *display, DungeonItemEntry *item, s32 slot) {
+s32 request_familiar_deployment_change(void *actor_arg, s32 context, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
     PlayerRecord *player = actor_arg;
     s16 out_a;
     s16 out_b;

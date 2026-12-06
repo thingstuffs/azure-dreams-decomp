@@ -14,13 +14,10 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "slus/data.h"
+#include "slus/saved_volume_scales_data.h"
+#include "slus/runtime_saved_state_data.h"
 #include "slus.h"
 #include "sdk/libapi.h"
-
-/* short globals D_80080A94/98/9C read via %hi/%lo; accessed via fixed
- * absolute-address casts (see D_80013180 group note below) so gcc reuses the
- * base==dest lbu/lhu macro form the retail binary shows for each (a solitary
- * hi/lo read immediately consumed as a call arg). */
 
 
 /*
@@ -47,9 +44,9 @@ void initialize_hardware_and_game_state(void)
     ResetGraph(0);
     init_audio_subsystem();
 
-    sound_set_cd_playback_volume_scale(*(s16 *)0x80080A94);
-    sound_set_sequence_volume_scale(*(s16 *)0x80080A98);
-    sound_set_voice_gain_scale(*(s16 *)0x80080A9C);
+    sound_set_cd_playback_volume_scale(saved_cd_playback_volume_scale);
+    sound_set_sequence_volume_scale(saved_sequence_volume_scale);
+    sound_set_voice_gain_scale(saved_voice_gain_scale);
 
     for (pad_byte = 0; pad_byte < PAD_REPLY_LENGTH; pad_byte++) {
         controller_port_one_reply[pad_byte] = 0xFF;
@@ -72,14 +69,13 @@ void initialize_hardware_and_game_state(void)
         u8 config_byte4, config_byte6;
 
         GAME_STATE->options.option_color = config_word; /* D_80013180 */
-        *(u32 *)0x80081494 = config_word;
+        runtime_saved_state_word = config_word;
         config_byte4 = 0x20;
         GAME_STATE->options.draw_mode = config_byte4; /* D_80013184 */
-        *(u8 *)0x800814AC = config_byte4;
+        runtime_saved_state_byte_04_alias = config_byte4;
         config_byte6 = 3;
         GAME_STATE->options.toggle_flags = config_byte6; /* D_80013186 */
-        /* BYTES: keep the literal address; naming it as runtime_saved_state_byte_06 changes the compiled unit. */
-        *(u8 *)0x800814A4 = config_byte6;
+        runtime_saved_state_byte_06 = config_byte6;
         GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
         GAME_STATE->message_speed = 0;    /* D_80012D6E */
         GAME_STATE->familiar_ai_mode[0] = 2;   /* D_80012098 */

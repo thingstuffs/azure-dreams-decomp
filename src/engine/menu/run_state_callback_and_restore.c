@@ -1,8 +1,8 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/menu.h"
+#include "engine/effect.h"
 
-extern void release_selection_menu_object(ObjectNodeHeader *object);
 
 /* Checks sub-state, restores the saved callback and cleans up on a nonzero result, then returns the result. */
 s32 run_state_callback_and_restore(MenuSelectionBody *state)

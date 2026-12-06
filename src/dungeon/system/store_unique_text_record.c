@@ -23,6 +23,7 @@ void store_unique_text_record(char *text, s32 type, s32 value) {
 
     cursor = 0;
     record = GAME_STATE->text_records;
+    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     type_base = (u8 *)0x80010000;
     do {
         if ((type_base[0x57D2] == type) &&

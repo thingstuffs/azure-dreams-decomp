@@ -13,6 +13,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/globals.h"
+#include "dungeon/player/object.h"
 
 s32 check_movement_clearance_and_height();
 

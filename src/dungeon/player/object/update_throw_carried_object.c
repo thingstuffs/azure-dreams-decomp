@@ -129,6 +129,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             ((S_8008FA7C_6 *)((u8 *)object_or_base))->unk_85 = 2;
             entity_flags = entity->flags1C;
             entity_flags &= mask_or_base;
+            /* BYTES: The held item word is reached through the page base; naming it as the held item record changes the compiled unit. */
             mask_or_base = 0x80080000;
             saved_value = ((S_8008FA7C_7 *)((u8 *)mask_or_base))->unk_1484;
             object_or_base = (unsigned long)&g_dungeon_status;

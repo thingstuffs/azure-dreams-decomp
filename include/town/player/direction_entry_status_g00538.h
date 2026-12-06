@@ -12,8 +12,5 @@ extern s16 entry_direction_octants[4];
 extern s32 entry_slot_indices[4];
 extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
-/* Functions defined in this translation unit. */
-s32 select_entry_by_input_direction(struct MovingCollider *record);
-s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
 
 #endif

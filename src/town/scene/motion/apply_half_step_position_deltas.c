@@ -3,6 +3,7 @@
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
 #include "town/scene/motion.h"
+#include "town/scene.h"
 
 
 typedef struct S_80019DE0_0 {

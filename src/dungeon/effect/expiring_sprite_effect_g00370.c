@@ -49,7 +49,7 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
         object_state->unk_32 = 0x14;
         object_state->unk_34 = 0x14;
         register_node(object, queue_projected_mesh_points_and_texture_packets);
-        ((S_800D6AD4_0 *)object)->unk_20 = state_value;
+        object_state->unk_00 = state_value;
         object_state->unk_08 = state_value;
     }
 }
@@ -106,6 +106,7 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2
     }
     ticks_left = (u16) effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
+    /* BYTES: Naming the object flag block here needs a symbol import that the module's recorded import list does not hold; the literal stays until that import is recorded. */
     global_base = (s32 *) 0x80080000;
     if ((ticks_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;

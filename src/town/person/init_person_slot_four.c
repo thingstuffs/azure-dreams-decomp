@@ -3,6 +3,7 @@
 
 /* Register person slot four with its four data tables. */
 #include "town/person/object_slots.h"
+#include "town/person/object.h"
 
 void init_person_slot_four(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *object = body;

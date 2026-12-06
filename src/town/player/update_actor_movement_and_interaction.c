@@ -21,7 +21,7 @@ struct TownPlayerRecord;
 struct TileObject;
 void submit_object_resource_data();                         /* extern */
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
-void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record,void *unused,void *setup_value);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record, ObjectPosition *unused,void *setup_value);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */

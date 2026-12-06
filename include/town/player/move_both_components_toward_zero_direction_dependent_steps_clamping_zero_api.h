@@ -6,6 +6,5 @@ struct ObjectPosition;
 
 struct EntityRec;
 
-void apply_velocity_friction(struct ObjectPosition *);
 
 #endif

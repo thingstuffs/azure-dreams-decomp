@@ -4,6 +4,7 @@
 #include "engine/item.h"
 #include "engine/util.h"
 #include "town/shop/storage_menu.h"
+#include "town/menu/alternate_page_records_g00619.h"
 
 /* Loads up to ten item displays for the current page, dimming entries of type 0x13. */
 static void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {

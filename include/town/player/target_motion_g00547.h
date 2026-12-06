@@ -18,6 +18,5 @@ void approach_player_target_position(TownPlayerRecord *state, struct ObjectPosit
 
 struct SpriteFrameState;
 
-void start_random_radial_spawns(TownObjectRecord *record_data, struct ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
 
 #endif

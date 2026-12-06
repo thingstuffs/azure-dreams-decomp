@@ -5,6 +5,7 @@
 #include "town/person/effects.h"
 #include "town/menu.h"
 #include "town/menu/effect_callbacks_api.h"
+#include "town/menu/object.h"
 
 /* Increases the step by four, adds it to a capped value, and creates paired effects when it reaches 0x400. */
 void advance_effect_ramp_and_spawn_pair(void *updateState, s32 unused1, s32 unused2, void *accumulatorState) {

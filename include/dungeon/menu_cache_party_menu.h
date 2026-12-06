@@ -27,6 +27,7 @@ void complete_party_command_state_release(CachedPartyCommandState *state);
 void set_party_command_marker(ObjectNodeHeader *node);
 
 #include "dungeon/menu_cache_linked_actor.h"
+#include "dungeon/menu.h"
 void check_party_menu_close_signal(void *body);
 ObjectNodeHeader *create_party_actor_choice(ObjectNodeHeader *owner, s32 actor_index);
 CachedSelectionPanelNode *create_party_command_panel(ObjectNodeHeader *owner);
@@ -44,9 +45,6 @@ void start_party_menu_close(CachedPartyMenu *menu);
 void finish_party_menu_cleanup(CachedPartyMenu *menu);
 void schedule_party_menu_cleanup(ObjectNodeHeader *node);
 
-/* The resident preview controller owns its own object node layout. */
-void *create_selection_menu_controller(s16 initialValue);
-void switch_selected_preview(void *object, s16 new_index);
 ObjectNodeHeader *create_familiar_behavior_panel(ObjectNodeHeader *owner, ActorRecord *actor);
 
 void resume_party_menu(CachedPartyMenu *menu);

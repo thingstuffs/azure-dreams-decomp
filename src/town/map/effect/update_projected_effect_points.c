@@ -3,6 +3,7 @@
 #include "town/map/animation.h"
 #include "town/map/effect.h"
 #include "shared/sprite_frame_state.h"
+#include "town/map.h"
 
 
 

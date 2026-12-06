@@ -31,7 +31,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
     s32 initial_state;
     s32 dispatch_state;
     s32 ground_z;
-    Row_818E0800_S_818E0800_9_pre *found_target;
+    ActorRecord *found_target;
     s32 hit_effect;
 
     actor = ((Row_818E0800_S_818E0800_1 *)effect_arg->x.v);
@@ -109,7 +109,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
             actor->unk_72 = actor_data->unk_24;
             actor->unk_73 = actor_data->unk_25;
         } else {
-            render_state = found_target[-1].unk_00;
+            render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & 0x8000) {
                 if (actor_state->unk_14 & 0x8000) {
                     effect_arg->z.w.i = 0xF0;
@@ -196,7 +196,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
             if (((Row_818E0800_S_818E0800_15 *)(actor->unk_60))->unk_14 & 1) {
                 if (actor->unk_60 != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                    try_apply_paralysis_effect(actor->unk_60, hit_effect, 2);
+                    try_apply_paralysis_effect((ActorRecord *)actor->unk_60, hit_effect, 2);
                 }
             }
         }
@@ -287,10 +287,7 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     }
 
     if (effect->ticks >= 0x20) {
-        u8 *flags_page;
-
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flags_page = (u8 *)0x80080000;
-        ((ObjectFlagBlock *)(flags_page + 0x14A0))->flags |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

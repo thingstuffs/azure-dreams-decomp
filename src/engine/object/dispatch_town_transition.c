@@ -16,7 +16,7 @@
 #include "town/shop/state_entry_processing_g00562.h"
 
 #include "town/scene.h"
-extern void reserve_twch_load(s32 load_selector);
+#include "town/scene/resource.h"
 extern void reserve_tw_mon_load(s32 load_selector);
 
 

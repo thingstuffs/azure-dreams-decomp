@@ -7,7 +7,7 @@
 
 
 /* Sets entity state 0x14, resets progress, sets status flags, and increments the global counter. */
-void begin_actor_flagged_action(ActorRecord *entity, void *unused, SpriteFrameState *status, EntityRec *event_state) {
+void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *status, EntityRec *event_state) {
     entity->action_id = 0x14;
     entity->action_phase = 0;
     entity->unk_8C.handler = 0;

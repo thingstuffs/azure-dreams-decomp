@@ -2,7 +2,7 @@
 
 #include "engine/graphics.h"
 #include "engine/town.h"
-void plt_init_sleep_set(void);                            /* extern */
+#include "town/player/initialize_scene_for_mode.h"
 
 /* Runs the three runtime routines in sequence. */
 void init_town_runtime_sleep(void) {

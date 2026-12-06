@@ -3,6 +3,7 @@
 #include "sdk/libgpu.h"
 #include "town/scene/resource.h"
 #include "town/scene/resource_request_data.h"
+#include "dungeon/level/townmap.h"
 
 /* D_800CF838 through the next catalog object, D_800CFBA0: 0x368 bytes. */
 extern s32 town_resource_descriptors[218];

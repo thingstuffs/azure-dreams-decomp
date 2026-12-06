@@ -367,6 +367,7 @@ void update_staged_color_flash_effect(s32 effect_or_count) {
         return;
     case 2:
         NODE_HEADER(effect.v)->flags |= NODE_REMOVE;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         page = (u8 *)0x80080000;
         ((S_81844F2C_4 *)page)->unk_14A0 |= 0x8000;
     }

@@ -6,7 +6,7 @@
 #include "engine/window.h"
 #include "shared/entity.h"
 #include "town/person/object.h"
-void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
+#include "town/person.h"
 
 // Initializes an object with shared data and a generated value scaled in units of 21.
 void start_random_wait_select_setup(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initValue) {

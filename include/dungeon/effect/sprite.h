@@ -242,7 +242,7 @@ typedef struct FollowingColorBlendEffectBody {
 
 struct S_800244BC_2;
 s32 ground_items_lack_special_pair(void);
-void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, void *update_arg);
+void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, SpriteFrameState *update_arg);
 void advance_target_chasing_emitter(void *object, ObjectPosition *position, SpriteFrameState *context);
 typedef struct S_func_81886800_1 RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *source, s32 unused, ActorRecord *target);
@@ -311,7 +311,7 @@ void update_effect_controller(RotatingEffectBody *controller);
 s32 draw_shaded_textured_cylinder(struct B22_81893474_EffectState *unused_data, MovingPosition *center, s32 unused_value, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
 
 struct EffectColor;
-void apply_timed_status_to_target(ActorRecord *target, s32 value, void *record);
+void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *record);
 void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameState *color);
@@ -337,7 +337,7 @@ typedef struct GradientLineParticleBody {
 
 s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPosition *first_vertices, SpriteFrameState *first_line);
 
-s32 draw_animated_shaded_lines(void *effect_data, void *unused_render_data);
+s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_render_data);
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position);
 void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameState *target);
 
@@ -367,7 +367,7 @@ typedef struct RadialEffectNode {
 void update_radial_effect(RadialEffectState *effect);
 void create_radial_effect_controller(s32 color);
 
-void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, void *render_template, ActorRecord *orientation);
+void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *render_template, ActorRecord *orientation);
 
 typedef struct LinkedTargetEffectBody {
     SpellEffectHeader spell;

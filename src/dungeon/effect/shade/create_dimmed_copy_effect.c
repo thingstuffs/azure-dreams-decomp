@@ -7,17 +7,8 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/data.h"
 
-typedef struct S_818C32F4_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_818C32F4_0;
-
 typedef struct S_818C32F4_1 {
-    u8 pad_00[0x4];
+    s32 unk_00;
     s16 unk_04;
     s16 unk_06;
 } S_818C32F4_1;
@@ -43,7 +34,7 @@ typedef struct S_818C32F4_5 {
 
 
 /* Creates an object with the supplied identifier, data, and visual template. */
-s32 create_dimmed_copy_effect(s32 *object_id, S_818C32F4_4 *source_data, SpriteFrameState *visual_template) {
+s32 create_dimmed_copy_effect(s32 *object_id, ObjectPosition *source_data, SpriteFrameState *visual_template) {
     u16 angle;
     void *init_data;
     SpriteFrameState *visual;
@@ -54,8 +45,8 @@ s32 create_dimmed_copy_effect(s32 *object_id, S_818C32F4_4 *source_data, SpriteF
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         object->update_callback = D_80024A08;
-        ((S_818C32F4_0 *)object)->unk_20 = *object_id;
         object_state = NODE_BODY(object);
+        object_state->unk_00 = *object_id;
         object_state->unk_04 = 0;
         object_state->unk_06 = 0;
         visual = object->sprite;

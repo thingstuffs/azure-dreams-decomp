@@ -12,7 +12,6 @@ typedef struct {
 
 extern DevkitShopFlagLink D_00000DB4[];
 
-extern s32 is_next_entry_zero_after_skipping_b(s32 index);
 extern void func_80000B40(u16 value);
 extern void func_80000B90(s32 value);
 extern s32 func_80000BE4(u16 value);

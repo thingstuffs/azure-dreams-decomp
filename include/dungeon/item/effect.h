@@ -67,7 +67,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
 void *create_return_magic_effect(s32 value);
 
 /* create_timed_paired_particle_emitter.c */
-void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, void *state_param);
+void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, ActorRecord *state_param);
 
 /* spawn_radial_particle_burst.c */
 void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused);

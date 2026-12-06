@@ -26,8 +26,7 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
-extern void update_kewne_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
+extern void update_kewne_parent_motion(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 extern u8 kewne_turn_frames[];
 

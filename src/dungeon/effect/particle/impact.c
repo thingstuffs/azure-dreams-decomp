@@ -1496,10 +1496,8 @@ u16 angle;
     object_index = 0;
     do {
         if (((u32)(u16)object_index << 16) != 0) {
-            alloc_page = (u8 *)0x80080000;
             alloc_parent = (uptr)objects[0];
         } else {
-            alloc_page = (u8 *)0x80080000;
             alloc_parent = (uptr)&scene_object_list_anchor;
         }
         new_object = allocate_list_node(0x12, (Object *)alloc_parent);

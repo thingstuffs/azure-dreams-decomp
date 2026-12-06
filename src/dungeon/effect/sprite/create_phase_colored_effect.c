@@ -9,15 +9,6 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-typedef struct S_818BD52C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_818BD52C_0;   /* node in create_phase_colored_effect */
-
 typedef struct S_818BD52C_1 {
     s32 unk_00;
     u8 pad_04[0x14];
@@ -25,7 +16,7 @@ typedef struct S_818BD52C_1 {
 } S_818BD52C_1;   /* arg0 in create_phase_colored_effect */
 
 typedef struct S_818BD52C_2 {
-    u8 pad_00[0x4];
+    s32 unk_00;
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
@@ -60,7 +51,7 @@ void *create_phase_colored_effect(S_818BD52C_1 *owner, ObjectPosition *source_co
     if (node != 0) {
         node->update_callback = D_80024BB0;
         base = NODE_BODY(node);
-        ((S_818BD52C_0 *)node)->unk_20 = owner->unk_00;
+        base->unk_00 = owner->unk_00;
         base->unk_04 = 0;
         base->unk_06 = 0x10;
 

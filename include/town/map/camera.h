@@ -30,15 +30,6 @@ extern TownCameraState town_camera_chase_state;
 extern TownCameraCallback saved_camera_callbacks[2];
 extern IntVector3 town_position_reference_state;
 
-void init_town_camera_chase_state(TownCameraState *state);
-void initialize_midpoint_tracking(TownCameraState *state);
-void enable_camera_target_selection(TownCameraState *state);
-void select_camera_target(TownCameraState *state);
-void follow_camera_target(TownCameraState *state);
-void interpolate_camera_to_target(TownCameraState *state);
-void track_camera_midpoint(TownCameraState *state);
-void blend_camera_toward_midpoint(TownCameraState *state);
-void tcame_chase_fix_reset(void);
 
 extern IntVector3 *town_view_triplet_source;
 

@@ -16,7 +16,7 @@ typedef struct DungeonState {
 #include "shared/sprite_frame_state.h"
 
 /* Copies the selected text without its terminator and returns the destination end. */
-u8 *copy_selected_text_without_terminator(void *text_id, u8 *dest) {
+u8 *copy_selected_text_without_terminator(DungeonItemEntry *entry, u8 *dest) {
     s32 text_info;
     u8 *text;
     s32 length;
@@ -24,7 +24,7 @@ u8 *copy_selected_text_without_terminator(void *text_id, u8 *dest) {
     if ((dungeon_actor_ring_anchor->flags1C) & ACTOR_BLIND) {
         text = blind_item_name_text[0];
     } else {
-        text = (u8 *)select_item_data(text_id, &text_info);
+        text = (u8 *)select_item_data(entry, &text_info);
     }
     length = strlen(text);
     memcpy(dest, text, length);

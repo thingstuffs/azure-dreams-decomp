@@ -70,16 +70,9 @@ typedef struct {
     u8 pad12[2];
     s16 limit;
 } B28_818B7D3C_OwnerState;
-typedef struct B28_818B7BD0_S_818B7BD0_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} B28_818B7BD0_S_818B7BD0_0;
 typedef struct B28_818B7BD0_S_818B7BD0_1 {
-    u8 pad_00[0xC];
+    void * unk_00;
+    u8 pad_04[0x8];
     u8 unk_0C;
     u8 unk_0D;
     s16 unk_0E;
@@ -211,9 +204,9 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render);
 #include "engine/graphics/sprite_animation.h"
 extern u8 seven_color_sprite_data[];
-extern s32 get_random_scaled_value(s16 input_value);
 #include "dungeon/effect/screen.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
+#include "dungeon/system.h"
 #endif

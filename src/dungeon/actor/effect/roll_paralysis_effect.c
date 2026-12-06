@@ -5,14 +5,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
 
-typedef struct State {
-    u8 pad[3];
-    u8 divisor;
-} State;
-
-
 /* Roll the state's chance and, on a hit, apply effect 4 to it. */
-s32 roll_paralysis_effect(State *state, s16 value, s16 flag) {
+s32 roll_paralysis_effect(ActorRecord *state, s16 value, s16 flag) {
     s32 roll;
     u16 chance;
 
@@ -20,8 +14,8 @@ s32 roll_paralysis_effect(State *state, s16 value, s16 flag) {
         return 0;
     }
     roll = generate_random_value() & 0xFFFF;
-    if (state->divisor != 0) {
-        chance = roll % state->divisor;
+    if (state->luck != 0) {
+        chance = roll % state->luck;
     } else {
         chance = 0;
     }

@@ -8,6 +8,7 @@ struct ObjectPosition;
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 #include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/particle.h"
 typedef struct LinkedRenderNode {
     u8 pad0[8];
     void *context;
@@ -80,15 +81,13 @@ typedef struct TexturedSparkSphereBody {
     u8 pad78[8];
     s32 acceleration;
 } TexturedSparkSphereBody;
-void project_textured_quad_or_callback(void *,struct ObjectPosition *, SpriteFrameState *, s16);
-void draw_textured_sphere_mesh(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *, u16);
 s32 project_linked_quad_record(void *, ObjectPosition *, SpriteFrameState *);
 s32 draw_chained_object_records(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
 s32 project_colored_point(TerrainSeekingPointBody *, ObjectPosition *);
 void advance_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);
 void update_effect_quad_and_completion(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 void spawn_randomized_spark_burst(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
-void apply_water_protect_status(ActorRecord *entity, s32 direction, void *unused);
+void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord *caster);
 /* Signed two-byte view of the first counter; indexed reads use its address. */
 extern s16 sphere_particle_effect_updated;
 extern const u8 no_effect_target_prefix[48];

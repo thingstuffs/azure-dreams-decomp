@@ -17,7 +17,7 @@ struct TownPlayerRecord;
 
 extern void initialize_actor_action_state();
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 
 
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */

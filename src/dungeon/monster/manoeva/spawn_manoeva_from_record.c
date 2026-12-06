@@ -12,6 +12,7 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/manoeva.h"
 #include "engine/entity.h"
+#include "dungeon/menu/select.h"
 
 #ifndef NULL
 #define NULL 0
@@ -27,8 +28,6 @@ typedef struct S_80E3C98C_4 {
 
 
 
-extern void copy_entity_record();
-extern void set_troll_spawn_variant_code();
 extern MonsterFactory load_monster_code_module();
 
 /* Create an entity from spawn data and update its tracked reference. */

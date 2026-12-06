@@ -19,7 +19,7 @@ void advance_normal_tile_center_motion(void *entity, ObjectPosition *motion, Spr
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s16 check_tile_entry_at_adjusted_height(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *state_data);
 
-s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, void *position, ActorRecord *lookup_context);
+s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *lookup_context);
 
 extern u8 player_reset_motion_direction_frames[];
 

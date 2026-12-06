@@ -3,17 +3,11 @@
 #include "dungeon/system/random.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
+#include "dungeon/actor/status.h"
 
-typedef struct State {
-    u8 pad[3];
-    u8 divisor;
-} State;
-
-extern s32 set_or_clear_actor_status_slot(State *, s32, s8);
-
-/* Rolls against the actor's divisor and limit to set status slot 5, returning 1 on success. */
-s32 roll_poison_effect(State *state_ptr, s16 limit_input, s16 byte_input) {
-    State *state = state_ptr;
+/* Rolls against the actor's luck and limit to set status slot 5, returning 1 on success. */
+s32 roll_poison_effect(ActorRecord *state_ptr, s16 limit_input, s16 byte_input) {
+    ActorRecord *state = state_ptr;
     s16 limit = limit_input;
     s8 byte_value = byte_input;
     s32 result;
@@ -25,8 +19,8 @@ s32 roll_poison_effect(State *state_ptr, s16 limit_input, s16 byte_input) {
         return result;
     }
     dividend = generate_random_value() & 0xFFFF;
-    if (state->divisor != 0) {
-        dispatch_v1 = dividend % state->divisor;
+    if (state->luck != 0) {
+        dispatch_v1 = dividend % state->luck;
     } else {
         dispatch_v1 = 0;
     }

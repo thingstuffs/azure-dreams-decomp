@@ -110,7 +110,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
         return;
     }
 
-    update_actor_proximity_flag(actor, movement, 3, 6, &body->route_room);
+    update_actor_proximity_flag((SpriteFrameState *)actor, movement, 3, 6, &body->route_room);
     flags = movement->flags1C;
     if (flags & 0x410) {
         if (flags & 0x400) {

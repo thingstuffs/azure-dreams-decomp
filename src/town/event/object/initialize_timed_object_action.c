@@ -2,6 +2,7 @@
 #include "town/event/object_setup.h"
 #include "town/event/object.h"
 #include "shared/sprite_frame_state.h"
+#include "town/event.h"
 
 
 /* Initialize the record, clear its counter, and set its flags. */

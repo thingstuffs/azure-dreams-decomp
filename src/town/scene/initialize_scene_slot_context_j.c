@@ -5,6 +5,7 @@
 
 /* Registers the object in scene slot 11 using the four local setup tables. */
 #include "town/scene/object_slots.h"
+#include "town/person/object.h"
 
 void initialize_scene_slot_11_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {

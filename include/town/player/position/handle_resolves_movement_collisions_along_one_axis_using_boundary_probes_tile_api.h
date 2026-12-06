@@ -6,6 +6,5 @@ struct ObjectPosition;
 
 struct EntityRec;
 
-void resolve_collision_axis_order(struct ObjectPosition *);
 
 #endif

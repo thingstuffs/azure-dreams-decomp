@@ -9,7 +9,7 @@
 
 
 /* Conditionally advances the dungeon counter and processes the input through the result chain. */
-void announce_familiar_defeat(void *input_data) {
+void announce_familiar_defeat(ActorRecord *input_data) {
     signed char *event_flag;
     void *saved_input;
     void *initial_result;

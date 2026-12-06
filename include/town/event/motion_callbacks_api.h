@@ -6,6 +6,5 @@ struct MovingCollider;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void update_actor_with_controlled_motion(struct TownObjectRecord *actor, struct MovingCollider *subject, struct ObjectPosition *motion, struct SpriteFrameState *context);
 
 #endif

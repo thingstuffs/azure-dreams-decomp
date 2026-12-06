@@ -3,8 +3,9 @@
 #include "town/shop/object.h"
 #include "town/data.h"
 #include "town/shop/display_preset_data.h"
+#include "engine/effect.h"
 
-struct ObjectNodeHeader; void link_typed_list_node(struct ObjectNodeHeader *, struct ObjectNodeHeader *);
+struct ObjectNodeHeader;
 
 /* Ease two objects toward preset coordinates and shades, then pass them in coordinate order. */
 void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)

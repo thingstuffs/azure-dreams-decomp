@@ -16,7 +16,7 @@ extern M2C_UNK D_80167A2C;
 extern s16 ribbon_vertices[][8][2][3];
 
 /* Creates a visual object with a source-indexed position offset and appearance. */
-void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, void *unused_color) {
+void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;

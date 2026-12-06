@@ -15,7 +15,7 @@
 
 
 /* Copy stored values, run the update, and flag completion when the count reaches zero. */
-void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, void *update_arg) {
+void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, SpriteFrameState *update_arg) {
     u16 remaining;
     ObjectPosition *source;
 

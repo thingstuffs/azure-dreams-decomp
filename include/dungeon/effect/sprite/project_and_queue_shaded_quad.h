@@ -83,7 +83,7 @@ typedef struct {
 #endif
 
 typedef struct Row_81922FB8_S_800247B8_0 {
-    u8 pad_00[0x4];
+    s32 unk_00;
     s32 unk_04;
     s32 unk_08;
     s32 unk_0C;
@@ -112,15 +112,6 @@ typedef struct Row_81922FB8_S_800247B8_0 {
     s16 unk_5A;
     s16 unk_5C;
 } Row_81922FB8_S_800247B8_0;   /* work in func_800247B8 */
-
-typedef struct Row_81922FB8_S_800247B8_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81922FB8_S_800247B8_1;   /* obj in func_800247B8 */
 
 /* Creates an effect at the supplied position with randomized color and radial offsets. */
 typedef struct Row_819231FC_S_800249FC_0 {
@@ -238,10 +229,10 @@ extern u8 D_80024C0C[16];
 void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *position, void *render_state, s16 depth_bias);
 s32 draw_linked_shaded_quads(void *state, void *position, void *appearance);
 void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
-void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, void *unused_sprite);
+void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect);
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, void *unused_sprite);
+void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteFrameState *effect_data);
-void create_random_offset_effect(void *unused, ObjectPosition *origin, void *unused_sprite);
+void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

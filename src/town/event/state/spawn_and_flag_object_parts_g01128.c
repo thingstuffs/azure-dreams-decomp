@@ -43,7 +43,7 @@ void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, 
     ObjectNodeHeader *object;
 
     if (parent != 0) {
-        object = allocate_list_node(0x116, parent);
+        object = allocate_list_node(0x116, &parent->next);
         state = NODE_BODY(object);
     } else {
         object = allocate_flagged_object_node(0x116);

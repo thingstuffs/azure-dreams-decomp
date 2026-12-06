@@ -77,16 +77,12 @@ void clear_record_state_or_update(struct ObjectPosition *record);
 #include "engine/object.h"
 #include "slus.h"
 extern void register_node(func_80092868_TownObject *object, void *data);
-extern void initialize_circular_list_head(void);
-extern void init_town_motion_list(void);
 #include "town/person/object.h"
 #include "town/map/position.h"
-void dispatch_selected_entry_if_nonzero();
 #include "town/player/object.h"
 extern s32 service_script_controller(void);
 extern void submit_object_resource_data(void *owner);
-extern void add_motion_deltas_to_position(ObjectPosition *motion);
-extern void store_position_and_compute_delta(void *owner);
+extern void store_position_and_compute_delta(ObjectPosition *position);
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"
@@ -111,6 +107,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, st
 
 
 #include "town/scene/active_object_overlap_g00529.h"
+#include "shared/town_handler.h"
 extern CollisionBounds view_reference_bounds;
 
 #endif

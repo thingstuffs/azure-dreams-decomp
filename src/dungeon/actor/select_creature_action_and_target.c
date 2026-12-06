@@ -575,11 +575,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             break;
         }
     }
-    target = scan_actor_along_heading(creature, position->tile_x, position->tile_y, creature->facing, (s16)ranged_distance);
-    if ((check_entity_interaction_compatibility(creature, target) << 16) == 0) {
+    target_actor = scan_actor_along_heading(creature, position->tile_x, position->tile_y, creature->facing, (s16)ranged_distance);
+    if ((check_entity_interaction_compatibility(creature, target_actor) << 16) == 0) {
         break;
     }
-    if (check_tile_path_clear(creature, target) == 0) {
+    if (check_tile_path_clear(creature, target_actor) == 0) {
         break;
     }
     if (creature->unk_AC.parts.effect_state != 0) {

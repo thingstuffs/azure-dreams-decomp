@@ -5,6 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
+#include "dungeon/monster/kid.h"
 
 extern s16 kid_effect_depth_offset[];
 

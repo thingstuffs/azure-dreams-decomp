@@ -1,5 +1,6 @@
 #include "town/shop/storage_menu.h"
 #include "town.h"
+#include "town/menu/alternate_page_records_g00619.h"
 
 void func_800B39E4(void *);
 

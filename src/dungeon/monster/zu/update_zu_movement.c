@@ -49,7 +49,7 @@ struct SpriteFrameState;
 
 
 struct ObjectNodeHeader;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
 /* Creates Zu with default frames at zu_default_frames, applies spawn flags, and attempts valid tile placement. */
@@ -648,7 +648,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 #include "dungeon/item/actor_target.h"
 
 extern void update_actor_status_and_mp(ActorRecord *entity);
-extern s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 extern s16 check_directional_move_and_terrain(s16, void *, void *, s32);
 
 /* Selects a movement direction and updates the actor's position and movement state.
@@ -1055,7 +1055,7 @@ void select_zu_tile_movement_callback(ActorRecord *state, ObjectPosition *motion
 #include "shared/sprite_frame_state.h"
 
 
-extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 /* Select the bank actor callback when the resident checks succeed. */
 void select_zu_linked_motion_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && ((check_actor_floor_trap(sprite, actor) << 0x10) > 0)) {

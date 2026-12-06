@@ -279,7 +279,7 @@ typedef struct SpawnNode {
  * The third ABI argument is unused in retail. The final argument mirrors
  * the direction and is retained in the spawned state.
  */
-void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, void *target, s32 mirrored)
+void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
     SpawnNode *node;
     SpiralState *state;

@@ -358,4 +358,5 @@ typedef struct {
 
 extern AudioMaintenanceCounter audio_maintenance_ticks;
 
+void audio_update_voice_vibrato(SoundVoiceRecord *envelope);
 #endif

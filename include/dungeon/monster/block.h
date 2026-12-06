@@ -40,10 +40,9 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 typedef struct {
-    ObjectNodeHeader header;
-    u8 pad20[0x40];
-    ActorRecord *field60;
-} CB_8017087C_Object;
+    u8 pad_00[0x40];
+    ActorRecord *actor;
+} CB_8017087C_Body;
 
 typedef struct CB_80170920_S_80170920_0 {
     u8 pad_00[0x1C];
@@ -458,7 +457,7 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 extern void func_80042B68(ActorRecord *owner, s8 match_type);
-extern void unlink_node(void *node);
+extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node(struct EntityLinkNode *node);
@@ -471,7 +470,7 @@ extern struct Ent *prepare_directional_attack(void *, void *, s16, s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 get_actor_height_difference(void *,void *);
 #include "dungeon/item.h"
-s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
@@ -480,16 +479,16 @@ extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 extern void update_actor_status_and_mp(ActorRecord *entity);
 struct ObjectNodeHeader;
-extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
+extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
-extern s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
-extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
+extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
@@ -499,8 +498,8 @@ extern void * create_status_linked_render_effect(struct ObjectPosition *source_p
  * is the existing certified fa7000 contract, not a per-function flag. */
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
-void initialize_block_sprite_copy(CB_8017087C_Object *object, ActorRecord *field60_value, ObjectPosition *source_coords);
-void expand_then_shrink_effect(void *effect, void *unused, SpriteFrameState *visual);
+void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
+void expand_then_shrink_effect(void *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

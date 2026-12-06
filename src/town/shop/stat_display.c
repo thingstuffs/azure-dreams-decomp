@@ -8,6 +8,7 @@
 #include "engine/menu.h"
 #include "engine/text.h"
 #include "engine/effect.h"
+#include "town/shop.h"
 
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
 void *format_gauge_text(void *output, void *object)

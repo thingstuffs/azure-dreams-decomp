@@ -4,6 +4,9 @@
 #include "frontend/libcard_callbacks_api.h"
 #include "shared/object_node.h"
 #include "main.h"
+#include "frontend/card.h"
+#include "frontend/libcard.h"
+#include "frontend/libcard/message.h"
 
 
 /* Write the title and icon for the selected slot into the same save image. */

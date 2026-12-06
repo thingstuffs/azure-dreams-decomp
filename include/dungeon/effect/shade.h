@@ -8,7 +8,7 @@ struct FadeEffect;
 #include "shared/dungeon_moving_views.h"
 struct Obj;
 void apply_random_value_gain(ActorRecord *target, int amount_param, ActorRecord *record);
-void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, void *record);
+void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, ActorRecord *record);
 struct ColorEffectSource;
 void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int color);
 
@@ -46,7 +46,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *effect, ObjectPosition *p
 void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, int effect_value, int unused_particle_value);
 
 #include "records/Rec_func_800247B8_arg0.h"
-void create_attached_effect(Rec_func_800247B8_arg0 *owner, void *unused_motion, void *unused_sprite);
+void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
 
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id);
 

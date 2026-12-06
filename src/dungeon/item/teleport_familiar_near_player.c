@@ -19,7 +19,7 @@ extern s32 get_entity_class(void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Creates a relocation task and updates the object's tile and height. */
-void *teleport_familiar_near_player(void *object, s16 action_arg) {
+void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
     s16 tile_x;
     s16 tile_y;
     s32 tile_mask;
@@ -50,7 +50,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if ((find_valid_nearby_position(0, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &tile_x, &tile_y) << 16) == 0) {
             tile_x = position->tile_x;
-            source_height = ((ActorRecord *)object)->ground_height;
+            source_height = object->ground_height;
             source_y = position->tile_y;
             tile_y = source_y;
             task_data->height = source_height;

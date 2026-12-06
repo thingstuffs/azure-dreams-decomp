@@ -122,7 +122,7 @@ typedef struct ColorCyclingPulseBody {
     u16 phase_index;
 } ColorCyclingPulseBody;
 void create_color_cycling_pulse(ObjectPosition *origin);
-void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, void *unused, SpriteFrameState *color);
+void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, ObjectPosition *unused, SpriteFrameState *color);
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation);
 struct PlayerCenteredSequenceEffectBody;
 void update_staged_particle_emitter(struct PlayerCenteredSequenceEffectBody *effect);
@@ -292,7 +292,7 @@ typedef struct TargetedRibbonBody {
     s16 vertices[4][3];
 } TargetedRibbonBody;
 
-void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, void *unused_color);
+void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 void create_terrain_seeking_point_effect(struct ObjectNodeHeader *source, s32 property_34, s32 property_28, s16 property_52, s16 x_offset, s16 y_offset, s16 z_offset);
 struct TexturedSparkSphereBody;

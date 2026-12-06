@@ -8,7 +8,6 @@
 
 
 
-void spawn_jittered_trail_particle(ObjectNodeHeader *, s32, s16, s16); /* extern */
 
 /* Advance the countdown, update every other tick, and flag completion when it expires. */
 #include "dungeon/monster/ghosh.h"

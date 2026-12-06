@@ -3,7 +3,7 @@ struct TownPlayerRecord;
 
 #include "town/player/action_initializers.h"
 #include "town/player.h"
-extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *,void *,void *);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, ObjectPosition *,void *);
 #include "town/scene/collision.h"
 
 /* Dispatch the actor's action using its cached entry or the entry lookup result. */

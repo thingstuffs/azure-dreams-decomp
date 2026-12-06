@@ -32,6 +32,5 @@ extern u8 D_8009B014[];
 void update_player_global_state(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_player_state_table(struct TownPlayerRecord *state, struct ObjectPosition *update_arg, struct SpriteFrameState *shared_arg);
 struct SpriteFrameState;
-void forward_player_state_update(TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

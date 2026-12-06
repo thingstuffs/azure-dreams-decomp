@@ -91,19 +91,15 @@ typedef struct S_800A0CC0_0 {
 
 s32 check_door_status_inverted(TownObjectRecord *door);
 
-void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *collision_body, ObjectPosition *position);
 
 #include "engine/node.h"
 #include "town/menu/object.h"
 #include "town/player/object.h"
-extern void change_map(struct InputRecord *input);
 s32 count_used_item_slots(void);
 void set_player_block_value(s32 value);
 s32 service_script_controller(void);
-void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void sound_set_cd_cue_parameters(s32 value0, s32 value1, s32 value2, s32 value3);
-void SD_Call(s32 value);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);
@@ -113,6 +109,7 @@ extern ListHead active_node_list_head;
 extern s32 dungeon_entrance_door_key;
 extern DoorTransitionEffect door_transition_state;
 #include "shared/dungeon_floor.h"
+#include "slus.h"
 
 
 

@@ -22,6 +22,5 @@ typedef struct TownMotionListNode {
 
 /* Functions defined in this translation unit. */
 s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *offset_a, CollisionBounds *box_b, ObjectPosition *offset_b);
-TownMotionListNode *find_overlapping_active_node(TownMotionListNode *origin);
 
 #endif

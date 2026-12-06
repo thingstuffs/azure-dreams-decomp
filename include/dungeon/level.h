@@ -75,4 +75,8 @@ void insert_node_before_primary_actor(ObjectNodeHeader *entry);
 s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
 void process_active_slots_at_coordinates(s16 x, s16 y);
 
+extern void clear_dungeon_cell_entries(void);
+
+extern void clear_dungeon_object_entries(void);
+
 #endif

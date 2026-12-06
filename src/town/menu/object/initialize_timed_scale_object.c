@@ -10,6 +10,7 @@
 #include "town/menu/object.h"
 #include "engine/node.h"
 #include "town/menu.h"
+#include "town/system.h"
 
 extern M2C_UNK timed_scale_object_sprite_sources;
 

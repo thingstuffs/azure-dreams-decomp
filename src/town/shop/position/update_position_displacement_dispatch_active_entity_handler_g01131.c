@@ -10,6 +10,8 @@
 #include "shared/sprite_frame_state.h"
 #include "town/scene.h"
 #include "town/player/state.h"
+#include "engine/entity.h"
+#include "engine/scene.h"
 
 /* Update position and displacement, then dispatch the active entity handler. */
 void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, SceneCollider *selected, ObjectPosition *motion, SpriteFrameState *context) {

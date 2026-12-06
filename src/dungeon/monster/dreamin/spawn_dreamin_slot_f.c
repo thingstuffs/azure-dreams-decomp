@@ -19,7 +19,6 @@
 
 #include "dungeon/monster/dreamin.h"
 
-void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) ;
 /* Allocates an object and initializes its state, placement, and mode. */
 /* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
  * placement. */

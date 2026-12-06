@@ -19,13 +19,13 @@
 void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = move_linked_effect_along_path;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
-void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags) {
+void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
     ActorRecord *actor = dungeon_actor_ring_anchor;
     x = (s16)x;
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
-        if ((s16)check_entity_interaction_compatibility((ActorRecord *)kind, actor) != 0) {
+        if ((s16)check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
             if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && (s16)check_entity_eligibility(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);

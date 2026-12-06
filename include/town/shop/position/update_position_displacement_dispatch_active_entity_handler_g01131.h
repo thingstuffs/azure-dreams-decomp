@@ -90,7 +90,6 @@ extern u8 D_8009EE9C[];
 /* arg1 in start_slot_entity_move_toward_view */
 extern u32 D_8009EF88;
 /* arg2 in bob_entity_and_wait_for_event */
-short SD_Call(int flags);
 AllocatedObject *create_animated_menu_ring(ObjectPosition *source);
 /* extern */
 void spawn_randomized_motion_burst(ObjectPosition *input);
@@ -101,8 +100,6 @@ extern void D_8009F2A8();
 void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 /* extern */
 void func_8003E188(s32 field_index, s32 flag);
-void build_entity_slot_snapshot(S_800422DC_Self *snapshot, S_800422DC_Other *source);
-void apply_actor_template_and_direction(S_800423C0_Obj *obj, s16 unused, S_800423C0_Src *source);
 /* extern */
 void func_80042640(void *obj, s16 monsterId);
 /* extern */
@@ -112,10 +109,7 @@ void set_window_sprite_for_mode(void *,struct SpriteFrameState *, s32, s32);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-/* Functions defined in this translation unit. */
-void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *context);
-void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
 #include "town/shop/position.h"
+#include "slus.h"
 
 #endif

@@ -92,4 +92,6 @@ extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];
 extern u8 mandara_spell_direction_frames[];
 
+s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *transition_id, SpriteFrameState *sprite, ActorRecord *actor);
+void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

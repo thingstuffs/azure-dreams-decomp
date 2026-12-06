@@ -69,7 +69,7 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern u8 shrinking_gray_sprite_animation_list[];
 static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);
-void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags);
+void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags);
 /* Child sprite that fades while keeping its linked spell alive. */
 typedef struct GrayscaleFadeSpriteBody {
     LinkedPathEffectBody *owner;

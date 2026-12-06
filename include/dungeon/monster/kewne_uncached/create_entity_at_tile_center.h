@@ -81,7 +81,6 @@ typedef struct S_812A524C_40 {
     void * unk_0C;
 } S_812A524C_40;
 
-s32 queue_pool_service_script(void *input_data); /* extern */
 void clear_slots_of_type();
 void func_80042B68(ActorRecord *owner, s8 match_type);                /* extern */
 #include "engine/graphics/sprite_animation.h"

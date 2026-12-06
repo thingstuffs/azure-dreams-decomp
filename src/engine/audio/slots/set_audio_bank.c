@@ -2,8 +2,8 @@
 
 #include "engine/audio/slots.h"
 #include "engine/audio/ram_block.h"
+#include "slus/jtbl_80057A94.h"
 
-extern s32 SpuSetReverbModeParam(s32 *request);
 
 /* Submit a value and record it when the request succeeds. */
 s16 set_audio_bank(s16 value)

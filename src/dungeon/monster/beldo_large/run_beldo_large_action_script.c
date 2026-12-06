@@ -21,8 +21,6 @@ typedef struct BeldoScriptTail {
     u8 transition_phase;
 } BeldoScriptTail;
 
-extern void advance_multi_form_ring_phase(void);
-extern void advance_secondary_object_state(void);
 extern void func_80170838(void);
 
 extern u8 beldo_pulse_fade_trigger;

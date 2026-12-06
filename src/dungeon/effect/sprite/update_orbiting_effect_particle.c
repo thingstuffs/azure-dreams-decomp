@@ -6,6 +6,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "slus.h"
+#include "dungeon/effect/sprite_callbacks_api.h"
 
 
 /* Updates a rotating effect's motion, color, and lifetime. */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/shop.h"
+#include "town/shop_callbacks_api.h"
 
 typedef struct S_800B0824_0 {
     void (*unk_00)(ShopEmbeddedDataObject *);

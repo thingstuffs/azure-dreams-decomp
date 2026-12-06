@@ -71,4 +71,6 @@ extern s32 D_800DCF48;
 
 void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value);
 
+s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte);
+
 #endif

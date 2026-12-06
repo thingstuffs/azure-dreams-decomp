@@ -2,6 +2,7 @@
 #include "m2c_compat.h"
 #include "sdk/libgte.h"
 #include "town/menu/effect.h"
+#include "town/menu/effect_callbacks_api.h"
 
 typedef struct S_800A70EC_0 {
     u8 pad_00[0x50];

@@ -80,12 +80,11 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
             func_8004E994(object->commands[3]);
             {
                 s32 entry_index = 0;
-                s32 *flags_base = (s32 *)0x80080000;
                 do {
                     void *entry = object->text_buffers[entry_index];
                     if (entry != 0) {
                         NODE_HEADER(entry)->flags |= 0x8000;
-                        flags_base[0x14A0 / 4] |= 0x8000;
+                        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                     }
                     entry_index++;
                 } while (entry_index < 4);

@@ -1,7 +1,6 @@
 {
- "count": 312,
+ "count": 309,
  "ids": [
-  "include/dungeon/actor/action_target_selection_g00359.h::S_800CA444_0.unk_24",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F4",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F8",
@@ -223,8 +222,6 @@
   "src/dungeon/effect/travel/tint_and_advance_effect.c::ot_entry.ot_entry",
   "src/dungeon/func_8100E664.c::PairAction.heightOffset",
   "src/dungeon/func_8100E664.c::PartnerAction.heightOffset",
-  "src/dungeon/item/create_positioned_view_marker.c::S_807B040C_1.unk_AA",
-  "src/dungeon/item/create_positioned_view_marker.c::S_807B040C_1.unk_AE",
   "src/dungeon/item/create_positioned_view_marker.c::S_807B0B3C_7.unk_0C",
   "src/dungeon/item/create_positioned_view_marker.c::S_807B0B3C_7.unk_18",
   "src/dungeon/menu/draw_nearby_map_markers.c::entryFlag.entryFlag",
@@ -314,6 +311,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after two generated views of the chasing star and the damage routine were deleted.",
+ "reason": "Record the live union inventory after three generated views were deleted (the target selection record's halfword view and two scratch views of the actor placement routine).",
  "schema": 1
 }

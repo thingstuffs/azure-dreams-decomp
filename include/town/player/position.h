@@ -63,7 +63,7 @@ s16 query_larger_position_result(ObjectPosition *input);
 void set_player_handler_and_position_value(struct TownPlayerRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* store_position_and_compute_delta.c */
-void store_position_and_compute_delta(s32 *newValue);
+void store_position_and_compute_delta(ObjectPosition *position);
 
 /* update_actor_position_and_interaction.c */
 

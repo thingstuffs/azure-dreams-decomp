@@ -1,3 +1,4 @@
+#include "dungeon/player/held_item_kind_data.h"
 #include "dungeon/player/saved_held_item_data.h"
 #include "dungeon/item/message.h"
 #include "shared/dungeon_actor_callbacks.h"
@@ -30,15 +31,6 @@ typedef struct S_8008F428_2 {
 } S_8008F428_2;   /* old_value_page in update_lift_object */
 
    /* entity in update_lift_object */
-
-typedef struct S_8008F428_4 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x30];
-    struct ObjectNodeHeader *unk_5C;
-} S_8008F428_4;   /* arg3 in update_lift_object */
 
    /* flags_base in update_lift_object */
 
@@ -100,17 +92,15 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
                 s32 saved_global;
                 u32 entity_mask;
                 u32 owner_mask;
-                S_8008F428_2 *global_page;
                 s32 flags;
 
                 entity_mask = 0xFFF7FFFF;
                 owner_mask = 0xFFEF0000;
-                global_page = (S_8008F428_2 *)0x80080000;
                 entity = effect_state->unk_124;
-                saved_global = global_page->unk_1484;
+                saved_global = *(s32 *)&held_item_record;
                 flags = entity->flags1C;
                 owner_mask |= 0xFFFF;
-                global_page->unk_1484 = 0;
+                *(s32 *)&held_item_record = 0;
                 entity->flags1C = flags & entity_mask;
                 saved_held_item_word = saved_global;
                 owner->actor.flags1C = owner->actor.flags1C & owner_mask;
@@ -123,8 +113,8 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
 
             g_dungeon_status.flags |= 0x412;
         }
-        process_unflagged_linked_entries_alt(((S_8008F428_4 *)owner)->unk_5C);
-        process_unflagged_linked_entries(((S_8008F428_4 *)owner)->unk_5C);
+        process_unflagged_linked_entries_alt(owner->actor.next_actor_header);
+        process_unflagged_linked_entries(owner->actor.next_actor_header);
         target = animation;
         effect_state->actor.unk_8C.handler = handle_player_input;
         (*(u8 * *)((u8 *)target + (0x2C))) = player_wait_frames;

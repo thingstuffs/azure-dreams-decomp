@@ -75,6 +75,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
             place_actor_item(target, action);
             return 1;
         }
+        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         table_base = (u8 *)0x80080000;
     } else {
         create_fullscreen_fade(1, 8);
@@ -92,6 +93,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
             }
             slot_data++;
         }
+        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         table_base = (u8 *)0x80080000;
     }
     table_base += 0x3460;

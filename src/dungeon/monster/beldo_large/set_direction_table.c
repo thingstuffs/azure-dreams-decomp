@@ -12,7 +12,7 @@
 #include "dungeon/monster/beldo_large_frames.h"
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-extern void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, void *unused,
+extern void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused,
                                          ObjectPosition *target, s32 input_color_mode);
 
 /*

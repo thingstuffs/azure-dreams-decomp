@@ -5,6 +5,7 @@
 #include "dungeon/effect/particle.h"
 #include "shared/dungeon_effect_source.h"
 #include "shared/dungeon_moving_views.h"
+#include "dungeon/effect/motion.h"
 
 extern s32 D_8010B158;
 

@@ -60,8 +60,5 @@ extern SpriteSourceEntry town_directional_sprite_entries[];
 extern void D_800BC764();
 extern s32 D_800D20E4;
 
-/* Functions defined in this translation unit. */
-void move_directional_sprite_effect(void *object_data, ObjectPosition *motion,struct SpriteFrameState *status);
-void update_directional_sprite_loop(S_800BC764_0 *context, void *unused, struct SpriteFrameState *record);
 
 #endif

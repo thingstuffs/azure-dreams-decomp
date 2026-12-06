@@ -8,6 +8,7 @@
 #include "engine/item.h"
 #include "town.h"
 #include "town/shop/item.h"
+#include "town/shop/item_menu_display_lifecycle_g00607.h"
 struct ItemMenuTransition;
 
 

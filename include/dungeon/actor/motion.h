@@ -89,7 +89,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 update_linked_actor_motion(ActorRecord *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern ActorCallback actor_brightness_callbacks[];
 extern ActorCallback actor_facing_callbacks[];

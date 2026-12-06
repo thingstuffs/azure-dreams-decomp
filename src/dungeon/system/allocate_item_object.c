@@ -28,7 +28,6 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descr
     s32 resource_index;
     ItemViewDescriptor *descriptor_data;
     ItemViewBody *state;
-    s32 *globals_base;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
@@ -54,13 +53,12 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descr
         state->children[ITEM_VIEW_WINDOW] = (ObjectNodeHeader *)create_item_window(object, state->item_category, state->item_text);
         state->children[ITEM_VIEW_MENU] = create_menu_child_object(object, state->item_category);
         state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category, state->item_text);
-        globals_base = (s32 *) 0x80080000;
         for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {
             if (state->children[resource_index] == NULL) {
                 release_entity_children(state);
                 NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
                 object = NULL;
-                ((S_80025198_5 *)globals_base)->unk_14A0 |= 0x8000;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 break;
             }
         }

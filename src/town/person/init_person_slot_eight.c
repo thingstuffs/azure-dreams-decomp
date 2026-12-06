@@ -1,5 +1,6 @@
 #include "town/person.h"
 #include "town/person/object_slots.h"
+#include "town/person/object.h"
 
 /* Register person slot 8 with its four data tables, then point its referenced data at fixed tables. */
 void init_person_slot_eight(TownObjectRecord *object, ObjectPosition *context, struct SpriteFrameState *output) {

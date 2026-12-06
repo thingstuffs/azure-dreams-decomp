@@ -14,6 +14,7 @@
  * with count 0x15.
  */
 #include "town/player/action_initializers.h"
+#include "town/player.h"
 
 void init_twenty_one_tick_target_action(TownPlayerRecord *record, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, handler_context);

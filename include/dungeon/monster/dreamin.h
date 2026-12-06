@@ -28,4 +28,6 @@ extern u8 dreamin_hypnosis_direction_frames[];
 extern u8 dreamin_object_callback[];
 extern s32 dreamin_slot_f_action_callback;
 
+void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value);
+void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

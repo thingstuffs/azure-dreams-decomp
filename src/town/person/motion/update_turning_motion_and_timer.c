@@ -7,6 +7,7 @@
 #include "town/person/motion.h"
 #include "town/person/object.h"
 #include "town/person/mother_event_motion_g00670.h"
+#include "town/scene/motion.h"
 
 
 /* Updates turning motion, applies a position adjustment, and checks the timer. */

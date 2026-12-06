@@ -9,6 +9,7 @@
 #include "m2c_compat.h"
 #include "shared/object_links.h"
 #include "town/shop/state.h"
+#include "shared/object_flags.h"
 
 typedef struct S_800B05DC_0 {
     u8 entry_ids[4];
@@ -31,10 +32,8 @@ extern M2C_UNK D_800B0490;
 /* arg0 in release_item_menu_display */
 void release_item_menu_list_object(ObjectNodeHeader *object);
 /* extern */
-extern struct { s32 v; s32 pad[2]; } object_flag_block;
 
 /* Functions defined in this translation unit. */
 ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, void *init_config);
-void release_item_menu_display(S_800B05DC_0 *record);
 
 #endif

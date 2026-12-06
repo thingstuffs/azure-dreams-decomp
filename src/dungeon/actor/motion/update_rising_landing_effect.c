@@ -46,15 +46,6 @@ typedef struct S_FUNC_8197C800_BODY_3 {
     void * unk_0C;
 } S_FUNC_8197C800_BODY_3;   /* root in update_directional_actor_effect */
 
-typedef struct S_FUNC_8197C800_BODY_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_FUNC_8197C800_BODY_5;   /* obj in update_directional_actor_effect */
-
 typedef struct S_FUNC_8197C800_BODY_6 {
     s32 unk_00;
     s32 unk_04;
@@ -63,10 +54,13 @@ typedef struct S_FUNC_8197C800_BODY_6 {
 
 
 
-typedef struct S_FUNC_8197C800_BODY_10 {
-    u8 pad_00[0x4C];
+/* Trail-particle body initialized by the two landing creators and consumed by
+ * move_sprite_until_animation_ends through the node update slot. */
+typedef struct AnimationTrailParticleBody {
+    void *owner;
+    u8 pad_04[0x48];
     u16 unk_4C;
-} S_FUNC_8197C800_BODY_10;   /* tail in update_directional_actor_effect */
+} AnimationTrailParticleBody;
 
 
 
@@ -136,7 +130,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     ObjectPosition *dst_position;
     ObjectPosition *dst_position_3;
     ObjectPosition *dst_position_2;
-    S_FUNC_8197C800_BODY_10 *particle_data;
+    AnimationTrailParticleBody *particle_data;
     s32 remaining;
     s32 result;
     void *particle_script_debris;
@@ -220,7 +214,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = (void *)random_value;
-        ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
+        particle_data->owner = input;
         particle_data->unk_4C = 0;
     }
     tail_state = input->unk_0A + 1;
@@ -317,7 +311,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = (void *)(color | 0x6060u);
-                    ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
+                    particle_data->owner = input;
                     particle_data->unk_4C = 0;
                 }
             }
@@ -395,7 +389,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = (void *)(color | 0x1010u);
-                    ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
+                    particle_data->owner = input;
                     particle_data->unk_4C = 0;
                 }
             }
@@ -453,14 +447,6 @@ typedef struct {
     u16 field1C;
     u16 field1E;
 } SpawnState;
-
-/* Trail-particle body initialized by the two landing creators and consumed by
- * move_sprite_until_animation_ends through the node update slot. */
-typedef struct AnimationTrailParticleBody {
-    void *owner;
-    u8 pad_04[0x48];
-    u16 unk_4C;
-} AnimationTrailParticleBody;
 
 typedef struct {
     u8 pad0[8];

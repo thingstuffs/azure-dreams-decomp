@@ -442,7 +442,7 @@ void update_animated_target_effect(SpriteEffect *effect)
 
 
 /* Marks the owner and removes the sprite after its animation completes. */
-void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, void *unused, SpriteFrameState *sprite) {
+void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosition *unused, SpriteFrameState *sprite) {
     DirectionalTargetSpell *owner = effect->owner;
 
     owner->child_flags |= 0x8000;

@@ -150,7 +150,6 @@ void reset_object_to_default_data();
 short SD_Call(int flags);
 extern void *get_second_work_value(void *);
 extern void set_item_state_from_object(void *);
-extern u32 has_available_object(void *);
 typedef void (*MenuProgressCallback)(MenuProgressState *state);
 extern MenuProgressCallback menu_enabled_callbacks[2];
 extern MenuProgressCallback menu_update_callbacks[2];
@@ -172,6 +171,7 @@ extern M2C_UNK menu_panel_ratio_indicator_commands;
 struct FrameNode; extern struct FrameNode name_list_cursor_template;
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
+#include "dungeon/menu.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(void *, void *);
 extern void release_null_terminated_entries(void *);
@@ -215,7 +215,7 @@ void advance_menu_value_fade(MenuProgressState *progress);
 S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
 void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
-void initialize_menu_header_records(void *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b);
+void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b);
 void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
 void initialize_menu_record_range(MenuProgressState *progress, s32 range_start, s32 value);
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);

@@ -32,7 +32,7 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
             (u16)(origin_y + y_offsets[direction]), *(s16 *)((s8 *)entity_ptr + 0x88));
         if (candidate != 0 && ((check_entity_interaction_compatibility((ActorRecord *)entity_ptr, candidate) << 16) != 0)) {
             if (((check_diagonal_side_height(direction, *(u8 *)((s8 *)entity_data + 0x24), *(u8 *)((s8 *)entity_data + 0x25),
-                (s16)((u16)*(s16 *)((s8 *)entity_ptr + 0x88) - 0x20)) << 16) == 0)) {
+                (u16)*(s16 *)((s8 *)entity_ptr + 0x88) - 0x20) << 16) == 0)) {
                 continue;
             }
             entity_ptr = entity;

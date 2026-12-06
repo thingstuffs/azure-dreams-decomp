@@ -68,4 +68,6 @@ extern u8 D_801760B4;
 
 extern ActorActionHandler glacier_callbacks[];
 
+void *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
+void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

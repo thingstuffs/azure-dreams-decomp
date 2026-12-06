@@ -40,8 +40,6 @@ typedef struct {
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/actor/callback.h"
-s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *transition_id, SpriteFrameState *sprite, ActorRecord *actor);
-void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80174250(void *, void *, void *, void *);
 
 #include "shared/record_ptrs.h"

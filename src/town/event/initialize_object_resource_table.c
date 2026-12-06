@@ -3,6 +3,7 @@
 #include "town/event/object_setup.h"
 #include "town/event.h"
 #include "town/data.h"
+#include "town/event/state.h"
 
 
 /* Assign the object data table and initialize it with the shared tables. */

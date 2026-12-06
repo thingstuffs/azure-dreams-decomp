@@ -10,6 +10,7 @@
 #include "dungeon/menu.h"
 #include "dungeon/system.h"
 #include "dungeon/player/object/action_state.h"
+#include "dungeon/menu_callbacks_api.h"
 
 
 
@@ -22,14 +23,6 @@ typedef struct S_func_8009E038_6 {
     u8 pad_00[0x296C];
     s32 unk_296C;
 } S_func_8009E038_6;
-
-typedef struct S_func_8009E038_8 {
-    u8 pad_00[0x3630];
-    s16 unk_3630;
-    s16 unk_3632;
-    s16 unk_3634;
-    s16 unk_3636;
-} S_func_8009E038_8;
 
 enum ViewportState {
     VIEWPORT_RESET = 0,
@@ -73,7 +66,6 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
     u8 brightness;
     u8 next_brightness;
     SpriteFrameState *render;
-    S_func_8009E038_8 *viewport_page;
     S_func_8009E038_6 *flags_page;
     s32 left_step;
     s32 shared_flags;
@@ -219,18 +211,17 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 render->offset_x = reference_tile_object.tile_position.parts.tile_x;
                 render->offset_y = reference_tile_object.tile_position.parts.tile_y;
                 target_left = (u16) transition->target_x;
-                viewport_page = (S_func_8009E038_8 *)0x80010000;
                 transition->view_x = (s16) target_left;
                 GAME_STATE->map_view.rect[0] = target_left;
                 target_top = (u16) transition->target_y;
                 transition->view_y = (s16) target_top;
-                viewport_page->unk_3632 = target_top;
+                GAME_STATE->map_view.rect[1] = target_top;
                 target_width = (u16) transition->target_width;
                 transition->view_width = (s16) target_width;
-                viewport_page->unk_3634 = target_width;
+                GAME_STATE->map_view.rect[2] = target_width;
                 target_height = (u16) transition->target_height;
                 transition->view_height = (s16) target_height;
-                viewport_page->unk_3636 = target_height;
+                GAME_STATE->map_view.rect[3] = target_height;
             }
         } else {
             render->offset_x = reference_tile_object.tile_position.parts.tile_x;

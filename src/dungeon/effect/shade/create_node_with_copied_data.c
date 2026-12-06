@@ -4,17 +4,8 @@
 #include "dungeon/effect/shade.h"
 #include "engine/node.h"
 
-typedef struct S_818C2E40_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void *unk_20;
-} S_818C2E40_0;   /* node in func_818C2E40 */
-
 typedef struct S_818C2E40_1 {
-    u8 pad_00[0x4];
+    void * unk_00;
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
@@ -40,7 +31,7 @@ void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data)
         node->update_callback = D_800240C0;
         register_node(node, D_800241D4);
         fields = NODE_BODY(node);
-        ((S_818C2E40_0 *)node)->unk_20 = node_value;
+        fields->unk_00 = node_value;
         fields->unk_04 = 0;
         fields->unk_06 = 0;
         fields->unk_08 = 0x7DCF;

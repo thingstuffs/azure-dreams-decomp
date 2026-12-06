@@ -8,6 +8,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/actor/movement_overlap_wait_g00334.h"
 typedef struct {
     u8 pad[10];
     u16 counter;

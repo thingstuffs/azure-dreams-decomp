@@ -2,6 +2,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
 #include "town/person/state.h"
+#include "town/person/object.h"
 
 extern u8 D_800D6AE4[];
 extern u8 D_800D6AEC[];

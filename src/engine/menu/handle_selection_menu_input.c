@@ -5,8 +5,8 @@
 #include "shared/game_work.h"
 #include "engine/menu.h"
 #include "slus.h"
+#include "engine/effect.h"
 
-extern void release_selection_menu_object(ObjectNodeHeader *object);
 
 /* Handles object state changes and directional index updates from global input flags. */
 void handle_selection_menu_input(void *object)

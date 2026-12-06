@@ -1,9 +1,9 @@
+#include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/system.h"
-typedef struct { u8 pad[0x3714]; u16 flags; } SysPage;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -26,7 +26,7 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFram
     flags = &g_game_work;
     state->action_phase = 0;
     state->unk_8C.word = 0;
-    if ((((SysPage *)0x80010000)->flags & 2) || ((flags->buttons & 0x20) && check_action_available_without_nearby_actor() != 0)) {
+    if ((GAME_STATE->log.head.flags & 2) || ((flags->buttons & 0x20) && check_action_available_without_nearby_actor() != 0)) {
         g_dungeon_status.flags = (u16)(g_dungeon_status.flags | 0x80);
     }
     entity_arg = entity;

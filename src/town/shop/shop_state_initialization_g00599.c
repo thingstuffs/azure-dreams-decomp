@@ -7,6 +7,7 @@
 #include "town/shop/shop_state_initialization_g00599.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
+#include "town/shop/item.h"
 
 typedef struct ShopMenu {
     GridMenuObject grid;

@@ -563,7 +563,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
          * (adrando.com/guide/bugs.html).
          */
         if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
-                           (s16)(((u16)(a->ground_height)) - 0x20)) << 16) != 0) {
+                           ((u16)(a->ground_height)) - 0x20) << 16) != 0) {
             ent2 = find_eligible_actor_at_tile_and_height(a,
                                  (u16)(b->tile_x + (u16)dir_step_x[off >> 1] * savedMult),
                                  (u16)(b->tile_y + (u16)dir_step_y[off / 2] * savedMult),

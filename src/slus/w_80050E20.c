@@ -5,6 +5,7 @@
 #include "slus.h"
 
 #include "engine/menu/selection_menu.h"
+#include "engine/runtime.h"
 
 /* Releases the attachment and effect parts, restores the saved value, and sets completion flags. */
 void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)

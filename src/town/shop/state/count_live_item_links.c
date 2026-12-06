@@ -2,6 +2,7 @@
 #include "town/shop/state.h"
 #include "town/scene/collision.h"
 #include "shared/town_object.h"
+#include "town/player/selection_object_action_g00534.h"
 
 /*
  * Walks town_actor_control.collider through its circular sentinel and counts links of type four whose state

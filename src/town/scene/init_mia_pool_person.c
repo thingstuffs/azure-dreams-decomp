@@ -5,6 +5,7 @@
 
 /* Registers the object in scene slot 10 using the four local setup tables. */
 #include "town/scene/object_slots.h"
+#include "town/person/object.h"
 
 void init_mia_pool_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {

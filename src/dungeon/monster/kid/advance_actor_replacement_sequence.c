@@ -63,7 +63,6 @@ s32 lookup_masked_byte_table(ActorRecord *actor);  /* extern */
 #include "dungeon/actor/advance_staged_entity_load_api.h"                /* extern */
 #include "dungeon/select_nearby_target_and_initialize_slot_api.h" /* extern */
 
-s32 project_kid_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 extern s16 kid_effect_depth_offset;
 
 /* Advances the actor replacement sequence, including its visual effects and cleanup. */

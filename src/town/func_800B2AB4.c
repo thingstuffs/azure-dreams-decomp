@@ -7,6 +7,7 @@
 #include "town.h"
 #include "town/shop/object.h"
 #include "town/menu/state.h"
+#include "town/shop/item_menu_actions.h"
 
 /* Global 32-bit flags word D_800814A0 (same global touched by the
  * func_8004B530 / set_object_cleanup_flag / set_object_and_global_removal_flag family, see code9.c). Here

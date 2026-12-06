@@ -84,7 +84,7 @@ typedef struct PathBlock {
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, void *unused, void *update_data);
-void create_offset_paletted_sprite(void *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z);
 s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_position);
 void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *flags);
 void advance_scattered_directional_particle(PointRecord *object, ObjectPosition *position);

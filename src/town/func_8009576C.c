@@ -16,6 +16,7 @@ s32 initialize_actor_movement_interaction_action();
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player.h"
+#include "town/player/position.h"
 
 /* Resolves actor movement, handles button 0x40, and starts an action with radial effects at a surface. */
 void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, ObjectPosition *object, s32 update_context) {

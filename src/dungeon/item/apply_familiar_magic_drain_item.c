@@ -49,10 +49,8 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         *(u16 *)&entity->mp_fraction = 0;
         if (!(flags & 8)) {
             flag_test = flags & 0x80000;
-            counter_page = (void *)0x80080000;
             if (flag_test != 0) {
                 clear_player_linked_action_flags();
-                counter_page = (void *)0x80080000;
             }
             counter_page = &g_dungeon_status.turn_scale;
             counter_page->activity_counts.parts.pending_action_count = (u16) ((counter_page->activity_counts.parts.pending_action_count) + 1);

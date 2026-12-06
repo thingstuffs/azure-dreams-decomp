@@ -1158,20 +1158,6 @@ void finish_active_object_action(void) {
     entity->flags &= 0x7F;
 }
 
-typedef struct S_807B040C_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x68];
-    s16 unk_88;
-    u8 pad_8A[0xC];
-    s16 unk_96;
-    u8 pad_98[0x12];
-    union { s16 s16; u8 u8; } unk_AA;   /* accessed as both */
-    u8 pad_AC[0x2];
-    union { s16 s16; u8 u8; } unk_AE;   /* accessed as both */
-    u8 pad_B0[0x8];
-    u8 unk_B8;
-} S_807B040C_1;   /* entity in move_actor_beside_player */
 
 typedef struct S_807B040C_7 {
     u8 pad_00[0x2];
@@ -1216,12 +1202,10 @@ s32 move_actor_beside_player(void) {
     switch (state) {
     case 0:
         {
-            u8 *room_page;
             TileObject *nearby_room;
             s32 target_coord;
             s32 room_distance_y;
 
-            room_page = (u8 *)0x80080000;
             nearby_room = &reference_tile_object;
             dx = nearby_room->tile_position.parts.tile_x;
             target_coord = target->tile_x;
@@ -1260,10 +1244,10 @@ s32 move_actor_beside_player(void) {
             if (!(collision_flags & 0xB400)) {
                 direction_offset = (s16 *)&offsets + direction * 2;
                 entity->unk_AA = room->tile_position.parts.tile_x + (u16)direction_offset[0];
-                ((S_807B040C_1 *)entity)->unk_AE.s16 = room->tile_position.parts.tile_y + (u16)direction_offset[1];
+                entity->unk_AC.halves.high = room->tile_position.parts.tile_y + (u16)direction_offset[1];
                 if ((s16)check_left_tile_and_center_height(
                         ((entity->unk_AA << 6) + 0x20) & 0xFFE0,
-                        ((((S_807B040C_1 *)entity)->unk_AE.s16 << 6) + 0x20) & 0xFFE0,
+                        ((entity->unk_AC.halves.high << 6) + 0x20) & 0xFFE0,
                         collision->z.w.i) == 0) {
                     break;
                 }
@@ -1281,7 +1265,7 @@ s32 move_actor_beside_player(void) {
             delta_y = target->tile_x;
             target_y = target->tile_y;
             distance_x -= delta_y;
-            delta_y = ((S_807B040C_1 *)entity)->unk_AE.s16;
+            delta_y = entity->unk_AC.halves.high;
             if (distance_x < 0) {
                 distance_x = -distance_x;
             }
@@ -1314,7 +1298,7 @@ s32 move_actor_beside_player(void) {
             world_x = entity->unk_AA;
             world_x <<= 6;
             world_x += 0x20;
-            move_ticks = ((S_807B040C_1 *)entity)->unk_AE.s16 << 6;
+            move_ticks = entity->unk_AC.halves.high << 6;
             distance_y = move_ticks + 0x20;
             aligned_x = world_x & 0xFFE0;
             ground_height = (s16)sample_terrain_surface_height(aligned_x, distance_y & 0xFFE0, -0x400);
@@ -1324,7 +1308,7 @@ s32 move_actor_beside_player(void) {
         world_x += 0x20;
         motion[3] = ((world_x << 16) - motion[0]) /
                     entity->action_timer;
-        motion[4] = ((((((S_807B040C_1 *)entity)->unk_AE.s16 << 6) + 0x20) << 16) -
+        motion[4] = ((((entity->unk_AC.halves.high << 6) + 0x20) << 16) -
                      motion[1]) /
                     entity->action_timer;
         motion[5] = (((s16)ground_height - entity_aux->ground_height) << 16) /
@@ -1358,7 +1342,7 @@ s32 move_actor_beside_player(void) {
             }
         }
         entity_aux->facing = direction << 9;
-        (*(u16 *)&((S_807B040C_1 *)entity)->unk_96)--;
+        entity->action_timer--;
         if ((s16)((u16)entity->action_timer) > 0) {
             return 0;
         }
@@ -1366,8 +1350,8 @@ s32 move_actor_beside_player(void) {
         break;
 
     case 2:
-        target->tile_x = ((S_807B040C_1 *)entity)->unk_AA.u8;
-        target->tile_y = ((S_807B040C_1 *)entity)->unk_AE.u8;
+        target->tile_x = entity->unk_AA;
+        target->tile_y = entity->unk_AC.halves.high;
         motion[0] = ((target->tile_x << 6) + 0x20) << 16;
         motion[1] = ((target->tile_y << 6) + 0x20) << 16;
         motion[5] = 0;

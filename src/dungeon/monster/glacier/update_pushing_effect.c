@@ -60,7 +60,6 @@ typedef struct S_func_810332A4_8 {
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void * find_species_actor_on_tile(ActorRecord *node, u16 key_a, u16 key_b, s16 range_center);
 
 
 /* Update a moving effect, its pushed objects, and its collision and end animations. */

@@ -15,6 +15,7 @@
 #include "dungeon/data.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/monster/ashra.h"
 
 
 

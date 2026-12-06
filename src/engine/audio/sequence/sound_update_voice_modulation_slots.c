@@ -9,7 +9,6 @@
    Layout reconciled with src/w_80056A08.c (same TU family). */
 extern AudioChannelControl audio_channel_controls[16];
 
-extern void audio_update_voice_vibrato(SoundVoiceRecord *envelope);
 
 /*
  * Steps oscillation and ramps for all 16 audio channels, then updates vibrato, tremolo, and pitch

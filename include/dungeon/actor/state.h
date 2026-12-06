@@ -25,7 +25,7 @@ void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
 void initialize_action_state_29(struct ActorRecord *state, s32 unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
-void reset_record_to_state_34(ActorRecord *state, void *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -36,7 +36,7 @@ void refresh_actor_proximity_state(struct ActorRecord *context);
 s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);
 
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination);
-s32 try_apply_status_effect(void *target, s16 chance, s16 duration);
+s32 try_apply_status_effect(struct ActorRecord *target, s16 chance, s16 duration);
 
 s32 check_global_or_linked_flag_20000(ActorRecord *actor);
 

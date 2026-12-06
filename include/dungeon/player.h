@@ -22,19 +22,19 @@ s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *motion);
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *context, SpriteFrameState *display, s32 target_index, s32 action_mode);
 s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, DungeonItemEntry *item);
-void apply_pending_byte_increase(void *unused_0, void *unused_1, void *unused_2, ActorRecord *object);
+void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *object);
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source);
 void begin_player_sleep_action(void *record, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFrameState *sprite, ActorRecord *entity);
-s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, SpriteFrameState *sprite, ActorRecord *target);
+s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *action_arg, SpriteFrameState *sprite, ActorRecord *target);
 s32 begin_target_flagged_action(PlayerRecord *player, s32 action_arg, SpriteFrameState *unused, ActorRecord *target);
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrameState *target_ptr, ActorRecord *angle_ptr);
-void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, SpriteFrameState *sprite, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
 s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mode, s32 handler_param);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
-void select_player_motion_animation(void *entity, ObjectPosition *unused, void *animation, ActorRecord *state);
+void select_player_motion_animation(void *entity, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *state);
 void set_familiar_formation_offset(s32 entry_index, s8 value);
 void set_linked_actor_code_and_mirror(s16 object_index, s16 value);
 void set_linked_actor_pending_value(s32 entry_index, s32 value);
@@ -54,18 +54,18 @@ void queue_framebuffer_strip_quads(void);
 void dispatch_object_renderers(void);
 
 
-void begin_parameterized_actor_action(void *object, void *unused_1, void *unused_2, void *word_value, s32 halfword_value);
+void begin_parameterized_actor_action(void *object, ObjectPosition *unused_1, void *unused_2, void *word_value, s32 halfword_value);
 
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value);
 
-void begin_player_trap_trigger(void *object, void *unused_1, void *unused_2, void *shared_value);
+void begin_player_trap_trigger(void *object, void *unused_1, SpriteFrameState *unused_2, void *shared_value);
 
-void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, SpriteFrameState *sprite, s32 mode, s16 variant);
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner);
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context);
 void update_familiar_deployment_overlay(void *object_data, ObjectPosition *unused, SpriteFrameState *sprite_data);
 
-void begin_player_jump(ActorRecord *state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct DungeonItemEntry;
@@ -81,7 +81,7 @@ s16 get_item_slot_number(DungeonItemEntry *item);
 void resolve_familiar_deployment_request(void *context_ptr, s32 unused_one, void *unused_two, struct DungeonItemEntry *selection_ptr);
 struct TileObject;
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct TileObject *unused_sprite, ActorRecord *unused_target);
-void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg2, ActorRecord *owner);
+void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner);
 
 
 void update_familiar_command_selection(PlayerRecord *state, s32 context_a, SpriteFrameState *sprite, ActorRecord *actor);

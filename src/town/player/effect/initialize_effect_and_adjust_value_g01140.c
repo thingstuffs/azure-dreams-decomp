@@ -40,7 +40,7 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
     update_record_overlap_node(&town_motion_list);
     add_motion_deltas_to_position(record);
     update_object_and_clear_status_fields(record);
-    store_position_and_compute_delta((s32 *)(record));
+    store_position_and_compute_delta(record);
     resolve_collider_overlaps(&town_actor_control.collider, record);
     handler->action_callback(handler, record, sprite);
     if (!(NODE_HEADER(handler)->flags & 0x8000)) {

@@ -13,17 +13,9 @@
 
 /* M2C_UNK comes from m2c_compat.h. */
 
-typedef struct S_800D6AD4_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_800D6AD4_0;
-
 typedef struct S_800D6AD4_5 {
-    u8 pad_00[0x8];
+    s32 unk_00;
+    u8 pad_04[0x4];
     s32 unk_08;
     u8 pad_0C[0x26];
     s16 unk_32;

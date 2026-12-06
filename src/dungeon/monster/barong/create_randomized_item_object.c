@@ -48,7 +48,6 @@ typedef struct {
     u8 pad10[4];
 } DungeonGroup;
 
-extern s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context);
 
 extern DungeonGroup item_category_groups[];
 

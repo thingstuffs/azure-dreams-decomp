@@ -12,7 +12,7 @@ extern u8 actor_alternate_frames[];
 
 /* Resets the actor action state, sometimes clears flags 0x620, and selects the alternate animation for
    its facing. */
-void run_saved_actor_action(ActorRecord *object_arg, void *unused, SpriteFrameState *animation, ActorRecord *actor) {
+void run_saved_actor_action(ActorRecord *object_arg, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor) {
         ActorRecord *object = object_arg;
         /* MATCH: retain retail's a0 table base after the explicit argument call. */
     u8 *table;

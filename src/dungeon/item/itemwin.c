@@ -18,7 +18,7 @@
  * Calls the indexed inventory_menu_handlers entry with the context and the address of that handler
  * entry.
  */
-void dispatch_item_window_action(void *context, s32 handler_index) {
+void dispatch_item_window_action(ItemWindowBody *context, s32 handler_index) {
     DispatchFunc *table;
     DispatchFunc *handler_entry;
 
@@ -37,13 +37,13 @@ void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index) {
 }
 
 /* Returns zero without reading or changing state. */
-s32 inventory_menu_returns_zero(void *menu) { return 0; }
+s32 inventory_menu_returns_zero(ItemWindowBody *menu) { return 0; }
 
 /* Restores the saved item category record when present, otherwise copies the original text back. */
-void restore_item_text_before_edit(void *item_object)
+void restore_item_text_before_edit(ItemWindowBody *item_object)
 {
     s32 category;
-    ItemWindowBody *object = (ItemWindowBody *)item_object;
+    ItemWindowBody *object = item_object;
     ItemViewBody *subobject;
 
     category = object->item_kind;
@@ -64,9 +64,9 @@ void restore_item_text_before_edit(void *item_object)
  * Selects null data when the object byte-pair check passes, or inventory_default_entry_data
  * otherwise.
  */
-void select_item_window_entry_data(void *object)
+void select_item_window_entry_data(ItemWindowBody *object)
 {
-    ItemWindowBody *window = (ItemWindowBody *)object;
+    ItemWindowBody *window = object;
 
     if (has_text_editor_content(window->owner_body->children[ITEM_VIEW_SELECTION])) {
         **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = 0;
@@ -239,7 +239,7 @@ struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
 }
 
 /* Copies default display records into the inventory widget and sets its position, depth, and flags. */
-void init_item_window_display_defaults(void *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
+void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
                                        DisplayPositionWords *state) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;

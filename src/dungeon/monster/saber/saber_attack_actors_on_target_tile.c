@@ -3,6 +3,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/saber.h"
 
 typedef struct S_80174800_0_pre {
     void * unk_00;

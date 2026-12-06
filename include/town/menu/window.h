@@ -131,12 +131,9 @@ typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37
 #define TOWN_SYSTEM_SCRATCH ((func_8009FE60_TownSystemScratch *)0x80016000U)
 #define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 
-void create_entry_builder_controller(void);
 void update_entry_builder(void);
 void update_script_entry_lists(void);
 void build_entry_list_and_process_items(void);
-s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
-s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, struct ObjectPosition *position);
 s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, u8 *active_flag);
 void initialize_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
@@ -168,7 +165,7 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
 #include "town/map.h"
 #include "engine/object.h"
 s32 check_four_vector_half_turn_gaps();
-extern void *allocate_list_node(s32 size, void *template);
+extern void *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
 struct S_8008B23C_0;
 extern void ensure_packed_resource_list(struct S_8008B23C_0 *entries_in);
 void unlink_node_if_registered(void *block_data);

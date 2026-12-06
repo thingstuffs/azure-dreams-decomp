@@ -37,7 +37,6 @@ typedef struct GymScoreObject {
 } GymScoreObject;
 
 void update_gym_minigame(GymState *state_obj);
-void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion);
 
 extern s32 D_80020054;
 extern s32 gym_phase_sprite_collision_bounds;

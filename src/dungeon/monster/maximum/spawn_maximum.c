@@ -12,11 +12,11 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/monster/dragon.h"
 
 /* dragon.h owns the two callback declarations but its untyped helper
  * prototypes would drop the pointer results; declare what this file uses. */
 extern void update_entity_facing_motion_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
-void dispatch_dragon_actions(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Allocate Maximum, set its spawn state and frames, and try a valid tile. */
 void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

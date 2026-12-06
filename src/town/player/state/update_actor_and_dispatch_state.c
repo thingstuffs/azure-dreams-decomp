@@ -9,7 +9,9 @@
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 #include "town/scene/collision.h"
-struct EntityRec; void update_position_upper_bound(ObjectPosition *);                      /* extern */
+#include "town/player/position_upper_bound_g00540.h"
+#include "town/player/position.h"
+struct EntityRec;
 
 
 /* Update the actor record and dispatch follow-up processing when its state is nonnegative. */

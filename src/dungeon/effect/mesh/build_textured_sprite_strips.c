@@ -24,7 +24,7 @@ const s16 strip_direction_steps[8][2] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},
 
 
 /* Apply a chance-based effect that halves the target actor's current defense and reports the result. */
-void try_halve_actor_counter(ActorRecord *entity, s32 chance, void *unused_context) {
+void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster) {
     s32 roll;
     void *effect_result;
     s32 chance_value;
@@ -33,7 +33,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, void *unused_conte
     s32 passes_chance;
     void *effect_input;
 
-    if (try_trigger_target_record_effect(entity, 2, unused_context) != 0) {
+    if (try_trigger_target_record_effect(entity, 2, caster) != 0) {
         return;
     }
 
@@ -833,7 +833,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
 }
 
 /* Builds an inverted pixel mask and updates a timed fade effect. */
-void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, void *unused, SpriteFrameState *effect_data) {
+void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, ObjectPosition *unused, SpriteFrameState *effect_data) {
     Box image_rect;
     Box mask_rect;
     StripScreenPoint center;

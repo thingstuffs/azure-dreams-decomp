@@ -15,6 +15,7 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
+#include "shared/dungeon_height_query.h"
 
 /* Clears all three halfwords in each of the 4,096 generation cells. */
 void clear_generation_cell_grid(void) {
@@ -607,7 +608,7 @@ s32 classify_directional_movement(s16 input_x, s16 input_y, s32 current_height, 
     probe_height = current_height - 0x20;
     tile_x = input_x;
     tile_y = input_y;
-    if ((check_diagonal_side_height(direction & 0xFFFF, tile_x, tile_y, probe_height) << 16) == 0) {
+    if ((check_diagonal_side_height((u16)(direction & 0xFFFF), tile_x, tile_y, probe_height) << 16) == 0) {
         return 0;
     }
 
@@ -2948,13 +2949,11 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
 void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s32 tile_value_base) {
     DungeonGenerationCell *tile;
     DungeonGenerationCell *opposite_tile;
-    u8 *info_page;
     MapGrid *info;
     s16 tile_value;
     register s16 bottom_row;
     s16 x;
     s16 y;
-    info_page = (u8 *)0x80080000;
     info = &g_game_work.map;
     bottom_row = bottom_y;
     tile = &generation_border_cell_base_alias[(((s16)top_y - 1) << info->shiftX) + left_x];

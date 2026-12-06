@@ -30,7 +30,6 @@ typedef struct S_800A027C_5 {
 
 /* extern */
 extern void *D_8009BC44;
-void *allocate_list_node();
 /* extern */
 /* extern */
 /* extern */

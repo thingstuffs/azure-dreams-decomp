@@ -6,6 +6,7 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/item.h"
 #include "slus.h"
+#include "dungeon/item_callbacks_api.h"
 
 
 

@@ -7,6 +7,7 @@
 #include "town/person.h"
 #include "town/scene.h"
 #include "town/event/state.h"
+#include "town/person/object.h"
 
 /* Creates an object, initializes its render data, and invokes its callback. */
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {

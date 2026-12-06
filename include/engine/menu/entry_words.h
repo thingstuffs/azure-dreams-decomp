@@ -25,6 +25,5 @@ extern s32 primitive_pair_secondary_color;
 /* Fills two entries from a template with distinct handler words and returns the next entry. */
 
 struct RECT;
-void *fill_primitive_pair(PrimitivePairEntry *entry, const struct RECT *rect);
 
 #endif

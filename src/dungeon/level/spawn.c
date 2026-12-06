@@ -123,6 +123,7 @@ void populate_floor_item_records(void)
     }
 
     count = 0;
+    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     spawn_check = (s32)((u8 *)0x80010000);
     item_category_table = ((floor_spawns_isolated_8028B18C_DungeonGroup *)item_category_groups);
     item_state = dungeon_ground_items;

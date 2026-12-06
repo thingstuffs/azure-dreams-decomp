@@ -32,7 +32,7 @@ void release_menu_pair_active_panel(ObjectNodeHeader *node)
 }
 
 /* Release the active panel before queuing the close message. */
-void release_menu_pair_and_queue_message(void *body)
+void release_menu_pair_and_queue_message(CachedItemList *body)
 {
     release_menu_pair_active_panel(NODE_HEADER(body));
     enqueue_script_message_command();

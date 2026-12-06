@@ -8,7 +8,7 @@
 #include "dungeon/player/familiar_frames.h"
 
 /* Initializes object state and its directional display, then dispatches an action. */
-void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant) {
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, SpriteFrameState *sprite, s32 mode, s16 variant) {
     u8 *direction_table = familiar_summon_frames;
     s32 lookup_result;
     u16 saved_mode;
@@ -16,10 +16,10 @@ void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *displa
     obj->action_id = 0x26;
     obj->action_phase = 0;
     obj->unk_8C.word = 0;
-    (*(u8 **)((u8 *)display + 0x2C)) = direction_table;
+    sprite->frameTable = direction_table;
     saved_mode = mode;
     set_sprite_animation_frame(
-        display,
+        sprite,
         direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],
         0,
         1);

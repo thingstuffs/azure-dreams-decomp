@@ -40,7 +40,7 @@ extern s32 Control_CD(s32, s32, s32);
 #include "engine/scene.h"
 #include "sdk/libetc.h"
 #include "sdk/libgpu.h"
-extern void SD_Call(s32);
+extern short SD_Call(int);
 extern void drain_audio_commands_and_service_channels(void);
 extern void func_8005A4E8(s32, s32, s32);
 extern void func_8005A56C(s32, s16, s16);

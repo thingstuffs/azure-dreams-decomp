@@ -234,6 +234,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             u8 *global_page;
 
             index = 7;
+            /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
             global_page = (u8 *)0x80080000;
             /* BYTES: Indexing the removal loop changes the slot load and tail branch. */
             /* Step the biased address as an integer and convert only actual child slot addresses. */

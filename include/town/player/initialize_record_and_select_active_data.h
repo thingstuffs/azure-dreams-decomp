@@ -8,6 +8,5 @@ struct ObjectPosition;
 
 struct SpriteFrameState;
 
-void initialize_record_and_select_active_data(struct TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

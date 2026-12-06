@@ -301,16 +301,8 @@ typedef struct {
     u16 dx;
     u16 dy;
 } Effect;
-typedef struct S_8195FB34_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_8195FB34_0;
 typedef struct S_8195FB34_3 {
-    u8 pad_00[0x4];
+    s32 unk_00;
     s16 unk_04;
     u8 pad_06[0x46];
     s16 unk_4C;

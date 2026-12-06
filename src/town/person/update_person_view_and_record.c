@@ -13,6 +13,7 @@
 #include "town/system/person_idle_dispatch.h"
 
 #include "shared/gpu_packets.h"
+#include "town/system.h"
 
 /* Tracks idle time, runs the person's callback, and updates the sprite for its heading and mirror flag. */
 void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *record) {

@@ -355,6 +355,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
             return;
         }
         index = 8;
+        /* BYTES: The scene object list anchor is reached through the page base; naming it changes the compiled unit. */
         page_or_magic = (s32)0x80080000;
         spawn_type = animate_jittering_five_point_effect;
 
@@ -853,10 +854,8 @@ void animate_jittering_five_point_effect(Entity *entity)
         }
     case 2:
     {
-        u32 *flags_page;
-        flags_page = (u32 *)0x80080000;
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        flags_page[0x528] |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         return;
     }

@@ -22,29 +22,32 @@
 #include "engine/cd.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/screen.h"
+#include "shared/dungeon_height_query.h"
 
 void *(*const cd7000_spawn_entry)(s16,s16,s16,s32) = spawn_block_slot_a;
 void (*const cd7000_update_entry)(ActorRecord *,ObjectPosition *,SpriteFrameState *) = update_block_motion_and_facing_slot_a;
 
 /* Links a sprite effect, stores its owner value, copies its position, and sets neutral color and scale. */
-void initialize_gray_sprite_copy_slot_a(CL_CD7000_8017087C_Object *object, ActorRecord *field60_value, ObjectPosition *source_coords)
+void initialize_gray_sprite_copy_slot_a(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords)
 {
     SpriteFrameState *part;
     ObjectPosition *copy;
+    CL_CD7000_8017087C_Body *body;
 
-    object->field60 = field60_value;
-    register_node(&object->header, project_sprite_chain);
+    body = NODE_BODY(object);
+    body->actor = owner;
+    register_node(object, project_sprite_chain);
 
-    part = object->header.sprite;
+    part = object->sprite;
     part->tpage_abr = 0x20;
     part->flags |= 0xC;
 
-    copy = object->header.position;
+    copy = object->position;
     copy->x.w.i = source_coords->x.w.i;
     copy->y.w.i = source_coords->y.w.i;
     copy->z.w.i = source_coords->z.w.i;
 
-    part = object->header.sprite;
+    part = object->sprite;
     part->scale_y = 0x1000;
     part->scale_x = 0x1000;
     part->color.c.b = 0x80;
@@ -54,7 +57,7 @@ void initialize_gray_sprite_copy_slot_a(CL_CD7000_8017087C_Object *object, Actor
 
 
 /* Grows and brightens a rotating effect, then shrinks and fades it until its lifetime expires. */
-void update_growing_rotating_fade_slot_a(void *effect_arg, void *unused, SpriteFrameState *visual)
+void update_growing_rotating_fade_slot_a(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual)
 {
     CL_CD7000_80170920_S_80170920_0 *effect = effect_arg;
     s16 state;
@@ -624,7 +627,7 @@ void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, S
             if (check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,
                     position_data->tile_x, position_data->tile_y,
-                    (s16)(actor_data->ground_height - 0x20)) != 0) {
+                    actor_data->ground_height - 0x20) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
             }
@@ -643,7 +646,7 @@ void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, S
                             (actor_data->facing >> 9) & 0xFFFF,
                             position_data->tile_x,
                                 position_data->tile_y,
-                            (s16)(actor_data->ground_height - 0x20)) != 0) {
+                            actor_data->ground_height - 0x20) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
                     }
@@ -821,7 +824,7 @@ void begin_block_attack_slot_a(ActorRecord *state, ObjectPosition *position, Spr
 }
 
 /* Checks actor proximity and dungeon activity, dispatching movement or reporting readiness for an action. */
-s32 check_block_action_ready_slot_a(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg) {
+s32 check_block_action_ready_slot_a(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = entity_arg;
@@ -1173,7 +1176,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
                 s32 target_y;
 
                 actor->target =
-                    (ActorRecord *)scan_actor_along_heading(actor, entity->tile_x,
+                    scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
                                   actor->facing, 0x10);
                 target_x = abs(actor->target_tile_x);

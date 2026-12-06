@@ -28,6 +28,8 @@
 #include "town/scene/hooks.h"
 #include "town/map.h"
 #include "engine/object.h"
+#include "town/scene.h"
+#include "town/player/position.h"
 
 /* Initialize the town scene and configure its object for the current mode. */
 void initialize_scene_for_mode(void)

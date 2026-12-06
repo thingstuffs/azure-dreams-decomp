@@ -44,16 +44,11 @@ extern u8 attack_defense_labels[];
 extern char *strcat(char *dst, const char *src);
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
 extern char *func_8004E634(u32 value, char *dst);
-void set_storage_entry_text(ItemMenuPart *entry, char *text, s32 style, s16 x, s32 y);
 extern u8 D_80089304[];
 
 /* Functions defined in this translation unit. */
 void *format_gauge_text(void *output, void *object);
 s32 compare_values_to_display_code(s32 left, s32 right);
-void *format_compared_stat_pairs(void *text, ActorRecord *stats);
-void format_and_display_entity_stats(struct ActorRecord *stats, ItemMenuPart **panels);
-void collect_selected_record_values(s32 *output, ActorRecord *record);
 u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text);
-void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
 
 #endif

@@ -6,6 +6,7 @@
 #include "town/player.h"
 
 #include "town/person/object_setup.h"
+#include "town/person/object.h"
 void func_800CDE9C(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initValue);     /* extern */
 void func_800CDFF8(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *output);
 

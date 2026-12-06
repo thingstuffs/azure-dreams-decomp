@@ -9,6 +9,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/state.h"
 #include "dungeon/data.h"
+#include "dungeon/monster/picket.h"
 
 /* Sparse views for fields not covered by the existing record types. */
 typedef struct {
@@ -39,7 +40,6 @@ typedef struct {
 } TargetFieldView_80E91000;
 
 
- s32 take_item_from_tile_ahead_or_neighbor(void *, void *) ;
 /*
  * Attempts to take an item from the tile ahead or a neighboring actor's inventory, rejecting
  * protected items and slots.

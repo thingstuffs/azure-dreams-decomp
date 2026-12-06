@@ -6,11 +6,11 @@
 #include "shared/dungeon_floor.h"
 
 /* Apply the chance-based status and select its success or failure message. */
-s32 try_apply_paralysis_effect(void *actor, s32 chance, s32 action)
+s32 try_apply_paralysis_effect(ActorRecord *actor, s32 chance, s32 action)
 {
     if (roll_paralysis_effect(actor, (s16)chance, (s16)action)) {
         adjust_source_value_and_finalize(actor, paralyzed_message);
-        if (((u8 *)actor)[0x13] == 0) {
+        if (actor->species == 0) {
             wrap_position_and_set_state_value(paralysis_status_label);
         }
         return 1;

@@ -6,6 +6,7 @@
 #include "engine/item.h"
 #include "slus.h"
 #include "shared/object_flags.h"
+#include "town/shop/item_menu_display_lifecycle_g00607.h"
 /* Marks the objects referenced by the requested entries, starting at index 20, for removal. */
 static void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount) {
     ItemMenuPart **entryCursor;

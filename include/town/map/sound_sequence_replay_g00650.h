@@ -9,7 +9,6 @@
 
 #include "town/map/sound_selection_g00648.h"
 #include "town/map.h"
-extern s16 SD_Call(s32);
 
 
 /* Functions defined in this translation unit. */

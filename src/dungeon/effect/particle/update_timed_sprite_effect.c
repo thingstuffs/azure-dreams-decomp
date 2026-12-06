@@ -138,7 +138,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
         range = (s16)get_spell_range(7);
         offset_y = caster_sprite->tile_x;
-        target = scan_actor_along_heading(caster, offset_y,
+        target = (ProjectileActor *)scan_actor_along_heading(caster, offset_y,
                                        caster_sprite->tile_y,
                                        caster->facing, range);
         caster->target.p = target;

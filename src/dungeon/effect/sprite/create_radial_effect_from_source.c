@@ -789,7 +789,6 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
     s32 angle_shifted;
     ObjectNodeHeader *owner;
     S_80025160_2 *flag_page;
-    S_80025160_3 *flags_page;
 
     COUNTER = COUNTER + 1;
     state = effect->phase;
@@ -842,9 +841,8 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
         value = visual->depth_bias + 0x80;
         visual->depth_bias = value;
         if ((value << 16) >= 0) {
-            flags_page = (S_80025160_3 *)0x80080000;
             NODE_HEADER(effect)->flags |= 0x8000;
-            flags_page->unk_14A0 |= 0x8000;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     default:
@@ -1404,7 +1402,7 @@ void create_quad_fragment_effects(void) {
  * by four plus four. Applies dungeon_magic_reflect_gained_tail_message when the returned slot is nonzero, including the existing
  * -1/slot-zero success-test bug.
  */
-void apply_timed_status_to_target(ActorRecord *target, s32 value, void *record) {
+void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *record) {
     u8 pinnedValue = value;
     if (try_trigger_target_record_effect(target, 2, record) == 0) {
         u32 scaledLowByte = pinnedValue;

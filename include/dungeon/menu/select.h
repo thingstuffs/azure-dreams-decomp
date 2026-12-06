@@ -509,10 +509,9 @@ typedef struct {
 /* Queues four shaded quadrants and a draw-mode packet for each linked rectangle. */
 
 void *create_selection_blink_sprite(s32 user_data);
-void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrameState *appearance_in);
+void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
 void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
 void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFrameState *sprite_arg);
-void switch_selected_preview(void *object, s16 new_index);
 void update_selection_menu_controller(S_80026190_0 *owner);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {
@@ -526,7 +525,6 @@ typedef struct MenuFadeRect {
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control);
-void *create_selection_menu_controller(s16 initialValue);
 s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_position, RenderParams *render_params);
 void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 call_mode, s32 call_extra);
 s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_arg);
@@ -535,7 +533,7 @@ extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
 #include "shared/sprite_source.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "sdk/libgpu.h"
-void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte);      /* extern */
+      /* extern */
 #include "engine/texture.h"
 struct ObjectNodeHeader;
 extern void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
@@ -561,6 +559,7 @@ extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];
 extern s8 scene_geometry[];
 #include "sdk/libgte.h"
+#include "dungeon/item.h"
 extern s32 func_800656C0();
 extern void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);

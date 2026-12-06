@@ -58,7 +58,6 @@ void draw_catalog_secondary_detail(CatalogDisplay *display);
 void swap_catalog_paired_entries(CatalogDisplay *display);
 
 s32 initialize_catalog_display_nodes(CatalogDisplay *display);
-void initialize_catalog_state(CatalogDisplay *state);
 
 s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination);
 void draw_cached_catalog_text(u8 *text, s16 x, s16 y);
@@ -77,7 +76,6 @@ void finish_catalog_detail_opening(CatalogDisplay *display);
 void finish_catalog_detail_transition(CatalogDisplay *display);
 void handle_catalog_detail_input(CatalogDisplay *display);
 void reset_catalog_scroll_indicators(CatalogDisplay *display);
-void update_catalog_scroll_availability(CatalogDisplay *display);
 
 extern void (*catalog_initial_state_callbacks[])(CatalogDisplay *);
 extern void (*catalog_callbacks[])(CatalogDisplay *);

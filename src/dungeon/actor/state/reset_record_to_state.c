@@ -4,7 +4,7 @@
 
 
 /* Reset the record to state 0x34 with flag bit 0 cleared. */
-void reset_record_to_state_34(ActorRecord *state, void *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor) {
+void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor) {
     ActorRecord *record;
 
     record = state;

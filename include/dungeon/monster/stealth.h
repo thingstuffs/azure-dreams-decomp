@@ -15,4 +15,5 @@ extern u8 stealth_sleep_direction_frames[];
 
 extern ActorCallback stealth_callbacks[];
 
+void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

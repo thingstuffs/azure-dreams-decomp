@@ -222,11 +222,6 @@ typedef struct Row_8194D354_S_80024B54_9 {
     u8 unk_0E;
 } Row_8194D354_S_80024B54_9;   /* temp_a2 in func_80024B54 */
 
-typedef struct Row_8194D354_S_80024B54_10 {
-    u8 pad_00[0x2E94];
-    u16 unk_2E94;
-} Row_8194D354_S_80024B54_10;   /* var_v0 in func_80024B54 */
-
 typedef struct Row_8194D354_S_80024B54_11 {
     u8 pad_00[0xA];
     u16 unk_0A;

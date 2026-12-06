@@ -24,7 +24,7 @@
  * Draws the effect initialization ellipse and starts a 64-tick particle emitter at the source
  * position.
  */
-void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, void *state_param)
+void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, ActorRecord *state_param)
 {
     GpuRectBuffer effect_init;
     ObjectNodeHeader *object;

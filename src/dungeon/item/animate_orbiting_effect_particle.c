@@ -6,6 +6,7 @@
 #include "dungeon/item.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "dungeon/item_callbacks_api.h"
 
 typedef struct EffectState EffectState;
 

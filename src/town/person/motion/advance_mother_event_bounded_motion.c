@@ -7,6 +7,7 @@ extern s16 query_lowered_transform_position();
 #include "town/person/motion.h"
 #include "town/person.h"
 #include "town/data.h"
+#include "town/person/object.h"
 
 /* Advance motion, clamp it to the directional bound, and update velocity. */
 void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *context)

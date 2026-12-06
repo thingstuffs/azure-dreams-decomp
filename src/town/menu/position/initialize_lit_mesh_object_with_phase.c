@@ -6,6 +6,7 @@
 #include "town/menu/state.h"
 #include "shared/entity.h"
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "town/menu/position_callbacks_api.h"
 
 extern M2C_UNK door_display_mesh_indices;
 

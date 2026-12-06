@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Initializes object state 0x2E with the supplied word and halfword values. */
-void begin_parameterized_actor_action(void *object_data, void *unused_1, void *unused_2, void *word_value, s32 halfword_value) {
+void begin_parameterized_actor_action(void *object_data, ObjectPosition *unused_1, void *unused_2, void *word_value, s32 halfword_value) {
     PlayerRecord *player = (PlayerRecord *)object_data;
 
     player->actor.action_id = 0x2E;

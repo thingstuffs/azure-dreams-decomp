@@ -6,10 +6,9 @@
 #include "common.h"
 #include "engine/audio.h"
 
-extern s16 SD_Call(s32);
-
 
 /* Functions defined in this translation unit. */
 #include "town/map.h"
+#include "slus.h"
 
 #endif

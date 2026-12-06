@@ -112,4 +112,7 @@ extern u8 D_80174E14[];
 
 extern ActorActionHandler saber_callbacks[];
 
+void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
+void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_y, s16 target_height);
+void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

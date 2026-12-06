@@ -4,6 +4,7 @@
 
 #include "shared/object_node.h"
 #include "engine/menu/selection_menu.h"
+#include "engine/effect.h"
 
 /* Saves the pending value, unlinks the object, and releases and clears its attachment. */
 void release_selection_menu_object(ObjectNodeHeader *object)

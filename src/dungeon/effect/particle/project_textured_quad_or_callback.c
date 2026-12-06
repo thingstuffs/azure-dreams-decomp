@@ -34,12 +34,12 @@ void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosit
 #include "dungeon/effect/screen.h"
 
 /* Applies a directional effect and reports the result for flagged entities. */
-void apply_water_protect_status(ActorRecord *entity, s32 direction, void *unused)
+void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord *caster)
 {
     void *message_start;
     void *message_end;
 
-    if (try_trigger_target_record_effect(entity, 2, unused) == 0) {
+    if (try_trigger_target_record_effect(entity, 2, caster) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.

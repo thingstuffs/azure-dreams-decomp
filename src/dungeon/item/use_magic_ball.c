@@ -75,6 +75,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
             slot = ((data->subtype - 1) * 3) + 1;
             if ((s16)find_slot_by_item_group(object, slot) >= 0) {
                 clear_item_slot(data);
+                /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
                 status_page = (u8 *)0x80080000;
             } else {
                 message_table = item_action_definitions;
@@ -115,6 +116,7 @@ scan_next:
                     }
                 }
                 clear_item_slot(data);
+                /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
                 status_page = (u8 *)0x80080000;
             }
         } else {
@@ -127,6 +129,7 @@ scan_next:
                 return 1;
             }
             clear_item_slot(data);
+            /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
             status_page = (u8 *)0x80080000;
         }
         tail_status = (DungeonGlobalStatus *)(status_page + 0x3460);

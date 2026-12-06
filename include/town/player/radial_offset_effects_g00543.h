@@ -39,6 +39,5 @@ extern s32 town_radial_offset_callback;
 
 /* Functions defined in this translation unit. */
 void *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
-void spawn_radial_objects(struct ObjectPosition *origin, S_80097AD0_1 *spread, s32 count);
 
 #endif

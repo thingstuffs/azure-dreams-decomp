@@ -20,7 +20,7 @@ extern LocalPositionTable ribbon_trail_start_offsets;
 extern s16 ribbon_vertices[][8][2][3];
 
 /* Create a direction- and color-selected effect and initialize its vertices. */
-void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, void *unused,
+void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused,
                    ObjectPosition *target, s32 input_color_mode)
 {
     LocalPositionTable positions;

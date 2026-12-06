@@ -3,6 +3,8 @@
 #include "town/player/periodic_action_effect_g00533.h"
 #include "town/player.h"
 #include "engine/window.h"
+#include "town/player/motion.h"
+#include "town/player/position.h"
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
 void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, s32 context) {

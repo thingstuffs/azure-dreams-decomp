@@ -24,7 +24,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity);
 extern void func_8017531C(void *, void *, void *, void *);
 
 

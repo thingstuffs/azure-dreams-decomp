@@ -2,6 +2,8 @@
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 #include "m2c_compat.h"
 #include "town/shop.h"
+#include "town/shop/item.h"
+#include "town/shop/object.h"
 
 /* Advance the object position and transition step, then invoke its callback. */
 void advance_item_menu_object_animation(ItemMenuTransition *object) {

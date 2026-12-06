@@ -12,7 +12,7 @@ struct ActorRecord;
 /* Contracts owned by src/dungeon/modules/ovl_cd7000.c. */
 #include "modules/dungeon_ovl_cd7000.h"
 
-void initialize_gray_sprite_copy_slot_a(CL_CD7000_8017087C_Object *object, struct ActorRecord *field60_value, struct ObjectPosition *source_coords);
+void initialize_gray_sprite_copy_slot_a(ObjectNodeHeader *object, ActorRecord *owner, struct ObjectPosition *source_coords);
 void update_block_motion_and_facing_slot_a(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void begin_block_hop_slot_a(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 void update_block_attack_slot_a(ActorRecord *action, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

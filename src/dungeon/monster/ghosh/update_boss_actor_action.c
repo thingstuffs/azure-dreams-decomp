@@ -18,9 +18,8 @@ struct ActorRecord;                      /* extern */
 #include "dungeon/actor/state.h"
 struct Rec_func_800A9E70_arg0; struct Rec_func_800AA258_arg2;  /* extern */
 void func_8016FA84(void *actor, void *action, SpriteFrameState *entity, void *path_arg);                            /* extern */
-struct Rec_func_800A9E70_arg0; s32 update_boss_action_result(ActorRecord *, ObjectPosition *, SpriteFrameState *, s16); /* extern */
+struct Rec_func_800A9E70_arg0;
 void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner); /* extern */
-s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg);     /* extern */
 #include "dungeon/monster/ghosh.h"
 
 /* Updates actor state, directional animation, and action handling. */

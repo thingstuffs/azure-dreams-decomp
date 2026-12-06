@@ -9,6 +9,7 @@
 #include "town/player/object.h"
 #include "town.h"
 #include "town/data.h"
+#include "town/player/action_initializers.h"
 
 /*
  * Selects short_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs

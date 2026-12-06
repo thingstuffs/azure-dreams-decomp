@@ -430,6 +430,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 phase_random;
     s32 step_count;
     u8 *input_page;
+    u32 blue_component;
     s32 position_valid;
     s32 origin_x, shifted_height, view_heading;
     s32 clear_tint_mask;
@@ -599,8 +600,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D >= 0x81U) {
                     ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = 0x80U;
                 }
-                input_page = (u8 *)(u32)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E;
-                if ((u32)input_page >= 0x81U) {
+                blue_component = ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E;
+                if (blue_component >= 0x81U) {
                     ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = 0x80U;
                 }
                 input_page = (u8 *)0x80080000;
@@ -608,7 +609,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         } else {
             input_page = (u8 *)0x80080000;
         }
-        if (!(((Row_8194D354_S_80024B54_10 *)input_page)->unk_2E94 & 0x8000)) {
+        if (!(*(u16 *)(input_page + 0x2E94) & 0x8000)) {
             tint_delay = effect_arg->ticks_left - 1;
             effect_arg->ticks_left = tint_delay;
             if ((s16)tint_delay >= 0) {
@@ -625,6 +626,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             effect_data = NODE_HEADER(actor_value_2)->sprite;
             (effect_data->sprite) = neutral_color;
         }
+        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             next_state_c3 = effect_arg->spell.phase;
@@ -632,6 +634,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             break;
         }
     case 4:
+        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             break;

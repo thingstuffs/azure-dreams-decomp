@@ -6,6 +6,7 @@
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 #include "town/shop/item.h"
+#include "town/player/item.h"
 
 
 extern s32 town_interaction_pending;

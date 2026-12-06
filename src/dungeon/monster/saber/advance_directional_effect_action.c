@@ -11,7 +11,6 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 
-void saber_attack_actors_on_target_tile(ActorRecord *actor, s32 tile_x, s32 tile_y, s16 target_height);
 
 
 

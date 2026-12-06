@@ -2,8 +2,9 @@
 #include "m2c_compat.h"
 #include "shared/dungeon_effect_views.h"
 #include "town/shop/object.h"
+#include "town/shop.h"
 
-struct TownObject; void set_shop_slot_colors(struct TownObject *, s32);                 /* extern */
+struct TownObject;
 
 
 /* Pass the object's data at offset 0x20 and its unk_08 value to set_shop_slot_colors. */

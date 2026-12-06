@@ -10,14 +10,14 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/input.h"
 #include "town/player/position.h"
+#include "town.h"
 
 
-extern void init_threshold_countdown_action(struct TownPlayerRecord *, struct ObjectPosition *,void *);
-extern void initialize_actor_action_state(struct TownPlayerRecord *, void *, struct SpriteFrameState *);
+extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, void *);
-extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, void *, void *);
+extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_action_object_with_counter(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, void *,void *);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, ObjectPosition *,void *);
 
 
 /* Update the entity and dispatch its handler according to state flags and checks. */

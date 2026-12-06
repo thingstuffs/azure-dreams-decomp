@@ -2,6 +2,7 @@
 #include "town/data.h"
 #include "town/player/state.h"
 #include "town/scene/indexed_values_data.h"
+#include "town/scene.h"
 
 extern u8 *scene_progress_event_entry;
 

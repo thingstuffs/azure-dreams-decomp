@@ -724,7 +724,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         update_handler = update_seven_color_spark_effect;
         part = NODE_BODY(obj);
         obj->update_callback = update_handler;
-        ((B28_818B7BD0_S_818B7BD0_0 *)obj)->unk_20 = owner;
+        part->unk_00 = owner;
         part->unk_0E = 0;
         part->unk_10 = 0;
         roll = rand();

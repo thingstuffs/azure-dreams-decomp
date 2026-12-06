@@ -16,6 +16,5 @@ void populate_record_page_entries(AlternateStorageOwner *);
 
 /* Functions defined in this translation unit. */
 void update_alternate_menu_page_bounds(AlternateStorageOwner *obj);
-void update_paged_menu_record(AlternateStorageOwner *record);
 
 #endif

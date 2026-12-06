@@ -2,6 +2,7 @@
 #include "town/scene/list_setup.h"
 #include "town/event/object_setup.h"
 #include "town/event.h"
+#include "town/event/state.h"
 
 
 /* Initialize the actor's action with shared state data and common_object_bounds. */

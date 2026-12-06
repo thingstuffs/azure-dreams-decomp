@@ -145,7 +145,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
 
 void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, void *unused_sprite);
 
-void update_boss_actor_direction_state(ActorRecord *actor_data, ObjectPosition *output_data, SpriteFrameState *context_data);
+void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 s32 read_or_increment_second_capped_counter(s32 read_only);
 
 extern u8 ghosh_boss_flag_event_script[9];
@@ -189,4 +189,7 @@ extern ActorCallback ghosh_action_handlers[];
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
 
+void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s16 tail_value_in, s16 mode_in);
+s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action);
+s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg);
 #endif

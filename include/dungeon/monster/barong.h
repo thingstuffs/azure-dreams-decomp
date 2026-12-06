@@ -106,4 +106,5 @@ extern u8 barong_action_resume_address[];
 
 extern ActorCallback barong_callbacks[];
 
+s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context);
 #endif

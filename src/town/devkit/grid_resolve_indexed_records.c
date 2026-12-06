@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/devkit.h"
 #include "town/data.h"
+#include "town/scene.h"
 
 typedef struct {
     u8 pad10[0x10];
@@ -9,7 +10,6 @@ typedef struct {
 } GlobalState;
 
 extern GlobalState *devkit_grid_list_owner_ptr[];
-extern void advance_table_index_by_eight_byte_stride(void);
 
 /* Selects a record list and resolves its indices through the global lookup table. */
 void grid_resolve_indexed_records(s32 list_index) {

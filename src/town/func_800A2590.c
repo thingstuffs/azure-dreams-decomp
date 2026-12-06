@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/shop/item.h"
+#include "town.h"
 
 extern void *copy_item_entry_to_slot();
 

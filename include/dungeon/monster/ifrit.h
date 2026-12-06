@@ -60,4 +60,5 @@ extern u8 ifrit_slot_d_sleep_direction_frames[];
 extern u8 ifrit_slot_f_direction_frames[];
 extern u8 ifrit_slot_f_sleep_direction_frames[];
 
+void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

@@ -11,6 +11,5 @@ struct ShopWindow;
 
 /* Functions defined in this translation unit. */
 void set_shop_change_indicator_color(struct ShopWindow *window, s32 target_value);
-void set_shop_page_and_selection(struct ObjectNodeHeader *node, s32 value_10, s32 value_08);
 
 #endif

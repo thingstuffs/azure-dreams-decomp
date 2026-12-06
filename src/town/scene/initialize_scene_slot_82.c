@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/person.h"
 #include "town/scene.h"
+#include "town/person/object.h"
 
 
 /* Registers the object in scene slot 82 with the setup tables of scene slot 31 (Jacof). */

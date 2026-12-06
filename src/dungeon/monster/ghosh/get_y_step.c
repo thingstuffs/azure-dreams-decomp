@@ -28,7 +28,7 @@ s32 check_movement_clearance_and_height();    /* extern */
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);                  /* extern */
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/position.h"
-s32 update_actor_proximity_flag(void *, ActorRecord *, s32, s32, s8 *); /* extern */
+s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s32, s8 *); /* extern */
 #include "dungeon/actor/state.h"
 s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);          /* extern */
 

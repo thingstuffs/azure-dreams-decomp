@@ -185,6 +185,7 @@ extern s32 text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 #include "engine/graphics.h"
+#include "dungeon/menu.h"
 extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];
 void position_text_editor_cursor(ovl_1831370_81811370_S_80026370_0 *object, s32 index);
@@ -205,7 +206,5 @@ void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32
 s32 allocate_menu_part_handle(void *object);
 void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner);
 void remove_selection_child_object(ovl_1831370_81811B94_CleanupObject *object);
-u32 has_available_object(void *object);
-s32 has_text_editor_content(ObjectNodeHeader *object);
 void update_text_editor_selection(ovl_1831370_8181140C_MenuState *menu);
 #endif

@@ -117,20 +117,18 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
         }
     case 1:
         {
-            u8 *player_page;
             ActorRecord *player_state;
             u8 *facing_player;
 
             if ((((ObjectPosition *)(self->part4))->x.w.frac & 0x80) == 0) {
                 break;
             }
-            player_page = (u8 *)0x80080000;
-            player_state = (ActorRecord *)(*(u8 **)(player_page + 0x14A8));
+            player_state = primary_actor_record;
             self->timer = 10;
             player_state->action_timer = 8;
             player_state->unk_A4.halves.high--;
             (*(u8 *)&player_state->unk_A8) = self->kind;
-            facing_player = *(u8 **)(player_page + 0x14A8);
+            facing_player = (u8 *)primary_actor_record;
             self->angle = ((S_81978428_3 *)facing_player)->unk_2A;
             self->state++;
             if (read_sound_mode_blocking_status(4) != 2) {

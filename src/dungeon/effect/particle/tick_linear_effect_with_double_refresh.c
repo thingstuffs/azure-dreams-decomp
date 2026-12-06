@@ -14,7 +14,7 @@ typedef struct {
 #include "slus.h"
 
 /* Advance the position and timer, setting completion flags when the timer expires. */
-void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, ObjectPosition *pos, void *handle)
+void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, ObjectPosition *pos, SpriteFrameState *handle)
 {
     s32 dy;
     s32 dz;

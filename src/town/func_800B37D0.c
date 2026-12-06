@@ -1,7 +1,6 @@
 #include "common.h"
+#include "engine/resource.h"
 
-void flag_object_for_removal(unsigned short *object);
-void *allocate_node_body();                         /* extern */
 s32 format_item_value_and_flag_marker();                        /* extern */
 
 /* Allocates and initializes an object, releasing it if initialization fails. */

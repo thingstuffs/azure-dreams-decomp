@@ -30,6 +30,5 @@ typedef struct OutputPair {
 
 /* Functions defined in this translation unit. */
 void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade);
-void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg);
 
 #endif

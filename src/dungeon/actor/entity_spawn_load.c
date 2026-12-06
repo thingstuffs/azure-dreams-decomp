@@ -1,3 +1,4 @@
+#include "shared/object_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/dungeon_floor.h"
 /* Select dungeon spawn tiles and advance staged entity loading.
@@ -92,7 +93,6 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     s32 update_flags;
     s32 update_flags_2;
     s32 flags_result;
-    S_800A504C_6 *global_page;
     u8 *copy_call_entity;
     void *copy_call_zero;
     s32 scale;
@@ -212,15 +212,13 @@ case 2:
         unlink_node(shifted);
         update_flags = 0x80000000;
         flags_result = ((S_800A504C_4 *)shifted)->unk_10.at00.v;
-        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-        global_page = (S_800A504C_6 *)0x80080000;
         ((S_800A504C_4 *)shifted)->unk_10.at00.v = flags_result | update_flags;
         update_flags = NODE_HEADER(entity)->flags;
         NODE_HEADER(entity)->flags = update_flags | 0x8000;
-        update_flags_2 = global_page->unk_14A0;
+        update_flags_2 = object_flag_block.flags;
         flags_result = 0;
         ((S_800A504C_7_pre *)D_800E0000)[-1].unk_00 = 0;
-        global_page->unk_14A0 = update_flags_2 | 0x8000;
+        object_flag_block.flags = update_flags_2 | 0x8000;
         return flags_result;
         default:
             return 0;

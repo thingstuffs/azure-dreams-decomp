@@ -10,6 +10,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
+#include "dungeon/monster/baloon.h"
 
 typedef struct Ent Ent;
 

@@ -179,7 +179,7 @@ void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work)
 }
 
 /* Creates a short-lived shaded effect with random color channels and endpoints around the source radius. */
-void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, void *unused_sprite)
+void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s32 elevation;
     s32 planar_radius;
@@ -209,7 +209,7 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
         state->unk_10 = 0;
         state->unk_14 = 0;
         state->unk_1C = state->unk_18.at00.v;
-        ((Row_81922FB8_S_800247B8_1 *)effect)->unk_20 = state->unk_10;
+        state->unk_00 = state->unk_10;
         state->unk_04 = state->unk_14;
         state->unk_08 = state->unk_18.at00.v;
         state->unk_0C = state->unk_1C;
@@ -294,7 +294,7 @@ void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unus
 
 /* Creates an initially zero-scale gray effect at the supplied position with copied sprite data and a
    60-step counter. */
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, void *unused_sprite) {
+void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *effect;
     Row_819232EC_S_80024AEC_0 *effect_state;
@@ -371,7 +371,7 @@ void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteF
 
 /* Creates a gray animated sprite at a random offset within 16 units of the origin and gives it a
    14-update lifetime. */
-void create_random_offset_effect(void *unused, ObjectPosition *origin, void *unused_sprite)
+void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s32 flags;
     SpriteFrameState *render_control;

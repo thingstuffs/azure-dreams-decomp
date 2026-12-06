@@ -38,4 +38,5 @@ extern s32 D_8015CFE4[];
 extern s32 D_80162FE4[];
 extern u8 D_80170CC8[];
 
+s32 take_item_from_tile_ahead_or_neighbor(void *origin, void *actor);
 #endif

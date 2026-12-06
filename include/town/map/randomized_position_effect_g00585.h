@@ -22,7 +22,6 @@ struct Dst;
 struct Elem;
 
 
-void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *primitive);
 #include "town/data.h"
 
 /* Functions defined in this translation unit. */

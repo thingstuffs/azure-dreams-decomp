@@ -78,4 +78,5 @@ extern u8 D_800D20F4[];
 extern s32 D_800A549C;
 extern s32 D_800A54FC;
 
+void init_player_spun_object(TownObjectRecord *object, ObjectPosition *render_data, SpriteFrameState *sprite);
 #endif

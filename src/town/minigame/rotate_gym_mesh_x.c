@@ -2,6 +2,7 @@
 #include "town/minigame/object.h"
 #include "common.h"
 #include "shared/entity.h"
+#include "town/minigame.h"
 
 /* Rotate the gym mesh about its X axis. */
 void rotate_gym_mesh_x(GymMeshWork *work, ObjectPosition *position, LitMeshSprite *sprite) {

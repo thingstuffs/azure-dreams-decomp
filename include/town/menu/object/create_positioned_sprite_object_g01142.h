@@ -36,11 +36,5 @@ extern void unlink_node_if_registered(void *);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-/* Functions defined in this translation unit. */
-ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
-void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *output, struct SpriteFrameState *unused);
-void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused);
-void advance_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

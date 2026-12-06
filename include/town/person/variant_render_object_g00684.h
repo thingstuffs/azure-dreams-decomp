@@ -54,10 +54,6 @@ struct IntVector3;
 /* extern */
 
 /* extern */
-/* extern */
-void clear_object_slot_and_mark_removed(void *);
-s32 is_default_object_data(TownObjectRecord *);
-/* extern */
 extern void D_800CBAAC(S_800CBAAC_0 *, ObjectPosition *, SpriteFrameState *);
 
 extern void *variant_object_sprite_sources[];

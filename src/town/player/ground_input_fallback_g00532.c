@@ -2,6 +2,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800938A0. */
 #include "town/player/ground_input_fallback_g00532.h"
 #include "town/player.h"
+#include "town/player/position.h"
 
 /* Update the actor against ground height, then dispatch input actions. */
 void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition *actor, SpriteFrameState *sprite) {

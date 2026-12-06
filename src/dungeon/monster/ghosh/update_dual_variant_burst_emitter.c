@@ -5,8 +5,8 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/ghosh/trail_emitter.h"
 #include "m2c_compat.h"
+#include "dungeon/monster/ghosh.h"
 
-void spawn_jittered_trail_particle(ObjectNodeHeader *, s32, s16, s16); /* extern */
 
 /* Advance record values, perform six updates, and flag an expired counter. */
 void update_dual_variant_burst_emitter(GhoshTrailEmitterBody *record_data, ObjectPosition *offset_record, SpriteFrameState *value_record) {

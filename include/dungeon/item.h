@@ -58,7 +58,6 @@ void fade_cd_audio_fast(void);
 void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
 
 
-void *write_status_prefix_bytes(void *dst);
 #include "dungeon/item/position.h"
 
 void adjust_source_value_and_finalize(void *context, const void *source);
@@ -72,7 +71,7 @@ void update_return_magic_sacrifice(struct S_800C2824_0 *effect, struct S_800C282
 
 u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
+ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
 void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte);
 
@@ -86,6 +85,7 @@ s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
 
 #include "dungeon/item/message/text.h"
 #include "shared/sprite_source.h"
+#include "dungeon/item/state.h"
 
 s32 use_item_to_restore_eyesight(ActorRecord *entity, DungeonItemEntry *item, s16 effect);
 
@@ -101,7 +101,7 @@ struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ovl_1830850_81811168_DungeonObj81811168 *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct Object *object, u8 *input_value);
-void *teleport_familiar_near_player(void *object, s16 action_arg);
+void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
 void *append_value_seven_suffix(u8 *dst);

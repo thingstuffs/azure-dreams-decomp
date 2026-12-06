@@ -13,17 +13,9 @@
 struct Dst;
 struct Elem;
 
-typedef struct S_818BD1C4_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_818BD1C4_0;
-
 typedef struct S_818BD1C4_1 {
-    u8 pad_00[0x6];
+    s32 unk_00;
+    u8 pad_04[0x2];
     s16 unk_06;
     s16 unk_08;
 } S_818BD1C4_1;
@@ -51,8 +43,8 @@ s32 create_channel_tinted_effect(s32 *owner_id, ObjectPosition *transform, s16 c
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
         object->update_callback = &func_800248C0;
-        ((S_818BD1C4_0 *)object)->unk_20 = (s32) *owner_id;
         state = NODE_BODY(object);
+        state->unk_00 = (s32) *owner_id;
         state->unk_06 = 0;
         state->unk_08 = 0;
         visual = object->sprite;

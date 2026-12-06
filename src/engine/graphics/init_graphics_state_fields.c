@@ -2,13 +2,14 @@
 
 #include "engine/graphics.h"
 #include "slus/data.h"
+#include "slus/gp_shared_8099c.h"
 
 /* Initializes state fields and copies the global default byte. */
 void init_graphics_state_fields(ScriptController *controller, s32 mode)
 {
     u8 default_byte;
 
-    *(u32 *)0x8008099C = 0;
+    object_render_cancel_switch = 0;
     update_text_row_scale(controller, (u8)mode);
     controller->mode = mode;
     controller->reset_requested = 0;

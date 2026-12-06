@@ -8,6 +8,8 @@
 #include "sdk/libc.h"
 #include "town/shop/item.h"
 #include "town/data.h"
+#include "town.h"
+#include "shared/game_state.h"
 typedef struct S_800422DC_Other S_800422DC_Other;
 typedef struct S_800422DC_Self S_800422DC_Self;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
@@ -20,7 +22,6 @@ void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where
 
 /* Copies an item into a slot and creates a saved actor record for type 0x13 entries. */
 static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
-    u8 *copy_dst;
     TownSlotSnapshot *copy_src;
     s32 record_index;
     void *detail_dst;
@@ -45,8 +46,7 @@ static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *sour
             build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         }
         record_index = find_first_vacant_record((void *)0x800102F0, 0x14);
-        copy_dst = (record_index * 0x54) + (u8 *)0x800102F0;
-        *(TownSlotSnapshot *)copy_dst = *copy_src;
+        GAME_STATE->item_monsters[record_index] = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->subtype);
         *(TownSlotModeDetails *)detail_dst = *detail_src;

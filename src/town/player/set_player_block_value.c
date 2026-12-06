@@ -7,8 +7,9 @@ struct TownPlayerRecord;
 #include "engine/script.h"
 #include "town/player/object.h"
 #include "town/player/action_initializers.h"
+#include "town/map/door.h"
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *handler_param);
 
 
 /* Set the block's 12-bit value and apply its header parameters. */

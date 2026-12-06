@@ -6,7 +6,7 @@
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"
 void *reset_actor_animation_state(ActorRecord *body);
-void finish_paralyzed_actor_action(ActorRecord *entity, void *unused_1, SpriteFrameState *unused_2, ActorRecord *context);
+void finish_paralyzed_actor_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *context);
 
 
 void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *render_data);

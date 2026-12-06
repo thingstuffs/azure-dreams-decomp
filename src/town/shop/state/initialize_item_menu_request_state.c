@@ -2,6 +2,7 @@
 #include "shared/item_menu.h"
 #include "town/shop/state.h"
 #include "town/shop/item.h"
+#include "town/shop.h"
 
 
 

@@ -22,8 +22,5 @@ typedef struct {
 extern u8 card_dialog_window_packet_tags[];
 #include "frontend/libcard/message.h"
 
-/* Functions defined in this translation unit. */
-void *card_boot_build_paired_dialog_packets(void *buffer, struct CardMessageDialogBody *unused);
-void card_boot_init_dialog_packets(struct CardMessageDialogBody *record);
 
 #endif

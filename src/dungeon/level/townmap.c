@@ -279,7 +279,7 @@ void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object)
 
 /* Handles map confirm and cancel actions, zoom changes, player marker updates, and wrapped building
    selection. */
-void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, void *update_context)
+void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, SpriteFrameState *update_context)
 {
     GameWork *input = &g_game_work;
     u8 *selection_ids = object->unk_7C;

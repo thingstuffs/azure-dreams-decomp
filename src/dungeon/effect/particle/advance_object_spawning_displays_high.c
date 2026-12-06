@@ -148,7 +148,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
 
 /* Creates an object linked to the source with its position and default part data. */
-void create_free_slot_display_spawner(void *source, void *unused_position, void *unused_sprite) {
+void create_free_slot_display_spawner(void *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -470,7 +470,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         component = (u16)primary_actor_record->facing;
         effect->state++;
         effect->facing = component;
-        create_free_slot_display_spawner(init_object, position, effect_context);
+        create_free_slot_display_spawner(init_object, position, (SpriteFrameState *)effect_context);
         if (effect->display_b != 0) {
             texture_rect[0] = 0x340;
             texture_rect[1] = 0x100;

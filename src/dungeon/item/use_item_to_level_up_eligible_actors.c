@@ -26,23 +26,12 @@
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-typedef struct S_800BF9EC_2 {
-    u8 pad_00[0x11];
-    u8 unk_11;
-    u8 pad_12[0x2];
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[0x3C];
-    void * unk_5C;
-} S_800BF9EC_2;   /* node in use_item_to_level_up_eligible_actors */
-
 
 /* Applies an action to the target or eligible list nodes and updates action state. */
 s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type, s32 action_param)
 {
     ActorRecord *head;
-    void *node;
+    ActorRecord *node;
 
     if (action_type == 13) {
         return resolve_item_attack(action_id, action_param);
@@ -74,20 +63,20 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
                  * still consumes the item. raise_entity_level tests the individual actor's level; this
                  * guard should do the same.
                  */
-                if (((((S_800BF9EC_2 *)node)->unk_1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != 0x2000 ||
+                if (((node->flags1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != 0x2000 ||
                      (get_entity_effect_value(node, STATUS_BRAINWASH) << 16) != 0) &&
                     target->level < 99) {
-                    ((S_800BF9EC_2 *)node)->unk_18 = entity_level_thresholds[((S_800BF9EC_2 *)node)->unk_11];
+                    node->experience = entity_level_thresholds[node->level];
                     raise_entity_level(node, 0);
                     if ((NODE_HEADER(node)->sprite->flags & 0x8000) == 0) {
                         s32 effect_id = 0x8003;
-                        if (((S_800BF9EC_2 *)node)->unk_14 & ACTOR_CLASS_ENABLED) {
+                        if (node->flags14 & ACTOR_CLASS_ENABLED) {
                             effect_id = 0x8002;
                         }
                         create_actor_value_popup(effect_id, node, -2, 1);
                     }
                 }
-                node = NODE_BODY(((S_800BF9EC_2 *)node)->unk_5C);
+                node = NODE_BODY(node->next_actor_header);
             } while (node != head);
         }
     }

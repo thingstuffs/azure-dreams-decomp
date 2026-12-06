@@ -31,7 +31,5 @@ extern PositionRotationPair town_event_motion_pair;
 
 #include "town/menu/line_effects.h"
 
-/* Functions defined in this translation unit. */
-void queue_two_mesh_quad_sets(Fixed1616 target[3], struct ObjectPosition *setup_data);
 
 #endif

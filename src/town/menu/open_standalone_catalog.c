@@ -10,6 +10,7 @@
 #include "town/menu.h"
 #include "slus.h"
 #include "slus/animation_tick_data.h"
+#include "town/menu/state.h"
 
 #ifndef NULL
 #define NULL 0

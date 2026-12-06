@@ -79,18 +79,14 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-/* Node update callback installed by spawn_burst_particles_around_origin. */
-void update_effect_motion_size_and_brightness(void *effect_fields, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void update_falling_object(TownMapFallingObject *object);
-void spawn_randomized_timed_objects(TownMapSpawnState *source);
 void update_four_phase_animation(struct TownObjectRecord *object, ObjectPosition *context);
 
 /* Callback entry points. */
 void advance_building_animation_frame(BuildingSelectionHandlerBody *state);
 void advance_building_texture_frame(BuildingSelectionHandlerBody *state);
 
-void copy_position_integer_parts(SVECTOR *destination, const ObjectPosition *source);
 
 extern u16 building_palette_frame_one[];
 extern u16 building_palette_frame_two[];

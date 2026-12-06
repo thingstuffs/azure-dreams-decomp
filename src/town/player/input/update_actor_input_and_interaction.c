@@ -21,8 +21,8 @@ struct TownPlayerRecord;
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
 extern void init_unchanged_action_fallback(void *action_state, void *actor, s32 context);
-extern void initialize_actor_action_state(struct TownPlayerRecord *action_state, void *actor, struct SpriteFrameState *);
-extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *action_state, void *actor,void *context);
+extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *action_state, ObjectPosition *position,void *context);
 extern void accelerate_toward_input_angle(ObjectPosition *context); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 select_adjacent_source_entry(struct TownPlayerRecord *action_state, MovingCollider *collider);
 extern void spawn_directional_effects(ObjectPosition *actor, s32 value);

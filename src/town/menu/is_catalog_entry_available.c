@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/menu.h"
+#include "shared/game_state.h"
 
 extern u8 catalog_entry_flag_indices[];
 
@@ -9,5 +10,5 @@ u8 is_catalog_entry_available(s32 index) {
 
     index &= 0xFF;
     flag_index = catalog_entry_flag_indices[index];
-    return (((u8 *)0x80013614)[flag_index >> 2] >> ((flag_index & 3) * 2)) & 1;
+    return (GAME_STATE->catalog_flags[flag_index >> 2] >> ((flag_index & 3) * 2)) & 1;
 }

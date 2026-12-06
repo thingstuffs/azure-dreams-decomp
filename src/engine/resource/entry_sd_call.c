@@ -34,8 +34,7 @@ void request_scene_dispatch_state(s16 requested_state)
         if ((((u16) requested_state) & 0xFFFF) == 5) {
             SD_Call(0x72);
         }
-        /* BYTES: keep the literal address; naming it as scene_music_hold changes the compiled unit. */
-        *(s8 *)0x80080A88 = 0;
+        scene_music_hold = 0;
     }
     if (scene_music_hold == 0) {
         SD_Call(0xCF);

@@ -4,6 +4,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/shade.h"
 #include "engine/entity.h"
+#include "dungeon/effect/shade_callbacks_api.h"
 
 typedef struct S_800D4954_0_pre {
     u16 unk_00;

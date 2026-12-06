@@ -15,12 +15,13 @@ struct TownPlayerRecord;
 #include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
 #include "town/player/coordinates.h"
 struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);     /* extern */
-void initialize_interaction_fallback_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_interaction_fallback_action(struct TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *ptr2);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
+#include "town/player/position.h"
 
    /* &D_800CFCEF in update_actor_movement_actions */
 

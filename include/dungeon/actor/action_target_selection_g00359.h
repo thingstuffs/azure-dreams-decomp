@@ -16,16 +16,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 
-typedef struct S_800CA444_0 {
-    u8 pad_00[0x24];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
-    s8 unk_26;
-} S_800CA444_0;
-
 typedef struct S_800CA444_4 {
     u8 pad_00[0x58];
     s32 unk_58;
@@ -36,9 +26,8 @@ typedef struct S_800CA444_4 {
 
 /* object in check_adjacent_step_clear */
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
-s32 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 void update_actor_status_and_mp(ActorRecord *entity);
 /* object in try_attack_target_tile */
 #include "dungeon/level/tile_flags.h"
@@ -49,7 +38,7 @@ extern s16 try_claim_dungeon_action_slot(void *);
 extern s16 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 
 /* Functions defined in this translation unit. */
-s32 check_adjacent_step_clear(u32 action_flags, EntityRec *position, ActorRecord *object, u16 height_offset);
-void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, ActorRecord *actor);
+s32 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorRecord *object, u16 height_offset);
+void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

@@ -8,6 +8,7 @@
 #include "town/map.h"
 
 #include "shared/object_node.h"/* Creates an effect at the supplied position with directional motion and initializes its sprite. */
+#include "town/scene.h"
 s32 create_directional_sprite_effect(void *position, s16 angle) {
     s32 position_z;
     SpriteFrameState *sprite;

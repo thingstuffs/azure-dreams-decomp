@@ -480,13 +480,12 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
 
             {
                 s32 slot_index = 0;
-                u32 *flags_page = (u32 *)0x80080000;
                 for (; slot_index < 4; slot_index++) {
                     void *object = effect->text_buffers[slot_index];
 
                     if (object != (void *)0) {
                         NODE_HEADER(object)->flags |= 0x8000;
-                        flags_page[0x14A0 / 4] |= 0x8000;
+                        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                     }
                 }
             }

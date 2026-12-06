@@ -4,6 +4,7 @@
 #include "engine/texture.h"
 
 #include "engine/scene/removal_counter.h"
+#include "slus/gp_shared_8152c.h"
 
 /* Forward the values with two leading zeros and return the allocated node. */
 void *allocate_node_body(int value)
@@ -17,7 +18,6 @@ void *allocate_node_body(int value)
 extern u8 resource_queue_input_buffer[0x10];
 extern u8 resource_queue_image_buffer[0x10];
 
-extern void queue_entity_resource_descriptor_pair(void *a0, void *a1, u16 a2); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Registers callbacks for the fixed buffers and returns the result-pointer slot. */
 void *queue_cd_resource(s32 id)

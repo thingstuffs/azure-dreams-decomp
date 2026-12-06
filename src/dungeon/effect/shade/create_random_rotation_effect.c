@@ -34,7 +34,7 @@ typedef struct S_818C2FAC_1 {
 } S_818C2FAC_1;   /* work in create_random_rotation_effect */
 
 /* Creates an effect with a selected appearance, random rotation, and a directional offset. */
-s32 create_random_rotation_effect(void *data_addr, Copy24 *position_addr, s32 direction)
+s32 create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction)
 {
     s32 variant_seed;
     s16 variant;

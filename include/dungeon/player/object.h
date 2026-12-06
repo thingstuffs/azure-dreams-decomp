@@ -33,7 +33,7 @@ void * detach_record_and_update_slot_state(void *record);
 
 
 void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner);
-s32 try_begin_lift_object(PlayerRecord *action, void *unused, SpriteFrameState *position, ActorRecord *actor);
+s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *actor);
 
 extern u8 dungeon_item_registered_into_bag_tail_message[];
 extern u8 dungeon_lift_floor_forbidden_tail_message[];

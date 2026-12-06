@@ -20,7 +20,7 @@ extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800
    /* arg3 in create_radial_effect_segments */
 
 /* Creates eight radial effect segments using the source position and render data. */
-void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, void *render_template, ActorRecord *orientation) {
+void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *render_template, ActorRecord *orientation) {
     s32 end_y_scaled;
     s32 start_angle;
     s32 start_x;

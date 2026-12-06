@@ -19,11 +19,7 @@ void initialize_actor_action_state();
 void initialize_action_object();
 /* extern */
 /* extern */
-void apply_velocity_friction(ObjectPosition *record);
 /* extern */
-/* extern */
-/* extern */
-void resolve_collision_axis_order(ObjectPosition *position);
 extern void init_input_action_fallback(void *, void *, void *);
 
 /* Functions defined in this translation unit. */

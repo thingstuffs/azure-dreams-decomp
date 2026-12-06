@@ -146,7 +146,6 @@ typedef struct {
 #define M2C_SYNC() 0
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
-extern s32 check_diagonal_side_height(u16, s16, s16, s16);
 #include "modules/control_cd.h"
 extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void func_8004068C(u8 *, u8 *);
@@ -154,13 +153,12 @@ extern s32 get_surface_height_at_coordinates(s32, s32);
 extern void *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
+#include "dungeon/system.h"
 extern s32 floor_loaded_content_flags;
 extern void apply_state_index_tile_masks(void);
 extern void bind_view_triplet_source(void *state);
 extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 extern void store_random_nibble(void);
-extern void clear_dungeon_cell_entries(void);
-extern void clear_dungeon_object_entries(void);
 extern void file_load_com();
 extern floor_generate_isolated_80285A70_TrackRecord floor_track_configuration_records[];
 extern s32 floor_track_resource_descriptors[];
@@ -189,7 +187,6 @@ void set_sound_payload_slot(int value);
 s16 test_sound_channel_availability();
 extern u8 sound_effect_loaded_record_ids[];
 extern s32 dungeon_mode_state;
-s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte);
 extern s32 generation_room_columns;
 extern s32 generation_room_rows;
 extern u16 generation_unflagged_room_count;

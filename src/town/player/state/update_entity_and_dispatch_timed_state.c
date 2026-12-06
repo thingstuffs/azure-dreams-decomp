@@ -11,6 +11,7 @@
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"       /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"       /* extern */
 #include "town/player/object/entity_record_fields.h"       /* extern */
+#include "town/player/position.h"
 extern s32 town_interaction_pending;
 
 

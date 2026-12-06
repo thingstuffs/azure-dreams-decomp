@@ -46,7 +46,7 @@ s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFra
 
     direction = ((u16) entity->unk_2A >> 9) & 7;
     if ((check_diagonal_side_height(direction, position_arg->tile_x, position_arg->tile_y,
-        (s16) (entity->unk_88 - 0x20)) << 0x10) != 0) {
+        entity->unk_88 - 0x20) << 0x10) != 0) {
         target = find_eligible_actor_at_tile_and_height(entity, (position_arg->tile_x
             + (u16)dir_step_x[direction]) & 0xFFFF, (position_arg->tile_y
             + (u16)dir_step_y[direction]) & 0xFFFF, (s16) entity->unk_88);

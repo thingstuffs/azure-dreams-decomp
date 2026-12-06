@@ -59,6 +59,6 @@ typedef struct AnimatedTargetParticle {
     s16 unk_4C;
 } AnimatedTargetParticle;
 
-void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, void *unused, SpriteFrameState *sprite);
+void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosition *unused, SpriteFrameState *sprite);
 
 #endif

@@ -5,45 +5,45 @@
 #include "shared/actor_status.h"
 #include "dungeon/item.h"
 
-   /* Advances to the next path coordinate and updates movement state and timing. */
+   /* Advances to the next actor coordinate and updates movement state and timing. */
 #include "dungeon.h"
 
-void advance_actor_along_path_points(ActorRecord *motion, s32 unused, SpriteFrameState *sprite, ActorRecord *path)
+void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 step_count;
     s32 old_x;
     s32 old_y;
 
-    if (((s8)path->movement_queue_state) <= 0) {
+    if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    if (path->movement_queue_state <= path->unk_8A) {
+    if (actor->movement_queue_state <= actor->unk_8A) {
         return;
     }
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     sprite->tile_x =
-        ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_x;
+        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_x;
     sprite->tile_y =
-        ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_y;
-    path->unk_8A = path->unk_8A + 1;
+        ((ActorStatusBytesView *)((u8 *)actor + actor->unk_8A))->path_y;
+    actor->unk_8A = actor->unk_8A + 1;
 
-    path->facing =
+    actor->facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
-                      sprite->tile_y, &motion->action_state_flags);
-    path->flags1C |= 0x40000000;
-    motion->action_id = 0xF;
-    motion->unk_8C.word = 0;
+                      sprite->tile_y, &body->action_state_flags);
+    actor->flags1C |= 0x40000000;
+    body->action_id = 0xF;
+    body->unk_8C.word = 0;
 
     if (g_dungeon_status.flags & 0x80) {
-        motion->action_timer = 0;
+        body->action_timer = 0;
         return;
     }
 
-    motion->action_timer = 8;
-    step_count = path->movement_queue_state;
+    body->action_timer = 8;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
-        motion->action_timer = 8 / step_count;
+        body->action_timer = 8 / step_count;
     }
 }

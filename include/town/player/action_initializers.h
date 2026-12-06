@@ -8,8 +8,6 @@ struct SpriteFrameState;
 #include "common.h"
 #include "shared/town_object.h"
 
-void init_sound_threshold_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, s32 setup_value);
-void set_deferred_dispatch_handler(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_context);
 #include "town.h"
 void init_actor_action_state(struct TownPlayerRecord *record, void *unused, void *handler_context);
 s32 init_record_target_approach(struct TownPlayerRecord *record, struct ObjectPosition *setup_value, struct SpriteFrameState *init_context);
@@ -37,10 +35,8 @@ void start_record_action_countdown(struct TownPlayerRecord *object, void *unused
 void init_motion_action_callback(void *record, struct ObjectPosition *position, void *sprite);
 
 struct EntityRec;
-void initialize_object_transform_and_handler(struct TownPlayerRecord *object, struct ObjectPosition *transform, void *handler_context);
 
 void init_tick_countdown_record(struct TownPlayerRecord *record, struct ObjectPosition *setup_value, void *handler_context);
-void initialize_record_and_clear_shared_flag(struct TownPlayerRecord *record, struct ObjectPosition *setup_value, void *handler_context);
 
 void init_input_angle_random_timer_action(struct TownPlayerRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 

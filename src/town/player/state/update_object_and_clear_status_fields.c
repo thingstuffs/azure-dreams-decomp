@@ -2,8 +2,8 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "town/player/state_fields.h"
+#include "town/player/state.h"
 
-extern void update_state_limits(ObjectPosition *position);
 
 /* Update the object and clear fields selected by the combined status flags. */
 s32 update_object_and_clear_status_fields(ObjectPosition *position) {

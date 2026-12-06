@@ -21,7 +21,7 @@ extern void * create_offset_sprite_object_with_z();
 
 
 /* Creates six linked effects at an offset from the origin and initializes their points. */
-void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, void *effect_param, SpriteFrameState *source)
+void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source)
 {
     SVECTOR offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
@@ -67,7 +67,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             render_data->scale_x = 0x1000;
             render_data->flags = render_data->flags | 0xC;
             effect_data->target = (TrailVector *)target_pos;
-            effect_data->owner = (ActorRecord *)effect_param;
+            effect_data->owner = actor;
             effect_data->timer.s = 0x20;
             effect_data->shade_offset.s = effect_index;
             do {
@@ -86,6 +86,6 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
                   (s16)(origin->y.w.i + ((u16)offset.vy)),
                   (s16)(origin->z.w.i + ((u16)offset.vz)), 0x800);
     create_offset_sprite_object_with_z(target_pos->x.w.i, target_pos->y.w.i,
-                  target_pos->z.w.i, effect_param);
+                  target_pos->z.w.i, actor);
     return effect;
 }

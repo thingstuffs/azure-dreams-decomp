@@ -16,6 +16,5 @@ extern u8 D_80100B3B;
 
 /* Functions defined in this translation unit. */
 void retarget_entity_to_nearest_entry(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx);
-void update_entity_until_countdown_ends(TownObjectRecord *state, struct MovingCollider *update_ctx, ObjectPosition *position, s32 finish_ctx);
 
 #endif

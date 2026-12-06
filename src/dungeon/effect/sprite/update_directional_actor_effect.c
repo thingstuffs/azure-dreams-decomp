@@ -427,7 +427,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
 }
 
 /* Marks the referenced object and updates entry and global flags based on target status. */
-void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, void *unused, SpriteFrameState *target) {
+void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, ObjectPosition *unused, SpriteFrameState *target) {
     TimedTargetHitSpellBody *object;
 
     object = entry->spell;
@@ -522,9 +522,8 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         return;
     case 3:
     {
-        u32 globals_base = 0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        ((S_80024B20_5 *)globals_base)->unk_14A0 |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         return;
     default:

@@ -4,8 +4,8 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/position_entries.h"
+#include "town/scene/flags.h"
 
-extern s32 get_referenced_object_active_flag(void);
 
 
 // Returns the lookup result or an alternate pointer selected by the current state.

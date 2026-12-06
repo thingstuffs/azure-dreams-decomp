@@ -78,7 +78,6 @@ extern void project_vector_by_view_angle(Vec3s *, Vec3s *);
 
 /* Functions defined in this translation unit. */
 s32 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out);
-void create_knockback_travel_object(ActorRecord *owner_data,struct ObjectPosition *position_arg, SpriteFrameState *source_arg, ActorRecord *context_arg);
 void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *position, SpriteFrameState *record);
 
 #endif

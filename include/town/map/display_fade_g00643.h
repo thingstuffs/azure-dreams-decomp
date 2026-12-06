@@ -44,8 +44,5 @@ extern u8 banner_sprite_commands[8];
 extern Copy8 text_banner_entry_positions;
 extern u8 D_800BC290[8];
 
-/* Functions defined in this translation unit. */
-void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual);
-void decay_timed_display_object(TimedDisplayDecayBody *object);
 
 #endif

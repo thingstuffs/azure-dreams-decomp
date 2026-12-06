@@ -103,4 +103,5 @@ extern ActorActionHandler baloon_callbacks[];
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void create_anchored_directional_object(void *unused, ObjectPosition *anchor, SpriteFrameState *object_template, ActorRecord *facing_source, s32 initial_value);
 
+void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity);
 #endif

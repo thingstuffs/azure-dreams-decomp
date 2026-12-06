@@ -40,8 +40,8 @@ void release_item_menu_display(S_800B05DC_0 *record) {
     s32 global_flags;
 
     NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags | 0x8000);
-    global_flags = object_flag_block.v | 0x8000;
+    global_flags = object_flag_block.flags | 0x8000;
     record_value = record->child;
-    object_flag_block.v = global_flags;
+    object_flag_block.flags = global_flags;
     release_item_menu_list_object(record_value);
 }

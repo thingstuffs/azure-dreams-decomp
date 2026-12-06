@@ -5,6 +5,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/scene.h"
+#include "town/scene/entry_requests.h"
 
 extern M2C_UNK hospital_naoruru_clear_position;
 extern M2C_UNK hospital_naoruru_set_position;

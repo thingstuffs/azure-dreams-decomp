@@ -14,13 +14,12 @@ extern u8 D_800D0004[];
 extern u8 D_80110004[];
 extern s16 town_sound_selection_scratch[];
 #include "town/map.h"
+#include "slus.h"
 extern s16 town_pending_sound[];
 extern s16 town_sound_selection[];
 extern s16 town_sound_command[];
 extern s16 town_stream_index[];
 extern s16 town_sequence_command[];
-
-extern s16 SD_Call(s32 flags);
 /* Functions defined in this translation unit. */
 
 #endif

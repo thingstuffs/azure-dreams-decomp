@@ -56,4 +56,5 @@ extern u8 kid_hurt_direction_frames[];
 
 extern u8 D_801743EC[];
 
+s32 project_kid_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 #endif

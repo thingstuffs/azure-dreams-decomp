@@ -17,6 +17,7 @@
 #include "sdk/libc.h"
 #include "engine/graphics.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/particle/create_display_spawner_effect.h"
 
 
 typedef struct {
@@ -37,7 +38,6 @@ typedef struct {
 
 void AddPrim(void *, void *);
 extern void SetDrawArea();
-extern void draw_transformed_sprite_with_clip_rect();
 
 /* Draws randomized vertical streaks and advances the object's motion and fade sequence. */
 void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *motion, SpriteFrameState *effect) {

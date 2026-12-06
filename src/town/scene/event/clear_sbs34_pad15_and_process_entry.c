@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/player/state.h"
 #include "town/scene.h"
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Calls the setup handler with 0x98F, then forwards the arguments. */
 void clear_sbs34_pad15_and_process_entry(TownObjectSet *value, s32 context) {

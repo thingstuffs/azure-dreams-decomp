@@ -868,6 +868,7 @@ L_zero:
         w->phase = w->phase + 1;
         return;
     }
+    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     o = (u8 *)0x80010000;
     if (*(u16 *)(o + 0x3714) & 4) {
         request_scene_dispatch_state(3);

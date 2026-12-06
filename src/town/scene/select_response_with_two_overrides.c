@@ -5,6 +5,7 @@
 #include "town/scene.h"
 
 #include "shared/object_node.h"
+#include "modules/town_ovl_64f118.h"
 extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_800197D0[];
 extern u8 D_80019397[];

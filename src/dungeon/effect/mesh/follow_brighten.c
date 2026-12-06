@@ -64,7 +64,7 @@ void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2) {
  * Increments the parent counter, advances sprite animation, and flags the owner for removal when
  * animation flags 0x6000 are set.
  */
-void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, void *unused, SpriteFrameState *state) {
+void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state) {
     effect->owner->child_updates++;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
@@ -314,7 +314,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
 }
 
 /* Builds a circle lookup table and draws up to eight shaded rings at the saved height offsets. */
-s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectPosition *height_ref, void *context) {
+s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectPosition *height_ref, SpriteFrameState *context) {
     s32 trig_table[34];
     s32 *trig_buffer;
     s32 *trig_cursor;
@@ -417,7 +417,7 @@ s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectP
 
 /* Draws the remaining shaded rings after the current segment index using phase-dependent radii and
    height offsets. */
-s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, ObjectPosition *target, void *context) {
+s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, ObjectPosition *target, SpriteFrameState *context) {
     void *effect_arg;
     s32 wave_table[34];
     s32 *table_ptr;
@@ -847,6 +847,7 @@ create_loop:
         }
         apply_random_actor_value_gain(entity->child, state_arg->id, entity);
         index = 9;
+        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         cleanup_base = (void *)0x80080000;
         next_state = (u16)state_arg->state;
         state_arg->timer2 = 0;

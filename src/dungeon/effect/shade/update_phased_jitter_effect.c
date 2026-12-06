@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
+#include "dungeon/effect/shade_callbacks_api.h"
 
 typedef struct S_800D50FC_3 {
     u8 pad_00[0x14A0];
@@ -48,10 +49,7 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
     life_left = (u16)effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        u32 page;
-
-        page = 0x80080000;
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
-        ((S_800D50FC_3 *)page)->unk_14A0 = ((S_800D50FC_3 *)page)->unk_14A0 | 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -3,6 +3,7 @@
 #include "town/person/slot_callbacks.h"
 #include "town/person/object_slot_context_g00665.h"
 #include "shared/sprite_frame_state.h"
+#include "town/person/object.h"
 
 /* Registers the object in scene slot 47 using the four local setup tables. */
 void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)

@@ -12,6 +12,7 @@
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 #include "engine/graphics.h"
 #include "town/shop/item.h"
+#include "town/shop/item_menu_display_lifecycle_g00607.h"
 /* object in create_item_menu_child_at_position */
 
 /* payload in create_item_menu_child_at_position */

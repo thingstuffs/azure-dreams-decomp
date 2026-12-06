@@ -7,8 +7,8 @@
 #include "town/map/body.h"
 #include "town/menu/window.h"
 #include "slus/town_map_selection_data.h"
+#include "town/map/resource.h"
 
-void write_town_map_resource_command(s32);
 
 extern u8 town_map_cancel_script[];
 extern u8 town_map_confirm_script[];

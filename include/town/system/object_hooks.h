@@ -9,7 +9,6 @@ void noop_user_data_object(void);
 struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void run_setup_on_timer_expiry(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* Registered code-address alias for run_setup_on_timer_expiry. */
 void person_countdown_update_address(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 

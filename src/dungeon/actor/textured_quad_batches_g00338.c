@@ -9,11 +9,11 @@
 #include "slus.h"
 
 /* Transform and emit linked batches of quad primitives into the rendering buffer. */
-s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u8 *initial_params)
+s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, SpriteFrameState *initial_params)
 {
     u8 *batch = initial_batch;
     s32 dispatch_arg = initial_dispatch_arg;
-    SpriteFrameState *params = (SpriteFrameState *)initial_params;
+    SpriteFrameState *params = initial_params;
     GameWork *global_addr = &g_game_work;
     S_800B06F0_0 *scratch;
     GpuContext *manager;

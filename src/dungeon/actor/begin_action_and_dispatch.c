@@ -8,7 +8,7 @@
 #include "dungeon/item.h"
 
 /* Sets the object action to 0x33, conditionally sets a global flag, and dispatches the target. */
-void begin_action_33_and_dispatch(ActorRecord *object_arg, void *unused_1, void *unused_2, void *target) {
+void begin_action_33_and_dispatch(ActorRecord *object_arg, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *target) {
     ActorRecord *object = object_arg;
     s32 action = 0x33;
     void *saved_target;

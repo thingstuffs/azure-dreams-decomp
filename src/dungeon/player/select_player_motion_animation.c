@@ -8,7 +8,7 @@
 #include "dungeon/data.h"
 
 /* Reset entity state and select its animation page and directional entry. */
-void select_player_motion_animation(void *entity_data, ObjectPosition *unused, void *animation, ActorRecord *state) {
+void select_player_motion_animation(void *entity_data, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *state) {
     ActorRecord *entity = entity_data;
 
     if (!(entity->action_state_flags & 0xC)) {
@@ -21,15 +21,15 @@ void select_player_motion_animation(void *entity_data, ObjectPosition *unused, v
         entity->unk_A0.parts.high &= 0xFFFE;
         if (state->flags1C & ACTOR_CARRYING) {
             u8 *alternate_page = player_alternate_motion_frames;
-            current_page = (*(u8 **) ((u8 *)animation + 0x2C));
+            current_page = sprite->frameTable;
             page = alternate_page;
         } else {
-            current_page = (*(u8 * *) ((u8 *)animation + 0x2C));
+            current_page = sprite->frameTable;
             page = player_tile_motion_frames;
         }
         if (current_page != page) {
-            entity_data = animation;
-            (*(u8 * *)((u8 *)entity_data + 0x2C)) = page;
+            entity_data = sprite;
+            sprite->frameTable = page;
             set_sprite_animation_frame(entity_data, *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7) + (u32)page),
                 0, 1);
         }
