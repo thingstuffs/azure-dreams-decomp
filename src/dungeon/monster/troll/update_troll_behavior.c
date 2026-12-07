@@ -194,8 +194,8 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             update_actor_status_and_mp(state);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y)) {
             choose_troll_move(actor, context, sprite, state);
             return;
         }
@@ -232,7 +232,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         case 7:
         {
             heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &path_info);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
         }
             player = primary_actor_record;
             state->facing = heading;
@@ -269,9 +269,9 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         }
     } else {
         if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10) != 0) {
+            reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
             state->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &path_info);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
         }
         if (g_dungeon_status.flags & 0x2000) {
             return;

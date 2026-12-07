@@ -155,10 +155,6 @@ typedef struct Row_819A1654_PointTable {
 } Row_819A1654_PointTable;
 
 
-typedef struct Row_819A1654_Blob8 {
-    u8 bytes[8];
-} __attribute__((packed)) Row_819A1654_Blob8;
-
 typedef struct Row_819A1654_Blob24 {
     Row_819A1654_Blob12 entries[2];
 } __attribute__((packed)) Row_819A1654_Blob24;
@@ -175,7 +171,6 @@ extern const Row_819A1450_LocalTable rotating_sprite_direction_steps;
 extern u8 D_800246F0[];
 #include "dungeon/effect/sprite/directional_entries.h"
 extern Row_819A1654_GlobalState D_800814A0[];
-extern Row_819A1654_LookupGlobal reference_tile_object[];
 #include "dungeon/data.h"
 extern u16 D_80082E94;
 

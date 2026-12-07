@@ -88,21 +88,6 @@ typedef struct S_8196BD3C_2_pre {
     u8 pad_04[0x14];
 } S_8196BD3C_2_pre;
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *vector;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    s16 scaleY;
-    s16 scaleX;
-} Display;
 typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];
     s16 ticks_left;
@@ -115,15 +100,6 @@ typedef struct TimedRectangleChildBody {
     u8 pad_52[0x2A];
     StagedRectangleSpriteBody *owner;
 } TimedRectangleChildBody;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-} Rect16;
-typedef struct {
-    Rect16 rect[8];
-} RectTable;
 typedef struct {
     s16 x;
     s16 y;
@@ -172,18 +148,6 @@ typedef struct {
     u8 pad0[0x60];
     void *field60;
 } DungeonState;
-typedef struct S_8196ACE4_4 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_8196ACE4_4;
-typedef struct PositionRef {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} PositionRef;
 typedef struct Data {
     u16 pad0;
     u16 x;

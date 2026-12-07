@@ -317,15 +317,6 @@ void update_effect_bounce_and_fade(FuncState *effect, FuncArg1 *motion, FuncArg2
 
 #include "m2c_compat.h"
 
-typedef struct DungeonInner {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    s16 z;
-} DungeonInner;
-
 typedef struct DungeonDescriptor {
     u8 pad0[8];
     ObjectPosition *inner;
@@ -414,7 +405,7 @@ void update_floor_object_motion(FuncObj *obj, ObjectPosition *pos, FuncVec *targ
             entry->ground_height = height;
             entry->sprite_source_word = target->z;
             cycle_map_cell_flags(obj->target_tile_x, obj->target_tile_y, TILE_HAS_ITEM);
-            select_position_data_and_update_owner(&reference_tile_object.frame_entry, (dungeon_actor_ring_anchor));
+            select_position_data_and_update_owner(&reference_tile_object, (dungeon_actor_ring_anchor));
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
                 /* the u16 two bytes BEFORE the object: a negative offset, which the field-typing

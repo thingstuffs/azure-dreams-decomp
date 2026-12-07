@@ -33,13 +33,6 @@ typedef struct {
     s16 field_1E;
 } Sub;
 
-typedef struct {
-    u8 unk00[8];
-    Vec3 *position;
-    Sub *sub;
-    s32 *callback;
-} Node;
-
 void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
 
 /* Creates and configures a node at a fixed offset from the given position. */

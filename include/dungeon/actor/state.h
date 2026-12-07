@@ -49,6 +49,13 @@ s32 render_actor_part_chain(void *state_base, ObjectPosition *entry_data, struct
 
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
+/* Body of a render effect that retires itself once the status byte it points at is set. */
+typedef struct StatusLinkedRenderBody {
+    s8 *status; /* byte whose nonzero value retires the effect */
+    u8 pad_04[4];
+    s16 initial_state;
+} StatusLinkedRenderBody;
+
 void retire_effect_when_status_set(void *record_arg);
 
 extern s32 brainwash_applied_message[];

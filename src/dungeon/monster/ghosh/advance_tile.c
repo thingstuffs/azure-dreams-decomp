@@ -24,7 +24,7 @@ s32 probe_directional_neighbor(void *, s32, s32, s32); /* Unprototyped: uses the
 s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct ActorRecord *actor, u16 *out);
 #include "dungeon/actor/state.h"
 
-extern TileObject D_80082E80_b __asm__("D_80082E80");
+extern SpriteFrameState D_80082E80_b __asm__("D_80082E80");
 
 /* Adds the indexed byte from the direction table to the tile coordinate and returns the low byte. */
 static __inline__ u8 advance_tile(u8 tile, const u8 * table, u16 index)
@@ -94,7 +94,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
             if (!(actor->action_flags & 0x8000)) {
                 if (move_flags & 0x20000) {
                     ActorRecord **heading_ref = &primary_actor_record;
-                    TileObject *position_base = &reference_tile_object;
+                    SpriteFrameState *position_base = &reference_tile_object;
                     ActorRecord *heading_base;
                     u8 *x_table_base;
                     s32 dir_index;
@@ -103,8 +103,8 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                     heading_base = *heading_ref;
                     dir_index = ((actor->approach_direction + ((s32) ((u16)heading_base->facing
                         << 0x10) >> 0x19)) & 7) * 2;
-                    target_x = position_base->tile_position.parts.tile_x + *(u16 *)(x_table_base + dir_index);
-                    target_y = reference_tile_object.tile_position.parts.tile_y + (u16)dir_step_y[dir_index >> 1];
+                    target_x = position_base->tile_x + *(u16 *)(x_table_base + dir_index);
+                    target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index >> 1];
                     if ((sprite->tile_x != ((u32)target_x & 0xFFFFU))
                         || (sprite->tile_y != ((u32)target_y & 0xFFFFU))) {
                         heading_state = &move_state->action_state_flags;
@@ -115,11 +115,11 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                         if ((check_movement_clearance_and_height(target_heading, sprite, actor, 0x20) << 0x10) <= 0) {
                             actor->facing =
                                 get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                                sprite->tile_y, D_80082E80_b.tile_position.parts.tile_x, D_80082E80_b.tile_position.parts.tile_y,
+                                sprite->tile_y, D_80082E80_b.tile_x, D_80082E80_b.tile_y,
                                 heading_state);
                         }
                         move_result = test_neighbor_position_relation(sprite->tile_x,
-                            sprite->tile_y, D_80082E80_b.tile_position.parts.tile_x, D_80082E80_b.tile_position.parts.tile_y);
+                            sprite->tile_y, D_80082E80_b.tile_x, D_80082E80_b.tile_y);
                         if ((move_result << 0x10) != 0) {
                             limit_turns = 1;
                         }
@@ -180,7 +180,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                     break;
                 }
             }
-            if ((turn_index != 0) || ((reference_tile_object.tile_position.parts.tile_x == sprite->tile_x && reference_tile_object.tile_position.parts.tile_y == sprite->tile_y))
+            if ((turn_index != 0) || ((reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y))
                 || ((check_entity_relation(actor, (previous_node = primary_actor_record->previous_actor_header,
                     previous_body = NODE_BODY(previous_node), previous_actor = previous_body)) << 0x10) == 0)) {
                 turn_index += 1;

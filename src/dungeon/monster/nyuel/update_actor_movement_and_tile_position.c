@@ -100,8 +100,8 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                     s32 target_y;
                     direction += player_angle >> 9;
                     direction_offset = (direction & 7) * 2;
-                    target_x = (reference_tile_object.tile_position.parts.tile_x) + (u16)dir_step_x[direction_offset >> 1];
-                    target_y = (reference_tile_object.tile_position.parts.tile_y) + (u16)dir_step_y[direction_offset >> 1];
+                    target_x = (reference_tile_object.tile_x) + (u16)dir_step_x[direction_offset >> 1];
+                    target_y = (reference_tile_object.tile_y) + (u16)dir_step_y[direction_offset >> 1];
                     if ((tile->tile_x == ((u16) target_x)) && (tile->tile_y == ((u16) target_y))) {
                         actor->movement_queue_state &= 0x7F;
                         return;
@@ -111,14 +111,14 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                             (s16) target_y, &object->action_state_flags);
                         actor->facing = next_angle;
                         if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
-                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) - 0x24;
+                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
                             actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
                                 *(retry_goal + 0x24), *(retry_goal + 0x25), &object->action_state_flags);
                         }
                     }
                 }
                 {
-                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) - 0x24;
+                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
                     if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, *(check_goal + 0x24),
                         *(check_goal + 0x25)) << 16) != 0) {
                         limit_turn = 1;
@@ -154,8 +154,8 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                 else {
                     u16 *angle_flags = &object->action_state_flags;
                     actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_flags);
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
+                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y)
                          << 16) != 0) {
                         if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                             if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
@@ -209,7 +209,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                 break;
             }
             if (turn_index == 0) {
-                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
+                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
                     if ((check_entity_relation(actor, (*((s32 *) (((u8 *) primary_actor_record) + 0x58))) + 0x20) << 16) != 0) {
                         return;
                     }

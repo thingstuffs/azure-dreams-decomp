@@ -13,9 +13,9 @@
 /* Updates the default or linked state and dispatches action (3, 6). */
 void refresh_actor_proximity_state(ActorRecord *context) {
     if ((context == 0) || (context->species == 0)) {
-        TileObject *state = &reference_tile_object;
+        SpriteFrameState *state = &reference_tile_object;
 
-        state->room_index = find_active_rect_containing_point(state->tile_position.parts.tile_x, state->tile_position.parts.tile_y);
+        state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
         update_all_actor_proximity_flags(3, 6);
         return;
     } else {

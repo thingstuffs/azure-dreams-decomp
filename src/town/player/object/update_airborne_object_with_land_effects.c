@@ -11,13 +11,6 @@
 struct TownObj;
 struct TownVec;
 
-typedef struct TownObject {
-    u8 pad0[0xA];
-    s16 limit;
-    u8 padC[8];
-    s32 state;
-} TownObject;
-
 #include "town/player/action_initializers.h"
 
 /* Updates a town object based on its table value, limit, and a global flag. */

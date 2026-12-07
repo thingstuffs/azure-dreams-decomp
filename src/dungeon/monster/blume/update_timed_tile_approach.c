@@ -13,41 +13,6 @@
 #include "sdk/libgte.h"
 
 typedef struct {
-    u8 pad00[0x8C];
-    void *field8C;
-    s32 position90;
-    u8 pad94[2];
-    s16 countdown96;
-    u16 flags98;
-    u8 pad9A;
-    u8 state9B;
-    u8 pad9C[2];
-    s16 timer9E;
-    s32 velocityA0;
-} State;
-
-typedef struct {
-    u8 pad00[2];
-    s16 x2;
-    u8 pad04[2];
-    s16 y6;
-    u8 pad08[4];
-    s32 dxC;
-    s32 dy10;
-    s32 dz14;
-} Motion;
-
-typedef struct {
-    u8 pad00[0x14];
-    u16 flags14;
-    u8 pad16[0xE];
-    u8 x24;
-    u8 y25;
-    u8 pad26[6];
-    u8 *table2C;
-} Actor;
-
-typedef struct {
     u8 pad00[0x1C];
     u32 flags1C;
     u8 pad20[0xA];
@@ -162,8 +127,8 @@ end_state:
     } else if ((entity_flags & 0x410) == 0) {
         if ((entity_flags & 0x20000) != 0) {
             entity->direction2A = get_rounded_facing_and_rounding_flag(
-                sprite->tile_x, sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                reference_tile_object.tile_position.parts.tile_y, direction_work);
+                sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                reference_tile_object.tile_y, direction_work);
         }
     }
 

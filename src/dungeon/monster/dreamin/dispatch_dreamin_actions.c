@@ -106,7 +106,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                 return;
             }
 
-            if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+            if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
                 choose_block_move_slot_a(actor, context, sprite, state);
                 return;
             }
@@ -158,7 +158,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             case 7:
                 result = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 player = primary_actor_record;
                 state->facing = result;
                 if (player->action_id == 0x11) {
@@ -197,10 +197,10 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                 if ((flags & 0x430) == 0) {
                     if ((s16)test_neighbor_position_relation(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         result = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                         state->facing = result;
                     }
                 }

@@ -79,8 +79,8 @@ void restore_player_control_callback(void *target, void *source);
 s16 get_item_slot_number(DungeonItemEntry *item);
 
 void resolve_familiar_deployment_request(void *context_ptr, s32 unused_one, void *unused_two, struct DungeonItemEntry *selection_ptr);
-struct TileObject;
-s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct TileObject *unused_sprite, ActorRecord *unused_target);
+struct SpriteFrameState;
+s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target);
 void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner);
 
 

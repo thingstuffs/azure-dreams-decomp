@@ -3,13 +3,6 @@
 #include "dungeon/monster/ghosh.h"
 extern u8 ghosh_action_resume_address[];
 
-typedef struct DungeonState {
-    u8 pad0[10];
-    s16 field_A;
-    u8 pad_C[4];
-    s32 field_10;
-} DungeonState;
-
 
 /* Advances the object's counter and switches its script when the dungeon is ready. */
 void resume_ghosh_action_when_idle(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)

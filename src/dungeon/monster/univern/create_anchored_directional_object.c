@@ -519,8 +519,8 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             update_actor_status_and_mp(status);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y)) {
             choose_univern_move(actor, context, sprite, status);
             return;
         }
@@ -561,7 +561,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             s16 target_angle;
             ActorRecord *active_actor;
 
-            target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(sprite->tile_x),(s16)(sprite->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), &distance));
+            target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(sprite->tile_x),(s16)(sprite->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), &distance));
             active_actor = primary_actor_record;
             status->facing = target_angle;
             if (active_actor->action_id != 0x11) {
@@ -607,10 +607,10 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         return;
     }
 
-    if ((s16)test_neighbor_position_relation((u8)(sprite->tile_x),(u8)(sprite->tile_y),(u8)(reference_tile_object.tile_position.parts.tile_x),(u8)(reference_tile_object.tile_position.parts.tile_y)) == 0) {
+    if ((s16)test_neighbor_position_relation((u8)(sprite->tile_x),(u8)(sprite->tile_y),(u8)(reference_tile_object.tile_x),(u8)(reference_tile_object.tile_y)) == 0) {
         return;
     }
-    status->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(sprite->tile_x),(s16)(sprite->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), &distance));
+    status->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(sprite->tile_x),(s16)(sprite->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), &distance));
 }
 #include "dungeon/monster/univern.h"
 
@@ -748,13 +748,13 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -768,11 +768,11 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_directional_move_and_terrain((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -798,11 +798,11 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -864,8 +864,8 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
-                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1829,7 +1829,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
-            TileObject *origin = &reference_tile_object;
+            SpriteFrameState *origin = &reference_tile_object;
             s8 coordinate = ((sprite->room_index));
 
             if ((((coordinate == origin->room_index) && (coordinate >= 0)) ||

@@ -46,7 +46,7 @@ typedef struct S_8016D6F0_9 {
 /* Advance the actor's action state, directional animation, and completion callback. */
 void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    TileObject *reference_pos;
+    SpriteFrameState *reference_pos;
     DungeonGlobalStatus *counter_base;
     DungeonGlobalStatus *reference_base;
     ActorRecord *action_actor;

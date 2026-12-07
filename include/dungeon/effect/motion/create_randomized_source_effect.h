@@ -64,11 +64,6 @@ typedef struct Row_8191CA88_S_8191CA88_1 {
 
 
 
-typedef struct Row_8191CA88_S_8191CA88_4 {
-    u8 pad_00[0x14A0];
-    u32 unk_14A0;
-} Row_8191CA88_S_8191CA88_4;   /* global_base in func_80024288 */
-
 /* Updates object motion and timers through movement, waiting, falling, and completion states. */
 typedef struct ScaledRotatingEffectBody {
     void *context;

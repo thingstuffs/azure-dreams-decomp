@@ -23,13 +23,6 @@ typedef struct Sprite {
     s16 scale1E;
 } Sprite;
 
-typedef struct Object {
-    u8 pad0[8];
-    void *position;
-    Sprite *sprite;
-    void *callback;
-} Object;
-
 #include "engine/node.h"
 
 /* Creates a gray half-scale spark at the source position plus the supplied offsets. */

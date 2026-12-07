@@ -358,11 +358,6 @@ extern u32 item_panel_state_sprite_sources[];
 extern RECT D_800D43B0;
 extern RECT D_800D43B8;
 
-typedef struct {
-    u8 pad[0x16];
-    u8 lookup_index;
-    u8 pad2;
-} Rec;
 typedef struct SceneActionEntry {
     u8 pad_00[0x18];
     s16 flag_id;

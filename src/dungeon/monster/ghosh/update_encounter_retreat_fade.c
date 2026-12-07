@@ -46,13 +46,6 @@ typedef struct {
     s16 fade_duration;
 } Extra;
 
-typedef struct {
-    u8 unk00[8];
-    Vec3 *position;
-    Sub *sub;
-    void *callback;
-} Node;
-
 
 struct SpriteFrameState;
 extern void func_80170CE0(void);

@@ -4,7 +4,7 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/tile_object.h"
-#include "records/Rec_D_80082EB0.h"
+#include "dungeon/menu/state.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/item.h"
 
@@ -22,7 +22,7 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
 
     switch (state->actor.action_phase) {
     case ITEM_TARGET_OPEN:
-        operation = create_item_target_selector((DungeonItemEntry *)(unsigned long)reference_tile_object.selected_item);
+        operation = create_item_target_selector(selected_item_record_alias.item);
         state->wait_object = operation;
         if (operation == 0) {
             break;
@@ -35,7 +35,7 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
         }
         break;
     case ITEM_TARGET_RESTORE_INPUT:
-        reference_tile_object.unk_038 = 0;
+        selected_item_record_alias.request = 0;
         if (context->flags1C & 0x100000) {
             state->actor.unk_8C.address = handle_carrying_player_input;
         } else {

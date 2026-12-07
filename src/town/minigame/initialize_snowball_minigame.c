@@ -25,22 +25,6 @@ typedef struct TownDraw24 {
     u8 pad18[0x10];
 } TownDraw24;
 
-typedef struct TownDraw32 {
-    s16 state;
-    s16 delay;
-    void *text;
-    void *unk08;
-    void *owner;
-    u32 color;
-    s16 x;
-    s16 y;
-    s16 blend_mode;
-    s16 clut;
-    s16 flags;
-    s16 unk1E;
-    u8 pad20[0x10];
-} TownDraw32;
-
 typedef struct TownData {
     u8 pad00[0x0C];
     u32 color;
@@ -77,7 +61,7 @@ extern struct CollisionBounds snowball_actor_collision_bounds;
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
-    TownDraw32 tile;
+    TownTextSpriteInit tile;
     TownDraw24 draw;
     TownDraw24 *draw_ptr;
     TownPart *root_part;

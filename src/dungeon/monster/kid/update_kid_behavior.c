@@ -121,7 +121,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite_in->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite_in->tile_x == reference_tile_object.tile_x && sprite_in->tile_y == reference_tile_object.tile_y)) {
             select_zu_movement(actor, context, sprite_in, entity);
             return;
         }
@@ -174,7 +174,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
 
             direction = get_rounded_facing_and_rounding_flag(
                 sprite_in->tile_x, sprite_in->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             player = primary_actor_record;
             entity->facing = direction;
             if (player->action_id != 0x11) {
@@ -212,10 +212,10 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
 
                 if ((test_neighbor_position_relation(
                         sprite_in->tile_x, sprite_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite_in->tile_x, sprite_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
                 }
             }
         }

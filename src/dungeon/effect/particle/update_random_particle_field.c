@@ -136,7 +136,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
         target = primary_actor_record;
         if (target != NULL) {
             ActorRecord *lookup_origin = target;
-            while ((target = find_eligible_nearby_entry(reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, lookup_origin, target)) != NULL) {
+            while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
                 if ((target->flags1C & 0x2000) == 0) {
                     copy_src = (Copy24 *)(u32)self->spell.variant;
                     apply_attack_power_and_element_effects(target, 0x20, (s32)copy_src, 0xA,
@@ -188,7 +188,8 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
     s16 state;
     u16 final_display_y;
     SpriteFrameState *impact_sprite;
-    S_81934C5C_2 *impact_effect;
+    ObjectNodeHeader *impact_effect;
+    FallingParticleImpactBody *impact_body;
     S_81934C5C_1 *owner;
 
     owner = effect->owner;
@@ -231,15 +232,16 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             return;
         }
         effect->pos_z.w.i = surface_height;
-        impact_effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        impact_effect = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (impact_effect != 0) {
-            impact_effect->unk_10 = &D_80024928;
-            impact_effect->unk_20 = effect->owner;
+            impact_effect->update_callback = &D_80024928;
+            impact_body = NODE_BODY(impact_effect);
+            impact_body->owner = effect->owner;
             register_node(impact_effect, project_sprite_chain);
-            impact_sprite = impact_effect->unk_0C;
-            (((ObjectPosition *)impact_effect->unk_08))->x.v = (s32) effect->pos_x.v;
-            (((ObjectPosition *)impact_effect->unk_08))->y.v = (s32) effect->pos_y.v;
-            (((ObjectPosition *)impact_effect->unk_08))->z.v = (s32) effect->pos_z.v;
+            impact_sprite = impact_effect->sprite;
+            impact_effect->position->x.v = (s32) effect->pos_x.v;
+            impact_effect->position->y.v = (s32) effect->pos_y.v;
+            impact_effect->position->z.v = (s32) effect->pos_z.v;
             impact_sprite->scale_y = 0x500;
             impact_sprite->scale_x = 0x500;
             impact_sprite->flags = (u16) (impact_sprite->flags | 0xC);

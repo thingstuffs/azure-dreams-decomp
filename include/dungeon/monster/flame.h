@@ -54,26 +54,10 @@ typedef struct FlameSpriteGroup {
 
 
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
-typedef struct R06_80170BB8_S_80170BB8_2 {
-    u8 pad_00[0xC];
-    union { u32 u32; u8 u8; } unk_0C;   
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u8 pad_16[0x26];
-    u32 unk_3C;
-} R06_80170BB8_S_80170BB8_2;
 
 
 
 
-typedef struct R06_8017278C_S_8017278C_0 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x3];
-    u8 unk_9B;
-} R06_8017278C_S_8017278C_0;
 
 
 
@@ -152,11 +136,6 @@ typedef struct R06_80174334_S_80174334_6 {
     u16 unk_04;
     u16 unk_06;
 } R06_80174334_S_80174334_6;
-typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-} R06_80174334_MATRIX;
 
 /* One ring segment owns its tint, fade timer and the four corners copied to the strips. */
 typedef struct FlameRingSegment {
@@ -244,7 +223,7 @@ void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, Spri
 s32 relink_flame_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_flame_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_flame_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
-void complete_flame_attack_animation(R06_8017278C_S_8017278C_0 *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
+void complete_flame_attack_animation(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
 void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, struct SpriteFrameState *sprite, ActorRecord *entity);

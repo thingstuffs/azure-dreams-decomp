@@ -7,11 +7,6 @@
 #include "town/shop/object.h"
 #include "slus.h"
 
-typedef struct S_800B260C_1 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_800B260C_1;   /* arg0 in handle_item_move_menu_input */
-
 /* Handles menu button actions and directional cursor movement with key repeat. */
 void handle_item_move_menu_input(ItemMenuInputObject *menu) {
     GameWork *pad_state = &g_game_work;

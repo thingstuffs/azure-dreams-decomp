@@ -5,19 +5,6 @@
 #include "shared/game_work.h"
 #include "dungeon/monster/dreamin.h"
 
-typedef struct {
-    u8 pad00[0x9A];
-    u8 unk9A;
-    u8 unk9B;
-    u8 pad9C[8];
-    s16 unk9E;
-} State;
-
-typedef struct {
-    u8 pad00[0x2C];
-    u8 *unk2C;
-} Context;
-
 
 struct SpriteFrameState;
 

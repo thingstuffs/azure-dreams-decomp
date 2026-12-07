@@ -147,7 +147,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             update_actor_status_and_mp(actor_in);
             return;
         }
-        if ((entity_in->tile_x == reference_tile_object.tile_position.parts.tile_x && entity_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((entity_in->tile_x == reference_tile_object.tile_x && entity_in->tile_y == reference_tile_object.tile_y)) {
             choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
             return;
         }
@@ -198,7 +198,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
 
             heading = get_rounded_facing_and_rounding_flag(
                 entity_in->tile_x, entity_in->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &direction_aux);
             player = primary_actor_record;
             actor_in->facing = heading;
@@ -236,10 +236,10 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
 
                 if ((test_neighbor_position_relation(
                         entity_in->tile_x, entity_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     actor_in->facing = get_rounded_facing_and_rounding_flag(
                         entity_in->tile_x, entity_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
             }

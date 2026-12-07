@@ -8,11 +8,6 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-typedef struct S_800D50FC_3 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800D50FC_3;   /* page in update_phased_jitter_effect */
-
 
 
 /* Updates effect motion and color, then marks it inactive when its lifetime expires. */

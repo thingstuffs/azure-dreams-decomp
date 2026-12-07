@@ -2,13 +2,12 @@
 #include "town/scene/animation.h"
 #include "town/scene/collection.h"
 #include "town/devkit/old_minigame_imports.h"
-typedef struct { s16 x; s16 y; s16 z; s16 pad; } Vec3s;
 /* Draw three stacked rotating square outlines with complementary grayscale colors. */
 void draw_rotating_collection_frame(TownCollectionSequence *object)
 {
-    Vec3s edge[2];
-    Vec3s corner[4];
-    Vec3s center;
+    CollectionLineVector edge[2];
+    CollectionLineVector corner[4];
+    CollectionLineVector center;
     s32 color[2];
     s32 index;
     s32 layer;

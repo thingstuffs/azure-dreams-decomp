@@ -105,7 +105,7 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
             on_actor_status_updated(actor_in);
             if ((get_entity_effect_value(actor_in, STATUS_SLEEP) << 16) != 0) {
                 s8 coordinate = ((sprite_in->room_index));
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s32 probe_result;
 
                 if ((coordinate != origin->room_index) || (coordinate < 0)) {

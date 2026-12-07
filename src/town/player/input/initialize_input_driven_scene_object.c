@@ -10,7 +10,7 @@
 
 
 /* Initialize state and set the output pointer to the shared data. */
-void initialize_input_driven_scene_object(TownPlayerRecord *outputData, ObjectPosition *state, struct TileObject *setupValue) {
+void initialize_input_driven_scene_object(TownPlayerRecord *outputData, ObjectPosition *state, struct SpriteFrameState *setupValue) {
     play_sound_by_height_range();
     state->velocity_z.v = 0xFFEF0000;
     dispatch_selected_entry_if_nonzero(input_object_direction_frames, outputData, setupValue);

@@ -9,12 +9,6 @@ struct ObjectPosition;
 #include "dungeon/effect/spell_effect.h"
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/particle.h"
-typedef struct LinkedRenderNode {
-    u8 pad0[8];
-    void *context;
-    void *data;
-} LinkedRenderNode;
-
 /* Payload created with the 0x211 colored point node and read by its draw callback. */
 typedef struct TerrainSeekingPointBody {
     u8 pad_00[0x8];

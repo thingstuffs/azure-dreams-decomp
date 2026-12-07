@@ -135,7 +135,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             update_actor_status_and_mp(stats);
             return;
         }
-        if ((sprite_arg->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_arg->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite_arg->tile_x == reference_tile_object.tile_x && sprite_arg->tile_y == reference_tile_object.tile_y)) {
             update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
             return;
         }
@@ -205,7 +205,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             {
                 s16 heading = get_rounded_facing_and_rounding_flag(
                     sprite_arg->tile_x, sprite_arg->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 ActorRecord *player = primary_actor_record;
                 stats->facing = heading;
                 if (player->action_id == 0x11) {
@@ -239,10 +239,10 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
                 if (!(flags & 0x430)) {
                     if ((s16)test_neighbor_position_relation(
                             sprite_arg->tile_x, sprite_arg->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         stats->facing = get_rounded_facing_and_rounding_flag(
                             sprite_arg->tile_x, sprite_arg->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                            reference_tile_object.tile_x, reference_tile_object.tile_y,
                             &distance);
                     }
                 }

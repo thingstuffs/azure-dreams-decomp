@@ -10,7 +10,7 @@ extern void apply_camera_shake(MATRIX *matrix);
 void compose_and_install_camera_transform(void)
 {
     GameView *transform = (&g_game_work.view);
-    GteTranslationVector rotated_pos;
+    VECTOR rotated_pos;
     MATRIX base_mat;
     MATRIX combined_mat;
     MATRIX offset_mat;

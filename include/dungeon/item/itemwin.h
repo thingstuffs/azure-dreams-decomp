@@ -69,13 +69,6 @@ typedef struct ItemWindowBody {
     char text_backup[16];
     char *item_text;
 } ItemWindowBody;
-typedef struct ovl_1830850_81811168_DungeonObj81811168 {
-    u8 pad00[0xC];
-    ItemWindowDrawRoot *draw_root;
-    u8 pad10[0xE];
-    u16 flags1E;
-    ItemWindowBody body;
-} ovl_1830850_81811168_DungeonObj81811168;
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
@@ -94,7 +87,7 @@ extern void *func_8004DC14(void *, s32);
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
-extern void register_node(ovl_1830850_81811168_DungeonObj81811168 *, void *);
+extern s32 register_node(struct ObjectNodeHeader *, void *);
 extern void release_null_terminated_entries(void *);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"

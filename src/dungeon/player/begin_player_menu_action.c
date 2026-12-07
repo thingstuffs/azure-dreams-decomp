@@ -3,12 +3,11 @@
 #include "shared/sys_flags.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
-
-typedef struct ActionActor { u8 pad[0x8C]; s32 action; } ActionActor;
 
 extern void *dungeon_menu_action_state[];
 
@@ -26,7 +25,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, Spri
             dungeon_menu_action_state[0] = action_value;
             actor->action_phase = 0;
             actor->unk_8C.word = 0;
-            reference_tile_object.unk_038 = 0;
+            selected_item_record_alias.request = 0;
             dungeon_floor_flags |= 0x2000;
         }
     }

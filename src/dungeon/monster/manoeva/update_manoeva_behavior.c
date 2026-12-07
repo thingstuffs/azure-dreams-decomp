@@ -121,7 +121,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             update_actor_status_and_mp(actor_data);
             return;
         }
-        if ((map_object->tile_x == reference_tile_object.tile_position.parts.tile_x && map_object->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((map_object->tile_x == reference_tile_object.tile_x && map_object->tile_y == reference_tile_object.tile_y)) {
             advance_actor_turn_path(actor_state_in, update_context_in, map_object, actor_data);
             return;
         }
@@ -174,7 +174,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         case 7:
             facing_angle = get_rounded_facing_and_rounding_flag(
                 map_object->tile_x, map_object->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             target_actor = primary_actor_record;
             actor_data->facing = facing_angle;
             if (target_actor->action_id == 0x11) {
@@ -206,10 +206,10 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             if (!(status_flags & 0x430)) {
                 if ((s16)test_neighbor_position_relation(
                         map_object->tile_x, map_object->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     actor_data->facing = get_rounded_facing_and_rounding_flag(
                         map_object->tile_x, map_object->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 }
             }
         }

@@ -50,7 +50,7 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *act
         }
     } else {
         message = get_unused_text_buffer();
-        item_state = (DungeonMenuItemSelection *)&reference_tile_object.selected_item;
+        item_state = &selected_item_record_alias;
         if (item_state->secondary_item->kind == ITEM_KIND_BALL) {
             message_end = expand_text_control_codes(
                 ball_charge_gain_suffix_text,

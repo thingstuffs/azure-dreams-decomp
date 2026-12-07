@@ -116,7 +116,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *reference_pos;
+                SpriteFrameState *reference_pos;
                 s8 room_id;
 
                 reference_pos = &reference_tile_object;

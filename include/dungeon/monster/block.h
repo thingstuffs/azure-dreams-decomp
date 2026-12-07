@@ -163,25 +163,6 @@ typedef struct CB_80171590_S_80171590_1 {
 
 
 
-typedef struct CB_80172BCC_S_func_80C953CC_4 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    void *unk_0C;
-    void *unk_10;
-    u8 pad_14[0x8];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    void *unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x4];
-    s8 unk_72;
-    s8 unk_73;
-} CB_80172BCC_S_func_80C953CC_4;
 
 
 typedef struct CB_80172BCC_S_func_80C953CC_6 {

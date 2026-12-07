@@ -12,7 +12,7 @@
 
 void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *position,
                                   SpriteFrameState *sprite) {
-    s16 offset[3];
+    SVECTOR offset;
     int remaining = -1;
     int shift, burst, i;
     void *command;
@@ -32,12 +32,12 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         if (sprite->scale_y >= 0x140) {
             sprite->scale_x = sprite->scale_y = sprite->scale_y - 0x140;
         }
-        if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source,
-                                                   &reference_tile_object, offset, 0)) {
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+                                                   &reference_tile_object, &offset, 0)) {
             int ticks = effect->ticks;
-            effect->x.v += (offset[0] + view_reference_entity.x.w.i - effect->x.w.i) << 14;
-            effect->y.v += (offset[1] + view_reference_entity.y.w.i - effect->y.w.i) << 14;
-            effect->z.v += (offset[2] + view_reference_entity.z.w.i - effect->z.w.i) << 14;
+            effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 14;
+            effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 14;
+            effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 14;
             effect->z.v -= rsin((ticks << 11) / 10) << 9;
             position->x = effect->x;
             position->y = effect->y;
@@ -60,11 +60,11 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             sprite->scale_x = sprite->scale_y = 0x800;
         }
         remaining = 9;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source,
-                                                   &reference_tile_object, offset, 0)) {
-            effect->x.v += (offset[0] + view_reference_entity.x.w.i - effect->x.w.i) << 15;
-            effect->y.v += (offset[1] + view_reference_entity.y.w.i - effect->y.w.i) << 15;
-            effect->z.v += (offset[2] + view_reference_entity.z.w.i - effect->z.w.i) << 15;
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+                                                   &reference_tile_object, &offset, 0)) {
+            effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
+            effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
+            effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 15;
             sprite->color.c.r -= sprite->color.c.r >> 1;
             sprite->color.c.g -= sprite->color.c.g >> 1;
         }
@@ -74,11 +74,11 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         break;
     case 3:
         remaining = 10;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source,
-                                                   &reference_tile_object, offset, 0)) {
-            effect->x.v += (offset[0] + view_reference_entity.x.w.i - effect->x.w.i) << 15;
-            effect->y.v += (offset[1] + view_reference_entity.y.w.i - effect->y.w.i) << 15;
-            effect->z.v += (offset[2] + view_reference_entity.z.w.i - effect->z.w.i) << 15;
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source,
+                                                   &reference_tile_object, &offset, 0)) {
+            effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
+            effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
+            effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 15;
         }
         if (primary_actor_record->target && effect->ticks >= 25) {
             for (i = 3; i >= 0; i--) {

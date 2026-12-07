@@ -5,13 +5,6 @@
 #include "town/person/object.h"
 #include "town/person/state.h"
 
-typedef struct {
-    s8 pad0[0x54];
-    void *unk54;
-    u8 pad58[8];
-    s32 unk60;
-} Obj;
-
 
 #include "shared/object_node.h"
 

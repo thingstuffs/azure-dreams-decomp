@@ -18,7 +18,7 @@ struct TownPlayerRecord;
 #include "town/shop.h"
 #include "town/player/object.h"
 
-struct TileObject;
+struct SpriteFrameState;
 void submit_object_resource_data();                         /* extern */
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
 void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record, ObjectPosition *unused,void *setup_value);
@@ -40,7 +40,7 @@ typedef struct S_800927EC_5 {
 } S_800927EC_5;   /* ((TownObjectRecord *)arg0)->unk_2C in update_actor_movement_and_interaction */
 
 /* Update the actor and dispatch town movement and interaction input. */
-void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct TileObject *context) {
+void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *context) {
     GameWork *input = &g_game_work;
     s16 ground_height;
     u8 *response_script;

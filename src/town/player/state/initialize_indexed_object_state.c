@@ -8,13 +8,6 @@
 #include "town/player/state.h"
 #include "town/player.h"
 
-typedef struct Struct_func_8009BDDC_arg0 {
-    /* 0x00 */ s8 unk0[4];
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ s8 unk8[2];
-    /* 0x0A */ s16 unkA;
-} Struct_func_8009BDDC_arg0;
-
 
 
 /* Initializes object state and resets global state before processing the supplied context. */

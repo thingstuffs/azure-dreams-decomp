@@ -5,10 +5,6 @@
 #include "town/player/object.h"
 #include "town/player/position.h"
 
-typedef struct {
-    unsigned char pad04[0];
-} Unknown;
-
 
 #include "shared/object_node.h"
 

@@ -36,7 +36,7 @@ void update_object_movement_proximity_reactions(void *state_data, void *position
     TakoHitSparkBody *effect_state;
     ObjectPosition *effect_position;
     SpriteFrameState *effect_sprite;
-    TileObject *color_state;
+    SpriteFrameState *color_state;
 
     object = state->target;
     object->flags |= 1;
@@ -94,8 +94,8 @@ loop_0:
         if (next_x <= 0x427FFFF) {
             state->timer = 6;
             color_state = &reference_tile_object;
-            if (color_state->primitive_color.parts.color_r >= 9) {
-                color_state->primitive_color.word = (s32)((s32)(color_state->primitive_color.word) - (0x80808));
+            if (color_state->color.c.r >= 9) {
+                color_state->color.unsigned_word = (s32)((s32)(color_state->color.unsigned_word) - (0x80808));
             }
             sprite->flags |= 0x80;
             SD_Call(0x506);

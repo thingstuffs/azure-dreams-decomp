@@ -9,6 +9,7 @@
 #include "dungeon/system/random.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
@@ -130,7 +131,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                     entity->unk_8A = 2;
                     menu_action_argument = 2;
                     begin_player_menu_action(object, aux_entity, sprite, &create_animated_selection_menu_owner);
-                    reference_tile_object.selected_item = 0;
+                    selected_item_record_alias.item = NULL;
                     ((PlayerRecord *)object)->wait_object = 0;
                     ((PlayerRecord *)object)->selected_familiar = NULL;
                     return;

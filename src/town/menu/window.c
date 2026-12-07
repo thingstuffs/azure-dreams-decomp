@@ -107,7 +107,7 @@ TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 h
 
 /* Create a record, assign its handler, and run the remaining initialization routines. */
 void create_entry_builder_controller(void) {
-    ((func_8009F6D4_S_8009CE34_0 *)(initialize_scene_object_in_buffer(0x11, &entry_builder_controller_buffer, 0x49)))->unk_10 = &update_entry_builder;
+    ((ObjectNodeHeader *)(initialize_scene_object_in_buffer(0x11, &entry_builder_controller_buffer, 0x49)))->update_callback = &update_entry_builder;
     dispatch_parameterized_or_default(town_script_state_slots);
     update_map_world_extents();
 }

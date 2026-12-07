@@ -131,5 +131,6 @@ extern u8 D_80175EB0[];
 extern u8 D_80175ED0[];
 extern u8 kewne_spell_duration_table[];
 extern u8 kewne_action_resume_address[];
+void update_kewne_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 #endif

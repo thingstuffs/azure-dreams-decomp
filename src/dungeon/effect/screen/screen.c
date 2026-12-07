@@ -10,11 +10,6 @@
 #include "shared/sprite_frame_state.h"
 
 
-typedef struct FlagsView {
-    s32 value;
-    s32 pad[2];
-} FlagsView;
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 

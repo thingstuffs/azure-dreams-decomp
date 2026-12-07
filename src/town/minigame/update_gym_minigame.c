@@ -31,10 +31,6 @@
 
 extern s32 text_sprite_builder_address[4];
 
-typedef struct {
-    u8 raw[0x18];
-} MotionState;
-
 /* Run the ending cutscene's state machine: swing the camera, spawn the credits sprites and hand over to the next scene. */
 void update_gym_minigame(GymState *state_obj) {
     SceneTileObject *tile = NULL;
@@ -222,7 +218,7 @@ loop_0:
         break;
 
     case 4:
-        if (reference_tile_object.sprite_flags & 0x6000) {
+        if (reference_tile_object.flags & 0x6000) {
             apply_global_scene_value(movement_action_handler_table);
             state_obj->state++;
         }
@@ -242,7 +238,7 @@ loop_0:
         break;
 
     case 6:
-        if (reference_tile_object.sprite_flags & 0x6000) {
+        if (reference_tile_object.flags & 0x6000) {
             state_obj->timer = 1;
             apply_global_scene_value(counted_action_handler_table);
             main_state->sub_callback = update_gym_lane_selection;

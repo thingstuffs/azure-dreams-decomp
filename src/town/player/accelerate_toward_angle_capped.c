@@ -5,12 +5,6 @@
 #include "shared/entity.h"
 #include "town/player.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 first;
-    s32 second;
-} FuncData;
-
 /* Add a directional step to the vector and scale it down if it exceeds the length limit. */
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector) {
     s32 first_step;

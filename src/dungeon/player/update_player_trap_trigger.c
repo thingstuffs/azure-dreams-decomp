@@ -15,7 +15,7 @@
 extern u8 dungeon_trap_stepped_on_mid_text[];
 
 /* Advance the actor's entry action and clear pending state when it finishes. */
-void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct TileObject *context_b, ActorRecord *target) {
+void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct SpriteFrameState *context_b, ActorRecord *target) {
     DungeonItemEntry *entry;
     DungeonItemEntry *tab;
     int state = actor->actor.action_phase;

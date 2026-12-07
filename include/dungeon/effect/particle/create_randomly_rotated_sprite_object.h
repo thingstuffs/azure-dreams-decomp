@@ -35,29 +35,6 @@ typedef struct B22_81893474_Scratch {
     s16 result;
     u16 map_flags;
 } B22_81893474_Scratch;
-typedef struct B22_81893244_Func81893244Data B22_81893244_Func81893244Data;
-typedef struct B22_81893244_Func81893244Sub B22_81893244_Func81893244Sub;
-typedef struct B22_81893244_Func81893244Object B22_81893244_Func81893244Object;
-struct B22_81893244_Func81893244Data {
-    s32 u0;
-    s32 u4;
-    s32 word8;
-    s32 uC;
-    s32 field10;
-    s32 field14;
-};
-struct B22_81893244_Func81893244Sub {
-    s32 u0;
-    s32 u4;
-    s32 word8;
-    s32 uC;
-    u16 field10;
-    u8 pad12[2];
-    u16 field14;
-    u8 pad16[6];
-    u16 field1C;
-    u16 field1E;
-};
 typedef struct AnimatedSpriteBurstBody {
     struct B22_81893474_EffectState *counter_state;
     u16 update_count;
@@ -68,14 +45,6 @@ typedef struct VerticalAccelerationSpriteBody {
     s16 update_count;
     s16 update_limit;
 } VerticalAccelerationSpriteBody;
-struct B22_81893244_Func81893244Object {
-    u8 pad0[8];
-    B22_81893244_Func81893244Data *field8;
-    B22_81893244_Func81893244Sub *fieldC;
-    void *field10;
-    u8 pad14[12];
-    AnimatedSpriteBurstBody status;
-};
 typedef struct B22_818931B8_S_818931B8_2 {
     u8 pad_00[0xA];
     u16 unk_0A;

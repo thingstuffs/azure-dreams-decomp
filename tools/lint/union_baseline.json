@@ -1,5 +1,5 @@
 {
- "count": 309,
+ "count": 305,
  "ids": [
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F4",
@@ -60,7 +60,6 @@
   "include/dungeon/monster/blume/project_sprite_entries_to_quads.h::T_80170874_S_80DB9000_9.unk_24",
   "include/dungeon/monster/death.h::ParentReturnEffectBody.base_color",
   "include/dungeon/monster/death.h::ParentReturnEffectBody.color",
-  "include/dungeon/monster/flame.h::R06_80170BB8_S_80170BB8_2.unk_0C",
   "include/dungeon/monster/flame.h::R06_80174334_S_80174334_5.unk_04",
   "include/dungeon/monster/flame.h::R06_80174334_S_80174334_5.unk_18",
   "include/dungeon/monster/flame.h::R06_80174334_S_80174334_5.unk_24",
@@ -136,8 +135,6 @@
   "include/shared/scratchpad.h::ScratchPad.ScratchPad",
   "include/shared/sprite_frame_state.h::SpriteColor.SpriteColor",
   "include/shared/sprite_part_command.h::SpritePartCommand.data",
-  "include/shared/tile_object.h::TileObject.primitive_color",
-  "include/shared/tile_object.h::TileObject.tile_position",
   "include/shared/town_object.h::TownObjectRecord.animation_tables",
   "include/shared/town_object.h::TownObjectRecord.direction_index",
   "include/shared/town_object.h::TownObjectRecord.state_callback",
@@ -280,7 +277,6 @@
   "src/dungeon/monster/weadog/update_weadog_item_throw.c::S_func_80EF7000_2.unk_00",
   "src/dungeon/monster/weadog/update_weadog_item_throw.c::S_func_80EF7000_2.unk_04",
   "src/dungeon/monster/weadog/update_weadog_item_throw.c::S_func_80EF7000_2.unk_08",
-  "src/dungeon/player/item/dispatch_selected_item_use.c::S_80095538_1.unk_00",
   "src/dungeon/player/object/update_throw_carried_object.c::S_8008FA7C_3.unk_124",
   "src/dungeon/player/process_dungeon_menu_selection.c::S_80090C10_1.unk_00",
   "src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1",
@@ -311,6 +307,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after three generated views were deleted (the target selection record's halfword view and two scratch views of the actor placement routine).",
+ "reason": "Record the live union inventory after four views were removed: the reference sprite's tile pair and colour unions and the selection word's view (the static is the sprite record and the selection record), and a flame view deleted without a user.",
  "schema": 1
 }

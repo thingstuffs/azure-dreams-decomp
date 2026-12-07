@@ -48,7 +48,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
         transform->z.w.i = source->ground_height;
         effect_state->visibility = 1;
         effect_state->lifetime = 0x1E;
-        effect_state->source_sprite = (struct TileObject *)target;
+        effect_state->source_sprite = target;
         effect_state->target_position = target_position;
         effect_state->item = (DungeonItemEntry *)&effect_state->item_copy;
 

@@ -46,7 +46,7 @@ s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, 
     }
     if (object == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)object)->pending_item_action = value;
-        begin_mode_selected_item_action(object, &view_reference_entity.x.v, &reference_tile_object.frame_entry, 0);
+        begin_mode_selected_item_action(object, &view_reference_entity.x.v, &reference_tile_object, 0);
         return 0;
     }
     if ((u32) object <= 0x9FFFFFFFU) {

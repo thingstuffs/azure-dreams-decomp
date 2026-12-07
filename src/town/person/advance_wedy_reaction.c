@@ -8,16 +8,6 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
 
-typedef struct ReactionAccumulators {
-    s32 unk_00;
-    s32 unk_04;
-} ReactionAccumulators;   /* arg1 in advance_weedy_reaction */
-
-typedef struct ReactionFlagState {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ReactionFlagState;   /* arg2 in advance_weedy_reaction */
-
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
 void advance_weedy_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {
     accumulators->x.v = (s32) (accumulators->x.v + 0x40000);

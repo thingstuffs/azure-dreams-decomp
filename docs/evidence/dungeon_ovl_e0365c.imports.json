@@ -300,6 +300,15 @@
       "evidence": "docs/evidence/dungeon_ovl_e0365c.imports.json",
       "declaration": "include/shared/tile_object.h"
     },
+    "D_80082EA4": {
+      "symbol": "D_80082EA4",
+      "kind": "runtime_data",
+      "vma": 2148019876,
+      "view_bytes": 2,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_ovl_e0365c.imports.json",
+      "declaration": "include/shared/tile_object.h"
+    },
     "D_80083160": {
       "symbol": "D_80083160",
       "kind": "runtime_data",

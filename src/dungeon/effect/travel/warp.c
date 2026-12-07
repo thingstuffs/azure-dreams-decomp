@@ -39,18 +39,6 @@ typedef struct EventState {
     s16 timer22;
 } EventState;
 
-typedef struct DungeonObject {
-    u8 pad00[0xA6];
-    u16 countA6;
-    u8 colorA8;
-    u8 padA9;
-    u8 colorAA;
-    u8 padAB[0x49];
-    s32 resultF4;
-    u8 padF8[0xA];
-    u8 flag102;
-} DungeonObject;
-
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 decode_and_upload_image(void *, void *);
@@ -185,16 +173,6 @@ typedef struct S_819ACB28_5 {
     void * unk_08;
     void * unk_0C;
 } S_819ACB28_5;   /* source_node in advance_effect_phases */
-
-typedef struct CounterView {
-    u16 value;
-    u16 pad[5];
-} CounterView;
-
-typedef struct FlagsView {
-    s32 value;
-    s32 pad[2];
-} FlagsView;
 
 /* Follows the source sprite's offset and spawns the nine warp trail sprites, then brightens and fades
    the effect. */
@@ -353,7 +331,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
     Vec3u delta;
     Vec3u base;
     register ActorRecord *entity;
-    TileObject *source;
+    SpriteFrameState *source;
     u16 final_state;
     s32 index;
 
@@ -435,7 +413,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 
     case 3:
         source = &reference_tile_object;
-        if (resolve_record_orientation_or_fallback(((void *)source->sprite_source), source, &base, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(source->source, source, &base, 0) != 0) {
             spawn_warp_trail_sprites(
                 view_reference_entity.x.w.i + base.x,
                 view_reference_entity.y.w.i + base.y,
@@ -638,11 +616,6 @@ void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
 /* The follower copies only the colour word from the owner's sprite. */
-typedef struct RenderData {
-    u8 pad_00[0xC];
-    s32 color;
-} RenderData;
-
 /*
  * Copy the owner's position and colour; flag the follower for removal once the owner is marked for removal.
  *
@@ -675,11 +648,6 @@ void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPositi
 /* Render data the node's sprite member points at. */
 
 /* The follower's record (the object header precedes it). */
-
-typedef struct Rect {
-    s32 first;
-    s32 second;
-} Rect;
 
 
 /* Creates an object at its owner's position and initializes its sprite and angle. */
@@ -950,7 +918,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
     ObjectNodeHeader *objects[12];
     s32 piece_index;
     s16 *x_offsets;
-    TileObject *color_table;
+    SpriteFrameState *color_table;
     SpriteFrameState *sprite;
     LinkedWarpProjectileBody *effect_state;
     u8 *link_data;
@@ -1023,10 +991,10 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         effect_state->heading = heading;
         effect_state->piece_index = piece_index;
         effect_state->hits_left = 8;
-        color_first = color_table->tile_position.parts.tile_x;
+        color_first = color_table->tile_x;
         effect_state->current_tile.tile.x = color_first;
         effect_state->previous_tile.tile.x = color_first;
-        color_second = color_table->tile_position.parts.tile_y;
+        color_second = color_table->tile_y;
         effect_state->current_tile.tile.y = color_second;
         effect_state->previous_tile.tile.y = color_second;
         piece_index++;
@@ -1368,13 +1336,6 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
 
 
 /* Colour bytes of the effect's render data. */
-typedef struct EffectColor {
-    u8 pad[12];
-    u8 red;
-    u8 green;
-    u8 blue;
-} EffectColor;
-
 /* Fade the effect color and set flags when red falls below four. */
 void fade_warp_color_by_quarter(void *record, ObjectPosition *unused, SpriteFrameState *color) {
     u8 red;

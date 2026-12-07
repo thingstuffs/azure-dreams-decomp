@@ -140,8 +140,8 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (actor_flags & 0x20000) {
                     direction_offset = ((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) * 2;
-                    world_x = reference_tile_object.tile_position.parts.tile_x;
-                    world_y = reference_tile_object.tile_position.parts.tile_y;
+                    world_x = reference_tile_object.tile_x;
+                    world_y = reference_tile_object.tile_y;
                     x_offset = (void *)((u16)dir_step_x[direction_offset >> 1]);
                     y_offset = ((u16)dir_step_y[direction_offset >> 1]);
                     current_x = position->tile_x;
@@ -186,13 +186,13 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                         position->tile_x, position->tile_y,
                         (s16)(actor->ground_height - 0x20)) << 0x10) == 0)) {
                         if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-                            TileObject *world_origin;
+                            SpriteFrameState *world_origin;
 
                             world_origin = &reference_tile_object;
                             actor->facing = get_rounded_facing_and_rounding_flag(position->tile_x,
-                                position->tile_y, world_origin->tile_position.parts.tile_x, world_origin->tile_position.parts.tile_y, &motion->action_state_flags);
-                            if ((test_neighbor_position_relation(position->tile_x, position->tile_y, world_origin->tile_position.parts.tile_x,
-                                world_origin->tile_position.parts.tile_y) << 0x10) != 0) {
+                                position->tile_y, world_origin->tile_x, world_origin->tile_y, &motion->action_state_flags);
+                            if ((test_neighbor_position_relation(position->tile_x, position->tile_y, world_origin->tile_x,
+                                world_origin->tile_y) << 0x10) != 0) {
                                 actor_distance = get_actor_height_difference(primary_actor_record, actor);
                                 if (actor_distance < 0x81) {
                                     result = check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, position->tile_x, position->tile_y,

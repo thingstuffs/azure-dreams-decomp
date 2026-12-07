@@ -96,11 +96,6 @@ typedef struct S_800A504C_5 {
 } S_800A504C_5;
 
 /* record in advance_staged_entity_load */
-typedef struct S_800A504C_6 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800A504C_6;
-
 /* global_page in advance_staged_entity_load */
 typedef struct S_800A504C_7_pre {
     s16 unk_00;

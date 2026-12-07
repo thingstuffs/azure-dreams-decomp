@@ -360,11 +360,6 @@ typedef struct RadialEffectState {
     s32 color;
 } RadialEffectState __attribute__((packed));
 
-typedef struct RadialEffectNode {
-    ObjectNodeHeader header;
-    RadialEffectState body;
-} RadialEffectNode;
-
 void update_radial_effect(RadialEffectState *effect);
 void create_radial_effect_controller(s32 color);
 

@@ -51,7 +51,7 @@ void begin_multi_form_directional_script(void)
     dungeon_floor_flags |= 0x200000;
     object_state = NODE_BODY(active_object);
     direction = get_rounded_facing_and_rounding_flag(position_data->tile_x, position_data->tile_y,
-                              reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &unused_result);
+                              reference_tile_object.tile_x, reference_tile_object.tile_y, &unused_result);
     *(u16 *)(object_state + 0x2A) = direction;
     direction >>= 7;
     beldo_script_timer = 0;

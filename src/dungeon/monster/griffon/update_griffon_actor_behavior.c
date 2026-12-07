@@ -340,7 +340,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
             update_actor_status_and_mp(actor_data);
             return;
         }
-        if ((object->tile_x == reference_tile_object.tile_position.parts.tile_x && object->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((object->tile_x == reference_tile_object.tile_x && object->tile_y == reference_tile_object.tile_y)) {
             choose_griffon_move(actor, position, object, actor_data);
             return;
         }
@@ -382,7 +382,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
                 ActorRecord *player;
                 s16 facing;
 
-                facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(object->tile_x),(s16)(object->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(object->tile_x),(s16)(object->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                     &distance));
                 player = primary_actor_record;
                 actor_data->facing = facing;
@@ -417,8 +417,8 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
 
                 if ((test_neighbor_position_relation(
                         object->tile_x, object->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(object->tile_x),(s16)(object->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(object->tile_x),(s16)(object->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &distance));
                 }
             }
@@ -648,13 +648,13 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -668,11 +668,11 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_movement_clearance_and_height((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -698,11 +698,11 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -764,7 +764,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1066,7 +1066,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         }
     } else if (!(actor_flags & 0x410)) {
         if (actor_flags & 0x20000) {
-            actor->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+            actor->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                 &direction_aux));
         }
     }
@@ -1689,7 +1689,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                 update_actor_status_and_mp(actor);
                 on_actor_status_updated(actor);
                 if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                    TileObject *room_base;
+                    SpriteFrameState *room_base;
                     s32 room_id;
                     room_base = &reference_tile_object;
                     room_id = sprite->room_index;

@@ -141,7 +141,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *player;
+                SpriteFrameState *player;
                 player = &reference_tile_object;
                 floor = ((sprite_in->room_index));
                 if ((floor == player->room_index && floor >= 0) || get_tile_chebyshev_distance(player, sprite_in) < 2) {
@@ -198,12 +198,12 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
 }
 
 /* Updates the actor's directional animation and advances its action state. */
-void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosition *context, SpriteFrameState *animation, T_80175574_Obj3 *actor)
+void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *actor)
 {
     unsigned long frame_index;
     u8 *frame;
 
-    switch (controller->state9b) {
+    switch (controller->action_phase) {
     case 0:
         if (!(animation->flags & 0xE000)) {
             return;
@@ -215,12 +215,12 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
         }
         {
 
-            switch (actor->kind48) {
+            switch (actor->carried_item.subtype) {
             default:
                 break;
             case 13:
                 (animation->frameTable) = troll_kind13_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind13_direction_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -228,7 +228,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 14:
                 (animation->frameTable) = troll_kind14_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind14_direction_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -236,7 +236,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 15:
                 (animation->frameTable) = troll_kind15_direction_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind15_direction_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -244,7 +244,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             }
         }
-        controller->state9b++;
+        controller->action_phase++;
         return;
 
     case 1:
@@ -252,7 +252,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
         u8 *dir_table;
         void *current_table;
 
-        switch (actor->kind48) {
+        switch (actor->carried_item.subtype) {
         default:
             break;
         case 13:
@@ -260,7 +260,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind13_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -272,7 +272,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind14_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -284,7 +284,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind15_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -294,11 +294,11 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
         }
     }
 
-        if (actor->flag25 != 0) {
-            switch (actor->kind48) {
+        if (actor->mp != 0) {
+            switch (actor->carried_item.subtype) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -306,7 +306,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 14:
                 (animation->frameTable) = troll_kind14_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -314,7 +314,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 15:
                 (animation->frameTable) = troll_kind15_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -325,7 +325,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             if (g_dungeon_status.flags & 0x1000) {
                 return;
             }
-            if (actor->value64 != 0) {
+            if (actor->hp_delta != 0) {
                 if (begin_ready_actor_directional_action(controller, context, animation, 0) != 0) {
                     return;
                 }
@@ -334,10 +334,10 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 return;
             }
             {
-                s32 actor_flags = ((ActorRecord *)actor)->flags1C;
+                s32 actor_flags = actor->flags1C;
 
                 if (actor_flags & 0x100) {
-                    begin_pushed_actor_move((ActorRecord *)controller, context, animation, (ActorRecord *)actor);
+                    begin_pushed_actor_move(controller, context, animation, actor);
                     return;
                 }
                 if (actor_flags & 0x80000) {
@@ -346,7 +346,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                     return;
                 }
             }
-            if (actor->flag6d == 0) {
+            if (actor->pending_turn_updates == 0) {
                 return;
             }
             if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
@@ -357,13 +357,13 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if (actor->flag25 == 0) {
+            if (actor->mp == 0) {
                 return;
             }
-            switch (actor->kind48) {
+            switch (actor->carried_item.subtype) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -371,7 +371,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 14:
                 (animation ->frameTable) = troll_kind14_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -379,7 +379,7 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 15:
                 (animation ->frameTable) = troll_kind15_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
                 frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -395,7 +395,7 @@ increment_counter:
             counter_base->activity_counts.parts.pending_action_count++;
         }
 increment_state:
-        controller->state9b++;
+        controller->action_phase++;
         return;
 
     case 2:
@@ -407,7 +407,7 @@ increment_state:
 
             counter_base->activity_counts.parts.pending_action_count--;
         }
-        controller->field8c = update_troll_behavior;
+        controller->unk_8C.handler = update_troll_behavior;
         return;
 
     default:
@@ -419,7 +419,7 @@ increment_state:
  * Selects Troll's normal or status frames for item kinds 13-15 and current MP, then updates
  * movement and floor traps.
  */
-void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)
+void update_directional_action_display(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)
 {
     SpriteFrameState *display = display_arg;
     ActorRecord *state = state_arg;
@@ -481,7 +481,7 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
 
     if (update_actor_transform_from_parent(actor, context, display, state) != 0) {
         if ((check_actor_floor_trap(display, state) << 16) > 0) {
-            actor->field8c = update_troll_behavior;
+            actor->unk_8C.handler = update_troll_behavior;
         }
         return;
     }

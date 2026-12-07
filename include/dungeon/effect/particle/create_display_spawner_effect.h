@@ -5,8 +5,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 struct TransitionState;
-typedef struct { u16 x, y, w, h; } Rect16;
-typedef struct { Rect16 rect[8]; } RectTable;
 #include "dungeon/effect/particle/display_copy_records.h"
 struct FreeSlotDisplayEffectBody;
 struct DisplaySpawnerEffectBody;

@@ -5,20 +5,8 @@
 #include "town/menu.h"
 #include "town/data.h"
 
-typedef struct SpriteFields {
-    u32 pad0;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-} SpriteFields;
-
-typedef struct DisplayPair {
-    u32 pad0;
-    SpriteFields *src;
-} DisplayPair;
-
 #include "town/menu/catalog_scroll_data.h"
-extern DisplayPair *D_80129748;
+extern ItemMenuPart *D_80129748;
 
 /* Select the town object's digit graphic and adjust its display offset for width. */
 void refresh_catalog_primary_detail(CatalogDisplay *obj)
@@ -32,5 +20,5 @@ void refresh_catalog_primary_detail(CatalogDisplay *obj)
         obj->parts.nodes[7]->handler = catalog_detail_pages[obj->selected_entry / 16];
     }
 
-    D_80129748->src->f8 = (5 - catalog_glyphs[obj->selected_entry].detail_value) * 6 + 0xD2;
+    D_80129748->position->x = (5 - catalog_glyphs[obj->selected_entry].detail_value) * 6 + 0xD2;
 }

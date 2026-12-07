@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "dungeon/item.h"
 #include "engine/graphics.h"
@@ -33,8 +34,8 @@ void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, SpriteFrameS
         s32 field_value;
         register s32 action_arg;
 
-        if (reference_tile_object.selected_item != 0) {
-            lookup_result = get_item_slot_number((DungeonItemEntry *)(unsigned long)reference_tile_object.selected_item);
+        if (selected_item_record_alias.item != NULL) {
+            lookup_result = get_item_slot_number(selected_item_record_alias.item);
             action_obj = obj;
             action_kind = 0x68;
             field_value = obj->unk_8A;

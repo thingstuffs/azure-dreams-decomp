@@ -39,27 +39,6 @@ typedef struct
     s16 f16;
 }
 S_8005BBFC_rec;
-typedef struct
-{
-    s32 f00;
-    s32 f04;
-    s16 f08;
-    u16 f0a;
-    s16 f0c;
-    s16 f0e;
-    u8 pad10[6];
-    s16 f16;
-    s16 f18;
-    u8 pad1a[2];
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    u8 pad28[0x12];
-    u16 f3a;
-    u16 f3c;
-    u8 pad3e[2];
-}
-S_8005BBFC_req;
 extern S_80086A40 audio_bank_slots[16];
 /* Starts a channel voice with sample, pitch, envelope, and panned volume settings. */
 s32 start_voice_on_channel(channel_arg, bank_arg, program_arg, tone_arg, note_arg, fine_note_arg, left_gain_arg, right_gain_arg)
@@ -72,7 +51,7 @@ s16 fine_note_arg;
 u16 left_gain_arg;
 u16 right_gain_arg;
 {
-    S_8005BBFC_req voice_request;
+    SpuVoiceAttr_ voice_request;
     u16 program;
     u16 left_gain;
     u16 right_gain;
@@ -142,25 +121,25 @@ u16 right_gain_arg;
                 }
                 while (sample < sample_index);
             }
-            voice_request.f04 = 0x701EF;
-            voice_request.f0c = 0;
-            voice_request.f0e = 0;
-            voice_request.f00 = audio_voice_masks[channel];
+            voice_request.mask = 0x701EF;
+            voice_request.volmode.left = 0;
+            voice_request.volmode.right = 0;
+            voice_request.voice = audio_voice_masks[channel];
             left_volume <<= 3;
-            voice_request.f1c = audio_bank_slots[(s16) bank].f10 + left_volume;
+            voice_request.addr = audio_bank_slots[(s16) bank].f10 + left_volume;
             adsr1 = tone_data->f10;
-            voice_request.f3a = adsr1;
+            voice_request.adsr1 = adsr1;
             audio_voice_records[channel].adsr1 = adsr1;
             adsr2 = tone_data->f12;
-            voice_request.f3c = adsr2;
+            voice_request.adsr2 = adsr2;
             audio_voice_records[channel].adsr2 = adsr2;
             if (tone_data->f10 & 0x80) {
-                voice_request.f24 = 5;
+                voice_request.a_mode = 5;
             }
             else {
-                voice_request.f24 = 1;
+                voice_request.a_mode = 1;
             }
-            voice_request.f20 = voice_request.f1c;
+            voice_request.loop_addr = voice_request.addr;
             audio_voice_records[channel].center_note = tone_data->f04;
             audio_voice_records[channel].center_fine = tone_data->f05;
             audio_voice_records[channel].pitch_bend_down = tone_data->f0c;
@@ -203,15 +182,15 @@ u16 right_gain_arg;
             right_scaled = right_volume * ((s16) right_gain);
             audio_voice_records[channel].left_volume = (s16) (left_scaled >> 7);
             audio_voice_records[channel].right_volume = (u16) (right_scaled >> 7);
-            voice_request.f08 = (s16) audio_voice_records[channel].left_volume;
-            voice_request.f0a = audio_voice_records[channel].right_volume;
-            voice_request.f16 = note_pitch;
+            voice_request.volume.left = (s16) audio_voice_records[channel].left_volume;
+            voice_request.volume.right = audio_voice_records[channel].right_volume;
+            voice_request.note = note_pitch;
 
             if (tone_data->f05 != 0) {
-                voice_request.f18 = (((u8 *) tone_data)[-0x1C] << 8) | (0x7F - tone_data->f05);
+                voice_request.sample_note = (((u8 *) tone_data)[-0x1C] << 8) | (0x7F - tone_data->f05);
             }
             else {
-                voice_request.f18 = tone_data->f05 | (tone_data->f04 << 8);
+                voice_request.sample_note = tone_data->f05 | (tone_data->f04 << 8);
             }
             apply_voice_attributes_and_key_on(&voice_request);
             if (tone_data->f01 & 4) {

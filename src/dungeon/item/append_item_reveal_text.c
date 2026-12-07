@@ -6,11 +6,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 
-typedef struct DungeonState {
-    u8 pad[0x1C];
-    u32 flags;
-} DungeonState;
-
 typedef struct Object {
     u8 pad[3];
     u8 flags;

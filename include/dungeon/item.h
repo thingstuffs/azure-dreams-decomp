@@ -23,10 +23,7 @@ typedef struct RadialParticleBurstBody {
 } RadialParticleBurstBody;
 
 typedef struct ViewColorFlashState {
-    u8 target_red;
-    u8 target_green;
-    u8 target_blue;
-    u8 pad_03;
+    SpriteColor target; /* target tint: the creator stores the packed word, the fade reads red, green and blue */
     s16 phase;
     s16 frames_remaining;
 } ViewColorFlashState;
@@ -91,14 +88,13 @@ s32 use_item_to_restore_eyesight(ActorRecord *entity, DungeonItemEntry *item, s1
 
 void apply_monster_koyaw_data(s32 flags, s8 *dst);
 
-struct ovl_1830850_81811168_DungeonObj81811168;
 struct Object;
 s32 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
 void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
 struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
-struct ovl_1830850_81811168_DungeonObj81811168 *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
+struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct Object *object, u8 *input_value);
 void store_random_nibble(void);

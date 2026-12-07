@@ -52,7 +52,7 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
         }
     } else {
         message_pos = get_unused_text_buffer();
-        entity_state = (DungeonMenuItemSelection *)&reference_tile_object.selected_item;
+        entity_state = &selected_item_record_alias;
         saved_message_pos = message_pos;
         message_pos = expand_text_control_codes(identify_item_middle_text, append_item_name_with_value(entity_state->secondary_item, message_pos));
         entity_state->secondary_item->flags &= 0x7F;

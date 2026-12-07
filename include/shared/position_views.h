@@ -34,12 +34,4 @@ typedef struct MotionDeltaView {
     int velocity_z; /* height increment per motion update, in 16.16 world units */
 } MotionDeltaView;
 
-/* Unsigned dungeon status flags and pending action count; the legacy view name is retained. */
-typedef struct UnsignedPositionXZView {
-    unsigned char pad_00[2];
-    unsigned short flags;
-    unsigned char pad_04[6];
-    unsigned short pending_action_count;
-} UnsignedPositionXZView;
-
 #endif

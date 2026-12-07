@@ -117,7 +117,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
             update_actor_status_and_mp(status);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_arachne_move(actor, context, sprite, status);
             return;
         }
@@ -164,7 +164,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
 
                 direction = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_aux);
                 global_actor = primary_actor_record;
                 status->facing = direction;
@@ -202,11 +202,11 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
             if (!(status->flags1C & 0x430)) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
-                    sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                    reference_tile_object.tile_position.parts.tile_y) != 0) {
+                    sprite->tile_y, reference_tile_object.tile_x,
+                    reference_tile_object.tile_y) != 0) {
                     status->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
             }

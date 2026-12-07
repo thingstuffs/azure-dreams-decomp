@@ -153,7 +153,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         if (entity_flags & 0x20000) {
             entity->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, direction_work);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, direction_work);
         }
     }
     action->unk_8C.address = update_creature_animation_action;

@@ -4,12 +4,6 @@
 #include "sdk/libgte.h"
 #include "town/minigame.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Vec3s;
 
 
 extern void create_paired_vector_color_effect(void *, void *, void *, TownCollectionSequence *);
@@ -17,9 +11,9 @@ extern void create_paired_vector_color_effect(void *, void *, void *, TownCollec
 /* Draws three depth layers of a rotating four-corner effect with complementary grayscale colors. */
 void create_rotating_layered_line_cage(TownCollectionSequence *effect)
 {
-    Vec3s edge[2];
-    Vec3s corner[4];
-    Vec3s center;
+    CollectionLineVector edge[2];
+    CollectionLineVector corner[4];
+    CollectionLineVector center;
     s32 color[2];
     s32 index;
     s32 layer;

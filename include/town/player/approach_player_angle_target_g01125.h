@@ -10,15 +10,6 @@ struct TownPlayerRecord;
 #include "shared/entity.h"
 
 
-typedef struct S_8009A81C_0 {
-    u8 pad_00[0x4];
-    void (*unk_04)(void);
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x2A];
-    s16 unk_36;
-    s16 unk_38;
-} S_8009A81C_0;
 
 /* Registered code-address alias for update_player_countdown_values. */
 

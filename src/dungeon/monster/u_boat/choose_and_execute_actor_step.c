@@ -112,14 +112,14 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         if (!(actor->action_flags & 0x8000)) {
             if (movement_flags & 0x20000) {
             s16 path_angle;
-            TileObject *path_center;
+            SpriteFrameState *path_center;
             u8 *path_work;
 
             path_center = &reference_tile_object;
             direction = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
-            target_x = path_center->tile_position.parts.tile_x +
+            target_x = path_center->tile_x +
                        (u16)dir_step_x[direction];
-            target_y = path_center->tile_position.parts.tile_y +
+            target_y = path_center->tile_y +
                        (u16)dir_step_y[direction];
 
             if ((position->tile_x == (u16)target_x) &&
@@ -137,14 +137,14 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
             if ((call_result << 16) <= 0) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x,
-                    reference_tile_object.tile_position.parts.tile_y, path_work);
+                    reference_tile_object.tile_x,
+                    reference_tile_object.tile_y, path_work);
             }
 
             work_value = test_neighbor_position_relation(
                 position->tile_x, position->tile_y,
-                reference_tile_object.tile_position.parts.tile_x,
-                reference_tile_object.tile_position.parts.tile_y);
+                reference_tile_object.tile_x,
+                reference_tile_object.tile_y);
             attempt = 0;
             if ((work_value << 16) != 0) {
                 limit_turn = 1;
@@ -175,17 +175,17 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
             }
 
             if (actor->flags1C & 0x20000) {
-                TileObject *move_center;
+                SpriteFrameState *move_center;
 
                 move_center = &reference_tile_object;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
-                    move_center->tile_position.parts.tile_x, move_center->tile_position.parts.tile_y,
+                    move_center->tile_x, move_center->tile_y,
                     &work_data->action_state_flags);
 
                 if ((test_neighbor_position_relation(
                         position->tile_x, position->tile_y,
-                        move_center->tile_position.parts.tile_x, move_center->tile_position.parts.tile_y) << 16) != 0) {
+                        move_center->tile_x, move_center->tile_y) << 16) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         if ((check_diagonal_side_height(
                                 ((actor->facing >> 9) & 0xFFFF),
@@ -273,8 +273,8 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
             break;
         }
         if (attempt == 0) {
-            if (reference_tile_object.tile_position.parts.tile_x != position->tile_x ||
-                reference_tile_object.tile_position.parts.tile_y != position->tile_y) {
+            if (reference_tile_object.tile_x != position->tile_x ||
+                reference_tile_object.tile_y != position->tile_y) {
                 if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
                     return;
                 }

@@ -17,13 +17,6 @@ typedef struct Sprite {
     s16 scale_x;
 } Sprite;
 
-typedef struct Object {
-    u8 pad0[8];
-    IntVector3 *position;
-    Sprite *sprite;
-    void (*callback)(void);
-} Object;
-
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"

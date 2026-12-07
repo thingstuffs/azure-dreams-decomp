@@ -5,22 +5,9 @@
 #include "town/menu.h"
 #include "town/data.h"
 
-typedef struct {
-    u32 pad0;
-    u16 f4;
-    u16 f6;
-    s16 f8;
-    u16 fA;
-} SpriteFields;
-
-typedef struct {
-    u32 pad0;
-    SpriteFields *src;
-} DisplayPair;
-
 #include "town/menu/catalog_scroll_data.h"
 extern u8 D_80126A0D[16];
-extern DisplayPair *D_80129780[3];
+extern ItemMenuPart *D_80129780[3];
 
 /* Select the town object's image and update its sprite field from the image entry. */
 void refresh_catalog_secondary_detail(CatalogDisplay *town_obj)
@@ -35,6 +22,6 @@ void refresh_catalog_secondary_detail(CatalogDisplay *town_obj)
         town_obj->parts.nodes[21]->handler = catalog_detail_pages[t >> 4];
     }
 
-    D_80129780[0]->src->f8 =
+    D_80129780[0]->position->x =
         (s16)(((5 - catalog_glyphs[town_obj->previous_entry].detail_value) * 6) + 0xD2);
 }

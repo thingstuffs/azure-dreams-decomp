@@ -31,7 +31,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
-        begin_deferred_item_action(entity, &view_reference_entity.x.v, &reference_tile_object.frame_entry, entity);
+        begin_deferred_item_action(entity, &view_reference_entity.x.v, &reference_tile_object, entity);
         return 0;
     }
     if (((u32) (entity->species - 1) < 0x2EU) && ((u32) entity <= 0x9FFFFFFFU)) {

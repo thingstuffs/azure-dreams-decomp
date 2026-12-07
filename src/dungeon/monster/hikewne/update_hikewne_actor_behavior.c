@@ -129,7 +129,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             update_actor_status_and_mp(stats);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_hikewne_move(actor_arg, context_arg, sprite, stats);
             return;
         }
@@ -177,7 +177,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         case 6:
             angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             owner = primary_actor_record;
             stats->facing = angle;
             if (owner->action_id == 0x11) {
@@ -221,12 +221,12 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
         if ((s16)test_neighbor_position_relation(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) == 0) {
+                reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
             return;
         }
         stats->facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
     }
 #undef actor_arg
 #undef context_arg

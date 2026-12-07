@@ -90,12 +90,12 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     s32 ally_offset;
     s32 behavior;
     u8 behavior_byte;
-    TileObject *idle_player_pos;
-    TileObject *follow_player_pos;
-    TileObject *assist_player_pos;
-    TileObject *near_player_pos;
-    TileObject *ranged_player_pos;
-    TileObject *flee_player_pos;
+    SpriteFrameState *idle_player_pos;
+    SpriteFrameState *follow_player_pos;
+    SpriteFrameState *assist_player_pos;
+    SpriteFrameState *near_player_pos;
+    SpriteFrameState *ranged_player_pos;
+    SpriteFrameState *flee_player_pos;
     u8 *neighbor;
     u8 *target;
     void *target_data;
@@ -200,7 +200,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                 (creature->facing) = get_rounded_facing_and_rounding_flag(
                                     position->tile_x, position->tile_y,
-                                    idle_player_pos->tile_position.parts.tile_x, idle_player_pos->tile_position.parts.tile_y, &slot_or_distance);
+                                    idle_player_pos->tile_x, idle_player_pos->tile_y, &slot_or_distance);
                                 player_target = primary_actor_record;
                                 result = 4;
                                 creature->target = player_target;
@@ -288,7 +288,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                 target_direction = get_rounded_facing_and_rounding_flag(
                                     position->tile_x, position->tile_y,
-                                    follow_player_pos->tile_position.parts.tile_x, follow_player_pos->tile_position.parts.tile_y, &slot_or_distance);
+                                    follow_player_pos->tile_x, follow_player_pos->tile_y, &slot_or_distance);
                                 player_target = primary_actor_record;
                                 (creature->facing) = target_direction;
                                 creature->target = player_target;
@@ -375,7 +375,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                     creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                     target_direction = get_rounded_facing_and_rounding_flag(
                                         position->tile_x, position->tile_y,
-                                        assist_player_pos->tile_position.parts.tile_x, assist_player_pos->tile_position.parts.tile_y, &slot_or_distance);
+                                        assist_player_pos->tile_x, assist_player_pos->tile_y, &slot_or_distance);
                                     player_target = primary_actor_record;
                                     (creature->facing) = target_direction;
                                     creature->target = player_target;
@@ -438,7 +438,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                             creature->action_flags = action_code;
                                             (creature->facing) = get_rounded_facing_and_rounding_flag(
                                                 position->tile_x, position->tile_y,
-                                                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &action_or_flags);
+                                                reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                                             return 3;
                                         }
                                     }
@@ -549,7 +549,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     creature->action_flags = 0x8008;
     (creature->facing) = get_rounded_facing_and_rounding_flag(
         position->tile_x, position->tile_y,
-        near_player_pos->tile_position.parts.tile_x, near_player_pos->tile_position.parts.tile_y, &action_or_flags);
+        near_player_pos->tile_x, near_player_pos->tile_y, &action_or_flags);
     return 1;
 
     case MONSTER_GOLEM:
@@ -588,7 +588,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     creature->action_flags = 0x8009;
     (creature->facing) = get_rounded_facing_and_rounding_flag(
         position->tile_x, position->tile_y,
-        ranged_player_pos->tile_position.parts.tile_x, ranged_player_pos->tile_position.parts.tile_y, &action_or_flags);
+        ranged_player_pos->tile_x, ranged_player_pos->tile_y, &action_or_flags);
     return 5;
 
     case MONSTER_TYRANT:
@@ -608,7 +608,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     creature->action_flags = 0x8009;
     (creature->facing) = get_rounded_facing_and_rounding_flag(
         position->tile_x, position->tile_y,
-        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &action_or_flags);
+        reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
     return 5;
 
     case MONSTER_WEADOG:
@@ -630,7 +630,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                 creature->action_flags = 0x8009;
                 (creature->facing) = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &action_or_flags);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                 return 5;
             }
         }
@@ -805,7 +805,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         if ((s16)get_tile_chebyshev_distance(position, flee_player_pos) == 1) {
             (creature->facing) = get_rounded_facing_and_rounding_flag(
                 position->tile_x, position->tile_y,
-                flee_player_pos->tile_position.parts.tile_x, flee_player_pos->tile_position.parts.tile_y, &creature->action_state_flags) + 0x800;
+                flee_player_pos->tile_x, flee_player_pos->tile_y, &creature->action_state_flags) + 0x800;
         }
     }
     creature->action_flags = 0x800B;
@@ -889,7 +889,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     }
     (creature->facing) = get_rounded_facing_and_rounding_flag(
         position->tile_x, position->tile_y,
-        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &creature->action_state_flags);
+        reference_tile_object.tile_x, reference_tile_object.tile_y, &creature->action_state_flags);
     goto return_wait;
 
     case MONSTER_GLACIER:
@@ -901,7 +901,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         break;
     }
     {
-        TileObject *player_pos = &reference_tile_object;
+        SpriteFrameState *player_pos = &reference_tile_object;
         u16 height;
         if (check_row_column_or_diagonal_alignment(position, player_pos) == 0) {
             break;
@@ -912,7 +912,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         }
         height = creature->ground_height;
         scan_index = 0;
-        direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos->tile_position.parts.tile_x, player_pos->tile_position.parts.tile_y, &action_or_flags) >> 9) & 7;
+        direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos->tile_x, player_pos->tile_y, &action_or_flags) >> 9) & 7;
         tile_x = position->tile_x;
         tile_y = position->tile_y;
         if ((distance << 16) > 0) {
@@ -1036,9 +1036,9 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     }
     {
         s16 *tile_flags_out = &action_or_flags;
-        TileObject *player_pos = &reference_tile_object;
+        SpriteFrameState *player_pos = &reference_tile_object;
         u16 player_direction;
-        player_direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos->tile_position.parts.tile_x, player_pos->tile_position.parts.tile_y, tile_flags_out) >> 9) & 7;
+        player_direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos->tile_x, player_pos->tile_y, tile_flags_out) >> 9) & 7;
         direction = player_direction;
         if ((get_offset_map_cell_value_and_flags(position->tile_x, position->tile_y, player_direction, tile_flags_out) << 16) == 0) {
             break;
@@ -1099,7 +1099,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     creature->action_flags = 0x8009;
                     (creature->facing) = get_rounded_facing_and_rounding_flag(
                         position->tile_x, position->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &action_or_flags);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                     return 5;
                 }
             }

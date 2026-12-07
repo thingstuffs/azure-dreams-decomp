@@ -14,13 +14,6 @@ typedef struct {
     u32 words[6];
 } Copy24;
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Vec3u16;
-
-
 typedef struct S_80175D04_0 {
     u8 pad_00[0x2A];
     u16 unk_2A;
@@ -40,7 +33,7 @@ typedef struct S_80175D04_1 {
 void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_pos, SpriteFrameState *source)
 {
     Copy24 target_pos;
-    Vec3u16 source_offset;
+    SVECTOR source_offset;
     u16 direction_bits;
     s32 direction_offset;
     s16 axis_step;
@@ -81,15 +74,15 @@ void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_po
         (*(Copy24 *)((u8 *)object + 0x24)) = *start_pos;
         motion = NODE_BODY(object);
 
-        source_offset.z = 0;
-        source_offset.y = 0;
-        source_offset.x = 0;
+        source_offset.vz = 0;
+        source_offset.vy = 0;
+        source_offset.vx = 0;
         if (resolve_record_orientation_or_fallback(source->source, source, &source_offset, 1) != 0) {
-            motion->path.x.w.i += source_offset.x;
+            motion->path.x.w.i += source_offset.vx;
             child_pos->x.w.i = motion->path.x.w.i;
-            motion->path.y.w.i += source_offset.y;
+            motion->path.y.w.i += source_offset.vy;
             child_pos->y.w.i = motion->path.y.w.i;
-            motion->path.z.w.i += source_offset.z;
+            motion->path.z.w.i += source_offset.vz;
             child_pos->z.w.i = motion->path.z.w.i;
         }
 

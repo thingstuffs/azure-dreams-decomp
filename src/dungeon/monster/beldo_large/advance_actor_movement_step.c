@@ -122,14 +122,14 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                 s16 target_x;
                 s32 target_y;
                 s16 new_angle;
-                TileObject *target;
+                SpriteFrameState *target;
 
                 target = &reference_tile_object;
                 direction = (actor->approach_direction +
                              ((s32)(((u16)primary_actor_record->facing) << 16) >> 25)) & 7;
-                target_x = target->tile_position.parts.tile_x +
+                target_x = target->tile_x +
                            (u16)dir_step_x[direction];
-                target_y = target->tile_position.parts.tile_y +
+                target_y = target->tile_y +
                            (u16)dir_step_y[direction];
                 if ((position->tile_x == (u16)target_x) &&
                     (position->tile_y == (u16)target_y)) {
@@ -141,20 +141,20 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                                           target_x, (s16)target_y, &movement_in->action_state_flags);
                 actor->facing = new_angle;
                 if ((check_movement_clearance_and_height(new_angle, position, actor, 0x20) << 16) <= 0) {
-                    TileObject *retry_target = &reference_tile_object;
+                    SpriteFrameState *retry_target = &reference_tile_object;
 
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         position->tile_x, position->tile_y,
-                        retry_target->tile_position.parts.tile_x, retry_target->tile_position.parts.tile_y,
+                        retry_target->tile_x, retry_target->tile_y,
                         &movement_in->action_state_flags);
                 }
                 {
-                    TileObject *check_target = &reference_tile_object;
+                    SpriteFrameState *check_target = &reference_tile_object;
 
                     if ((test_neighbor_position_relation(position->tile_x,
                         position->tile_y,
-                                       check_target->tile_position.parts.tile_x,
-                                       check_target->tile_position.parts.tile_y) << 16) != 0) {
+                                       check_target->tile_x,
+                                       check_target->tile_y) << 16) != 0) {
                         near_target = 1;
                     }
                 }
@@ -181,12 +181,12 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                 return;
             }
             if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-                TileObject *target = &reference_tile_object;
+                SpriteFrameState *target = &reference_tile_object;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
-                    target->tile_position.parts.tile_x, target->tile_position.parts.tile_y, &movement_in->action_state_flags);
+                    target->tile_x, target->tile_y, &movement_in->action_state_flags);
                 if ((test_neighbor_position_relation(position->tile_x, position->tile_y,
-                                   target->tile_position.parts.tile_x, target->tile_position.parts.tile_y) << 16) != 0) {
+                                   target->tile_x, target->tile_y) << 16) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         path_result = check_diagonal_side_height(
                             (actor->facing >> 9) & 0xFFFF,
@@ -252,7 +252,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
             break;
         }
         if (attempt == 0) {
-            if (((reference_tile_object.tile_position.parts.tile_x != position->tile_x || reference_tile_object.tile_position.parts.tile_y != position->tile_y))
+            if (((reference_tile_object.tile_x != position->tile_x || reference_tile_object.tile_y != position->tile_y))
                 &&
                 ((s16)check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0)) {
                 return;

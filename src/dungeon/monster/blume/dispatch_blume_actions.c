@@ -128,7 +128,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             update_actor_status_and_mp(status_in);
             return;
         }
-        if ((sprite_in->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite_in->tile_x == reference_tile_object.tile_x && sprite_in->tile_y == reference_tile_object.tile_y)) {
             set_action_sprite_frame(actor_in, actor_data_in, sprite_in, status_in);
             return;
         }
@@ -175,7 +175,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
         case 7:
             facing = get_rounded_facing_and_rounding_flag(
                 sprite_in->tile_x, sprite_in->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             player = primary_actor_record;
             status_in->facing = facing;
             if (player->action_id == 0x11) {
@@ -204,10 +204,10 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             if (!(status_flags & 0x430)) {
                 if ((s16)test_neighbor_position_relation(
                         sprite_in->tile_x, sprite_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     status_in->facing = get_rounded_facing_and_rounding_flag(
                         sprite_in->tile_x, sprite_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 }
             }
         }

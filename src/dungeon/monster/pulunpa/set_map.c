@@ -118,7 +118,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
             update_actor_status_and_mp(creature);
             return;
         }
-        if (((S_80173B98_2 *)sprite)->unk_24 == reference_tile_object.tile_position.word) {
+        if (((S_80173B98_2 *)sprite)->unk_24 == reference_tile_position_alias) {
             choose_heading_and_advance_actor(actor, context, sprite, creature);
             return;
         }
@@ -177,9 +177,9 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
         if (tile_index >= 0 && (dungeon_rooms[tile_index].flags & 2)) {
         } else if (!(status_flags & 0x430)) {
             if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10) != 0) {
+                reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
                 creature->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                    sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             }
         }
     }

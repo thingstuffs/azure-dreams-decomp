@@ -959,7 +959,7 @@ void process_global_buffer_and_submit(void) {
 void update_packed_map_levels(void) {
     TransitionWords map_params;
     MapGrid *grid;
-    TileObject *obj;
+    SpriteFrameState *obj;
     DungeonRoom *room;
     DungeonGenerationCell *tile;
     u8 *cell;
@@ -1006,8 +1006,8 @@ void update_packed_map_levels(void) {
         }
     } else {
         for (n = 7; n >= 0; n--) {
-            x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[n];
-            y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[n];
+            x = reference_tile_object.tile_x + dir_step_x[n];
+            y = reference_tile_object.tile_y + dir_step_y[n];
             index = (y << grid->shiftX) + x;
             tile = &generation_cells[index];
             if (tile->kind != 0 && tile->kind != 3) {

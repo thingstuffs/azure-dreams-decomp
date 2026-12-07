@@ -6,29 +6,11 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 
-typedef struct {
-    u8 pad_00_8c[0x8c];
-    u8 *action_handler;
-    u8 pad_90_96[6];
-    u16 action_timer;
-    u8 pad_98_9b[3];
-    u8 action_phase;
-} S810AF65C_0;
-
-typedef struct {
-    u8 pad_00_1c[0x1c];
-    s32 state_flags;
-    u8 pad_20_28[8];
-    u8 hp;
-    u8 pad_29_6a[0x41];
-    u16 movement_facing;
-} S810AF65C_3;
-
 #include "dungeon/monster/maximum.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
-void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *motion,
-                   SpriteFrameState *tile, S810AF65C_3 *actor) {
+void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *motion,
+                   SpriteFrameState *tile, ActorRecord *actor) {
     s32 timer;
     s32 direction;
     s32 state;
@@ -38,7 +20,7 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
     s32 velocity_y;
     s32 biased_y;
 
-    timer = animation->action_timer - 1;
+    timer = (u16)animation->action_timer - 1;
     direction = ((u16)actor->movement_facing >> 9) & 7;
     state = animation->action_phase;
     animation->action_timer = timer;
@@ -62,13 +44,13 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
         }
                         /* fall through */
     case 1:
-        if ((s16)animation->action_timer > 0) {
+        if (animation->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         move_ticks = 5;
-        if ((actor->state_flags & 0x228) != 0) {
+        if ((actor->flags1C & 0x228) != 0) {
             move_ticks = 8;
         }
         animation->action_timer = move_ticks;
@@ -86,7 +68,7 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
     case 2:
         motion->velocity_x.v = motion->velocity_x.v - (dir_step_x[direction] << 15);
         motion->velocity_y.v = motion->velocity_y.v - (dir_step_y[direction] << 15);
-        if ((s16)animation->action_timer != 0) {
+        if (animation->action_timer != 0) {
             return;
         }
         if (actor->hp == 0) {
@@ -112,7 +94,7 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
             tile_y = tile->tile_y << 6;
             origin_y = motion->y.w.i - 0x20;
             motion->velocity_y.v = (tile_y - origin_y) << 15;
-            if ((s16)animation->action_timer > 0) {
+            if (animation->action_timer > 0) {
                 return;
             }
         }
@@ -123,7 +105,7 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7fffffff;
         }
-        animation->action_handler = maximum_action_continuation_address;
+        animation->unk_8C.address = maximum_action_continuation_address;
         break;
     }
 }

@@ -84,13 +84,13 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 s32 offset;
                 s32 target_x;
                 s32 target_y;
-                TileObject *target = &reference_tile_object;
+                SpriteFrameState *target = &reference_tile_object;
 
                 direction = (actor->approach_direction +
                              ((s32)((u16)primary_actor_record->facing << 16) >> 25)) & 7;
                 offset = direction * 2;
-                target_x = target->tile_position.parts.tile_x + (u16)dir_step_x[direction];
-                target_y = target->tile_position.parts.tile_y + (u16)dir_step_y[direction];
+                target_x = target->tile_x + (u16)dir_step_x[direction];
+                target_y = target->tile_y + (u16)dir_step_y[direction];
                 if ((position->tile_x == (u16)target_x) &&
                     (position->tile_y == (u16)target_y)) {
                     actor->movement_queue_state &= 0x7F;

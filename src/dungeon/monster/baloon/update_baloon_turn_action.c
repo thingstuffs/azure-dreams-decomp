@@ -134,7 +134,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             update_actor_status_and_mp(move_data);
             return;
         }
-        if ((sprite->tile_x != reference_tile_object.tile_position.parts.tile_x || sprite->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(move_data->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     {
@@ -196,7 +196,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
                 heading = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_flags);
                 player = primary_actor_record;
                 move_data->facing = heading;
@@ -234,10 +234,10 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     move_data->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);
                 }
             }

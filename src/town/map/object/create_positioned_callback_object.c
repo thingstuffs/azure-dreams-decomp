@@ -26,15 +26,6 @@ typedef struct {
     s16 field_0x1E;
 } Data;
 
-typedef struct {
-    u8 pad_0x00[8];
-    Vec *vec;
-    Data *data;
-    s32 field_0x10;
-    u8 pad_0x14[0xE];
-    s16 field_0x22;
-} Object;
-
 struct ObjectPosition;
 struct SpriteFrameState;
 

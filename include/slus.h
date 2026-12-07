@@ -166,7 +166,7 @@ void set_dma_channel_4_callback(void (*callback)(void));
 s32 is_tone_parameter_flag_set(void);
 s32 set_reverb_voice_mask(s32 first, s32 second);
 s32 get_reverb_voice_mask(void);
-void apply_voice_attributes_and_key_on(void *object);
+void apply_voice_attributes_and_key_on(struct SpuVoiceAttr_ *object);
 
 /* code2.c */
 void set_scene_phase_callback(int value);

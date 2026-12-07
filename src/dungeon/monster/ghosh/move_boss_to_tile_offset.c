@@ -17,7 +17,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     s32 old_cell_mask;
     s32 new_cell_mask;
     u8 *offset_bytes;
-    TileObject *origin;
+    SpriteFrameState *origin;
     u8 old_x;
     u8 old_y;
     u8 new_x;
@@ -45,8 +45,8 @@ void move_boss_to_tile_offset(s32 offset_index) {
     origin = &reference_tile_object;
     offset_pair = &offset_pair[offset_index];
     offset_bytes = (u8 *)offset_pair;
-    entity->tile_x = (u8) (origin->tile_position.parts.tile_x + offset_bytes[0]);
-    entity->tile_y = (u8) (origin->tile_position.parts.tile_y + offset_bytes[1]);
+    entity->tile_x = (u8) (origin->tile_x + offset_bytes[0]);
+    entity->tile_y = (u8) (origin->tile_y + offset_bytes[1]);
     set_record_integer_tile_center(position, entity->tile_x, entity->tile_y);
     new_x = entity->tile_x;
     new_y = entity->tile_y;

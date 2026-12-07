@@ -1371,6 +1371,15 @@
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json",
       "declaration": "include/shared/tile_object.h"
     },
+    "D_80082EB0": {
+      "symbol": "D_80082EB0",
+      "kind": "runtime_data",
+      "vma": 2148019888,
+      "view_bytes": 12,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json",
+      "declaration": "include/dungeon/menu/state.h"
+    },
     "D_80083160": {
       "symbol": "D_80083160",
       "kind": "runtime_data",

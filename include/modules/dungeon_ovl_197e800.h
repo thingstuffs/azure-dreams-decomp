@@ -372,10 +372,6 @@ typedef struct CounterView {
     u16 value;
     u16 pad[5];
 } CounterView;
-typedef struct FlagsView {
-    s32 value;
-    s32 pad[2];
-} FlagsView;
 typedef struct S_8002401C_0 {
     union { void * s; u8 * u; } unk_00;   /* accessed as both */
     u8 * unk_04;

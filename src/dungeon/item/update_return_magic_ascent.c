@@ -124,7 +124,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
                     begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
                     dungeon_actor_ring_anchor->action_phase = 0x11;
                     dungeon_state = dungeon_actor_ring_anchor;
-                    reference_tile_object.frame_table = return_magic_frames;
+                    reference_tile_object.frameTable = return_magic_frames;
                     set_sprite_animation_frame(
                         ((u8 *)(&reference_tile_object)),
                         return_magic_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + dungeon_state->facing) + 0x100 >> 9) & 7],

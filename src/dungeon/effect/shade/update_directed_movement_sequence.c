@@ -20,11 +20,6 @@ typedef struct Owner {
     s16 z;
 } Owner;
 
-typedef struct LargeInt {
-    s32 value;
-    s32 pad[2];
-} LargeInt;
-
 
 
 extern void interpolate_view_parameters(void *, u8, Owner *);

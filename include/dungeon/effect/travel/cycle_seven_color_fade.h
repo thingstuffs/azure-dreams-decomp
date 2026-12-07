@@ -47,24 +47,8 @@ typedef struct B28_818B7F38_LocalFrame {
     u8 pad_C[12];
     GteOffset offset;
 } B28_818B7F38_LocalFrame;
-typedef struct B28_818B7E14_DungeonObject {
-    u8 pad00[8];
-    s32 *data;
-    SpriteFrameState *render;
-    void *update;
-    u8 pad14[0xC];
-    void *owner;
-    u8 pad24[0xC];
-    s16 f30;
-    u8 pad32[2];
-    u16 f34;
-} B28_818B7E14_DungeonObject;
 typedef struct {
-    u8 pad00[0x14];
-    u16 counter;
-} B28_818B7D3C_ChildState;
-typedef struct {
-    B28_818B7D3C_ChildState *child;
+    ReachableTileTravelBody *owner;
     u8 pad04[12];
     u16 counter;
     u8 pad12[2];
@@ -107,14 +91,6 @@ typedef struct {
     s32 unk10;
 } B28_818B77D4_Inner818B77D4;
 typedef struct {
-    u8 pad0[8];
-    void *unk8;
-    u8 padC[4];
-    void *unk10;
-    u8 pad14[12];
-    B28_818B77D4_Inner818B77D4 unk20;
-} B28_818B77D4_Obj818B77D4;
-typedef struct {
     s32 unk0;
     u8 pad4[14];
     u16 unk12;
@@ -148,9 +124,6 @@ typedef struct B28_818B6AFC_FxOwner {
     u8 pad_00[0x14];
     u16 count;
 } B28_818B6AFC_FxOwner;
-typedef struct B28_818B6AFC_FxEffectPre {
-    u16 flags;   /* the u16 just before the effect, addressed as effect[-1] */
-} B28_818B6AFC_FxEffectPre;
 typedef struct B28_818B6AFC_FxRgb {
     u8 pad_00[0xC];
     s8 r;
@@ -187,9 +160,6 @@ typedef struct ColoredOffsetSpriteBody {
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
-typedef struct B28_818B68B8_S_818B68B8_0_pre {
-    u16 unk_00;
-} B28_818B68B8_S_818B68B8_0_pre;
 void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
 void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);

@@ -509,7 +509,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             }
         }
         if (effect->timer < 11) {
-            SpriteFrameState *dungeon = (SpriteFrameState *)&reference_tile_object;
+            SpriteFrameState *dungeon = &reference_tile_object;
             if (get_sprite_attachment_vector(dungeon->source, dungeon,
                               (SpriteAttachmentVector *)&effect->attachment_x, 0) != 0) {
                 particle_index = 0;
@@ -734,7 +734,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             }
         }
         {
-            SpriteFrameState *dungeon = (SpriteFrameState *)&reference_tile_object;
+            SpriteFrameState *dungeon = &reference_tile_object;
             if (get_sprite_attachment_vector(dungeon->source, dungeon,
                               (SpriteAttachmentVector *)&effect->attachment_x, 0) != 0) {
                 position->x.v = (u32)((u32)(position->x.v) + ((u32)((s16)effect->attachment_x << 16)));
@@ -756,7 +756,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if (effect->timer >= 13) {
             particle_index = 0;
             particle_script = advance_timed_effect_animation;
-            spawn_tile = (SpriteFrameState *)&reference_tile_object;
+            spawn_tile = &reference_tile_object;
             world_offset = &view_reference_entity;
             do {
                 particle = allocate_flagged_object_node(0x212);
@@ -836,7 +836,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 }
             }
         }
-        if ((reference_tile_object.sprite_flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & 0x8000) == 0) {
             effect->timer = effect->timer - 1;
             if (effect->timer >= 0) {
                 return;

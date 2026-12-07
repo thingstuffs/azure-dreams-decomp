@@ -456,8 +456,8 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
             update_actor_status_and_mp(stats);
             return;
         }
-        if (!((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y))) {
+        if (!((sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y))) {
             action_state = stats->action_flags;
             if (!(action_state & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
@@ -499,7 +499,7 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
 
                     facing_angle = (s16)get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &angle_aux);
                     player = primary_actor_record;
                     stats->facing = facing_angle;
@@ -544,10 +544,10 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
 
         if ((test_neighbor_position_relation(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
             stats->facing = (s16)get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &angle_aux);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &angle_aux);
         }
     }
     return;
@@ -717,13 +717,13 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 s32 target_y;
                 u8 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         *(u16 *)((u8 *)dir_step_x + offset_index);
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         *(u16 *)((u8 *)dir_step_y + offset_index);
                 }
 
@@ -741,11 +741,11 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 if (check_directional_move_and_terrain(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, (u16 *)turn_data);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, (u16 *)turn_data);
                 }
                 if ((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -773,13 +773,13 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
+            SpriteFrameState *target_position = &reference_tile_object;
             actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                 position_data->tile_x, position_data->tile_y,
-                target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y, &move_data->action_state_flags);
+                target_position->tile_x, target_position->tile_y, &move_data->action_state_flags);
             if ((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y) != 0) {
+                    target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,
@@ -845,8 +845,8 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
-                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_y != position_data->tile_y)) {
             if ((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
@@ -1898,7 +1898,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-            TileObject *origin = &reference_tile_object;
+            SpriteFrameState *origin = &reference_tile_object;
             s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||

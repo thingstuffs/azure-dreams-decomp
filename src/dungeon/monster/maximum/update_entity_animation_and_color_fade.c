@@ -34,7 +34,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
     s32 flags;
     s8 floor;
     DungeonGlobalStatus *counter_base;
-    TileObject *floor_base;
+    SpriteFrameState *floor_base;
 
     if (controller->action_phase < 2U) {
         if (sprite->color.c.r >= 0x33U) {

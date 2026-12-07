@@ -925,11 +925,6 @@ s32 process_linked_states_mode_zero(ActorRecord *initial_state, ObjectPosition *
 }
 
 
-typedef struct ScratchDepth {
-    u8 pad0[0xC0];
-    u32 depth;
-} ScratchDepth;
-
    /* arg2 in draw_sprite_parts_as_quad_grid */
 
 /* Draws sprite parts as a 4-by-4 grid of textured quads, invoking custom part callbacks. */
@@ -1262,75 +1257,49 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     render_globals->draw_buffer->packetCursor = packet_next;
 }
 
-typedef struct {
-    u8 pad0[8];
-    void *image;
-    s32 color;
-    s16 width;
-    s16 pad12;
-    s16 blend;
-    u16 blend2;
-    s16 shade;
-    s16 pad1A;
-    s16 size;
-    s16 limit;
-    u16 flags;
-    u16 depth;
-} DungeonRender;
-
-struct CentralChildEffectObject {
-    ObjectNodeHeader *next;
-    ObjectNodeHeader **pprev;
-    ObjectPosition *coord;
-    DungeonRender *render;
-    void *callback;
-    u8 pad20[12];
-    CentralChildEffectState state;
-};
-
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
-CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
+ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
     s32 color;
-    CentralChildEffectObject *parent;
-    CentralChildEffectObject *child;
+    ObjectNodeHeader *parent;
+    ObjectNodeHeader *child;
     CentralChildEffectState *state;
     ObjectPosition * center;
     ObjectPosition *child_coord;
-    DungeonRender *render;
+    SpriteFrameState *render;
     void *image_data;
     s16 shade;
     s32 remaining;
     s32 angle;
     void *callback_fn;
 
-    parent = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    parent = (ObjectNodeHeader *)allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (parent != NULL) {
         s16 frame;
         u16 state_limit;
-        parent->callback = update_timed_tile_effect;
+        parent->update_callback = update_timed_tile_effect;
         register_node(parent, draw_linked_sprites_clipped);
         color = 0x404040;
-        state = &parent->state;
+        state = NODE_BODY(parent);
         remaining = 0xB;
         shade = -0xAA7;
-        center = parent->coord;
+        center = parent->position;
         center->x.w.i = (s16) (((s32) (tile_x << 0x10) >> 0xA) + 0x20);
         angle = 0xEA7;
         center->y.w.i = (s16) (((s32) (tile_y << 0x10) >> 0xA) + 0x20);
         center->z.w.i = z;
-        render = parent->render;
-        render->image = central_effect_image;
-        render->limit = 0x1800;
-        render->size = 0x1800;
-        render->width = 0x20;
-        render->depth = 0xFFFB;
-        render->color = color;
-        render->flags = 0xFFFF;
-        render->blend = (s16) (render->blend | 0xC);
+        render = parent->sprite;
+        render->source = central_effect_image;
+        render->scale_y = 0x1800;
+        render->scale_x = 0x1800;
+        render->tpage_abr = 0x20;
+        render->offset_y = 0xFFFB;
+        render->color.word = color;
+        render->offset_x = 0xFFFF;
+        render->flags = (u16) (render->flags | 0xC);
         frame = 0x37;
         state->mode = tile_x;
         state_limit = 0x14;
@@ -1340,29 +1309,29 @@ CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_
         state->speed = speed;
         callback_fn = update_pulsing_color_fade;
         do {
-            child = allocate_list_node(0x12, &parent->next);
+            child = (ObjectNodeHeader *)allocate_list_node(0x12, &parent->next);
             if (child != NULL) {
-                CentralChildEffectObject *init_child;
+                ObjectNodeHeader *init_child;
                 s32 (*child_draw)(void *, ObjectPosition *, SpriteFrameState *);
                 init_child = child;
                 child_draw = draw_linked_sprite_parts_as_quads;
-                child->callback = callback_fn;
+                child->update_callback = callback_fn;
                 register_node(init_child, child_draw);
-                child_coord = child->coord;
+                child_coord = child->position;
                 child_coord->x.w.i = (s16) (center->x.w.i + (rcos(angle) >> 7));
                 child_coord->y.w.i = (s16) (center->y.w.i + (rsin(angle) >> 7));
                 child_coord->z.w.i = ((u16)(center->z.w.i));
-                render = child->render;
-                render->blend2 = 0xFC00;
-                render->shade = shade;
-                render->size = 0x410;
+                render = child->sprite;
+                render->angle_x = 0xFC00;
+                render->angle_y = shade;
+                render->scale_x = 0x410;
                 if (state->height < 0) {
-                    render->width = 0x40;
+                    render->tpage_abr = 0x40;
                 }
-                state = &child->state;
-                image_data =  ((u8 *) child + 0x24);
+                state = NODE_BODY(child);
+                image_data = (u8 *)NODE_BODY(child) + 4;
                 state->height = height;
-                render->image = image_data;
+                render->source = image_data;
                 copy_words_forward(image_data, central_effect_child_image_template, 3);
                 state->angle = (s8) (frame & 0xBF);
                 state->frame = frame;

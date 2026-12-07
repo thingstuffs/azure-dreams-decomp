@@ -1,4 +1,5 @@
 #include "dungeon/actor/lifecycle.h"
+#include "shared/tile_object.h"
 #include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "dungeon/level/tile_flags.h"
@@ -77,7 +78,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 sample_terrain_surface_height(s32, s32, s16);
 extern s16 func_80174BCC(void *, s32, void *, void *);
 
-extern u8 reference_tile_object[];
 extern u16 reference_tile_position_alias;
 
 
@@ -144,8 +144,8 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                 {
                     s32 dir;
                     dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
-                    heading = reference_tile_object[0x24] + dir_step_x[dir];
-                    target_y = reference_tile_object[0x25] + dir_step_y[dir];
+                    heading = reference_tile_object.tile_x + dir_step_x[dir];
+                    target_y = reference_tile_object.tile_y + dir_step_y[dir];
                     if (actor->unk_24.at00.v == (u16)heading && actor->unk_24.at01.v == (u16)target_y) {
                         movement->movement_queue_state &= 0x7F;
                         return;
@@ -189,10 +189,10 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                 first_master = primary_actor_record->unk_AC.address;
                 if (first_master == 0 || (second_master = primary_actor_record->unk_B0.address) == 0) {
                     {
-                        u8 *leader_pos = reference_tile_object;
+                        SpriteFrameState *leader_pos = &reference_tile_object;
                         s32 angle_delta;
                         s32 relative_angle;
-                        angle_delta = calculate_planar_heading(leader_pos[0x24], leader_pos[0x25],
+                        angle_delta = calculate_planar_heading(leader_pos->tile_x, leader_pos->tile_y,
                                               actor->unk_24.at00.v, actor->unk_24.at01.v);
                         relative_angle = (((u16)primary_actor_record->facing) + angle_delta) & 0xFFF;
                         if (relative_angle > 0x400 && relative_angle < 0xC00) {
@@ -206,8 +206,8 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                     {
                         s32 dir;
                         dir = (movement->approach_direction + (primary_actor_record->facing >> 9)) & 7;
-                        heading = reference_tile_object[0x24] + dir_step_x[dir];
-                        target_y = reference_tile_object[0x25] + dir_step_y[dir];
+                        heading = reference_tile_object.tile_x + dir_step_x[dir];
+                        target_y = reference_tile_object.tile_y + dir_step_y[dir];
                         movement->facing = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                                             heading, target_y, &body->action_state_flags);
                         if (actor->unk_24.at00.v == (u16)heading && actor->unk_24.at01.v == (u16)target_y) {

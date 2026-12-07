@@ -118,7 +118,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             return;
         }
 
-        if ((part->tile_x == reference_tile_object.tile_position.parts.tile_x && part->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((part->tile_x == reference_tile_object.tile_x && part->tile_y == reference_tile_object.tile_y)) {
             func_80171BE0(obj, motion, part, state);
             return;
         }
@@ -200,10 +200,10 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         if ((state_flags & 0x430) == 0) {
             if ((s16)test_neighbor_position_relation(
                     part->tile_x, part->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                 query_result = get_rounded_facing_and_rounding_flag(
                     part->tile_x, part->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 state->facing = query_result;
             }
         }

@@ -45,7 +45,7 @@ s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *node);
 
 void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 
-void install_trap_handler_after_floor_trap_check(void *owner, s32 context, void *source, void *target);
+void install_trap_handler_after_floor_trap_check(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *source, ActorRecord *target);
 
 /* dungeon/level/terrain_surface_height_g00351.c */
 s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);

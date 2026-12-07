@@ -14,7 +14,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
 {
     ObjectNodeHeader *linked_obj;
     ActorTrailWork *linked_data;
-    TileObject *room;
+    SpriteFrameState *room;
     void *history_src;
     void *history_dst;
     ActorTrailWork *history_src_work;
@@ -65,7 +65,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 s32 x_target;
                 s32 x_current;
 
-                x_target = (room->tile_position.parts.tile_x + *x_adjust) << 6;
+                x_target = (room->tile_x + *x_adjust) << 6;
                 x_current = obj->position.x.parts.whole.s - 0x20;
                 obj->position.x.parts.whole.u += (x_target - x_current) / obj->timer.s;
             }
@@ -74,7 +74,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 s32 y_target;
                 s32 y_current;
 
-                y_target = (room->tile_position.parts.tile_y + *y_adjust) << 6;
+                y_target = (room->tile_y + *y_adjust) << 6;
                 y_current = obj->position.y.parts.whole.s - 0x20;
                 obj->position.y.parts.whole.u += (y_target - y_current) / obj->timer.s;
             }
@@ -93,9 +93,9 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
 
             obj->timer.u--;
             if (obj->timer.s <= 0) {
-                final_coord = (room->tile_position.parts.tile_x + *x_adjust) << 6;
+                final_coord = (room->tile_x + *x_adjust) << 6;
                 obj->position.x.parts.whole.u = final_coord + 0x20;
-                final_coord = (room->tile_position.parts.tile_y + *y_adjust) << 6;
+                final_coord = (room->tile_y + *y_adjust) << 6;
                 obj->position.y.parts.whole.u = final_coord + 0x20;
                 final_state = obj->state.u;
                 final_z = (u16)view_reference_entity.z.w.i;

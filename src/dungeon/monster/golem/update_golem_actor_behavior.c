@@ -142,8 +142,8 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
             update_actor_status_and_mp(stats);
             return;
         }
-        if (((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) &&
+        if (((sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y)) &&
             (actor->mode == 0)) {
             consume_pending_flag(actor, stats);
             update_actor_movement_and_tile_position(actor, context, sprite, stats);
@@ -223,7 +223,7 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
 
             heading = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &heading_flags);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &heading_flags);
             leader = primary_actor_record;
             stats->facing = heading;
             if (leader->action_id != 17) {
@@ -252,10 +252,10 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
             if (!(flags & 0x2000)) {
                 if (!((s8)tile_index >= 0 && (dungeon_rooms[(s8)tile_index].flags & 2)) && !(flags & 0x430)) {
                     if ((s16)test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         stats->facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &heading_flags);
+                            reference_tile_object.tile_x, reference_tile_object.tile_y, &heading_flags);
                     }
                 }
             } else if ((s16)get_entity_effect_value(stats, STATUS_PARALYSIS) == 0) {

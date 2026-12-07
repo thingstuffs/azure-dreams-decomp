@@ -31,7 +31,7 @@ void update_familiar_deployment_overlay(void *object_data, ObjectPosition *unuse
     u8 brightness;
 
     step_actor_animation(sprite, body->animation_index + 2);
-    if (reference_tile_object.sprite_flags & 1) {
+    if (reference_tile_object.flags & 1) {
         sprite->flags |= 1;
     } else {
         sprite->flags &= 0xFFFE;

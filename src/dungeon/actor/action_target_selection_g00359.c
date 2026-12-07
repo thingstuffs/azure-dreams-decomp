@@ -66,7 +66,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
     s32 heading;
     s32 heading_offset;
     s16 *heading_offsets;
-    TileObject *map_state;
+    SpriteFrameState *map_state;
     s32 direction_index;
     s8 tile_type;
 
@@ -106,7 +106,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
             sprite->tile_y += dir_step_y[direction_index];
             break;
         }
-        if (scan_result == 0 && map_state->tile_position.word != ((TileObject *)sprite)->tile_position.word) {
+        if (scan_result == 0 && *(u16 *)&map_state->tile_x != *(u16 *)&sprite->tile_x) {
             if ((check_entity_relation(actor, ((S_800CA444_4 *)((primary_actor_record)))->unk_58 + 0x20) << 0x10) != 0) {
                 return;
             }

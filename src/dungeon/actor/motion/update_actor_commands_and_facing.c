@@ -11,6 +11,7 @@ struct SpriteFrameState;
 #include "shared/sprite_frame_state.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -220,7 +221,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                 actor_data->unk_8A = 2;
                 menu_action_argument[0] = 2;
                 begin_player_menu_action(actor, motion, sprite, D_8004F5F4);
-                reference_tile_object.selected_item = 0;
+                selected_item_record_alias.item = NULL;
                 ((Rec_func_8008ACDC_arg0 *)actor)->unk_C8 = 0;
                 ((Rec_func_8008ACDC_arg0 *)actor)->unk_104 = 0;
                 return;

@@ -85,10 +85,6 @@ typedef struct Row_8194C8F0_S_800240F0_8 {
 
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
 /* Allocate an effect and initialize its state and sprite. */
-typedef struct Row_8194CD5C_S_8002455C_0_pre {
-    u16 unk_00;
-} Row_8194CD5C_S_8002455C_0_pre;   /* the 0x2 bytes before arg0 in func_8002455C, addressed as arg0[-1] */
-
 typedef struct Row_8194CD5C_S_8002455C_2 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
@@ -221,11 +217,6 @@ typedef struct Row_8194D354_S_80024B54_9 {
     u8 unk_0D;
     u8 unk_0E;
 } Row_8194D354_S_80024B54_9;   /* temp_a2 in func_80024B54 */
-
-typedef struct Row_8194D354_S_80024B54_11 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} Row_8194D354_S_80024B54_11;   /* var_v1 in func_80024B54 */
 
 /* Updates a three-way effect, selects its target, and animates the target color. */
 void register_node(void *, void *);

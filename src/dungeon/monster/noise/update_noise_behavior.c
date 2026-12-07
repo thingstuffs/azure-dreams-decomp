@@ -125,7 +125,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
             update_actor_status_and_mp(actor);
             return;
         }
-        if (!( (map_entity->tile_x == reference_tile_object.tile_position.parts.tile_x && map_entity->tile_y == reference_tile_object.tile_position.parts.tile_y))) {
+        if (!( (map_entity->tile_x == reference_tile_object.tile_x && map_entity->tile_y == reference_tile_object.tile_y))) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     {
@@ -172,7 +172,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
 
                     facing_angle = get_rounded_facing_and_rounding_flag(
                         map_entity->tile_x, map_entity->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);
                     player = primary_actor_record;
                     actor->facing = facing_angle;
@@ -209,10 +209,10 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
 
                 if ((test_neighbor_position_relation(
                         map_entity->tile_x, map_entity->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         map_entity->tile_x, map_entity->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);
                 }
             }

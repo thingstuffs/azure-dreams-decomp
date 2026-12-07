@@ -54,7 +54,7 @@ extern Callback actor_contact_callbacks[];
 
 /* Load-bearing second view of D_80082E80: the asm label gives cc1 a distinct SYMBOL_REF ("*D_80082E80") so cse
  * does not share the base register with the plain D_80082E80 uses (retail rebuilds the address after the calls). */
-extern TileObject D_80082E80_initial __asm__("D_80082E80");
+extern SpriteFrameState D_80082E80_initial __asm__("D_80082E80");
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s32 generate_random_value(void);
 

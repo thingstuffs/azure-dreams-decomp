@@ -608,7 +608,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             update_actor_status_and_mp(creature);
             return;
         }
-        if ((sprite->tile_x != reference_tile_object.tile_position.parts.tile_x || sprite->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
             if (!(creature->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(creature,
@@ -646,7 +646,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                     ActorRecord *player;
                     s16 facing_angle;
 
-                    facing_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                    facing_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &distance));
                     player = primary_actor_record;
                     creature->facing = facing_angle;
@@ -684,8 +684,8 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
-                    creature->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                    creature->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)sprite->tile_x,(s16)sprite->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &distance));
                 }
             }
@@ -825,13 +825,13 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -845,11 +845,11 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_directional_move_and_terrain((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -875,11 +875,11 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -941,7 +941,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1130,20 +1130,20 @@ void finish_flame_linked_motion(ActorRecord *state, ObjectPosition *entity, Spri
 }
 
 /* Times an attack animation and sound, applies damage, spends MP, and restores actor movement. */
-void complete_flame_attack_animation(R06_8017278C_S_8017278C_0 *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 ticks_left;
     s32 initial_state;
     s32 state;
     u8 *direction_frames;
 
     initial_state = 1;
-    state = action->unk_9B;
+    state = body->action_phase;
     switch (state) {
     case 0:
-        action->unk_9B = initial_state;
+        body->action_phase = initial_state;
     case 1:
         if (sprite->flags & 0x8000) {
-            action->unk_9B = 3U;
+            body->action_phase = 3U;
             sprite->flags = (u16) (sprite->flags | 0x6000);
             resolve_attack_damage_and_effects(actor, sprite,actor->facing,(s16)(1));
             return;
@@ -1155,24 +1155,24 @@ void complete_flame_attack_animation(R06_8017278C_S_8017278C_0 *action, ObjectPo
         sprite->frameTable = direction_frames;
         select_sprite_entry(sprite,(u8)(direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7]), 0);
-        action->unk_96 = 9;
-        action->unk_9B++;
+        body->action_timer = 9;
+        body->action_phase++;
         return;
     case 2:
-        ticks_left = action->unk_96 - 1;
-        action->unk_96 = ticks_left;
+        ticks_left = body->action_timer - 1;
+        body->action_timer = ticks_left;
         if ((ticks_left << 0x10) > 0) {
             return;
         }
         play_sound_if_enabled(0x804);
         resolve_attack_damage_and_effects(actor, sprite,actor->facing,(s16)(1));
-        action->unk_9B++;
+        body->action_phase++;
         return;
     case 3:
         if (sprite->flags & 0xE000) {
             set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
             spend_actor_mp(actor, 0x100);
-            action->unk_8C = ((u8 *)dispatch_flame_actions);
+            body->unk_8C.handler = dispatch_flame_actions;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {
@@ -1710,7 +1710,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
             update_actor_status_and_mp(in_entity);
             on_actor_status_updated(in_entity);
             if ((get_entity_effect_value(in_entity, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = ((in_sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
@@ -2174,7 +2174,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     s32 ot_index;
     u16 draw_flags;
     u8 tex_flags;
-    R06_80174334_MATRIX matrix;
+    MATRIX matrix;
 
     GpuContext *context = g_game_work.draw_buffer;
 

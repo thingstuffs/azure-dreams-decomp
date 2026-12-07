@@ -69,10 +69,10 @@ s32 draw_entry_overlays(void) {
     /* Each quad keeps its final signed Y store ahead of the ordering-table load. */
     POLY_FT4 *textured;
     POLY_F4 *flat;
-    TileObject *entry;
+    SpriteFrameState *entry;
     ObjectPosition *coord;
     PlayerOverlayTextureRect *texture_rect;
-    TileObject *draw_entry;
+    SpriteFrameState *draw_entry;
     GpuContext *draw_ctx;
     GpuContext **page_state;
     SpriteQuadScratch *scratch_control;
@@ -87,7 +87,7 @@ s32 draw_entry_overlays(void) {
     alternate_page = CUR_PAGE != upper_draw_context;
     rotation = entry->depth_bias;
     page_index = (u16) alternate_page;
-    if (!(entry->sprite_flags & 0x80)) {
+    if (!(entry->flags & 0x80)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
         coord_x = coord->x.w.i;
@@ -225,8 +225,8 @@ s32 draw_entry_overlays(void) {
                 draw_entry = &reference_tile_object;
                 quad_x = ((u16)texture_rect->x);
                 texture_top = texture_rect->y;
-                saved_flags = draw_entry->sprite_flags;
-                saved_draw_param = draw_entry->tpage_offset;
+                saved_flags = draw_entry->flags;
+                saved_draw_param = draw_entry->tpage_abr;
                 {
                     if (page_offset != 0) {
                         texture_top -= 0xE0;
@@ -238,8 +238,8 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_offset = 0x40U;
-                draw_entry->sprite_flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) | 0xC);
+                draw_entry->tpage_abr = 0x40U;
+                draw_entry->flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) | 0xC);
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 scratch_x = (void *)0;
                 scratch_y = (void *)0;
@@ -247,12 +247,12 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_offset = 0x20U;
-                draw_entry->sprite_flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) & 0xFFF3);
+                draw_entry->tpage_abr = 0x20U;
+                draw_entry->flags = (u16) ((*(u16 *)((u8 *)draw_entry + 0x14)) & 0xFFF3);
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 draw_ctx = CUR_CTX;
-                draw_entry->sprite_flags = saved_flags;
-                draw_entry->tpage_offset = saved_draw_param;
+                draw_entry->flags = saved_flags;
+                draw_entry->tpage_abr = saved_draw_param;
                 primitive = draw_ctx->packetCursor;
                 draw_ctx->packetCursor = (primitive + 0xC);
                 SetPriority(primitive, 0, 0);

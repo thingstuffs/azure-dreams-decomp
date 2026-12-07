@@ -1182,14 +1182,6 @@ typedef struct {
     LocalPoint point[3][3];
 } LocalPoints;
 
-typedef struct {
-    s32 value;
-} __attribute__((packed)) PackedWord;
-
-typedef struct {
-    u8 bytes[16];
-} __attribute__((packed)) Packed16;
-
 
 
 typedef struct {
@@ -1932,7 +1924,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
             colors->view.tint.parts.tint_g += 10;
             colors->view.tint.parts.tint_b += 10;
         }
-        if ((reference_tile_object.sprite_flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & 0x8000) == 0) {
             effect->unk_1C = effect->unk_1C - 1;
             if (effect->unk_1C >= 0) {
                 return;

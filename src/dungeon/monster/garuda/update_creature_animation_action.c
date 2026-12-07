@@ -122,7 +122,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             update_actor_status_and_mp(creature);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_block_move_slot_a(actor, context, sprite, creature);
             return;
         }
@@ -186,11 +186,11 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         case 5:
         case 6:
         {
-            TileObject *player_pos = &reference_tile_object;
+            SpriteFrameState *player_pos = &reference_tile_object;
             ActorRecord *player;
             s16 facing_angle;
             facing_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                player_pos->tile_position.parts.tile_x, player_pos->tile_position.parts.tile_y, &direction_aux);
+                player_pos->tile_x, player_pos->tile_y, &direction_aux);
             player = primary_actor_record;
             creature->facing = facing_angle;
             if (player->action_id == 0x11) {
@@ -218,12 +218,12 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         s32 room_index = room_id;
         if ((room_index < 0) || (!(dungeon_rooms[room_index].flags & 2))) {
             if (!(creature->flags1C & 0x430)) {
-                TileObject *player_pos = &reference_tile_object;
+                SpriteFrameState *player_pos = &reference_tile_object;
                 if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                    player_pos->tile_position.parts.tile_x, player_pos->tile_position.parts.tile_y) << 16) != 0) {
+                    player_pos->tile_x, player_pos->tile_y) << 16) != 0) {
                     creature->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, player_pos->tile_position.parts.tile_x,
-                        player_pos->tile_position.parts.tile_y, &direction_aux);
+                        sprite->tile_y, player_pos->tile_x,
+                        player_pos->tile_y, &direction_aux);
                 }
             }
         }

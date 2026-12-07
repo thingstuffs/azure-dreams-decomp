@@ -81,7 +81,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             spawned_state = &spawned->attachment;
             spawned_state->lifetime = 0x1E;
             spawned_state->visibility = 2;
-            spawned_state->source_sprite = (struct TileObject *)actor;
+            spawned_state->source_sprite = actor;
             spawned_state->target_position = target_position;
             spawned_state->item = (DungeonItemEntry *)(((void *)controller) + 0x108);
             text_cursor = get_unused_text_buffer();

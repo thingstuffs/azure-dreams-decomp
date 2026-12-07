@@ -175,8 +175,8 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
                 tile_result = select_dungeon_spawn_tile(&sprite->tile_x, &sprite->tile_y);
             } while (tile_result < 0);
 
-            dx = abs(reference_tile_object.tile_position.parts.tile_x - sprite->tile_x);
-            dy = abs(reference_tile_object.tile_position.parts.tile_y - sprite->tile_y);
+            dx = abs(reference_tile_object.tile_x - sprite->tile_x);
+            dy = abs(reference_tile_object.tile_y - sprite->tile_y);
             if (dx + dy >= 0x21) {
                 break;
             }

@@ -18,7 +18,7 @@ void shift_beldo_entity_tile(s32 offset_index)
     SpriteFrameState *entity;
     void *motion;
     u8 *offset_bytes;
-    TileObject *origin;
+    SpriteFrameState *origin;
 
     object = beldo_active_entity;
     state = NODE_BODY(object);
@@ -32,8 +32,8 @@ void shift_beldo_entity_tile(s32 offset_index)
 
     origin = &reference_tile_object;
     offset_bytes = (u8 *)&offsets[offset_index * 2];
-    entity->tile_x = origin->tile_position.parts.tile_x + offset_bytes[0];
-    entity->tile_y = origin->tile_position.parts.tile_y + offset_bytes[2];
+    entity->tile_x = origin->tile_x + offset_bytes[0];
+    entity->tile_y = origin->tile_y + offset_bytes[2];
 
     set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 

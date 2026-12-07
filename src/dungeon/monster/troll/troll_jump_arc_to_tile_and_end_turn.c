@@ -106,8 +106,8 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
             actor->facing = get_rounded_facing_and_rounding_flag(
                 tile->tile_x,
                 tile->tile_y,
-                reference_tile_object.tile_position.parts.tile_x,
-                reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x,
+                reference_tile_object.tile_y,
                 &coord_result);
         }
     }

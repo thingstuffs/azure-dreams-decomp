@@ -10,7 +10,7 @@
 
 
 /* Set the record field to six, reset and initialize it, and assign its handler. */
-void initialize_actor_position_interaction_action(TownPlayerRecord *record, ObjectPosition *unused_position, struct TileObject *setup_value) {
+void initialize_actor_position_interaction_action(TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *setup_value) {
     record->step_sound_timer = 6;
     store_input_angle(record);
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, record, setup_value);

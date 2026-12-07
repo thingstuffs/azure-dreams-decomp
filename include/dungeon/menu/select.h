@@ -59,11 +59,6 @@ typedef struct S_80025170_0 {
 
 
 
-typedef struct S_8002520C_23 {
-    u8 pad_00[0x2094];
-    u16 unk_2094;
-} S_8002520C_23;
-
 typedef struct S_8002520C_24 {
     u8 pad_00[0xC];
     void * unk_0C;
@@ -134,11 +129,6 @@ typedef struct S_8002520C_11 {
 } S_8002520C_11;   /* (void *) world_off in func_8002520C */
 
    /* world_cell in func_8002520C */
-
-typedef struct S_8002520C_13 {
-    u8 pad_00[0x2094];
-    u16 unk_2094;
-} S_8002520C_13;   /* counter_ptr in func_8002520C */
 
 typedef struct S_8002520C_14 {
     u8 pad_00[0x45];
@@ -253,11 +243,6 @@ typedef struct S_80025C94_5 {
     u16 unk_1A;
 } S_80025C94_5;   /* temp_s3 in func_80025C94 */
 
-typedef struct S_80025C94_6 {
-    u8 pad_00[0x2094];
-    u16 unk_2094;
-} S_80025C94_6;
-
 typedef struct S_80025C94_7_pre {
     void * unk_00;
     u8 pad_04[0x10];
@@ -289,11 +274,6 @@ typedef struct S_800260C8_7 {
     u8 pad_00[0xC];
     void * unk_0C;
 } S_800260C8_7;
-
-typedef struct ResidentPage {
-    u8 pad0[0x2094];
-    u16 table[1];
-} ResidentPage;
 
 typedef struct S_800260C8_0 {
     u8 pad_00[0x26];
@@ -358,11 +338,6 @@ typedef struct S_80026190_5 {
     u16 unk_26;
 } S_80026190_5;   /* container in func_80026190 */
 
-typedef struct S_80026190_8 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80026190_8;   /* cleanup_page in func_80026190 */
-
 typedef struct S_80026190_9 {
     u8 pad_00[0x1E];
     u16 unk_1E;
@@ -400,13 +375,6 @@ typedef struct S_80026190_17 {
 /* Initializes child objects and copies source entities, or requests their shutdown. */
 
 /* Initializes an effect, fades its color in and out, and flags completion. */
-
-typedef struct S_800267F0_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(void *);
-    u8 pad_14[0x32];
-    s16 unk_46;
-} S_800267F0_0;   /* temp_v0 in func_800267F0 */
 
 /* Initializes an available object with the supplied value and sets up shared state. */
 

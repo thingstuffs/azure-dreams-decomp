@@ -188,9 +188,9 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 - center->x.w.i) / transition->frames_left));
             center->y.w.i = (s16) ((u16) center->y.w.i + ((s32) (transition->target_center_y
                 - center->y.w.i) / transition->frames_left));
-            render->offset_x = (((s32) (reference_tile_object.tile_position.parts.tile_x - render->offset_x) / transition->frames_left)
+            render->offset_x = (((s32) (reference_tile_object.tile_x - render->offset_x) / transition->frames_left)
                 + render->offset_x);
-            render->offset_y = (((s32) (reference_tile_object.tile_position.parts.tile_y - render->offset_y) / transition->frames_left)
+            render->offset_y = (((s32) (reference_tile_object.tile_y - render->offset_y) / transition->frames_left)
                 + render->offset_y);
             left_step = (s32) (transition->target_x - transition->view_x) / transition->frames_left;
             transition->view_x = (s16) ((u16) transition->view_x + left_step);
@@ -208,8 +208,8 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 target_scale = (u16) transition->target_scale;
                 render->scale_y = target_scale;
                 render->scale_x = target_scale;
-                render->offset_x = reference_tile_object.tile_position.parts.tile_x;
-                render->offset_y = reference_tile_object.tile_position.parts.tile_y;
+                render->offset_x = reference_tile_object.tile_x;
+                render->offset_y = reference_tile_object.tile_y;
                 target_left = (u16) transition->target_x;
                 transition->view_x = (s16) target_left;
                 GAME_STATE->map_view.rect[0] = target_left;
@@ -224,8 +224,8 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 GAME_STATE->map_view.rect[3] = target_height;
             }
         } else {
-            render->offset_x = reference_tile_object.tile_position.parts.tile_x;
-            render->offset_y = reference_tile_object.tile_position.parts.tile_y;
+            render->offset_x = reference_tile_object.tile_x;
+            render->offset_y = reference_tile_object.tile_y;
         }
         if (input->buttons & 0x10) {
             if ((input->pressed_buttons) & 8) {

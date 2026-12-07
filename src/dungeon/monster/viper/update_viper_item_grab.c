@@ -19,16 +19,6 @@
 #include "dungeon/data.h"
 
 typedef struct {
-    u8 pad00[0x14];
-    u16 flags;
-    u8 pad16[0xE];
-    u8 x_tile;
-    u8 y_tile;
-    u8 pad26[6];
-    void (*callback)(void);
-} Effect;
-
-typedef struct {
     u8 bytes[4];
 } PackedRecord __attribute__((packed));
 

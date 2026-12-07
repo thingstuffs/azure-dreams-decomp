@@ -387,7 +387,7 @@ void dispatch_block_turn_actions_slot_c(ActorRecord *state, ObjectPosition *moti
      begin_block_attack_slot_c(state,motion,sprite,actor);
     return;
    case 5: case 6: case 7:
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
+    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
     if(primary_actor_record->action_id==17) {
      begin_actor_spell_action(state,motion,sprite,block_slot_c_spell_direction_frames,dispatch_block_turn_actions_slot_c);
      return;
@@ -406,8 +406,8 @@ void dispatch_block_turn_actions_slot_c(ActorRecord *state, ObjectPosition *moti
   }
   actor_flags=actor->flags1C;
   if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
-   if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y)<<16)!=0)
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
+   if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y)<<16)!=0)
+    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_x,reference_tile_object.tile_y,&terrain_flags);
   }
   if((g_dungeon_status.flags & 0x2000) || (sprite->flags & 0x40)) return;
   frames=block_slot_c_direction_frames;
@@ -578,13 +578,13 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
                 s32 target_y;
                 u8 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         (actor_data->approach_direction + ((s16)target_facing >> 9)) & 7;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index];
                 }
 
@@ -602,11 +602,11 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
                 if (check_movement_clearance_and_height(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, (u16 *)turn_data);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, (u16 *)turn_data);
                 }
                 if ((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -634,13 +634,13 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
+            SpriteFrameState *target_position = &reference_tile_object;
             actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                 position_data->tile_x, position_data->tile_y,
-                target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y, &move_data->action_state_flags);
+                target_position->tile_x, target_position->tile_y, &move_data->action_state_flags);
             if ((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y) != 0) {
+                    target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,
@@ -706,7 +706,7 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
         }
 
         if (turn_index == 0 &&
-            *(u16 *)(&reference_tile_object.tile_position.parts.tile_x) != *(u16 *)&position_data->tile_x) {
+            reference_tile_position_alias != *(u16 *)&position_data->tile_x) {
             if ((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
@@ -1015,7 +1015,7 @@ void update_block_hop_slot_c(ActorRecord *action, ObjectPosition *motion, Sprite
         } else if (!(actor_flags & 0x410)) {
             if (actor_flags & 0x20000) {
                 actor->facing = get_rounded_facing_and_rounding_flag(map_entry->tile_x,
-                    map_entry->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &facing_output);
+                    map_entry->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_output);
             }
         }
         if ((check_actor_floor_trap(map_entry, actor) << 0x10) > 0) {
@@ -1463,7 +1463,7 @@ void update_block_status_animation_slot_c(ActorRecord *action, ObjectPosition *c
             do {
             if ((get_entity_effect_value(actor_in, STATUS_SLEEP) << 16) != 0) {
                 s8 coordinate = sprite_in->room_index;
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s32 probe_result;
 
                 if ((coordinate != origin->room_index) || (coordinate < 0)) {
@@ -2270,7 +2270,7 @@ void update_block_replacement_slot_c(ActorRecord *state, ObjectPosition *positio
     ActorEffectColor *target_color;    void *effect_data;
     GameWork *scene_color = &g_game_work;
     CL_CCB000_80174D14_S_80C97514_7 *render_obj;
-    CL_CCB000_80174D14_S_80C97514_5 *effect;
+    ObjectNodeHeader *effect;
     SpriteFrameState *effect_sprite;
     void *new_model;
     ActorRecord *model;
@@ -2333,17 +2333,17 @@ void update_block_replacement_slot_c(ActorRecord *state, ObjectPosition *positio
         s32 effect_type;
         s16 effect_index;
 
-        effect = allocate_flagged_object_node(0x12);
+        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
         if (effect == NULL) {
             return;
         }
-        effect->header.update_callback = restore_scene_tint_slot_c;
-        register_node(&effect->header, project_sprite_chain);
+        effect->update_callback = restore_scene_tint_slot_c;
+        register_node(effect, project_sprite_chain);
         state->unk_AC.address = effect;
-        effect->header.position->x.v = (s32) position->x.v;
-        effect->header.position->y.v = (s32) position->y.v;
-        effect->header.position->z.v = (s32) position->z.v;
-        effect_sprite = effect->header.sprite;
+        effect->position->x.v = (s32) position->x.v;
+        effect->position->y.v = (s32) position->y.v;
+        effect->position->z.v = (s32) position->z.v;
+        effect_sprite = effect->sprite;
         effect_sprite->scale_y = 0x1000;
         effect_sprite->scale_x = 0x1000;
         effect_sprite->color.word = 0x808080;

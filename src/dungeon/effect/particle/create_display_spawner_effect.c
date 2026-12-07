@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "shared/tile_object.h"
 #include "shared/object_node_flags.h"
 /* Timed display slots, parent-linked sprites, and a palette and particle transition. */
 #include "shared/sprite_frame_state.h"
@@ -244,10 +245,8 @@ typedef struct TransitionState {
     s32 part_a, part_b;
 } TransitionState;
 
-typedef struct RectWords { u32 xy, wh; } RectWords;
 typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
 /* Object-system views recovered from all six allocation paths. */
-typedef struct TransitionPosition { Fixed1616 x, y, z; } TransitionPosition;
 typedef union TransitionResource {
     PackedResource packed;
     struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;
@@ -268,7 +267,6 @@ typedef struct PaletteControl {
     u8 high_r, high_g, high_b;
 } PaletteControl;
 typedef struct AnimationState { u8 reserved_00[6]; s16 phase; void *resource; } AnimationState;
-typedef struct TransitionFlags { u16 reserved_00[2]; u16 flags; } TransitionFlags;
 #define TINT_NEUTRAL 0x808080
 #define TINT_FLASH_BRIGHT 0x80E080
 #define TINT_FLASH_DIM 0x709070
@@ -289,7 +287,6 @@ enum TransitionPhase {
 extern PackedResource linked_particle_resource_template, linked_particle_alt_resource_template;
 extern PaletteControl ellipse_palette_channel_limits;
 extern u16 D_80082E94;
-extern AnimationState reference_tile_object;
 
 #include "dungeon/effect/screen.h"
 
@@ -329,7 +326,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
     switch (state->phase) {
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
-        reference_tile_object.phase = 6;
+        reference_tile_object.depth_bias = 6;
         ellipse_palette_channel_limits.low_r = 0;
         ellipse_palette_channel_limits.low_g = 0;
         ellipse_palette_channel_limits.low_b = 0;
@@ -406,7 +403,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.resource, &reference_tile_object, &state->current_x, 0))) != 0)) {
+        if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &state->current_x, 0))) != 0)) {
             if (state->countdown >= 7) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_scratch = &particle->payload;
@@ -569,7 +566,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 tint_part->color.word = exit_tint;
             }
         }
-        if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.resource, &reference_tile_object, &state->current_x, 0))) != 0)) {
+        if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &state->current_x, 0))) != 0)) {
             particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
             particle_scratch = &particle->payload;
             if (particle != 0) {
@@ -651,7 +648,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 tint_part->color.word = TINT_NEUTRAL;
             }
             g_dungeon_status.active_actor = 0;
-            reference_tile_object.phase = 0;
+            reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             tint_part = NODE_HEADER(primary_actor_record)->sprite;
             primary_actor_record->action_state_flags = primary_actor_record->action_state_flags; /* BYTES: +0x98 write-back: retail reads the field, the unchanged store compiles away */

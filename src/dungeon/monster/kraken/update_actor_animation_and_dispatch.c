@@ -51,7 +51,7 @@ typedef struct S_801711A4_2 {
 } S_801711A4_2;   /* arg2 in update_actor_animation_and_dispatch */
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_80171884(Rec_func_800A9E70_arg0 *move_data, void *context, TileObject *position_data, ActorRecord *actor_data);
+extern void func_80171884(Rec_func_800A9E70_arg0 *move_data, void *context, SpriteFrameState *sprite, ActorRecord *actor_data);
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80173D10(Actor *actor, s32 action, Entity *entity, MapObject *map_object);
 
@@ -148,7 +148,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(status);
             return;
         }
-        if (((S_801711A4_2 *)sprite)->unk_24 != reference_tile_object.tile_position.word) {
+        if (((S_801711A4_2 *)sprite)->unk_24 != reference_tile_position_alias) {
             if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(status, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
@@ -175,7 +175,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
                 case 6:
                 case 7:
                     angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
                     active_actor = primary_actor_record;
                     status->facing = angle;
                     if (active_actor->action_id == 0x11) {
@@ -216,12 +216,12 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
         return;
     }
     if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10) == 0) {
+        reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) == 0) {
         return;
     }
     direction_aux_ptr = &direction_aux;
     angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, direction_aux_ptr);
+        reference_tile_object.tile_x, reference_tile_object.tile_y, direction_aux_ptr);
     status->facing = angle;
     return;
 }

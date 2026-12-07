@@ -49,15 +49,15 @@ void animate_randomly_rotated_sprite(Row_818A48C4_Func818A48C4Object **source_re
 typedef struct {
     ObjectNodeHeader header;
     struct OrbitRingSpell *owner;
-} CoordinateSpriteEffectNode;
+} OwnedEffectNode;
 
 /* Creates a gray half-scale animated sprite at the supplied coordinates and stores the user data. */
 void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
-    CoordinateSpriteEffectNode *obj;
+    OwnedEffectNode *obj;
     SpriteFrameState *render_data;
     ObjectPosition *coords;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = (OwnedEffectNode *)allocate_flagged_object_node(0x212);
     if (obj != 0) {
         obj->header.update_callback = animate_randomly_rotated_sprite;
         render_data = obj->header.sprite;
@@ -224,19 +224,14 @@ void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameSt
     target->angle_z = (s16)(random_value - (random_quotient << 12));
 }
 
-typedef struct {
-    ObjectNodeHeader header;
-    struct OrbitRingSpell *owner;
-} RandomlyRotatedEffectNode;
-
 /* Creates an initially black, zero-scale sprite at the supplied coordinates with a random rotation. */
 ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, ObjectPosition *spawn_position) {
     s32 rotation_rng;
     SpriteFrameState *render_state;
     ObjectPosition *position;
-    RandomlyRotatedEffectNode *object;
+    OwnedEffectNode *object;
 
-    object = allocate_flagged_object_node(0x212);
+    object = (OwnedEffectNode *)allocate_flagged_object_node(0x212);
     if (object != NULL) {
         object->header.update_callback = randomize_counted_sprite_angle;
         object->owner = owner;

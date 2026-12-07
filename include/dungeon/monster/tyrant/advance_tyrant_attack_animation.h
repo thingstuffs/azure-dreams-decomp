@@ -10,32 +10,10 @@
 #include "dungeon/player/object.h"
 
 
-typedef struct {
-    u8 pad0[0x8C];
-    void (*field8C)();
-    u8 pad90[6];
-    u16 field96;
-    u16 field98;
-    u8 pad9A;
-    u8 field9B;
-} T_801727CC_Obj0;
-
-
-
-typedef struct {
-    u8 pad0[0x2A];
-    s16 field2A;
-    u8 pad2C[0x1A];
-    u16 field46;
-    u8 pad48[0x25];
-    s8 field6D;
-} T_801727CC_Obj3;
-
-
 struct SpriteFrameState;
-extern void spend_actor_mp(T_801727CC_Obj3 *, s32);
+extern void spend_actor_mp(ActorRecord *, s32);
 extern u8 tyrant_attack_direction_frames[];
 extern u8 D_80174010[];
-void advance_tyrant_attack_animation(T_801727CC_Obj0 *action, ObjectPosition *context, SpriteFrameState *sprite, T_801727CC_Obj3 *actor);
+void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
 #endif

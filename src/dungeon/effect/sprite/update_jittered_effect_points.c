@@ -105,8 +105,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         out_position->z.v = owner_object->position->z.v;
 
         target_body = scan_actor_along_heading(&reloaded_object->actor,
-                                   reference_tile_object.tile_position.parts.tile_x,
-                                   reference_tile_object.tile_position.parts.tile_y,
+                                   reference_tile_object.tile_x,
+                                   reference_tile_object.tile_y,
                                    reloaded_object->actor.facing,
                                    7);
         owner->unk_60 = target_body;
@@ -225,7 +225,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
                           owner,
                           2);
         }
-        if ((reference_tile_object.sprite_flags & 0x8000) == 0 &&
+        if ((reference_tile_object.flags & 0x8000) == 0 &&
             sequence->phase_timer >= 0) {
             return;
         }
@@ -299,7 +299,7 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
         ((JitteredPointSequenceBody *)object)->stage = (s16) ((u16) ((JitteredPointSequenceBody *)object)->stage + 1);
                         /* fall through */
     case 1:
-        if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source, ((s32 *)(&reference_tile_object)), target_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(context);
             position->x.v = (s32) (position->x.v + (((target_pos[0] + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xE));
@@ -336,7 +336,7 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
         }
         break;
     case 2:
-        if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source, ((s32 *)(&reference_tile_object)), target_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(context);
             position->x.v = (s32) (position->x.v + (((target_pos[0] + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xF));
@@ -379,7 +379,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;
-    if (resolve_record_orientation_or_fallback(reference_tile_object.sprite_source, ((s32 *)(&reference_tile_object)), coord_delta, 0) != 0) {
+    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, coord_delta, 0) != 0) {
         effect->points[0].vx = (effect->points[0].vx + coord_delta[0]);
         effect->points[0].vy = (effect->points[0].vy + coord_delta[1]);
         effect->points[0].vz = (effect->points[0].vz + coord_delta[2]);

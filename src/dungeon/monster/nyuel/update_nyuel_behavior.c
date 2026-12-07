@@ -126,7 +126,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
             update_actor_status_and_mp(state);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             update_actor_movement_and_tile_position(entity, context, sprite, state);
             return;
         }
@@ -159,7 +159,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
         case 6:
         case 7:
             target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             reference_entity = primary_actor_record;
             state->facing = target_angle;
             if (reference_entity->action_id == 0x11) {
@@ -187,9 +187,9 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
         if (terrain_index < 0 || !(dungeon_rooms[terrain_index].flags & 2)) {
             if (!(idle_flags & 0x430)) {
                 if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10) != 0) {
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
                     state->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
                 }
             }
         }

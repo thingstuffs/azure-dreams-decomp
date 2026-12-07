@@ -932,23 +932,12 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
 #include "shared/dir_step.h"
 #include "shared/dungeon_moving_views.h"
 
-typedef struct Pair {
-    s32 a;
-    s32 b;
-} Pair;
-
 typedef struct OutPair {
     u16 x;
     u16 y;
     u16 z;
     GpuRectBuffer pair;
 } OutPair;
-
-typedef struct Triple {
-    s32 a;
-    s32 b;
-    s32 c;
-} Triple;
 
 extern Copy12 wave_target_hit_sprite_source;
 extern Copy12 wave_projectile_impact_sprite_source;
@@ -987,42 +976,6 @@ typedef struct ColorsView {
     u8 outer_b;
 } ColorsView;
 
-typedef struct ObjDataView {
-    u8 pad_00[0x6];
-    u16 depth_bias;
-    void * source;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad_0F[0x1];
-    u16 tpage_abr;
-    u8 pad_12[0x2];
-    u16 flags;
-    u8 pad_16[0x6];
-    u16 scale_x;
-    u16 scale_y;
-    u8 pad_20[0x4];
-    u8 tile_x;
-    u8 tile_y;
-} ObjDataView;
-
-typedef struct Obj2DataView {
-    u8 pad_00[0x6];
-    u16 depth_bias;
-    void * source;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad_0F[0x1];
-    u16 tpage_abr;
-    u8 pad_12[0x2];
-    u16 flags;
-    u8 pad_16[0x6];
-    u16 scale_x;
-    u16 scale_y;
-} Obj2DataView;
-
-
 typedef struct TmpSrcView {
     u8 pad_00[0x1C];
     u16 scale_x;
@@ -1042,16 +995,6 @@ typedef struct ParentLinkMinus14 {
     void * sprite;
 } ParentLinkMinus14;
 
-typedef struct EffectObject {
-    u8 pad_00[0x8];
-    s32 *position;
-    void *render;
-    void *callback;
-    u8 pad_14[0xE];
-    u16 remaining_ticks;
-    u8 pad_24[0x16];
-    Copy12 anim;
-} EffectObject;
 
 /* Update a projectile effect, spawn impact particles, and advance its cleanup state. */
 void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *render_data)
@@ -1065,7 +1008,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     s32 state;
 
     Copy24 *velocity_table;
-    EffectObject *impact;
+    ObjectNodeHeader *impact;
     parent = self->parent;
     velocities = wave_direction_steps;
     parent_base = NODE_HEADER(parent);
@@ -1074,7 +1017,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     switch (state) {
         s32 index;
         u32 reg_tmp;
-        s32 *flash_pos;
+        ObjectPosition *flash_pos;
         s32 flags;
         ParticleState *particle_state;
         s32 angle;
@@ -1109,7 +1052,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     case 1:
     {
         u8 *target;
-        ObjDataView *parent_data;
+        SpriteFrameState *parent_data;
         u32 step_result;
         s32 height;
         s32 origin_z;
@@ -1157,7 +1100,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             target_pos = NODE_HEADER(target)->position;
             target_height = entity_height_offsets[((ParentLink *)target)->species];
             self->target_y = target_pos->z.w.i - (target_height >> 1);
-            parent_data = ((ParentHead *)parent)[-1].sprite;
+            parent_data = (SpriteFrameState *)((ParentHead *)parent)[-1].sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
             self->tile_y = parent_data->tile_y
@@ -1203,11 +1146,11 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         s32 hit_result;
         s16 pulse_ticks;
         s32 shrinking;
-        EffectObject *flash;
-        Obj2DataView *flash_data;
+        ObjectNodeHeader *flash;
+        SpriteFrameState *flash_data;
         void *flash_state;
         void *animation;
-        ObjDataView *impact_data;
+        SpriteFrameState *impact_data;
         u8 *clear_cursor;
 
         index = 0;
@@ -1268,33 +1211,33 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 position->z.w.i = target_pos->z.w.i
                 - entity_height_offsets[((ParentLink *)(parent->target.p))->species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                flash = allocate_flagged_object_node(0x212);
+                flash = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
                 if (flash != 0) {
-                    flash->remaining_ticks = 120;
-                    flash->callback = tick_wave_effect_countdown;
+                    ((ParticleState *)NODE_BODY(flash))->unk_02 = 120;
+                    flash->update_callback = tick_wave_effect_countdown;
                     register_node(flash, project_sprite_chain);
-                    flash_data = flash->render;
+                    flash_data = flash->sprite;
                     flash_data->flags |= 0x0C;
                     flash_data->tpage_abr = 0;
                     flash_data->depth_bias = 0;
                     flash_data->flags |= 0x80;
                     target_pos = NODE_HEADER(parent->target.p)->position;
                     flash_pos = flash->position;
-                    flash_pos[0] = target_pos->x.v;
-                    flash_pos[1] = target_pos->y.v;
-                    flash_pos[2] = target_pos->z.v;
-                    flash_data = flash->render;
+                    flash_pos->x.v = target_pos->x.v;
+                    flash_pos->y.v = target_pos->y.v;
+                    flash_pos->z.v = target_pos->z.v;
+                    flash_data = flash->sprite;
                     flash_data->scale_y = 0x1000;
                     flash_data->scale_x = 0x1000;
-                    flash_data->b = 0x80;
-                    flash_data->g = 0x80;
-                    flash_data->r = 0x80;
-                    flash->anim = wave_target_flash_sprite_source;
-                    flash_data->source = &flash->anim;
+                    flash_data->color.c.b = 0x80;
+                    flash_data->color.c.g = 0x80;
+                    flash_data->color.c.r = 0x80;
+                    ((ParticleState *)NODE_BODY(flash))->anim = wave_target_flash_sprite_source;
+                    flash_data->source = &((ParticleState *)NODE_BODY(flash))->anim;
                 }
-                impact = allocate_flagged_object_node(0x212);
+                impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
                 if (impact != 0) {
-                    particle_state = (ParticleState *)((u8 *)impact + 0x20);
+                    particle_state = NODE_BODY(impact);
                     index = 95;
                     clear_cursor = (u8 *)particle_state + 95;
                     particle_state->unk_02 = 0x50;
@@ -1303,7 +1246,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     particle_state->parent = parent;
                     particle_state->target = parent->target.p2;
                     particle_state->source = self;
-                    flash_state = (u8 *)flash + 0x20;
+                    flash_state = NODE_BODY(flash);
                     particle_state->flash_state = flash_state;
                     for (; index >= 0; index--) {
                         ((CursorView *)clear_cursor)->wave_amplitude = 0;
@@ -1311,23 +1254,23 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     }
                     index = 96;
                     particle_state->phase_step = 0;
-                    impact->callback = update_expanding_wave_impact_effect;
+                    impact->update_callback = update_expanding_wave_impact_effect;
                     register_node(impact, project_sprite_chain);
-                    impact_data = impact->render;
+                    impact_data = impact->sprite;
                     impact_data->flags = 0x0C;
                     impact_data->tpage_abr = index;
                     impact_data->depth_bias = 6;
                     impact_data->flags |= 0x80;
                     flash_pos = impact->position;
-                    flash_pos[0] = position->x.v;
-                    flash_pos[1] = position->y.v;
-                    flash_pos[2] = position->z.v + 0x400000;
-                    impact_data = impact->render;
+                    flash_pos->x.v = position->x.v;
+                    flash_pos->y.v = position->y.v;
+                    flash_pos->z.v = position->z.v + 0x400000;
+                    impact_data = impact->sprite;
                     impact_data->scale_x = 0x2000;
                     impact_data->scale_y = 0x1800;
-                    impact_data->b = 0;
-                    impact_data->g = 0;
-                    impact_data->r = 0;
+                    impact_data->color.c.b = 0;
+                    impact_data->color.c.g = 0;
+                    impact_data->color.c.r = 0;
                     particle_state->anim = wave_projectile_impact_sprite_source;
                     animation = &particle_state->anim;
                     impact_data->source = animation;
@@ -1352,7 +1295,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     case 3:
     {
         s16 ticks;
-        ObjDataView *flash_data;
+        SpriteFrameState *flash_data;
         u8 *clear_cursor;
         s32 render_flags;
 
@@ -1361,9 +1304,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if ((s16)ticks != 4) {
             return;
         }
-        impact = allocate_flagged_object_node(0x212);
+        impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
         if (impact != 0) {
-            particle_state = (ParticleState *)((u8 *)impact + 0x20);
+            particle_state = NODE_BODY(impact);
             index = 95;
             particle_state->parent = parent;
             particle_state->target = parent->target.p2;
@@ -1374,24 +1317,24 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 clear_cursor--;
             }
             particle_state->phase_step = 0;
-            impact->callback = update_timed;
+            impact->update_callback = update_timed;
             register_node(impact, project_sprite_chain);
-            flash_data = impact->render;
+            flash_data = impact->sprite;
             render_flags = flash_data->flags & 0xFFF3;
             flash_data->flags = render_flags;
             flash_data->tpage_abr = 0x20;
             flash_data->flags = render_flags | 0x80;
             target_pos = NODE_HEADER(parent->target.p)->position;
             flash_pos = impact->position;
-            flash_pos[0] = target_pos->x.v;
-            flash_pos[1] = target_pos->y.v;
-            flash_pos[2] = target_pos->z.v;
-            flash_data = impact->render;
+            flash_pos->x.v = target_pos->x.v;
+            flash_pos->y.v = target_pos->y.v;
+            flash_pos->z.v = target_pos->z.v;
+            flash_data = impact->sprite;
             flash_data->scale_y = 0x1000;
             flash_data->scale_x = 0x1000;
-            flash_data->b = 0x80;
-            flash_data->g = 0x80;
-            flash_data->r = 0x80;
+            flash_data->color.c.b = 0x80;
+            flash_data->color.c.g = 0x80;
+            flash_data->color.c.r = 0x80;
             particle_state->anim = wave_target_hit_sprite_source;
             flash_data->source = &particle_state->anim;
         }
@@ -1407,7 +1350,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     case 4:
     {
         s16 ticks;
-        ObjDataView *particle_data;
+        SpriteFrameState *particle_data;
         TmpSrcView *target_data;
         s32 random_bonus;
         s32 amount;
@@ -1420,15 +1363,15 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         ticks = self->timer + 1;
         self->timer = ticks;
         if (!((ticks & 3) != 0 || (s16)ticks >= 80)) {
-            impact = allocate_flagged_object_node(0x212);
+            impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
             if (impact != 0) {
-                particle_state = (ParticleState *)((u8 *)impact + 0x20);
+                particle_state = NODE_BODY(impact);
                 particle_state->unk_02 = 20;
                 particle_state->peak_frame = 10;
                 particle_state->frame = 0;
-                impact->callback = advance_grayscale_fade;
+                impact->update_callback = advance_grayscale_fade;
                 register_node(impact, project_sprite_chain);
-                particle_data = impact->render;
+                particle_data = impact->sprite;
                 particle_data->tpage_abr = 0x20;
                 particle_data->flags |= 0x0C;
                 target_pos = NODE_HEADER(parent->target.p)->position;
@@ -1439,27 +1382,27 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 offset_radius += 16;
                 reg_tmp = (u32)((u8 *)(offset_radius * offset_sign));
                 angle = (s32)((u8 *)reg_tmp) << 16;
-                flash_pos[0] = target_pos->x.v + angle;
+                flash_pos->x.v = target_pos->x.v + angle;
                 offset_radius = rand();
                 offset_sign = choose_random_sign();
                 offset_radius &= 0x1F;
                 offset_radius += 16;
                 reg_tmp = (u32)((u8 *)(offset_radius * offset_sign));
                 angle = (s32)((u8 *)reg_tmp) << 16;
-                flash_pos[1] = target_pos->y.v + angle;
+                flash_pos->y.v = target_pos->y.v + angle;
                 height_random = rand();
-                flash_pos[2] = target_pos->z.v
+                flash_pos->z.v = target_pos->z.v
                 - (entity_height_offsets[parent->target.p[0x13]] << 15)
                 - ((height_random & 0x1F) << 16);
-                particle_data = impact->render;
+                particle_data = impact->sprite;
                 target_data = ((ParentLinkMinus14 *)(parent->target.p - 0x14))->sprite;
                 particle_data->scale_x = target_data->scale_x >> 1;
                 particle_data->scale_y = target_data->scale_y >> 1;
-                particle_data->b = 0;
-                particle_data->g = 0;
-                particle_data->r = 0;
-                impact->anim = wave_target_hit_sprite_source;
-                particle_data->source = &impact->anim;
+                particle_data->color.c.b = 0;
+                particle_data->color.c.g = 0;
+                particle_data->color.c.r = 0;
+                particle_state->anim = wave_target_hit_sprite_source;
+                particle_data->source = &particle_state->anim;
             }
         }
         if ((s16)self->timer == 80) {

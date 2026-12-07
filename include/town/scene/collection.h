@@ -13,6 +13,15 @@ extern ObjectPosition town_motion_state;
 /* Interior Y coordinate imported independently at 0x80132AEC. */
 extern volatile s32 collection_target_y;
 
+/* A short position vector with a padding half: the collection effects pass arrays of these
+ * (two line ends, four corners and a centre) to the paired vector effect. */
+typedef struct CollectionLineVector {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} CollectionLineVector;
+
 /* Collection controllers and their actor callbacks share this body. The snowball
  * initializer stores the actor node at controller +4 and stores the controller
  * body back at actor +0xAC. The paired callbacks exchange flags, angle and state

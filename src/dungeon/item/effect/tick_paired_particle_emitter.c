@@ -40,15 +40,6 @@ typedef struct {
     void *field1C;
 } FuncSub;
 
-typedef struct {
-    u8 pad0[8];
-    void *field8;
-    u8 padC[4];
-    s16 field10;
-    u8 pad12[2];
-    s16 field14;
-} FuncBlock;
-
 
 
 /* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */

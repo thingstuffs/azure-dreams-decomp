@@ -98,13 +98,13 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                 s32 target_y;
                 u16 *move_flags;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_heading = ((u16)primary_actor_record->facing);
                     s32 table_index =
                         ((actor_in->approach_direction + ((s16)target_heading >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[table_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[table_index >> 1];
                 }
 
@@ -122,11 +122,11 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                 if (check_movement_clearance_and_height(target_angle, position_in, actor_in, 0x20) <= 0) {
                     actor_in->facing = get_rounded_facing_and_rounding_flag(
                         position_in->tile_x, position_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, move_flags);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, move_flags);
                 }
                 if (test_neighbor_position_relation(
                         position_in->tile_x, position_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     near_target = 1;
                 }
             } else {
@@ -158,13 +158,13 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
             }
 
             if (actor_in->flags1C & ACTOR_PLAYER_AWARE) {
-                TileObject *target_position = &reference_tile_object;
+                SpriteFrameState *target_position = &reference_tile_object;
                 actor_in->facing = get_rounded_facing_and_rounding_flag(
                     position_in->tile_x, position_in->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y, &move_ctx_in->action_state_flags);
+                    target_position->tile_x, target_position->tile_y, &move_ctx_in->action_state_flags);
                 if (test_neighbor_position_relation(
                         position_in->tile_x, position_in->tile_y,
-                        target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y) != 0) {
+                        target_position->tile_x, target_position->tile_y) != 0) {
                     if ((s16)get_actor_height_difference(primary_actor_record, actor_in) < 0x81) {
                         if (check_diagonal_side_height(
                                 (actor_in->facing >> 9) & 0xFFFF,
@@ -231,7 +231,7 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_in->tile_x || reference_tile_object.tile_position.parts.tile_y != position_in->tile_y)) {
+            (reference_tile_object.tile_x != position_in->tile_x || reference_tile_object.tile_y != position_in->tile_y)) {
             {
                 ObjectNodeHeader *previous_node;
                 void *previous_body;

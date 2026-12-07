@@ -134,17 +134,6 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
        /* extern */
                       /* extern */
 
-typedef struct E_80172A58_S_80172A58_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-} E_80172A58_S_80172A58_0;
-
-
 typedef struct E_80172A58_S_80172A58_5 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -225,14 +214,6 @@ typedef s32 E_80174084_M2C_UNK;
 
 
 
-typedef struct E_80174084_S_80DE6884_4 {
-    u8 pad_00[0x2]; u16 unk_02;
-    u8 pad_04[0x2]; u16 unk_06;
-    u8 pad_08[0x2]; u16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} E_80174084_S_80DE6884_4;   /* temp_s0_2 in func_80174084 */
 
 
 #define NULL 0
@@ -343,7 +324,7 @@ void move_volcano_to_tile_and_check_trap(ActorRecord *state, ObjectPosition *mot
 void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, struct SpriteFrameState *actor, ActorRecord *actor_state);
 void update_linked_actor_motion_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_spell_action(struct E_80172A58_S_80172A58_0 *state, ObjectPosition *position, struct E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor);
+void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, struct E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor);
 void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
 void remove_defeated_volcano(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void shrink_hopping_volcano(ActorRecord *state,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor);

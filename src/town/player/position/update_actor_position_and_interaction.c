@@ -37,7 +37,7 @@ typedef struct S_80092A84_3 {
 } S_80092A84_3;   /* entity in update_actor_position_and_interaction */
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
-void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct TileObject *context) {
+void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {
     GameWork *input_state;
     s32 *position_data;
     MovingCollider *interaction_ctrl;

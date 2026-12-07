@@ -24,11 +24,6 @@ struct SpriteFrameState;
 #include "town/menu.h"
 #include "shared/vector.h"
 
-typedef struct func_8009F6D4_S_8009CE34_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(void);
-} func_8009F6D4_S_8009CE34_0;
-
 typedef struct func_8009F880_S_8009CFE0_0 {
     u8 pad_00[0x84];
     u16 start_x;

@@ -103,7 +103,7 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
                 model_colors->color.c.b = 0x20U;
             }
         }
-        if (!(reference_tile_object.sprite_flags & 0x8000)) {
+        if (!(reference_tile_object.flags & 0x8000)) {
             fade_left = (u16) effect->countdown - 1;
             effect->countdown = fade_left;
             if ((fade_left << 0x10) >= 0) {
@@ -240,15 +240,6 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 }
 
 
-typedef struct SpawnSprite {
-    u8 pad_00[8];
-    void *frames;
-    u8 pad_0C[4];
-    s16 size;
-    u8 pad_12[2];
-    u16 flags;
-} SpawnSprite;
-
 typedef struct SpiralState {
     u8 pad_00[0x0C];
     void *target;
@@ -261,27 +252,13 @@ typedef struct SpiralState {
     s16 mirrored;
 } SpiralState;
 
-/* The 0x20-byte object-list header that precedes an effect's record. */
-typedef struct SpawnHeader {
-    u8 pad_00[8];
-    ObjectPosition *position;
-    SpawnSprite *sprite;
-    void (*callback)(void *, void *, void *);
-    u8 pad_14[0xC];
-} SpawnHeader;
-
-typedef struct SpawnNode {
-    SpawnHeader header;
-    SpiralState state;
-} SpawnNode;
-
 /* Spawn the spiraling effect unless the shared bank stop flag is set.
  * The third ABI argument is unused in retail. The final argument mirrors
  * the direction and is retained in the spawned state.
  */
 void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
-    SpawnNode *node;
+    ObjectNodeHeader *node;
     SpiralState *state;
     ObjectPosition *position;
     ObjectPosition *target_position;
@@ -289,35 +266,35 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *targe
     s32 height;
     s32 coordinate;
     s32 coordinate_y;
-    TileObject *origin;
+    SpriteFrameState *origin;
     s32 offset;
 
     if (spiral_effect_stop_flag != 0) return;
-    node = allocate_list_node(0x212, anchor);
+    node = (ObjectNodeHeader *)allocate_list_node(0x212, anchor);
     if (node == 0) return;
-    node->header.callback = (void (*)(void *, void *, void *))update_spiraling_effect_growth_and_fade;
+    node->update_callback = update_spiraling_effect_growth_and_fade;
     register_node(node, linked_mesh_processor_address);
-    position = node->header.position;
-    sprite = node->header.sprite;
+    position = node->position;
+    sprite = node->sprite;
     sprite->source = directional_effect_sprite_data;
     sprite->tpage_abr = 0x20;
     sprite->flags |= 0xC;
-    state = &node->state;
+    state = NODE_BODY(node);
     state->angle = angle;
     if (mirrored != 0) state->angle = angle + 0x800;
     state->reverse_angle = 0x1000 - state->angle;
     if (target == 0) {
         origin = &reference_tile_object;
         offset = ((u32)angle >> 9) & 7;
-        coordinate = ((origin->tile_position.parts.tile_x + dir_step_x[offset]) << 6) + 0x20;
+        coordinate = ((origin->tile_x + dir_step_x[offset]) << 6) + 0x20;
         position->x.w.i = coordinate;
         state->x = coordinate;
-        coordinate_y = ((origin->tile_position.parts.tile_y + dir_step_y[offset]) << 6) + 0x20;
+        coordinate_y = ((origin->tile_y + dir_step_y[offset]) << 6) + 0x20;
         position->y.w.i = coordinate_y;
         state->y = coordinate_y;
         state->z = position->z.w.i = primary_actor_record->ground_height;
     } else {
-        target_position = ((SpawnHeader *)target - 1)->position;
+        target_position = NODE_HEADER(target)->position;
         state->x = position->x.w.i = target_position->x.w.i;
         state->y = position->y.w.i = target_position->y.w.i;
         state->z = target_position->z.w.i;

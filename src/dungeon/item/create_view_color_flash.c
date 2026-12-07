@@ -9,25 +9,18 @@
 #define NULL 0
 #endif
 
-typedef struct S_800C4D78_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(void *);
-    u8 pad_14[0xC];
-    s32 unk_20;
-    u8 pad_24[0x2];
-    s16 unk_26;
-} S_800C4D78_0;
-
 /* Creates a timed view color flash with the supplied payload, plays a sound when the event flag is set, and counts a pending action. */
 void create_view_color_flash(s32 payload, s16 trigger_event) {
-    S_800C4D78_0 *object;
+    ObjectNodeHeader *object;
+    ViewColorFlashState *state;
     s16 held_event = trigger_event;
 
-    object = allocate_list_node(0x200, &scene_object_list_anchor.next);
+    object = (ObjectNodeHeader *)allocate_list_node(0x200, &scene_object_list_anchor.next);
     if (object != NULL) {
-        object->unk_26 = 0x20;
-        object->unk_10 = &tick_view_color_flash;
-        object->unk_20 = payload;
+        state = NODE_BODY(object);
+        state->frames_remaining = 0x20;
+        object->update_callback = &tick_view_color_flash;
+        state->target.word = payload;
         if ((held_event << 0x10) != 0) {
             play_sound_if_enabled(0x501);
         }

@@ -31,12 +31,6 @@ typedef struct S_80170F6C_4 {
 
 
 
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[6];
-} DungeonRecord;
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/actor/callback.h"
@@ -316,7 +310,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_block_move_slot_a(self_object, aux_entity, sprite, entity);
             return;
         }
@@ -364,7 +358,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
             next_position = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &scratch);
             status_object = primary_actor_record;
             entity->facing = next_position;
@@ -403,10 +397,10 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
                     if ((test_neighbor_position_relation(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                            reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                         entity->facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                            reference_tile_object.tile_x, reference_tile_object.tile_y,
                             &scratch);
                     }
                 }

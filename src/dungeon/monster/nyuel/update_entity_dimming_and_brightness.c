@@ -127,7 +127,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
             if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = ((sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||

@@ -7,15 +7,6 @@
 #include "town/player/state_update_g00548.h"
 
 
-typedef struct Position {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 half_dx;
-    s32 half_dy;
-    s32 half_dz;
-} Position;
-
 
 
 /* Compute half the offset to the target, then snap to it and advance state when the timer expires. */

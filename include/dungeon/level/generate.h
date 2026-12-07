@@ -124,11 +124,6 @@ typedef struct {
     s16 unk4;
     s16 dir;
 } floor_generate_isolated_802895E4_Pos;
-typedef struct floor_generate_isolated_80289BD4_MapCell {
-    u16 unk_00;
-    u16 unk_02;
-    u16 blocked;
-} floor_generate_isolated_80289BD4_MapCell;
 typedef struct {
     u8 pad0[12];
     u8 *entries;

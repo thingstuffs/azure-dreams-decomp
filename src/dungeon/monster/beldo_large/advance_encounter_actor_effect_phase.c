@@ -97,7 +97,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         s32 scaled_step;
         heading->unk_2A = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         effect->action_timer++;
         height = sprite->scale_y;
         height = (u16)(height - 0x14);
@@ -134,7 +134,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         s32 scaled_step;
         heading->unk_2A = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         scaled_step = 0 - (sprite->scale_y << 6);
         if (scaled_step < 0)
             scaled_step += 0xFFF;

@@ -142,7 +142,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
     if (stats->pending_turn_updates > 0) {
         if (!((stats->flags1C) & 0x20)) {
-            if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+            if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
                 choose_block_move_slot_a(actor, context, sprite, stats);
                 return;
             }
@@ -193,7 +193,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
                 heading = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
                 stats->facing = heading;
@@ -232,10 +232,10 @@ ordinary_cleanup:
 
                 if ((s16)test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     stats->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }

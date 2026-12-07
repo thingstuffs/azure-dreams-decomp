@@ -2,15 +2,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/baloon.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} Motion;
-
 
 /* Advance and damp motion, fade the primitive, and flag the effect when its timer expires. */
 void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, ObjectPosition *motion, SpriteFrameState *primitive) {

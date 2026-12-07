@@ -2,13 +2,6 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect.h"
 
-typedef struct Obj {
-    u8 pad00[0x28];
-    u8 flags;
-    u8 pad29[0x3B];
-    u16 value64;
-} Obj;
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"

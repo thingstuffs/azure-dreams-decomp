@@ -14,15 +14,6 @@ typedef struct S_818C32F4_1 {
 } S_818C32F4_1;
 
 
-typedef struct S_818C32F4_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_818C32F4_4;   /* arg1 in create_dimmed_copy_effect */
-
 typedef struct S_818C32F4_5 {
     s32 unk_00;
     s32 unk_04;

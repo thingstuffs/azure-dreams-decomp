@@ -25,38 +25,14 @@
 
 
 
-typedef struct {
-    u8 pad00[0x8c];
-    void *field8c;
-    u8 pad90[0x0b];
-    u8 state9b;
-} T_80175574_Obj0;
-
-
-
-typedef struct {
-    u8 pad00[0x1c];
-    u32 flags1c;
-    u8 pad20[5];
-    u8 flag25;
-    u8 pad26[4];
-    s16 value2a;
-    u8 pad2c[0x1c];
-    u8 kind48;
-    u8 pad49[0x1b];
-    s16 value64;
-    u8 pad66[7];
-    s8 flag6d;
-} T_80175574_Obj3;
 
 
 
 
 
-typedef struct {
-    u8 pad00[0x8c];
-    void *field8c;
-} T_801759A0_Obj0;
+
+
+
 
 
 
@@ -72,7 +48,7 @@ extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unuse
 extern s32 begin_ready_actor_directional_action();
 extern void begin_actor_move_to_target_facing();
 extern void create_tracked_attachment_sprite();
-extern s32 update_actor_transform_from_parent(T_801759A0_Obj0 *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(ActorRecord *, void *, void *, void *);
 
 #include "dungeon/monster/troll_frames.h"
 
@@ -87,7 +63,7 @@ extern u8 troll_frame_set_4[];
 
 
 void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, SpriteFrameState *sprite_in, ActorRecord *actor_in);
-void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosition *context, SpriteFrameState *animation, T_80175574_Obj3 *actor);
-void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);
+void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *actor);
+void update_directional_action_display(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);
 #include "dungeon/monster/troll.h"
 #endif

@@ -1,7 +1,7 @@
 #ifndef TOWN_PLAYER_H
 #define TOWN_PLAYER_H
 struct SpriteFrameState;
-struct TileObject;
+struct SpriteFrameState;
 struct TownPlayerRecord;
 struct ObjectPosition;
 

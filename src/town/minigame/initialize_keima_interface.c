@@ -205,7 +205,7 @@ s32 initialize_race_track_interface(void) {
 
     {
         ObjectNodeHeader *new_obj;
-        TileObject *sprite_state;
+        SpriteFrameState *sprite_state;
         index = 2;
         do {
             new_obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
@@ -222,7 +222,7 @@ s32 initialize_race_track_interface(void) {
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
                 sprite_state = &reference_tile_object;
-                sprite->animation_resource = sprite_state->render_attributes;
+                sprite->animation_resource = sprite_state->animation_resource;
                 child_data->facing.s = 0x800;
                 select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
                 sprite->color.word = 0x808080;
@@ -246,7 +246,7 @@ s32 initialize_race_track_interface(void) {
         obj->position->z.w.i = template_page;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        sprite->animation_resource = reference_tile_object.render_attributes;
+        sprite->animation_resource = reference_tile_object.animation_resource;
         child_data->facing.s = 0x800;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
         sprite->color.word = 0x808080;

@@ -51,14 +51,6 @@ struct ObjectPosition;
 
 
 
-typedef struct R16_801729D8_S_80173294_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    s16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-} R16_801729D8_S_80173294_0;
 
 
 
@@ -158,7 +150,7 @@ void finish_clown_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFr
 void finish_clown_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 
 void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
+void damp_actor_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
 void remove_defeated_clown(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void shrink_hopping_clown(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *render);
 void advance_clown_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

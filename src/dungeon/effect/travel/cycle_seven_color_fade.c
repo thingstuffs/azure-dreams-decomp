@@ -566,14 +566,14 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
 
 /* Creates an object from source data and payload, initializing two fields randomly. */
 void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28_818B77D4_Arg1818B77D4 *payload) {
-    B28_818B77D4_Obj818B77D4 *obj;
+    ObjectNodeHeader *obj;
     B28_818B77D4_Inner818B77D4 *state;
     u16 source_value;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->unk10 = cycle_seven_color_fade;
-        state = &obj->unk20;
+        obj->update_callback = cycle_seven_color_fade;
+        state = NODE_BODY(obj);
         state->unk0 = source->unk0;
         state->unk6 = 0;
         source_value = source->unk12;
@@ -582,7 +582,7 @@ void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28
         state->unkC = rand() % 0x1000;
         state->unkE = rand() % 0x1000;
         state->unk10 = source->unk18;
-        *(B28_818B77D4_Arg1818B77D4 *)obj->unk8 = *payload;
+        *(B28_818B77D4_Arg1818B77D4 *)obj->position = *payload;
         register_node(obj, draw_two_radial_effect_bands);
     }
 }
@@ -759,7 +759,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
 /* Advance counters, rotation, and position, and set flags when the counter exceeds its limit. */
 void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity)
 {
-    owner->child->counter++;
+    owner->owner->active_children++;
     owner->counter++;
     advance_sprite_animation_and_textures(entity);
     entity->angle_z += 0x300;
@@ -780,9 +780,9 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
 {
     s32 random;
     s32 adjusted;
-    B28_818B7E14_DungeonObject *obj;
+    ObjectNodeHeader *obj;
     SpriteFrameState *render;
-    u8 *sub;
+    B28_818B7D3C_OwnerState *sub;
     ObjectPosition *dst;
     s32 copy0;
     s32 copy0_2;
@@ -791,14 +791,14 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     s32 copy2;
     s32 copy3;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (obj != 0) {
         sub = NODE_BODY(obj);
-        obj->update = advance_spinning_effect_motion;
-        obj->owner = owner;
-        *(s16 *)(sub + 0x10) = 0;
-        *(u16 *)(sub + 0x14) = *(u16 *)((u8 *)owner + 0x12);
-        render = obj->render;
+        obj->update_callback = advance_spinning_effect_motion;
+        sub->owner = owner;
+        sub->counter = 0;
+        sub->limit = *(u16 *)((u8 *)owner + 0x12);
+        render = obj->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
@@ -811,7 +811,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         render->scale_y = 0x400;
         render->scale_x = 0x400;
         register_node(obj, draw_linked_sprites_clipped);
-        dst = (ObjectPosition *)obj->data;
+        dst = obj->position;
 
         *dst = *source;
         return obj;

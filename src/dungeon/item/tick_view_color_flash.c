@@ -16,13 +16,13 @@ void tick_view_color_flash(void *fade)
     state = fade;
     if (state->phase == 0) {
         color_state->tint.parts.tint_r +=
-            (state->target_red - color_state->tint.parts.tint_r) /
+            (state->target.c.r - color_state->tint.parts.tint_r) /
             state->frames_remaining;
         color_state->tint.parts.tint_g +=
-            (state->target_green - color_state->tint.parts.tint_g) /
+            (state->target.c.g - color_state->tint.parts.tint_g) /
             state->frames_remaining;
         color_state->tint.parts.tint_b +=
-            (state->target_blue - color_state->tint.parts.tint_b) /
+            (state->target.c.b - color_state->tint.parts.tint_b) /
             state->frames_remaining;
         frames_left = state->frames_remaining - 1;
         state->frames_remaining = frames_left;

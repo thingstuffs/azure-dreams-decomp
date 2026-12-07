@@ -134,14 +134,14 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     s32 remaining;
     s32 result;
     void *particle_script_debris;
-    TileObject *debris_origin;
+    SpriteFrameState *debris_origin;
     s32 height;
     s32 offset_index;
     s32 random_value;
     u16 angle;
     u16 tail_state;
     u16 tail_timer;
-    TileObject *burst_origin;
+    SpriteFrameState *burst_origin;
     u16 timer;
 
     s32 step;
@@ -264,7 +264,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     ObjectPosition *position;
                     step *= 2;
                     step += result;
-                    result = burst_origin->tile_position.parts.tile_x;
+                    result = burst_origin->tile_x;
                     step = *(s16 *)step;
                     grid_coord = result + step;
                     position = particle->position;
@@ -282,7 +282,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     ObjectPosition *position;
                     step *= 2;
                     step += result;
-                    result = burst_origin->tile_position.parts.tile_y;
+                    result = burst_origin->tile_y;
                     step = *(s16 *)step;
                     grid_coord = result + step;
                     position = particle->position;
@@ -339,7 +339,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     ObjectPosition *position;
                     step *= 2;
                     step += result;
-                    result = debris_origin->tile_position.parts.tile_x;
+                    result = debris_origin->tile_x;
                     step = *(s16 *)step;
                     grid_coord = result + step;
                     position = particle->position;
@@ -357,7 +357,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     ObjectPosition *position;
                     step *= 2;
                     step += result;
-                    result = debris_origin->tile_position.parts.tile_y;
+                    result = debris_origin->tile_y;
                     step = *(s16 *)step;
                     grid_coord = result + step;
                     position = particle->position;
@@ -409,7 +409,7 @@ store_state:
     return;
 
     case 4:
-    if (!(reference_tile_object.sprite_flags & 0x8000) && input->unk_50 >= 0) {
+    if (!(reference_tile_object.flags & 0x8000) && input->unk_50 >= 0) {
         return;
     }
     if (((s16)input->unk_52) & 0x8000) {
@@ -426,21 +426,6 @@ store_state:
     }
 }
 
-
-typedef struct Vec3 {
-    Fixed1616 x;
-    Fixed1616 y;
-    Fixed1616 z;
-} Vec3;
-
-typedef struct {
-    u8 pad0[8];
-    Vec3 *position;
-    SpriteFrameState *state;
-    void *callback;
-    u8 pad14[0xC];
-    AnimationTrailParticleBody child;
-} Spawn;
 
 typedef struct Actor {
     void *owner;
@@ -473,7 +458,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
             sprite->scale_y = sprite->scale_y + 0x78;
             sprite->scale_x = sprite->scale_y;
         }
-        if (resolve_record_orientation_or_fallback(((void *)reference_tile_object.sprite_source), (&reference_tile_object), entry_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), entry_pos, 0) != 0) {
             target->x.v += ((((s16)entry_pos[0] + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 14);
             target->y.v += ((((s16)entry_pos[1] + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 14);
             target->z.v += ((((s16)entry_pos[2] + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 14);
@@ -485,7 +470,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
         }
         break;
     case 1:
-        if (resolve_record_orientation_or_fallback(((void *)reference_tile_object.sprite_source), (&reference_tile_object), entry_pos, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(reference_tile_object.source, (&reference_tile_object), entry_pos, 0) != 0) {
             target->x.v += ((((s16)entry_pos[0] + view_reference_entity.x.w.i) - (s16)target->x.w.i) << 15);
             target->y.v += ((((s16)entry_pos[1] + view_reference_entity.y.w.i) - (s16)target->y.w.i) << 15);
             target->z.v += ((((s16)entry_pos[2] + view_reference_entity.z.w.i) - (s16)target->z.w.i) << 15);
@@ -534,8 +519,8 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
             void *particle_callback = (void *)move_sprite_until_animation_ends;
             SpriteSourceEntry *particle_data = &secondary_sprite;
             do {
-                Spawn *spawn;
-                spawn = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                ObjectNodeHeader *spawn;
+                spawn = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (spawn != 0) {
                     s32 coord_magnitude;
                     s32 x_offset;
@@ -548,11 +533,11 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
                     s32 start_y;
                     u16 start_y_bits;
 
-                    spawn->callback = particle_callback;
+                    spawn->update_callback = particle_callback;
                     register_node(spawn, project_sprite_chain);
-                    state = spawn->state;
+                    state = spawn->sprite;
                     coord_magnitude = abs((s16)target->x.w.i - (s16)start_pos[0]);
-                    child = &spawn->child;
+                    child = NODE_BODY(spawn);
                     if (coord_magnitude == 0) {
                         coord_magnitude = 1;
                     }

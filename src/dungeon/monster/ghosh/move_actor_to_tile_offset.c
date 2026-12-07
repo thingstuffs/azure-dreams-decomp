@@ -25,7 +25,7 @@ void move_actor_to_tile_offset(s32 offset_index) {
     s16 *xy_offset;
     ObjectPosition *position;
     SpriteFrameState *object;
-    TileObject *origin;
+    SpriteFrameState *origin;
     ObjectNodeHeader *state;
     Status *status;
     s32 offset_pos;
@@ -50,8 +50,8 @@ void move_actor_to_tile_offset(s32 offset_index) {
     origin = &reference_tile_object;
     offset_pos = offset_index << 1;
     xy_offset = (s16 *)(offset_bytes + offset_pos);
-    object->tile_x = origin->tile_position.parts.tile_x + ((u8 *)xy_offset)[0];
-    object->tile_y = origin->tile_position.parts.tile_y + ((u8 *)xy_offset)[1];
+    object->tile_x = origin->tile_x + ((u8 *)xy_offset)[0];
+    object->tile_y = origin->tile_y + ((u8 *)xy_offset)[1];
     set_record_integer_tile_center(position, object->tile_x, object->tile_y);
     status_flags = *&status->flags;
     x = object->tile_x;

@@ -10,15 +10,6 @@ typedef struct ScreenPoint16 {
     short vy;
 } ScreenPoint16;
 
-/* Three-word translation passed by address to the GTE helpers; retains the local 12-byte extent. */
-/* Three-word GTE translation result, stored in caller-local work.
- * compose_and_install_camera_transform fills it through RotTrans and passes it to TransMatrix. */
-typedef struct GteTranslationVector {
-    int vx; /* transformed X translation component */
-    int vy; /* transformed Y translation component */
-    int vz; /* transformed Z translation component */
-} GteTranslationVector;
-
 /* Three signed words used as coordinates or vectors in caller-owned storage.
  * This type supplies no allocation or common scale: read each producer for world/fixed-point units and lifetime. */
 typedef struct IntVector3 {

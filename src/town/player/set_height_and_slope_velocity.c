@@ -2,15 +2,6 @@
 #include "sdk/libc.h"
 #include "town/player.h"
 
-typedef struct TownObj {
-    s32 unk0;
-    s32 unk4;
-    s32 value8;
-    s32 valueC;
-    s32 value10;
-    s32 value14;
-} TownObj;
-
 typedef struct TownVec {
     s16 x;
     s16 y;

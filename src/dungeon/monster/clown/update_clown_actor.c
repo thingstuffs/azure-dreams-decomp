@@ -381,7 +381,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             update_actor_status_and_mp(creature);
             return;
         }
-        if ((map_object->tile_x != reference_tile_object.tile_position.parts.tile_x || map_object->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
+        if ((map_object->tile_x != reference_tile_object.tile_x || map_object->tile_y != reference_tile_object.tile_y)) {
             if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(creature,
@@ -415,7 +415,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                         ActorRecord *player;
                         s16 facing_angle;
 
-                        facing_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(map_object->tile_x),(s16)(map_object->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                        facing_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(map_object->tile_x),(s16)(map_object->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                             &distance));
                         player = primary_actor_record;
                         creature->facing = facing_angle;
@@ -456,8 +456,8 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
 
                 if ((test_neighbor_position_relation(
                     map_object->tile_x, map_object->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
-                    creature->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(map_object->tile_x),(s16)(map_object->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                    creature->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(map_object->tile_x),(s16)(map_object->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &distance));
                 }
             }
@@ -603,13 +603,13 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -623,11 +623,11 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_directional_move_and_terrain((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -653,11 +653,11 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -719,7 +719,7 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1123,7 +1123,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
 }
 
 /* Applies a value change and damped motion, then returns the actor to its tile and restores movement. */
-void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity)
+void damp_actor_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity)
 {
     s16 timer;
     s32 x_speed_or_entity;
@@ -1132,32 +1132,32 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
     s32 state;
     s32 countdown;
 
-    switch (motion_state->phase) {
+    switch (body->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
-        motion_state->phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, clown_defeat_direction_frames);
+            begin_actor_display_action(body, motion, tile_state, clown_defeat_direction_frames);
             return;
         }
         if (tile_state->flags & 0x8000) {
-            motion_state->timer = 0;
-            motion_state->phase = 2;
+            body->action_timer = 0;
+            body->action_phase = 2;
             return;
         }
         timer = -1;
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
-        motion_state->timer = timer;
+        body->action_timer = timer;
                         /* fall through */
 
     case 1:
@@ -1172,28 +1172,28 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
         rounded_velocity = velocity_z;
         motion->velocity_y.v = velocity_z - (rounded_velocity / 4);
 
-        if (motion_state->timer > 0) {
-            motion_state->timer = motion_state->timer - 1;
+        if (body->action_timer > 0) {
+            body->action_timer = body->action_timer - 1;
         } else if (tile_state->flags & 0x6000) {
-            motion_state->timer = 0;
+            body->action_timer = 0;
         }
 
-        if (motion_state->timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, clown_defeat_direction_frames);
+            begin_actor_display_action(body, motion, tile_state, clown_defeat_direction_frames);
             return;
         }
-        motion_state->timer = 8;
-        motion_state->phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
     case 2:
-        timer = motion_state->timer;
+        timer = body->action_timer;
         if (timer != 0) {
             s32 tile_coord;
             s32 offset_coord;
@@ -1207,11 +1207,11 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             offset_coord -= 0x20;
             tile_coord = tile_state->tile_y << 6;
             motion->velocity_y.v =
-                ((tile_coord - offset_coord) << 15) / motion_state->timer;
+                ((tile_coord - offset_coord) << 15) / body->action_timer;
         }
 
-        countdown = (u16)motion_state->timer - 1;
-        motion_state->timer = countdown;
+        countdown = (u16)body->action_timer - 1;
+        body->action_timer = countdown;
         if ((countdown << 16) > 0) {
             return;
         }
@@ -1227,7 +1227,7 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
                 g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
             }
         }
-        motion_state->unk_8C = ((void *)dispatch_clown_actions);
+        body->unk_8C.handler = dispatch_clown_actions;
         return;
 
     default:
@@ -1347,7 +1347,7 @@ void advance_clown_status_action(ActorRecord *actor, ObjectPosition *context, Sp
             update_actor_status_and_mp(actor_state);
             on_actor_status_updated(actor_state);
             if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = ((render_record->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||

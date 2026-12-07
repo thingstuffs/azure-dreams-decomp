@@ -511,61 +511,29 @@ void fade_trap_color_to_black(TrapFadeWork *fade, void *unused, SpriteFrameState
     }
 }
 
-typedef struct CoordBlock {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    s16 z;
-} CoordBlock;
-
-typedef struct DescBlock {
-    u8 pad0[6];
-    s16 pre6;
-    void *page;
-    u8 padC[4];
-    s16 size;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    u16 copy;
-    u16 mode;
-} DescBlock;
-
-typedef void (*TrapFadeCallback)(TrapFadeWork *, void *, SpriteFrameState *);
-
-typedef struct ObjectBlock {
-    u8 pad0[8];
-    CoordBlock *coords;
-    DescBlock *desc;
-    TrapFadeCallback callback;
-} ObjectBlock;
-
-
 /* Create an object at grid coordinates and initialize its display and tail data. */
-ObjectBlock *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 value, s16 size_mode) {
-    ObjectBlock *obj;
+ObjectNodeHeader *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 value, s16 size_mode) {
+    ObjectNodeHeader *obj;
     TrapFadeWork *tail;
-    CoordBlock *coords;
-    DescBlock *desc;
+    ObjectPosition *coords;
+    SpriteFrameState *desc;
 
-    obj = allocate_flagged_object_node(2);
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(2);
     if (obj != 0) {
-        obj->callback = fade_trap_color_to_black;
+        obj->update_callback = fade_trap_color_to_black;
         register_node(obj, draw_linked_sprites_clipped);
-        coords = obj->coords;
-        coords->x = (s16)(((grid_x << 16) >> 10) + 0x20);
-        coords->y = (s16)(((grid_y << 16) >> 10) + 0x20);
-        coords->z = z;
-        desc = obj->desc;
-        desc->page = tile_effect_quad_source;
+        coords = obj->position;
+        coords->x.w.i = (s16)(((grid_x << 16) >> 10) + 0x20);
+        coords->y.w.i = (s16)(((grid_y << 16) >> 10) + 0x20);
+        coords->z.w.i = z;
+        desc = obj->sprite;
+        desc->source = tile_effect_quad_source;
         desc->flags |= 0xC;
-        desc->mode = (size_mode << 16) != 0 ? 0x6000 : 0x3000;
-        desc->copy = desc->mode;
-        desc->size = (size_mode << 16) != 0 ? 0x60 : 0x20;
-        desc->pre6 = 0x20;
-        tail = (TrapFadeWork *)((u8 *)obj + 0x20);
+        desc->scale_y = (size_mode << 16) != 0 ? 0x6000 : 0x3000;
+        desc->scale_x = desc->scale_y;
+        desc->tpage_abr = (size_mode << 16) != 0 ? 0x60 : 0x20;
+        desc->depth_bias = 0x20;
+        tail = NODE_BODY(obj);
         tail->value = value;
         tail->frames_left = 4;
         tail->mode = size_mode;
@@ -1683,14 +1651,6 @@ typedef struct S_800CE4E8_0 {
 
    /* global_base in create_dual_grid_trap_effect */
 
-typedef struct {
-    u8 pad_00[0x10];
-    void *update_callback;
-    u8 pad_14[0xC];
-    s16 origin_x;
-    s16 field_22;
-} GridEffectObject;
-
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 
 
@@ -1710,19 +1670,19 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
     s32 random_offset;
     S_800CE4E8_0 *base_row;
     S_800CE4E8_0 *grid_data;
-    GridEffectObject *object;
+    ObjectNodeHeader *object;
     u8 *row_data;
     u8 *row_base;
 
-    object = allocate_flagged_object_node(2);
+    object = (ObjectNodeHeader *)allocate_flagged_object_node(2);
     offset_mode = reverse_offset;
     if (object != NULL) {
         row = 0;
         reverse_flag = (s16)reverse_offset;
-        grid_data = (S_800CE4E8_0 *)&object->origin_x;
+        grid_data = NODE_BODY(object);
         row_data = (u8 *)grid_data;
         object->update_callback = floor_trap_update_address;
-        object->origin_x = center_x - 2;
+        grid_data->unk_00 = center_x - 2;
         grid_data->unk_02 = center_y - 2;
         do {
             col = 0;

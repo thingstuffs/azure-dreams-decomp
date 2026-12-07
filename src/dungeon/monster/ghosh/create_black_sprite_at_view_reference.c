@@ -8,13 +8,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-typedef struct Node {
-    u8 pad0[8];
-    void *part8;
-    void *partC;
-    void *data10;
-} Node;
-
 /* Creates a black effect sprite at the view reference position. */
 void create_black_sprite_at_view_reference(void)
 {

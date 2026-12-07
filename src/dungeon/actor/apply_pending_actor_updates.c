@@ -3,6 +3,7 @@
 #include "engine/menu.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
@@ -34,7 +35,7 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
         actor->unk_8A = 2;
         menu_action_argument = 2;
         begin_player_menu_action(controller, move_state, entity, create_animated_selection_menu_owner);
-        reference_tile_object.selected_item = 0;
+        selected_item_record_alias.item = NULL;
         player->wait_object = 0;
         player->selected_familiar = 0;
         return;

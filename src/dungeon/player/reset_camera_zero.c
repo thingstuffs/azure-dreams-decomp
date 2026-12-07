@@ -17,13 +17,13 @@ void play_reset_pose_until_player_input(ActorRecord *actor, void *context, void 
     GameWork *camera = &g_game_work;
     ActorRecord *camera_actor = transform;
     ActorRecord *actor_state = actor;
-    TileObject *sprite = animation;
+    SpriteFrameState *sprite = (SpriteFrameState *)animation;
     s32 phase;
 
     phase = actor_state->action_phase;
     switch (phase) {
     case 0:
-        if (sprite->sprite_flags & 0xE000) {
+        if (sprite->flags & 0xE000) {
             *(u8 **)((u8 *)animation + 0x2C) = player_camera_reset_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_frames[((camera->view.camera_rotation.parts.viewAngle +

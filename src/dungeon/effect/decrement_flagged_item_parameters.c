@@ -24,7 +24,7 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
     ActorRecord *shared_data;
     AttachedSpriteBurst *effect_work;
     DungeonGlobalStatus *shared_state;
-    s16 offsets[3];
+    SVECTOR offsets;
     s32 state;
     s32 timer;
     u16 action_flags;
@@ -56,10 +56,10 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
             offset_part = owner->sprite;
-            if (resolve_record_orientation_or_fallback(*(s32 *)&offset_part->source, offset_part, offsets, 0) == 0) {
-                offsets[2] = 0;
-                offsets[1] = 0;
-                offsets[0] = 0;
+            if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)offset_part->source, offset_part, &offsets, 0) == 0) {
+                offsets.vz = 0;
+                offsets.vy = 0;
+                offsets.vx = 0;
             }
             effect->update_callback = update_attached_sprite_burst;
             effect_work = NODE_BODY(effect);
@@ -82,11 +82,11 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
             effect_part->clut -= 0x80;
             effect_part->flags |= 0xC;
             position = owner->position;
-            effect_work->x.v = (position->x.v) + (offsets[0] << 16);
+            effect_work->x.v = (position->x.v) + (offsets.vx << 16);
             position = owner->position;
-            effect_work->y.v = (position->y.v) + (offsets[1] << 16);
+            effect_work->y.v = (position->y.v) + (offsets.vy << 16);
             position = owner->position;
-            effect_work->z.v = (position->z.v) + (offsets[2] << 16);
+            effect_work->z.v = (position->z.v) + (offsets.vz << 16);
             {
                 ObjectPosition *owner_position;
                 ObjectPosition *effect_position;
@@ -126,7 +126,7 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
         action->effect.phase++;
         return;
     case 3:
-        if (((reference_tile_object.sprite_flags & 0x8000) == 0) && (((s32) (timer << 16)) >= 0)) {
+        if (((reference_tile_object.flags & 0x8000) == 0) && (((s32) (timer << 16)) >= 0)) {
             return;
         }
 

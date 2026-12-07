@@ -49,14 +49,6 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef struct R12_80172FE8_S_801730B8_1 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    s16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-} R12_80172FE8_S_801730B8_1;
 typedef struct {
     u8 pad0[4];
     s8 type;
@@ -322,7 +314,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
 void finish_arachne_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
-void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source);
+void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source);
 void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, ActorRecord *object);
 void advance_arachne_hop_and_shrink(void *state, void *motion, void *position, void *actor);
 void advance_arachne_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

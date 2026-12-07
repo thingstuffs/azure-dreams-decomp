@@ -26,7 +26,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern void update_kewne_parent_motion(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 extern u8 kewne_turn_frames[];
 
@@ -148,8 +147,8 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(entity);
             return;
         }
-        if (sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y) {
+        if (sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y) {
             choose_hikewne_move(actor, context, sprite, entity);
             return;
         }
@@ -201,7 +200,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
 
                 facing_angle = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
                 entity->facing = facing_angle;
@@ -241,10 +240,10 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                     return;
                 }

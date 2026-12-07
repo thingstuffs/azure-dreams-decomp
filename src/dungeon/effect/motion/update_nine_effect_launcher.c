@@ -550,12 +550,12 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     u16 tile_counter;
     u8 tile_y;
     s32 tile_div;
-    TileObject *state34_base;
+    SpriteFrameState *state34_base;
     ObjectPosition *state34_move;
     ObjectPosition *state34_emit;
     ActorRecord *state2_actor;
     u32 state2_angle;
-    TileObject *tile_base;
+    SpriteFrameState *tile_base;
     u32 tile_coord;
     s32 tile_call_arg;
     s32 state6_timer_signed;
@@ -581,7 +581,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         switch (state) {
         case 0:
             resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, (u8 *) effect + 0x28, 0);
             sin_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing);
             cos_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing - 0x400);
             state0_move = &view_reference_entity;
@@ -695,7 +695,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, (u8 *) effect + 0x28, 0);
             state1_move = &view_reference_entity;
             effect->target_x += (u16)state1_move->x.w.i;
             state1_actor = ((ActorPointerSlotView *) &primary_actor_record)->actor;
@@ -800,7 +800,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         case 3:
         case 4:
             state34_base = &reference_tile_object;
-            if (resolve_record_orientation_or_fallback(state34_base->sprite_source, state34_base, &emit_offset, 0) != 0) {
+            if (resolve_record_orientation_or_fallback(*(s32 *)&state34_base->source, state34_base, &emit_offset, 0) != 0) {
                 if (effect->phase == 3) {
                     state34_move = &view_reference_entity;
                     spawn_blinking_sprite_flash(state34_move->x.w.i + emit_offset.x, state34_move->y.w.i + emit_offset.y,
@@ -831,11 +831,11 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             tile_base = &reference_tile_object;
-            tile_coord = tile_base->tile_position.parts.tile_x;
+            tile_coord = tile_base->tile_x;
             tile_call_arg = 0x300;
             effect->tile_x = (s16) tile_coord;
             effect->previous_tile_x = (u8) tile_coord;
-            tile_coord = tile_base->tile_position.parts.tile_y;
+            tile_coord = tile_base->tile_y;
             effect->phase = 5;
             effect->tiles_left = 3U;
             effect->timer = 0U;
@@ -1393,7 +1393,7 @@ void clear_nonplayer_actor_node_flag(void *unused_actor)
 
 /* Finds an eligible linked actor by matching its owner's +0x26 to the source, or by a four-tile
    distance limit. */
-ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
+ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite)
 {
     ActorRecord *node;
     s16 owner_limit;
@@ -1404,7 +1404,7 @@ ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
 
     node = primary_actor_record;
     initial_limit = 0x100;
-    if (source_entity->room_index < 0) {
+    if (source_sprite->room_index < 0) {
         initial_limit = 4;
     }
     next_link = node->next_actor_header;
@@ -1415,7 +1415,7 @@ ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
             if (((check_entity_interaction_compatibility(primary_actor_record, node) << 16) != 0) &&
                 ((check_entity_eligibility(node) << 16) != 0) &&
                 !(NODE_HEADER(node)->flags & 0x2000)) {
-                entity_floor = source_entity->room_index;
+                entity_floor = source_sprite->room_index;
                 owner = NODE_HEADER(node)->sprite;
                 if (entity_floor >= 0) {
                     if (entity_floor == owner->room_index) {
@@ -1423,7 +1423,7 @@ ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
                     }
                 } else {
                     owner_limit = initial_limit;
-                    if (get_tile_chebyshev_distance(owner, source_entity) < owner_limit) {
+                    if (get_tile_chebyshev_distance(owner, source_sprite) < owner_limit) {
                         return node;
                     }
                 }

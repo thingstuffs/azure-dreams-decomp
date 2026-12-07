@@ -76,10 +76,6 @@ typedef struct {
     void *target;
     MirroredSpriteOwner *owner;
 } MirroredSpriteBody;
-typedef struct {
-    ObjectNodeHeader header;
-    MirroredSpriteBody body;
-} MirroredSpriteNode;
 
 /* Creates an owner-linked object with the supplied position and appearance. */
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);

@@ -255,7 +255,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     ObjectNodeHeader *owner_header;
     SpriteFrameState *owner_sprite;
     ObjectPosition *source_pos;
-    TileObject *origin;
+    SpriteFrameState *origin;
     ovl_18b8824_81898EBC_Scratch scratch;
     s32 state_id;
     u16 source_z;
@@ -275,7 +275,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             SpriteFrameState *node = NODE_HEADER(owner)->sprite;
             s32 dir = (primary_actor_record->facing >> 9) & 7;
             owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
-                origin->tile_position.parts.tile_x + dir_step_x[dir], origin->tile_position.parts.tile_y + dir_step_y[dir], &ovl_18b8824_81898EBC_result);
+                origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &ovl_18b8824_81898EBC_result);
         }
         state->timer = 0;
         state->state++;
@@ -312,11 +312,11 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         if ((owner_header->flags | 0x2000) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
-            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
-            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
+            state->x = reference_tile_object.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
+            state->y = reference_tile_object.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
         } else {
-            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction];
-            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[state->direction];
+            state->x = reference_tile_object.tile_x + dir_step_x[state->direction];
+            state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
         }
 
         {

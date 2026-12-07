@@ -86,7 +86,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
     s32 *position = position_out;
     S_81978428_6 *target_pos;
     s32 step_count;
-    TileObject *tile_map;
+    SpriteFrameState *tile_map;
     u8 *tint_data;
     Scratch81978428 fallback_pos;
     void *spawned_object;
@@ -158,7 +158,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
             position[2] = (s32)player->ground_height << 16;
             spawn_angle = player->facing;
             tile_map = &reference_tile_object;
-            spawned_object = scan_actor_along_heading(player, tile_map->tile_position.parts.tile_x, tile_map->tile_position.parts.tile_y, spawn_angle, 8);
+            spawned_object = scan_actor_along_heading(player, tile_map->tile_x, tile_map->tile_y, spawn_angle, 8);
         }
         self->object = spawned_object;
         if (spawned_object != 0) {
@@ -169,9 +169,9 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
                 u8 tile_x;
                 u8 tile_y;
 
-                tile_x = tile_map->tile_position.parts.tile_x;
+                tile_x = tile_map->tile_x;
                 target_pos->unk_02 = (tile_x << 6) + 0x20;
-                tile_y = tile_map->tile_position.parts.tile_y;
+                tile_y = tile_map->tile_y;
                 target_pos->unk_06 = (tile_y << 6) + 0x20;
             }
 
@@ -275,7 +275,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
         }
 
         {
-            u32 map_flags = reference_tile_object.sprite_flags;
+            u32 map_flags = reference_tile_object.flags;
             if ((map_flags & 0x8000) == 0) {
                 timer = self->timer;
                 timer--;

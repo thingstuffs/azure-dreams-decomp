@@ -91,7 +91,7 @@ top:
 
         case 0xE8:
             actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_out);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
             complete_actor_facing_action(entity, action_value, aux, actor);
             return 0;
 
@@ -241,7 +241,7 @@ top:
                 *(s8 *)&entity->unk_AA = 0; /* BYTES: sb into the halfword at +0xAA */
             case 1:
                 actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 timer = (u16)(entity->action_timer + 1);
                 entity->action_timer = timer;
                 if (timer & 1) {
@@ -258,7 +258,7 @@ top:
             switch (state) {
             case 0:
                 actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 *(s8 *)&entity->unk_AA = 0; /* BYTES: sb into the halfword at +0xAA */
@@ -276,7 +276,7 @@ top:
                     entity->action_timer = 0;
                     entity->action_phase = (u8)(entity->action_phase + 1);
                     actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_out);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                     idle_sequence = beldo_large_frame_set_2;
                     angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                     entity->unk_AC.parts.mode = 0;
@@ -288,7 +288,7 @@ top:
             }
             case 2:
                 actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 break;
             }
             break;

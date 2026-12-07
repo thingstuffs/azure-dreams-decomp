@@ -419,7 +419,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     Row_8194D1E4_FourWords transform[2];
     SVECTOR offset;
     ObjectPosition *target_pos;
-    TileObject *tile_or_y_steps;
+    SpriteFrameState *tile_or_y_steps;
     DungeonGlobalStatus *effect_pool;
     u8 *effect_pool_page;
     ObjectPosition *origin;
@@ -514,16 +514,16 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             position->z.v = (s32)(position->z.v + (offset.vz << 0x10));
         }
         actor_or_frame = primary_actor_record;
-        target = scan_actor_along_heading(primary_actor_record, tile_or_y_steps->tile_position.parts.tile_x,
-            tile_or_y_steps->tile_position.parts.tile_y, (s16)actor_or_frame->facing, 8);
+        target = scan_actor_along_heading(primary_actor_record, tile_or_y_steps->tile_x,
+            tile_or_y_steps->tile_y, (s16)actor_or_frame->facing, 8);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
         } else {
             target_pos = &fallback_pos;
             step_count = 0;
-            target_pos->x.w.i = (tile_or_y_steps->tile_position.parts.tile_x << 6) + 0x20;
-            tile_y = tile_or_y_steps->tile_position.parts.tile_y;
+            target_pos->x.w.i = (tile_or_y_steps->tile_x << 6) + 0x20;
+            tile_y = tile_or_y_steps->tile_y;
             target_pos->y.w.i = (tile_y << 6) + 0x20;
             do {
                 actor_or_frame = primary_actor_record;

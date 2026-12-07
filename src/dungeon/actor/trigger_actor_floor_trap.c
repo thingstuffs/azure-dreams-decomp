@@ -3,11 +3,6 @@
 #include "dungeon/actor.h"
 
 
-typedef struct Ctx {
-    /* 0x00 */ u8 pad0[0x88];
-    /* 0x88 */ s16 unk88;
-} Ctx;
-
 
 /* Process the actor's matching entry if enabled, clearing its enable bit unless retained. */
 s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)

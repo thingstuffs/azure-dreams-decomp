@@ -22,27 +22,6 @@ typedef struct TargetSub {
     s16 angle;
     u16 height_offset;
 } TargetSub;
-typedef struct TargetData {
-    u8 pad0[0xC];
-    u8 byteC;
-    u8 byteD;
-    u8 byteE;
-    u8 padF;
-    u16 tpage_abr;
-    u8 pad12[2];
-    u16 field14;
-    u8 pad16[6];
-    u16 field1C;
-    u16 field1E;
-} TargetData;
-typedef struct TargetObj {
-    u8 pad0[8];
-    ObjectPosition *position;
-    TargetData *sprite;
-    void *update_callback;
-    u8 pad14[0xC];
-    TargetSub sub;
-} TargetObj;
 /*
  * Allocates a type-0x212 sprite with a random 12-bit angle, radius 0x20, and nonpositive random Z
  * offset modulo 32 around effect_position_source. Selects expand_fade and registers sprite
@@ -58,10 +37,10 @@ void create_expand_fade_sprite_effect(void)
     s32 angle_quotient;
     s32 height_quotient;
     TargetSub *motion;
-    TargetObj *obj;
-    obj = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    ObjectNodeHeader *obj;
+    obj = (ObjectNodeHeader *)allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (obj != 0) {
-        motion = &obj->sub;
+        motion = NODE_BODY(obj);
         obj->update_callback = &expand_fade;
         motion->age = 0;
         motion->radius = 0x20;

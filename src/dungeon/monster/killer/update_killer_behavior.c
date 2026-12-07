@@ -113,7 +113,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_block_move_slot_a(actor, context, sprite, entity);
             return;
         }
@@ -167,7 +167,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
                 direction = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_aux);
                 global_actor = primary_actor_record;
                 entity->facing = direction;
@@ -196,11 +196,11 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             if (!((entity->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                        reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        sprite->tile_y, reference_tile_object.tile_x,
+                        reference_tile_object.tile_y) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
             }

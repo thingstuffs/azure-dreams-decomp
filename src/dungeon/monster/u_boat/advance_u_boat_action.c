@@ -108,7 +108,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
-            TileObject *origin = &reference_tile_object;
+            SpriteFrameState *origin = &reference_tile_object;
             s8 tile = ((sprite->room_index));
 
             if (((tile == origin->room_index) && (tile >= 0)) ||

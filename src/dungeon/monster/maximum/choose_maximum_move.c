@@ -126,8 +126,8 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                          7) *
                         2;
 
-                    follow_x = reference_tile_object.tile_position.parts.tile_x + (u16)dir_step_x[follow_offset >> 1];
-                    follow_y = reference_tile_object.tile_position.parts.tile_y + (u16)dir_step_y[follow_offset >> 1];
+                    follow_x = reference_tile_object.tile_x + (u16)dir_step_x[follow_offset >> 1];
+                    follow_y = reference_tile_object.tile_y + (u16)dir_step_y[follow_offset >> 1];
                 }
                 target_x = follow_x;
                 target_y = follow_y;
@@ -146,14 +146,14 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                     0) {
                     actor_arg->facing = get_rounded_facing_and_rounding_flag(
                         position_arg->tile_x, position_arg->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         angle_context);
                 }
                 {
                     s16 path_ok = test_neighbor_position_relation(position_arg->tile_x,
                                                 position_arg->tile_y,
-                                                reference_tile_object.tile_position.parts.tile_x,
-                                                reference_tile_object.tile_position.parts.tile_y);
+                                                reference_tile_object.tile_x,
+                                                reference_tile_object.tile_y);
 
                     if (path_ok != 0) {
                         limit_turns = 1;
@@ -189,12 +189,12 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                 follow_context = &move_state->action_state_flags;
                 actor_arg->facing = get_rounded_facing_and_rounding_flag(
                     position_arg->tile_x, position_arg->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     follow_context);
                 if ((s16)test_neighbor_position_relation(position_arg->tile_x,
                                        position_arg->tile_y,
-                                       reference_tile_object.tile_position.parts.tile_x,
-                                       reference_tile_object.tile_position.parts.tile_y) != 0) {
+                                       reference_tile_object.tile_x,
+                                       reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor_arg) < 0x81) {
                         if ((s16)check_diagonal_side_height(
                                 (actor_arg->facing >> 9) & 0xFFFF,
@@ -296,7 +296,7 @@ loop_setup:
         }
 
         if (turn_index == 0) {
-            if ((reference_tile_object.tile_position.parts.tile_x != position_arg->tile_x || reference_tile_object.tile_position.parts.tile_y != position_arg->tile_y)) {
+            if ((reference_tile_object.tile_x != position_arg->tile_x || reference_tile_object.tile_y != position_arg->tile_y)) {
                 {
                     ObjectNodeHeader *previous_node;
                     void *previous_body;

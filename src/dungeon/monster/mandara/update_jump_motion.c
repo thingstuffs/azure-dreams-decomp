@@ -121,7 +121,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     unit->tile_x, unit->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             }
         }
 

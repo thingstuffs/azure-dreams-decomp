@@ -42,7 +42,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     register u32 raw_direction;
     s16 height;
     s32 attempts_left;
-    TileObject *world;
+    SpriteFrameState *world;
     DungeonFloorGenerationState *level;
     u32 state_id;
     x_step_ptr = (s16 *)((u8 *)dir_step_x);

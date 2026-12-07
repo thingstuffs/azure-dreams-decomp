@@ -8,13 +8,13 @@
 
 struct DungeonItemEntry;
 struct SpriteFrameState;
-struct TileObject;
+struct SpriteFrameState;
 
 /* Item-render node payload installed by the pickup, holding and item-use actions. */
 typedef struct HeldItemAttachment {
     u8 pad_00[0x8C];
     ObjectPosition *target_position;
-    struct TileObject *source_sprite;
+    struct SpriteFrameState *source_sprite;
     u8 pad_94[4];
     s32 item_copy; /* packed item entry copied as a word */
     struct DungeonItemEntry *item;

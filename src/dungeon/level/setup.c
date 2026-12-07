@@ -7,6 +7,7 @@
 #include "shared/actor_status_ids.h"
 /* Dungeon entry state, floor setup, player initialization, and opening camera movement. */
 #include "shared/sprite_frame_state.h"
+#include "dungeon/menu/state.h"
 #include "modules/dungeon_dungeon_setup.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
@@ -174,7 +175,7 @@ void initialize_dungeon_floor_state(void) {
     initialize_dungeon_record_kinds();
     clear_dungeon_state_bytes();
     bzero(familiar_record_storage, 0xAF0);
-    reference_tile_object.unk_038 = 0;
+    selected_item_record_alias.request = 0;
     g_dungeon_status.turn_counter = 0;
     scene_music_hold = 0;
     if ((system_update_flags & 3) == 0) {

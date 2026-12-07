@@ -17,8 +17,8 @@ s32 create_and_initialize_player_tile_actor(void) {
     ActorRecord *entry;
 
     entry = create_player_tile_actor_at_coordinates(
-        reference_tile_object.tile_position.parts.tile_x,
-        reference_tile_object.tile_position.parts.tile_y,
+        reference_tile_object.tile_x,
+        reference_tile_object.tile_y,
         dungeon_actor_ring_anchor->ground_height);
     if (entry != 0) {
         NODE_HEADER(entry)->sprite->color.word = 0;

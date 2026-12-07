@@ -67,8 +67,8 @@ void update_radial_effect(RadialEffectState *effect) {
     u16 position_offset[3];
 
     {
-        TileObject *position_table = &reference_tile_object;
-        if (resolve_record_orientation_or_fallback(position_table->sprite_source, position_table, position_offset, 0) != 0) {
+        SpriteFrameState *position_table = &reference_tile_object;
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)position_table->source, position_table, position_offset, 0) != 0) {
             effect->x = ((u16)view_reference_entity.x.w.i) + position_offset[0];
             effect->y = ((u16)view_reference_entity.y.w.i) + position_offset[1];
             effect->z = ((u16)view_reference_entity.z.w.i) + position_offset[2] + 0x20;

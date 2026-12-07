@@ -14,10 +14,6 @@
    /* the 0x2 bytes before self in spawn_short_lived_objects_around_origin, addressed as self[-1] */
 
 typedef struct {
-    s32 word[6];
-} Copy24;
-
-typedef struct {
     u8 pad00[4];
     void *word;
 } Resource;
@@ -36,13 +32,6 @@ typedef struct {
     s16 scale_x;
 } Primitive;
 
-typedef struct {
-    u8 pad00[8];
-    Copy24 *position;
-    Primitive *primitive;
-    u8 *callback;
-} Object;
-
 
 #include "engine/node.h"
 #include "sdk/libc.h"
@@ -52,7 +41,7 @@ typedef struct {
 extern Resource short_lived_particle_sprite_sources[];
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
-void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Copy24 *origin) {
+void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, ObjectPosition *origin) {
     s32 remaining = self->count;
 
     if (remaining >= 0) {
@@ -68,17 +57,17 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Copy
                 object->update_callback = callback;
                 register_node(object, project_sprite_chain);
                 primitive = object->sprite;
-                **(Copy24 * *)&object->position = *origin;
+                *object->position = *origin;
 
-                (*(Copy24 * *)&object->position)->word[0] +=
+                object->position->x.v +=
                     ((rand() % 255) - 0x80) * 0x40000;
-                (*(Copy24 * *)&object->position)->word[1] +=
+                object->position->y.v +=
                     ((rand() % 255) - 0x80) * 0x40000;
 
                 primitive->scale_y = 0x1000;
                 primitive->scale_x = 0x1000;
                 object = NODE_BODY(object);
-                if (origin->word[3] < 0) {
+                if (origin->velocity_x.v < 0) {
                     primitive->flags |= 1;
                 }
                 resource = short_lived_particle_sprite_sources;

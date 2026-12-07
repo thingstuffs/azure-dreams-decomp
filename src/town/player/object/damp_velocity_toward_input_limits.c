@@ -6,12 +6,6 @@
 #include "shared/entity.h"
 #include "town/player/object.h"
 
-typedef struct {
-    s32 unk0[3];
-    s32 x;
-    s32 y;
-} TownObject;
-
 extern s16 input_angle_with_offset(s32, s16);
 
 /*

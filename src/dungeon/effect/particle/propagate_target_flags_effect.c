@@ -1208,7 +1208,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
             }
         }
 
-        if ((reference_tile_object.sprite_flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & 0x8000) == 0) {
             work->timer--;
             if (work->timer >= 0) {
                 return;

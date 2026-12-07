@@ -8,39 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "engine/graphics.h"
 
-typedef struct {
-    u8 pad_00[0x84];
-    u8 field_84;
-    u8 field_85;
-    u8 pad_86[0x06];
-    s32 field_8c;
-    u8 pad_90[0x08];
-    u16 field_98;
-    s8 field_9a;
-    s8 field_9b;
-    u8 pad_9c[0x10];
-    u8 field_ac;
-} Arg0;
-
-typedef struct {
-    u8 pad_00[0x03];
-    u8 field_03;
-    u8 pad_04[0x18];
-    s32 field_1c;
-    u8 pad_20[0x0a];
-    s16 field_2a;
-    u8 pad_2c[0x1a];
-    u16 field_46;
-    u8 pad_48[0x24];
-    u8 field_6c;
-    u8 field_6d;
-    u8 pad_6e[0x03];
-    u8 field_71;
-    u8 pad_72[0x12];
-    u8 field_84;
-    u8 field_85;
-} Arg3;
-
 #include "dungeon/monster/killer.h"
 #include "dungeon/effect.h"
 

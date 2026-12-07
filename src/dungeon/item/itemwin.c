@@ -354,23 +354,23 @@ s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
 }
 
 /* Creates an inventory editor child with buffers and drawing, retiring the object if buffer setup fails. */
-ovl_1830850_81811168_DungeonObj81811168 *create_item_window(ObjectNodeHeader *parent, s32 initial_value, char *text)
+ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value, char *text)
 {
-    ovl_1830850_81811168_DungeonObj81811168 *obj;
+    ObjectNodeHeader *obj;
     ItemWindowBody *state;
 
-    obj = allocate_flagged_object_node(0);
-    state = &obj->body;
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    state = NODE_BODY(obj);
     if (obj != 0) {
         if (allocate_item_window_buffers(state, 13) != 0) {
-            obj->draw_root = &state->draw_root;
+            obj->sprite = (SpriteFrameState *)&state->draw_root;
             state->draw_root.next = create_item_window_chain(state->parts);
             init_item_window_object(state, parent, initial_value, text);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
             release_null_terminated_entries(state->buffers);
-            obj->flags1E |= 0x8000;
+            obj->flags |= 0x8000;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

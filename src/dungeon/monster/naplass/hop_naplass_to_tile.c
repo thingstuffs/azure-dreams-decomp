@@ -119,7 +119,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     map_entity->tile_x, map_entity->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &facing_aux);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
             }
         }
 

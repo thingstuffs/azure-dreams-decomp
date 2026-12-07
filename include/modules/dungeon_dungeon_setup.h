@@ -104,9 +104,6 @@ typedef struct dungeon_setup_802835B8_S_800165B8_10 {
 typedef struct {
     u8 bytes[13];
 } __attribute__((packed)) dungeon_setup_802835B8_Copy13;
-typedef struct {
-    u8 bytes[12];
-} __attribute__((packed)) dungeon_setup_802835B8_Copy12;
 typedef struct dungeon_setup_80283BF0_S_80016BF0_2_pre {
     u16 unk_00;
 } dungeon_setup_80283BF0_S_80016BF0_2_pre;

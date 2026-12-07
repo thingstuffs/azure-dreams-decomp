@@ -3,7 +3,7 @@
 #include "dungeon/effect/mesh.h"
 
 typedef struct ObjSub {
-    u8 pad00[4];
+    s32 arg;
     s32 x0;
     s32 y0;
     s32 z0;
@@ -20,20 +20,13 @@ typedef struct ObjSub {
     s16 elapsed_ticks;
 } ObjSub;
 
-typedef struct Obj {
-    u8 pad00[0x10];
-    void *callback;
-    u8 pad14[0xC];
-    s32 arg;
-} Obj;
-
 extern s16 get_surface_height_at_record(void *);
-extern void queue_shaded_line_chain(Obj *); /* Unprototyped: retail call passes a different argument count */
+extern s32 queue_shaded_line_chain(); /* Called with the node alone. */
 
 /* Creates an object with height-adjusted endpoints and movement increments for 12 steps. */
 void create_interpolated_line_effect(s32 object_arg, s32 *start_pos, s32 *end_pos)
 {
-    Obj *obj;
+    ObjectNodeHeader *obj;
     ObjSub *motion;
     s32 end_z;
     s32 start_z;
@@ -42,11 +35,11 @@ void create_interpolated_line_effect(s32 object_arg, s32 *start_pos, s32 *end_po
     s32 z_value;
     s16 height;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->arg = object_arg;
-        motion = (ObjSub *)&obj->arg;
-        obj->callback = D_80025940;
+        motion = NODE_BODY(obj);
+        motion->arg = object_arg;
+        obj->update_callback = D_80025940;
         motion->phase = 0;
         motion->elapsed_ticks = 0;
         motion->x1 = start_pos[0];

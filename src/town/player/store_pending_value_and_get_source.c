@@ -11,5 +11,5 @@ extern s32 pending_record_value[3];
  */
 s32 store_pending_value_and_get_source(s32 unused_0, s32 unused_1, SpriteFrameState *unused_2, s32 stored_value) {
     pending_record_value[0] = stored_value;
-    return (reference_tile_object.sprite_source - 0xC) & 0x7FFFFFFF;
+    return (*(s32 *)&reference_tile_object.source - 0xC) & 0x7FFFFFFF;
 }

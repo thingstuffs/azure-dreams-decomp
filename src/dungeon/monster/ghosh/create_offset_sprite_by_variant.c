@@ -29,13 +29,6 @@ typedef struct {
     s16 field_1E;
 } Sub;
 
-typedef struct {
-    u8 unk00[8];
-    void *position;
-    Sub *sub;
-    s32 *callback;
-} Node;
-
 #include "dungeon/effect/sprite/rising_entries.h"
 extern M2C_UNK D_80170D60[3];
 

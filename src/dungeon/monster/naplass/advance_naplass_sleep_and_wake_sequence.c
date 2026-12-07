@@ -61,7 +61,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     ObjectNodeHeader *effect_node;
     ObjectPosition *effect_transform;
     S_801732A4_8 *active_effect;
-    TileObject *player_sprite;
+    SpriteFrameState *player_sprite;
 
     phase = body->action_phase;
     switch (phase) {

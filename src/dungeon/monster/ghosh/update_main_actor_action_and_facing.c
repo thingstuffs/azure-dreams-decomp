@@ -134,8 +134,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((map_actor->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            map_actor->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((map_actor->tile_x == reference_tile_object.tile_x &&
+            map_actor->tile_y == reference_tile_object.tile_y)) {
             advance_actor_path(actor, context, map_actor, entity);
             return;
         }
@@ -177,8 +177,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         case 5:
         case 6:
         case 7:
-            target_angle = get_rounded_facing_and_rounding_flag(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                reference_tile_object.tile_position.parts.tile_y, &target_distance);
+            target_angle = get_rounded_facing_and_rounding_flag(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_x,
+                reference_tile_object.tile_y, &target_distance);
             active_actor = primary_actor_record;
             entity->facing = target_angle;
             if (active_actor->action_id != 0x11) {
@@ -215,11 +215,11 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
     if (entity_flags & 0x430) {
         return;
     }
-    if ((test_neighbor_position_relation(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10)
+    if ((test_neighbor_position_relation(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10)
         == 0) {
         return;
     }
-    entity->facing = get_rounded_facing_and_rounding_flag(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_position.parts.tile_x,
-        reference_tile_object.tile_position.parts.tile_y, &target_distance);
+    entity->facing = get_rounded_facing_and_rounding_flag(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_x,
+        reference_tile_object.tile_y, &target_distance);
     return;
 }

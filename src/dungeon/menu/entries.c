@@ -908,21 +908,21 @@ void install_menu_object_handler(s32 object_addr) {
    allocations. */
 void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
 {
-    MenuPanelNode *obj;
+    ObjectNodeHeader *obj;
     MenuPanelBody *sub;
 
-    obj = allocate_flagged_object_node(0);
+    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0);
     if (obj != 0) {
-        sub = &obj->body;
+        sub = NODE_BODY(obj);
         if (allocate_menu_object_buffers(sub, 15) != 0) {
-            obj->header.sprite = (struct SpriteFrameState *)((u8 *)obj + 0x98);
+            obj->sprite = (struct SpriteFrameState *)((u8 *)obj + 0x98);
             sub->progress.linked_parts = build_menu_entry_chain((S_800491F4 **)sub->progress.entries);
             initialize_menu_object_from_data(&sub->progress, parent, descriptor_value);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
-            clear_menu_embedded_state(&obj->header);
+            clear_menu_embedded_state(obj);
         } else {
             release_null_terminated_entries(sub->buffers);
-            obj->header.flags |= NODE_REMOVE;
+            obj->flags |= NODE_REMOVE;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

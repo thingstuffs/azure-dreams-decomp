@@ -26,11 +26,6 @@ typedef struct S_800CB9DC_7 {
     s32 unk_14A0;
 } S_800CB9DC_7;   /* page14 in advance_go_up_trap_sequence */
 
-typedef struct S_800CB9DC_9 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800CB9DC_9;   /* page14_again in advance_go_up_trap_sequence */
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */

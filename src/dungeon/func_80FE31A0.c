@@ -90,10 +90,6 @@ typedef struct EffectObject {
     u8 phase;
 } EffectObject;
 
-typedef struct ObjectHeaderTail {
-    void *sprite;
-} ObjectHeaderTail;
-
 
 extern void register_node(void *, void *);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"

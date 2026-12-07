@@ -169,7 +169,7 @@ loop:
             }
         }
 
-        if ((reference_tile_object.sprite_flags & 0x8000) || state_data->ticks_left < 0) {
+        if ((reference_tile_object.flags & 0x8000) || state_data->ticks_left < 0) {
             if (state_data->child_active_flags & 0x8000) {
                 state_data->child_active_flags &= 0x7FFF;
             } else {
@@ -185,10 +185,6 @@ loop:
 }
 #include "shared/game_work.h"
 #include "shared/vector.h"
-
-typedef struct S_81988C1C_2 {
-    u8 pad_00[0x4];
-} S_81988C1C_2;   /* base in draw_linked_sprite_effect_quads */
 
 typedef struct S_81988C1C_5 {
     u8 pad_00[0xB0];
@@ -327,7 +323,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     SpriteFrameState *child;
     void *callback;
     SpriteSourceEntry *resource;
-    TileObject *call_data;
+    SpriteFrameState *call_data;
     s32 state;
 
     obj->age++;
@@ -346,7 +342,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
         obj->phase++;
     case 1:
         state_count = 14;
-        if (resolve_record_orientation_or_fallback(((void *)reference_tile_object.sprite_source), &reference_tile_object, hit, 0)) {
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, hit, 0)) {
             obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 14;
             obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 14;
             obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 14;
@@ -363,7 +359,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             state_count = 4;
         }
         obj->angle += 2;
-        if (resolve_record_orientation_or_fallback(((void *)reference_tile_object.sprite_source), &reference_tile_object, hit, 0)) {
+        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, hit, 0)) {
             obj->x.v += (hit[0] + view_reference_entity.x.w.i - obj->x.w.i) << 15;
             obj->y.v += (hit[1] + view_reference_entity.y.w.i - obj->y.w.i) << 15;
             obj->z.v += (hit[2] + view_reference_entity.z.w.i - obj->z.w.i) << 15;
@@ -440,11 +436,6 @@ void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, 
     }
 }
 
-
-typedef struct S_80024B20_5 {
-    u8 pad_00[0x14A0];
-    u32 unk_14A0;
-} S_80024B20_5;   /* page in update_directional_grid_segments */
 
 /* Updates an eight-segment effect's samples, motion, color, and lifetime. */
 void update_directional_grid_segments(DirectionalGridEffectBody *effect) {

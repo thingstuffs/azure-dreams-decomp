@@ -13,11 +13,6 @@ typedef struct Sprite {
     u16 z;
 } Sprite;
 
-typedef struct Pair {
-    s32 first;
-    s32 second;
-} Pair;
-
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"

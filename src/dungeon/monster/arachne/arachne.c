@@ -349,7 +349,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             update_actor_status_and_mp(actor);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_arachne_move(entity, context, sprite, actor);
             return;
         }
@@ -388,7 +388,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         case 6:
             target_angle = ((s16)get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &path_distance));
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &path_distance));
             owner = primary_actor_record;
             actor->facing = target_angle;
             if (owner->action_id == 0x11) {
@@ -417,10 +417,10 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         if ((tile_id < 0) ||
             ((dungeon_rooms[tile_id].flags & 2) == 0)) {
             if ((actor_flags & 0x430) == 0) {
-                if ((s16)test_neighbor_position_relation((u8)sprite->tile_x,(u8)sprite->tile_y,(u8)(reference_tile_object.tile_position.parts.tile_x),(u8)(reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                if ((s16)test_neighbor_position_relation((u8)sprite->tile_x,(u8)sprite->tile_y,(u8)(reference_tile_object.tile_x),(u8)(reference_tile_object.tile_y)) != 0) {
                     actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &path_distance));
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &path_distance));
                 }
             }
         }
@@ -598,13 +598,13 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -618,11 +618,11 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_movement_clearance_and_height((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -648,11 +648,11 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -714,7 +714,7 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1005,7 +1005,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
 
                 actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &target_distance));
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance));
             }
         }
 
@@ -1332,32 +1332,32 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
 }
 
 /* Applies a value change and knockback, decelerates the actor, then recenters it and restores movement. */
-void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source)
+void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source)
 {
     s16 timer;
     s32 direction;
     s32 tracked_addr;
 
     direction = (source->movement_facing >> 9) & 7;
-    switch (action->phase) {
+    switch (body->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(source);
         motion->velocity_x.v =
             dir_step_x[direction] << 18;
         motion->velocity_y.v =
             dir_step_y[direction] << 18;
-        action->phase++;
+        body->action_phase++;
 
         if (source->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, arachne_reset_frames);
+            begin_actor_display_action(body, motion, entity, arachne_reset_frames);
             return;
         }
         if (entity->flags & 0x8000) {
-            action->timer = 0;
-            action->phase = 2;
+            body->action_timer = 0;
+            body->action_phase = 2;
             return;
         }
         if (source->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
@@ -1365,7 +1365,7 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
         } else {
             timer = -1;
         }
-        action->timer = timer;
+        body->action_timer = timer;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
@@ -1375,28 +1375,28 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
-        if (action->timer > 0) {
-            action->timer = action->timer - 1;
+        if (body->action_timer > 0) {
+            body->action_timer = body->action_timer - 1;
         } else if (entity->flags & 0x6000) {
-            action->timer = 0;
+            body->action_timer = 0;
         }
-        if (action->timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (source->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, arachne_reset_frames);
+            begin_actor_display_action(body, motion, entity, arachne_reset_frames);
             return;
         } else {
-            action->timer = 8;
-            action->phase++;
+            body->action_timer = 8;
+            body->action_phase++;
         }
         return;
 
     case 2:
-        if (action->timer != 0) {
+        if (body->action_timer != 0) {
             {
                 s32 target_x = entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
@@ -1410,8 +1410,8 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
                 motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
             }
         }
-        timer = action->timer - 1;
-        action->timer = timer;
+        timer = body->action_timer - 1;
+        body->action_timer = timer;
         if ((timer << 16) > 0) {
             return;
         }
@@ -1424,7 +1424,7 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
         if (tracked_addr == (s32)((u8 *)source - 0x20)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
-        action->unk_8C = ((void *)update_arachne_turn_action);
+        body->unk_8C.handler = update_arachne_turn_action;
         return;
 
     default:
@@ -1627,7 +1627,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
             on_actor_status_updated(actor);
 
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin;
+                SpriteFrameState *origin;
                 s8 coordinate;
 
                 origin = &reference_tile_object;

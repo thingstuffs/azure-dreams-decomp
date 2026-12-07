@@ -134,8 +134,8 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
             register_node(object_data, draw_fading_radial_effect_grid);
             direction = (primary_actor_record->facing >> 9) & 7;
             offset.vx = direction;
-            grid->origin_x = (s16) (reference_tile_object.tile_position.parts.tile_x + dir_step_x[direction]);
-            grid->origin_y = (s16) (reference_tile_object.tile_position.parts.tile_y + dir_step_y[offset.vx]);
+            grid->origin_x = (s16) (reference_tile_object.tile_x + dir_step_x[direction]);
+            grid->origin_y = (s16) (reference_tile_object.tile_y + dir_step_y[offset.vx]);
             grid->origin_z = position->z.w.i;
             grid->owner = effect;
         }
@@ -152,7 +152,7 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
             if (target != 0) {
                 location = &reference_tile_object;
 next_target:
-                target = find_eligible_nearby_entry(((TileObject *)location)->tile_position.parts.tile_x, ((TileObject *)location)->tile_position.parts.tile_y, ring_origin, target);
+                target = find_eligible_nearby_entry(((SpriteFrameState *)location)->tile_x, ((SpriteFrameState *)location)->tile_y, ring_origin, target);
                 if (target != 0) {
                     if (!(target->flags1C & 0x2000)) {
                         apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant, 0xC, caster->facing,
@@ -162,7 +162,7 @@ next_target:
                 }
             }
         }
-        if (!(reference_tile_object.sprite_flags & 0x8000)) {
+        if (!(reference_tile_object.flags & 0x8000)) {
             if ( effect->ticks_left >= 0) {
                 return;
             }

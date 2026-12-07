@@ -165,7 +165,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *room_base = &reference_tile_object;
+                SpriteFrameState *room_base = &reference_tile_object;
                 s8 room_id = ((entity->room_index));
 
                 if ((room_id == room_base->room_index && room_id >= 0) || (s16)get_tile_chebyshev_distance(room_base, entity) < 2) {

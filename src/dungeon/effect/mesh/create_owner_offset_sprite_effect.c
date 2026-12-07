@@ -12,16 +12,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_81977D08_0 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    void *unk_0C;
-    s32 *unk_10;
-    u8 pad_14[0xC];
-    OwnerLinkedSpriteEffectBody body;
-} S_81977D08_0;
-
-
 typedef struct S_81977D08_4 {
     u8 pad_00[0x14];
     void * unk_14;
@@ -41,21 +31,23 @@ void create_owner_offset_sprite_effect(S_81977D08_4 *owner, ObjectPosition *posi
 {
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
-    S_81977D08_0 *effect;
+    ObjectNodeHeader *effect;
+    OwnerLinkedSpriteEffectBody *body;
 
-    effect = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    effect = (ObjectNodeHeader *)allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (effect != NULL) {
         void *sprite_data = &D_800DEB70;
 
-        effect->unk_10 = &D_8002548C;
+        effect->update_callback = &D_8002548C;
         {
             s32 color = 0x80;
 
-            sprite = effect->unk_0C;
+            sprite = effect->sprite;
             {
                 s32 zero = 0;
 
-                effect->body.owner = owner;
+                body = NODE_BODY(effect);
+                body->owner = owner;
                 sprite->color.c.b = color;
                 sprite->color.c.g = color;
                 sprite->color.c.r = color;
@@ -66,7 +58,7 @@ void create_owner_offset_sprite_effect(S_81977D08_4 *owner, ObjectPosition *posi
         sprite->scale_x = 0x1800;
         sprite->flags = sprite->flags | 0xC;
         sprite->tpage_abr = sprite->tpage_abr | 0x20;
-        effect_pos = effect->unk_08;
+        effect_pos = effect->position;
         effect_pos->x.v = position->x.v;
         effect_pos->y.v = position->y.v;
         effect_pos->z.v = position->z.v -

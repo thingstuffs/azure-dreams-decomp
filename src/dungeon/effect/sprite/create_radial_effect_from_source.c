@@ -768,11 +768,6 @@ typedef struct S_80025160_2 {
     s16 unk_6328;
 } S_80025160_2;   /* flag_page in update_offset_particle_emitter */
 
-typedef struct S_80025160_3 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80025160_3;   /* flags_page in update_offset_particle_emitter */
-
 #define COUNTER radial_sequence_frame_activity_count
 
 /*
@@ -1038,15 +1033,6 @@ typedef struct Actor {
     u8 pad00[0x1A];
     u16 timer;
 } Actor;
-
-typedef struct Motion {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} Motion;
 
 
 /*

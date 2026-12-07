@@ -7,18 +7,6 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-typedef struct {
-    u8 pad_00[0x8C];
-    u8 *field_8C;
-    u8 pad_90[0x1C];
-    u8 mode;
-} DungeonObject;
-
-typedef struct {
-    u8 pad_00[0x2C];
-    u8 *field_2C;
-} DungeonState;
-
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);

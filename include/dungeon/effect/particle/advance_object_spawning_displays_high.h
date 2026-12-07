@@ -14,30 +14,7 @@ typedef struct S_81940800_2 {
     u8 pad_00[0x46];
     s16 unk_46;
 } S_81940800_2;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-} Rect16;
-typedef struct {
-    Rect16 rect[8];
-} RectTable;
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *vector;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 padF;
-    u8 pad10[4];
-    u16 flags;
-    u8 pad16[6];
-    s16 scaleY;
-    s16 scaleX;
-} Display;
 typedef struct Copy12 {
     s32 word[3];
 } __attribute__((packed)) Copy12;

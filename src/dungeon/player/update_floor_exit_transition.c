@@ -5,6 +5,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
@@ -131,7 +132,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         }
         play_sound_if_enabled(0x514);
         ((S_800930F0_5 *)(&dungeon_menu_action_state))->unk_00.s = &D_80021268;
-        reference_tile_object.unk_038 = 0;
+        selected_item_record_alias.request = 0;
         (*&dungeon_floor_flags) = (s32) (((S_800930F0_6 *)(&dungeon_floor_flags))->unk_00 | 0x2000);
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;

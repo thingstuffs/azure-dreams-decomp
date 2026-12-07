@@ -27885,6 +27885,15 @@
           "declaration": "include/shared/tile_object.h"
         },
         {
+          "symbol": "D_80082EB0",
+          "kind": "runtime_data",
+          "vma": 2148019888,
+          "view_bytes": 12,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json",
+          "declaration": "include/dungeon/menu/state.h"
+        },
+        {
           "symbol": "D_80083160",
           "kind": "runtime_data",
           "vma": 2148020576,
@@ -35637,6 +35646,15 @@
           "declaration": "include/shared/tile_object.h"
         },
         {
+          "symbol": "D_80082EA4",
+          "kind": "runtime_data",
+          "vma": 2148019876,
+          "view_bytes": 2,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_12c50ac.imports.json",
+          "declaration": "include/shared/tile_object.h"
+        },
+        {
           "symbol": "D_80083160",
           "kind": "runtime_data",
           "vma": 2148020576,
@@ -36393,6 +36411,15 @@
           "kind": "runtime_data",
           "vma": 2148019840,
           "view_bytes": 64,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_e0365c.imports.json",
+          "declaration": "include/shared/tile_object.h"
+        },
+        {
+          "symbol": "D_80082EA4",
+          "kind": "runtime_data",
+          "vma": 2148019876,
+          "view_bytes": 2,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_e0365c.imports.json",
           "declaration": "include/shared/tile_object.h"

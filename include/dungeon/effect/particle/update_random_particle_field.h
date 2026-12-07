@@ -93,14 +93,10 @@ typedef struct S_81934C5C_1 {
     u16 unk_0E;
 } S_81934C5C_1;   /* temp_v1 in func_8002445C */
 
-typedef struct S_81934C5C_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_81934C5C_2;   /* temp_v0_3 in func_8002445C */
+/* Body of the impact node a falling particle leaves on the ground: the owner whose flags the node's update callback sets. */
+typedef struct FallingParticleImpactBody {
+    void *owner;
+} FallingParticleImpactBody;
 
 
 

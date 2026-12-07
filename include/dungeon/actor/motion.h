@@ -37,7 +37,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
-void run_terrain_tile_interpolation(void *owner, ObjectPosition *motion, SpriteFrameState *tile, void *height);
+void run_terrain_tile_interpolation(ActorRecord *owner, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
 
 struct CallbackOwner;
 struct Rec_D_80082E80;

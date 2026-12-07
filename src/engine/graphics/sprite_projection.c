@@ -103,8 +103,6 @@ struct Packet {
 
 typedef s32 (*CommandFn)(void *, ObjectPosition *, SpriteFrameState *, Command *, Packet *);
 
-typedef struct { u8 pad0[0xC0]; u32 depth; } ScratchDepth;
-
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
 void project_sprite_commands(void *context, ObjectPosition *position, SpriteFrameState *entry, s16 depth_bias)

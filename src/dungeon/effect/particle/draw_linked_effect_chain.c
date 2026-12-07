@@ -1,5 +1,6 @@
 /* Projected effect quads, linked trails, particle animation, and a timed attack sequence. */
 #include "shared/entity.h"
+#include "shared/tile_object.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/draw_linked_effect_chain.h"
 #include "shared/object_flags.h"
@@ -522,7 +523,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
             }
 
             if (entity->timer == 24) {
-                if (get_sprite_attachment_vector((&reference_tile_object[0])->found, &reference_tile_object[0], &entity->x, 0) != 0) {
+                if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
                     spawn_index = 0;
                     particle_callback = fade_and_rotate_effect_sprite;
                     origin_loop = &view_reference_entity;
@@ -562,7 +563,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
             }
 
             if (entity->timer == 24) {
-                if (get_sprite_attachment_vector((&reference_tile_object[0])->found, &reference_tile_object[0], &entity->x, 0) != 0) {
+                if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
                     task = allocate_flagged_object_node(0x212);
                     effect = &task->effect.prefix;
                     if (task != 0) {
@@ -608,7 +609,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                             path_pair = 3;
                         }
 
-                        if (get_sprite_attachment_vector((&reference_tile_object[0])->found, &reference_tile_object[0], &entity->x, 0) != 0) {
+                        if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
                             s32 path_point;
                             Row_819A1654_Entity *path_entity;
                             Row_819A1654_Entity *next_entity;

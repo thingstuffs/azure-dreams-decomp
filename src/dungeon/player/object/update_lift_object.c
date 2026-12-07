@@ -25,11 +25,6 @@ extern u8 player_carry_frames[8];
 
 #line 1 "a"
 
-typedef struct S_8008F428_2 {
-    u8 pad_00[0x1484];
-    s32 unk_1484;
-} S_8008F428_2;   /* old_value_page in update_lift_object */
-
    /* entity in update_lift_object */
 
    /* flags_base in update_lift_object */

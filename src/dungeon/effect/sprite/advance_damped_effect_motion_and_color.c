@@ -18,15 +18,6 @@ typedef struct SpriteDecayState {
     s16 initial_life;
 } SpriteDecayState;
 
-typedef struct SpriteDecayMotion {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} SpriteDecayMotion;
-
 /* Moves a particle while halving its velocity and fading its saved color over the remaining lifetime. */
 void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_render)
 {

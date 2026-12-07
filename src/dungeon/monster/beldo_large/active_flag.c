@@ -56,9 +56,9 @@ void create_scripted_encounter_object(void) {
         object_attrs->z.w.i =
             (u16) scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
-        origin_x = reference_tile_object.tile_position.parts.tile_x;
+        origin_x = reference_tile_object.tile_x;
         sprite->tile_x = (u8) (origin_x - 1);
-        origin_y = reference_tile_object.tile_position.parts.tile_y;
+        origin_y = reference_tile_object.tile_y;
         sprite->frameTable = beldo_large_frame_set_8;
         sprite->tile_y = (u8) (origin_y + 7);
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);

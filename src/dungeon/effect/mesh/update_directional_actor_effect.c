@@ -96,7 +96,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             }
             child->color.word = tint;
         }
-        if ((reference_tile_object.sprite_flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & 0x8000) == 0) {
             state->timer--;
             if (state->timer >= 0) {
                 break;
@@ -153,23 +153,12 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 
    /* position in update_delayed_arc_effect */
 
-typedef struct S_8199AAD4_4 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_8199AAD4_4;   /* global_flags in update_delayed_arc_effect */
-
 typedef struct S_8199AAD4_5 {
     void * unk_00;
     u8 pad_04[0x4];
     void * unk_08;
 } S_8199AAD4_5;   /* entry in update_delayed_arc_effect */
 
-
-typedef struct Vec3s {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3s;
 
 #include "dungeon/player/actor_sprite_sources.h"
 

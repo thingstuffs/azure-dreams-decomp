@@ -83,11 +83,11 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
 
             effect_actor = actor;
             effect_flags = 0x2000;
-            target_tile_x = reference_tile_object.tile_position.parts.tile_x;
+            target_tile_x = reference_tile_object.tile_x;
             sprite_tile_x = sprite->tile_x;
             sprite_tile_y = sprite->tile_y;
             tile_dx = target_tile_x - sprite_tile_x;
-            target_tile_y = reference_tile_object.tile_position.parts.tile_y;
+            target_tile_y = reference_tile_object.tile_y;
             tile_dx = __builtin_abs(tile_dx);
             tile_dy = target_tile_y - sprite_tile_y;
             tile_dy = __builtin_abs(tile_dy);
@@ -96,21 +96,21 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             spend_actor_mp(effect_actor, effect_flags);
         }
 
-            if (reference_tile_object.tile_position.parts.tile_x == sprite->tile_x) {
-                if (reference_tile_object.tile_position.parts.tile_y > sprite->tile_y) {
+            if (reference_tile_object.tile_x == sprite->tile_x) {
+                if (reference_tile_object.tile_y > sprite->tile_y) {
                     direction = 2;
                 } else {
                     direction = 6;
                 }
-            } else if (reference_tile_object.tile_position.parts.tile_y == sprite->tile_y) {
-                direction = (sprite->tile_x >= reference_tile_object.tile_position.parts.tile_x) * 4;
-            } else if (sprite->tile_x < reference_tile_object.tile_position.parts.tile_x) {
-                if (sprite->tile_y < reference_tile_object.tile_position.parts.tile_y) {
+            } else if (reference_tile_object.tile_y == sprite->tile_y) {
+                direction = (sprite->tile_x >= reference_tile_object.tile_x) * 4;
+            } else if (sprite->tile_x < reference_tile_object.tile_x) {
+                if (sprite->tile_y < reference_tile_object.tile_y) {
                     direction = 1;
                 } else {
                     direction = 7;
                 }
-            } else if (sprite->tile_y < reference_tile_object.tile_position.parts.tile_y) {
+            } else if (sprite->tile_y < reference_tile_object.tile_y) {
                 direction = 3;
             } else {
                 direction = 5;
@@ -136,8 +136,8 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             }
 
         case 1:
-            target_x = ((reference_tile_object.tile_position.parts.tile_x << 6) + 0x20) << 16;
-            target_y = ((reference_tile_object.tile_position.parts.tile_y << 6) + 0x20) << 16;
+            target_x = ((reference_tile_object.tile_x << 6) + 0x20) << 16;
+            target_y = ((reference_tile_object.tile_y << 6) + 0x20) << 16;
             target_z = view_reference_entity.z.v - 0x600000;
             approach_ticks = action->action_timer;
             if (approach_ticks >= 0xE) {

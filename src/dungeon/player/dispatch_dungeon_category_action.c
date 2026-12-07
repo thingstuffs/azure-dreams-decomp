@@ -9,6 +9,7 @@
  */
 #include "common.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
@@ -54,7 +55,7 @@ s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mod
         bank_selector_no_op(handler_tag - 1);
     }
     if ((s16)dispatch_mode != 0x15) {
-        if (reference_tile_object.secondary_item == 0) {
+        if (selected_item_record_alias.secondary_item == NULL) {
             result = get_item_slot_number(action);
             if (result != 0x15) {
                 if (result == 0x16) {

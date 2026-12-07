@@ -8,6 +8,7 @@
 #include "dungeon/actor.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
@@ -146,7 +147,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     stats->unk_8A = 2;
                     menu_action_argument = 2;
                     begin_player_menu_action(actor, motion, sprite, &D_8004F5F4);
-                    reference_tile_object.selected_item = 0;
+                    selected_item_record_alias.item = NULL;
                     ((PlayerRecord *)actor)->wait_object = 0;
                     ((PlayerRecord *)actor)->selected_familiar = NULL;
                     return;

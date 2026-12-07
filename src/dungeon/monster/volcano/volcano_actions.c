@@ -307,7 +307,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             update_actor_status_and_mp(status);
             return;
         }
-        if (((E_80170E5C_S_80170E5C_2 *)sprite_in)->unk_24 == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
+        if (((E_80170E5C_S_80170E5C_2 *)sprite_in)->unk_24 == reference_tile_position_alias) {
             update_actor_targeting_and_movement(actor_in, context_in, sprite_in, status);
             return;
         }
@@ -370,7 +370,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
 
             direction = get_rounded_facing_and_rounding_flag(
                 sprite_in->tile_x, sprite_in->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &direction_aux);
             active_actor = primary_actor_record;
             status->facing = direction;
@@ -403,11 +403,11 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             if (!(status->flags1C & 0x430)) {
 
                 if ((s16)test_neighbor_position_relation(sprite_in->tile_x,
-                        sprite_in->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                        reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        sprite_in->tile_y, reference_tile_object.tile_x,
+                        reference_tile_object.tile_y) != 0) {
                     status->facing = get_rounded_facing_and_rounding_flag(
                         sprite_in->tile_x, sprite_in->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
             }
@@ -514,8 +514,8 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                     s32 target_y;
                     direction += player_angle >> 9;
                     direction_offset = (direction & 7) * 2;
-                    target_x = (reference_tile_object.tile_position.parts.tile_x) + (*((u16 *) (((u8 *)dir_step_x) + direction_offset)));
-                    target_y = (reference_tile_object.tile_position.parts.tile_y) + (*((u16 *) (((u8 *)dir_step_y) + direction_offset)));
+                    target_x = (reference_tile_object.tile_x) + (*((u16 *) (((u8 *)dir_step_x) + direction_offset)));
+                    target_y = (reference_tile_object.tile_y) + (*((u16 *) (((u8 *)dir_step_y) + direction_offset)));
                     if ((tile->tile_x == ((u16) target_x)) && (tile->tile_y == ((u16) target_y))) {
                         actor->movement_queue_state &= 0x7F;
                         return;
@@ -525,14 +525,14 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                             (s16) target_y, &object->action_state_flags);
                         actor->facing = next_angle;
                         if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
-                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) - 0x24;
+                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
                             actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
                                 *(retry_goal + 0x24), *(retry_goal + 0x25), &object->action_state_flags);
                         }
                     }
                 }
                 {
-                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) - 0x24;
+                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
                     if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, *(check_goal + 0x24),
                         *(check_goal + 0x25)) << 16) != 0) {
                         limit_turn = 1;
@@ -568,8 +568,8 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                 else {
                     u16 *angle_flags = &object->action_state_flags;
                     actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, angle_flags);
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
+                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y)
                          << 16) != 0) {
                         if ((s16)get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                             if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
@@ -623,7 +623,7 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                 break;
             }
             if (turn_index == 0) {
-                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_position.parts.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
+                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
                     {
                         ObjectNodeHeader *previous_node;
                         void *previous_body;
@@ -1085,7 +1085,7 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
                 if (actor_flags & 0x20000) {
                     actor_state->facing = get_rounded_facing_and_rounding_flag(
                         actor->tile_x, actor->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &facing_aux);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
                 }
             }
         }
@@ -1166,7 +1166,7 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
 
 /* Starts a targeted spell and linked effect, then restores movement and status after loading and
  * animation. */
-void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *position, E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor) {
+void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor) {
     s32 result;
     s32 next_ticks;
     s16 use_player_target;
@@ -1178,7 +1178,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
     SpriteFrameState *target_position;
     ActorRecord *target_link;
 
-    phase = state->unk_9B;
+    phase = state->action_phase;
     use_player_target = 0;
     switch (phase) {                              /* switch 1; irregular */
     case 0:                                         /* switch 1 */
@@ -1201,7 +1201,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
             }
         }
         if (*action_entry != 0) {
-            state->unk_98 = (u16) (state->unk_98 & 0xFF7F);
+            state->action_state_flags = (u16) (state->action_state_flags & 0xFF7F);
             if (use_player_target != 0) {
                 target_link = primary_actor_record;
                 actor->target = target_link;
@@ -1220,9 +1220,9 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            if (create_actor_spell_effect(actor, action_entry, use_player_target, &state->unk_98) != 0) {
+            if (create_actor_spell_effect(actor, action_entry, use_player_target, &state->action_state_flags) != 0) {
                 create_actor_linked_effect(actor);
-                state->unk_9B = (u8) (state->unk_9B + 1);
+                state->action_phase = (u8) (state->action_phase + 1);
                 return;
             }
             return;
@@ -1235,7 +1235,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        state->unk_8C = update_volcano_turn_action;
+        state->unk_8C.handler = update_volcano_turn_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
@@ -1246,17 +1246,17 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
             return;
         }
         sprite->unk_14 = (u16) (sprite->unk_14 & 0xF7FF);
-        state->unk_9B = (u8) (state->unk_9B + 1);
+        state->action_phase = (u8) (state->action_phase + 1);
     case 2:                                         /* switch 1 */
         if (((sprite->unk_04 == 3) && (sprite->unk_14 & 0x1000)) || (sprite->unk_14 & 0xE000)) {
             sprite->unk_14 = (u16) (sprite->unk_14 | 0x800);
-            state->unk_96 = 1U;
-            state->unk_98 = (u16) (state->unk_98 | 0x80);
+            state->action_timer = 1U;
+            state->action_state_flags = (u16) (state->action_state_flags | 0x80);
         }
-        remaining_ticks = state->unk_96 - 1;
-        state->unk_96 = remaining_ticks;
+        remaining_ticks = state->action_timer - 1;
+        state->action_timer = remaining_ticks;
         if ((remaining_ticks << 0x10) <= 0) {
-            state->unk_96 = 0U;
+            state->action_timer = 0U;
             sprite->unk_14 = (u16) (sprite->unk_14 & 0xF7FF);
         }
         if (sprite->unk_14 & 0xE000) {
@@ -1270,7 +1270,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
             }
             if (g_dungeon_status.active_actor == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-                state->unk_8C = update_volcano_turn_action;
+                state->unk_8C.handler = update_volcano_turn_action;
                 advance_status_timers(actor);
                 actor->target_tile_y = 0;
                 actor->target_tile_x = 0;
@@ -1509,7 +1509,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
             on_actor_status_updated(entity);
 
             if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin;
+                SpriteFrameState *origin;
                 s8 coordinate;
 
                 origin = &reference_tile_object;

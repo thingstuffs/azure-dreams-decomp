@@ -18,7 +18,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern void update_kewne_parent_motion(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 #include "dungeon/monster/kewne.h"
 

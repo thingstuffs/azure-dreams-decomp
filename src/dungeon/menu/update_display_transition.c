@@ -68,11 +68,6 @@ typedef struct S_800DC1F8_9 {
     s8 unk_02;
 } S_800DC1F8_9;
 
-typedef struct S_800DC1F8_10 {
-    u8 pad_00[0x14A8];
-    ActorRecord *unk_14A8;
-} S_800DC1F8_10;   /* page_base in update_display_transition */
-
 typedef struct S_800DC1F8_11 {
     u8 pad_00[0x80];
     s32 unk_80;

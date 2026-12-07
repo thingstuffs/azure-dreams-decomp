@@ -35,22 +35,6 @@ typedef struct S_8002191C_5 {
 
    /* node in update_collection_cutscene_step */
 
-typedef struct TownDraw32 {
-    s16 h00;
-    s16 h02;
-    void *p04;
-    void *p08;
-    void *p0C;
-    s32 w10;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    u16 h1C;
-    s16 h1E;
-    u8 pad20[0x10];
-} TownDraw32;
-
 typedef struct TownPos {
     u16 h00;
     u16 h02;
@@ -70,7 +54,7 @@ extern void return_zero_variadic(void *, s32);
 /* Town cutscene step machine: the 0x36 stage byte selects this frame's work -- seed the camera motion, run each animation phase in turn, and once past stage 4 clamp the camera to its limits. */
 void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
-    TownDraw32 draw;
+    TownTextSpriteInit draw;
     TownPos pos;
     s32 color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
@@ -304,17 +288,17 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         initialize_town_context_action();
         global->action_callback = update_actor_interaction_actions;
-        draw.h14 = scene->round_index.s * 0x10 + 0x64;
-        draw.h16 = 0xB6;
-        draw.h18 = 3;
-        draw.w10 = 0x808080;
-        draw.h1A = 0x7C80;
-        draw.h1C &= 0xFFFE;
-        draw.p04 = &snowball_round_score_text[scene->round_index.s];
-        draw.p08 = &snowball_round_scores[scene->round_index.s];
-        draw.h00 = 0;
-        draw.h02 = 0;
-        draw.p0C = scene;
+        draw.x = scene->round_index.s * 0x10 + 0x64;
+        draw.y = 0xB6;
+        draw.blend_mode = 3;
+        draw.color = 0x808080;
+        draw.clut = 0x7C80;
+        draw.flags &= 0xFFFE;
+        draw.text = &snowball_round_score_text[scene->round_index.s];
+        draw.value_source = &snowball_round_scores[scene->round_index.s];
+        draw.state = 0;
+        draw.delay = 0;
+        draw.owner = scene;
         create_text_sprite_object(tick_scene_value_text, &draw);
         scene->state.s = 8;
         break;

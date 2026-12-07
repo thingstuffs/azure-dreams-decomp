@@ -143,7 +143,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             select_zu_movement(actor, context, sprite, entity);
             return;
         }
@@ -190,7 +190,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
 
                 facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_flags);
                 player = primary_actor_record;
                 entity->facing = facing;
@@ -228,10 +228,10 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);
                 }
             }

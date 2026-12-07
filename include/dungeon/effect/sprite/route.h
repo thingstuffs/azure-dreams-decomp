@@ -69,15 +69,6 @@ typedef struct {
     s32 y50;
     s32 dx54;
 } B32_818CFB74_SpawnData;
-typedef struct B32_818CFB74_Spawned {
-    u8 pad0[8];
-    ObjectPosition *position8;
-    SpriteFrameState *graphicC;
-    void (*update10)(struct B32_818CF0E8_S_818CF0E8_0 *, ObjectPosition *, SpriteFrameState *);
-    u8 pad14[0xA];
-    u16 flags1E;
-    B32_818CFB74_SpawnData data20;
-} B32_818CFB74_Spawned;
 typedef struct {
     void *entity0;
     u16 *flags4;
@@ -94,7 +85,7 @@ typedef struct {
     u8 valueA0;
     u8 valueA1;
     u8 padA2[6];
-    B32_818CFB74_Spawned *spawnA8;
+    ObjectNodeHeader *spawnA8;
     ObjectPosition *savedPositionAC;
 } B32_818CFB74_State;
 typedef struct {

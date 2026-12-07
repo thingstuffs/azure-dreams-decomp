@@ -8,7 +8,7 @@
 #include "shared/entity.h"
 #include "records/Rec_func_8009431C_arg0.h"
 struct TownPlayerRecord;
-struct TileObject;
+struct SpriteFrameState;
 typedef struct { void (*callback)(); u8 pad4[6]; s16 count; } ovl_16b08_local_7FFF6EC0_InitState;
 typedef struct { void (*callback)(); u8 pad4[6]; s16 count; } ovl_16b08_local_7FFF6F00_InitState;
 void dispatch_selected_entry_if_nonzero();

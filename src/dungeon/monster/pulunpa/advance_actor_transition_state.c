@@ -72,7 +72,7 @@ void advance_actor_transition_state(void *owner_data, ObjectPosition *unused, Sp
             u16 saved_index;
             u8 actor_index;
             ObjectPosition *primary_table;
-            TileObject *secondary_table;
+            SpriteFrameState *secondary_table;
 
             saved_index = dungeon_actor_ring_anchor->unk_8A;
             saved_actor = dungeon_actor_ring_anchor->target;

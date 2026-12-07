@@ -98,7 +98,7 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
                     target_tile->tile_x, target_tile->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             }
         }
 

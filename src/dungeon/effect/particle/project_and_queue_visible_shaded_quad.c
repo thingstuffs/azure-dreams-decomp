@@ -772,9 +772,9 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
         {
             s32 step;
             if ((u16)(effect->countdown - 5) < 19) {
-                TileObject *map_base = &reference_tile_object;
+                SpriteFrameState *map_base = &reference_tile_object;
                 if (get_sprite_attachment_vector(
-                    *(void **)&map_base->sprite_source, map_base,
+                    map_base->source, map_base,
                     (u8 *)effect + 0x2E, 0) != 0) {
                     step = 0;
                     do {
@@ -789,8 +789,8 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
             }
 
             if ((s16)effect->countdown == 24) {
-                TileObject *map_base = &reference_tile_object;
-                if (get_sprite_attachment_vector(*(void **)&map_base->sprite_source, map_base,
+                SpriteFrameState *map_base = &reference_tile_object;
+                if (get_sprite_attachment_vector(map_base->source, map_base,
                                   (u8 *)effect + 0x2E, 0) != 0) {
                     SpriteFrameState *sprite;
                     ObjectPosition *world_pos;
@@ -849,8 +849,8 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                 segment = 3;
             }
             {
-                TileObject *map_base = &reference_tile_object;
-                if (get_sprite_attachment_vector(*(void **)&map_base->sprite_source, map_base,
+                SpriteFrameState *map_base = &reference_tile_object;
+                if (get_sprite_attachment_vector(map_base->source, map_base,
                                   (u8 *)effect + 0x2E, 0) != 0) {
                 if ((s16)effect->countdown == 1) {
                     effect->unk_32 = -12;

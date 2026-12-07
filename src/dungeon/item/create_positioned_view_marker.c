@@ -181,7 +181,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     if ((s16)state->state != 0) {
         return;
     }
-    if ((u8) reference_tile_object.tile_position.parts.tile_y >= 0x3DU) {
+    if ((u8) reference_tile_object.tile_y >= 0x3DU) {
         return;
     }
     if (state->target_angle == (s16) state->rest_angle) {
@@ -387,7 +387,7 @@ void mark_selfi_actors(void) {
         }
         entity = NODE_BODY(entity->next_actor_header);
     } while (entity != first_entity);
-    reference_tile_object.tile_position.parts.tile_x = 0x1F;
+    reference_tile_object.tile_x = 0x1F;
 }
 
 typedef struct {
@@ -431,12 +431,12 @@ void lift_scripted_map_boundary(void *owner) {
     if (dungeon_actor_ring_anchor->flags14 & 0x100000) {
         return;
     }
-    if (reference_tile_object.tile_position.parts.tile_y != 0x24) {
+    if (reference_tile_object.tile_y != 0x24) {
         return;
     }
-    if (reference_tile_object.tile_position.parts.tile_x == 0x1F) {
+    if (reference_tile_object.tile_x == 0x1F) {
         mode = 2;
-    } else if (reference_tile_object.tile_position.parts.tile_x == 0x20) {
+    } else if (reference_tile_object.tile_x == 0x20) {
         mode = 1;
     }
     if (mode == 0) {
@@ -1028,11 +1028,6 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
     }
 }
 
-typedef struct Bank7ce_18_Pair {
-    s32 first;
-    s32 second;
-} Bank7ce_18_Pair;
-
 #include "dungeon/effect/screen.h"
 
 
@@ -1195,24 +1190,24 @@ s32 move_actor_beside_player(void) {
     u8 tile_x;
     u8 tile_y;
     s16 *direction_offset;
-    TileObject *room;
+    SpriteFrameState *room;
     ObjectPosition *collision;
     s32 distance_y;
 
     switch (state) {
     case 0:
         {
-            TileObject *nearby_room;
+            SpriteFrameState *nearby_room;
             s32 target_coord;
             s32 room_distance_y;
 
             nearby_room = &reference_tile_object;
-            dx = nearby_room->tile_position.parts.tile_x;
+            dx = nearby_room->tile_x;
             target_coord = target->tile_x;
             dx -= target_coord;
             dx = abs(dx);
             if (dx < 3) {
-                room_distance_y = nearby_room->tile_position.parts.tile_y;
+                room_distance_y = nearby_room->tile_y;
                 target_coord = target->tile_y;
                 room_distance_y -= target_coord;
                 room_distance_y = abs(room_distance_y);
@@ -1239,12 +1234,12 @@ s32 move_actor_beside_player(void) {
         collision = &view_reference_entity;
 
         while (1) {
-            get_offset_map_cell_value_and_flags(room->tile_position.parts.tile_x, room->tile_position.parts.tile_y,
+            get_offset_map_cell_value_and_flags(room->tile_x, room->tile_y,
                           (s16)direction, &collision_flags);
             if (!(collision_flags & 0xB400)) {
                 direction_offset = (s16 *)&offsets + direction * 2;
-                entity->unk_AA = room->tile_position.parts.tile_x + (u16)direction_offset[0];
-                entity->unk_AC.halves.high = room->tile_position.parts.tile_y + (u16)direction_offset[1];
+                entity->unk_AA = room->tile_x + (u16)direction_offset[0];
+                entity->unk_AC.halves.high = room->tile_y + (u16)direction_offset[1];
                 if ((s16)check_left_tile_and_center_height(
                         ((entity->unk_AA << 6) + 0x20) & 0xFFE0,
                         ((entity->unk_AC.halves.high << 6) + 0x20) & 0xFFE0,

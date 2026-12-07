@@ -59,17 +59,6 @@ typedef struct EllipseEffectBody {
     s16 active;
 } EllipseEffectBody;
 #define NULL 0
-typedef struct
-{
-    u8 pad0[0xC];
-    u8 c;
-    u8 d;
-    u8 e;
-    u8 padF[0xD];
-    u16 f1c;
-    u16 f1e;
-}
-ovl_19a332c_81982DF8_Arg2;
 typedef struct HomingEffectBody {
     u8 pad_00[0x30];
     s16 remaining_ticks;
@@ -77,9 +66,6 @@ typedef struct HomingEffectBody {
     s16 heading;
 } HomingEffectBody;
 typedef HomingEffectBody ovl_19a332c_81982F0C_S_8002470C_2;
-typedef struct ovl_19a332c_81983088_S_80024888_2_pre {
-    u16 unk_00;
-} ovl_19a332c_81983088_S_80024888_2_pre;
 typedef struct ovl_19a332c_8198332C_Coord {
     s16 unk0;
     s16 x;
@@ -216,7 +202,7 @@ void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_ind
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void clear_nonplayer_actor_node_flag(void *unused_actor);
-ActorRecord *find_eligible_nearby_entity(TileObject *source_entity);
+ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
 struct TrackedCameraWork;
 void ease_launcher_camera(struct TrackedCameraWork *tracker);
 s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key, s32 value, s16 secondary_value);

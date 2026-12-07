@@ -112,8 +112,26 @@ void apply_minigame_object_tint(struct IndicatorChild *state, ObjectPosition *po
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *update, struct GymState *parent);
 
+/* The 48-byte block create_text_sprite_object copies into a new text sprite object: its two update
+ * callers (the snowball scoreboard and the collection cutscene's round score) fill one on the stack. */
+typedef struct TownTextSpriteInit {
+    s16 state;
+    s16 delay;
+    void *text;
+    void *value_source;
+    void *owner;
+    u32 color;
+    s16 x;
+    s16 y;
+    s16 blend_mode;
+    s16 clut;
+    s16 flags;
+    s16 unk_1E;
+    u8 pad_20[0x10];
+} TownTextSpriteInit;
+
 /* create_scene_object_with_byte_payload.c */
-void create_text_sprite_object(TownCollectionTextUpdate update_callback, void *init_data);
+void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data);
 
 /* create_menu_line_object.c */
 void create_menu_line_object(void *object_value, void *record);

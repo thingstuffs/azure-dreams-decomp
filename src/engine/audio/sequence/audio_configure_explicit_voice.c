@@ -12,36 +12,12 @@ typedef struct S_8005C2C0_kind
     u8 pad14[0x1C - 0x14];
 }
 S_8005C2C0_kind;
-typedef struct S_8005C2C0_req
-{
-    s32 field_00;
-    s32 field_04;
-    s16 field_08;
-    u16 field_0A;
-    s16 field_0C;
-    s16 field_0E;
-    u8 pad10[0x16 - 0x10];
-    u16 field_16;
-    s16 field_18;
-    u8 pad1A[0x1C - 0x1A];
-    s32 field_1C;
-    u8 pad20[0x24 - 0x20];
-    s32 field_24;
-    s32 field_28;
-    s32 field_2C;
-    s16 field_30;
-    s16 field_32;
-    s16 field_34;
-    s16 field_36;
-    s16 field_38;
-}
-S_8005C2C0_req;
 extern S_8005C2C0_kind audio_bank_slots;
 /* Initialize a sound voice with the requested volume, pitch, and note. */
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume,
     u16 right_volume)
 {
-    S_8005C2C0_req voice_attr;
+    SpuVoiceAttr_ voice_attr;
     S_8005C2C0_kind *sounds;
     SoundVoiceRecord *voice_slots;
     SoundVoiceRecord *voice;
@@ -62,21 +38,21 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
                 key_status = SpuGetKeyStatus(*voice_mask);
             }
             while ((key_status != key_off_status) && (key_status != 0));
-            voice_attr.field_04 = 0x1FFEF;
-            voice_attr.field_24 = 1;
-            voice_attr.field_28 = 1;
-            voice_attr.field_2C = 3;
-            voice_attr.field_30 = 0;
-            voice_attr.field_32 = 0;
-            voice_attr.field_34 = 0;
-            voice_attr.field_36 = 0;
-            voice_attr.field_38 = 0;
-            voice_attr.field_0C = 0;
-            voice_attr.field_0E = 0;
+            voice_attr.mask = 0x1FFEF;
+            voice_attr.a_mode = 1;
+            voice_attr.s_mode = 1;
+            voice_attr.r_mode = 3;
+            voice_attr.ar = 0;
+            voice_attr.dr = 0;
+            voice_attr.sr = 0;
+            voice_attr.rr = 0;
+            voice_attr.sl = 0;
+            voice_attr.volmode.left = 0;
+            voice_attr.volmode.right = 0;
             sounds = &audio_bank_slots;
             voice_slots = audio_voice_records;
-            voice_attr.field_00 = *voice_mask;
-            voice_attr.field_1C = sounds[sound_id].field_10;
+            voice_attr.voice = *voice_mask;
+            voice_attr.addr = sounds[sound_id].field_10;
             full_volume = 0x7F;
             /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
             do {
@@ -95,14 +71,14 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             voice->note = pitch;
             voice->bank_id = sound_id;
             voice->right_volume = right_volume << 7;
-            voice_attr.field_08 = voice->left_volume;
-            voice_attr.field_0A = voice->right_volume;
-            voice_attr.field_16 = pitch;
+            voice_attr.volume.left = voice->left_volume;
+            voice_attr.volume.right = voice->right_volume;
+            voice_attr.note = pitch;
             if (note_offset & 0xFFFF) {
-                voice_attr.field_18 = ((note - 1) << 8) | (0x7F - note_offset);
+                voice_attr.sample_note = ((note - 1) << 8) | (0x7F - note_offset);
             }
             else {
-                voice_attr.field_18 = note_offset | (note << 8);
+                voice_attr.sample_note = note_offset | (note << 8);
             }
             apply_voice_attributes_and_key_on(&voice_attr);
         }

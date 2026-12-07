@@ -502,8 +502,8 @@ void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, Spr
         obj->color.c.b = 0;
         obj->color.c.g = 0;
         obj->color.c.r = 0;
-        obj->animation_resource = reference_tile_object.render_attributes;
-        obj->flags = reference_tile_object.sprite_flags & 0xFFFC;
+        obj->animation_resource = reference_tile_object.animation_resource;
+        obj->flags = reference_tile_object.flags & 0xFFFC;
         obj->frameTable = player_camera_reset_frames;
         obj->flags |= 0x200;
         state->unk_73 = 8;
@@ -1061,13 +1061,15 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control)
 
 /* Creates a selection menu controller, sets the initial value, and starts its message mode and script. */
 void *create_selection_menu_controller(s16 initialValue) {
-    S_800267F0_0 *object;
+    ObjectNodeHeader *object;
+    S_80026190_0 *body;
 
     selection_menu_closing = 0;
-    object = allocate_flagged_object_node(0);
+    object = (ObjectNodeHeader *)allocate_flagged_object_node(0);
     if (object != NULL) {
-        object->unk_10 = (void *)update_selection_menu_controller;
-        object->unk_46 = initialValue;
+        object->update_callback = update_selection_menu_controller;
+        body = NODE_BODY(object);
+        body->unk_26 = initialValue;
         set_message_mode(2);
         call_message_mode_handler();
         submit_script_with_registered_context(&familiar_position_prompt_text);

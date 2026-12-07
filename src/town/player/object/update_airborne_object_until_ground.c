@@ -9,13 +9,6 @@
 struct TownObj;
 struct TownVec;
 
-typedef struct {
-    u8 pad0[0xA];
-    s16 field_A;
-    u8 padC[8];
-    s32 field_14;
-} TownObject;
-
 /* Updates a town object based on its computed threshold and the global flag. */
 void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPosition *object, void *update_data)
 {

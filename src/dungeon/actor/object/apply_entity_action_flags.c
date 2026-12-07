@@ -36,7 +36,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
     SpriteFrameState **reset_slot;
     s32 updated_flags;
     s32 reset_index;
-    TileObject *update_state;
+    SpriteFrameState *update_state;
     u8 tile_x;
     u8 tile_y;
     SpriteFrameState *target_sprite;
@@ -124,7 +124,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
         }
         restore_player_control_callback(object, object);
         update_state = &reference_tile_object;
-        update_state->frame_table = actor_default_frames;
+        update_state->frameTable = actor_default_frames;
         select_record_entry_and_value(update_state, *(void **)(actor_default_frames + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (object->facing) + 0x100) >> 7) & 0x1C))), 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;

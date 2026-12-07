@@ -93,7 +93,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
                 if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                     if (actor_flags & ACTOR_PLAYER_AWARE) {
                         actor->facing = get_rounded_facing_and_rounding_flag(map_entity->tile_x,
-                            map_entity->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_aux[0]);
+                            map_entity->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux[0]);
                     }
                 }
             }

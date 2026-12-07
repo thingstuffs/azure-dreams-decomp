@@ -5,28 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 
-typedef struct {
-    u8 pad00[0x8C];
-    s32 unk8C;
-    u8 pad90[0x0A];
-    s8 unk9A;
-    s8 unk9B;
-} Entity;
-
-typedef struct {
-    u8 pad00[0x2C];
-    u8 *unk2C;
-} Object;
-
-typedef struct {
-    u8 pad00[0x2A];
-    s16 unk2A;
-    u8 pad2C[0x41];
-    u8 unk6D;
-    u8 pad6E[3];
-    u8 unk71;
-} State;
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/monster/picket.h"
 #include "dungeon/data.h"

@@ -108,7 +108,7 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
         } else {
             if (!(entity_flags & 0x410)) {
                 if (entity_flags & 0x20000) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    entity->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_aux);
                 }
             }

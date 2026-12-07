@@ -30,18 +30,13 @@ typedef union DirectionalChildWork {
     DirectionalActorEffectBody impact;
 } DirectionalChildWork;
 
-typedef struct DirectionalChildNode {
-    ObjectNodeHeader header;
-    DirectionalChildWork work;
-} DirectionalChildNode;
-
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
 void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPosition *motion, void *context_arg) {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
     ObjectNodeHeader *actor_header;
-    DirectionalChildNode *particle;
+    ObjectNodeHeader *particle;
     SpriteFrameState *render_data;
     DirectionalChildWork *particle_data;
     s32 count;
@@ -88,17 +83,17 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         }
         distance = count;
         while (distance >= 0) {
-            particle = allocate_list_node(786, &scene_object_list_anchor.next);
+            particle = (ObjectNodeHeader *)allocate_list_node(786, &scene_object_list_anchor.next);
             if (particle != 0) {
                 register_node(particle, project_sprite_chain);
-                render_data = particle->header.sprite;
-                particle->header.update_callback = spawn_callback;
-                particle->header.position->x.w.i = (u16)((u16)motion->x.w.i +
+                render_data = particle->sprite;
+                particle->update_callback = spawn_callback;
+                particle->position->x.w.i = (u16)((u16)motion->x.w.i +
                                                  (rand() & 0x1ff) - 256);
-                particle->header.position->y.w.i = (u16)((u16)motion->y.w.i +
+                particle->position->y.w.i = (u16)((u16)motion->y.w.i +
                                                  (rand() & 0x1ff) - 256);
-                particle_data = &particle->work;
-                particle->header.position->z.w.i = (u16)((u16)motion->z.w.i +
+                particle_data = NODE_BODY(particle);
+                particle->position->z.w.i = (u16)((u16)motion->z.w.i +
                                                   (rand() & 0xf) - 8);
                 particle_data->trail.motion.unk_1C = motion->x.v;
                 particle_data->trail.motion.unk_20 = motion->y.v;
@@ -123,7 +118,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     render_data->frame_index = 0;
                     render_data->frame_ticks = 0;
                 }
-                particle->work.owner = effect;
+                particle_data->owner = effect;
                 particle_data->trail.state = 0;
             }
             distance--;
@@ -244,19 +239,19 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             effect->frame = frame_counter;
             if (effect->ticks_left == mode) {
                 if (actor->target != 0) {
-                    particle = allocate_list_node(770, &scene_object_list_anchor.next);
+                    particle = (ObjectNodeHeader *)allocate_list_node(770, &scene_object_list_anchor.next);
                     if (particle != 0) {
                         register_node(particle, directional_particle_node_callback);
-                        particle->header.update_callback = directional_particle_callback;
+                        particle->update_callback = directional_particle_callback;
                         {
                             s32 coordinate = actor->target_tile_x;
-                            particle_data = &particle->work;
+                            particle_data = NODE_BODY(particle);
                             particle_data->impact.x = coordinate << 6;
                             coordinate = actor->target_tile_y;
                             particle_data->impact.y = coordinate << 6;
                             particle_data->impact.z = motion->z.w.i;
                         }
-                        particle->work.owner = effect;
+                        particle_data->owner = effect;
                         particle_data->impact.state = 0;
                     }
                 }

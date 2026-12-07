@@ -28,15 +28,6 @@ typedef struct S_func_818DA800_1 {
 } S_func_818DA800_1;
 
 
-typedef struct S_func_818DA800_5 {
-    u8 pad_00[8];
-    void *unk_08;
-    void *unk_0C;
-    void *unk_10;
-    u8 pad_14[0xC];
-    void *unk_20;
-} S_func_818DA800_5;
-
 typedef struct S_func_818DA800_8 {
     void *unk_00;
     u16 unk_04;
@@ -211,15 +202,15 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
         } while (actor_or_corner >= 0);
     }
     if (actor->target != 0) {
-        S_func_818DA800_5 *impact_obj;
-        impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        ObjectNodeHeader *impact_obj;
+        impact_obj = (ObjectNodeHeader *)allocate_list_node(0x201, &scene_object_list_anchor.next);
         if (impact_obj != 0) {
             u16 effect_y;
             u16 effect_z;
             s32 duration;
             register_node(impact_obj, draw_rippled_screen_strips);
-            impact_obj->unk_10 = ramp_progress_value_over_countdown;
-            child_state = (S_func_818DA800_8 *)((u8 *)impact_obj + 0x20);
+            impact_obj->update_callback = ramp_progress_value_over_countdown;
+            child_state = NODE_BODY(impact_obj);
             child_state->unk_04 = motion->x.w.i;
             effect_y = motion->y.w.i;
             child_state->unk_06 = effect_y;
@@ -228,7 +219,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
             child_state->unk_0C = -64;
             duration = 40;
             child_state->unk_08 = effect_z;
-            impact_obj->unk_20 = effect_state;
+            child_state->unk_00 = effect_state;
             child_state->unk_10 = duration;
         }
     }
@@ -294,19 +285,6 @@ typedef struct Unk818DAD38Owner {
     s16 unk4A;
     u16 state;
 } Unk818DAD38Owner;
-
-typedef struct Unk818DAD38Target {
-    u8 pad0[4];
-    s8 unk4;
-    s8 unk5;
-    u8 pad6[6];
-    u32 unkC;
-    u8 pad10[4];
-    u16 flags;
-    u8 pad16[6];
-    u16 unk1C;
-    u16 unk1E;
-} Unk818DAD38Target;
 
 /* Advance the target's growth animation, then fade its color and mark completion. */
 void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unused,

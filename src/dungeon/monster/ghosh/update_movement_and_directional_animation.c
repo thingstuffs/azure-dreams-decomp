@@ -134,7 +134,7 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
             if (!(entity_flags & 0x410)) {
                 if (entity_flags & 0x20000) {
                     entity->facing = get_rounded_facing_and_rounding_flag(actor->tile_x,
-                        actor->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &direction_info);
+                        actor->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
                 }
             }
         }

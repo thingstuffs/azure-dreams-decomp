@@ -21,7 +21,7 @@ typedef struct S_8008F878_3 {
 } S_8008F878_3;
 
 /* Initializes an actor action and completes it when the action flags are set. */
-void update_put_down_carried_object(PlayerRecord *action, void *unused, TileObject *action_data, ActorRecord *actor) {
+void update_put_down_carried_object(PlayerRecord *action, void *unused, SpriteFrameState *action_data, ActorRecord *actor) {
     u16 query_flags;
     s32 event_id;
     s32 state;
@@ -35,7 +35,7 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, TileObje
             return;
         }
         if (state == 0) {
-            if (find_flagged_record_by_id((SpriteAttachmentEntry *)(unsigned long)action_data->sprite_source, 0) == 0) {
+            if (find_flagged_record_by_id((SpriteAttachmentEntry *)action_data->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
                 if (target->unk_13 <= 0) {
@@ -44,8 +44,8 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, TileObje
                 target_flags = action->unk_124;
                 target_flags->flags1C = (target_flags->flags1C & 0xFFF7FFFF);
                 actor->flags1C = (actor->flags1C & 0xFFEFFFFF);
-                get_offset_map_cell_value_and_flags(action_data->tile_position.parts.tile_x,
-                    action_data->tile_position.parts.tile_y, (actor->facing >> 9) & 7, &query_flags);
+                get_offset_map_cell_value_and_flags(action_data->tile_x,
+                    action_data->tile_y, (actor->facing >> 9) & 7, &query_flags);
                 event_id = 0x50C;
                 if (query_flags & 0x400) {
                     event_id = 0x517;
@@ -58,7 +58,7 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, TileObje
             }
         }
     } else {
-        if (action_data->sprite_flags & 0x6000) {
+        if (action_data->flags & 0x6000) {
             action->actor.action_phase = 2U;
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);
             process_unflagged_linked_entries_alt(actor->next_actor_header);

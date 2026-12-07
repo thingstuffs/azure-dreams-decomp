@@ -274,11 +274,11 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
                 if (!((status->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                     if ((s16)test_neighbor_position_relation(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                            reference_tile_object.tile_position.parts.tile_y) != 0) {
+                            sprite->tile_y, reference_tile_object.tile_x,
+                            reference_tile_object.tile_y) != 0) {
                         status->facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                            reference_tile_object.tile_x, reference_tile_object.tile_y,
                             &direction_aux);
                     }
                 }
@@ -436,8 +436,8 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
 
                         target_direction = (actor->approach_direction
                             + ((s32) (((S_800D92C0_1 *)(((int)primary_actor_record)))->unk_2A << 0x10) >> 0x19)) & 7;
-                        target_x = D_80082E80_initial.tile_position.parts.tile_x + (u16)dir_step_x[target_direction];
-                        target_y = D_80082E80_initial.tile_position.parts.tile_y + (u16)dir_step_y[target_direction];
+                        target_x = D_80082E80_initial.tile_x + (u16)dir_step_x[target_direction];
+                        target_y = D_80082E80_initial.tile_y + (u16)dir_step_y[target_direction];
                     }
                     if ((position->tile_x != (target_x & 0xFFFF))
                         || (position->tile_y != (target_y & 0xFFFF))) {
@@ -447,12 +447,12 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
                         actor->facing = target_heading;
                         if ((check_movement_clearance_and_height(target_heading, position, actor, 0x20) << 0x10) <= 0) {
                                                         actor->facing = get_rounded_facing_and_rounding_flag(position->tile_x,
-                                position->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, turn_flags);
+                                position->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, turn_flags);
                         }
                         {
                                                         s32 distance_result;
                             distance_result = test_neighbor_position_relation(position->tile_x, position->tile_y,
-                                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y);
+                                reference_tile_object.tile_x, reference_tile_object.tile_y);
                             if ((distance_result << 0x10) != 0) {
                                 limit_turn = 1;
                             }
@@ -519,7 +519,7 @@ try_heading:
                 }
             }
             if (turn_index == 0) {
-                if (reference_tile_object.tile_position.parts.tile_x == position->tile_x && reference_tile_object.tile_position.parts.tile_y == position->tile_y) {
+                if (reference_tile_object.tile_x == position->tile_x && reference_tile_object.tile_y == position->tile_y) {
                     if (++turn_index < 8) {
                         goto try_heading;
                     }

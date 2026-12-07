@@ -3,6 +3,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "m2c_compat.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
@@ -56,7 +57,7 @@ s32 request_familiar_deployment_change(void *actor_arg, s32 context, SpriteFrame
                 goto finish;
             } else {
                 clear_player_linked_action_flags();
-                reference_tile_object.selected_item = 0;
+                selected_item_record_alias.item = NULL;
                 begin_familiar_deployment_change(&player->actor, context, display, 0, 0);
                 player->actor.target = NULL;
             }
@@ -92,7 +93,7 @@ finish:
                 return 1;
             }
             player->wait_object = NULL;
-            reference_tile_object.selected_item = (u32)(unsigned long)item;
+            selected_item_record_alias.item = item;
             begin_familiar_deployment_change(&player->actor, context, display, out_a, (s32) out_b);
             clear_player_linked_action_flags();
         }

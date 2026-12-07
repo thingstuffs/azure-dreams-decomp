@@ -140,9 +140,9 @@ case 4:
     if (state->timer >= 0) {
 
         loop_index = 7;
-        reference_tile_object.primitive_color.parts.color_b += (0x90 - reference_tile_object.primitive_color.parts.color_b) >> 1;
-        reference_tile_object.primitive_color.parts.color_g = reference_tile_object.primitive_color.parts.color_b;
-        reference_tile_object.primitive_color.parts.color_r = reference_tile_object.primitive_color.parts.color_b;
+        reference_tile_object.color.c.b += (0x90 - reference_tile_object.color.c.b) >> 1;
+        reference_tile_object.color.c.g = reference_tile_object.color.c.b;
+        reference_tile_object.color.c.r = reference_tile_object.color.c.b;
         do {
             particle_x = view_reference_entity.x.v +
                 (((rand() & 0x3F) - 0x20) << 16);
@@ -185,7 +185,7 @@ case 5:
             clear_resident_bit(0xAE4);
         }
         clear_alternate_texture_regions(2);
-        reference_tile_object.primitive_color.word = 0x00808080;
+        reference_tile_object.color.unsigned_word = 0x00808080;
         (NODE_HEADER(state))->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;

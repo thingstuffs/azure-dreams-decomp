@@ -33,7 +33,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     SpriteFrameState *sprite;
     s32 x_step;
     s32 end_frame;
-    TileObject *resident_sprite;
+    SpriteFrameState *resident_sprite;
     ObjectPosition *source_data;
     ActorRecord *source_data_2;
     s16 *update_ptr;
@@ -95,8 +95,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 effect_in->ground_height = source_data_2->ground_height;
                 effect_in->direction = (source_data_2->facing >> 9) & 7;
                 resident_sprite = &reference_tile_object;
-                effect_in->tile_x = resident_sprite->tile_position.parts.tile_x;
-                start_tile_y = resident_sprite->tile_position.parts.tile_y;
+                effect_in->tile_x = resident_sprite->tile_x;
+                start_tile_y = resident_sprite->tile_y;
                 effect_in->steps_left = end_frame;
                 effect_in->ticks_left = 3;
                 effect_in->phase = (s16) ((u16) effect_in->phase + 1);
@@ -104,7 +104,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             }
             break;
         case 1:
-            sprite = (SpriteFrameState *)&reference_tile_object;
+            sprite = &reference_tile_object;
             {
                 SVECTOR *offset = &effect_in->position_offset;
 
@@ -114,7 +114,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             effect_in->ticks_left = follow_ticks;
             if ((follow_ticks << 0x10) <= 0 || transform_result == 0
                 || (sprite->flags & 0x8000) != 0) {
-                if (reference_tile_object.sprite_flags & 0x8000) {
+                if (reference_tile_object.flags & 0x8000) {
                     motion_in->x.w.i = ((u16)view_reference_entity.x.w.i);
                     motion_in->y.w.i = ((u16)view_reference_entity.y.w.i);
                     motion_in->z.w.i = ((u16)view_reference_entity.z.w.i) - 0x10;

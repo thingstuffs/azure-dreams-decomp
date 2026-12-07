@@ -17,11 +17,6 @@ typedef struct S_80025198_3 {
     s32 unk_08;
 } S_80025198_3;
 
-typedef struct S_80025198_5 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80025198_5;
-
 /* Allocate and initialize an object, cleaning up if any required resource is missing. */
 void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descriptor, s32 setup_arg) {
     s32 *display_ids;
@@ -50,7 +45,7 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descr
             ((S_80025198_3 *)display_ids)->unk_04);
         state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1,
             ((S_80025198_3 *)display_ids)->unk_08);
-        state->children[ITEM_VIEW_WINDOW] = (ObjectNodeHeader *)create_item_window(object, state->item_category, state->item_text);
+        state->children[ITEM_VIEW_WINDOW] = create_item_window(object, state->item_category, state->item_text);
         state->children[ITEM_VIEW_MENU] = create_menu_child_object(object, state->item_category);
         state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category, state->item_text);
         for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {

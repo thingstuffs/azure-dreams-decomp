@@ -149,8 +149,8 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x,
-                    reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x,
+                    reference_tile_object.tile_y,
                     &facing_aux);
             }
         }

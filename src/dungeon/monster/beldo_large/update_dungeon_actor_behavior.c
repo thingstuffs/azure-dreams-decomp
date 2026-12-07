@@ -32,7 +32,7 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
     u16 blit_data[8];
     u8 *burst_context;
     ActorRecord *render_state;
-    TileObject *particle;
+    SpriteFrameState *particle;
     s32 timer_snapshot;
     ActorRecord * actor;
     s16 state;
@@ -93,13 +93,13 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
         }
         flag_mask = 0x10000000;
         particle = &reference_tile_object;
-        particle_level = particle->primitive_color.parts.color_r;
+        particle_level = particle->color.c.r;
         render_state->flags1C |= flag_mask;
         if (particle_level < 0xFC) {
-            shade = particle->primitive_color.parts.color_b + 3;
-            particle->primitive_color.parts.color_b = shade;
-            particle->primitive_color.parts.color_g = shade;
-            particle->primitive_color.parts.color_r = shade;
+            shade = particle->color.c.b + 3;
+            particle->color.c.b = shade;
+            particle->color.c.g = shade;
+            particle->color.c.r = shade;
         }
 
         timer_snapshot = effect->ticks;
@@ -163,17 +163,17 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
             } while (early_count > 0);
         } else {
         }
-        if (reference_tile_object.primitive_color.parts.color_r >= 0x81) {
-            shade = reference_tile_object.primitive_color.parts.color_b - 3;
-            reference_tile_object.primitive_color.parts.color_b = shade;
-            reference_tile_object.primitive_color.parts.color_g = shade;
-            reference_tile_object.primitive_color.parts.color_r = shade;
+        if (reference_tile_object.color.c.r >= 0x81) {
+            shade = reference_tile_object.color.c.b - 3;
+            reference_tile_object.color.c.b = shade;
+            reference_tile_object.color.c.g = shade;
+            reference_tile_object.color.c.r = shade;
             return;
         }
         render_flags = render_state->flags1C;
-        reference_tile_object.primitive_color.parts.color_b = 0x80;
-        reference_tile_object.primitive_color.parts.color_g = 0x80;
-        reference_tile_object.primitive_color.parts.color_r = 0x80;
+        reference_tile_object.color.c.b = 0x80;
+        reference_tile_object.color.c.g = 0x80;
+        reference_tile_object.color.c.r = 0x80;
         render_state->flags1C = render_flags & 0xEFFFFFFF;
 
         next_state = effect->phase;

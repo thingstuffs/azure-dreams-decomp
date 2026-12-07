@@ -5,26 +5,6 @@
 #include "shared/game_work.h"
 #include "dungeon/monster/barong.h"
 
-typedef struct {
-    u8 pad00[0x1E];
-    s16 field1E;
-    u8 pad20[0x0C];
-    u8 *field2C;
-} Obj;
-
-typedef struct {
-    u8 pad00[0x2A];
-    s16 field2A;
-} Other;
-
-typedef struct {
-    u8 pad00[0x9A];
-    s8 field9A;
-    s8 field9B;
-    u8 pad9C[2];
-    s16 field9E;
-} First;
-
 struct SpriteFrameState;
 
 /* Initialize state and configure the object using the direction lookup table. */

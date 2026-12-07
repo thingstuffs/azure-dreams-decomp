@@ -57,11 +57,6 @@ typedef struct Row_818E0800_S_818E0800_8 {
     u8 unk_25;
 } Row_818E0800_S_818E0800_8;   /* header in func_8002401C */
 
-typedef struct Row_818E0800_S_818E0800_9_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} Row_818E0800_S_818E0800_9_pre;   /* the 0x14 bytes before result in func_8002401C, addressed as result[-1] */
-
 typedef struct Row_818E0800_S_818E0800_10 {
     u8 pad_00[0x14];
     u16 unk_14;

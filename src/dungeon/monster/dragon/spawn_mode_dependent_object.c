@@ -325,8 +325,8 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
             update_actor_status_and_mp(actor_state);
             return;
         }
-        if ((entity->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            entity->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((entity->tile_x == reference_tile_object.tile_x &&
+            entity->tile_y == reference_tile_object.tile_y)) {
             choose_dragon_move(controller, context, entity, actor_state);
             return;
         }
@@ -363,7 +363,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
                 ActorRecord *player_controller;
                 s32 direction;
 
-                direction = get_rounded_facing_and_rounding_flag((s16)(entity->tile_x),(s16)(entity->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                direction = get_rounded_facing_and_rounding_flag((s16)(entity->tile_x),(s16)(entity->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                     &direction_flags);
                 player_controller = primary_actor_record;
                 actor_state->facing = direction;
@@ -395,9 +395,9 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
             if (!((actor_state->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(entity->tile_x,
-                    entity->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                    reference_tile_object.tile_position.parts.tile_y) != 0) {
-                    actor_state->facing = get_rounded_facing_and_rounding_flag((s16)(entity->tile_x),(s16)(entity->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y),
+                    entity->tile_y, reference_tile_object.tile_x,
+                    reference_tile_object.tile_y) != 0) {
+                    actor_state->facing = get_rounded_facing_and_rounding_flag((s16)(entity->tile_x),(s16)(entity->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &direction_flags);
                 }
             }
@@ -574,13 +574,13 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 s32 target_y;
                 u16 *turn_data;
                 {
-                    TileObject *target_position = &reference_tile_object;
+                    SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
-                    target_x = target_position->tile_position.parts.tile_x +
+                    target_x = target_position->tile_x +
                         (u16)dir_step_x[offset_index >> 1];
-                    target_y = target_position->tile_position.parts.tile_y +
+                    target_y = target_position->tile_y +
                         (u16)dir_step_y[offset_index >> 1];
                 }
 
@@ -594,11 +594,11 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
                 actor_data->facing = target_angle;
                 if (((s16)check_movement_clearance_and_height((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_position.parts.tile_x),(s16)(reference_tile_object.tile_position.parts.tile_y), turn_data));
+                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
                 }
                 if (((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y)) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -624,11 +624,11 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
-            TileObject *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_position.parts.tile_x),(s16)(target_position->tile_position.parts.tile_y), &move_data->action_state_flags));
+            SpriteFrameState *target_position = &reference_tile_object;
+            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
             if (((s16)test_neighbor_position_relation(
                     position_data->tile_x, position_data->tile_y,
-                    target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y)) != 0) {
+                    target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
                     if (((s16)check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
@@ -690,8 +690,8 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
-                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
+            (reference_tile_object.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -987,7 +987,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
 
                 actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                     map_entity->tile_x, map_entity->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &facing_distance));
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_distance));
             }
         }
 
@@ -1556,7 +1556,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
             on_actor_status_updated(actor);
 
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin;
+                SpriteFrameState *origin;
                 s8 coordinate;
 
                 origin = &reference_tile_object;

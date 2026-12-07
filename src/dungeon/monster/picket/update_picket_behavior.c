@@ -121,7 +121,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_block_move_slot_a(actor, context, sprite, entity);
             return;
         }
@@ -180,7 +180,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
             facing_angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &distance);
             player = primary_actor_record;
             entity->facing = facing_angle;
@@ -218,10 +218,10 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }

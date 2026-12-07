@@ -208,36 +208,36 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
 void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_position, SpriteFrameState *source_sprite)
 {
     MirroredSpriteOwner *owner = effect;
-    MirroredSpriteNode *node;
+    ObjectNodeHeader *node;
     MirroredSpriteBody *body;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    node = allocate_flagged_object_node(0x212);
+    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (node != 0) {
-        body = &node->body;
+        body = NODE_BODY(node);
         body->actor = owner->actor;
         body->target = owner->actor->target;
         body->owner = owner;
-        node->header.update_callback = &finish_timed_visual_effect;
-        register_node(&node->header, project_sprite_chain);
-        sprite = node->header.sprite;
+        node->update_callback = &finish_timed_visual_effect;
+        register_node(node, project_sprite_chain);
+        sprite = node->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 0;
         sprite->flags |= 0xC;
-        position = node->header.position;
+        position = node->position;
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
-        sprite = node->header.sprite;
+        sprite = node->sprite;
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;
         sprite->color.c.r = source_sprite->color.c.r;
         sprite->color.c.g = source_sprite->color.c.g;
         sprite->color.c.b = source_sprite->color.c.b;
         sprite->angle_z = 0x1000 - source_sprite->angle_z;
-        node->body.texture = mirrored_sprite_commands_template;
-        sprite->source = &node->body.texture;
+        body->texture = mirrored_sprite_commands_template;
+        sprite->source = &body->texture;
     }
 }
 

@@ -7,12 +7,6 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Vec3s;
 
 typedef struct {
     u8 r;
@@ -24,7 +18,7 @@ typedef struct {
 typedef struct {
     u8 pad20[4];
     TownCollectionSequence *owner;
-    Vec3s vectors[2];
+    CollectionLineVector vectors[2];
     Color colors[2];
 } EffectSub;
 
@@ -38,7 +32,7 @@ typedef struct {
 extern void D_8002222C(void);
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
-void create_paired_vector_color_effect(void *effect_param, Vec3s *vectors, Color *colors, TownCollectionSequence *sub_param)
+void create_paired_vector_color_effect(void *effect_param, CollectionLineVector *vectors, Color *colors, TownCollectionSequence *sub_param)
 {
     Effect *effect;
     EffectSub *sub;

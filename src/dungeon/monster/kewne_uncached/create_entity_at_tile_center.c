@@ -61,28 +61,28 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     s32 tail_value;
     s32 tail_acc;
     GameWork *flag_base;
-    TileObject *event_0;
+    SpriteFrameState *event_0;
     ObjectPosition *position_0;
-    TileObject *event_1;
-    TileObject *event_2;
-    TileObject *event_3;
+    SpriteFrameState *event_1;
+    SpriteFrameState *event_2;
+    SpriteFrameState *event_3;
     ObjectPosition *position_3;
-    TileObject *event_4;
+    SpriteFrameState *event_4;
     ObjectPosition *position_4;
-    TileObject *event_5;
-    TileObject *event_6;
-    TileObject *event_7;
+    SpriteFrameState *event_5;
+    SpriteFrameState *event_6;
+    SpriteFrameState *event_7;
     ObjectPosition *position_7;
-    TileObject *event_8;
+    SpriteFrameState *event_8;
     ObjectPosition *position_8;
-    TileObject *event_9;
+    SpriteFrameState *event_9;
     ObjectPosition *position_9;
-    TileObject *event_10;
-    TileObject *event_11;
+    SpriteFrameState *event_10;
+    SpriteFrameState *event_11;
     ObjectPosition *position_11;
     void (*update_actor)(void *, void *, void *, void *);
     ActorActionHandler update_special;
-    TileObject *nearby_event;
+    SpriteFrameState *nearby_event;
     GameState *scan_10;
     GameState *scan_80;
     GameState *scan_100;
@@ -172,7 +172,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             entity->movement_queue_state = entity->movement_queue_state & 0x7F;
         }
     }
-    if ((u32) (reference_tile_object.tile_position.word - 0x2536) < 2U) {
+    if ((u32) (reference_tile_position_alias - 0x2536) < 2U) {
         actor_in->unk_B0.value = (s32) (actor_in->unk_B0.value | 0x20000);
     }
     if (!(actor_in->unk_B0.value & 0x20000)) {
@@ -190,8 +190,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         if (actor_in->unk_B8 == 0) {
             if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_actor_or_turn_action(entity) << 0x10) == 0)
                 && (event_0 = &reference_tile_object, position_0 = &view_reference_entity,
-                    (((event_0->tile_position.parts.tile_x << 6) + 0x20) == position_0->x.w.i))
-                && (((event_0->tile_position.parts.tile_y << 6) + 0x20) == position_0->y.w.i)) {
+                    (((event_0->tile_x << 6) + 0x20) == position_0->x.w.i))
+                && (((event_0->tile_y << 6) + 0x20) == position_0->y.w.i)) {
                 actor_kind = dungeon_actor_ring_anchor->action_id;
                 if ((actor_kind != 0x19) && (actor_kind != 0x1B) && !(entity->flags1C & 0x80000)) {
                     if ((actor_in->unk_B9 == 0) && !(system_update_flags & 1)) {
@@ -211,11 +211,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     if (actor_in->unk_B8 == 0) {
                         if (!(actor_in->unk_B0.value & 0x20)) {
                             event_1 = &reference_tile_object;
-                            if ((event_1->tile_position.word == 0x519)
-                                || (event_1->tile_position.word == 0x619)) {
-                                event_x_1 = event_1->tile_position.parts.tile_x;
+                            if ((*(u16 *)&event_1->tile_x == 0x519)
+                                || (*(u16 *)&event_1->tile_x == 0x619)) {
+                                event_x_1 = event_1->tile_x;
                                 if (((event_x_1 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
-                                    if (((event_1->tile_position.parts.tile_y << 6) + 0x20) == view_reference_entity.y.w.i) {
+                                    if (((event_1->tile_y << 6) + 0x20) == view_reference_entity.y.w.i) {
                                         queue_pool_service_script(&D_8006F9D0);
                                         entity->pending_turn_updates = 0U;
                                         actor_in->action_phase = 0;
@@ -243,11 +243,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         if (actor_in->unk_B8 == 0) {
                             if (!(actor_in->unk_B0.value & 0x4000)) {
                                 event_2 = &reference_tile_object;
-                                if ((event_2->tile_position.word == 0x2B2D)
-                                    || (event_2->tile_position.word == 0x2C2D)) {
-                                    event_x_2 = event_2->tile_position.parts.tile_x;
+                                if ((*(u16 *)&event_2->tile_x == 0x2B2D)
+                                    || (*(u16 *)&event_2->tile_x == 0x2C2D)) {
+                                    event_x_2 = event_2->tile_x;
                                     if (((event_x_2 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
-                                        if (((event_2->tile_position.parts.tile_y << 6) + 0x20)
+                                        if (((event_2->tile_y << 6) + 0x20)
                                             == view_reference_entity.y.w.i) {
                                             queue_pool_service_script(&D_800FB8DF);
                                             entity->pending_turn_updates = 0U;
@@ -270,11 +270,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                             if (actor_in->unk_B8 == 0) {
                                 if (!(actor_in->unk_B0.value & 0x200)
                                     && (event_3 = &reference_tile_object,
-                                        ((u32) (event_3->tile_position.word - 0xB36) < 2U))
+                                        ((u32) (*(u16 *)&event_3->tile_x - 0xB36) < 2U))
                                     && (position_3 = &view_reference_entity,
-                                        event_x_3 = event_3->tile_position.parts.tile_x,
+                                        event_x_3 = event_3->tile_x,
                                         (((event_x_3 <<= 6) + 0x20) == position_3->x.w.i))
-                                    && (((event_3->tile_position.parts.tile_y << 6) + 0x20)
+                                    && (((event_3->tile_y << 6) + 0x20)
                                         == position_3->y.w.i)) {
                                     queue_pool_service_script(&D_80070684);
                                     entity->pending_turn_updates = 0U;
@@ -286,11 +286,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                 if (actor_in->unk_B8 == 0) {
                                     if (!(actor_in->unk_B0.value & 0x8000)
                                         && (event_4 = &reference_tile_object,
-                                            ((u32) (event_4->tile_position.word - 0x1236) < 2U))
+                                            ((u32) (*(u16 *)&event_4->tile_x - 0x1236) < 2U))
                                         && (position_4 = &view_reference_entity,
-                                            event_x_4 = event_4->tile_position.parts.tile_x,
+                                            event_x_4 = event_4->tile_x,
                                             (((event_x_4 <<= 6) + 0x20) == position_4->x.w.i))
-                                        && (((event_4->tile_position.parts.tile_y << 6) + 0x20)
+                                        && (((event_4->tile_y << 6) + 0x20)
                                             == position_4->y.w.i)) {
                                         queue_pool_service_script(&D_800FBAD7);
                                         entity->pending_turn_updates = 0U;
@@ -302,10 +302,10 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     if (actor_in->unk_B8 == 0) {
                                         if (!(actor_in->unk_B0.value & 2)) {
                                             event_5 = &reference_tile_object;
-                                            if ((u32) (event_5->tile_position.word - 0x1D07) < 2U) {
-                                                event_x_5 = event_5->tile_position.parts.tile_x;
+                                            if ((u32) (*(u16 *)&event_5->tile_x - 0x1D07) < 2U) {
+                                                event_x_5 = event_5->tile_x;
                                                 if (((event_x_5 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
-                                                    if (((event_5->tile_position.parts.tile_y << 6) + 0x20)
+                                                    if (((event_5->tile_y << 6) + 0x20)
                                                         == view_reference_entity.y.w.i) {
                                                         queue_pool_service_script(&kewne_spawn_pool_script);
                                                         entity->pending_turn_updates = 0U;
@@ -329,10 +329,10 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                         if (actor_in->unk_B8 == 0) {
                                             if (!(actor_in->unk_B0.value & 4)) {
                                                 event_6 = &reference_tile_object;
-                                                if ((u32) (event_6->tile_position.word - 0x291E) < 3U) {
-                                                    event_x_6 = event_6->tile_position.parts.tile_x;
+                                                if ((u32) (*(u16 *)&event_6->tile_x - 0x291E) < 3U) {
+                                                    event_x_6 = event_6->tile_x;
                                                     if (((event_x_6 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
-                                                        if (((event_6->tile_position.parts.tile_y << 6) + 0x20)
+                                                        if (((event_6->tile_y << 6) + 0x20)
                                                             == view_reference_entity.y.w.i) {
                                                             queue_pool_service_script(&D_8006F50D);
                                                             entity->pending_turn_updates = 0U;
@@ -416,14 +416,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         if (actor_in->unk_B8 == 0) {
                                                             if (!(actor_in->unk_B0.value & 0x40)
                                                                 && (event_7 = &reference_tile_object,
-                                                                    ((u32) (event_7->tile_position.word
+                                                                    ((u32) (*(u16 *)&event_7->tile_x
                                                                 - 0x161C) < 7U))
                                                                 && (position_7 = &view_reference_entity,
                                                                     event_x_7 =
-                                                                    event_7->tile_position.parts.tile_x,
+                                                                    event_7->tile_x,
                                                                     (((event_x_7 <<= 6) + 0x20)
                                                                 == position_7->x.w.i))
-                                                                && (((event_7->tile_position.parts.tile_y << 6)
+                                                                && (((event_7->tile_y << 6)
                                                                 + 0x20) == position_7->y.w.i)) {
                                                                 queue_pool_service_script(&D_8006FD01);
                                                                 entity->pending_turn_updates = 0U;
@@ -435,14 +435,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             if (actor_in->unk_B8 == 0) {
                                                                 if (!(actor_in->unk_B0.value & 0x400)
                                                                     && (event_8 = &reference_tile_object,
-                                                                        ((u32) (event_8->tile_position.word
+                                                                        ((u32) (*(u16 *)&event_8->tile_x
                                                                     - 0x2036) < 2U))
                                                                     && (position_8 = &view_reference_entity,
                                                                         event_x_8 =
-                                                                        event_8->tile_position.parts.tile_x,
+                                                                        event_8->tile_x,
                                                                         (((event_x_8 <<= 6) + 0x20)
                                                                     == position_8->x.w.i))
-                                                                    && (((event_8->tile_position.parts.tile_y
+                                                                    && (((event_8->tile_y
                                                                     << 6) + 0x20)
                                                                         == position_8->y.w.i)) {
                                                                     queue_pool_service_script(&D_80070AF8);
@@ -455,17 +455,17 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                 }
                                                                 if (actor_in->unk_B8 == 0) {
                                                                     if (!(actor_in->unk_B0.value & 0x800)
-                                                                        && ((reference_tile_object.tile_position.word == 0x31E)
-                                                                            || (reference_tile_object.tile_position.word == 0x41E)
-                                                                            || (reference_tile_object.tile_position.word == 0x51E)
-                                                                            || (reference_tile_object.tile_position.word == 0x61E)
-                                                                            || (reference_tile_object.tile_position.word == 0x71E)
-                                                                            || (reference_tile_object.tile_position.word == 0x81E))
+                                                                        && ((reference_tile_position_alias == 0x31E)
+                                                                            || (reference_tile_position_alias == 0x41E)
+                                                                            || (reference_tile_position_alias == 0x51E)
+                                                                            || (reference_tile_position_alias == 0x61E)
+                                                                            || (reference_tile_position_alias == 0x71E)
+                                                                            || (reference_tile_position_alias == 0x81E))
                                                                         && (event_9 = &reference_tile_object,
                                                                             position_9 = &view_reference_entity,
-                                                                            (((event_9->tile_position.parts.tile_x << 6)
+                                                                            (((event_9->tile_x << 6)
                                                                         + 0x20) == position_9->x.w.i))
-                                                                        && (((event_9->tile_position.parts.tile_y << 6)
+                                                                        && (((event_9->tile_y << 6)
                                                                         + 0x20) == position_9->y.w.i)) {
                                                                         queue_pool_service_script(&D_80070C11);
                                                                         entity->pending_turn_updates = 0U;
@@ -477,19 +477,19 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                     }
                                                                     if (actor_in->unk_B8 == 0) {
                                                                         if (!(actor_in->unk_B0.value & 0x1000)) {
-                                                                            if (((u32) (reference_tile_object.tile_position.word
+                                                                            if (((u32) (reference_tile_position_alias
                                                                                 - 0x2C1E) < 3U)
-                                                                                || (reference_tile_object.tile_position.word
+                                                                                || (reference_tile_position_alias
                                                                                     == 0x2D1E)
-                                                                                || (reference_tile_object.tile_position.word
+                                                                                || (reference_tile_position_alias
                                                                                     == 0x2D1F)
-                                                                                || (reference_tile_object.tile_position.word
+                                                                                || (reference_tile_position_alias
                                                                                     == 0x2D20)) {
                                                                                 event_10 = &reference_tile_object;
-                                                                                if ((((event_10->tile_position.parts.tile_x
+                                                                                if ((((event_10->tile_x
                                                                                        << 6) + 0x20)
                                                                                            == view_reference_entity.x.w.i)
-                                                                                    && (((event_10->tile_position.parts.tile_y
+                                                                                    && (((event_10->tile_y
                                                                                     << 6) + 0x20)
                                                                                         == view_reference_entity.y.w.i)) {
                                                                                     queue_pool_service_script(&D_80070E63);
@@ -508,14 +508,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                         if (actor_in->unk_B8 == 0) {
                                                                             if (!(actor_in->unk_B0.value & 0x2000)
                                                                                 && (event_11 = &reference_tile_object,
-                                                                                    ((u32) (event_11->tile_position.word
+                                                                                    ((u32) (*(u16 *)&event_11->tile_x
                                                                                 - 0x121C) < 7U))
                                                                                 && (position_11 = &view_reference_entity,
                                                                                     event_x_9 =
-                                                                                    event_11->tile_position.parts.tile_x,
+                                                                                    event_11->tile_x,
                                                                                     (((event_x_9 <<= 6) + 0x20)
                                                                                 == position_11->x.w.i))
-                                                                                && (((event_11->tile_position.parts.tile_y
+                                                                                && (((event_11->tile_y
                                                                                 << 6) + 0x20)
                                                                                     == position_11->y.w.i)) {
                                                                                 queue_pool_service_script(&D_800FB3C8);
@@ -541,13 +541,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                         nearby_tile =
                                                                                             ((S_812A524C_40 *)(((S_812A524C_5 *)(&scripted_status_target))->unk_00))->unk_0C;
                                                                                         nearby_event = &reference_tile_object;
-                                                                                        event_x = nearby_event->tile_position.parts.tile_x;
+                                                                                        event_x = nearby_event->tile_x;
                                                                                         distance_x =
                                                                                             event_x - nearby_tile->unk_24;
                                                                                         distance_x = abs(distance_x);
                                                                                         if (distance_x < 4) {
                                                                                             event_y =
-                                                                                                nearby_event->tile_position.parts.tile_y;
+                                                                                                nearby_event->tile_y;
                                                                                             distance_y =
                                                                                                 event_y - nearby_tile->unk_25;
                                                                                             distance_y =

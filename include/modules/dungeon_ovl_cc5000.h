@@ -144,13 +144,6 @@ typedef struct CL_CC5000_8017102C_S_8017102C_3 {
 
 /* Select the overlay animation for the camera-relative facing and enter action 16. */
 
-typedef struct CL_CC5000_80171FBC_S_80171DA0_1 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} CL_CC5000_80171FBC_S_80171DA0_1;   /* held_arg2 in try_begin_block_attack_slot_d */
 
 /* Checks whether the actor can transition and starts its directional effect. */
 
@@ -178,22 +171,6 @@ typedef struct CL_CC5000_80171FBC_S_80171DA0_1 {
 
    /* state in finish_block_tile_move_slot_d */
 
-typedef struct CL_CC5000_80172458_S_80172458_0 {
-    u8 pad_00[0x8C];
-    void (*unk_8C)(CL_CC5000_8017102C_S_8017102C_0 *, void *, CL_CC5000_8017102C_S_8017102C_2 *, ActorRecord *);
-    s32 unk_90;
-    u8 pad_94[0x2];
-    s16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x2];
-    s16 unk_9E;
-    s32 unk_A0;
-    s16 unk_A4;
-    s16 unk_A6;
-    s16 unk_A8;
-} CL_CC5000_80172458_S_80172458_0;   /* arg0 in update_block_hop_slot_d */
 
             /* extern */
          /* extern */
@@ -212,10 +189,6 @@ typedef struct CL_CC5000_80172458_S_80172458_0 {
 /* extern */
                 /* extern */
 
-typedef struct S_80172944_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80172944_handler)(void *,void *,void *,void *);
-} S_80172944_0;   /* state in finish_block_linked_motion_slot_d */
 
 /* Run this action and restore the main state CL_CC5000_80172944_handler after completion. */
 
@@ -289,10 +262,6 @@ typedef struct CL_CC5000_80172BCC_Copy12 {
 
 /* extern */
 
-typedef struct S_80173364_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80173364_handler)(void *,void *,void *,void *);
-} S_80173364_0;   /* state in finish_block_hop_grow_slot_d */
 
 /* Run this action and restore the main state CL_CC5000_80173364_handler when it completes. */
 
@@ -308,10 +277,6 @@ typedef struct S_80173364_0 {
                                 /* extern */
                   /* extern */
 
-typedef struct S_80173A38_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80173A38_unk_8C)(void *,void *,void *,void *);
-} S_80173A38_0;   /* arg0 in update_block_parent_motion_slot_d */
 
 
 /* Restore the main action handler after movement, or select its fallback animation. */
@@ -324,28 +289,16 @@ typedef struct S_80173A38_0 {
 
 /* extern */
 
-typedef struct S_80173B64_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80173B64_handler)(void *,void *,void *,void *);
-} S_80173B64_0;   /* state in finish_block_terrain_move_slot_d */
 
 /* Run this action and restore the main state CL_CC5000_80173B64_handler when it completes. */
 
 /* extern */
 
-typedef struct S_80173B9C_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80173B9C_handler)(void *,void *,void *,void *);
-} S_80173B9C_0;   /* state in finish_block_spinning_fall_slot_d */
 
 /* Run this action and restore the main state CL_CC5000_80173B9C_handler when it completes. */
 
 /* extern */
 
-typedef struct S_80173BD4_0 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80173BD4_handler)(void *,void *,void *,void *);
-} S_80173BD4_0;   /* state in finish_block_fade_in_slot_d */
 
 /* Run this action and restore the main state CL_CC5000_80173BD4_handler when it completes. */
 
@@ -386,13 +339,6 @@ extern void *memcpy(void *, const void *, u32);
 /* extern */
 
 
-typedef struct S_80174B3C_1 {
-    u8 pad_00[0x8C];
-    void (*CL_CC5000_80174B3C_handler)();
-    u8 pad_90[0xA];
-    s8 action;
-    s8 action_tick;
-} S_80174B3C_1;   /* state in begin_block_action_23_slot_d */
 
 
 /* Enter action 23, then release the state CL_CC5000_80174B3C_handler when the entity action completes. */
@@ -403,10 +349,6 @@ typedef struct S_80174B3C_1 {
 typedef struct CL_CC5000_80174D14_S_80C97514_0_pre {
     u16 unk_00;
 } CL_CC5000_80174D14_S_80C97514_0_pre;   /* the 0x2 bytes before arg0 in update_block_replacement_slot_d, addressed as arg0[-1] */
-
-typedef struct CL_CC5000_80174D14_S_80C97514_5 {
-    ObjectNodeHeader header;
-} CL_CC5000_80174D14_S_80C97514_5;   /* temp_v0_2 in update_block_replacement_slot_d */
 
 typedef struct CL_CC5000_80174D14_S_80C97514_7 {
     u8 pad_00[0x4];

@@ -6,30 +6,7 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/system.h"
 
-typedef struct S_801745BC_0 {
-    u8 pad_00[0x5C];
-    void * unk_5C;
-} S_801745BC_0;   /* head in resolve_saber_hits_on_target_tile */
 
-typedef struct S_801745BC_1 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[0x14];
-    s8 unk_28;
-    u8 pad_29[0x33];
-    void * unk_5C;
-    u8 pad_60[0x4];
-    s16 unk_64;
-} S_801745BC_1;   /* node in resolve_saber_hits_on_target_tile */
-
-
-
-typedef struct S_801745BC_4 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-    u8 pad_16[0x14];
-    u16 unk_2A;
-} S_801745BC_4;   /* owner in resolve_saber_hits_on_target_tile */
 
    /* position in resolve_saber_hits_on_target_tile */
 

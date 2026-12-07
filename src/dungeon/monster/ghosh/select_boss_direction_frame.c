@@ -20,12 +20,12 @@ typedef struct S_80170A54_2 {
 /* Applies a direction-indexed table entry in state 2 and sets record and global flags. */
 void select_boss_direction_frame(void *record_data) {
     ActorRecord *active_object = primary_actor_record;
-    TileObject *state_data = &reference_tile_object;
+    SpriteFrameState *state_data = &reference_tile_object;
 
 
     if (state_data->frame_index == 2) {
         u8 direction_entry;
-        direction_entry = state_data->frame_table[
+        direction_entry = ((u8 *)state_data->frameTable)[
                  (((s32) (g_game_work.view.camera_rotation.parts.viewAngle +
                           active_object->facing +
                           0x100) >> 9) & 7)];

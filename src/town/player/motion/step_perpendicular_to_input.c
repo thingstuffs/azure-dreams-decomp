@@ -10,13 +10,6 @@
 
 
 
-typedef struct {
-    u8 pad0[8];
-    s32 field8;
-    u8 padC[0xBC];
-    s16 fieldC8;
-} TownState;
-
 extern void func_800652AC(IntVector3 *, IntVector3 *, IntVector3 *);
 
 /*

@@ -35,7 +35,7 @@
 void initialize_scene_for_mode(void)
 {
     ObjectPosition *scene;
-    TileObject *render;
+    SpriteFrameState *render;
     MapRuntimeState *state;
     ObjectNodeHeader *object;
     func_80092868_TownWork *work;
@@ -53,7 +53,7 @@ void initialize_scene_for_mode(void)
     zero_words(scene, 6);
     render = &reference_tile_object;
     zero_words(render, 0xC);
-    render->render_attributes = loaded_sprite_bundle_attributes;
+    render->animation_resource = loaded_sprite_bundle_attributes;
     initialize_circular_list_head();
 
     bounds = &view_reference_bounds;
@@ -95,7 +95,7 @@ void initialize_scene_for_mode(void)
         position_entry = state->position;
         x_offset = state->x_offset;
         x_coord = position_entry->origin_x;
-        render->primitive_color.word = neutral_color;
+        render->color.unsigned_word = neutral_color;
         scene->x.w.i = x_offset + x_coord;
         y_offset = state->y_offset;
         y_coord = position_entry->origin_y;
@@ -118,7 +118,7 @@ void initialize_scene_for_mode(void)
             work->active = 1;
         }
 
-        render->render_attributes = loaded_sprite_bundle_attributes;
+        render->animation_resource = loaded_sprite_bundle_attributes;
         if ((map_runtime_state.scene_selector != 0xC) && (find_item_by_kind_and_type(2, 0x13) != 0)) {
             create_person_object();
         }

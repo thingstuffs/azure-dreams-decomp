@@ -7,11 +7,6 @@
 #include "sdk/memory.h"
 #include "sdk/libc.h"
 
-typedef struct DungeonState {
-    u8 pad[0x1C];
-    u32 flags;
-} DungeonState;
-
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 

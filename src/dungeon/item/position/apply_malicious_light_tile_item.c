@@ -1,4 +1,5 @@
 #include "dungeon/item.h"
+#include "shared/tile_object.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_item_entries.h"
@@ -13,7 +14,6 @@
 #include "dungeon/item/state.h"
 #include "dungeon/player/state.h"
 #include "dungeon/system.h"
-extern u8 reference_tile_object[];
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"
 
@@ -23,7 +23,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     s16 entry_index;
     void *message_handle;
     s32 saved_handle;
-    CentralChildEffectObject *object_addr;
+    ObjectNodeHeader *object_addr;
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *sprite;
     CentralChildEffectState *placed_effect;
@@ -31,7 +31,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
 
     if (actor == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)user)->pending_item_action = item;
-        begin_mode_selected_item_action(actor, &view_reference_entity, reference_tile_object, actor);
+        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
 
@@ -42,7 +42,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    user->ground_height, 5, (ObjectNodeHeader *)object_addr);
+                                    user->ground_height, 5, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->item_position_index = entry_index;
         entries[entry_index].sprite_source_word = 0;

@@ -150,7 +150,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             if (actor_flags & 0x20000) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &target_distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
             }
         }
     }

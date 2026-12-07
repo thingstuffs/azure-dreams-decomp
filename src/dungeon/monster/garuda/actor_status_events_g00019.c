@@ -119,7 +119,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin = &reference_tile_object;
+                SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = ((sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||

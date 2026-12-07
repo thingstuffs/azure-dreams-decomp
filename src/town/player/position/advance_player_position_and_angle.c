@@ -6,13 +6,6 @@
 #include "shared/sprite_frame_state.h"
 
 
-typedef struct {
-    s32 x;
-    s32 y;
-    u16 pad_08;
-    u16 angle;
-} Position;
-
 
 /* Advance the position toward its target and update its angle. */
 void advance_player_position_and_angle(TownPlayerRecord *work_data, ObjectPosition *position_data, SpriteFrameState *sprite) {

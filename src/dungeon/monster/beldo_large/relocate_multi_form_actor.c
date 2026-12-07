@@ -24,7 +24,7 @@ void relocate_multi_form_actor(s32 offset_index)
     SpriteFrameState *sprite;
     void *motion;
     u8 *step;
-    TileObject *origin;
+    SpriteFrameState *origin;
 
     object = beldo_actor_nodes;
     state = NODE_BODY(object);
@@ -38,8 +38,8 @@ void relocate_multi_form_actor(s32 offset_index)
 
     origin = &reference_tile_object;
     step = (u8 *)&delta[offset_index * 2];
-    sprite->tile_x = origin->tile_position.parts.tile_x + step[0];
-    sprite->tile_y = origin->tile_position.parts.tile_y + step[2];
+    sprite->tile_x = origin->tile_x + step[0];
+    sprite->tile_y = origin->tile_y + step[2];
 
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 

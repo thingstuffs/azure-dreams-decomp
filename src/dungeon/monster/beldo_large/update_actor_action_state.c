@@ -33,7 +33,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
 
     DungeonGlobalStatus *held_base;
     void *callback;
-    TileObject *room_base;
+    SpriteFrameState *room_base;
     DungeonGlobalStatus *counter_base;
     s32 counter_value;
     s32 action_state;

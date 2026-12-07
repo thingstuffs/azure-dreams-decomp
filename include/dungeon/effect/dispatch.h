@@ -52,8 +52,7 @@ typedef struct CentralChildEffectState {
     s16 item_position_index;
 } CentralChildEffectState;
 
-typedef struct CentralChildEffectObject CentralChildEffectObject;
-CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed);
+ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed);
 
 void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
                                     ObjectPosition *motion,

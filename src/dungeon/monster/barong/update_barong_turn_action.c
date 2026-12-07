@@ -133,7 +133,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             update_actor_status_and_mp(actor);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_block_move_slot_a(body, position, sprite, actor);
             return;
         }
@@ -186,7 +186,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
             heading = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &distance);
             player = primary_actor_record;
             actor->facing = heading;
@@ -219,10 +219,10 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }

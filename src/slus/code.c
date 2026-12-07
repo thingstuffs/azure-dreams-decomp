@@ -1285,11 +1285,11 @@ s32 get_reverb_voice_mask(void)
 }
 
 /* Update an object and pass its first word to the mode-one handler. */
-void apply_voice_attributes_and_key_on(void *object)
+void apply_voice_attributes_and_key_on(SpuVoiceAttr_ *object)
 {
-    void *current = object;
+    SpuVoiceAttr_ *current = object;
 
     apply_spu_voice_attributes(object);
-    SpuSetKey(1, *(int *)current);
+    SpuSetKey(1, current->voice);
 }
 

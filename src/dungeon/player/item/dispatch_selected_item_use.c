@@ -1,24 +1,14 @@
 #include "shared/item_ids.h"
 #include "common.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/object_node.h"
 #include "m2c_compat.h"
-#include "records/Rec_D_80082EB0.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 struct S_80098614_0;
 
-
-typedef struct S_80095538_4 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_80095538_4;   /* ((Rec_D_80082EB0 *)(&D_80082EB0))->unk_00.as_pv in dispatch_selected_item_use */
-
-typedef struct S_80095538_1 {
-    union { s32 s; void * u; } unk_00;   /* accessed as both */
-    s32 unk_04;
-} S_80095538_1;   /* &D_80082EB0 in dispatch_selected_item_use */
 
 /* Dispatches an item effect or equipment update according to the item type. */
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id) {
@@ -27,32 +17,32 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     s16 result;
     u8 item_type;
     ActorRecord *actor = &player->actor;
-    void *equipment_item;
-    void *accessory_item;
+    DungeonItemEntry *equipment_item;
+    DungeonItemEntry *accessory_item;
 
     position = NODE_HEADER(player)->position;
     saved_sprite = NODE_HEADER(player)->sprite;
     result = 1;
-    ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.s = (s32)(unsigned long)select_item_record_pointer(item_id);
+    selected_item_record_alias.item = select_item_record_pointer(item_id);
     if (other_item_id != 0) {
-        reference_tile_object.secondary_item = select_item_record_pointer(other_item_id);
+        selected_item_record_alias.secondary_item = select_item_record_pointer(other_item_id);
     } else {
-        reference_tile_object.secondary_item = 0;
+        selected_item_record_alias.secondary_item = NULL;
     }
-    item_type = ((S_80095538_4 *)(((Rec_D_80082EB0 *)(&reference_tile_object.selected_item))->unk_00))->unk_01;
+    item_type = selected_item_record_alias.item->kind;
     switch (item_type) {
     case ITEM_KIND_SWORD:
     case ITEM_KIND_WAND:
         equipment_item = NULL;
-        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != actor->weapon) {
-            equipment_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
+        if (selected_item_record_alias.item != actor->weapon) {
+            equipment_item = selected_item_record_alias.item;
         }
         equip_item_and_update_status(actor, equipment_item);
         break;
     case ITEM_KIND_SHIELD:
         accessory_item = NULL;
-        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != actor->shield.address) {
-            accessory_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
+        if (selected_item_record_alias.item != actor->shield.address) {
+            accessory_item = selected_item_record_alias.item;
         }
         change_equipped_item_and_notify(actor, accessory_item);
         break;
@@ -70,10 +60,10 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     case 12:
     case 13:
     case ITEM_KIND_COIN:
-        result = dispatch_dungeon_category_action(actor, ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u, 3, 0);
+        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.item, 3, 0);
         break;
     case ITEM_KIND_EGG:
-        player->held_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
+        player->held_item = selected_item_record_alias.item;
         begin_target_flagged_action(player, (s32)(unsigned long)position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:

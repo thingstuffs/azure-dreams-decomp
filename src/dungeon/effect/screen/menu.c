@@ -271,11 +271,6 @@ extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, 
 
 
 
-typedef struct S_800B8830_9 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800B8830_9;   /* flags_page in update_arcing_effect */
-
 /* Follows the source position, then moves along an arc to the target and marks completion. */
 void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, SpriteFrameState *render) {
     ObjectNodeHeader *owner_node;
@@ -2010,34 +2005,18 @@ void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object) 
     }
 }
 
-typedef struct S_800BB044_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    void (*unk_10)(void *);
-    u8 pad_14[0xC];
-    void * unk_20;
-    u8 pad_24[0x8];
-    u16 unk_2C;
-} S_800BB044_0;
-
-typedef struct S_800BB044_1 {
-    s32 unk_00;
-    u8 pad_04[0x3E];
-    u16 unk_42;
-} S_800BB044_1;   /* arg0 in create_actor_linked_effect; pointer addresses record offset 0x18 */
-
-
 /* Creates an object linked to the source data and copies its record fields. */
 void create_actor_linked_effect(ActorRecord *source_data) {
-    S_800BB044_0 *created_object;
+    ObjectNodeHeader *created_object;
+    ActorLinkedParticleEffectBody *body;
 
-    created_object = allocate_list_node(0x202, &NODE_HEADER(source_data)->next);
+    created_object = (ObjectNodeHeader *)allocate_list_node(0x202, &NODE_HEADER(source_data)->next);
     if (created_object != 0) {
-        created_object->unk_10 = update_actor_linked_particle_effect;
-        created_object->unk_20 = source_data;
-        created_object->unk_08 = (s32) ((S_800BB044_1 *)((u8 *)source_data - 0x18))->unk_00;
-        created_object->unk_2C = (u16) ((S_800BB044_1 *)((u8 *)source_data - 0x18))->unk_42;
+        body = NODE_BODY(created_object);
+        created_object->update_callback = update_actor_linked_particle_effect;
+        body->owner = source_data;
+        created_object->position = NODE_HEADER(source_data)->position;
+        body->unk_0C = (u16)source_data->facing;
         play_sound_if_enabled(0x703);
     }
 }

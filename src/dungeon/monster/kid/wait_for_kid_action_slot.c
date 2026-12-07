@@ -4,13 +4,6 @@
 #include "dungeon/monster/block.h"
 #include "shared/dungeon_status.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 flags;
-    u8 pad4[6];
-    u16 count;
-} DungeonState;
-
 #include "dungeon/player/object/action_state.h"
 
 /* Initializes entity state and conditionally increments the dungeon count. */

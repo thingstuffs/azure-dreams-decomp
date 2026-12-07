@@ -101,7 +101,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
         on_actor_status_updated(actor);
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-            TileObject *reference_sprite;
+            SpriteFrameState *reference_sprite;
             s8 coordinate;
 
             reference_sprite = &reference_tile_object;

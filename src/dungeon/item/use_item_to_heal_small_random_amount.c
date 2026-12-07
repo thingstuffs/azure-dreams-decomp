@@ -35,7 +35,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = source;
-        begin_deferred_item_action(target, &view_reference_entity.x.v, &reference_tile_object.frame_entry, target);
+        begin_deferred_item_action(target, &view_reference_entity.x.v, &reference_tile_object, target);
         return 0;
     }
 

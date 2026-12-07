@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -37,7 +38,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move
         actor->unk_8A = 2;
         menu_action_argument[0] = 2;
         begin_player_menu_action(&controller->actor, move_state, entity, &create_animated_selection_menu_owner);
-        reference_tile_object.selected_item = 0;
+        selected_item_record_alias.item = NULL;
         controller->wait_object = 0;
         controller->selected_familiar = 0;
         return;

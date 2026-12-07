@@ -94,7 +94,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
                     destination->tile_x, destination->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &query_output);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &query_output);
             }
         }
 

@@ -369,18 +369,18 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931
 void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param) {
     SpriteFrameState *sprite;
     ObjectPosition *payload;
-    B22_81893244_Func81893244Object *effect;
+    ObjectNodeHeader *effect;
     AnimatedSpriteBurstBody *status;
     s32 brightness;
     s32 particle_index;
-    effect = allocate_flagged_object_node(0x212);
+    effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        status = &effect->status;
-        effect->field10 = emit_animated_transform_copies;
+        status = NODE_BODY(effect);
+        effect->update_callback = emit_animated_transform_copies;
         status->counter_state = source;
         status->update_count = 0;
         status->update_limit = status_param;
-        sprite = effect->fieldC;
+        sprite = effect->sprite;
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
@@ -388,21 +388,21 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;
         register_node(effect, project_sprite_chain);
-        payload = effect->field8;
+        payload = effect->position;
         *payload = *initial_data;
         create_timed_transform_copy_effect(source, payload, 8, -0x40);
     }
     particle_index = 0;
     do {
-        effect = allocate_flagged_object_node(0x212);
-        status = &effect->status;
+        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        status = NODE_BODY(effect);
         if (effect != NULL) {
-            effect->field10 = step_sprite_height_and_animation;
+            effect->update_callback = step_sprite_height_and_animation;
             brightness = 0x80;
             status->counter_state = source;
             status->update_count = 0;
             status->update_limit = status_param;
-            sprite = effect->fieldC;
+            sprite = effect->sprite;
             sprite->color.c.b = brightness;
             sprite->color.c.g = brightness;
             sprite->color.c.r = brightness;
@@ -412,7 +412,7 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
             sprite->flags = (u16) (sprite->flags | 0xC);
             sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x60);
             register_node(effect, project_sprite_chain);
-            payload = effect->field8;
+            payload = effect->position;
             *payload = *initial_data;
             payload->x.w.i = (u16) (((u16)(payload->x.w.i)) + ((s32) (rsin(rand()) * 2) >> 8));
             payload->y.w.i = (u16) (((u16)(payload->y.w.i)) + ((s32) (rcos(rand()) * 2) >> 8));
@@ -441,7 +441,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
     SpriteFrameState *owner_node;
     ObjectPosition *owner_motion;
     B22_81893474_Scratch scratch;
-    register TileObject *origin;
+    register SpriteFrameState *origin;
     s32 target_z;
     s32 direction_bits;
     s32 state_id;
@@ -465,8 +465,8 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
 
             owner->facing = get_rounded_facing_and_rounding_flag(
                 node->tile_x, node->tile_y,
-                origin->tile_position.parts.tile_x + dir_step_x[offset >> 1],
-                origin->tile_position.parts.tile_y + dir_step_y[offset >> 1], &result);
+                origin->tile_x + dir_step_x[offset >> 1],
+                origin->tile_y + dir_step_y[offset >> 1], &result);
         }
         state->timer.s = 0;
         state->state++;
@@ -500,24 +500,24 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         target_pos = &scratch.work;
                         /* This expression is intentionally kept in its retail form. */
         if ((owner_data->flags | 0x2000) != 0) {
-            TileObject *position_base = &reference_tile_object;
+            SpriteFrameState *position_base = &reference_tile_object;
             ActorRecord *direction_node = primary_actor_record;
 
             {
                 short *x_table = dir_step_x;
                 direction_bits = (u16)direction_node->facing;
-                state->x = position_base->tile_position.parts.tile_x +
+                state->x = position_base->tile_x +
                     x_table[((u32)direction_bits >> 9) & 7];
             }
             {
                 short *y_table = dir_step_y;
                 direction_bits = (u16)direction_node->facing;
-                state->y = position_base->tile_position.parts.tile_y +
+                state->y = position_base->tile_y +
                     y_table[((u32)direction_bits >> 9) & 7];
             }
         } else {
-            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction];
-            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[state->direction];
+            state->x = reference_tile_object.tile_x + dir_step_x[state->direction];
+            state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
         }
         {
             ActorRecord *height_node;

@@ -25,15 +25,6 @@
 extern void func_8016DA84(void *, void *, void *, void *);
 
 
-typedef struct ActionState {
-    u8 pad_00[0x8C];
-    s32 handler;
-    u8 pad_90[0x8];
-    u16 flags;
-    u8 action;
-    u8 phase;
-} ActionState;
-
 /* Updates the entity action, facing direction, and animation from dungeon state. */
 #include "dungeon.h"
 
@@ -119,7 +110,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             update_actor_status_and_mp(actor);
             return;
         }
-        if (sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y) {
+        if (sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y) {
             choose_block_move_slot_a(body, position, sprite, actor);
             return;
         }
@@ -164,7 +155,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
 
                 direction = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_aux);
                 global_actor = primary_actor_record;
                 actor->facing = direction;
@@ -193,11 +184,11 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             if (!((actor->flags1C) & 0x430)) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                        reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        sprite->tile_y, reference_tile_object.tile_x,
+                        reference_tile_object.tile_y) != 0) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
             }

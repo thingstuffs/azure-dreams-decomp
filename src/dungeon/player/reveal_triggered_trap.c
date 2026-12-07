@@ -4,7 +4,7 @@
 
 
 /* Clears a triggered trap's hidden bit unless bit 0x40 protects it, returning 0 when it was hidden. */
-s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct TileObject *unused_sprite, ActorRecord *unused_target) {
+s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target) {
     s32 slot;
     DungeonItemEntry *entry;
     s32 result;

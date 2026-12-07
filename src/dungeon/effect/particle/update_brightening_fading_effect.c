@@ -96,9 +96,9 @@ void update_directional_actor_effect(void *object)
         map_data = dungeon_actor_ring_anchor;
         direction_offset = (map_data->facing >> 8) & 0xE;
         flag_nearby_seven_by_seven_tiles(
-            (s16)(reference_tile_object.tile_position.parts.tile_x +
+            (s16)(reference_tile_object.tile_x +
                   (dir_step_x[direction_offset >> 1] * 4)),
-            (s16)(reference_tile_object.tile_position.parts.tile_y +
+            (s16)(reference_tile_object.tile_y +
                   (dir_step_y[direction_offset >> 1] * 4)));
         object_bytes->unk_0A++;
                         /* fallthrough */
@@ -1898,10 +1898,10 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
     case 3:
     {
         s32 direction;
-        TileObject *table;
+        SpriteFrameState *table;
 
         table = &reference_tile_object;
-        resolve_record_orientation_or_fallback(((void *)table->sprite_source), table, &position, 0);
+        resolve_record_orientation_or_fallback(table->source, table, &position, 0);
         phase_value = state->phase - 1;
         state->phase = phase_value;
         if ((s16)phase_value > 0) {
@@ -1909,9 +1909,9 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         }
         direction = ((dungeon_actor_ring_anchor->facing >> 9) & 7);
         create_animated_tile_grid(
-            (s16)(((table->tile_position.parts.tile_x +
+            (s16)(((table->tile_x +
                     (dir_step_x[direction] * 4)) << 6) + 0x20),
-            (s16)(((table->tile_position.parts.tile_y +
+            (s16)(((table->tile_y +
                     (dir_step_y[direction] * 4)) << 6) + 0x20),
             dungeon_actor_ring_anchor->ground_height);
         NODE_HEADER(state)->flags |= NODE_REMOVE;

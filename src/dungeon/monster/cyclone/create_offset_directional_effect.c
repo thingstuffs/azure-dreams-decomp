@@ -11,13 +11,6 @@
 #endif
 
 typedef struct {
-    u8 pad00[0x2A];
-    s16 field2A;
-    u8 pad2C[0x84];
-    u16 fieldB0;
-} FuncArg0;
-
-typedef struct {
     s32 field00;
     s32 field04;
     s32 field08;

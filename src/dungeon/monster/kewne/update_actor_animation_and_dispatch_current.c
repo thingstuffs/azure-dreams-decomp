@@ -147,8 +147,8 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
             update_actor_status_and_mp(entity);
             return;
         }
-        if (sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y) {
+        if (sprite->tile_x == reference_tile_object.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_y) {
             func_8015F854(actor, context, sprite, entity);
             return;
         }
@@ -200,7 +200,7 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
 
                 facing_angle = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
                 entity->facing = facing_angle;
@@ -240,10 +240,10 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
 
                 if ((test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                     return;
                 }

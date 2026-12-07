@@ -145,7 +145,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                 }
                 effect->lifetime = 0x1E;
                 effect->visibility = 2;
-                effect->source_sprite = (struct TileObject *)sprite;
+                effect->source_sprite = sprite;
                 effect->target_position = target_position;
                 effect->item = (DungeonItemEntry *)((u8 *)body + 0x108);
 

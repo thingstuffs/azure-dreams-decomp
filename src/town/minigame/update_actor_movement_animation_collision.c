@@ -10,15 +10,6 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-typedef struct Motion {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 vx;
-    s32 vy;
-    s32 vz;
-} Motion;
-
 typedef struct Owner {
     u8 pad0[6];
     u16 count6;

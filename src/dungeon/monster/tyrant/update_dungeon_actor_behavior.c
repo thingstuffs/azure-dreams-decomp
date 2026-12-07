@@ -126,7 +126,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             update_actor_status_and_mp(actor_state_arg);
             return;
         }
-        if ((map_object_arg->tile_x == reference_tile_object.tile_position.parts.tile_x && map_object_arg->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((map_object_arg->tile_x == reference_tile_object.tile_x && map_object_arg->tile_y == reference_tile_object.tile_y)) {
             choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);
             return;
         }
@@ -175,7 +175,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
                 direction = get_rounded_facing_and_rounding_flag(
                     map_object_arg->tile_x, map_object_arg->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
                 actor_state_arg->facing = direction;
@@ -204,12 +204,12 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             if (!((actor_state_arg->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(map_object_arg->tile_x,
-                        map_object_arg->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                        reference_tile_object.tile_position.parts.tile_y) != 0) {
+                        map_object_arg->tile_y, reference_tile_object.tile_x,
+                        reference_tile_object.tile_y) != 0) {
                     actor_state_arg->facing = get_rounded_facing_and_rounding_flag(
                         map_object_arg->tile_x,
                             map_object_arg->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }

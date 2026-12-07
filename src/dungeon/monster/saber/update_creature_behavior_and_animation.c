@@ -124,7 +124,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
             update_actor_status_and_mp(creature_in);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             choose_griffon_move(actor_in, context_in, sprite, creature_in);
             return;
         }
@@ -177,7 +177,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
 
                 heading = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
                 creature_in->facing = heading;
@@ -213,10 +213,10 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
 
                 if ((test_neighbor_position_relation(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 16) != 0) {
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
                     creature_in->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }

@@ -5,6 +5,7 @@
 #include "shared/item_ids.h"
 #include "common.h"
 #include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
@@ -34,7 +35,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     }
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
-        begin_mode_selected_item_action(entity, &view_reference_entity.x.v, &reference_tile_object.frame_entry, entity);
+        begin_mode_selected_item_action(entity, &view_reference_entity.x.v, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {
@@ -50,7 +51,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         }
         return 1;
     }
-    selection = reference_tile_object.secondary_item;
+    selection = selected_item_record_alias.secondary_item;
     if (selection->kind == ITEM_KIND_FAMILIAR) {
         target_index = selection->flags & 0x1F;
         if (target_index < 0x14) {

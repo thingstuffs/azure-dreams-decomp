@@ -203,7 +203,7 @@ extern s16 secondary_transition_slot_index;
 extern s16 transition_runtime_slot_index;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, GteTranslationVector *output_vec);
+void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, VECTOR *output_vec);
 
 typedef struct TaskPayload {
     void *(*field_0)(void *);

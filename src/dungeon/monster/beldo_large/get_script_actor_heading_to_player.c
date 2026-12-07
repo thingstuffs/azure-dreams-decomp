@@ -12,6 +12,6 @@ s32 get_script_actor_heading_to_player(void) {
     SpriteFrameState *sprite;
 
     sprite = beldo_actor_nodes->sprite;
-    return (get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_position.parts.tile_x,
-                          reference_tile_object.tile_position.parts.tile_y, &value) << 0x10) >> 0x19;
+    return (get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                          reference_tile_object.tile_y, &value) << 0x10) >> 0x19;
 }

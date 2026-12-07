@@ -49,7 +49,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         }
         actor->facing = get_rounded_facing_and_rounding_flag(
             sprite->unk_24, sprite->unk_25,
-            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &target_distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
         body->sprite_direction = 1;
         return;
 

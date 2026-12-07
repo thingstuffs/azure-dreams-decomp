@@ -112,12 +112,6 @@ s32 find_slot_by_item_group(ActorRecord *entry, s16 target) {
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 
-typedef struct GlobalState {
-    s32 pad0;
-    u16 flags;
-    u8 pad6[6];
-} GlobalState;
-
 /* Fades and pulses the effect, restoring the linked primitive when the fade ends. */
 void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused, SpriteFrameState *render_state)
 {
@@ -291,7 +285,7 @@ void update_effect_position_and_scale_transition(FloorLabelTransitionBody *trans
 /* Checks buttons and state, rejecting eligible entries within four tiles on both axes. */
 s32 check_action_available_without_nearby_actor(void) {
     u16 buttons;
-    TileObject *origin_coords;
+    SpriteFrameState *origin_coords;
     ActorRecord **entry_addr;
     ActorRecord *entry;
     ActorRecord *first_entry;
@@ -319,9 +313,9 @@ s32 check_action_available_without_nearby_actor(void) {
             s32 abs_axis_distance_2;
 
             entry_coords = NODE_HEADER(entry)->sprite;
-            abs_axis_distance = abs((origin_coords->tile_position.parts.tile_x) - (entry_coords->tile_x));
+            abs_axis_distance = abs((origin_coords->tile_x) - (entry_coords->tile_x));
             if (abs_axis_distance < 5) {
-                abs_axis_distance_2 = abs((origin_coords->tile_position.parts.tile_y) - (entry_coords->tile_y));
+                abs_axis_distance_2 = abs((origin_coords->tile_y) - (entry_coords->tile_y));
                 if (abs_axis_distance_2 < 5) {
                     return 0;
                 }

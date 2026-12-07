@@ -114,7 +114,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             on_actor_status_updated(actor);
 
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                TileObject *origin;
+                SpriteFrameState *origin;
                 s8 coordinate;
 
                 origin = &reference_tile_object;

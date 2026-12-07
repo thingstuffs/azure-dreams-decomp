@@ -38,8 +38,8 @@ void create_scripted_ghosh_actor(void) {
         model = object->position;
         model->z.w.i = (u16) scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
-        sprite->tile_x = (u8) (reference_tile_object.tile_position.parts.tile_x + 9);
-        sprite->tile_y = (u8) (reference_tile_object.tile_position.parts.tile_y - 9);
+        sprite->tile_x = (u8) (reference_tile_object.tile_x + 9);
+        sprite->tile_y = (u8) (reference_tile_object.tile_y - 9);
         sprite->frameTable = ghosh_frame_set_1;
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
         object_state->unk_B4.parts.unk_B6 = 1;

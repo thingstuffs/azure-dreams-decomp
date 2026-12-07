@@ -828,7 +828,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
     B32_818CFB74_Entity *entity;
     ObjectNodeHeader *header;
     ObjectPosition *source;
-    B32_818CFB74_Spawned *spawn;
+    ObjectNodeHeader *spawn;
     u16 next_state;
     u16 source_z;
     u32 flags;
@@ -896,11 +896,11 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
         ObjectPosition *path_position;
         s32 path_z;
 
-        spawn = allocate_flagged_object_node(0x12);
+        spawn = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
         if (spawn != 0) {
             offset_x = offsets.entry[(s16)state->variant7E].x;
             offset_x <<= 16;
-            data = &spawn->data20;
+            data = NODE_BODY(spawn);
             data->x4C = offset_x;
             offset_y = offsets.entry[(s16)state->variant7E].y;
             data->owner2C = entity;
@@ -953,16 +953,16 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
             }
 
             state->advance86 = 0;
-            spawn->update10 = update_chasing_star_effect;
+            spawn->update_callback = update_chasing_star_effect;
             register_node(spawn, project_sprite_chain);
-            graphic = spawn->graphicC;
+            graphic = spawn->sprite;
             graphic->tpage_abr = 0;
             graphic->flags |= 0xC;
-            spawn_position = spawn->position8;
+            spawn_position = spawn->position;
             spawn_position->x.v = position->x.v;
             spawn_position->y.v = position->y.v;
             spawn_position->z.v = position->z.v;
-            graphic = spawn->graphicC;
+            graphic = spawn->sprite;
             graphic->color.c.b = 0x80;
             graphic->color.c.g = 0x80;
             graphic->color.c.r = 0x80;
@@ -984,7 +984,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
         if (state->sentinel88 == 99) {
             spawn = state->spawnA8;
             spawn_position = state->savedPositionAC;
-            if (spawn->flags1E & 0x8000) {
+            if (spawn->flags & 0x8000) {
                 state->sentinel88 = 0;
             } else {
                 position->x.v = spawn_position->x.v;

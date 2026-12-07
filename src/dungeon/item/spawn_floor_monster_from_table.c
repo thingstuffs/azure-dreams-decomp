@@ -35,7 +35,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     register u8 raw_variant;
     s16 attempt;
     s32 distance;
-    TileObject *reference_object;
+    SpriteFrameState *reference_object;
     s32 fixed_entry_offset;
     s32 spawn_height;
     s32 dx;
@@ -67,8 +67,8 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         }
 
         if (mode == 0) {
-            dx = abs(reference_object->tile_position.parts.tile_x - tile_x);
-            dy = abs(reference_object->tile_position.parts.tile_y - tile_y);
+            dx = abs(reference_object->tile_x - tile_x);
+            dy = abs(reference_object->tile_y - tile_y);
             distance = dx + dy;
         }
         if ((s16)distance < 0x21) {

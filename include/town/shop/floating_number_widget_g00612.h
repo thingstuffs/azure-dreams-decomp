@@ -11,6 +11,7 @@ struct ObjectNodeHeader;
 #include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
+#include "shared/item_menu.h"
 
 typedef struct S_800B19F8_1 {
     u8 pad_00[0x48];
@@ -43,34 +44,6 @@ typedef struct S_800B19F8_5 {
     u8 pad_00[0x4];
     void * unk_04;
 } S_800B19F8_5;
-
-/* ((S_800B19F8_1 *)arg0)->unk_50 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_6 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800B19F8_6;
-
-/* ((S_800B19F8_2 *)(((S_800B19F8_1 *)arg0)->unk_48))->unk_04 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_7 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800B19F8_7;
-
-/* ((S_800B19F8_3 *)(((S_800B19F8_1 *)arg0)->unk_4C))->unk_04 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_8 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800B19F8_8;
-
-/* ((S_800B19F8_4 *)(((S_800B19F8_1 *)arg0)->unk_54))->unk_04 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_9 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800B19F8_9;
 
 typedef struct S_800B19F8_0 {
     u8 pad_00[0x8];

@@ -119,11 +119,6 @@ typedef struct MenuPanelBody {
     MenuProgressState progress;
     s32 buffers[7];
 } MenuPanelBody;
-/* The pooled object passes its embedded menu display through the header's sprite slot. */
-typedef struct MenuPanelNode {
-    ObjectNodeHeader header;
-    MenuPanelBody body;
-} MenuPanelNode;
 typedef struct ovl_1831cd8_81813620_S_80028620_0 {
     u8 pad_00[0x20];
     s32 unk_20;

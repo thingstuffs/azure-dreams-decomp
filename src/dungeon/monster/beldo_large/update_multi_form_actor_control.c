@@ -250,7 +250,7 @@ block_37:
             update_actor_status_and_mp(entity);
             return;
         }
-        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
             advance_actor_movement_step(actor, context, sprite, entity);
             return;
         }
@@ -299,7 +299,7 @@ block_37:
         case 7:
         {
             s32 angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             ActorRecord *owner = primary_actor_record;
             entity->facing = angle;
             if (owner->action_id != 0x11) {
@@ -338,9 +338,9 @@ block_37:
             if (room_id < 0 || !(dungeon_rooms[room_id].flags & 2)) {
                 if (!(entity_flags & 0x430)) {
                     if ((test_neighbor_position_relation(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) << 0x10) != 0) {
+                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
                         entity->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &distance);
+                            sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                     }
                 }
             }
