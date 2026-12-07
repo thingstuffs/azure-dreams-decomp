@@ -11,10 +11,6 @@
 #endif
 
 
-typedef struct S_7FFEA1CC_0_pre {
-    u16 unk_00;
-} S_7FFEA1CC_0_pre;   /* the 0x2 bytes before arg0 in spawn_periodic_source_effect, addressed as arg0[-1] */
-
 typedef struct S_7FFEA1CC_1 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -85,7 +81,8 @@ void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_arg1, 
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 
-        (*(u16 *)((u8 *)source + -2)) = (u16) (((S_7FFEA1CC_0_pre *)source)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)source + -2)) = (u16) (NODE_HEADER(source)->flags | 0x8000);
         next_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = next_count;

@@ -62,12 +62,6 @@ typedef struct ActorStatusPanel {
     /* 0x50 */ void *commands[6]; /* frame, hp digits, mp digits, action text, backdrop, draw mode */
 } ActorStatusPanel;
 
-/* The node create_actor_status_panel allocates: its header, then the panel body. */
-typedef struct ActorStatusPanelNode {
-    ObjectNodeHeader header;
-    ActorStatusPanel body;
-} ActorStatusPanelNode;
-
 /* update_attached_effect_position.c */
 void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state);
 

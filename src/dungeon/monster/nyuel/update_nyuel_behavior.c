@@ -20,23 +20,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/nyuel_frames.h"
 
-typedef struct {
-    s8 pad_00[0x8C];
-    void *unk_8C;
-} Actor;
-typedef struct {
-    u8 pad_00[0x2C];
-    u8 *unk_2C;
-} Entity;
-typedef struct {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-} MapObject;
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_801737C4(Actor *actor, s32 action, Entity *entity, MapObject *map_object);
+extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates entity actions, facing, and animation from state and terrain. */
 /* Selects Nyuel's movement, attacks, spells, and turn processing, dimming its status sprite when its

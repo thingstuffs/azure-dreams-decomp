@@ -11,9 +11,7 @@ typedef union PackedOffsets {
 } __attribute__((packed)) PackedOffsets;
 struct ReturningParticleBody;
 struct Actor33;
-struct Motion33;
-struct Render33;
-void update_actor_effect_particles_and_cleanup(struct Actor33 *, struct Motion33 *, struct Render33 *);
+void update_actor_effect_particles_and_cleanup(struct Actor33 *, ObjectPosition *, SpriteFrameState *);
 s32 draw_actor_effect_points(struct ReturningParticleBody *object, ObjectPosition *position);
 void accelerate_particle_toward_source(struct ReturningParticleBody *motion, ObjectPosition *position);
 void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32, s32, s32);
@@ -26,11 +24,6 @@ typedef struct TimedEffectBody {
     u8 pad_04[0x1C];
     Packed12 image_data;
 } TimedEffectBody;
-
-typedef struct TimedEffectNode {
-    ObjectNodeHeader header;
-    TimedEffectBody body;
-} TimedEffectNode;
 
 void fade_and_rotate_timed_effect(TimedEffectBody *, ObjectPosition *, SpriteFrameState *);
 

@@ -32,8 +32,7 @@ typedef struct S_80172D1C_3 {
 /* Updates actor movement, emits particles, and settles the actor onto its tile. */
 /* Applies Kraken's pending HP change, emits seven particles while recoiling, then returns it to its tile
  * and idle frames. */
-void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *entity_arg) {
-    EntityRec *entity = entity_arg;
+void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectNodeHeader *particle;
     SpriteFrameState *particle_sprite;
     void *particle_update;
@@ -94,12 +93,12 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         } while (particle_or_dir_index >= 0);
     }
 
-    particle_or_dir_index = (entity->unk_6A >> 9) & 7;
+    particle_or_dir_index = (entity->movement_facing >> 9) & 7;
     state = actor->action_phase;
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        if (entity->unk_28 == 0) {
+        if (entity->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -140,7 +139,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (actor->action_timer != 0) {
             break;
         }
-        if (entity->unk_28 == 0) {
+        if (entity->hp == 0) {
             actor->action_phase = 0;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;

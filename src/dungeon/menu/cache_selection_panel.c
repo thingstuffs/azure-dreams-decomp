@@ -242,26 +242,30 @@ void release_selection_indicators(CachedSelectionPanel *panel)
 }
 
 /* Flag the panel for removal and release its draw resources. */
-void release_selection_panel(CachedSelectionPanelNode *node)
+void release_selection_panel(ObjectNodeHeader *node)
 {
+    CachedSelectionPanel *panel;
     u16 flags;
     s32 global_flags;
 
     if (node != 0) {
-        flags = node->header.flags | OBJECT_REMOVE_PENDING;
+        panel = NODE_BODY(node);
+        flags = node->flags | OBJECT_REMOVE_PENDING;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        node->header.flags = flags;
+        node->flags = flags;
         object_flag_block.flags = global_flags;
-        release_selection_indicators(&node->panel);
-        release_null_terminated_entries(node->panel.resources);
+        release_selection_indicators(panel);
+        release_null_terminated_entries(panel->resources);
     }
 }
 
 /* Enable the panel when the command owner becomes active again. */
-void enable_selection_panel(CachedSelectionPanelNode *node)
+void enable_selection_panel(ObjectNodeHeader *node)
 {
     if (node != 0) {
-        node->panel.enabled = 1;
+        CachedSelectionPanel *panel = NODE_BODY(node);
+
+        panel->enabled = 1;
     }
 }
 
@@ -305,24 +309,24 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
 
 #include "dungeon/menu_cache_party_menu.h"
 
-CachedSelectionPanelNode *create_party_command_panel(ObjectNodeHeader *owner)
+ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
 {
-    CachedSelectionPanelNode *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
 
     if (node != 0) {
-        CachedSelectionPanel *panel = &node->panel;
+        CachedSelectionPanel *panel = NODE_BODY(node);
 
         if (prepare_selection_parts(panel, 10) != 0) {
-            node->header.sprite = (SpriteFrameState *)&panel->links;
+            node->sprite = (SpriteFrameState *)&panel->links;
             panel->chain = link_selection_panel_entries(panel->parts);
             configure_selection_panel(panel, owner);
             NODE_HEADER(panel)->update_callback = open_selection_panel;
-            register_node(&node->header, draw_tinted_node_sprites_scratch);
+            register_node(node, draw_tinted_node_sprites_scratch);
             enable_selection_panel(node);
             return node;
         }
         release_null_terminated_entries(panel->resources);
-        node->header.flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= OBJECT_REMOVE_PENDING;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

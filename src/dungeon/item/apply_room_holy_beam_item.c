@@ -30,18 +30,12 @@ typedef struct {
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-typedef struct S_800BF7FC_1 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-    s8 unk_26;
-} S_800BF7FC_1;   /* obj in apply_room_holy_beam_item */
 
 /* Handles an item action for a target and updates dungeon record flags. */
 s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 action, s32 action_param)
 {
     DungeonRecord *record;
-    S_800BF7FC_1 *record_obj;
+    SpriteFrameState *record_obj;
     void *random_value;
     void *event_value;
     s8 record_index;
@@ -65,17 +59,17 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
             return 1;
         }
     } else {
-        record_obj = (S_800BF7FC_1 *)NODE_HEADER(target)->sprite;
-        record_index = record_obj->unk_26;
+        record_obj = NODE_HEADER(target)->sprite;
+        record_index = record_obj->room_index;
         if (record_index >= 0 && !(dungeon_rooms[record_index].flags & ROOM_HOLY_BEAM)) {
-            if (create_timed_region_flag_expiry(record_obj->unk_24,
-                              record_obj->unk_25,
+            if (create_timed_region_flag_expiry(record_obj->tile_x,
+                              record_obj->tile_y,
                               target->ground_height,
                               item->subtype, record_index) == 0) {
                 return 0;
             }
 
-            record = &dungeon_rooms[record_obj->unk_26];
+            record = &dungeon_rooms[record_obj->room_index];
             record->flags |= ROOM_HOLY_BEAM;
             create_view_color_flash(0x20C0C0, 1);
             random_value = get_unused_text_buffer();

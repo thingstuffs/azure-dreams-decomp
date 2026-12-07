@@ -8,10 +8,6 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/effect/motion.h"
 
-typedef struct S_8182718C_0_pre {
-    u16 unk_00;
-} S_8182718C_0_pre;   /* the 0x2 bytes before arg0 in func_8182718C, addressed as arg0[-1] */
-
 typedef struct S_8182718C_0 {
     void * unk_00;
     u8 pad_04[0x44];
@@ -61,7 +57,7 @@ void advance_delayed_sprite_animation(void *state_data_arg, ObjectPosition *unus
             state_data->unk_48 = (u16) state_data->unk_4E;
         }
         if (target->flags & 0x6000) {
-            ((S_8182718C_0_pre *)state_data)[-1].unk_00 = (u16) (((S_8182718C_0_pre *)state_data)[-1].unk_00 | 0x8000);
+            NODE_HEADER(state_data)->flags |= 0x8000;
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
         break;

@@ -112,7 +112,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;
             TransMatrix(matrix, translation);
-            RotMatrix(&object->unk_08, matrix);
+            RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
 
             object->unk_40 = scratch->matrix.rotation_row0_xy;
@@ -134,7 +134,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             SetTransMatrix(matrix);
         } else {
             TransMatrix(matrix, &object->unk_30);
-            RotMatrix(&object->unk_08, matrix);
+            RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
             CompMatrix(*(u8 **)((u8 *)object + 0x4) + 0x40, matrix, matrix);
 

@@ -87,7 +87,7 @@ extern void apply_entity_action_flags(ActorRecord *, s32);
 /* Unified external declarations, checked against their definitions and callers. */
 extern s32 get_entity_effect_value(void *entity, s32 effect_id);
 extern s32 get_tile_chebyshev_distance(void *source, void *target);
-extern void end_status_effect_message(void *entity, s16 effect_id);
+extern void end_status_effect_message(struct ActorRecord *actor, s16 effect_id);
 
 /* Functions defined in this translation unit. */
 s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);

@@ -642,7 +642,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_pool = (DungeonGlobalStatus *)(effect_pool_page + 0x3460);
         effect_pool->active_actor = NULL;
         effect_pool->activity_counts.parts.pending_action_count = effect_pool->activity_counts.parts.pending_action_count - 1;
-        (*(u16 *)((u8 *)effect_arg + -2)) = (u16)(((Row_8194D354_S_80024B54_0_pre *)effect_arg)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)effect_arg + -2)) = (u16) (NODE_HEADER(effect_arg)->flags | 0x8000);
         (*&object_flag_block.flags) = (s32)((*(s32 *)((u8 *)(&object_flag_block.flags) + 0)) | 0x8000);
         return;
     default:

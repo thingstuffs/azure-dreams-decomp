@@ -13,20 +13,6 @@
 
 typedef struct {
     u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} FuncData;
-
-typedef struct {
-    u8 pad0[0x13];
-    u8 index;
-} FuncMeta;
-
-typedef struct {
-    u8 pad0[2];
     u16 stage_timer;
     u8 pad4[8];
     u16 fieldC;
@@ -49,8 +35,8 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
     ObjectNodeHeader *effect_item;
     SpriteFrameState *effect_block;
     ObjectPosition *effect_pos;
-    FuncData *source_pos;
-    FuncMeta *source_meta;
+    ObjectPosition *source_pos;
+    ActorRecord *source_meta;
     u8 *effect_def;
     u8 *height_offsets;
     u8 *tile_data;
@@ -75,14 +61,14 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
             effect_state->orbit_angle = random_values[1];
             source_pos = source->data;
             effect_pos = effect_item->position;
-            x = source_pos->x;
+            x = source_pos->x.w.i;
             effect_pos->x.w.i = x;
             effect_state->fieldC = x;
-            y = ((FuncData *)source->data)->y;
+            y = source->data->y.w.i;
             effect_pos->y.w.i = y;
             effect_state->fieldE = y;
             source_meta = source->meta;
-            effect_pos->z.w.i = ((FuncData *)source->data)->z - *(u8 *)(source_meta->index + (s32)height_offsets)
+            effect_pos->z.w.i = source->data->z.w.i - *(u8 *)(source_meta->species + (s32)height_offsets)
                 - (random_values[2] & 0xF);
             effect_state->field1C = source->data;
             effect_block = effect_item->sprite;

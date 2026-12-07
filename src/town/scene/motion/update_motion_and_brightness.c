@@ -1,42 +1,30 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_links.h"
+#include "shared/sprite_frame_state.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
 
-typedef struct S_80814610_1 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-} S_80814610_1;   /* arg2 in update_motion_and_brightness */
-
-   /* the 0x2 bytes before arg0 in update_motion_and_brightness, addressed as arg0[-1] */
-
 /* Updates motion and brightness, processes the visual, and marks flagged objects. */
-void update_motion_and_brightness(void *object, void *motion_arg, void *visual_arg) {
-    ObjectPosition *motion = motion_arg;
+void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 velocity;
     u8 brightness;
-    __typeof__(((ObjectPosition *)motion)->z.v) hoisted_1;
-    S_80814610_1 *visual = visual_arg;
+    __typeof__(motion->z.v) hoisted_1;
 
     velocity = motion->velocity_z.v;
     if (velocity != 0) {
         hoisted_1 = motion->z.v;
         motion->z.v = (s32) (hoisted_1 + velocity);
         motion->velocity_z.v = (motion->velocity_z.v + 0x18000);
-        brightness = visual->unk_0E - 0x20;
-        visual->unk_0E = brightness;
-        visual->unk_0D = brightness;
-        visual->unk_0C = brightness;
+        brightness = visual->color.c.b - 0x20;
+        visual->color.c.b = brightness;
+        visual->color.c.g = brightness;
+        visual->color.c.r = brightness;
     }
     func_8003EA54(visual);
-    if (visual->unk_14 & 0x6000) {
+    if (visual->flags & 0x6000) {
         (*(u16 *)((u8 *)object + -2)) = (u16) (((ObjectStatusPrefix16 *)object)[-1].flags | 0x8000);
         scene_object_flags |= 0x8000;
     }

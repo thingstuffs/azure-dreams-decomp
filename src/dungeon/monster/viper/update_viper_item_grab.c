@@ -18,9 +18,6 @@
 #include "dungeon/monster/viper.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 bytes[4];
-} PackedRecord __attribute__((packed));
 
 
 typedef struct {
@@ -28,7 +25,7 @@ typedef struct {
     u16 angle;
     u8 pad2C[0x1A];
     u16 flags;
-    PackedRecord copy;
+    DungeonItemEntry copy;
     u8 pad4C[0x21];
     s8 flag6D;
     u8 pad6E[0x1A];
@@ -37,7 +34,7 @@ typedef struct {
 
 
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
-extern void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
+extern ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 struct SpriteFrameState;
@@ -48,11 +45,12 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
 {
     s32 direction;
     s32 index;
-    PackedRecord *record;
-    PackedRecord *records;
+    DungeonItemEntry *record;
+    DungeonItemEntry *records;
     DungeonItemPosition *tile;
     DungeonItemPosition *tiles;
-    ViperTimedEffectNode *spawned;
+    ObjectNodeHeader *spawned;
+    ViperTimedEffectBody *body;
     s32 distance;
 
     switch (entity->action_phase) {
@@ -62,20 +60,21 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         entity->unk_AA = motion->y.w.i;
         index = (s16)find_floor_item_at_world_position(effect->tile_x + dir_step_x[direction],
                                    effect->tile_y + dir_step_y[direction], object->height);
-        records = ((PackedRecord *)dungeon_ground_items);
+        records = dungeon_ground_items;
         record = &records[index];
-        if (record->bytes[1] == 0x12) {
+        if (record->kind == 0x12) {
             object->copy = *record;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
             spawned = create_item_render_object((u8 *)entity - 0x20, record, (tile->x << 6) | 0x20,
                                     (tile->y << 6) | 0x20, motion->z.w.i);
             if (spawned != 0) {
-                spawned->header.update_callback = update_timed_effect_size_and_position;
-                spawned->body.state = 0;
+                spawned->update_callback = update_timed_effect_size_and_position;
+                body = NODE_BODY(spawned);
+                body->state = 0;
             }
-            record->bytes[0] = 0;
-            record->bytes[1] = 0;
+            record->subtype = 0;
+            record->kind = 0;
             update_map_cell_flags_with_item_limit(tile->x, tile->y, TILE_HAS_ITEM);
         }
         if (effect->flags & 0x8000) {

@@ -524,15 +524,16 @@ class RenameAndFullTests(unittest.TestCase):
             self.assertEqual(line_map('src/new.c', 5), 7)
             self.assertIsNone(line_map('src/new.c', 2))
 
-    def census(self, directory, findings, **summary):
+    def census(self, directory, findings, units=(), failures=(), **summary):
         directory.mkdir(parents=True, exist_ok=True)
         fields = ['finding', 'file', 'function', 'warning', 'subsystem', 'count', 'tu_count',
                   'modes', 'phases', 'sites', 'messages']
         rows = [dict(finding='L', subsystem='m', tu_count=1, modes='m32', phases='flow', **f) for f in findings]
         C.lint_build.write_tsv(directory / 'lint_findings.tsv', fields, rows)
         C.lint_build.write_tsv(directory / 'lint_compile_failures.tsv',
-                               ['tu', 'mode', 'phase', 'returncode', 'first_error', 'log'], [])
-        (directory / 'lint_units.tsv').write_text('tu\trows\n')
+                               ['tu', 'mode', 'phase', 'returncode', 'first_error', 'log'],
+                               [dict(returncode=1, log='x', **f) for f in failures])
+        (directory / 'lint_units.tsv').write_text('tu\trows\n' + ''.join(f'{u}\tr\n' for u in units))
         base = dict(schema_version=1, compiler='gcc x', modes=['m32', 'm64'], phases=['syntax', 'flow'],
                     flags=['-O1'], units=2, limited=False)
         base.update(summary)
@@ -583,6 +584,62 @@ class RenameAndFullTests(unittest.TestCase):
         self.assertIn('flags differs', out)
 
 
+    def test_full_mode_lints_on_base_the_units_its_census_did_not_cover(self):
+        """A census cut before module copies were units: their BASE warnings and failed jobs are not new; a
+        changed copy's new site is; a census whose only failed jobs BASE had is still saved."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'src/m').mkdir(parents=True)
+        (root / 'include').mkdir()
+        (root / 'include/m.h').write_text('int a(void);\n')
+        (root / 'src/a.c').write_text('int a(void) { return 1; }\n')
+        (root / 'src/m/copy.c').write_text('int c(void) { return 2; }\n')
+        git(root, 'init', '-q')
+        git(root, 'add', '-A')
+        git(root, 'commit', '-qm', 'base')
+        old = [finding('src/a.c', 'a', '-Wshadow', ['src/a.c:1:1'])]
+        copy = finding('src/m/copy.c', 'c', '-Wint-conversion', ['src/m/copy.c:1:5'])
+        failure = dict(tu='src/m/copy.c', mode='m32', phase='syntax', first_error='e')
+        self.census(root / 'basecensus', old, units=['src/a.c'])
+        linted = []
+
+        def fake_tree(tree, tus, port, cc='gcc', jobs=2, unlisted=None):
+            linted.append(list(tus))
+            return [dict(copy, site_messages=None)], [failure]
+
+        def run(head_findings, save):
+            def fake_lint(argv):
+                self.census(Path(argv[argv.index('--out') + 1]), head_findings, failures=[failure])
+                return 1                               # lint_build exits 1 on any failed job
+            args = ['HEAD', '--root', str(root), '--port', str(root), '--full', '--out', str(root / 'out'),
+                    '--base-census', str(root / 'basecensus'), '--no-decl-check'] + \
+                (['--save-census', str(root / 'saved')] if save else [])
+            with patch.object(C.lint_build, 'units', return_value={'src/a.c': ['a'], 'src/m/copy.c': ['module:m']}), \
+                    patch.object(C.lint_build, 'main', side_effect=fake_lint), \
+                    patch.object(C, 'lint_tree', side_effect=fake_tree), \
+                    redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                code = C.main(args)
+            return code, out.getvalue() + err.getvalue()
+        code, out = run(old + [copy], save=True)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(linted, [['src/m/copy.c']])
+        self.assertIn('did not lint 1 TU(s) registered here', out)
+        self.assertTrue((root / 'saved/lint_findings.tsv').is_file())
+        code, out = run(old + [finding('src/m/copy.c', 'c', '-Wint-conversion', ['src/m/copy.c:1:5', 'src/m/copy.c:2:5'])],
+                        save=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn('NEW -Wint-conversion src/m/copy.c c: sites 1 -> 2', out)
+
+    def test_merge_findings_unites_sites(self):
+        a = dict(finding('h.h', '<global>', 'w', ['h.h:1:1']), site_messages='{"h.h:1:1":["m"]}')
+        b = dict(finding('h.h', '<global>', 'w', ['h.h:2:1']), site_messages='{"h.h:2:1":["n"]}')
+        merged = C.merge_findings([a], [b, finding('x.c', 'x', 'w', ['x.c:1:1'])])
+        self.assertEqual([m['sites'] for m in merged], ['h.h:1:1;h.h:2:1', 'x.c:1:1'])
+        self.assertEqual(json.loads(merged[0]['site_messages']), {'h.h:1:1': ['m'], 'h.h:2:1': ['n']})
+        self.assertEqual(merged[0]['count'], 2)
+
+
 @unittest.skipUnless(gcc_multilib(), 'needs gcc with -m32 and -m64')
 class EndToEndTest(unittest.TestCase):
     """An untouched caller of a retyped prototype: the ACCURACY 131 B1 shape."""
@@ -615,6 +672,47 @@ class EndToEndTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(C.main(['HEAD', '--root', str(root), '--port', str(port),
                                      '--out', str(root / 'out'), '--plan']), 0)
+
+    def module_tree(self):
+        """A registered row, an overlay module copy that no row names, and a source nothing compiles."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root, port = Path(tmp.name) / 'game', Path(tmp.name) / 'port'
+        for d in ('src/town/system', 'include', 'ledger', 'config/overlays', 'out'):
+            (root / d).mkdir(parents=True)
+        for d in ('tools', 'include'):
+            (port / d).mkdir(parents=True)
+        (port / 'tools/build.py').write_text('CFLAGS = ["-O1", "-I" + str(GEN / "include")]\n')
+        (root / 'src/town/a.c').write_text('int a(void) { return 1; }\n')
+        (root / 'src/town/system/copy.c').write_text('int copy(int *p) { return *p; }\n')
+        (root / 'src/town/loose.c').write_text('int loose(void) { return 2; }\n')
+        (root / 'include/town.h').write_text('int a(void);\n')
+        (root / 'ledger/rows.jsonl').write_text(json.dumps(dict(id='town/a', container='town', c_path='a.c')) + '\n')
+        (root / 'config/overlays/modules.json').write_text(json.dumps(dict(schema=1, modules=[dict(
+            key='town_copy', container='town', source='src/town/system/copy.c',
+            members=[dict(id='town/a', source='src/town/a.c')])])))
+        (root / '.gitignore').write_text('out/\n')
+        git(root, 'init', '-q')
+        git(root, 'add', '-A')
+        git(root, 'commit', '-qm', 'base')
+        return root, port
+
+    def test_changed_module_copy_is_linted(self):
+        root, port = self.module_tree()
+        (root / 'src/town/system/copy.c').write_text('int copy(int *p) { int *q = 5; return *p + *q; }\n')
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.main(['HEAD', '--root', str(root), '--port', str(port), '--out', str(root / 'out')])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn('NEW -Wint-conversion src/town/system/copy.c copy', out.getvalue())
+
+    def test_changed_source_that_nothing_compiles_is_an_error(self):
+        root, port = self.module_tree()
+        (root / 'src/town/loose.c').write_text('int loose(void) { return 3; }\n')
+        for extra in ([], ['--plan']):
+            with redirect_stdout(io.StringIO()) as out:
+                code = C.main(['HEAD', '--root', str(root), '--port', str(port), '--out', str(root / 'out')] + extra)
+            self.assertEqual(code, 1, out.getvalue())
+            self.assertIn('ERROR: src/town/loose.c: changed source that no registered TU compiles', out.getvalue())
 
 
 if __name__ == '__main__':

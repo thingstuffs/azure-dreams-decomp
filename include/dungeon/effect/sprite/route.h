@@ -173,10 +173,6 @@ typedef struct JitteredTerrainSeekingPointBody {
     u8 pad_34[0xA0];
 } JitteredTerrainSeekingPointBody;
 
-typedef struct B32_818CE83C_S_8002403C_4_pre {
-    void * unk_00;
-    u8 pad_04[0x4];
-} B32_818CE83C_S_8002403C_4_pre;
 s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, ObjectPosition *start_coords);
 void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *object_data, ObjectPosition *source_data);
 void create_jittered_terrain_seeking_point( void *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);

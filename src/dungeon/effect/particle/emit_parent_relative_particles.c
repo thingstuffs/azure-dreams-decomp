@@ -11,10 +11,6 @@ typedef s32 M2C_UNK;
 #define NULL 0
 #endif
 
-typedef struct S_7FFE89B0_0_pre {
-    u16 unk_00;
-} S_7FFE89B0_0_pre;   /* the 0x2 bytes before arg0 in emit_parent_relative_particles, addressed as arg0[-1] */
-
 typedef struct S_7FFE89B0_0 {
     void * unk_00;
     u8 pad_04[0x12];
@@ -106,7 +102,8 @@ void emit_parent_relative_particles(void *emitter_arg, ObjectPosition *position,
         u16 *active_count = emitted_effect_counter;
         u16 next_active_count;
 
-        (*(u16 *)((u8 *)emitter + -2)) = (u16) (((S_7FFE89B0_0_pre *)emitter)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
         next_active_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = next_active_count;

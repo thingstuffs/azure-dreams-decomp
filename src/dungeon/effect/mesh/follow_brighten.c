@@ -145,16 +145,16 @@ ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State 
     SpriteFrameState *sprite;
     ObjectNodeHeader *result;
     ObjectPosition *position;
-    RadialHeightSpriteNode *node;
+    ObjectNodeHeader *node;
     s16 frame_index = frame;
     s32 sprite_mode;
 
-    node = (RadialHeightSpriteNode *)allocate_flagged_object_node(0x212);
+    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (node != 0) {
         node_word = (unsigned long)advance_height_offset_and_placement;
-        node->body.owner = owner;
-        state = &node->body;
-        node->header.update_callback = (void *)node_word;
+        state = NODE_BODY(node);
+        state->owner = owner;
+        node->update_callback = (void *)node_word;
         state->height_offset = motion;
         state->height_step = -6 - (rand() % 5);
         state->origin_x = origin->x.w.i;
@@ -163,7 +163,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State 
         node_word = (u16)origin->z.w.i;
         sprite_mode = 0x7E09;
         state->origin_z = node_word;
-        sprite = node->header.sprite;
+        sprite = node->sprite;
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
@@ -174,13 +174,13 @@ ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State 
         select_record_entry_and_value(sprite, &shared_sprite_entries, (s16)frame_index % 16);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        register_node(&node->header, project_sprite_chain);
-        position = node->header.position;
+        register_node(node, project_sprite_chain);
+        position = node->position;
         angle = rand() % 0x1000;
         position->x.w.i = (s16) (state->origin_x + ((s32) (rsin(angle) * 2) >> 8));
         position->y.w.i = (s16) (state->origin_y + ((s32) (rcos(angle) * 2) >> 8));
         position_z = state->origin_z;
-        result = &node->header;
+        result = node;
         position->z.w.i = (s16)position_z;
         return result;
     }

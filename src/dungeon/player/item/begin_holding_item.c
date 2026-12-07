@@ -20,14 +20,14 @@ struct S_80098614_0;
 extern u8 player_carry_frames[8];
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
-void *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, DungeonItemEntry *item)
+ObjectNodeHeader *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
     DungeonItemEntry *item_data;
     void *message;
 
     s32 held_word;
     ActorRecord *actor_state;
-    register HeldItemAttachmentNode *result;
+    register ObjectNodeHeader *result;
     void *message_id;
     ObjectPosition *primitive;
     HeldItemAttachment *state;
@@ -83,15 +83,15 @@ print_message:
     {
         s32 height;
 
-        result->header.update_callback = update_held_item_attachment;
-        primitive = result->header.position;
+        result->update_callback = update_held_item_attachment;
+        primitive = result->position;
         primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
         primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
         height = ((u16)actor_state->ground_height);
         message = sprite;
         primitive->z.w.i = height - 0x30;
 
-        state = &result->attachment;
+        state = NODE_BODY(result);
         {
             s32 data_word;
             u8 *sound_table;

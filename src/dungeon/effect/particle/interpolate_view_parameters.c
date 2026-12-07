@@ -17,7 +17,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18e8800_entry)(B31_818C8FD0_S_func_818C8FD0_1 *, B31_818C8FD0_S_func_818C8FD0_4 *, B31_818C8FD0_S_func_818C8FD0_5 *) = update_attached_effect_motion;
+void (*const dungeon_18e8800_entry)(B31_818C8FD0_S_func_818C8FD0_1 *, ObjectPosition *, B31_818C8FD0_S_func_818C8FD0_5 *) = update_attached_effect_motion;
 const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
    /* the 0x2 bytes before arg0 in interpolate_view_parameters, addressed as arg0[-1] */
@@ -293,7 +293,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
 }
 
 /* Updates an effect through attachment, motion, and timed cleanup. */
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_818C8FD0_S_func_818C8FD0_4 *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part)
+void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part)
 {
     s16 delta[3];
     s32 mode;
@@ -301,8 +301,8 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
     u16 frame_count;
     B31_818C8FD0_OffsetTable offsets;
     B31_818C8FD0_S_func_818C8FD0_2 *object;
-    B31_818C8FD0_S_func_818C8FD0_3 *owner_node;
-    B31_818C8FD0_S_func_818C8FD0_4 *owner_pos;
+    ObjectNodeHeader *owner_node;
+    ObjectPosition *owner_pos;
     ObjectNodeHeader *effect_node;
     ObjectPosition *effect_pos;
     B31_818C8FD0_OffsetTable *offset_table;
@@ -315,8 +315,8 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
     one = 1;
     frame_count = state->unk_82;
     mode = (s16)state->unk_0A;
-    owner_node = (B31_818C8FD0_S_func_818C8FD0_3 *)((u8 *)object - 0x20);
-    owner_pos = owner_node->unk_08;
+    owner_node = NODE_HEADER(object);
+    owner_pos = owner_node->position;
     frame_count++;
     state->unk_82 = frame_count;
 
@@ -337,25 +337,25 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
             u16 final_z;
             u16 delta_z;
 
-            owner_part = owner_node->unk_0C;
+            owner_part = owner_node->sprite;
 
             if ((get_sprite_attachment_vector(owner_part->source, owner_part, delta, 0) != 0) ||
-                (owner_node->unk_0C->flags & 0x8000)) {
-                output_pos->unk_00.w.i = owner_pos->unk_00.w.i;
-                output_pos->unk_04.w.i = owner_pos->unk_04.w.i;
-                position_z = owner_pos->unk_08.w.i;
-                output_pos->unk_08.w.i = position_z;
+                (owner_node->sprite->flags & 0x8000)) {
+                output_pos->x.w.i = owner_pos->x.w.i;
+                output_pos->y.w.i = owner_pos->y.w.i;
+                position_z = owner_pos->z.w.i;
+                output_pos->z.w.i = position_z;
 
-                if (!(owner_node->unk_0C->flags & 0x8000)) {
-                    output_pos->unk_00.w.i += (u16)delta[0];
-                    output_pos->unk_04.w.i += (u16)delta[1];
-                    final_z = output_pos->unk_08.w.i;
+                if (!(owner_node->sprite->flags & 0x8000)) {
+                    output_pos->x.w.i += (u16)delta[0];
+                    output_pos->y.w.i += (u16)delta[1];
+                    final_z = output_pos->z.w.i;
                     delta_z = (u16)delta[2];
                     final_z += delta_z;
-                    output_pos->unk_08.w.i = final_z;
+                    output_pos->z.w.i = final_z;
                 } else {
                     final_z = position_z - 0x40;
-                    output_pos->unk_08.w.i = final_z;
+                    output_pos->z.w.i = final_z;
                 }
 
                 if (((B31_818C8FD0_S_func_818C8FD0_10 *)state->unk_04)->unk_00 & 0x80) {
@@ -400,7 +400,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
 
                 {
                     direction_index = state->unk_7E * 2;
-                    tile = ((B31_818C8FD0_S_func_818C8FD0_3 *)((u8 *)object - 0x20))->unk_0C;
+                    tile = NODE_HEADER(object)->sprite;
                     state->unk_A0 =
                         tile->tile_x + dir_step_x[direction_index >> 1];
                 }
@@ -413,7 +413,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                 if (object->target != 0) {
                     s32 tile_distance;
                     s32 duration;
-                    B31_818C8FD0_S_func_818C8FD0_4 *target_pos;
+                    ObjectPosition *target_pos;
                     u16 end_time;
                     u32 tile_coord;
 
@@ -434,11 +434,11 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                         effect->ticks = tile_distance * 2;
                     }
 
-                    target_pos = (B31_818C8FD0_S_func_818C8FD0_4 *)NODE_HEADER(object->target)->position;
+                    target_pos = NODE_HEADER(object->target)->position;
                     duration = effect->ticks;
                     if (duration != 0) {
                         effect->step_z =
-                            (target_pos->unk_08.v - output_pos->unk_08.v - 0x200000) /
+                            (target_pos->z.v - output_pos->z.v - 0x200000) /
                             (duration - 1);
                     }
                     end_time = effect->ticks;
@@ -454,9 +454,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                 {
                     effect_pos = effect_node->position;
 
-                    effect_pos->x.v = output_pos->unk_00.v;
-                    effect_pos->y.v = output_pos->unk_04.v;
-                    effect_pos->z.v = output_pos->unk_08.v;
+                    effect_pos->x.v = output_pos->x.v;
+                    effect_pos->y.v = output_pos->y.v;
+                    effect_pos->z.v = output_pos->z.v;
                     {
                         SpriteFrameState *effect_part = effect_node->sprite;
 
@@ -482,9 +482,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
             if (effect_node->flags & 0x8000) {
                 state->unk_88 = 0;
             } else {
-                output_pos->unk_00.v = effect_pos->x.v;
-                output_pos->unk_04.v = effect_pos->y.v;
-                output_pos->unk_08.v = effect_pos->z.v;
+                output_pos->x.v = effect_pos->x.v;
+                output_pos->y.v = effect_pos->y.v;
+                output_pos->z.v = effect_pos->z.v;
             }
         }
         break;

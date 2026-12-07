@@ -1,6 +1,7 @@
 #include "dungeon/monster/killer.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
@@ -12,25 +13,15 @@
 #include "dungeon/player/object.h"
 #include "sdk/libgte.h"
 
-typedef struct {
-    u8 pad00[0x1C];
-    u32 flags1C;
-    u8 pad20[0xA];
-    s16 direction2A;
-    u8 pad2C[0x1A];
-    u16 action_flags;
-} Entity;
-
 extern u8 killer_action_resume_address[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
 struct SpriteFrameState;
-extern void spend_actor_mp(Entity *, s32);
 
 
 /* Moves toward the actor's tile and restores entity state when the countdown expires. */
-void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, Entity *entity)
+void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s32 direction_scratch[2];
     s32 direction_index;
@@ -44,7 +35,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             break;
         }
         sprite->frameTable = killer_hop_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
         body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -89,7 +80,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, killer_landing_direction_frames[direction_index & 7], 0);
         body->action_phase++;
         break;
@@ -123,7 +114,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         }
     } else if ((entity_flags & 0x410) == 0) {
         if ((entity_flags & 0x20000) != 0) {
-            entity->direction2A = get_rounded_facing_and_rounding_flag(
+            entity->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_scratch);
         }

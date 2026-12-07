@@ -116,12 +116,12 @@ void redraw_item_selection(MenuPanelState *display)
 }
 
 /* Attach the owning list and set the visible range before opening the display. */
-void initialize_item_request(MenuPanelState *display, CachedItemListNode *owner)
+void initialize_item_request(MenuPanelState *display, ObjectNodeHeader *owner)
 {
     s32 count;
 
     display->owner = owner;
-    display->list = &owner->list;
+    display->list = NODE_BODY(owner);
     display->enabled = 1;
     count = display->list->count - display->list->excluded_count;
     display->visible_count = count;
@@ -132,7 +132,7 @@ void initialize_item_request(MenuPanelState *display, CachedItemListNode *owner)
 }
 
 /* Initialize the request and attach its display blocks and parts. */
-void configure_item_display(MenuPanelState *display, CachedItemListNode *owner)
+void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner)
 {
     initialize_item_request(display, owner);
     initialize_item_menu_linked_blocks(&display->links, &display->display, &display->display_position);
@@ -182,14 +182,16 @@ void initialize_item_parts(MenuPanelState *object)
 }
 
 /* Start the display in its open state and install its steady-state update. */
-CachedItemDisplayNode *create_open_item_display(ObjectNodeHeader *owner)
+ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner)
 {
-    CachedItemDisplayNode *object;
+    ObjectNodeHeader *object;
+    MenuPanelState *state;
 
     object = create_item_display(owner);
     if (object != 0) {
-        object->header.update_callback = update_menu_panel_colors;
-        object->state.links.display->ramp = 0x1000;
+        state = NODE_BODY(object);
+        object->update_callback = update_menu_panel_colors;
+        state->links.display->ramp = 0x1000;
     }
     return object;
 }
@@ -320,7 +322,7 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
 
 CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display)
 {
-    return (ObjectNodeHeader *)(long)(reopen_menu_pair(&display->owner->header));
+    return (ObjectNodeHeader *)(long)(reopen_menu_pair(display->owner));
 }
 
 void cancel_item_selection(MenuPanelState *display)
@@ -328,7 +330,7 @@ void cancel_item_selection(MenuPanelState *display)
     CachedItemList *list = display->list;
 
     if (list->script_pending == 0) {
-        schedule_menu_pair_close(&display->owner->header);
+        schedule_menu_pair_close(display->owner);
     } else {
         DungeonItemEntry *selected;
 
@@ -342,22 +344,22 @@ void cancel_item_selection(MenuPanelState *display)
     }
 }
 
-CachedItemDisplayNode *create_item_display(ObjectNodeHeader *owner)
+ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
 {
-    CachedItemDisplayNode *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
 
     if (node != 0) {
-        MenuPanelState *display = &node->state;
+        MenuPanelState *display = NODE_BODY(node);
 
         if (prepare_item_parts(display, 40) != 0) {
-            node->header.sprite = (SpriteFrameState *)&display->links;
-            configure_item_display(display, (CachedItemListNode *)owner);
+            node->sprite = (SpriteFrameState *)&display->links;
+            configure_item_display(display, owner);
             display->draw_chain = link_item_display_entries(display->parts);
-            register_node(&node->header, draw_tinted_node_sprites_scratch);
+            register_node(node, draw_tinted_node_sprites_scratch);
             return node;
         }
         release_null_terminated_entries(display->part_resources);
-        node->header.flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= OBJECT_REMOVE_PENDING;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -372,7 +374,7 @@ CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display
     s32 y = (row - column * 5) * 24 - 128;
 
     display->enabled = 0;
-    return open_paged_item_menu(&display->owner->header, display->list->position,
+    return open_paged_item_menu(display->owner, display->list->position,
                           0, x, y, display->list->entries[display->list->position]);
 }
 
@@ -403,7 +405,7 @@ void confirm_item_selection(MenuPanelState *display)
 
         selection->secondary_item = next;
         selected->flags &= ~0x40;
-        finish_menu_pair_cleanup(&display->owner->header);
+        finish_menu_pair_cleanup(display->owner);
     }
 }
 
@@ -466,8 +468,8 @@ void poll_item_display_input(MenuPanelState *display)
                 || display->visible_count == 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 display->list->position = display->visible_count;
-                release_menu_pair_active_panel(&display->owner->header);
-                if (reopen_menu_pair(&display->owner->header) == 0) {
+                release_menu_pair_active_panel(display->owner);
+                if (reopen_menu_pair(display->owner) == 0) {
                     void *previous_update;
 
                     display->resume = retry_item_pair_open;

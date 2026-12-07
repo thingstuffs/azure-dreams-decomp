@@ -463,11 +463,6 @@ typedef struct JitteredGroupEffectBody {
     s16 facing;
 } JitteredGroupEffectBody;
 
-typedef struct JitteredGroupNode {
-    ObjectNodeHeader header;
-    JitteredGroupEffectBody body;
-} JitteredGroupNode;
-
 /* Creates two groups of four effects using the source position and visual state. */
 void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *source_arg, s16 effect_param) {
     void (*callback)(JitteredGroupEffectBody *, ObjectPosition *, SpriteFrameState *);
@@ -480,7 +475,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
     s32 visual_word;
     SpriteFrameState *visual;
     JitteredGroupEffectBody *effect_state;
-    JitteredGroupNode *effect;
+    ObjectNodeHeader *effect;
 
     saved_param = effect_param;
     group_step = 3;
@@ -489,11 +484,12 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
     do {
         effects_left = 3;
         do {
-            effect = (JitteredGroupNode *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+            effect = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect != 0) {
-                effect->header.update_callback = callback;
-                visual = effect->header.sprite;
-                effect->body.facing = source_arg->facing;
+                effect->update_callback = callback;
+                visual = effect->sprite;
+                /* BYTES: The facing is stored through the node base. A pointer to the body assigned before this store changes the generated code. */
+                ((JitteredGroupEffectBody *)NODE_BODY(effect))->facing = source_arg->facing;
                 visual_word = source_visual->animation_resource;
                 visual->scale_y = scale;
                 visual->scale_x = scale;
@@ -505,14 +501,14 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual->flags = (u16)(visual_flags | 0xC);
                 visual->clut =
                     (s16)(source_offset - 0x80);
-                effect->body.origin = position;
-                effect->header.position->x.w.i =
+                effect_state = NODE_BODY(effect);
+                effect_state->origin = position;
+                effect->position->x.w.i =
                     position->x.w.i;
-                effect->header.position->y.w.i =
+                effect->position->y.w.i =
                     position->y.w.i;
-                effect->header.position->z.w.i =
+                effect->position->z.w.i =
                     position->z.w.i;
-                effect_state = &effect->body;
                 effect_state->ticks_left = saved_param;
                 effect_state->mode = (s16)(group_step != 0);
                 visual->frameTable = source_visual->frameTable;

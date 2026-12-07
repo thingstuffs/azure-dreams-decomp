@@ -3,16 +3,16 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/runtime_dispatch.h"
+#include "sdk/libgpu_types.h"
 
-typedef struct { s16 x, y, w, h; } MovieRect;
 /* Frame buffers and strip state used by the decoder callback and playback loop. */
 typedef struct {
     void *frame_buffers[2];
     s32 frame_buffer_index;
     void *output;
-    MovieRect screen[2];
+    RECT screen[2];
     s32 screen_index;
-    MovieRect strip;
+    RECT strip;
     s32 ready;
 } MovieBuffer;
 
@@ -24,7 +24,7 @@ typedef struct {
     s32 width, height;
 } MovieState;
 typedef struct { u8 pad00[8]; u32 frame; u8 pad0C[4]; u16 width, height; } FrameInfo;
-typedef struct { MovieRect viewport, screen; u8 interlaced, rgb24, pad[6]; } MovieDisplayEnv;
+typedef struct { RECT viewport, screen; u8 interlaced, rgb24, pad[6]; } MovieDisplayEnv;
 typedef struct { u8 bytes[96]; } MovieDrawEnv;
 
 extern s32 D_80086D8C;

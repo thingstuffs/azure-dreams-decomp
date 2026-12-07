@@ -19,7 +19,7 @@
 s32 check_movement_clearance_and_height(s32, void *, void *, s32);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
-s32 probe_directional_neighbor(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/item/actor_target.h"
 #include "dungeon/item/position.h"
 s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct ActorRecord *actor, u16 *out);
 #include "dungeon/actor/state.h"
@@ -83,9 +83,9 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                     actor->facing += (generate_random_value() & 7) << 9;
                 }
             } else {
-                move_result = probe_directional_neighbor(actor, sprite->tile_x,
+                target = (ActorRecord *)probe_directional_neighbor(actor, sprite->tile_x,
                     sprite->tile_y, actor->facing);
-                if (move_result != 0) {
+                if (target != 0) {
                     actor->movement_queue_state &= 0x7F;
                     return;
                 }

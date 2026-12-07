@@ -53,7 +53,7 @@ enum PlayerItemUsePhase {
 /* Advances a directional animation, spawns its effect and message, and handles completion. */
 void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
-    HeldItemAttachmentNode *effect_obj;
+    ObjectNodeHeader *effect_obj;
     ObjectPosition *effect_prim;
     HeldItemAttachment *effect;
     S_800927E4_10 *entity;
@@ -128,12 +128,12 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                 owner_obj, ((S_800927E4_0 *)body)->unk_110, zero, zero, 0);
             if (effect_obj != 0) {
 
-                effect_obj->header.update_callback = update_held_item_attachment;
-                effect_prim = effect_obj->header.position;
+                effect_obj->update_callback = update_held_item_attachment;
+                effect_prim = effect_obj->position;
                 effect_prim->x.w.i = (sprite->tile_x << 6) + 0x20;
                 effect_prim->y.w.i = (sprite->tile_y << 6) + 0x20;
 
-                effect = &effect_obj->attachment;
+                effect = NODE_BODY(effect_obj);
                 if (sprite->flags & 0x8000) {
                     effect_prim->z.w.i = actor->ground_height - 0x50;
                 } else {

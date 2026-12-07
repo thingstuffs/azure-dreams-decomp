@@ -1040,7 +1040,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
     s32 flags34;
     s32 flags3c;
     s32 entry_value;
-    DroppedItemNode *created;
+    ObjectNodeHeader *created;
     DroppedObjectMotionBody *result;
     u16 spawn_x;
     u16 spawn_y;
@@ -1090,22 +1090,28 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
         if (created == 0) {
             return (void *)1;
         }
-        created->body.source_actor = source;
+        /* BYTES: The source actor is stored through the node base (joint trial with the item store). A pointer to the body used here changes the generated code. */
+        ((DroppedObjectMotionBody *)NODE_BODY(created))->source_actor = source;
         if (source == *active_source) {
             entry_value = *(s32 *)entry;
-            created->body.item = (s32 *)&held_item_record;
+            /* BYTES: The item word is stored through the node base (joint trial with the source actor store). A pointer to the body used here changes the generated code. */
+            ((DroppedObjectMotionBody *)NODE_BODY(created))->item = (s32 *)&held_item_record;
             *(s32 *)&held_item_record = entry_value;
         }
         entry->kind = 0;
         entry->subtype = 0;
         update_map_cell_flags_with_item_limit(x, y, TILE_HAS_ITEM);
-        result = &created->body;
-        flags34 = created->body.property_flags;
-        flags3c = created->body.state_flags;
+        result = NODE_BODY(created);
+        /* BYTES: The property flags are read through the node base. A pointer to the body used here changes the generated code. */
+        flags34 = ((DroppedObjectMotionBody *)NODE_BODY(created))->property_flags;
+        /* BYTES: The state flags are read through the node base. A pointer to the body used here changes the generated code. */
+        flags3c = ((DroppedObjectMotionBody *)NODE_BODY(created))->state_flags;
         flags34 |= 0x80000;
         flags3c |= 0x2000;
-        created->body.property_flags = flags34;
-        created->body.state_flags = flags3c;
+        /* BYTES: The property flags are rewritten through the node base. A pointer to the body used here changes the generated code. */
+        ((DroppedObjectMotionBody *)NODE_BODY(created))->property_flags = flags34;
+        /* BYTES: The state flags are rewritten through the node base. A pointer to the body used here changes the generated code. */
+        ((DroppedObjectMotionBody *)NODE_BODY(created))->state_flags = flags3c;
         return result;
     }
     return 0;

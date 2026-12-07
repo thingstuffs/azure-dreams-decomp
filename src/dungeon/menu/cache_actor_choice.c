@@ -566,7 +566,7 @@ void release_actor_choice(ObjectNodeHeader *node)
 
         do {
             if (choice->entries[index] != 0) {
-                release_menu_entry_object((MenuEntryObject *)choice->entries[index]);
+                release_menu_entry_object((ObjectNodeHeader *)choice->entries[index]);
             }
             index++;
         } while (index < 2);

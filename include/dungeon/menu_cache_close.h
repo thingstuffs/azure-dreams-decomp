@@ -19,7 +19,7 @@ typedef struct CachedFusionMenu {
     u8 actor_preview[0x8C];
     ObjectNodeHeader *owner;
     ObjectNodeHeader *actor_choice;
-    MenuEntryObject *confirmation_panel;
+    ObjectNodeHeader *confirmation_panel;
     ObjectNodeHeader *result_node;
 } CachedFusionMenu;
 

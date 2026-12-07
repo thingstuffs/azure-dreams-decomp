@@ -331,17 +331,6 @@ typedef struct S_8195F43C_3 {
     u16 unk_00;
     u16 unk_02;
 } S_8195F43C_3;
-typedef struct S_8195F43C_6 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-    u8 unk_03;
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A;
-    u8 unk_0B;
-} S_8195F43C_6;
 typedef struct {
     u8 pad0[0x48];
     s16 active;
@@ -368,10 +357,6 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-typedef struct CounterView {
-    u16 value;
-    u16 pad[5];
-} CounterView;
 typedef struct S_8002401C_0 {
     union { void * s; u8 * u; } unk_00;   /* accessed as both */
     u8 * unk_04;

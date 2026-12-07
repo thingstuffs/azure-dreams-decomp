@@ -82,7 +82,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
 
 void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *orientation);
 
-void resolve_saber_hits_on_target_tile(ActorRecord *node, s32 target_x, s32 target_y, s32 target_height);
+void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
 void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor);
 

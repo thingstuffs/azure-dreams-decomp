@@ -26,7 +26,7 @@
 /* Updates actor behavior, animation, and facing from its status and current tile. */
 void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
     register ActorRecord *actor_head = actor_arg;
-    register void *context = context_arg;
+    register ObjectPosition *context = context_arg;
     register SpriteFrameState *sprite= sprite_arg;
     register ActorRecord *stats = stats_arg;
     s16 distance;
@@ -37,7 +37,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     u16 action_flags;
     void *callback;
     ActorRecord *owner;
-    void *actor_tail;
+    ActorRecord *actor_tail;
 #define actor_arg actor_head
 #define context_arg context
 

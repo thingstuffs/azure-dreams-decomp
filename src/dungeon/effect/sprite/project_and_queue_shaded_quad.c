@@ -287,7 +287,7 @@ void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unus
     next_ticks = object->unk_5A - 1;
     object->unk_5A = next_ticks;
     if (next_ticks <= 0) {
-        ((Row_819231FC_S_800249FC_1_pre *)object)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(object)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

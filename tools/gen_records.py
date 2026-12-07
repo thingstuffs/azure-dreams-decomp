@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""T7 step 1: shared record headers from the struct census.
+"""T7 step 1: shared record headers from the struct census.  RETIRED (ruling of 7 Dec 2026): a run refuses.
+
+The headers under include/records are source now (edited and renamed by hand and by the typing tools); running
+the generator would rewrite them from the census and recreate deleted ones.  The helpers below (build, class_name,
+member_decl, width, ...) stay importable.
 
     python3 tools/gen_records.py [--min-rows 10] [--only KEY,KEY]
 
@@ -174,7 +178,20 @@ def compile_check(name):
     return "" if r.returncode == 0 else (r.stderr or r.stdout).strip().replace(str(ROOT), "<repo>")
 
 
+RETIRED = ('tools/gen_records.py is retired (ruling of 7 Dec 2026): nothing calls it, its names table '
+           'config/member_names.tsv does not exist, and a run would rewrite edited headers under include/records and '
+           'recreate deleted ones; those headers are source now.  Nothing was read or written.')
+
+
 def main():
+    # Retired: refuse before any argument, census, ledger or header is read or written.  build() and the other
+    # helpers stay importable for the code and tests that share them.
+    print(RETIRED, file=sys.stderr)
+    return 2
+
+
+def retired_main():
+    """The generator as it ran before its retirement (kept for reference; main() never calls it)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--min-rows", type=int, default=10); ap.add_argument("--only")
     a = ap.parse_args()
@@ -227,4 +244,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -29,7 +29,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 extern void func_80174060(void *, void *, void *, void *);
-extern void start_picket_steal_attempt(ActorRecord *, ObjectPosition *, void *, void *);
+extern void start_picket_steal_attempt(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 extern u8 picket_frame_set_3[];
 

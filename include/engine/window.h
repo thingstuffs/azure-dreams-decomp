@@ -58,12 +58,7 @@ struct MenuChoiceCursorStorage;
 struct Object;
 struct RuntimeObject;
 struct S_800355EC_0;
-struct S_80035614_0;
-struct S_8003566C_0;
-struct S_8003571C_0;
 struct S_80035760_0;
-struct S_800357B0_0;
-struct S_800357D0_0;
 struct Rec_func_80036210_arg0;
 struct S_80036110_0;
 struct S_8003626C_0;
@@ -75,7 +70,6 @@ struct S_80036880_0;
 struct S_80036900;
 struct AnimatedMenuPanelBody;
 struct AnimatedMenuPanelNode;
-struct WindowModelPrefix;
 struct ScriptController;
 struct S_func_800362D0_0;
 struct S_func_8003666C_0;
@@ -112,7 +106,7 @@ void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80
 void initialize_message_window_runtime_task(void);
 
 /* create_window_object.c */
-void create_window_object(void *object_addr, struct WindowModelPrefix *model, struct ScriptController *config);
+void create_window_object(void *object_addr, Rec_D_80081FDC *model, struct ScriptController *config);
 
 /* create_window_overlay_object.c */
 void create_window_overlay_object(void *node_addr, void *display, struct MessageWindowImage *image, s32 *state_ref, s32 option, u8 *owner);
@@ -151,7 +145,7 @@ void init_menu_choice_wide(struct S_func_8003666C_0 *state);
 void init_menu_panel(struct AnimatedMenuPanelBody *state, s32 config_id, s32 resource_id, s16 x, s16 y, s32 size);
 
 /* init_window_object.c */
-void init_window_object(struct S_80035614_0 *object);
+void init_window_object(WindowObjectBody *object);
 
 /* invoke_window_object_callback.c */
 void invoke_window_object_callback(struct S_800355EC_0 *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -169,13 +163,13 @@ void request_message_advance_on_second_flag(struct S_800364BC_0 *state);
 void queue_unwindowed_texture_draw_mode(s32 ot_index);
 
 /* advance_window_close_counter.c */
-void advance_window_close_counter(struct S_800357D0_0 *state);
+void advance_window_close_counter(WindowObjectBody *state);
 
 /* runtime_assign_code_callback.c */
-void wait_both_window_flags(struct S_800357B0_0 *object);
+void wait_both_window_flags(WindowObjectBody *object);
 
 /* runtime_decrease_state_by_a.c */
-void scroll_window_x_down_to_zero(struct S_8003571C_0 *object);
+void scroll_window_x_down_to_zero(WindowObjectBody *object);
 
 /* wait_menu_confirm_countdown.c */
 void wait_menu_confirm_countdown(struct S_80036484_0 *state);
@@ -190,7 +184,7 @@ void reset_state_on_button_press(struct S_8003626C_0 *state);
 u32 scale_random_by_limit(s32 limit);
 
 /* scroll_window_x.c */
-void scroll_window_x(struct S_8003566C_0 *state);
+void scroll_window_x(WindowObjectBody *state);
 
 /* scroll_window_y.c */
 void scroll_window_y(struct S_80036110_0 *object);

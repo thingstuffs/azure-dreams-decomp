@@ -130,7 +130,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
                 (u32)mode_packet;
         }
 
-        prev_entry = ((B32_818CE83C_S_8002403C_4_pre *)node)[-1].unk_00;
+        prev_entry = NODE_HEADER(node)->chain_next;
         node = (JitteredTerrainSeekingPointBody *)((u8 *)prev_entry + 0x20);
         if (prev_entry == 0) {
             break;

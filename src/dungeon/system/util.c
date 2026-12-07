@@ -1017,34 +1017,37 @@ void *create_pulsing_effect_object(void) {
     SpriteFrameState *transform;
     DisplayCommand *sprite;
     SinePulseBody *render_state;
-    SinePulseNode *object;
+    ObjectNodeHeader *object;
     ObjectPosition *position;
     DisplayCommand *glyph_start;
 
-    object = allocate_flagged_object_node(0x12);
+    object = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
     if (object != 0) {
-        position = object->header.position;
-        transform = object->header.sprite;
-        render_state = &object->body;
+        position = object->position;
+        transform = object->sprite;
+        render_state = NODE_BODY(object);
         position->x.w.i = 0x3C;
         position->y.w.i = 0x40;
         render_state->draw_flags = 1;
         transform->scale_y = 0x1800;
         transform->scale_x = 0x1800;
-        object->header.update_callback = &D_800A6B70;
+        object->update_callback = &D_800A6B70;
         register_node(object, &transform_linked_quad_batches);
-        sprite = object->body.glyphs;
-        object->body.commands = object->body.command_list;
-        render_state->colors = &object->body.glyph_color;
+        sprite = render_state->glyphs;
+        render_state->commands = render_state->command_list;
+        render_state->colors = &render_state->glyph_color;
         glyph_start = decode_fullwidth_text(sprite, D_80089074, 0);
-        object->body.command_list[0] = (DisplayCommand *)((unsigned long)glyph_start & 0x7FFFFFFF);
+        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
+        ((SinePulseBody *)NODE_BODY(object))->command_list[0] = (DisplayCommand *)((unsigned long)glyph_start & 0x7FFFFFFF);
         offset_record_coordinates((u8 *)sprite, 0xA8, (s16)((0 - sprite->y) + 8));
         stagger_record_values_by_step(sprite, 4);
         set_record_flags_and_negate_x((u8 *)sprite, 8);
         or_record_list_halfword_flags(sprite, 0x20);
         or_flags_into_record_list(sprite, 2);
-        object->body.glyph_color = 0x808080;
-        object->body.command_list[1] = 0;
+        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
+        ((SinePulseBody *)NODE_BODY(object))->glyph_color = 0x808080;
+        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
+        ((SinePulseBody *)NODE_BODY(object))->command_list[1] = 0;
     }
     return object;
 }

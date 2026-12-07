@@ -12,7 +12,7 @@ void release_card_record_handles(ObjectNodeHeader *object) {
     cursor = NODE_BODY(object);
     if (object != 0) {
         index = 0;
-        set_object_cleanup_flag(cursor[0]);
+        set_object_cleanup_flag((ObjectNodeHeader *)cursor[0]);
         func_80024EEC(cursor[1]);
         func_80027458(cursor[2]);
         do {

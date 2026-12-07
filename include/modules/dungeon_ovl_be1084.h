@@ -53,12 +53,6 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 
    /* held_arg0 in func_80170F2C */
 
-typedef struct S_80BC172C_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_80BC172C_3;   /* temp_v0 in func_80170F2C */
-
 
 
 

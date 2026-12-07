@@ -25,17 +25,6 @@ extern M2C_UNK kraken_hop_direction_frames[];
 
    /* arg1 in update_actor_callbacks_movement_and_terrain */
 
-typedef struct S_80170B64_2 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u8 pad_06[0xE];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    s32 unk_2C;
-} S_80170B64_2;   /* arg2 in update_actor_callbacks_movement_and_terrain */
 
 
 /* Update actor callbacks, movement, sprite direction, and terrain-relative height. */
@@ -49,9 +38,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
     s16 tile_height;
     s32 hover_floor_offset;
     s32 animated_flags;
-    s32 animation_table;
+    void *animation_table;
     s32 static_flags;
-    s32 static_animation_table;
+    void *static_animation_table;
     s32 actor_flags;
     s16 previous_state;
     u16 sprite_flags;
@@ -119,12 +108,12 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             actor_base->flags1C = animated_flags;
             if (animated_flags & 0x40000) {
                 if (!(sprite_arg->flags & 0x40)) {
-                    animation_table = ((S_80170B64_2 *)sprite_arg)->unk_2C;
-                    if (animation_table == (s32)&kraken_frame_set_1) {
+                    animation_table = sprite_arg->frameTable;
+                    if (animation_table == kraken_frame_set_1) {
                         body->unk_AC.value = 0;
-                    } else if (animation_table == (s32)&kraken_hop_direction_frames) {
+                    } else if (animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
-                        if (((S_80170B64_2 *)sprite_arg)->unk_04 == 0x100) {
+                        if (*(u16 *)&sprite_arg->frame_index == 0x100) {
                             body->unk_A0.parts.low = 0;
                             body->unk_AC.value = 0;
                         }
@@ -195,12 +184,12 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 }
             } else {
                 if (!(sprite_arg->flags & 0x40)) {
-                    static_animation_table = ((S_80170B64_2 *)sprite_arg)->unk_2C;
-                    if (static_animation_table == (s32)&kraken_frame_set_1) {
+                    static_animation_table = sprite_arg->frameTable;
+                    if (static_animation_table == kraken_frame_set_1) {
                         body->unk_AC.value = 0;
-                    } else if (static_animation_table == (s32)&kraken_hop_direction_frames) {
+                    } else if (static_animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
-                        if (((S_80170B64_2 *)sprite_arg)->unk_04 == 0x100) {
+                        if (*(u16 *)&sprite_arg->frame_index == 0x100) {
                             body->unk_A0.parts.low = 0;
                             body->unk_AC.value = 0;
                         }

@@ -113,12 +113,6 @@ typedef struct S_800277F4_7 {
     u8 unk_0A;
 } S_800277F4_7;
 
-typedef struct S_800277F4_8_pre {
-    void * unk_00;
-    u8 pad_04[0xE];
-    u16 unk_12;
-} S_800277F4_8_pre;
-
 typedef struct S_800277F4_8 {
     u8 pad_00[0xE];
     u8 unk_0E;
@@ -610,7 +604,7 @@ merge_donor_primary:
             slot_addr = (S_800277F4_17 *) (((s32) (slot_index << 0x10) >> 0xE) + (unsigned long)slot_base);
 
             slot_flags = donor->unk_1C & 0x2000;
-            donor_position = ((S_800277F4_8_pre *)donor)[-1].unk_00;
+            donor_position = NODE_HEADER(donor)->sprite;
             donor_runtime = slot_addr->unk_D0;
             room_x = donor_position->tile_x;
             room_y = donor_position->tile_y;
@@ -649,7 +643,7 @@ merge_donor_primary:
                 (result_kind != 0x39)) {
                 result->unk_54 = (s32) (result_traits & 0xFF7FFFFF);
             }
-            (*(u16 *)((u8 *)donor + -2)) = (u16) (((S_800277F4_8_pre *)donor)[-1].unk_12 | 0x8000);
+            NODE_HEADER(donor)->flags |= 0x8000;
             global_flags = object_flag_block.flags;
             global_flags |= 0x8000;
             object_flag_block.flags = global_flags;

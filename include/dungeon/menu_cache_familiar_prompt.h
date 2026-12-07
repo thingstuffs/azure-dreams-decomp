@@ -36,29 +36,19 @@ typedef struct CachedFamiliarPrompt {
     void *previous_update;
 } CachedFamiliarPrompt;
 
-typedef struct CachedFamiliarPromptNode {
-    ObjectNodeHeader header;
-    CachedFamiliarPrompt prompt;
-} CachedFamiliarPromptNode;
-
 typedef struct CachedFamiliarPromptFlow {
     CachedMenuOwnerLink owner_link;
-    MenuEntryObject *actor_status;
-    CachedFamiliarPromptNode *prompt;
+    ObjectNodeHeader *actor_status;
+    ObjectNodeHeader *prompt;
 } CachedFamiliarPromptFlow;
-
-typedef struct CachedFamiliarPromptFlowNode {
-    ObjectNodeHeader header;
-    CachedFamiliarPromptFlow flow;
-} CachedFamiliarPromptFlowNode;
 
 ItemMenuPart *link_cached_action_parts(ItemMenuPart **parts);
 ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts);
 void release_familiar_prompt_labels(ItemMenuPart **parts);
-void release_familiar_prompt(CachedFamiliarPromptNode *node);
-ActorRecord *get_familiar_prompt_selected_actor(CachedFamiliarPromptNode *node);
-void enable_familiar_prompt_input(CachedFamiliarPromptNode *node);
-void disable_familiar_prompt_input(CachedFamiliarPromptNode *node);
+void release_familiar_prompt(ObjectNodeHeader *node);
+ActorRecord *get_familiar_prompt_selected_actor(ObjectNodeHeader *node);
+void enable_familiar_prompt_input(ObjectNodeHeader *node);
+void disable_familiar_prompt_input(ObjectNodeHeader *node);
 ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s32 index);
 void release_familiar_prompt_flow_children(CachedFamiliarPromptFlow *flow);
 void *ensure_familiar_prompt_close(CachedMenuOwnerLink *link);
@@ -67,7 +57,7 @@ void schedule_familiar_prompt_close(ObjectNodeHeader *node);
 ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header);
 void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow);
 void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node);
-MenuEntryObject *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
+ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
 void enable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 void disable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 
@@ -148,9 +138,9 @@ extern SpritePartCommand cached_available_slot_markers[2];
 SpritePartCommand *get_familiar_slot_marker(s32 slot);
 s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors);
 
-CachedFamiliarPromptNode *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
+ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
                                                         s32 x, s32 y);
-CachedFamiliarPromptNode *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
+ObjectNodeHeader *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
                                                       s32 x, s32 y);
 
 #endif

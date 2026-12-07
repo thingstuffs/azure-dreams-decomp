@@ -26,18 +26,13 @@ typedef struct S_800D4AB0_0 {
     void * unk_88;
 } S_800D4AB0_0;
 
-typedef struct S_800D4AB0_5_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800D4AB0_5_pre;   /* the 0x18 bytes before ((Rec_func_800247B8_arg0 *)arg0)->unk_88 in create_attached_effect, addressed as ((Rec_func_800247B8_arg0 *)arg0)->unk_88[-1] */
-
 /* Creates an effect linked to the owner with an offset position and initialized render data. */
 void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
     S_800D4AB0_0 *effect_state;
-    MovingPosition *source_position;
+    ObjectPosition *source_position;
 
     effect = allocate_flagged_object_node(0x12);
     effect_state = NODE_BODY(effect);
@@ -51,11 +46,11 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unuse
         render_data->tpage_abr = 0x60;
         render_data->depth_bias = 0;
         render_data->flags = render_data->flags | 0xC;
-        source_position = ((S_800D4AB0_5_pre *)(owner->unk_88))[-1].unk_00;
+        source_position = NODE_HEADER(owner->unk_88)->position;
         position = effect->position;
-        position->x.w.i = source_position->x;
-        position->y.w.i = source_position->y;
-        position->z.w.i = source_position->z - 0x32;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i - 0x32;
         render_data = effect->sprite;
         render_data->color.c.b = 0x80;
         render_data->color.c.g = 0x80;

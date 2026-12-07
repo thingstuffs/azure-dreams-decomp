@@ -19,7 +19,7 @@ void card_boot_stop_timer_and_init_server(void) {
 void card_boot_destroy_card_chooser(Struct80014C90 *entry) {
     CardChooserBody *entry_data = (CardChooserBody *)(&entry->header + 1);
 
-    set_object_cleanup_flag((u16 *)entry_data->backdrop);
+    set_object_cleanup_flag(entry_data->backdrop);
     card_boot_mark_object_complete(entry_data->choices);
     if (entry->mode == 2) {
         configure_shared_fade_primitive();

@@ -38,12 +38,12 @@ void finish_timed_visual_effect(void *object) {
    time expires. */
 void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual) {
     void *object;
-    Row_818FEF80_S_818FEF80_4 *linked_visual;
+    SpriteFrameState *linked_visual;
     s16 ticks_left;
 
     object = state->target;
     particle_update_flag = 1;
-    if ((u32)(((Row_818FEF80_S_818FEF80_1 *)object)->unk_13 - 0x33) < 4U) {
+    if ((u32)(((ActorRecord *)object)->species - 0x33) < 4U) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -58,9 +58,9 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPositio
         position->z.v += 0x20000;
     }
     object = state->target;
-    linked_visual = ((Row_818FEF80_S_818FEF80_1_pre *)object)[-1].unk_00;
+    linked_visual = NODE_HEADER(object)->sprite;
     visual->flags &= 0xFF7F;
-    linked_visual->unk_14 |= 0x80;
+    linked_visual->flags |= 0x80;
 
     ticks_left = state->timer;
     if (ticks_left < 0x3C) {
@@ -76,10 +76,10 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPositio
     if (state->timer <= 0) {
         u16 linked_flags;
 
-        ((Row_818FEF80_S_818FEF80_0_pre *)state)[-1].unk_00 |= 0x8000;
-        linked_flags = linked_visual->unk_14;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
+        linked_flags = linked_visual->flags;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-        linked_visual->unk_14 = linked_flags & 0xFF7F;
+        linked_visual->flags = linked_flags & 0xFF7F;
     }
 }
 

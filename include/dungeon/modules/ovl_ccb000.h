@@ -12,7 +12,7 @@ struct SpriteFrameState;
 /* Contracts owned by src/dungeon/modules/ovl_ccb000.c. */
 #include "modules/dungeon_ovl_ccb000.h"
 
-void expand_then_shrink_effect(void *effect, ObjectPosition *unused, SpriteFrameState *visual);
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void update_block_motion_and_facing_slot_c(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void begin_block_hop_slot_c(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 void finish_block_tile_move_slot_c(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);

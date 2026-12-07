@@ -20,7 +20,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
     PlayerRecord *player = (PlayerRecord *)actor;
     u16 flags;
     s32 direction;
-    HeldItemAttachmentNode *effect;
+    ObjectNodeHeader *effect;
     ObjectPosition *transform;
     HeldItemAttachment *effect_state;
     s32 sound_id;
@@ -40,11 +40,11 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
     effect = create_item_render_object(NODE_HEADER(actor), player->held_item, 0, 0, 0);
     *(void **)(((u8 *)actor) + 0x124) = effect;
     if (effect != NULL) {
-        effect->header.update_callback = update_held_item_attachment;
-        transform = effect->header.position;
+        effect->update_callback = update_held_item_attachment;
+        transform = effect->position;
         transform->x.w.i = (s16)((target->tile_x << 6) + 0x20);
         transform->y.w.i = (s16)((target->tile_y << 6) + 0x20);
-        effect_state = &effect->attachment;
+        effect_state = NODE_BODY(effect);
         transform->z.w.i = source->ground_height;
         effect_state->visibility = 1;
         effect_state->lifetime = 0x1E;

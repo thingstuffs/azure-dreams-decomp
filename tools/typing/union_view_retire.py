@@ -32,6 +32,12 @@ For each union row of ledger/unions.jsonl (an inline `union { ... } field;` insi
      written; a unit that differs or fails refuses the change.  The ledger row is updated by the tool:
      status, evidence (the trial in words), members as the census reads them, hold_reason for holds.
 
+  5. A row whose declaration the tool cannot find (any mode) is retired, without a trial, when its definition
+     is gone: the census no longer finds the union and neither the row's file nor a file it includes defines
+     the record or union type that held it (the row's owner; a same-named type elsewhere is another type).  The row reads `retired`, evidence "The record definition has no
+     remaining references." (a hold's own verdict goes, earlier reviewed evidence stays), retired_to_cast
+     empty.  When the row's file still reaches a definition of the name the row is held `decl_not_found` with it.
+
 --root is edited in place and restored after each trial: use a private tree.  Run one instance at a time.
 """
 from __future__ import annotations
@@ -39,6 +45,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -858,6 +865,8 @@ def refresh_rows(root: Path, ledger_path: Path, updates: dict[str, dict]) -> int
             continue
         changed += 1
         prior = row.get('evidence', '')
+        if upd.get('how') == 'definition_gone':
+            prior = without_hold(prior)       # a hold's own verdict ends with the record; reviewed text stays
         if upd['status'] == 'retired':
             row['status'] = 'retired'
             row.pop('hold_reason', None)
@@ -878,6 +887,71 @@ def refresh_rows(root: Path, ledger_path: Path, updates: dict[str, dict]) -> int
         row['evidence'] = with_prior(upd['evidence'], prior)
     ledger_path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in lines))
     return changed
+
+
+GONE_EVIDENCE = 'The record definition has no remaining references.'
+SOURCE_SUFFIXES = ('.c', '.h', '.inc')
+
+
+INCLUDE_LINE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
+
+
+def include_closure(root: Path, rel: str) -> list[str]:
+    """The file and every file it includes, transitively (quoted names from its own folder first, then include/);
+    names that resolve to no file of the tree are left out."""
+    seen, todo = [], [rel]
+    while todo:
+        cur = todo.pop()
+        if cur in seen or not (root / cur).is_file():
+            continue
+        seen.append(cur)
+        for kind, name in INCLUDE_LINE.findall((root / cur).read_text(errors='replace')):
+            here = Path(cur).parent.as_posix()
+            for cand in ([os.path.normpath(os.path.join(here, name))] if kind == '"' else []) + \
+                    [os.path.normpath(os.path.join('include', name))]:
+                if (root / cand).is_file():
+                    todo.append(cand)
+                    break
+    return seen
+
+
+def name_definitions(text: str, name: str):
+    """Offsets of the definitions of `name` in a C text (comments ignored): `struct|union name {`, the closing
+    `} name;` of a typedef'd or declared aggregate, or a typedef alias `typedef ... name;`."""
+    clean = SP.strip_comments_keep_len(text)
+    n = re.escape(name)
+    for rx in (r'\b(?:struct|union)\s+' + n + r'\s*\{', r'\}\s*' + n + r'\s*[;,\[]',
+               r'\btypedef\b[^;{}]*\b' + n + r'\s*;'):
+        for m in re.finditer(rx, clean):
+            yield m.start()
+
+
+def definition_gone(root: Path, row: dict, live: set[str]) -> tuple[bool, str]:
+    """(True, '') when a union row's definition is gone for its file: the census no longer finds the union (its id
+    is not live), and neither the row's file nor any file it includes (transitively) defines the record or union
+    type that held it (the row's owner).  A different record of the same name defined where the row's file does not
+    reach it (another image's, another file's private type) does not keep the row.  Otherwise (False, why): empty
+    when the union is still defined but the trial cannot locate it."""
+    if row['id'] in live:
+        return False, ''
+    name = row['owner']
+    for rel in include_closure(root, row['file']):
+        text = (root / rel).read_text(errors='replace')
+        if name not in text:
+            continue
+        for offset in name_definitions(text, name):
+            line = text.count('\n', 0, offset) + 1
+            return False, f'the union is gone but {rel}:{line} defines {name}, which {row["file"]} reaches'
+    return True, ''
+
+
+def without_hold(evidence: str) -> str:
+    """Evidence without a hold's own verdict (`Held (...)`); the earlier reviewed evidence it carried stays."""
+    evidence = (evidence or '').strip()
+    if not evidence.startswith('Held ('):
+        return evidence
+    _, sep, tail = evidence.partition(' Earlier evidence: ')
+    return tail.strip() if sep else ''
 
 
 def reopened_prior(evidence: str) -> str:
@@ -1039,9 +1113,11 @@ def main(argv=None) -> int:
         elif row['status'] == 'retired' and not (args.reopen and args.mode == 'hold' and uid in live_ids()):
             res = dict(status='skipped', reason='already_retired')
         else:
-            loc = Loc(root, row, by_id, named)
-            if not loc.found:
-                res = dict(status='held', reason='decl_not_found')
+            loc = Loc(root, row, by_id, named) if (root / row['file']).is_file() else None
+            if loc is None or not loc.found:
+                gone, why = definition_gone(root, row, live_ids())
+                res = (dict(status='retired', how='definition_gone', evidence=GONE_EVIDENCE, casts=[]) if gone
+                       else dict(status='held', reason='decl_not_found', detail=why))
             else:
                 try:
                     res = runner(trial, row, loc)

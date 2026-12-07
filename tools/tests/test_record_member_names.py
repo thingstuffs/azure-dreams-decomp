@@ -20,4 +20,19 @@ class RecordNameTests(unittest.TestCase):
   with patch('record_member_names.load_names',return_value={'Rec_D_80000000':{'unk_00':'state'}}):
    header,paths,_,_=gen_records.build('global:D_80000000',['x'],structs)
   self.assertIn('s32 state;',header);self.assertEqual(paths['x']['0x0'],'state')
+class RetiredGeneratorTests(unittest.TestCase):
+ def test_a_run_refuses_before_reading_or_writing(self):
+  import subprocess
+  with tempfile.TemporaryDirectory() as td:
+   p=subprocess.run([sys.executable,'-B',str(ROOT/'tools/gen_records.py'),'--min-rows','1'],cwd=td,capture_output=True,text=True)
+   self.assertEqual(p.returncode,2,p.stdout+p.stderr)
+   self.assertIn('retired (ruling of 7 Dec 2026)',p.stderr)
+   self.assertEqual(p.stdout,'')
+   self.assertEqual(list(Path(td).iterdir()),[])
+ def test_main_returns_without_touching_the_census(self):
+  import gen_records,io,contextlib
+  from unittest.mock import patch
+  with patch('builtins.open',side_effect=AssertionError('read')),patch.object(Path,'write_text',side_effect=AssertionError('write')),contextlib.redirect_stderr(io.StringIO()) as err:
+   self.assertEqual(gen_records.main(),2)
+  self.assertIn('config/member_names.tsv does not exist',err.getvalue())
 if __name__=='__main__':unittest.main()

@@ -487,6 +487,25 @@ class FieldRuleTests(unittest.TestCase):
                          'renamed')
 
     @unittest.skipUnless(shutil.which('clang'), 'clang not installed')
+    def test_named_field_of_a_deleted_owner_cast_under_its_new_name(self):
+        # A retired timer row whose view record was deleted when its object was folded into the actor record:
+        # the refresh renumbers `update_clown_actor.c:1213 (u16)` and the line now reads action_timer.  Another
+        # record of the file declaring a member `timer` says nothing about the deleted owner's field.
+        source = TYPES + ('typedef struct ActorRecord { u8 pad[0x70]; s16 action_timer; } ActorRecord;\n'
+                          'typedef struct TrailWork { s16 timer; } TrailWork;\n'
+                          'void f(ActorRecord *body, TrailWork *t) {\n    s32 countdown;\n'
+                          '    countdown = (u16)body->action_timer - 1;\n    t->timer = countdown;\n}\n')
+        n = source.count('\n') - 2
+        (self.root / 'include/clown.h').write_text(TYPES + 'typedef struct Other { s16 x; } Other;\n')
+        row = frow('timer', 'R16_801729D8_S_80173294_0', ('timer',), file='include/clown.h')
+        self.assertEqual(self.classify(row, f'src/a.c:{n} (u16)', source, True), 'renamed?')
+        self.assertEqual(self.classify(row, f'src/a.c:{n} (u16) value cast of action_timer', source, True), 'named')
+        # while the owner's record still declares the field, the cast of another member is wrong
+        (self.root / 'include/clown.h').write_text(
+            TYPES + 'typedef struct R16_801729D8_S_80173294_0 { u8 pad[0x70]; s16 timer; } R16_801729D8_S_80173294_0;\n')
+        self.assertEqual(self.classify(row, f'src/a.c:{n} (u16)', source, True), 'wrong')
+
+    @unittest.skipUnless(shutil.which('clang'), 'clang not installed')
     def test_typedef_member_from_record_layout(self):
         source = TYPES + ('typedef u16 TownExtent;\ntypedef struct O { s16 x; TownExtent extent; } O;\n'
                           'void f(O *object) {\n    extent = (u16)object->extent - 6;\n    x = (u16)object->x;\n}\n')

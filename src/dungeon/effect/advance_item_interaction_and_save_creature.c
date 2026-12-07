@@ -121,7 +121,8 @@ void advance_item_interaction_and_save_creature(
     ActorRecord *finished_actor;
     ActorRecord *saved_creature;
     S_func_800B1364_11 *input_command;
-    HeldItemAttachmentNode *item_effect;
+    ObjectNodeHeader *item_effect;
+    HeldItemAttachment *item_state;
     ActorRecord *creature;
     SpriteFrameState *creature_sprite;
     ActorRecord *linked_creature;
@@ -283,7 +284,8 @@ void advance_item_interaction_and_save_creature(
         if (item_effect == NULL) {
             return;
         }
-        item_effect->attachment.expiry_mode = 2;
+        item_state = NODE_BODY(item_effect);
+        item_state->expiry_mode = 2;
         action->actor.action_id = 0x22;
         action->actor.action_phase = 6U;
         return;

@@ -27,7 +27,7 @@ void create_town_hud(void) {
     ObjectPosition *position;
     s32 i;
     s32 case_value;
-    s16 rect[4];
+    RECT rect;
     u8 *common_value;
     u8 *child_handler;
 
@@ -130,14 +130,14 @@ void create_town_hud(void) {
             i--;
         }
     } while (i >= 0);
-    rect[0] = 0x40;
-    rect[1] = 0x1D0;
-    rect[2] = 0x20;
-    rect[3] = 1;
-    func_8006E8B8(rect, D_805305B8);
-    rect[0] = 0xC0;
-    rect[1] = 0x1F8;
-    rect[2] = 0x30;
-    rect[3] = 1;
-    func_8006E8B8(rect, town_hud_image_data);
+    rect.x = 0x40;
+    rect.y = 0x1D0;
+    rect.w = 0x20;
+    rect.h = 1;
+    func_8006E8B8(&rect, D_805305B8);
+    rect.x = 0xC0;
+    rect.y = 0x1F8;
+    rect.w = 0x30;
+    rect.h = 1;
+    func_8006E8B8(&rect, town_hud_image_data);
 }

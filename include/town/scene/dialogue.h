@@ -17,7 +17,8 @@ void retire_older_panel_text_on_completion(struct TownCollectionText *text);
 u8 *append_string(u8 *dst, u8 *src);
 
 /* build_visible_item_line_packets.c */
-s32 build_visible_item_line_packets(void *first_item);
+struct PairedIndicators;
+s32 build_visible_item_line_packets(struct PairedIndicators *item);
 
 /* copy_string.c */
 u8 *copy_string(u8 *destination, u8 *source);

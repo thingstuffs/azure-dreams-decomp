@@ -38,7 +38,7 @@ s32 begin_familiar_restoration_effects(void)
 
 /* Dispatches a target action according to its type and address. */
 s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type, s32 action_arg) {
-    void *target_data;
+    SpriteFrameState *target_data;
 
     if (action_type == 0xD) {
         return resolve_item_attack(action_id, action_arg);
@@ -56,8 +56,8 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     } else {
-        target_data = *(void **)((u8 *)target - 0x14);
-        if (create_five_point_effect(*((u8 *)target_data + 0x24), *((u8 *)target_data + 0x25),
+        target_data = NODE_HEADER(target)->sprite;
+        if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
             target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, &D_800C152C) == 0) {
             return 0;
         }

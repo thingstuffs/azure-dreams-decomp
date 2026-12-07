@@ -1,5 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -8,28 +9,11 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-typedef struct {
-    u8 pad_00[0x14];
-    u32 flags;
-    u8 pad_18[0x12];
-    s16 value_2A;
-    u8 pad_2C[0x1A];
-    u16 value_46;
-    u8 pad_48[0x18];
-    void *field_60;
-} D3;
-
-typedef struct {
-    u8 pad_00[0x14];
-    u32 flags;
-} D3Nested;
-
-extern void spend_actor_mp(D3 *, s32);
+extern void show_entity_message(s32, ActorRecord *);
 struct SpriteFrameState;
-extern void show_entity_message(s32, D3 *);
 
 /* Advances a timed actor state sequence and updates its sprite direction. */
-void advance_directional_target_action(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, D3 *actor) {
+void advance_directional_target_action(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     u16 ticks_left;
 
@@ -45,9 +29,9 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
             break;
         }
         create_directional_target_object(action, position, sprite);
-        if (actor->flags & 0x4000) {
+        if (actor->flags14 & 0x4000) {
             show_entity_message(1, actor);
-        } else if (((D3Nested *) actor->field_60)->flags & 0x4000) {
+        } else if (actor->target->flags14 & 0x4000) {
             show_entity_message(0, actor);
         }
         play_sound_if_enabled(0x80D);
@@ -79,13 +63,13 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         action->unk_8C.address = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
-        actor->value_46 &= 0x7FFF;
+        actor->action_flags &= 0x7FFF;
         break;
     }
 
     if (sprite->flags & 0xE000) {
         sprite->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(sprite, cyclone_move_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->value_2A + 0x100) >> 9) & 7)], 0);
+        select_sprite_entry(sprite, cyclone_move_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
         action->action_state_flags &= 0xFFF7;
     }
 

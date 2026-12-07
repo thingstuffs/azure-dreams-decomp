@@ -95,7 +95,8 @@ void submit_position_record_copy(void);
 void apply_collider_y_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);
 
 /* update_motion_and_brightness.c */
-void update_motion_and_brightness(void *object, void *motion, void *visual);
+struct SpriteFrameState;
+void update_motion_and_brightness(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
 /* apply_collider_z_response.c */
 void apply_collider_z_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);

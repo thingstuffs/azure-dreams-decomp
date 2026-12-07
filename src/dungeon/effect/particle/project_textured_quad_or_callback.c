@@ -896,11 +896,6 @@ typedef struct S_800259D8_1 {
 } S_800259D8_1;   /* base in update_animated_effect_sprite */
 
 
-typedef struct S_800259D8_3_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800259D8_3_pre;   /* the 0x14 bytes before obj in update_animated_effect_sprite, addressed as obj[-1] */
-
 
 
 typedef struct S_800259D8_5 {
@@ -926,33 +921,6 @@ typedef struct S_800259D8_5 {
 
    /* work in update_animated_effect_sprite */
 
-typedef struct S_800259D8_10_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800259D8_10_pre;   /* the 0x14 bytes before fade_node in update_animated_effect_sprite, addressed as fade_node[-1] */
-
-typedef struct S_800259D8_10 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800259D8_10;   /* fade_node in update_animated_effect_sprite */
-
-typedef struct S_800259D8_11 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_800259D8_11;   /* fade_entry in update_animated_effect_sprite */
-
-typedef struct S_800259D8_12_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800259D8_12_pre;   /* the 0x14 bytes before tail_node in update_animated_effect_sprite, addressed as tail_node[-1] */
-
-typedef struct S_800259D8_12 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800259D8_12;   /* tail_node in update_animated_effect_sprite */
-
 typedef struct S_800259D8_13 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -966,10 +934,6 @@ typedef struct S_800259D8_15_pre {
     u8 pad_04[0x14];
 } S_800259D8_15_pre;   /* the 0x18 bytes before ((S_800259D8_3 *)obj)->unk_60 in update_animated_effect_sprite, addressed as ((S_800259D8_3 *)obj)->unk_60[-1] */
 
-typedef struct S_800259D8_15 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_800259D8_15;   /* ((S_800259D8_3 *)obj)->unk_60 in update_animated_effect_sprite */
 
 typedef struct DirectionOffset {
     s16 x;
@@ -1081,11 +1045,11 @@ L0_adjust_z:
             {
                 s32 depth_bias;
                 s32 resident_value;
-                depth_bias = entity_height_offsets[((S_800259D8_15 *)(obj->target))->unk_13];
+                depth_bias = entity_height_offsets[obj->target->species];
                 resident_value = (u16)entry->unk_08.w.i - depth_bias - 0x60;
                 effect->dest_z = resident_value;
             }
-            resident_work = ((S_800259D8_3_pre *)obj)[-1].unk_00;
+            resident_work = NODE_HEADER(obj)->sprite;
             effect->front_tile_x = resident_work->tile_x +
                 dir_step_x[effect->direction];
             effect->front_tile_y = resident_work->tile_y +
@@ -1346,33 +1310,33 @@ L1_calc:
 
     case 6:
     {
-        void *fade_node;
-        S_800259D8_11 *fade_entry;
+        ActorRecord *fade_node;
+        SpriteFrameState *fade_entry;
         count = effect->phase_timer + 1;
         effect->phase_timer = count;
         fade_node = obj->target;
-        ((S_800259D8_10 *)fade_node)->unk_1C |= 0x10000000;
-        fade_entry = ((S_800259D8_10_pre *)fade_node)[-1].unk_00;
+        fade_node->flags1C |= 0x10000000;
+        fade_entry = NODE_HEADER(fade_node)->sprite;
         if (effect->phase_timer >= 36) {
-            fade_entry->unk_0C += 2;
-            fade_entry->unk_0D += 2;
-            fade_entry->unk_0E -= 3;
+            fade_entry->color.c.r += 2;
+            fade_entry->color.c.g += 2;
+            fade_entry->color.c.b -= 3;
         } else {
-            fade_entry->unk_0C -= 2;
-            fade_entry->unk_0D -= 2;
-            fade_entry->unk_0E += 3;
+            fade_entry->color.c.r -= 2;
+            fade_entry->color.c.g -= 2;
+            fade_entry->color.c.b += 3;
         }
         if (effect->phase_timer < 71) {
             return;
         }
         {
-            void *tail_node;
+            ActorRecord *tail_node;
             tail_node = obj->target;
-            ((S_800259D8_12 *)tail_node)->unk_1C &= 0xEFFFFFFF;
-            fade_entry = ((S_800259D8_12_pre *)tail_node)[-1].unk_00;
-            fade_entry->unk_0E = 0x80;
-            fade_entry->unk_0D = 0x80;
-            fade_entry->unk_0C = 0x80;
+            tail_node->flags1C &= 0xEFFFFFFF;
+            fade_entry = NODE_HEADER(tail_node)->sprite;
+            fade_entry->color.c.b = 0x80;
+            fade_entry->color.c.g = 0x80;
+            fade_entry->color.c.r = 0x80;
             apply_water_protect_status(obj->target, effect->spell.variant, obj);
         }
         effect->phase_timer = 13;

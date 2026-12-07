@@ -12,14 +12,6 @@ struct ObjectNodeHeader;
 
    /* obj in func_80158854 */
 
-typedef struct S_80158854_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} S_80158854_1;   /* work in func_80158854 */
-
    /* part_a in func_80158854 */
 
    /* part_b in func_80158854 */

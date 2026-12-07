@@ -13,10 +13,6 @@
 #include "dungeon/item/actor_target.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-typedef struct Row_818E0800_S_818E0800_0_pre {
-    u16 unk_00;
-} Row_818E0800_S_818E0800_0_pre;   /* the 0x2 bytes before arg0 in func_8002401C, addressed as arg0[-1] */
-
 typedef struct Row_818E0800_S_818E0800_1_pre {
     void * unk_00;
     u8 pad_04[0x10];

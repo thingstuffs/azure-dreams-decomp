@@ -4,6 +4,7 @@
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct ObjectPosition;
-void update_falling_motion(void *owner, void *actor, struct ObjectPosition *motion, s32 callback_arg);
+struct MovingCollider;
+void update_falling_motion(struct TownObjectRecord *owner, struct MovingCollider *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

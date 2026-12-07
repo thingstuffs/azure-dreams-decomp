@@ -5,10 +5,6 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 
-typedef struct S_7FFE7804_0_pre {
-    u16 unk_00;
-} S_7FFE7804_0_pre;   /* the 0x2 bytes before arg0 in advance_centered_fading_effect, addressed as arg0[-1] */
-
 typedef struct S_7FFE7804_0 {
     u8 pad_00[0xC];
     u8 unk_0C;
@@ -79,7 +75,8 @@ void advance_centered_fading_effect(void *effect_arg, ObjectPosition *position, 
     life_left = (u16)effect->unk_1E - 1;
     effect->unk_1E = life_left;
     if ((life_left << 0x10) <= 0) {
-        (*(u16 *)((u8 *)effect + (-2))) = (u16) (((S_7FFE7804_0_pre *)effect)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)effect + -2)) = (u16) (NODE_HEADER(effect)->flags | 0x8000);
         particle_object_flags |= 0x8000;
     }
 }

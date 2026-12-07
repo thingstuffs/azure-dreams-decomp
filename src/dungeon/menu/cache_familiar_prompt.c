@@ -37,36 +37,42 @@ void release_familiar_prompt_labels(ItemMenuPart **parts)
     }
 }
 
-void release_familiar_prompt(CachedFamiliarPromptNode *node)
+void release_familiar_prompt(ObjectNodeHeader *node)
 {
     if (node != 0) {
         u16 flags;
         s32 pending;
-        CachedFamiliarPrompt *prompt = &node->prompt;
+        CachedFamiliarPrompt *prompt = NODE_BODY(node);
 
         release_familiar_prompt_labels(prompt->parts);
         release_null_terminated_entries(prompt->resources);
-        flags = node->header.flags;
+        flags = node->flags;
         pending = object_flag_block.flags;
-        node->header.flags = flags | OBJECT_REMOVE_PENDING;
+        node->flags = flags | OBJECT_REMOVE_PENDING;
         object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     }
 }
 
 /* No caller or installed slot is known; the node type follows the neighbouring prompt functions and the member at this offset. */
-ActorRecord *get_familiar_prompt_selected_actor(CachedFamiliarPromptNode *node)
+ActorRecord *get_familiar_prompt_selected_actor(ObjectNodeHeader *node)
 {
-    return node->prompt.selected_actor;
+    CachedFamiliarPrompt *prompt = NODE_BODY(node);
+
+    return prompt->selected_actor;
 }
 
-void enable_familiar_prompt_input(CachedFamiliarPromptNode *node)
+void enable_familiar_prompt_input(ObjectNodeHeader *node)
 {
-    node->prompt.input_enabled = 1;
+    CachedFamiliarPrompt *prompt = NODE_BODY(node);
+
+    prompt->input_enabled = 1;
 }
 
-void disable_familiar_prompt_input(CachedFamiliarPromptNode *node)
+void disable_familiar_prompt_input(ObjectNodeHeader *node)
 {
-    node->prompt.input_enabled = 0;
+    CachedFamiliarPrompt *prompt = NODE_BODY(node);
+
+    prompt->input_enabled = 0;
 }
 
 void release_familiar_prompt_flow_children(CachedFamiliarPromptFlow *flow)
@@ -149,15 +155,15 @@ void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node)
 
 ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header)
 {
-    CachedFamiliarPromptFlowNode *node = (CachedFamiliarPromptFlowNode *)header;
     s32 pending;
     u16 flags;
     ObjectNodeHeader *owner;
-    release_familiar_prompt_flow_children(&node->flow);
-    flags = node->header.flags;
+    release_familiar_prompt_flow_children(NODE_BODY(header));
+    flags = header->flags;
     pending = object_flag_block.flags;
-    node->header.flags = flags | OBJECT_REMOVE_PENDING;
-    owner = node->flow.owner_link.owner;
+    header->flags = flags | OBJECT_REMOVE_PENDING;
+    /* BYTES: a typed local for the flow body, used at the call and here, changes the compiled unit. */
+    owner = ((CachedFamiliarPromptFlow *)NODE_BODY(header))->owner_link.owner;
     object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
     return owner;
 }
@@ -174,7 +180,7 @@ void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
     }
 }
 
-MenuEntryObject *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
+ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
 {
     CachedFamiliarPromptFlow *flow = NODE_BODY(node);
     return flow->actor_status;

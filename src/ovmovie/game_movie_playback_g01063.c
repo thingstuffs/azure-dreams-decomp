@@ -169,7 +169,7 @@ void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y
 
 /* Uploads a decoded movie strip, then requests the next strip or marks the frame ready and swaps screens. */
 void upload_movie_strip_and_advance_buffer(void) {
-    MovieRect rectangle;
+    RECT rectangle;
     MovieState *movie;
     if (movie_rgb24_mode & 1) {
         if (D_80086D8C) {

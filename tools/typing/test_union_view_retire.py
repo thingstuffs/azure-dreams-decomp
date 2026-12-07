@@ -484,5 +484,96 @@ class LedgerTextTest(unittest.TestCase):
         self.assertEqual(out['status'], 'unproven')
 
 
+class DefinitionGoneTest(unittest.TestCase):
+    """A row whose record was deleted with its union: retired by the tool in any mode, unless a line still
+    names the record."""
+    ID = 'src/monster/steal.c::S_801000_2.unk_48'
+    HELD = ('Held (member_not_parsed): a member the trial cannot lay out; same-object and creator/callback '
+            'proof still required.')
+
+    def fixture(self, extra=None):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        root = Path(td.name)
+        for d in ('include', 'src/monster', 'ledger'):
+            (root / d).mkdir(parents=True)
+        (root / 'include/rec.h').write_text(TYPES + 'typedef struct Actor { s32 flags; u8 carried[4]; } Actor;\n')
+        # the routine now takes the shared record; the private view and its union at +0x48 are gone
+        (root / 'src/monster/steal.c').write_text('#include "rec.h"\nvoid steal(Actor *actor) { actor->flags = 0; }\n')
+        for rel, text in (extra or {}).items():
+            (root / rel).write_text(text)
+        row = {'id': self.ID, 'file': 'src/monster/steal.c', 'owner': 'S_801000_2', 'path': 'unk_48',
+               'kind': 'packed', 'status': 'unproven', 'hold_reason': 'member_not_parsed', 'evidence': self.HELD,
+               'members': [{'name': 'at48', 'type': 'Packed4'}], 'retired_to_cast': [],
+               'example_sites': {'at48': ['src/monster/steal.c:82']}}
+        (root / 'ledger/unions.jsonl').write_text(json.dumps(row) + '\n')
+        return root
+
+    def run_tool(self, root, mode):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            UVR.main(['--root', str(root), '--id', self.ID, '--mode', mode, '--apply'])
+        return json.loads((root / 'ledger/unions.jsonl').read_text()), out.getvalue()
+
+    def test_deleted_record_is_retired_in_every_mode(self):
+        for mode in ('hold', 'unused', 'view'):
+            with self.subTest(mode=mode):
+                root = self.fixture()
+                row, out = self.run_tool(root, mode)
+                self.assertIn('retired\t' + self.ID + '\tdefinition_gone', out)
+                self.assertEqual(row['status'], 'retired')
+                self.assertNotIn('hold_reason', row)
+                self.assertEqual(row['evidence'], UVR.GONE_EVIDENCE)
+                self.assertEqual(row['retired_to_cast'], [])
+
+    def test_reviewed_evidence_is_kept_after_the_verdict(self):
+        root = self.fixture()
+        led = root / 'ledger/unions.jsonl'
+        row = json.loads(led.read_text())
+        row['evidence'] = self.HELD + ' Earlier evidence: UNION: a reviewed note.'
+        led.write_text(json.dumps(row) + '\n')
+        row, _ = self.run_tool(root, 'hold')
+        self.assertEqual(row['evidence'], UVR.GONE_EVIDENCE + ' Earlier evidence: UNION: a reviewed note.')
+
+    def test_a_definition_the_rows_file_still_reaches_refuses(self):
+        # the record survives in a header the row's file includes (its union member was renamed away): not gone
+        root = self.fixture({'include/rec.h': TYPES + 'typedef struct Actor { s32 flags; u8 carried[4]; } Actor;\n'
+                             'typedef struct S_801000_2 { u8 pad[0x48]; u32 packed; } S_801000_2;\n'})
+        row, out = self.run_tool(root, 'unused')
+        self.assertIn('held\t' + self.ID + '\tdecl_not_found', out)
+        self.assertIn('include/rec.h:8 defines S_801000_2, which src/monster/steal.c reaches', out)
+        self.assertEqual((row['status'], row['hold_reason']), ('unproven', 'decl_not_found'))
+
+    def test_a_same_named_type_the_rows_file_does_not_reach_is_another_type(self):
+        # the StackData shape: the row's private typedef union is gone; another file defines and uses a different
+        # StackData of its own, and a third names it in a comment: the row retires
+        root = self.fixture({'src/monster/other.c': '#include "rec.h"\ntypedef struct S_801000_2 { s32 x; } S_801000_2;\n'
+                             'void other(S_801000_2 *d) { d->x = 0; }\n',
+                             'src/monster/third.c': '/* S_801000_2 is a name used elsewhere */\nint third;\n'})
+        row, out = self.run_tool(root, 'unused')
+        self.assertIn('retired\t' + self.ID + '\tdefinition_gone', out)
+        self.assertEqual(row['status'], 'retired')
+
+    def test_include_closure_and_definitions(self):
+        root = self.fixture({'include/a.h': '#include "b.h"\n', 'include/b.h': 'typedef union U { int i; } U;\n',
+                             'src/monster/u.c': '#include "a.h"\n#include <missing.h>\n'})
+        self.assertEqual(UVR.include_closure(root, 'src/monster/u.c'), ['src/monster/u.c', 'include/a.h', 'include/b.h'])
+        text = ('/* struct U { */\ntypedef union U { int i; } U;\nstruct V { U u; };\ntypedef int W;\n'
+                'extern U *p;\n')
+        found = lambda n: [text.count('\n', 0, o) + 1 for o in UVR.name_definitions(text, n)]
+        self.assertEqual(found('U'), [2, 2])
+        self.assertEqual(found('V'), [3])
+        self.assertEqual(found('W'), [4])
+        self.assertEqual(found('p'), [])
+
+    def test_a_deleted_file_is_not_a_crash(self):
+        root = self.fixture()
+        (root / 'src/monster/steal.c').unlink()
+        row, _ = self.run_tool(root, 'hold')
+        self.assertEqual(row['status'], 'retired')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -8,46 +8,44 @@
 #include "engine/util.h"
 
 /* The decoded bank uses 25 entries; the existing town constructor uses 24. */
-MenuEntryObject *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
+ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
 {
     ShopFirstCallbackObject *state;
-    MenuEntryObject *object;
-    void *allocated;
+    ObjectNodeHeader *object;
     void *sprite;
 
-    allocated = allocate_flagged_object_node(0);
-    object = allocated;
-    state = &object->state;
+    object = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    state = NODE_BODY(object);
     if (object != 0) {
         if (prepare_menu_entries(state, 25) != 0) {
             sprite = &state->display;
-            object->node.sprite = sprite;
+            object->sprite = sprite;
             state->display.next = link_menu_entries(state->parts);
             initialize_menu_entry(state, actor, slot_index, x, y, z);
-            object->node.update_callback = &invoke_menu_callback;
-            register_node(&object->node, draw_tinted_node_sprites_scratch);
+            object->update_callback = &invoke_menu_callback;
+            register_node(object, draw_tinted_node_sprites_scratch);
             return object;
         }
         release_null_terminated_entries(state->allocations);
-        object->node.flags |= 0x8000;
+        object->flags |= 0x8000;
         object = 0;
         object_flag_block.flags |= 0x8000;
     }
     return object;
 }
 
-void release_menu_entry_object(MenuEntryObject *object)
+void release_menu_entry_object(ObjectNodeHeader *object)
 {
     ShopFirstCallbackObject *state;
     s32 flags;
 
     if (object != 0) {
-        state = &object->state;
+        state = NODE_BODY(object);
         release_null_terminated_entries(state->allocations);
         release_status_entries(state->parts);
         release_monster_status_request_handles(state);
         flags = object_flag_block.flags;
-        object->node.flags |= 0x8000;
+        object->flags |= 0x8000;
         object_flag_block.flags = flags | 0x8000;
     }
 }

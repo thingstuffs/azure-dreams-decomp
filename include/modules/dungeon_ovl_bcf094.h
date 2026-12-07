@@ -5,16 +5,6 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/status.h"
 
-typedef struct S_80158894_0 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    u32 unk_14;
-    u8 pad_18[0x4];
-    u32 unk_1C;
-    u8 pad_20[0x6C];
-    void * unk_8C;
-} S_80158894_0;   /* result in func_80158894 */
-
    /* (void *)part_ptr in func_80158894 */
 
 typedef struct S_80158894_4 {

@@ -20,15 +20,23 @@ Floor classes:
   param_width          a site's argument conversion depends on its own (narrow) parameter spelling
   return_width         a site needs a narrow return the definition cannot publish (or vice versa) and
                        the wide prototype is not neutral there either
-  unprobeable          a site could not be probed (no recipe, included fragment, uncalibrated control)
-  name_hold            the planner holds the name itself (no single definition, K&R, varargs, no probed sites)
+  unprobeable          a site could not be probed (no recipe, included fragment, uncalibrated control), or a
+                       site no recipe compiles declares the name with another text than the definition
+  pointer_kind         a site's own spelling disagrees in kind with the definition: a pointer where the other
+                       has an integer (parameter or return), or two different record pointer types; object
+                       bytes cannot settle this (an integer formal passed a pointer compiles to the same code)
+  name_hold            the planner holds the name itself (no single definition, K&R, varargs, no probed sites,
+                       a definition placed in several images: several routines)
+
+Sites that no recipe compiles (`unbuilt`) leave no bytes to compare; they are dropped from the consensus only when
+their own declaration text equals the definition's (or they declare nothing and see the owning header).
 """
 from __future__ import annotations
 
 from collections import defaultdict
 
-FLOOR_ORDER = ('name_hold', 'unprobeable', 'phantom_arguments', 'varying_arity', 'param_width', 'return_width',
-               'compile_error')
+FLOOR_ORDER = ('name_hold', 'pointer_kind', 'unprobeable', 'phantom_arguments', 'varying_arity', 'param_width',
+               'return_width', 'compile_error')
 WIDE = {'s8': 's32', 's16': 's32', 'u8': 'u32', 'u16': 'u32', 'char': 's32'}
 
 
@@ -37,8 +45,38 @@ def wide_return(ret):
     return WIDE.get(ret.strip())
 
 
+def _kind_pair(a, b):
+    """Why two canonical types (sig_census keys: (base, pointer depth, kind)) do not agree in kind, else None."""
+    ka, kb = a[2], b[2]
+    if {ka, kb} == {'ptr', 'int'}:
+        return 'a pointer and an integer'
+    if ka == kb == 'ptr' and a[1] == b[1] and a[0] != b[0] and all(
+            x[0].startswith(('struct ', 'union ')) and not x[0].endswith('<anon>') for x in (a, b)):
+        return 'two record pointer types (%s, %s)' % (a[0], b[0])
+    return None
+
+
+def kind_clash(site_key, def_key):
+    """Why a site's declaration key disagrees in kind with the definition's key (return or a parameter at the
+    same position), else None.  Keys are sig_census keys: (return, parameters or None, varargs)."""
+    if not site_key or not def_key:
+        return None
+    why = _kind_pair(site_key[0], def_key[0])
+    if why:
+        return 'return: ' + why
+    if site_key[1] is None or def_key[1] is None:
+        return None
+    for i, (a, b) in enumerate(zip(site_key[1], def_key[1]), 1):
+        why = _kind_pair(a, b)
+        if why:
+            return 'parameter %d: %s' % (i, why)
+    return None
+
+
 def site_reason(site, choice, def_arity, callee_arity):
     """Why `choice` is not neutral at one probed site."""
+    if site.get('kind_clash'):
+        return 'pointer_kind'
     if site.get('blocked'):
         return site['blocked']
     if not site.get('calibrated', False):
@@ -71,7 +109,20 @@ def decide(name, owner, definition, sites, abi=None, hold=None, candidates=('D',
     abi: abi_facts.Facts.summary() of the callee (optional)."""
     rec = dict(name=name, owner=owner, definition=definition, abi=abi or {}, sites=len(sites),
                unbuilt=sorted(s['path'] for s in sites if s.get('unbuilt')))
-    sites = [s for s in sites if not s.get('unbuilt')]
+    def_key = definition.get('key')
+    marked = []
+    for s in sites:
+        s = dict(s)
+        if not s.get('is_def'):
+            clash = next((c for c in (kind_clash(k, def_key) for k in s.get('keys') or ()) if c), None)
+            if clash:
+                s['kind_clash'] = clash
+            elif s.get('unbuilt') and def_key and any(k != def_key for k in s.get('keys') or ()):
+                # no recipe compiles it, so no bytes can say its own text is harmless: it is not agreement
+                s['blocked'] = 'unprobeable:unbuilt_site_declares_another_text'
+                s['unbuilt'] = False
+        marked.append(s)
+    sites = [s for s in marked if not s.get('unbuilt')]
     if hold or not sites:
         rec.update(status='refused', floor_class='name_hold', reason=hold or 'no_probed_site',
                    blocking=[], partitions=[])
@@ -81,25 +132,26 @@ def decide(name, owner, definition, sites, abi=None, hold=None, candidates=('D',
         callee_arity = abi['arity'][0]
     avail = [c for c in candidates if c == 'D' or (c == 'W' and wide_return(definition['ret']))]
     for c in avail:
-        if all(s.get('calibrated') and not s.get('blocked') and s.get('results', {}).get(c) == 'neutral'
-               for s in sites):
+        if all(s.get('calibrated') and not s.get('blocked') and not s.get('kind_clash')
+               and s.get('results', {}).get(c) == 'neutral' for s in sites):
             rec.update(status='unified', choice=c, narrowing=definition['ret'] if c == 'W' else None,
                        ret=definition['ret'] if c == 'D' else wide_return(definition['ret']))
             return rec
     # refusal: partition the sites by the candidates they accept, name the blockers of the best candidate
     parts = defaultdict(list)
     for s in sites:
-        ok = tuple(c for c in avail if s.get('calibrated') and not s.get('blocked')
+        ok = tuple(c for c in avail if s.get('calibrated') and not s.get('blocked') and not s.get('kind_clash')
                    and s.get('results', {}).get(c) == 'neutral')
         parts[ok].append(s)
     best = max(avail, key=lambda c: sum(1 for s in sites if s.get('results', {}).get(c) == 'neutral'))
     blocking = []
     for s in sites:
-        if s.get('calibrated') and not s.get('blocked') and s.get('results', {}).get(best) == 'neutral':
+        if s.get('calibrated') and not s.get('blocked') and not s.get('kind_clash') \
+                and s.get('results', {}).get(best) == 'neutral':
             continue
         blocking.append(dict(path=s['path'], is_def=s.get('is_def', False), spelling=s.get('spelling'),
                              reason=site_reason(s, best, definition.get('arity'), callee_arity),
-                             detail=s.get('detail', {}).get(best)))
+                             detail=s.get('kind_clash') or s.get('detail', {}).get(best)))
     classes = {b['reason'].split(':')[0] for b in blocking}
     castable = [b for b in blocking if b['reason'] in ('param_width', 'return_width')]
     # owner trade-off: call-site casts are not allowed (casts must not increase); count what they would buy

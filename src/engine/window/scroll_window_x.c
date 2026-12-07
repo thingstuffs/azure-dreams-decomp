@@ -1,4 +1,4 @@
-#include "engine/window/model_prefix.h"
+#include "records/Rec_D_80081FDC.h"
 #include "common.h"
 
 #include "engine/window.h"
@@ -8,30 +8,21 @@
 
 
 
-typedef struct S_8003566C_0 {
-    WindowModelPrefix * unk_00;
-    u8 pad_04[0x49];
-    s8 unk_4D;
-    u8 pad_4E[0x1A];
-    void (*unk_68)(struct S_8003571C_0 *);
-    u8 pad_6C[0x8];
-    s32 unk_74;
-} S_8003566C_0;   /* arg0 in scroll_window_x */
 
 /* Decrease the stored value, clamp negatives to zero, and advance state below 0x100. */
-void scroll_window_x(S_8003566C_0 *state) {
-    WindowModelPrefix *value_data;
-    WindowModelPrefix *clamp_data;
+void scroll_window_x(WindowObjectBody *state) {
+    Rec_D_80081FDC *value_data;
+    Rec_D_80081FDC *clamp_data;
 
-    value_data = state->unk_00;
-    value_data->rotation_x = (u16) (value_data->rotation_x - 0xA0);
-    clamp_data = state->unk_00;
-    if ((s16) clamp_data->rotation_x < 0) {
-        clamp_data->rotation_x = 0U;
+    value_data = state->render.model;
+    value_data->rotation_x = value_data->rotation_x - 0xA0;
+    clamp_data = state->render.model;
+    if (clamp_data->rotation_x < 0) {
+        clamp_data->rotation_x = 0;
     }
-    if ((s16) state->unk_00->rotation_x < 0x100) {
-        create_window_overlay_object(&scrolling_window_node_storage, &scrolling_window_display_storage, &message_window_object_template, state, 1, state->unk_74);
-        state->unk_4D = 0;
-        state->unk_68 = &scroll_window_x_down_to_zero;
+    if (state->render.model->rotation_x < 0x100) {
+        create_window_overlay_object(&scrolling_window_node_storage, &scrolling_window_display_storage, &message_window_object_template, (s32 *)state, 1, (u8 *)state->controller);
+        state->state2 = 0;
+        state->handler = &scroll_window_x_down_to_zero;
     }
 }

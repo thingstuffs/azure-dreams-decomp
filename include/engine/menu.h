@@ -93,7 +93,7 @@ void *create_animated_selection_menu_owner(void *unused, void *source);
 void *D_8004F5F4(void *unused, void *source);
 
 /* create_menu_backdrop.c */
-void *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
+struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
 
 /* destroy_animated_selection_menu_owner.c */
 void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *object);
@@ -153,7 +153,7 @@ void initialize_gauge_menu_display_rows(struct S_800506BC_Obj *obj, struct S_800
 s32 run_state_callback_and_restore(MenuSelectionBody *state);
 
 /* set_object_cleanup_flag.c */
-void set_object_cleanup_flag(unsigned short *object_fields);
+void set_object_cleanup_flag(struct ObjectNodeHeader *object);
 
 /* init_animated_panel_elements.c */
 void init_animated_panel_elements(struct AnimatedMenuPanelBody *obj);

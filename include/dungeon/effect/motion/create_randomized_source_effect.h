@@ -53,10 +53,6 @@ typedef struct Row_8191C938_S_8191C938_4 {
 } Row_8191C938_S_8191C938_4;   /* temp_a0 in func_80024138 */
 
 /* Allocate and initialize an object with randomized state and data copied from its source. */
-typedef struct Row_8191CA88_S_8191CA88_0_pre {
-    u16 unk_00;
-} Row_8191CA88_S_8191CA88_0_pre;   /* the 0x2 bytes before object in func_80024288, addressed as object[-1] */
-
 typedef struct Row_8191CA88_S_8191CA88_1 {
     u8 pad_00[0x14];
     u16 unk_14;

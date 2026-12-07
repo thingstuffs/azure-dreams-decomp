@@ -2,45 +2,27 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
 
-typedef struct Inner {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-    s32 color;
-} Inner;
-
-typedef struct Outer {
-    u8 pad0[8];
-    Inner *inner8;
-    Inner *innerC;
-    u8 pad10[0xE];
-    u16 flags1E;
-} Outer;
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 /* Copies a linked object's coordinates and color, or removes the effect when the linked object is
    marked for deletion. */
-void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, Inner *fields_target, Inner *field_c_target)
+void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *fields_target, SpriteFrameState *field_c_target)
 {
-    Outer *outer;
-    Inner *inner;
+    ObjectNodeHeader *outer;
+    ObjectPosition *inner;
     s32 flags1E;
 
-    outer = (Outer *)body->owner;
-    flags1E = outer->flags1E & 0x8000;
+    outer = body->owner;
+    flags1E = outer->flags & 0x8000;
     sprite_effect_update_count++;
     if (flags1E != 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    field_c_target->color = outer->innerC->color;
-    inner = ((Outer *)body->owner)->inner8;
-    fields_target->x = inner->x;
-    fields_target->y = inner->y;
-    fields_target->z = inner->z;
+    field_c_target->color.word = outer->sprite->color.word;
+    inner = body->owner->position;
+    fields_target->x.w.i = inner->x.w.i;
+    fields_target->y.w.i = inner->y.w.i;
+    fields_target->z.w.i = inner->z.w.i;
 }

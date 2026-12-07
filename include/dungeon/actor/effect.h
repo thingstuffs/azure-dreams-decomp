@@ -47,12 +47,7 @@ typedef struct DroppedObjectMotionBody {
     u8 pad_A6[0x16];
 } DroppedObjectMotionBody;
 
-typedef struct DroppedItemNode {
-    ObjectNodeHeader header;
-    DroppedObjectMotionBody body;
-} DroppedItemNode;
-
-DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
+ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
                                  ActorRecord *source_data, DungeonItemEntry *init_data, s16 tile_id);
 void update_dropped_object_motion(DroppedObjectMotionBody *object, register ObjectPosition *motion, SpriteFrameState *tile);
 
@@ -79,7 +74,7 @@ void unmark_selected_item(void *selection);
 s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
-void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
+ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
 s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z);
 
 s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);

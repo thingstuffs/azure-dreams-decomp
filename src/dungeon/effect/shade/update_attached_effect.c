@@ -6,10 +6,6 @@
 #include "engine/entity.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-typedef struct S_800D4954_0_pre {
-    u16 unk_00;
-} S_800D4954_0_pre;   /* the 0x2 bytes before arg0 in update_attached_effect, addressed as arg0[-1] */
-
 typedef struct S_800D4954_0 {
     u8 pad_00[0x5A];
     u16 unk_5A;
@@ -17,32 +13,20 @@ typedef struct S_800D4954_0 {
     void * unk_88;
 } S_800D4954_0;   /* arg0 in update_attached_effect */
 
-typedef struct S_800D4954_1_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800D4954_1_pre;
-
-
-
-typedef struct S_800D4954_5 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_800D4954_5;
-
 /* Updates an attached effect's position, color, growth, and removal flags. */
 void update_attached_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance) {
     S_800D4954_0 *effect = effect_arg;
     u16 next_scale;
     void *source;
-    S_800D4954_5 *source_header;
-    MovingPosition *source_position;
+    ObjectNodeHeader *source_header;
+    ObjectPosition *source_position;
 
     source = effect->unk_88;
-    source_position = ((S_800D4954_1_pre *)source)[-1].unk_00;
-    source_header = source - 0x20;
-    position->x.w.i = source_position->x;
-    position->y.w.i = source_position->y;
-    position->z.w.i = source_position->z - 0x32;
+    source_position = NODE_HEADER(source)->position;
+    source_header = NODE_HEADER(source);
+    position->x.w.i = source_position->x.w.i;
+    position->y.w.i = source_position->y.w.i;
+    position->z.w.i = source_position->z.w.i - 0x32;
     appearance->color.c.b = 0x28;
     appearance->color.c.g = 0x28;
     appearance->color.c.r = 0x28;
@@ -62,11 +46,11 @@ void update_attached_effect(void *effect_arg, ObjectPosition *position, SpriteFr
         appearance->scale_x = next_scale;
     }
     if ((get_entity_effect_value(source, STATUS_DAMAGE_GUARD) << 0x10) == 0) {
-        ((S_800D4954_0_pre *)effect)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    if (source_header->unk_1E & 0x8000) {
-        ((S_800D4954_0_pre *)effect)[-1].unk_00 |= 0x8000;
+    if (source_header->flags & 0x8000) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -43,7 +43,7 @@ s32 run_object_setup_and_finalize(s32 *value_ptr, s32 context);
 #include "dungeon/actor/timed_visual_slot_f.h"
 
 /* func_8100E664.c */
-void restore_bank_actor_callback(struct PairAction *actor, struct ActorMotion *motion, SpriteFrameState *sprite, struct ActorRecord *entity);
+void restore_bank_actor_callback(struct PairAction *actor, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *entity);
 
 /* func_8127E460.c */
 void reset_state_occupied_entries(void);

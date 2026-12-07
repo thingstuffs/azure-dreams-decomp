@@ -138,11 +138,8 @@ s32 create_cached_pair_panel(CachedItemList *list)
         extra_count++;
     }
     if ((list->position < list->count - extra_count) || list->count == 0) {
-        CachedItemDisplayNode *panel;
-
         list->active_panel = 0;
-        panel = create_item_display(NODE_HEADER(list));
-        window = panel ? &panel->header : 0;
+        window = create_item_display(NODE_HEADER(list));
         list->panels[0] = window;
     } else {
         list->active_panel = ready;
@@ -167,11 +164,8 @@ s32 reopen_cached_pair_panel(CachedItemList *list)
         extra_count++;
     }
     if ((list->position + extra_count < list->count) || list->count == 0) {
-        CachedItemDisplayNode *panel;
-
         list->active_panel = 0;
-        panel = create_open_item_display(NODE_HEADER(list));
-        window = panel ? &panel->header : 0;
+        window = create_open_item_display(NODE_HEADER(list));
         list->panels[0] = window;
     } else {
         list->active_panel = ready;

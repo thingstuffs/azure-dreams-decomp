@@ -27,8 +27,7 @@ void finish_pulunpa_floor_trap_check(ActorRecord *object, ObjectPosition *positi
 void display_record_name_message(void *record);
 void display_actor_message(ActorRecord *source);
 
-struct S_8017405C_1;
-void choose_heading_and_advance_actor(ActorRecord *body, s32 action, struct S_8017405C_1 *actor, ActorRecord *movement);
+void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *movement);
 void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, void *source_arg, ActorRecord *actor);
 void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature);
@@ -47,5 +46,5 @@ extern u8 pulunpa_variant_action_address[];
 
 
 s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);
-s32 select_pulunpa_action(ActorRecord *object, s32 query_x, void *query_y, s32 action_override);
+s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override);
 #endif

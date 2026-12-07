@@ -176,10 +176,6 @@ typedef struct {
 
 
 /* Allocate an object and initialize its endpoints, one-eighth movement steps, and parameters. */
-typedef struct Row_8194D354_S_80024B54_0_pre {
-    u16 unk_00;
-} Row_8194D354_S_80024B54_0_pre;   /* the 0x2 bytes before arg0 in func_80024B54, addressed as arg0[-1] */
-
 /* Spell state for three directed effects, target tint, and the delayed attack. */
 typedef struct ThreeWayTargetSpellBody {
     SpellEffectHeader spell;

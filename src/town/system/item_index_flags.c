@@ -13,18 +13,18 @@
  * lui before the store), the "array/struct >8B" codegen shape noted in
  * w_800510DC.c rather than the two-independent-lui -G0 shape. */
 
-extern void install_slot_record_with_extra_data(void *a0, void *a1); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void install_slot_record_with_extra_data(s32 entry_index, void *source);
 
 /*
  * Initializes tagged data in the object payload, unlinks the object from both scene lists, and
  * sets local and global removal flags.
  */
-static void remove_object_with_item_data(void *object, void *update_data)
+static void remove_object_with_item_data(TownObjectRecord *object, s32 item_index)
 {
-    install_slot_record_with_extra_data(update_data, (u8 *)object + 0x4C);
+    install_slot_record_with_extra_data(item_index, &object->item_subtype);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
-    *(u16 *)((u8 *)object - 2) |= NODE_REMOVE;
+    NODE_HEADER(object)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
@@ -32,7 +32,7 @@ static void remove_object_with_item_data(void *object, void *update_data)
  * Returns zero when get_item_chk finds no item; otherwise updates the indexed item data and
  * removal flags and returns one.
  */
-s32 remove_object_if_item_found(void *object, void *unused_subject, struct ObjectPosition *unused_motion,
+s32 remove_object_if_item_found(TownObjectRecord *object, void *unused_subject, struct ObjectPosition *unused_motion,
                                 struct SpriteFrameState *unused_sprite, s32 *unused_work) {
     s32 item_index;
 

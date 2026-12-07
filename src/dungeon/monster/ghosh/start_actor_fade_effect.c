@@ -2,8 +2,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/item/effect.h"
 
-struct EntityFields;
-
 /* Store the object query result and set an active flag and countdown when nonzero. */
 s32 start_actor_fade_effect(void) {
     void *result;
@@ -12,7 +10,7 @@ s32 start_actor_fade_effect(void) {
     ActorRecord *status;
 
     status = NODE_BODY(source);
-    result = create_linked_actor_fade_effect((struct EntityFields *)source);
+    result = create_linked_actor_fade_effect(source);
     status->unk_A4.address = result;
     if (result == 0) {
         return 0;

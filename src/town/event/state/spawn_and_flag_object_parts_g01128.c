@@ -87,8 +87,7 @@ void initialize_timed_fade_object(Struct8009ED34Arg0 *context, ObjectPosition *u
 }
 
 /* Updates a timed object, expiring it or stopping its motion at the height limit. */
-void update_timed_object_to_height_limit(void *object_arg, ObjectPosition *motion, SpriteFrameState *appearance) {
-    TownObjectRecord *object = object_arg;
+void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *appearance) {
     s16 height_limit;
     u16 timer;
 
@@ -96,7 +95,7 @@ void update_timed_object_to_height_limit(void *object_arg, ObjectPosition *motio
     object->timer = timer;
     if ((s16)(timer) < 0) {
         unlink_node_if_registered(object);
-        ((ObjectRetirementFlags *)object)[-1].flags |= 0x8000;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

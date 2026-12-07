@@ -153,11 +153,6 @@ typedef struct Copy12 {
 } __attribute__((packed)) Copy12;
 
 
-typedef struct S_800243E4_1_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800243E4_1_pre;   /* the 0x18 bytes before arg0 in create_display_spawner_effect, addressed as arg0[-1] */
-
 
 /* Create an object linked to its parent and initialize its position and part data. */
 void create_display_spawner_effect(void *parent, ObjectPosition *unused_context, SpriteFrameState *unused_parameters) {
@@ -178,7 +173,7 @@ void create_display_spawner_effect(void *parent, ObjectPosition *unused_context,
         part->tpage_abr = 0x20;
         part->depth_bias = 0;
         part->flags = (u16) (part->flags | 0xC);
-        parent_position = ((S_800243E4_1_pre *)parent)[-1].unk_00;
+        parent_position = NODE_HEADER(parent)->position;
         position = object->position;
         position->x.v = (s32) parent_position->x.v;
         position->y.v = (s32) parent_position->y.v;
@@ -257,10 +252,6 @@ typedef struct TransitionParticlePayload {
     u8 reserved_2C[0x46];
     TransitionResource resource;
 } TransitionParticlePayload;
-typedef struct TransitionParticle {
-    ObjectNodeHeader header;
-    TransitionParticlePayload payload;
-} TransitionParticle;
 typedef struct PaletteControl {
     u8 reserved_00[0x10];
     u8 low_r, low_g, low_b, reserved_13;
@@ -317,7 +308,8 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
     ActorRecord *target;
     SpriteFrameState *render_part;
     TransitionParticlePayload * particle_scratch;
-    TransitionParticle *particle;
+    ObjectNodeHeader *particle;
+    TransitionParticlePayload *particle_body;
     ActorRecord *actor;
     ActorRecord *player;
     SpriteFrameState *tint_part;
@@ -403,18 +395,19 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &state->current_x, 0))) != 0)) {
+        if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
             if (state->countdown >= 7) {
-                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
-                particle_scratch = &particle->payload;
+                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle_body = NODE_BODY(particle);
+                particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 1;
-                    particle->header.update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = (void *)fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
-                    render_part = particle->header.sprite;
+                    render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                    position = particle->header.position;
+                    position = particle->position;
                     position->x.w.i = state->current_x;
                     position->y.w.i = state->current_y;
                     position->z.w.i = state->current_z;
@@ -426,22 +419,23 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle->payload.resource.packed = linked_particle_resource_template;
-                    render_part->source = &particle->payload.resource;
+                    particle_body->resource.packed = linked_particle_resource_template;
+                    render_part->source = &particle_body->resource;
                     particle_scratch->resource.extent.width = 0x40;
                     particle_scratch->resource.extent.height = 0x40;
                 }
                 if (!(state->countdown & 1)) {
-                    particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                    particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                     if (particle != 0) {
-                        particle->payload.lifetime = 1;
-                        particle->header.update_callback = (void *)fade_primitive_effect;
+                        particle_body = NODE_BODY(particle);
+                        particle_body->lifetime = 1;
+                        particle->update_callback = (void *)fade_primitive_effect;
                         register_node(particle, project_sprite_chain);
-                        render_part = particle->header.sprite;
+                        render_part = particle->sprite;
                         render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                         render_part->depth_bias = -4;
                         render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                        position = particle->header.position;
+                        position = particle->position;
                         position->x.w.i = state->current_x;
                         position->y.w.i = state->current_y;
                         position->z.w.i = state->current_z;
@@ -453,21 +447,22 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                         render_part->color.c.b = 0x80;
                         render_part->color.c.g = 0x80;
                         render_part->color.c.r = 0x80;
-                        particle->payload.resource.packed = linked_particle_alt_resource_template;
-                        render_part->source = &particle->payload.resource;
+                        particle_body->resource.packed = linked_particle_alt_resource_template;
+                        render_part->source = &particle_body->resource;
                     }
                 }
             } else {
-                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
-                particle_scratch = &particle->payload;
+                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle_body = NODE_BODY(particle);
+                particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 0xC;
-                    particle->header.update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = (void *)fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
-                    render_part = particle->header.sprite;
+                    render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                    position = particle->header.position;
+                    position = particle->position;
                     position->x.w.i = state->current_x;
                     position->y.w.i = state->current_y;
                     position->z.w.i = state->current_z;
@@ -479,21 +474,22 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle->payload.resource.packed = linked_particle_resource_template;
-                    render_part->source = &particle->payload.resource;
+                    particle_body->resource.packed = linked_particle_resource_template;
+                    render_part->source = &particle_body->resource;
                     particle_scratch->resource.extent.width = 0;
                     particle_scratch->resource.extent.height = 0;
                 }
-                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
-                    particle->payload.lifetime = 1;
-                    particle->header.update_callback = (void *)fade_primitive_effect;
+                    particle_body = NODE_BODY(particle);
+                    particle_body->lifetime = 1;
+                    particle->update_callback = (void *)fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
-                    render_part = particle->header.sprite;
+                    render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->depth_bias = -4;
                     render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                    position = particle->header.position;
+                    position = particle->position;
                     position->x.w.i = state->current_x;
                     position->y.w.i = state->current_y;
                     position->z.w.i = state->current_z;
@@ -505,8 +501,8 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     render_part->color.c.b = 0x80;
                     render_part->color.c.g = 0x80;
                     render_part->color.c.r = 0x80;
-                    particle->payload.resource.packed = linked_particle_alt_resource_template;
-                    render_part->source = &particle->payload.resource;
+                    particle_body->resource.packed = linked_particle_alt_resource_template;
+                    render_part->source = &particle_body->resource;
                 }
             }
             if (state->countdown < 4) {
@@ -515,16 +511,17 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 midpoint_sum_y = state->current_y + state->previous_y;
                 state->midpoint_y = (s32)(midpoint_sum_y + (midpoint_sum_y >> 31)) >> 1;
                 state->midpoint_z = (state->current_z + state->previous_z) / 2;
-                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
-                particle_scratch = &particle->payload;
+                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle_body = NODE_BODY(particle);
+                particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 0xC;
-                    particle->header.update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = (void *)fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
-                    render_part = particle->header.sprite;
+                    render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                    position = particle->header.position;
+                    position = particle->position;
                     position->x.w.i = state->midpoint_x;
                     position->y.w.i = state->midpoint_y;
                     position->z.w.i = state->midpoint_z;
@@ -536,8 +533,8 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     render_part->color.c.b = 0xFF;
                     render_part->color.c.g = 0xFF;
                     render_part->color.c.r = 0xFF;
-                    particle->payload.resource.packed = linked_particle_resource_template;
-                    render_part->source = &particle->payload.resource;
+                    particle_body->resource.packed = linked_particle_resource_template;
+                    render_part->source = &particle_body->resource;
                     particle_scratch->resource.extent.width = 0;
                     particle_scratch->resource.extent.height = 0;
                 }
@@ -566,20 +563,21 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 tint_part->color.word = exit_tint;
             }
         }
-        if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &state->current_x, 0))) != 0)) {
-            particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
-            particle_scratch = &particle->payload;
+        if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
+            particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+            particle_body = NODE_BODY(particle);
+            particle_scratch = particle_body;
             if (particle != 0) {
                 particle_scratch->lifetime = 0xC;
                 if (state->countdown != 0xD) {
                     particle_scratch->lifetime = 1;
                 }
-                particle->header.update_callback = (void *)fade_primitive_effect;
+                particle->update_callback = (void *)fade_primitive_effect;
                 register_node(particle, project_sprite_chain);
-                render_part = particle->header.sprite;
+                render_part = particle->sprite;
                 render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                 render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                position = particle->header.position;
+                position = particle->position;
                 position->x.w.i = state->current_x;
                 position->y.w.i = state->current_y;
                 position->z.w.i = state->current_z;
@@ -593,22 +591,23 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 particle_scale = ((0x10 - scale_countdown) * 0x300) + PARTICLE_SCALE_BASE;
                 render_part->scale_y = particle_scale;
                 render_part->scale_x = particle_scale;
-                particle->payload.resource.packed = linked_particle_resource_template;
-                render_part->source = &particle->payload.resource;
+                particle_body->resource.packed = linked_particle_resource_template;
+                render_part->source = &particle_body->resource;
                 particle_scratch->resource.extent.width = 0x40;
                 particle_scratch->resource.extent.height = 0x40;
             }
             if (!(state->countdown & 1)) {
-                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
-                    particle->payload.lifetime = 1;
-                    particle->header.update_callback = (void *)fade_primitive_effect;
+                    particle_body = NODE_BODY(particle);
+                    particle_body->lifetime = 1;
+                    particle->update_callback = (void *)fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
-                    render_part = particle->header.sprite;
+                    render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->depth_bias = -4;
                     render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
-                    position = particle->header.position;
+                    position = particle->position;
                     position->x.w.i = state->current_x;
                     position->y.w.i = state->current_y;
                     position->z.w.i = state->current_z;
@@ -620,8 +619,8 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     render_part->color.c.b = 0x80;
                     render_part->color.c.g = 0x80;
                     render_part->color.c.r = 0x80;
-                    particle->payload.resource.packed = linked_particle_alt_resource_template;
-                    render_part->source = &particle->payload.resource;
+                    particle_body->resource.packed = linked_particle_alt_resource_template;
+                    render_part->source = &particle_body->resource;
                 }
             }
         }

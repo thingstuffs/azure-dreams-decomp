@@ -123,10 +123,6 @@ typedef struct Row_819231FC_S_800249FC_0 {
     u16 unk_1E;
 } Row_819231FC_S_800249FC_0;
 
-typedef struct Row_819231FC_S_800249FC_1_pre {
-    u16 unk_00;
-} Row_819231FC_S_800249FC_1_pre;   /* the 0x2 bytes before arg0 in func_800249FC, addressed as arg0[-1] */
-
 typedef struct Row_819231FC_S_800249FC_1 {
     u8 pad_00[0x5A];
     s16 unk_5A;

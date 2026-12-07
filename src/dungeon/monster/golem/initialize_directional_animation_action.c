@@ -14,8 +14,8 @@
 
 
 /* Initialize the entity's action state and directional animation when allowed. */
-s32 initialize_directional_animation_action(GolemActionWork *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr) {
-    GolemActionWork *state = state_ptr;
+s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr) {
+    ActorRecord *state = state_ptr;
     SpriteFrameState *sprite= sprite_ptr;
     ActorRecord *entity = entity_ptr;
 
@@ -25,9 +25,9 @@ s32 initialize_directional_animation_action(GolemActionWork *state_ptr, ObjectPo
             if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
                 apply_camera_offset_and_select_target(NODE_HEADER(entity), action_arg, 8, 0x300);
                 if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
-                    state->state = 0x18;
-                    state->phase = 0;
-                    state->callback = 0;
+                    state->action_id = 0x18;
+                    state->action_phase = 0;
+                    state->unk_8C.word = 0;
                     sprite->frameTable = D_80175F30;
                     select_sprite_entry(sprite, D_80175F30[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
                         >> 9) & 7], 0);

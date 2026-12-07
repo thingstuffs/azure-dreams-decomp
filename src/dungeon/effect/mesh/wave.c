@@ -976,12 +976,6 @@ typedef struct ColorsView {
     u8 outer_b;
 } ColorsView;
 
-typedef struct TmpSrcView {
-    u8 pad_00[0x1C];
-    u16 scale_x;
-    u16 scale_y;
-} TmpSrcView;
-
 typedef struct SelfChildView {
     u16 flags;
 } SelfChildView;
@@ -991,9 +985,6 @@ typedef struct ParentLink {
     u8 species;
 } ParentLink;
 
-typedef struct ParentLinkMinus14 {
-    void * sprite;
-} ParentLinkMinus14;
 
 
 /* Update a projectile effect, spawn impact particles, and advance its cleanup state. */
@@ -1351,7 +1342,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     {
         s16 ticks;
         SpriteFrameState *particle_data;
-        TmpSrcView *target_data;
+        SpriteFrameState *target_data;
         s32 random_bonus;
         s32 amount;
         s32 offset_radius;
@@ -1395,7 +1386,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 - (entity_height_offsets[parent->target.p[0x13]] << 15)
                 - ((height_random & 0x1F) << 16);
                 particle_data = impact->sprite;
-                target_data = ((ParentLinkMinus14 *)(parent->target.p - 0x14))->sprite;
+                target_data = NODE_HEADER(parent->target.p)->sprite;
                 particle_data->scale_x = target_data->scale_x >> 1;
                 particle_data->scale_y = target_data->scale_y >> 1;
                 particle_data->color.c.b = 0;

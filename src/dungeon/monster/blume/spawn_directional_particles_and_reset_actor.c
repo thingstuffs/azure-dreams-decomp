@@ -25,12 +25,6 @@
 
 
 typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Vec3u;
-
-typedef struct {
     s16 x;
     u16 y;
 } TableEntry;
@@ -43,7 +37,7 @@ typedef struct {
     u32 words[8];
 } __attribute__((packed)) PackedTable;
 
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, Vec3u *, s32);
+extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *, struct SpriteFrameState *, SVECTOR *, s16);
 
 extern u8 blume_slot_g_direction_steps[];
 
@@ -54,7 +48,7 @@ extern u8 blume_slot_g_direction_steps[];
  * restoring movement. */
 void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosition *source_pos, SpriteFrameState *source_render, ActorRecord *actor)
 {
-    Vec3u map_offset;
+    SVECTOR map_offset;
     PackedTable velocity_table;
     s16 frame;
     s32 coord;
@@ -134,10 +128,10 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                         position->z.w.i = ((u16)source_pos->z.w.i);
 
                         map = NODE_HEADER(state)->sprite;
-                        if (get_sprite_attachment_vector(map->source, map, &map_offset, 1)) {
-                            position->x.w.i += map_offset.x;
-                            position->y.w.i += map_offset.y;
-                            position->z.w.i += map_offset.z;
+                        if (get_sprite_attachment_vector((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                            position->x.w.i += map_offset.vx;
+                            position->y.w.i += map_offset.vy;
+                            position->z.w.i += map_offset.vz;
                         }
 
                         offset_x = (rand() & 0x1F) - 0x10;
@@ -216,10 +210,10 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                         position->z.w.i = ((u16)source_pos->z.w.i);
 
                         map = NODE_HEADER(state)->sprite;
-                        if (resolve_record_orientation_or_fallback(map->source, map, &map_offset, 1)) {
-                            position->x.w.i += map_offset.x;
-                            position->y.w.i += map_offset.y;
-                            position->z.w.i += map_offset.z;
+                        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)map->source, map, &map_offset, 1)) {
+                            position->x.w.i += map_offset.vx;
+                            position->y.w.i += map_offset.vy;
+                            position->z.w.i += map_offset.vz;
                         }
 
                         offset_x = (rand() & 0x1F) - 0x10;

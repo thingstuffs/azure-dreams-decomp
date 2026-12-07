@@ -11,6 +11,7 @@ struct ActorRecord;
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libc.h"
 #include "dungeon/actor/state.h"
+#include "shared/entity.h"
 struct ObjectPosition;
 typedef struct B31_818C8FD0_S_func_818C8FD0_1 {
     void *unk_00;
@@ -41,19 +42,6 @@ typedef struct B31_818C8FD0_S_func_818C8FD0_2 {
     s8 unk_72;
     s8 unk_73;
 } B31_818C8FD0_S_func_818C8FD0_2;
-typedef struct B31_818C8FD0_S_func_818C8FD0_3 {
-    u8 pad_00[8];
-    void *unk_08;
-    SpriteFrameState *unk_0C;
-    void *unk_10;
-    u8 pad_14[0xA];
-    u16 unk_1E;
-} B31_818C8FD0_S_func_818C8FD0_3;
-typedef struct B31_818C8FD0_S_func_818C8FD0_4 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-} B31_818C8FD0_S_func_818C8FD0_4;
 typedef struct B31_818C8FD0_S_func_818C8FD0_5 {
     u8 pad_00[0xC];
     u32 unk_0C;
@@ -116,7 +104,7 @@ typedef struct {
 void interpolate_view_parameters(B31_818C8824_EffectState *state, struct ObjectPosition *position, SpriteFrameState *object);
 void advance_accelerating_particle(B31_818C8924_EffectState *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_818C8FD0_S_func_818C8FD0_4 *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part);
+void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
         /* extern */

@@ -5,6 +5,26 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+/* Body of the 0x212 pushing effect create_facing_offset_object allocates (its update runs update_pushing_effect):
+ * the effect's phase and timer, the direction index it advances along, the actor that owns it, the actor nodes it
+ * pushes (find_eligible_actor_on_tile and find_species_actor_on_tile return a node) and the tile it works on. */
+typedef struct GlacierPushEffectBody {
+    u8 pad_00[0x16];
+    u16 phase;
+    u8 pad_18[2];
+    u16 angle_copy;
+    s16 direction;
+    u16 timer;
+    u8 pad_20[6];
+    s16 unk_26;
+    ActorRecord *owner;
+    struct ObjectNodeHeader *primary;
+    struct ObjectNodeHeader *secondary;
+    u8 pad_34[0x18];
+    s8 tile_x;
+    s8 tile_y;
+} GlacierPushEffectBody;
+
 /* Body of the 0x212 particles created during Glacier's forward-tile action. */
 typedef struct CollidingSpriteParticleBody {
     u8 unk_00[0x14];
@@ -49,13 +69,12 @@ void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *state
 
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-#include "records/Rec_func_801744DC_arg0.h"
 #include "records/Rec_func_801744DC_arg1.h"
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void spawn_brief_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused);
-void spawn_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused_sprite);
+void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused);
+void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused_sprite);
 
-void *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center);
+struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center);
 
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -68,6 +87,6 @@ extern u8 D_801760B4;
 
 extern ActorActionHandler glacier_callbacks[];
 
-void *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
+struct ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
 void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

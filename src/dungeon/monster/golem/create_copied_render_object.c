@@ -10,7 +10,7 @@
 
 #include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
-s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_state, SpriteFrameState *render_data) {
+s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state, SpriteFrameState *render_data) {
     GteOffset offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;

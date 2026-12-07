@@ -23,7 +23,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern void func_801737C4(void *, void *, void *, void *);
+extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 
 /* Updates entity dimming, status behavior, and brightness recovery. */

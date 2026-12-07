@@ -51,13 +51,15 @@ typedef struct {
     ActorRecord *actor;
 } CL_CD7000_8017087C_Body;
 
-typedef struct CL_CD7000_80170920_S_80170920_0 {
+/* Body of the grow-then-shrink effect: phase 0 grows and brightens, 1 sets the fade state, 2 shrinks and fades;
+ * the node is removed when the timer reaches zero. */
+typedef struct ExpandShrinkEffectBody {
     u8 pad_00[0x1C];
-    s16 unk_1C;
+    s16 phase;
     u8 pad_1E[0x6];
-    s16 unk_24;
-    s16 unk_26;
-} CL_CD7000_80170920_S_80170920_0;   /* arg0 in update_growing_rotating_fade_slot_a */
+    s16 timer;
+    s16 duration;
+} ExpandShrinkEffectBody;
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -107,16 +109,6 @@ typedef struct CL_CD7000_80170C24_S_80170C24_0 {
  /* extern */
 
 
-
-typedef struct CL_CD7000_8017102C_S_8017102C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 pad_24[0x2];
-    s8 unk_26;
-    u8 pad_27[0x5];
-    u8 *unk_2C;
-} CL_CD7000_8017102C_S_8017102C_2;   /* arg2 in dispatch_block_turn_actions_slot_a */
 
 typedef struct CL_CD7000_8017102C_S_8017102C_3 {
     u8 pad_00[0x58];
@@ -198,40 +190,6 @@ typedef struct CL_CD7000_8017102C_S_8017102C_3 {
 
 
 
-typedef struct CL_CD7000_80172BCC_S_func_80C953CC_4 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    void *unk_0C;
-    void *unk_10;
-    u8 pad_14[0x8];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    void *unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x4];
-    s8 unk_72;
-    s8 unk_73;
-} CL_CD7000_80172BCC_S_func_80C953CC_4;
-
-
-typedef struct CL_CD7000_80172BCC_S_func_80C953CC_6 {
-    u8 pad_00[0x24];
-    s16 unk_24;
-    s16 unk_26;
-} CL_CD7000_80172BCC_S_func_80C953CC_6;
-
-
-typedef struct CL_CD7000_80172BCC_S_func_80C953CC_9 {
-    u8 unk_00;
-    u8 pad_01[0x9];
-    u16 unk_0A;
-    s32 unk_0C;
-} CL_CD7000_80172BCC_S_func_80C953CC_9;
 
 typedef struct CL_CD7000_80172BCC_Copy12 {
     u8 bytes[12];
@@ -339,9 +297,6 @@ extern void *memcpy(void *, const void *, u32);
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
 
-typedef struct CL_CD7000_80174D14_S_80C97514_0_pre {
-    u16 unk_00;
-} CL_CD7000_80174D14_S_80C97514_0_pre;   /* the 0x2 bytes before arg0 in update_block_replacement_slot_a, addressed as arg0[-1] */
 
 
 
@@ -468,7 +423,7 @@ extern s16 relink_entity_and_clear_high_flag(void *context, void *position, Acto
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void func_8014C87C(ObjectNodeHeader *object, ActorRecord *owner, CL_CD7000_8017087C_CopyFields *source_coords);
-void update_growing_rotating_fade_slot_a(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual);
+void update_growing_rotating_fade_slot_a(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *spawn_block_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void dispatch_block_turn_actions_slot_a(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_block_path_slot_a(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);

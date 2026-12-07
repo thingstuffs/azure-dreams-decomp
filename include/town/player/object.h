@@ -71,7 +71,7 @@ void reset_indexed_object_and_process_context(struct TownPlayerRecord *object, O
 void reset_indexed_object_and_set_handler(struct TownPlayerRecord *object, ObjectPosition *context, void *ptr2);
 
 /* retire_object_on_check_or_callback.c */
-void retire_object_on_check_or_callback(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* tick_countdown_and_initialize_object.c */
 void tick_countdown_and_initialize_object(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);

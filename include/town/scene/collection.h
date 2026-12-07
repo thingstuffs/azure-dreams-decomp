@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "sdk/libgpu_types.h"
 
 struct ObjectNodeHeader;
 extern struct ObjectNodeHeader *scene_object_factory_data;
@@ -123,14 +124,7 @@ extern s32 D_802BC5C8[3];
 extern u8 betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} PackedRect;
-
-extern PackedRect collection_center_vram_rect_template;
+extern RECT collection_center_vram_rect_template;
 
 extern u8 D_8052B054[];
 extern u8 D_8052B1EC[];

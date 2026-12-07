@@ -14,60 +14,30 @@
 #include "engine/entity.h"
 #include "sdk/libgte.h"
 
-typedef struct S_80174CCC_1 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-} S_80174CCC_1;   /* arg1 in update_knockback_travel_object */
 
 typedef struct S_80174CCC_5 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
 } S_80174CCC_5;   /* (void *)used_page in update_knockback_travel_object */
 
-typedef struct S_80174CCC_6 {
-    u8 pad_00[0x5];
-    u8 unk_05;
-    u8 pad_06[0xE];
-    u32 unk_14;
-    u8 pad_18[0x4];
-    u32 unk_1C;
-    u8 pad_20[0x8];
-    u8 unk_28;
-    u8 unk_29;
-    s16 unk_2A;
-    u8 pad_2C[0x17];
-    u8 unk_43;
-    u8 pad_44[0x60];
-    void * unk_A4;
-} S_80174CCC_6;   /* created in update_knockback_travel_object */
 
 
-typedef struct S_80174CCC_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_80174CCC_8;   /* tail_arg in update_knockback_travel_object */
 
-typedef struct S_80174CCC_9 {
-    u8 pad_00[0xCA];
-    u16 unk_CA;
-} S_80174CCC_9;   /* parent in update_knockback_travel_object */
 
 
 extern u8 manoeva_frame_set_2[];
 
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
-void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *position_arg, SpriteFrameState *record)
+void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *record)
 {
-    S_80174CCC_1 *position = position_arg;
     s32 state;
     s32 height_offset;
-    S_80174CCC_6 *created;
+    ActorRecord *created;
     ActorRecord *source;
     SpriteFrameState *owner;
-    S_80174CCC_9 *parent;
-    register S_80174CCC_8 *linked_object;
+    ObjectNodeHeader *parent;
+    register ActorRecord *linked_object;
     s32 spawn_kind;
     s32 target_coord;
     s32 target_coord_x;
@@ -90,21 +60,21 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
     switch (state) {
     case 0:
         target_coord_x = motion->target_tile_x << 6;
-        current_coord_x = position->unk_00.w.i - 0x20;
+        current_coord_x = position->x.w.i - 0x20;
         delta_x = target_coord_x - current_coord_x;
-        position->unk_00.v +=
+        position->x.v +=
             (delta_x << 16) / motion->ticks_left;
 
         target_coord_y = motion->target_tile_y << 6;
-        current_coord_y = position->unk_04.w.i - 0x20;
+        current_coord_y = position->y.w.i - 0x20;
         delta_y = target_coord_y - current_coord_y;
-        position->unk_04.v +=
+        position->y.v +=
             (delta_y << 16) / motion->ticks_left;
 
         height_offset = rsin(motion->ticks_left << 6) >> 4;
-        position->unk_08.v +=
+        position->z.v +=
             (((motion->target_height - height_offset) -
-              position->unk_08.w.i) << 16) /
+              position->z.w.i) << 16) /
             motion->ticks_left;
 
         if (motion->ticks_left == 6) {
@@ -119,11 +89,11 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
 
         target_coord = motion->target_tile_x;
         target_coord = (target_coord << 6) + 0x20;
-        position->unk_00.w.i = target_coord;
+        position->x.w.i = target_coord;
         target_coord = motion->target_tile_y;
         target_coord = (target_coord << 6) + 0x20;
-        position->unk_04.w.i = target_coord;
-        position->unk_08.w.i = motion->target_height;
+        position->y.w.i = target_coord;
+        position->z.w.i = motion->target_height;
         select_sprite_entry(record, 0x43, 0);
         motion->phase++;
         break;
@@ -159,37 +129,37 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
                 motion->target_height);
             if (created != 0) {
                 func_80042640(created, 0x1E);
-                created->unk_14 &= ~7;
-                created_flags_14 = created->unk_14;
+                created->flags14 &= ~7;
+                created_flags_14 = created->flags14;
                 motion_flags = motion->inherited_flags;
-                created->unk_1C &= ~7;
-                created_flags_1c = created->unk_1C;
+                created->flags1C &= ~7;
+                created_flags_1c = created->flags1C;
                 created_flags_14 |= motion_flags;
-                created->unk_14 = created_flags_14;
+                created->flags14 = created_flags_14;
                 created_flags_1c |= motion->inherited_flags;
-                created->unk_1C = created_flags_1c;
+                created->flags1C = created_flags_1c;
 
-                created->unk_05 =
+                created->level_max_hp =
                     ((motion->parent_actor)->level_max_hp + 1) >> 1;
-                created->unk_29 =
+                created->max_hp =
                     ((motion->parent_actor)->max_hp + 1) >> 1;
                 source_value_28 = (motion->parent_actor)->hp;
-                created->unk_43 = 0xFD;
-                created->unk_28 = (source_value_28 + 1) >> 1;
+                created->town_monster_slot = 0xFD;
+                created->hp = (source_value_28 + 1) >> 1;
 
                 source = motion->parent_actor;
-                linked_object = (S_80174CCC_8 *)created;
+                linked_object = created;
                 if (source->flags14 & 0x4000) {
-                    created->unk_A4 = motion->parent_node;
+                    created->unk_A4.address = motion->parent_node;
                 } else {
                     if (source->unk_A4.address != 0) {
-                        created->unk_A4 = source->unk_A4.address;
+                        created->unk_A4.address = source->unk_A4.address;
                     }
                 }
 
-                parent = linked_object->unk_A4;
+                parent = (ObjectNodeHeader *)linked_object->unk_A4.address;
                 if (parent != 0) {
-                    parent->unk_CA++;
+                    ((ActorRecord *)NODE_BODY(parent))->unk_AA++;
                 }
 
                 owner = NODE_HEADER(created)->sprite;
@@ -198,7 +168,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
                 owner->clut = motion->source_clut;
                 select_sprite_entry(owner,
                     (*(u8 **)&owner->frameTable)
-                        [((g_game_work.view.camera_rotation.parts.viewAngle + created->unk_2A + 0x100) >> 9) & 7],
+                        [((g_game_work.view.camera_rotation.parts.viewAngle + created->facing + 0x100) >> 9) & 7],
                     0);
                 retain_spawn_resource(0x1E, 1);
             }

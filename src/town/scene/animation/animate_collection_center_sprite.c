@@ -8,19 +8,7 @@
 
 
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} NaturalRect;
-
-typedef union {
-    PackedRect packed;
-    NaturalRect natural;
-} RectUnion;
-
-typedef struct {
-    RectUnion rect;
+    RECT rect;
     u8 pad[16];
 } LocalRecord;
 
@@ -73,7 +61,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     dy = (collection_target_y - 0x03600000) >> 16;
     work = (S_8080EEC4_3 *)ctrl->work;
     old_angle = view->angle_z;
-    local.rect.packed = collection_center_vram_rect_template;
+    local.rect = collection_center_vram_rect_template;
     dx_square = dx * dx;
     dy_square = dy * dy;
     distance = func_8006AB90(dx_square + dy_square);
@@ -230,10 +218,10 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         dx = 0;
         dy = 0x7A;
         do {
-            local.rect.natural.x = dy;
-            local.rect.natural.w = 6;
+            local.rect.x = dy;
+            local.rect.w = 6;
             x = ((s16)ctrl->phase_value >> 1) + dx;
-            func_8006E854(&local, D_8053067C + ((x % 3) << 5));
+            func_8006E854(&local.rect, D_8053067C + ((x % 3) << 5));
             dy += 0x10;
             dx++;
             if (dx >= 3) {

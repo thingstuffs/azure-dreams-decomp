@@ -20,7 +20,7 @@
 
 #include "dungeon/actor/state.h"
 
-extern void func_801737C4(void *, void *, void *, void *);
+extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 
 /* Updates the actor state and selects its directional effect. */

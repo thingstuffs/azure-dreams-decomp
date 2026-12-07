@@ -41,10 +41,6 @@ typedef struct RotatingCountdownSpriteBody {
 /* The minigame consumer keeps this legacy spelling while the dungeon body uses the full type. */
 typedef DisplaySpawnerEffectBody S_800243D8_0;
 
-typedef struct S_800243D8_1_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800243D8_1_pre;
 typedef struct {
     unsigned char pad_00[0x32];
     s16 timer;
@@ -60,10 +56,6 @@ typedef struct PackedSpriteEffectBody {
     u8 pad_00[0x2A];
     s16 remaining;
 } PackedSpriteEffectBody;
-typedef struct S_800249F0_2_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800249F0_2_pre;
 typedef struct {
     u8 bytes[12];
 } __attribute__((packed)) EffectPacked12;

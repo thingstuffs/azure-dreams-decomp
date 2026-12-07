@@ -75,5 +75,95 @@ class CensusTest(unittest.TestCase):
         self.assertIn('return GAME_STATE->log.length + GAME_STATE->words[0];', text)
 
 
+
+BASE = """func_80010000:
+\tlui\t$2,0x8008\t\t# high
+\tlw\t$2,5288($2)
+\tlhu\t$3,-32768($2)
+\tj\t$31
+\t.word\t-2146954072
+"""
+NAMED = """func_80010000:
+\tlui\t$2,%hi(D_800814A8) # high
+\tlw\t$2,%lo(D_800814A8)($2)
+\tlhu\t$3,-32768($2)
+\tj\t$31
+\t.word\tD_800814A8
+"""
+
+
+class StreamVerdictTest(unittest.TestCase):
+    """A literal-to-symbol trial is judged on the assembly stream with addresses resolved, not the raw object."""
+
+    def test_relocation_only(self):
+        self.assertEqual(F.stream_verdict(BASE, NAMED), ('same_code_relocation_only', None))
+        self.assertEqual(F.stream_verdict(BASE, BASE), ('same_code', None))
+
+    def test_another_address_differs(self):
+        other = NAMED.replace('%lo(D_800814A8)', '%lo(D_800814AC)')
+        self.assertEqual(F.stream_verdict(BASE, other), ('code_differs', 1))
+        self.assertEqual(F.stream_verdict(BASE, NAMED.replace('.word\tD_800814A8', '.word\tD_800814A8+4')),
+                         ('code_differs', 4))
+
+    def test_offsets_and_hi_carry(self):
+        # 0x80018000: the low half is negative, so the high half carries
+        base = '\tlui\t$2,0x8002\n\tlw\t$3,-32764($2)\n'
+        named = '\tlui\t$2,%hi(D_80018000+4)\n\tlw\t$3,%lo(D_80018000+4)($2)\n'
+        self.assertEqual(F.stream_verdict(base, named), ('same_code_relocation_only', None))
+        self.assertEqual(F.stream_verdict(base.replace('0x8002', '0x8001'), named), ('code_differs', 0))
+
+    def test_other_instruction_register_or_count_differs(self):
+        self.assertEqual(F.stream_verdict(BASE, NAMED.replace('\tlw\t$2,', '\tlw\t$4,')), ('code_differs', 1))
+        self.assertEqual(F.stream_verdict(BASE, NAMED.replace('lhu', 'lh')), ('code_differs', 2))
+        self.assertEqual(F.stream_verdict(BASE, NAMED.replace('\tj\t$31\n', '')), ('code_differs', 3))
+        # an address loaded as a constant (li: lui + ori) and as a symbol (la: lui + addiu) is other code
+        self.assertEqual(F.stream_verdict('\tli\t$2,-2146954072\n', '\tla\t$2,D_800814A8\n'),
+                         ('code_differs', 0))
+
+    def test_absolute_load_and_store_macros_line_up_with_the_symbol_pair(self):
+        # `lw $2,<address>` is the assembler's lui + lw; the named form is the compiler's own %hi/%lo pair
+        literal = '\tlw\t$2,-2146954072\n\tsw\t$3,-2146954068\n'
+        named = '\tlui\t$2,%hi(D_800814A8)\n\tlw\t$2,%lo(D_800814A8)($2)\n\tsw\t$3,D_800814A8+4\n'
+        self.assertEqual(F.stream_verdict(literal, named), ('same_code_relocation_only', None))
+        self.assertEqual(F.stream_verdict(literal, named.replace('+4', '+8')), ('code_differs', 3))
+
+    def test_unresolved_symbol_is_not_a_relocation(self):
+        self.assertEqual(F.stream_verdict('\tlw\t$2,5288($2)\n', '\tlw\t$2,%lo(saved_log)($2)\n'),
+                         ('code_differs', 0))
+
+
+class TrialVerdictTest(unittest.TestCase):
+    """trial_file keeps a relocation-only set (raw compare differs, a secondary column) and refuses other code."""
+
+    def run_trial(self, after_stream):
+        import int_pointer_retire as I
+        import sign_pun_retire as SP
+        from unittest import mock
+        root = fixture(self, 'int f(void) {\n    return *(s32 *)0x800814A8;\n}\n')
+        text = (root / 'src/a.c').read_text()
+        start = text.index('*(s32 *)0x800814A8')
+        site = F.Site('src/a.c', 'f', None, 0x800814A8, 's32 *', start)
+        site.edit = (start, start + len('*(s32 *)0x800814A8'), 'saved_word')
+        site.verdict = ''
+        streams = {None: BASE}
+        raw = {}
+        with mock.patch.object(SP, 'baseline', return_value={'src/a.c': 'object'}), \
+                mock.patch.object(SP, 'compile_with', return_value=['src/a.c']), \
+                mock.patch.object(I, 'bridge_removed', return_value=None), \
+                mock.patch.object(F, 'debt_scopes', return_value=({}, {})):
+            verdicts = F.trial_file(root, 'src/a.c', [site], None, None, lambda m: None, raw,
+                                    stream=lambda r, rel, t=None: streams[None] if t is None else after_stream)
+        return verdicts[site], raw[site], (root / 'src/a.c').read_text()
+
+    def test_relocation_only_is_kept_with_the_raw_column(self):
+        verdict, raw, text = self.run_trial(NAMED)
+        self.assertEqual((verdict, raw), ('same_code_relocation_only', 'object_differs'))
+        self.assertIn('return saved_word;', text)
+
+    def test_code_differs_names_the_instruction_index_only(self):
+        verdict, raw, text = self.run_trial(NAMED.replace('lhu', 'lh'))
+        self.assertEqual((verdict, raw), ('code_differs:2', 'object_differs'))
+        self.assertIn('0x800814A8', text)
+
 if __name__ == '__main__':
     unittest.main()

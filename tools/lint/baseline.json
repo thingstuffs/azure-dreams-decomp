@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-  "units": 6028,
-  "compiler_jobs": 24112,
+  "units": 5941,
+  "compiler_jobs": 23764,
   "modes": [
     "m32",
     "m64"
@@ -45,60 +45,60 @@
     "-fmax-errors=0"
   ],
   "by_class": {
-    "-Wint-conversion": 887,
-    "-Wpointer-to-int-cast": 816,
-    "-Wint-to-pointer-cast": 681,
+    "-Wint-conversion": 446,
+    "-Wpointer-to-int-cast": 597,
+    "-Wint-to-pointer-cast": 422,
     "-Wreturn-type": 4,
     "-Wshadow": 1,
     "-Wuninitialized": 2,
     "-Wmaybe-uninitialized": 3,
-    "-Wincompatible-pointer-types": 1212,
-    "-Wimplicit-function-declaration": 31,
+    "-Wincompatible-pointer-types": 590,
+    "-Wimplicit-function-declaration": 6,
     "-Warray-bounds": 0,
     "-Wsizeof-pointer-memaccess": 0
   },
   "by_subsystem": {
     "dungeon": {
-      "-Wint-conversion": 424,
-      "-Wpointer-to-int-cast": 553,
-      "-Wint-to-pointer-cast": 403,
+      "-Wint-conversion": 234,
+      "-Wpointer-to-int-cast": 434,
+      "-Wint-to-pointer-cast": 265,
       "-Wreturn-type": 3,
       "-Wshadow": 1,
       "-Wuninitialized": 1,
       "-Wmaybe-uninitialized": 3,
-      "-Wincompatible-pointer-types": 693,
-      "-Wimplicit-function-declaration": 13,
+      "-Wincompatible-pointer-types": 308,
+      "-Wimplicit-function-declaration": 3,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
     "engine": {
-      "-Wint-conversion": 33,
-      "-Wpointer-to-int-cast": 59,
-      "-Wint-to-pointer-cast": 78,
+      "-Wint-conversion": 19,
+      "-Wpointer-to-int-cast": 42,
+      "-Wint-to-pointer-cast": 50,
       "-Wreturn-type": 1,
       "-Wshadow": 0,
       "-Wuninitialized": 0,
       "-Wmaybe-uninitialized": 0,
-      "-Wincompatible-pointer-types": 110,
-      "-Wimplicit-function-declaration": 7,
+      "-Wincompatible-pointer-types": 66,
+      "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
     "frontend": {
-      "-Wint-conversion": 56,
-      "-Wpointer-to-int-cast": 21,
-      "-Wint-to-pointer-cast": 15,
+      "-Wint-conversion": 20,
+      "-Wpointer-to-int-cast": 8,
+      "-Wint-to-pointer-cast": 8,
       "-Wreturn-type": 0,
       "-Wshadow": 0,
       "-Wuninitialized": 0,
       "-Wmaybe-uninitialized": 0,
-      "-Wincompatible-pointer-types": 45,
-      "-Wimplicit-function-declaration": 1,
+      "-Wincompatible-pointer-types": 15,
+      "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
     "main": {
-      "-Wint-conversion": 2,
+      "-Wint-conversion": 0,
       "-Wpointer-to-int-cast": 0,
       "-Wint-to-pointer-cast": 0,
       "-Wreturn-type": 0,
@@ -106,7 +106,7 @@
       "-Wuninitialized": 0,
       "-Wmaybe-uninitialized": 0,
       "-Wincompatible-pointer-types": 1,
-      "-Wimplicit-function-declaration": 1,
+      "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
@@ -131,15 +131,28 @@
       "-Wshadow": 0,
       "-Wuninitialized": 0,
       "-Wmaybe-uninitialized": 0,
-      "-Wincompatible-pointer-types": 0,
+      "-Wincompatible-pointer-types": 1,
       "-Wimplicit-function-declaration": 0,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
     "shared": {
-      "-Wint-conversion": 1,
+      "-Wint-conversion": 0,
       "-Wpointer-to-int-cast": 0,
-      "-Wint-to-pointer-cast": 2,
+      "-Wint-to-pointer-cast": 1,
+      "-Wreturn-type": 0,
+      "-Wshadow": 0,
+      "-Wuninitialized": 0,
+      "-Wmaybe-uninitialized": 0,
+      "-Wincompatible-pointer-types": 1,
+      "-Wimplicit-function-declaration": 0,
+      "-Warray-bounds": 0,
+      "-Wsizeof-pointer-memaccess": 0
+    },
+    "slus": {
+      "-Wint-conversion": 3,
+      "-Wpointer-to-int-cast": 7,
+      "-Wint-to-pointer-cast": 4,
       "-Wreturn-type": 0,
       "-Wshadow": 0,
       "-Wuninitialized": 0,
@@ -149,60 +162,79 @@
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
-    "slus": {
-      "-Wint-conversion": 4,
-      "-Wpointer-to-int-cast": 11,
-      "-Wint-to-pointer-cast": 4,
-      "-Wreturn-type": 0,
-      "-Wshadow": 0,
-      "-Wuninitialized": 0,
-      "-Wmaybe-uninitialized": 0,
-      "-Wincompatible-pointer-types": 6,
-      "-Wimplicit-function-declaration": 1,
-      "-Warray-bounds": 0,
-      "-Wsizeof-pointer-memaccess": 0
-    },
     "town": {
-      "-Wint-conversion": 366,
-      "-Wpointer-to-int-cast": 170,
-      "-Wint-to-pointer-cast": 179,
+      "-Wint-conversion": 169,
+      "-Wpointer-to-int-cast": 104,
+      "-Wint-to-pointer-cast": 94,
       "-Wreturn-type": 0,
       "-Wshadow": 0,
       "-Wuninitialized": 1,
       "-Wmaybe-uninitialized": 0,
-      "-Wincompatible-pointer-types": 354,
-      "-Wimplicit-function-declaration": 8,
+      "-Wincompatible-pointer-types": 195,
+      "-Wimplicit-function-declaration": 3,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     }
   },
   "by_mode": {
     "m32": {
-      "-Wint-conversion": 887,
-      "-Wpointer-to-int-cast": 15,
-      "-Wint-to-pointer-cast": 27,
+      "-Wint-conversion": 446,
+      "-Wpointer-to-int-cast": 13,
+      "-Wint-to-pointer-cast": 24,
       "-Wreturn-type": 4,
       "-Wshadow": 1,
       "-Wuninitialized": 2,
       "-Wmaybe-uninitialized": 3,
-      "-Wincompatible-pointer-types": 1212,
-      "-Wimplicit-function-declaration": 31,
+      "-Wincompatible-pointer-types": 590,
+      "-Wimplicit-function-declaration": 6,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     },
     "m64": {
-      "-Wint-conversion": 887,
-      "-Wpointer-to-int-cast": 816,
-      "-Wint-to-pointer-cast": 681,
+      "-Wint-conversion": 446,
+      "-Wpointer-to-int-cast": 597,
+      "-Wint-to-pointer-cast": 422,
       "-Wreturn-type": 4,
       "-Wshadow": 1,
       "-Wuninitialized": 2,
       "-Wmaybe-uninitialized": 3,
-      "-Wincompatible-pointer-types": 1212,
-      "-Wimplicit-function-declaration": 31,
+      "-Wincompatible-pointer-types": 590,
+      "-Wimplicit-function-declaration": 6,
       "-Warray-bounds": 0,
       "-Wsizeof-pointer-memaccess": 0
     }
   },
-  "normalized_findings": 3637
+  "normalized_findings": 2071,
+  "untagged_by_class": {
+    "comparison between pointer and integer": 19,
+    "comparison of distinct pointer types lacks a cast": 23,
+    "function called through a non-compatible type": 1,
+    "inline function '_' declared but never defined": 1
+  },
+  "known_failures": [
+    {
+      "tu": "src/town/system/actor_display_resource.c",
+      "mode": "m32",
+      "phase": "flow",
+      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
+    },
+    {
+      "tu": "src/town/system/actor_display_resource.c",
+      "mode": "m32",
+      "phase": "syntax",
+      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
+    },
+    {
+      "tu": "src/town/system/actor_display_resource.c",
+      "mode": "m64",
+      "phase": "flow",
+      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
+    },
+    {
+      "tu": "src/town/system/actor_display_resource.c",
+      "mode": "m64",
+      "phase": "syntax",
+      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
+    }
+  ]
 }

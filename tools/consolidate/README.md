@@ -92,9 +92,12 @@ its class/member-path evidence, and appends `ledger/type_unification.jsonl`.
 The macro lives only in the legacy shim; new consumers include the canonical header.
 This changes C type spellings, not linker symbols, so `config/names.tsv` is untouched.
 
-`tools/gen_records.py` preflights the journal and preserves semantic records and
-shims. It refuses changed canonical/shim hashes before writing any generated header.
-Human changes must reconcile the stored metadata before record regeneration.
+`tools/gen_records.py`, the generator of the `include/records/Rec_*.h` headers, is retired
+(ruling of 7 Dec 2026): nothing calls it, its member names table `config/member_names.tsv`
+does not exist, and a run would rewrite the record headers that were edited since and recreate
+deleted ones. Those headers are source now and change by edit like any other header. A run
+refuses with exit 2 before it reads or writes anything; its helpers (`build`, `class_name`)
+stay importable (tools/tests/test_record_member_names.py uses `build`).
 
 ## Guarded packages and validation
 

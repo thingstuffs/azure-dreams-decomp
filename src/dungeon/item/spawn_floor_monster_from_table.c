@@ -114,8 +114,8 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         ((u8 *)monster)[0x12] = 0;
 
         if (mode >= 2) {
-            u8 *owner = *(u8 **)((u8 *)monster - 0x14);
-            update_map_cell_flags_with_item_limit(owner[0x24], owner[0x25], 0x3000);
+            SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
+            update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, 0x3000);
             detach_record_and_update_slot_state(monster);
             unlink_entity_node(monster);
             NODE_HEADER(monster)->flags |= NODE_REMOVE;

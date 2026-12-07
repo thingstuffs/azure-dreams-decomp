@@ -1757,19 +1757,6 @@ s32 check_linked_entity_or_global_override(ActorRecord *entity) {
         1) != 0;
 }
 
-typedef struct S_800CE748_0 {
-    void * unk_00;
-    u8 pad_04[0x13];
-    u8 unk_17;
-    u8 pad_18[0x10];
-    s32 unk_28;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    void * unk_64;
-    u8 pad_68[0x34];
-    s16 unk_9C;
-} S_800CE748_0;   /* record in update_trap_effect_grid; pointer addresses record offset 0x14 */
-
 typedef struct S_800CE748_1 {
     u8 unk_00;
     u8 unk_01;
@@ -1907,7 +1894,7 @@ s32 update_trap_effect_grid(ActorRecord *record, s32 unused1, s32 unused2, s32 u
         }
     }
     if ((triggerFlags << 0x10) != 0) {
-        objectData = ((S_800CE748_0 *)((u8 *)record - 0x14))->unk_00;
+        objectData = NODE_HEADER(record)->sprite;
         if (!(objectData->flags & 0x8000)) {
             spawn_randomized_particle_burst((objectData->tile_x << 6) | 0x20, (objectData->tile_y << 6) | 0x20,
                 record->ground_height, 0xC0C040, 0x20, 0);

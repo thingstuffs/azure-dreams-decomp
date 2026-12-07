@@ -69,10 +69,6 @@ typedef struct S_8002520C_25 {
     s16 unk_B6;
 } S_8002520C_25;
 
-typedef struct S_8002520C_0_pre {
-    u16 unk_00;
-} S_8002520C_0_pre;   /* the 0x2 bytes before arg0 in func_8002520C, addressed as arg0[-1] */
-
 typedef struct S_8002520C_0 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -183,11 +179,6 @@ typedef struct S_80025A14_0 {
 
 
    /* template in func_80025A14 */
-
-typedef struct S_80025A14_4_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80025A14_4_pre;   /* the 0x14 bytes before p in func_80025A14, addressed as p[-1] */
 
 typedef struct S_80025A14_4 {
     u8 pad_00[0x1A];

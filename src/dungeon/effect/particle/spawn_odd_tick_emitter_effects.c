@@ -19,10 +19,6 @@ extern M2C_UNK D_8010BF40;
 extern Packed12 odd_tick_emitter_sprite_command;
 
 
-typedef struct S_7FFE99BC_0_pre {
-    u16 unk_00;
-} S_7FFE99BC_0_pre;   /* the 0x2 bytes before arg0 in spawn_odd_tick_emitter_effects, addressed as arg0[-1] */
-
 typedef struct S_7FFE99BC_1 {
     u8 pad_00[0xA];
     u16 unk_0A;
@@ -77,8 +73,8 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_par
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 
-        (*(u16 *)((u8 *)emitter + -2)) =
-            (u16)(((S_7FFE99BC_0_pre *)emitter)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
         next_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = next_count;

@@ -6,14 +6,9 @@
 #include "sdk/libgpu.h"
 #include "town/minigame.h"
 
-typedef struct OtTag {
-    u32 addr : 24;
-    u32 len : 8;
-} OtTag;
-
 typedef struct S_8002222C_0 {
     u8 pad_00[0xB0];
-    OtTag ot[0x208];
+    GpuLinkTag ot[0x208];
 } S_8002222C_0;   /* arena in draw_translucent_gradient_line_list */
 
 typedef struct S_8002222C_1_pre {

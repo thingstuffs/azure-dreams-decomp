@@ -13,13 +13,13 @@
 
 
 /* Finds the first entry matching both keys, the value range, and the type filter. */
-void *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center) {
+ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center) {
     void *head = body;
 
     body = NODE_BODY(body->next_actor_header);
     while (body != head) {
         SpriteFrameState *node_data = NODE_HEADER(body)->sprite;
-        void *entry = NODE_HEADER(body);
+        ObjectNodeHeader *entry = NODE_HEADER(body);
         s16 node_value;
 
         if ((node_data->tile_x == key_a) &&

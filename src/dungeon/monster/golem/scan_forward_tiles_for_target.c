@@ -18,7 +18,7 @@ struct ObjectPosition;
 extern struct Ent *prepare_directional_attack();
 
 /* Scan up to eight tiles ahead for a valid target and update the entity action state. */
-s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 dir_index;
     u16 initial_direction;
     s16 *delta_x;
@@ -61,8 +61,8 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
     tile_y = sprite->tile_y;
     delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
     direction = dir_index;
-    action_state->target_x = tile_x;
-    action_state->target_y = tile_y;
+    action_state->unk_A8 = tile_x;
+    action_state->unk_AA = tile_y;
 
     do {
         delta_x = (s16 *)((u8 *)dir_step_x + direction_offset);
@@ -100,8 +100,8 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
             target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
         }
         if (target != 0) {
-            action_state->mode = 2;
-            action_state->steps = step_count + 1;
+            action_state->unk_AC.parts.effect_state = 2;
+            action_state->unk_AC.halves.low = step_count + 1;
             actor->target = target;
             break;
         }
@@ -113,21 +113,21 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
             tile_x = (s32)initial_direction;
             next_y = tile_y + (u16)*delta_y;
             tile_y = next_y;
-            action_state->target_y = next_y;
-            action_state->target_x = (s32)initial_direction;
+            action_state->unk_AA = next_y;
+            action_state->unk_A8 = (s32)initial_direction;
         }
     } while (step_count < 8);
 
-    action_state->state = 0x1A;
-    action_state->phase = 0;
-    action_state->callback = 0;
-    action_state->duration = 8;
+    action_state->action_id = 0x1A;
+    action_state->action_phase = 0;
+    action_state->unk_8C.word = 0;
+    action_state->action_timer = 8;
     actor->accuracy = 0x7E;
     actor->attack_bonus = 8;
     advance_status_timers(actor);
     actor->pending_turn_updates--;
     copy_dest = NODE_HEADER(actor);
-    if (action_state->mode == 2) {
+    if (action_state->unk_AC.parts.effect_state == 2) {
         prepare_directional_attack(actor, sprite, actor->facing,
                       (s16)(step_count + 1), actor->target);
     } else {

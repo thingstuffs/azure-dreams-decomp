@@ -5,8 +5,8 @@
 #include "common.h"
 #include "shared/entity.h"
 
-struct EntityFields;
 struct SpriteFrameState;
+struct ObjectNodeHeader;
 
 /* Resource passed to the teleport sprite's mesh renderer. */
 struct PackedQuadVertex;
@@ -49,16 +49,16 @@ typedef struct PairedParticleEmitterState {
     u8 pad_00[2];
     u16 count;
     u8 pad_04[0x18];
-    void *data;
+    ObjectPosition *data;
     u16 source_x;
     u16 source_y;
     u16 source_z;
     u8 pad_26[2];
-    void *meta;
+    ActorRecord *meta;
 } PairedParticleEmitterState;
 
 /* create_linked_actor_fade_effect.c */
-void *create_linked_actor_fade_effect(struct EntityFields *source);
+void *create_linked_actor_fade_effect(struct ObjectNodeHeader *source);
 
 /* create_orbiting_teleport_effect.c */
 void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode);

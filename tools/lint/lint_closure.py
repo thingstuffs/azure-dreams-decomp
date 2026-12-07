@@ -13,6 +13,10 @@ Rule 2 is capped: a header whose include closure exceeds --cap TUs contributes o
 the includers that reference an identifier its changed lines declare (function,
 field, typedef, macro).  Capping is printed; --full covers what a cap leaves out.
 
+The registered TUs are lint_build.units(): ledger and decoded rows plus the overlay module copies
+(config/overlays/modules.json sources no row compiles).  A changed .c/.inc under src/ that no registered TU is or
+includes cannot be linted: it is an ERROR (the gate fails, also with --plan and on an empty closure).
+
 Both sides compile the same closure with lint_build's flags; BASE source comes from
 `git archive BASE -- src include`.  HEAD is the checkout at --root (working tree
 included) unless a HEAD revision that differs from it is given, which is archived too.
@@ -25,7 +29,9 @@ as do compiler failures on HEAD that BASE did not have.
 
 Full mode runs the complete lint_build census on --root and compares it with a cached
 BASE census directory (lint_findings.tsv + lint_summary.json from a previous run);
---save-census copies this run's census for the next landing.
+--save-census copies this run's census for the next landing.  Registered TUs the BASE census did not lint (its
+lint_units.tsv; a census cut before they were registered) are linted on BASE's sources and added to the BASE
+side: new coverage, not new sites.  Failed compiler jobs BASE also had do not stop the census from being saved.
 
 Accepted sites (tools/lint/accepted_warning_sites.tsv): a change that adopts a stricter contract on purpose
 (the typed Psy-Q SDK prototypes in include/sdk) records the warning groups it raises, one row per (class, file,
@@ -408,7 +414,7 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
     wanted = functions | set().union(*header_ids.values()) if header_ids else set(functions)
     tree = Tree(head_tree, wanted)
     reg = set(registered)
-    notes = []
+    notes, errors = [], []
 
     changed_tus = {p for p in changed_new if p in reg}
     fragments = [p for p in changed_new if p.endswith(('.c', '.inc')) and p not in reg]
@@ -416,7 +422,9 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
         owners = tree.includers([fragment]) & reg
         changed_tus |= owners
         if not owners:
-            notes.append(f'{fragment}: changed source that no registered TU compiles')
+            # game source the lint cannot see: an error under src/ (the change goes unlinted), a note elsewhere
+            (errors if fragment.startswith('src/') else notes).append(
+                f'{fragment}: changed source that no registered TU compiles')
 
     header_tus, capped, header_sizes = set(), [], {}
     headers = [p for p in changed_new if p.endswith('.h')]
@@ -450,8 +458,8 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
     total = changed_tus | header_tus | caller_tus
     return dict(changed=sorted(changed_tus), header=sorted(header_tus - changed_tus),
                 callers=sorted(caller_tus - changed_tus - header_tus), closure=sorted(total),
-                functions=sorted(functions), capped=capped, header_sizes=header_sizes, notes=notes, renames=renames,
-                changed_files=len(rows))
+                functions=sorted(functions), capped=capped, header_sizes=header_sizes, notes=notes, errors=errors,
+                renames=renames, changed_files=len(rows))
 
 
 # ---------------------------------------------------------------- linting
@@ -552,6 +560,8 @@ def print_plan(plan, out=None):
               f"run --full for the rest", file=out)
     for note in plan['notes']:
         print('note: ' + note, file=out)
+    for error in plan.get('errors', ()):
+        print('ERROR: ' + error, file=out)
 
 
 def main(argv=None):
@@ -604,23 +614,26 @@ def run(args, parser):
     out.mkdir(parents=True, exist_ok=True)
     (out / '.ignore').write_text('*\n')
     if args.full:
-        return run_full(args, root, out, started)
+        return run_full(args, root, out, started, registered)
     head_tree = materialize(root, head, out / 'head_tree') if head else root
 
     plan = compute_closure(root, args.base, head, registered, args.cap, head_tree)
     print_plan(plan)
     print(f'closure computed in {time.time() - started:.1f}s')
+    unlinted = plan.get('errors', [])
     if args.plan:
         if args.list:
             for tu in plan['closure']:
                 print(tu)
-        return 0
+        return 1 if unlinted else 0
     if not plan['closure']:
         print('closure empty: nothing to lint')
         refused = accepted_rows(root, args.base)[1]
         for line in refused:
             print('ACCEPTED ROW REFUSED ' + line)
-        code = 1 if refused else 0
+        if unlinted:
+            print(f'lint closure FAIL: {len(unlinted)} changed sources under src/ that no registered TU compiles')
+        code = 1 if refused or unlinted else 0
         return code if args.no_decl_check else code | decl_check(args, root, head_tree, plan['functions'],
                                                                    plan['renames'])
     base_tree = materialize(root, args.base, out / 'base_tree')
@@ -643,7 +656,7 @@ def run(args, parser):
                   recorded_renames(root, args.base), diff_line_map(root, args.base, plan['renames']) if not head else None,
                   accepted=accepted_rows(root, args.base),
                   write_root=root if args.write_accepted else None, base=args.base,
-                  sdk=sdk_functions(head_tree))
+                  sdk=sdk_functions(head_tree), unlinted=unlinted)
     if not args.no_decl_check:
         code |= decl_check(args, root, head_tree, plan['functions'], plan['renames'], base_tree)
     return code
@@ -960,9 +973,10 @@ def write_accepted(root, rising, base=None, sdk=frozenset()):
 
 
 def report(base_findings, head_findings, base_failures, head_failures, renames, started, names=None,
-           line_map=None, accepted=None, write_root=None, base=None, sdk=frozenset()):
+           line_map=None, accepted=None, write_root=None, base=None, sdk=frozenset(), unlinted=()):
     """Print the gate and return its exit code.  `accepted` is accepted_rows()'s (honoured, refused) pair (a
-    bare dict is taken as honoured rows); refused rows fail."""
+    bare dict is taken as honoured rows); refused rows fail.  `unlinted` (changed sources under src/ that no
+    registered TU compiles) fail too."""
     honoured, refused = accepted if isinstance(accepted, tuple) else (accepted or {}, [])
     rising = increases(base_findings, head_findings, renames)
     hints = rename_hints(base_findings, head_findings, rising, renames)
@@ -1011,14 +1025,70 @@ def report(base_findings, head_findings, base_failures, head_failures, renames, 
         print(f"NEW COMPILE FAILURE {failure['tu']} -{failure['mode']} {failure['phase']}: {failure['first_error']}")
     by_class = collections.Counter(r['warning'] for r in rising)
     summary = ', '.join(f'{w} +{n}' for w, n in sorted(by_class.items())) or 'none'
-    status = 'FAIL' if rising or new_failures or refused else 'PASS'
+    for line in unlinted:
+        print('ERROR: ' + line)
+    status = 'FAIL' if rising or new_failures or refused or unlinted else 'PASS'
     print(f'lint closure {status}: {len(rising)} groups with new sites ({summary}), '
-          f'{len(new_failures)} new compile failures, {len(refused)} refused accepted rows; '
-          f'{time.time() - started:.1f}s total')
+          f'{len(new_failures)} new compile failures, {len(refused)} refused accepted rows'
+          + (f', {len(unlinted)} changed sources under src/ that no registered TU compiles' if unlinted else '')
+          + f'; {time.time() - started:.1f}s total')
     return 1 if status == 'FAIL' else 0
 
 
-def run_full(args, root, out, started):
+def unlinted_sources(root, rows, registered):
+    """Changed .c/.inc sources under src/ (rows: changes()) that no registered TU is or includes."""
+    reg = set(registered)
+    fragments = [new for _, _, new in rows
+                 if new and new.startswith('src/') and new.endswith(('.c', '.inc')) and new not in reg]
+    if not fragments:
+        return []
+    tree = Tree(root)
+    return [f'{f}: changed source that no registered TU compiles' for f in fragments if not tree.includers([f]) & reg]
+
+
+def extend_base_census(root, base, out, base_dir, registered, renames, port, cc='gcc', jobs=2):
+    """(TUs, findings, failures) of the registered TUs the BASE census did not lint (its lint_units.tsv), linted
+    now on BASE's sources (their BASE path when renamed).  A census cut before a TU was registered (a module copy
+    the lint did not enumerate) gains that TU's BASE warnings, so the first census that covers it does not report
+    them as new sites; a TU BASE does not have is not linted (its sites stay new)."""
+    listed = Path(base_dir) / 'lint_units.tsv'
+    if not listed.is_file():
+        return [], [], []
+    with listed.open(newline='') as stream:
+        known = {row['tu'] for row in csv.DictReader(stream, delimiter='\t')}
+    missing = sorted({(renames or {}).get(tu, tu) for tu in registered} - known)
+    if not missing:
+        return [], [], []
+    present = [tu for tu in missing if show(root, base, tu) is not None]
+    if not present:
+        return [], [], []
+    tree = materialize(root, base, Path(out) / 'base_tree')
+    findings, failures = lint_tree(tree, present, port, cc, jobs)
+    return present, findings, failures
+
+
+def merge_findings(rows, extra):
+    """Census rows plus lint_tree rows, one row per (file, function, warning): sites and messages united."""
+    merged = {(r['file'], r['function'], r['warning']): dict(r) for r in rows}
+    for row in extra:
+        key = (row['file'], row['function'], row['warning'])
+        if key not in merged:
+            merged[key] = dict(row)
+            continue
+        have = merged[key]
+        have['sites'] = ';'.join(sorted({s for s in (have.get('sites') or '').split(';') + row['sites'].split(';') if s}))
+        have['messages'] = ' | '.join(sorted({m for m in (have.get('messages') or '').split(' | ')
+                                              + row['messages'].split(' | ') if m}))
+        if have.get('site_messages'):     # a census without per-site messages stays without (bounded counts)
+            site_messages = json.loads(have['site_messages'])
+            for site, messages in json.loads(row.get('site_messages') or '{}').items():
+                site_messages[site] = sorted(set(site_messages.get(site, [])) | set(messages))
+            have['site_messages'] = json.dumps(dict(sorted(site_messages.items())), separators=(',', ':'))
+        have['count'] = int(have['count']) + int(row['count'])
+    return [merged[k] for k in sorted(merged)]
+
+
+def run_full(args, root, out, started, registered=()):
     base_dir = args.base_census.resolve()
     base_summary = json.loads((base_dir / 'lint_summary.json').read_text())
     if base_summary.get('limited'):
@@ -1043,17 +1113,29 @@ def run_full(args, root, out, started):
     base_failures = list(csv.DictReader((base_dir / 'lint_compile_failures.tsv').open(), delimiter='\t')) \
         if (base_dir / 'lint_compile_failures.tsv').is_file() else []
     head_failures = list(csv.DictReader((census / 'lint_compile_failures.tsv').open(), delimiter='\t'))
-    renames = {new: old for status, old, new in changes(root, args.base, None) if status == 'R'}
-    result = report(read_census(base_dir), head_findings, base_failures, head_failures,
+    rows = changes(root, args.base, None)
+    renames = {new: old for status, old, new in rows if status == 'R'}
+    base_findings = read_census(base_dir)
+    linted, extra_findings, extra_failures = extend_base_census(root, args.base, out, base_dir, registered, renames,
+                                                                args.port, args.cc, args.jobs)
+    if linted:
+        print(f'note: the BASE census did not lint {len(linted)} TU(s) registered here; linted on BASE now '
+              f'({len(extra_findings)} finding groups, {len(extra_failures)} failed jobs): new coverage, not new sites')
+        base_findings = merge_findings(base_findings, extra_findings)
+        base_failures = base_failures + extra_failures
+    unlinted = unlinted_sources(root, rows, registered)
+    result = report(base_findings, head_findings, base_failures, head_failures,
                     renames, started, recorded_renames(root, args.base), diff_line_map(root, args.base, renames),
                     accepted=accepted_rows(root, args.base), write_root=root if args.write_accepted else None,
-                    base=args.base, sdk=sdk_functions(root))
+                    base=args.base, sdk=sdk_functions(root), unlinted=unlinted)
     if not args.no_decl_check:
         import decl_agreement
         names = decl_agreement.changed_function_names(root, args.base, None)
         result |= decl_agreement.check_change(root, args.base, root, names, renames,
                                                  fail_void=args.fail_void)
-    if args.save_census and result == 0 and code == 0:
+    # lint_build exits 1 on any failed compiler job; failures BASE already had (report found none new) do not
+    # stop the census from being saved for the next landing
+    if args.save_census and result == 0 and (code == 0 or head_failures):
         args.save_census.mkdir(parents=True, exist_ok=True)
         for name in ('lint_findings.tsv', 'lint_summary.json', 'lint_compile_failures.tsv', 'lint_units.tsv'):
             shutil.copy2(census / name, args.save_census / name)

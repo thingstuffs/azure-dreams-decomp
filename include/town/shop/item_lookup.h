@@ -6,7 +6,8 @@
 
 struct ObjectPosition;
 struct SpriteFrameState;
-int remove_object_if_item_found(void *object, void *subject, struct ObjectPosition *motion,
+struct TownObjectRecord;
+int remove_object_if_item_found(struct TownObjectRecord *object, void *subject, struct ObjectPosition *motion,
                                 struct SpriteFrameState *sprite, int *work);
 DungeonItemEntry *find_item_by_kind_and_type(int item_kind, int item_type);
 int find_first_vacant_record(const unsigned char *records, int count);

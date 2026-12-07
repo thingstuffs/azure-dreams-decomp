@@ -242,33 +242,18 @@ s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
 #include "sdk/libgte.h"
 
 typedef struct {
-    u8 pad_a0[0xA0];
+    u8 pad_00[0x98];
+    s32 item_descriptor;
+    u8 pad_9C[4];
     u16 state;
     u16 pad_a2;
     u16 counter;
     u16 remaining;
-} FuncState;
-
-typedef struct {
-    u8 pad_8[8];
-    s32 value_8;
-    u8 pad_14[8];
-    s32 value_14;
-} FuncArg1;
-
-typedef struct {
-    u8 pad_c[0xC];
-    u8 value_c;
-    u8 value_d;
-    u8 value_e;
-    u8 pad_f[0xD];
-    u16 value_1c;
-    u16 value_1e;
-} FuncArg2;
+} BounceFadeEffectBody;
 
 
 /* Updates a two-phase visual effect's size, brightness, and motion. */
-void update_effect_bounce_and_fade(FuncState *effect, FuncArg1 *motion, FuncArg2 *visual) {
+void update_effect_bounce_and_fade(BounceFadeEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     s16 phase;
     u16 updated_value;
     u16 min_counter;
@@ -283,8 +268,8 @@ void update_effect_bounce_and_fade(FuncState *effect, FuncArg1 *motion, FuncArg2
     case 1:
         updated_value = effect->counter + 1;
         effect->counter = updated_value;
-        visual->value_1c = visual->value_1c + rsin((s32)(updated_value << 16) >> 11);
-        visual->value_1e = visual->value_1e - rsin(((s16)effect->counter) << 5);
+        visual->scale_x = visual->scale_x + rsin((s32)(updated_value << 16) >> 11);
+        visual->scale_y = visual->scale_y - rsin(((s16)effect->counter) << 5);
         updated_value = effect->remaining - 1;
         effect->remaining = updated_value;
         if ((s16)updated_value > 0) {
@@ -298,55 +283,24 @@ void update_effect_bounce_and_fade(FuncState *effect, FuncArg1 *motion, FuncArg2
         if ((s16)updated_value <= 0) {
             effect->counter = min_counter;
         }
-        visual->value_1c = visual->value_1c - (rsin(((s16)effect->counter) << 5) * 2);
-        visual->value_1e = visual->value_1e + (rsin(((s16)effect->counter) << 5) * 4);
-        motion->value_14 = motion->value_14 - 0x20000;
-        updated_value = visual->value_e - 4;
-        visual->value_e = updated_value;
-        visual->value_d = updated_value;
-        visual->value_c = updated_value;
-        if ((s16)visual->value_1c <= 0) {
-            ((u16 *)effect)[-1] = ((u16 *)effect)[-1] | NODE_REMOVE;
+        visual->scale_x = visual->scale_x - (rsin(((s16)effect->counter) << 5) * 2);
+        visual->scale_y = visual->scale_y + (rsin(((s16)effect->counter) << 5) * 4);
+        motion->velocity_z.v = motion->velocity_z.v - 0x20000;
+        updated_value = visual->color.c.b - 4;
+        visual->color.c.b = updated_value;
+        visual->color.c.g = updated_value;
+        visual->color.c.r = updated_value;
+        if ((s16)visual->scale_x <= 0) {
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
         break;
     }
-    motion->value_8 = motion->value_8 + motion->value_14;
+    motion->z.v = motion->z.v + motion->velocity_z.v;
 }
 #include "shared/object_node.h"
 
 #include "m2c_compat.h"
-
-typedef struct DungeonDescriptor {
-    u8 pad0[8];
-    ObjectPosition *inner;
-    u8 padC[4];
-    void *update_callback;
-    u8 pad14[0xA4];
-    u32 item_descriptor;
-} DungeonDescriptor;
-
-/* Create a dungeon descriptor centered on the given tile at the specified z coordinate. */
-DungeonDescriptor *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data) {
-    DungeonDescriptor *descriptor;
-    ObjectPosition *inner;
-
-    descriptor = create_item_render_object(((&scene_object_list_anchor)), init_data, 0, 0, 0);
-    if (descriptor == 0) {
-        return 0;
-    }
-    descriptor->update_callback = &update_effect_bounce_and_fade;
-    inner = descriptor->inner;
-    inner->x.w.i = (s16)((tile_x << 6) + 0x20);
-    inner->y.w.i = (s16)((tile_y << 6) + 0x20);
-    inner->z.w.i = (s16)z;
-    descriptor->item_descriptor = *init_data;
-    return descriptor;
-}
-#include "modules/dungeon_engine_entity_effects_abi_views.h"
-#include "shared/tile_object.h"
-#include "shared/record_ptrs.h"
-
 
 typedef struct {
     u8 pad0[0x98];
@@ -357,7 +311,31 @@ typedef struct {
     s16 target_tile_x;
     s16 target_tile_y;
     s16 target_height;
-} FuncObj;
+} ThrownItemBody;
+
+/* Create a dungeon descriptor centered on the given tile at the specified z coordinate. */
+ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data) {
+    ObjectNodeHeader *descriptor;
+    BounceFadeEffectBody *body;
+    ObjectPosition *inner;
+
+    descriptor = create_item_render_object(((&scene_object_list_anchor)), init_data, 0, 0, 0);
+    if (descriptor == 0) {
+        return 0;
+    }
+    descriptor->update_callback = &update_effect_bounce_and_fade;
+    inner = descriptor->position;
+    inner->x.w.i = (s16)((tile_x << 6) + 0x20);
+    inner->y.w.i = (s16)((tile_y << 6) + 0x20);
+    inner->z.w.i = (s16)z;
+    body = NODE_BODY(descriptor);
+    body->item_descriptor = *init_data;
+    return descriptor;
+}
+#include "modules/dungeon_engine_entity_effects_abi_views.h"
+#include "shared/tile_object.h"
+#include "shared/record_ptrs.h"
+
 
 typedef struct {
     s32 x;
@@ -366,7 +344,7 @@ typedef struct {
 } FuncVec;
 
 /* Ease the thrown object toward its landing tile; on arrival record it in the floor's item table and finish. */
-void update_floor_object_motion(FuncObj *obj, ObjectPosition *pos, FuncVec *target) {
+void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, FuncVec *target) {
     s16 steps;
     u16 remaining;
     s32 slot;
@@ -420,24 +398,13 @@ void update_floor_object_motion(FuncObj *obj, ObjectPosition *pos, FuncVec *targ
  * The preceding signed division needs no
  * argument setup for that call. */
 
-typedef struct S_800A794C_2 {
-    u8 pad_00[0x98];
-    s32 unk_98;
-    u8 pad_9C[0x4];
-    s16 unk_A0;
-    u8 pad_A2[0x8];
-    s16 unk_AA;
-    s16 unk_AC;
-    s16 unk_AE;
-} S_800A794C_2;   /* fields in func_800A794C */
-
 
 /* Create an object at the tile center, initialize its fields, and increment the object count. */
 void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr,
                   s32 field_aa, s32 field_ac, s32 field_ae) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    S_800A794C_2 *fields;
+    ThrownItemBody *fields;
     s32 payload;
 
     object = create_item_render_object((&scene_object_list_anchor.next), payload_ptr, 0, 0, 0);
@@ -452,11 +419,11 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
 
     fields = NODE_BODY(object);
     payload = *payload_ptr;
-    fields->unk_A0 = 4;
-    fields->unk_AA = (s16)field_aa;
-    fields->unk_AC = (s16)field_ac;
-    fields->unk_98 = payload;
-    fields->unk_AE = (s16)field_ae;
+    fields->remaining_steps = 4;
+    fields->target_tile_x = (s16)field_aa;
+    fields->target_tile_y = (s16)field_ac;
+    fields->item_descriptor = payload;
+    fields->target_height = (s16)field_ae;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     return object;
 }
@@ -481,8 +448,7 @@ s32 get_item_sprite_source(void *item_data)
 
 
 extern s32 find_first_empty_floor_item_slot(void);
-struct DungeonDescriptor;
-extern struct DungeonDescriptor * create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
+extern ObjectNodeHeader * create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
 s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data) {
@@ -824,7 +790,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
 #include "dungeon/effect/tracked_sprite.h"
 
 /* Create a sprite object with the supplied position and default color and scale. */
-void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z) {
+ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -1134,21 +1100,21 @@ check_completion:
 
 
 /* Creates a dungeon object at a tile or the supplied coordinates. */
-DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
+ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
                     ActorRecord *source_data, DungeonItemEntry *init_data, s16 tile_id) {
-    DroppedItemNode *object;
+    ObjectNodeHeader *object;
     DroppedObjectMotionBody *data;
     ObjectPosition *coords;
     SpriteFrameState *state;
     DungeonItemPosition *tiles;
     s32 init_value;
 
-    object = allocate_list_node(0x110, &NODE_HEADER(owner)->next);
+    object = (ObjectNodeHeader *)allocate_list_node(0x110, &NODE_HEADER(owner)->next);
     if (object != NULL) {
-        data = &object->body;
-        object->header.update_callback = update_dropped_object_motion;
-        coords = object->header.position;
-        state = object->header.sprite;
+        data = NODE_BODY(object);
+        object->update_callback = update_dropped_object_motion;
+        coords = object->position;
+        state = object->sprite;
         data->source_actor = source_data;
         if (tile_id >= 0) {
             DungeonItemPosition *tile;
@@ -1164,7 +1130,7 @@ DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_
             coords->z.w.i = source_coords->z.w.i;
             data->ground_height = source_data->ground_height;
         }
-        register_node(&object->header, project_sprite_chain);
+        register_node(object, project_sprite_chain);
         state->color.c.b = 0x80;
         state->color.c.g = 0x80;
         state->color.c.r = 0x80;
@@ -1178,8 +1144,8 @@ DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_
         data->item = &data->item_copy;
         data->species = 0xFF;
         data->item_copy = init_value;
-        insert_node_before_primary_actor(&object->header);
-        create_tracked_effect(&object->header, 0, 0, 0);
+        insert_node_before_primary_actor(object);
+        create_tracked_effect(object, 0, 0, 0);
     }
     return object;
 }
@@ -1332,7 +1298,7 @@ s32 select_random_eligible_item_entry(void *actor)
                             if ((s16)has_recorded_value_pair(0xD, 2) == 0) {
                                 *(u8 *)&result = 2;
                                 *((u8 *)&result + 1) = 0xD;
-                                *(s16 *)((u8 *)*(void **)((u8 *)actor - 0x14) + 0x12) = 0xC;
+                                NODE_HEADER(actor)->sprite->clut = 0xC;
                             }
                         }
                     }

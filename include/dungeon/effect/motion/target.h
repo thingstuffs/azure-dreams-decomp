@@ -9,10 +9,6 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/particle.h"
-typedef struct Row_818E71DC_S_800249DC_0_pre {
-    u16 unk_00;
-} Row_818E71DC_S_800249DC_0_pre;   /* the 0x2 bytes before arg0 in func_800249DC, addressed as arg0[-1] */
-
 typedef struct Row_818E71DC_S_800249DC_1 {
     u8 pad_00[0x10];
     s32 unk_10;
@@ -63,11 +59,6 @@ typedef struct Row_818E747C_S_80024C7C_5 {
     u32 unk_B0;
 } Row_818E747C_S_80024C7C_5;   /* (u8 *)(height4 + (u32)context) in func_80024C7C */
 
-typedef struct Row_818E747C_S_80024C7C_6_pre {
-    void * unk_00;
-    u8 pad_04[0x4];
-} Row_818E747C_S_80024C7C_6_pre;   /* the 0x8 bytes before arg0 in func_80024C7C, addressed as arg0[-1] */
-
 typedef struct {
     s16 x;
     s16 y;
@@ -81,9 +72,6 @@ typedef struct {
 } Row_818E747C_Point2;
 
 /* Draw four jittered textured strips for each node in the linked list. */
-typedef struct Row_818E786C_S_8002506C_0 {
-    void * unk_00;
-} Row_818E786C_S_8002506C_0;   /* arg0 in func_8002506C; pointer addresses record offset 0x14 */
 
 
 typedef struct Row_818E786C_S_8002506C_2 {

@@ -68,11 +68,6 @@ typedef struct S_818FF710_2 {
    /* &D_80025E80 in update_effect_particles_and_cleanup */
 
 
-typedef struct S_818FF710_7_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_818FF710_7_pre;
-
 
 
 
@@ -244,7 +239,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         }
         flight_target = parent->unk_60;
         if (flight_target != NULL) {
-            target_pos_or_step = ((S_818FF710_7_pre *)flight_target)[-1].unk_00;
+            target_pos_or_step = NODE_HEADER(flight_target)->position;
             effect->target_height = (s16) (target_pos_or_step->z.w.i
                 - (entity_height_offsets[flight_target->species] + 0x40));
             origin = ((SpriteLinkPrefixView *)parent)[-1].sprite;
@@ -333,7 +328,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                     hit_target = parent->unk_60;
                     hit_target->velocity_z.v = (hit_target->velocity_z.v | 0x100000);
                 }
-                target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
+                target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
                 motion->x.w.i = (u16) target_pos_or_step->x.w.i;
                 motion->y.w.i = (u16) target_pos_or_step->y.w.i;
                 motion->z.w.i = (u16) effect->target_height;
@@ -425,7 +420,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_position = first_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
+            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
             first_position->x.v = (s32) target_pos_or_step->x.v;
             first_position->y.v = (s32) target_pos_or_step->y.v;
             first_position->z.v = (s32) target_pos_or_step->z.v;
@@ -459,7 +454,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_position = second_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
+            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
             second_position->x.v = (s32) target_pos_or_step->x.v;
             second_position->y.v = (s32) target_pos_or_step->y.v;
             second_position->z.v = (s32) target_pos_or_step->z.v;
@@ -491,7 +486,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             third_position = third_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
+            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
             third_position->x.v = (s32) target_pos_or_step->x.v;
             third_position->y.v = (s32) target_pos_or_step->y.v;
             third_position->z.v = (s32) target_pos_or_step->z.v;
@@ -530,7 +525,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             fourth_position = fourth_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
+            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
             fourth_position->x.v = (s32) target_pos_or_step->x.v;
             fourth_position->y.v = (s32) target_pos_or_step->y.v;
             fourth_position->z.v = (s32) target_pos_or_step->z.v;

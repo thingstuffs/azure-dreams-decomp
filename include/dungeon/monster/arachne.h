@@ -334,7 +334,7 @@ s32 queue_line_packets_for_node_chain(void *initial_state, void *context, Sprite
 void count_down_lifetime_and_flag_removal(void *record_data);
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *tint);
 void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_context);
-void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *other_data);
+void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *other);
 void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, void *source_data);
 void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosition *position, SpriteFrameState *record, ActorRecord *actor);
 void finish_arachne_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

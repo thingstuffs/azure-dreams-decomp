@@ -6,10 +6,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/flash_entries.h"
 
-typedef struct S_818BD0C0_0_pre {
-    u16 unk_00;
-} S_818BD0C0_0_pre;   /* the 0x2 bytes before arg0 in update_triple_flash_effect, addressed as arg0[-1] */
-
 typedef struct S_818BD0C0_0 {
     void * unk_00;
     u16 unk_04;
@@ -38,7 +34,7 @@ void update_triple_flash_effect(void *state_arg, ObjectPosition *unused, SpriteF
         cycle_count = state->unk_04 + 1;
         state->unk_04 = cycle_count;
         if ((s16)cycle_count >= 3) {
-            ((S_818BD0C0_0_pre *)state)[-1].unk_00 |= 0x8000;
+            NODE_HEADER(state)->flags |= 0x8000;
             object_flag_block.flags = (u32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
             return;
         }

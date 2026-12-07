@@ -30,7 +30,7 @@ typedef struct S_800AAF00_2 {
 struct ActorRecord;
 
 /* Updates the object action state and applies direction data to its target. */
-void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState *target, u8 *direction_table, void *next_state) {
+void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *target, u8 *direction_table, void *next_state) {
     ActorRecord *object;
     s32 special_action;
     u8 *slot_data;
@@ -58,7 +58,7 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
             } else {
                 advance_status_timers(object);
                 object->pending_turn_updates--;
-                ((ActorRecord *)actor)->unk_8C.address = next_state;
+                actor->unk_8C.address = next_state;
 
                 return;
             }
@@ -66,7 +66,7 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
             if ((input_flags & 8) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
                 return;
             }
-            select_nearby_target_and_initialize_slot(NODE_HEADER(object), effect_param, 8, 0x300);
+            select_nearby_target_and_initialize_slot(NODE_HEADER(object), position, 8, 0x300);
             if ((try_claim_dungeon_action_slot(object) << 16) != 0) {
                 return;
             }
@@ -108,9 +108,9 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
             ((PlayerRecord *)dungeon_actor_ring_anchor)->message_actor = object;
         }
 
-        ((ActorRecord *)actor)->action_id = 0x12;
-        ((ActorRecord *)actor)->action_phase = 0;
-        ((ActorRecord *)actor)->unk_8C.address = 0;
+        actor->action_id = 0x12;
+        actor->action_phase = 0;
+        actor->unk_8C.address = 0;
         if (direction_table != 0) {
             (target->frameTable) = direction_table;
             select_sprite_entry(

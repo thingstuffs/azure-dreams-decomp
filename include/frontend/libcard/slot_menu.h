@@ -2,7 +2,7 @@
 #define FRONTEND_LIBCARD_SLOT_MENU_H
 #include "common.h"
 typedef struct CardSlotMenuState {
-    void *backdrop;
+    struct ObjectNodeHeader *backdrop;
     struct ObjectNodeHeader *slots[5];
     struct ObjectNodeHeader *command_panel;
     struct ObjectNodeHeader *slot_details;

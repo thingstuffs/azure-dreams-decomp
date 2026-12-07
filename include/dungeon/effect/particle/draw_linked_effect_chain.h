@@ -91,11 +91,6 @@ typedef struct EntityEffectSequenceBody {
     Row_819A1654_Blob12 sprite_source[2];
 } EntityEffectSequenceBody;
 
-typedef struct Row_819A1654_Task {
-    ObjectNodeHeader header;
-    EntityEffectSequenceBody effect;
-} Row_819A1654_Task;
-
 typedef struct Row_819A1654_Entity {
     u8 pad0[4];
     u16 *header;

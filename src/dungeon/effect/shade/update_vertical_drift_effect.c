@@ -5,10 +5,6 @@
 #include "dungeon/effect/shade.h"
 #include "slus.h"
 
-typedef struct S_818C2F10_0_pre {
-    u16 unk_00;
-} S_818C2F10_0_pre;   /* the 0x2 bytes before arg0 in update_vertical_drift_effect, addressed as arg0[-1] */
-
 typedef struct S_818C2F10_0 {
     void * unk_00;
     u16 unk_04;
@@ -30,7 +26,7 @@ void update_vertical_drift_effect(void *entry_arg, ObjectPosition *value_state, 
     value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(status);
     if (status->flags & 0x6000) {
-        ((S_818C2F10_0_pre *)entry)[-1].unk_00 = (u16) (((S_818C2F10_0_pre *)entry)[-1].unk_00 | 0x8000);
+        NODE_HEADER(entry)->flags = (u16) (NODE_HEADER(entry)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

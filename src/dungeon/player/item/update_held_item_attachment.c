@@ -20,7 +20,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     s32 current_y;
     s32 current_z;
     register s16 update_result;
-    DroppedItemNode *spawn_handle;
+    ObjectNodeHeader *spawn_handle;
     register s32 position_updated;
     s16 steps_left;
     u8 intensity;
@@ -101,7 +101,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
             spawn_handle = create_dropped_item_object(effect, position, visual, primary_actor_record, effect->item,
                 -1);
             if (spawn_handle != 0) {
-                entity = &spawn_handle->body;
+                entity = NODE_BODY(spawn_handle);
                 target = (PlayerRecord *)dungeon_actor_ring_anchor;
                 target->unk_124 = entity;
                 entity->item = (s32 *)&held_item_record;

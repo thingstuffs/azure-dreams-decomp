@@ -221,7 +221,7 @@ s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *pos
 }
 
 /* Classifies a record using its attached state and two position tests. */
-s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, ObjectPosition *position)
+s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPosition *position)
 {
     s32 result;
     s32 one;
@@ -229,7 +229,7 @@ s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, ObjectPosition
     s32 state_result;
     TownSpawnEntry *state;
 
-    state = record->unk_98.as_pv;
+    state = (TownSpawnEntry *)object->spawn_active;
     if (state != NULL) {
         if (!(state->flags & 1)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
@@ -254,10 +254,10 @@ s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, ObjectPosition
         (s32)(s16)(scaled_window_quad_points[8] - position->x.w.i), (s32)(s16)(scaled_window_quad_points[9] - position->y.w.i),
         (s32)(s16)(scaled_window_quad_points[0xC] - position->x.w.i), (s32)(s16)(scaled_window_quad_points[0xD] - position->y.w.i)) == 0) {
         geom_result = check_four_vector_half_turn_gaps(
-            (s16)(scaled_window_quad_points[0] - record->unk_84), (s16)(scaled_window_quad_points[1] - record->unk_86),
-            (s16)(scaled_window_quad_points[4] - record->unk_84), (s16)(scaled_window_quad_points[5] - record->unk_86),
-            (s32)(s16)(scaled_window_quad_points[8] - record->unk_84), (s32)(s16)(scaled_window_quad_points[9] - record->unk_86),
-            (s32)(s16)(scaled_window_quad_points[0xC] - record->unk_84), (s32)(s16)(scaled_window_quad_points[0xD] - record->unk_86));
+            (s16)(scaled_window_quad_points[0] - object->origin_x), (s16)(scaled_window_quad_points[1] - object->origin_y),
+            (s16)(scaled_window_quad_points[4] - object->origin_x), (s16)(scaled_window_quad_points[5] - object->origin_y),
+            (s32)(s16)(scaled_window_quad_points[8] - object->origin_x), (s32)(s16)(scaled_window_quad_points[9] - object->origin_y),
+            (s32)(s16)(scaled_window_quad_points[0xC] - object->origin_x), (s32)(s16)(scaled_window_quad_points[0xD] - object->origin_y));
         result = 2;
         if (geom_result == 0) {
             return result;
@@ -664,7 +664,7 @@ void retire_or_run_record_callback(void *object_arg, ObjectPosition *position, S
     u8 *status_ptr;
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-    if (classify_record_by_state_and_position(object_arg, position) != 0) {
+    if (classify_record_by_state_and_position(object, position) != 0) {
         unlink_scene_list_node(object_arg);
         status_ptr = object->spawn_active;
         if (status_ptr != NULL) {

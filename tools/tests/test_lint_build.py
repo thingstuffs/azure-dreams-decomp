@@ -91,6 +91,15 @@ class LintBuildTest(unittest.TestCase):
                 'src/slus/a.c': ['slus/a', 'decoded/fixture/copy'],
             })
 
+    def test_module_copies_no_row_compiles_are_units_of_their_own(self):
+        (self.root / 'config/overlays').mkdir(parents=True)
+        (self.root / 'src/slus/copy.c').write_text('int copy(void) { return 2; }\n')
+        modules = [dict(key='slus_copy', source='src/slus/copy.c'),        # no row compiles it: a unit
+                   dict(key='slus_a', source='src/slus/a.c'),              # a row already compiles it
+                   dict(key='slus_gone', source='src/slus/gone.c')]        # no file
+        (self.root / 'config/overlays/modules.json').write_text(json.dumps(dict(schema=1, modules=modules)))
+        self.assertEqual(L.units(self.root), {'src/slus/a.c': ['slus/a'], 'src/slus/copy.c': ['module:slus_copy']})
+
     def test_parser_function_global_context_options_and_private_paths(self):
         log = (f"{self.source}: In function 'a':\n"
                f'{self.root}/include/shared/inline.h:5:8: warning: bad access [-Warray-bounds=]\n'
@@ -288,6 +297,44 @@ class LintBuildTest(unittest.TestCase):
             log = (self.root / 'output' / failure['log']).read_text()
             self.assertIn('absent.h', log)
             self.assertNotIn(str(self.root), log)
+
+    def test_recorded_failures_pass_and_new_ones_fail(self):
+        failure = dict(tu='src/slus/copy.c', mode='m32', phase='syntax', first_error="src/slus/copy.c:3: static after extern")
+        summary = dict(self.summary(), failed_jobs=1)
+        record = L.baseline_record(summary, [dict(failure, log='x', returncode=1)])
+        self.assertEqual(record['known_failures'], [failure])
+        self.assertEqual(L.check_baseline(summary, record, [failure]), [])
+        self.assertEqual(L.check_baseline(summary, record), [])                 # by count when the list is not given
+        other = dict(failure, first_error='src/slus/copy.c:3: another error')
+        self.assertTrue(L.check_baseline(summary, record, [other]))           # the same job failing another way
+        self.assertTrue(L.check_baseline(dict(summary, failed_jobs=2), record,
+                                         [failure, dict(failure, mode='m64')]))
+        self.assertTrue(L.check_baseline(summary, L.baseline_record(summary), [failure]))
+
+    @unittest.skipUnless(shutil.which('gcc'), 'GCC is required for the integration test')
+    def test_record_failures_writes_a_truthful_baseline_and_check_reports_only_new_failures(self):
+        # a unit that defines a routine static after an extern declaration fails in every job (a module copy case)
+        self.source.write_text('extern int a(void);\nstatic int a(void) { return 1; }\nint b(void *p) { return (int)p; }\n')
+        baseline = self.root / 'baseline.json'
+        baseline.write_text('keep this baseline\n')
+        result = self.cli('--baseline', str(baseline), '--write-baseline')
+        self.assertEqual(result.returncode, 1, result.stderr)                  # unchanged without the flag
+        self.assertEqual(baseline.read_text(), 'keep this baseline\n')
+        result = self.cli('--baseline', str(baseline), '--write-baseline', '--record-failures')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('4 failed compiler job(s) recorded in the baseline', result.stdout)
+        recorded = json.loads(baseline.read_text())
+        self.assertEqual(len(recorded['known_failures']), 4)
+        self.assertEqual(recorded['by_class']['-Wpointer-to-int-cast'], 1)
+        result = self.cli('--baseline', str(baseline), '--check')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Baseline check passed', result.stdout)
+        result = self.cli('--baseline', str(baseline), '--check', '--record-failures')
+        self.assertEqual(result.returncode, 2)                                 # the flag goes with --write-baseline
+        self.source.write_text('#include "absent.h"\nextern int a(void);\nstatic int a(void) { return 1; }\n')
+        result = self.cli('--baseline', str(baseline), '--check')
+        self.assertEqual(result.returncode, 1, result.stderr)                  # the same jobs now fail another way
+        self.assertIn('compiler jobs failed', result.stderr)
 
 
 if __name__ == '__main__':

@@ -49,11 +49,6 @@ s32 list_menu_linked_actor_records(void **records);
 s32 get_familiar_menu_state_mask(void);
 s32 count_menu_familiars(void);
 
-typedef struct MenuEntryObject {
-    ObjectNodeHeader node;
-    ShopFirstCallbackObject state;
-} MenuEntryObject;
-
 s32 prepare_menu_entries(ShopFirstCallbackObject *state, s32 count);
 ItemMenuPart *link_menu_entries(ItemMenuPart **entries);
 void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
@@ -61,8 +56,8 @@ void invoke_menu_callback(ShopFirstCallbackObject *state);
 struct CardDisplayNode;
 int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct CardDisplayNode *node);
 void release_null_terminated_entries(u16 **resources);
-MenuEntryObject *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
-void release_menu_entry_object(MenuEntryObject *object);
+ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
+void release_menu_entry_object(ObjectNodeHeader *object);
 ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode);
 ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 position);
 
@@ -83,11 +78,6 @@ typedef struct CachedItemList {
     s32 mode;
 } CachedItemList;
 
-typedef struct CachedItemListNode {
-    ObjectNodeHeader header;
-    CachedItemList list;
-} CachedItemListNode;
-
 /* A retry returns zero while waiting, one on success, or the allocated node address. */
 typedef ObjectNodeHeader *CachedMenuRetryResult;
 
@@ -98,7 +88,7 @@ typedef struct MenuPanelState {
     s32 step;
     s32 repeat_delay;
     s32 enabled;
-    CachedItemListNode *owner;
+    ObjectNodeHeader *owner;
     CachedItemList *list;
     s32 visible_count;
     s32 last_visible_page;
@@ -114,14 +104,9 @@ typedef struct MenuPanelState {
 } MenuPanelState;
 
 
-typedef struct CachedItemDisplayNode {
-    ObjectNodeHeader header;
-    MenuPanelState state;
-} CachedItemDisplayNode;
-
 void position_item_menu_side_indicators(ItemMenuPart **parts);
-CachedItemDisplayNode *create_item_display(ObjectNodeHeader *owner);
-CachedItemDisplayNode *create_open_item_display(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner);
 void update_item_page_bounds(MenuPanelState *display);
 CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display);
 CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display);
@@ -140,8 +125,8 @@ void position_item_cursors(MenuPanelState *display);
 void populate_item_icons(MenuPanelState *display);
 void refresh_item_page(MenuPanelState *display);
 void redraw_item_selection(MenuPanelState *display);
-void initialize_item_request(MenuPanelState *display, CachedItemListNode *owner);
-void configure_item_display(MenuPanelState *display, CachedItemListNode *owner);
+void initialize_item_request(MenuPanelState *display, ObjectNodeHeader *owner);
+void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner);
 s32 prepare_item_parts(MenuPanelState *display, s32 count);
 ItemMenuPart *link_item_display_entries(ItemMenuPart **entries);
 

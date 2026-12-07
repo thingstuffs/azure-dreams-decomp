@@ -13,40 +13,13 @@ struct ObjectPosition;
 #include "dungeon/monster/glacier.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad0[0x1a];
-    u16 angle_copy;
-    s16 angle_index;
-    u8 pad1e[0xa];
-    void *owner;
-    s32 field2c;
-    void *field30;
-    u8 pad34[0x18];
-    s8 tile_x;
-    s8 tile_y;
-} BlockObject;
 
 typedef struct {
     u8 bytes[12];
 } Copy12;
 
-typedef struct {
-    u8 pad0[0xc];
-    void *child;
-} SecondaryObject;
 
-typedef struct {
-    u8 pad0[0x24];
-    u8 x24;
-    u8 y25;
-} SecondaryChild;
 
-typedef struct {
-    u8 pad0[0x14];
-    u32 flags14;
-    u8 pad18[4];
-    u32 flags1c;
-} SecondaryBlock;
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -54,22 +27,22 @@ typedef struct {
 /* Creates an object offset from the origin in the owner's facing direction and links its secondary object. */
 void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *allocated;
-    BlockObject *block;
+    GlacierPushEffectBody *block;
     ObjectPosition *payload;
     SpriteFrameState *child;
     s32 mode;
     u8 secondary_x;
     u8 secondary_y;
-    SecondaryChild *secondary_child;
-    SecondaryBlock *secondary_block;
-    SecondaryObject *secondary;
+    SpriteFrameState *secondary_child;
+    ActorRecord *secondary_block;
+    ObjectNodeHeader *secondary;
 
     allocated = allocate_flagged_object_node(0x212);
     if (allocated != 0) {
         block = NODE_BODY(allocated);
         block->owner = owner;
-        block->field30 = 0;
-        block->field2c = 0;
+        block->secondary = 0;
+        block->primary = 0;
         allocated->update_callback = glacier_object_callback_2;
         register_node(allocated, project_sprite_chain);
         child = allocated->sprite;
@@ -89,7 +62,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         payload->z.v = sample_terrain_surface_height((u16)payload->x.w.i, ((u16)(payload->y.w.i)),
             position->z.w.i - 0x20) << 0x10;
         block->angle_copy = owner->facing;
-        block->angle_index = (owner->facing >> 9) & 7;
+        block->direction = (owner->facing >> 9) & 7;
         child = allocated->sprite;
         child->scale_x = 0x2400;
         child->scale_y = 0x1c00;
@@ -99,14 +72,14 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         *(Copy12 *)((u8 *)allocated + 0x54) = *(Copy12 *)D_8017612C;
         child->source = (u8 *)allocated + 0x54;
         secondary = find_eligible_actor_on_tile(owner, (u16)(s8)block->tile_x, (u16)(s8)block->tile_y, payload->z.w.i);
-        block->field30 = secondary;
+        block->secondary = secondary;
         if (secondary != 0) {
-            secondary_block = (SecondaryBlock *)((u8 *)secondary + 0x20);
-            secondary_child = secondary->child;
+            secondary_block = NODE_BODY(secondary);
+            secondary_child = secondary->sprite;
             secondary_block->flags14 |= 0x100000;
-            secondary_x = secondary_child->x24;
-            secondary_y = secondary_child->y25;
-            if (secondary_block->flags1c & ACTOR_PLAYER_SIDE) {
+            secondary_x = secondary_child->tile_x;
+            secondary_y = secondary_child->tile_y;
+            if (secondary_block->flags1C & ACTOR_PLAYER_SIDE) {
                 mode = 0x300;
             } else {
                 mode = 0x3000;

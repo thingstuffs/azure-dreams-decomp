@@ -500,6 +500,251 @@ class RecordFloorsTest(unittest.TestCase):
             self.assertEqual([json.loads(l)['name'] for l in led.read_text().splitlines()], ['gone'])
 
 
+class ProbeAgreementTests(unittest.TestCase):
+    """A neutral probe is not agreement when the spellings disagree in kind, and a site no recipe compiles is not
+    dropped when it declares another text."""
+    S32, U16, VOID = ('s32', 0, 'int'), ('u16', 0, 'int'), ('void', 0, 'void')
+    VP, ACTOR, SPRITE = ('void', 1, 'ptr'), ('struct Actor', 1, 'ptr'), ('struct Sprite', 1, 'ptr')
+    DEF = dict(path='src/slus/code.c', proto='void f(s32 v)', ret='void', params='s32 v', arity=1)
+
+    def site(self, path, keys, **kw):
+        out = dict(path=path, is_def=False, calibrated=True, results={'D': 'neutral', 'par_D': 'neutral'},
+                   keys=keys)
+        out.update(kw)
+        return out
+
+    def test_kind_clash(self):
+        self.assertIn('a pointer and an integer', K.kind_clash((self.VOID, (self.VP,), False),
+                                                             (self.VOID, (self.S32,), False)))
+        self.assertIn('two record pointer types', K.kind_clash((self.VOID, (self.ACTOR,), False),
+                                                             (self.VOID, (self.SPRITE,), False)))
+        self.assertIn('return', K.kind_clash((self.S32, (), False), (self.VP, (), False)))
+        self.assertIsNone(K.kind_clash((self.VOID, (self.VP,), False), (self.VOID, (self.ACTOR,), False)))
+        self.assertIsNone(K.kind_clash((self.VOID, (self.U16,), False), (self.VOID, (self.S32,), False)))
+        self.assertIsNone(K.kind_clash((self.VOID, (self.VP,), False), (self.S32, (self.VP,), False)))
+
+    def test_pointer_into_integer_formal_is_not_unified(self):
+        definition = dict(self.DEF, key=(self.VOID, (self.S32,), False))
+        sites = [dict(path='src/slus/code.c', is_def=True, calibrated=True, results={'D': 'neutral'}, keys=[]),
+                 self.site('src/town/shop/ease.c', [(self.VOID, (self.VP,), False)]),
+                 self.site('src/frontend/clear.c', [(self.VOID, (self.S32,), False)])]
+        d = K.decide('f', 'include/slus.h', definition, sites)
+        self.assertEqual((d['status'], d['floor_class']), ('refused', 'pointer_kind'))
+        self.assertEqual([(b['path'], b['reason']) for b in d['blocking']], [('src/town/shop/ease.c', 'pointer_kind')])
+        self.assertIn('parameter 1: a pointer and an integer', d['blocking'][0]['detail'])
+
+    def test_two_record_pointer_types_are_not_unified(self):
+        definition = dict(self.DEF, proto='void f(Actor *a)', params='Actor *a', key=(self.VOID, (self.ACTOR,), False))
+        d = K.decide('f', 'include/a.h', definition, [self.site('src/b.c', [(self.VOID, (self.SPRITE,), False)])])
+        self.assertEqual(d['floor_class'], 'pointer_kind')
+
+    def test_site_no_recipe_compiles_is_dropped_only_when_it_agrees(self):
+        key = (self.VOID, (self.S32,), False)
+        definition = dict(self.DEF, key=key)
+        built = self.site('src/town/a.c', [key])
+        same = dict(path='src/engine/b.c', is_def=False, unbuilt=True, keys=[key])
+        none = dict(path='src/engine/c.c', is_def=False, unbuilt=True, keys=[])
+        d = K.decide('f', 'include/a.h', definition, [built, same, none])
+        self.assertEqual(d['status'], 'unified')
+        other = dict(path='src/engine/d.c', is_def=False, unbuilt=True, keys=[(self.S32, (self.S32,), False)])
+        d = K.decide('f', 'include/a.h', definition, [built, same, other])
+        self.assertEqual((d['status'], d['floor_class']), ('refused', 'unprobeable'))
+        self.assertEqual([b['path'] for b in d['blocking']], ['src/engine/d.c'])
+        self.assertEqual(d['unbuilt'], ['src/engine/b.c', 'src/engine/d.c'])
+
+    def test_definition_placed_in_several_images_is_held(self):
+        from types import SimpleNamespace as NS
+        info = NS(name='f', owner='include/a.h', definitions=[NS(path='src/town/a.c', static=False)],
+                  header_users=[], sites=[], row=NS(kind=''))
+        v = V.Solver.__new__(V.Solver)
+        v.census = NS(info=lambda n: info)
+        v.slus_headers, v.slus_compare, v.workers, v.log, v.sdk = set(), False, 1, (lambda m: None), {}
+        v.facts = NS(summary=lambda n: {})
+        v.plan_name = lambda i: (dict(self.DEF, path='src/town/a.c'), [])
+        v.containers = {'src/town/a.c': {'TOWN_TOWN', 'MAIN_MAIN'}}
+        d, = v.solve(['f'])
+        self.assertEqual((d['status'], d['floor_class'], d['reason']),
+                         ('refused', 'name_hold', 'defined_in_several_images:MAIN_MAIN,TOWN_TOWN'))
+        v.containers = {'src/town/a.c': {'TOWN_TOWN'}}
+        self.assertEqual(v.solve(['f'])[0]['reason'], 'no_probed_site')
+
+    def test_recipe_index_reads_containers_of_placed_copies(self):
+        with tempfile.TemporaryDirectory() as root:
+            st = Path(root) / 'build/.state'
+            (st / 'images').mkdir(parents=True)
+            (st / 'recipes').mkdir()
+            (st / 'images/town.json').write_text(json.dumps(dict(container='disc/TOWN_TOWN.BIN',
+                                                                 units=[dict(recipe='r1'), dict(recipe='r2')])))
+            (st / 'images/main.json').write_text(json.dumps(dict(container='disc/MAIN_MAIN.BIN',
+                                                                units=[dict(recipe='r3')])))
+            (st / 'recipes/r1.json').write_text(json.dumps(dict(source='src/a.c', wrapper='x/cc.sh')))
+            (st / 'recipes/r2.json').write_text(json.dumps(dict(source='build/copy.c', wrapper='x/cc.sh',
+                                                                projection=dict(owner='src/b.c'))))
+            (st / 'recipes/r3.json').write_text(json.dumps(dict(source='build/copy2.c', wrapper='x/cc.sh',
+                                                                projection=dict(owner='src/a.c'))))
+            containers = {}
+            by_source, _ = V.recipe_index(root, containers)
+            self.assertEqual(dict(by_source), {'src/a.c': ['r1']})
+            self.assertEqual(containers, {'src/a.c': {'TOWN_TOWN', 'MAIN_MAIN'}, 'src/b.c': {'TOWN_TOWN'}})
+
+
+class ReviewedFloorTests(unittest.TestCase):
+    """The solver never drops or replaces a floor row carrying reviewed evidence unless a flag names it."""
+    SD = dict(name='SD_Call', owner='include/slus.h', status='partial', floor_class='phantom_arguments',
+              reason='settled town callers use the one-argument form',
+              arity_evidence=[dict(args=2, path='src/town/b.c', outcome='held')],
+              arity_route=dict(route='hold_unproven_arity'), settlements=['src/town/a.c'],
+              blocking=[dict(path='src/town/b.c', reason='unproven_arity_no_production_recipe')],
+              evidence=dict(tool='tools/typing/sig_solver.py'))
+    PLAIN = dict(name='plain', owner='include/a.h', status='refused', floor_class='param_width', reason=None,
+                 blocking=[], evidence=dict(tool='tools/typing/sig_solver.py'))
+    HAND = dict(name='hand', owner='include/a.h', status='partial', floor_class='pointer_kind', reason='review',
+                blocking=[], evidence=dict(tool='Source declaration review'))
+
+    def run_floors(self, decisions, **kw):
+        import contextlib
+        import io
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = self.root = Path(holder.name)
+        led = root / 'ledger/prototype_floors.jsonl'
+        led.parent.mkdir(parents=True)
+        led.write_text(''.join(json.dumps(r) + '\n' for r in (self.SD, self.PLAIN, self.HAND)))
+        dec = root / 'decisions.json'
+        dec.write_text(json.dumps(dict(header='include/slus.h', tree=None, decisions=decisions)))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            V.record_floors(root, dec, None, **kw)
+        target = kw.get('output') or led
+        return {json.loads(l)['name']: json.loads(l) for l in Path(target).read_text().splitlines()}, out.getvalue()
+
+    def refused(self, name):
+        return dict(name=name, owner='include/slus.h', status='refused', floor_class='unprobeable',
+                    definition=dict(path='src/slus/code.c', proto='short SD_Call(int flags)'), abi={},
+                    blocking=[dict(path='src/x.c', reason='unprobeable:no_recipe')], partitions=[])
+
+    def test_reviewed_rows(self):
+        self.assertEqual(V.reviewed(self.SD), ['arity_evidence', 'arity_route', 'settlements', 'reason'])
+        self.assertEqual(V.reviewed(self.HAND), ['reason', 'evidence.tool'])
+        self.assertEqual(V.reviewed(dict(self.PLAIN, status='partial', reason='Current tree: a review note')), ['reason'])
+        self.assertEqual(V.reviewed(self.PLAIN), [])
+
+    def test_reviewed_row_is_not_replaced_or_dropped(self):
+        rows, out = self.run_floors([self.refused('SD_Call'), dict(name='hand', status='unified'),
+                                     dict(name='plain', status='unified')], drop_unified=True)
+        self.assertEqual(rows['SD_Call'], self.SD)
+        self.assertEqual(rows['hand'], self.HAND)
+        self.assertNotIn('plain', rows)                       # the solver's own row goes as before
+        self.assertIn('kept reviewed floor SD_Call (arity_evidence, arity_route, settlements, reason): the solver says '
+                      'refused unprobeable; pass --replace-reviewed SD_Call', out)
+        self.assertIn('kept reviewed floor hand (reason, evidence.tool): the solver says unified', out)
+
+    def test_flag_names_the_row(self):
+        rows, _ = self.run_floors([self.refused('SD_Call'), dict(name='hand', status='unified')],
+                                  drop_unified=True, replace_reviewed={'SD_Call', 'hand'})
+        self.assertEqual(rows['SD_Call']['floor_class'], 'unprobeable')
+        self.assertNotIn('settlements', rows['SD_Call'])
+        self.assertNotIn('hand', rows)
+
+    def test_output_leaves_the_ledger_alone(self):
+        out = tempfile.TemporaryDirectory()
+        self.addCleanup(out.cleanup)
+        target = Path(out.name) / 'floors.jsonl'
+        rows, _ = self.run_floors([dict(name='plain', status='unified')], drop_unified=True, output=target)
+        self.assertNotIn('plain', rows)                                       # the output has the verdict
+        ledger = self.root / 'ledger/prototype_floors.jsonl'                  # the tree's ledger is untouched
+        self.assertIn('"plain"', ledger.read_text())
+
+
+class RefreshReviewedTests(unittest.TestCase):
+    """--refresh-reviewed: a reviewed row whose name still disagrees keeps everything the review wrote; only its
+    blocking entries are re-derived, each with the declaration cell the ledger integrity check reads."""
+    ROW = dict(name='probe', owner='include/item.h', status='partial', floor_class='pointer_kind',
+               reason='Two monsters still declare an integer result where the definition returns a pointer.',
+               abi=dict(arity=[4], returns=['value'], args_set_up={'4': 681}),
+               arity_evidence=[dict(args=4, path='src/m/a.c')],
+               definition=dict(path='src/item/probe.c', proto='void *probe(void *e, s32 x)'),
+               blocking=[dict(declaration='include/m/gone.h', is_def=False, path='src/m/a.c', reason='pointer_kind',
+                              spelling='s32 probe(void *, s32)')],
+               evidence=dict(tool='tools/typing/sig_solver.py', header='include/item.h', tree=None),
+               schema='azure-clean.prototype-floor.v1')
+
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = self.root = Path(holder.name)
+        for d in ('include/m', 'src/m', 'ledger'):
+            (root / d).mkdir(parents=True)
+        (root / 'include/m/t.h').write_text('typedef int s32;\ntypedef unsigned char u8;\n'
+                                             's32 probe(void *e, u8 x);\n')
+        (root / 'src/m/t.c').write_text('#include "m/t.h"\nvoid g(void) { probe(0, 1); }\n')
+        (root / 'ledger/prototype_floors.jsonl').write_text(json.dumps(self.ROW, sort_keys=True) + '\n')
+
+    def decision(self, **kw):
+        d = dict(name='probe', owner='include/item.h', status='refused', floor_class='pointer_kind', abi={},
+                 definition=dict(path='src/item/probe.c', proto='void *probe(void *e, s32 x)'), partitions=[],
+                 blocking=[dict(path='src/m/t.c', is_def=False, reason='pointer_kind', spelling='s32 probe(void *e, u8 x)')])
+        d.update(kw)
+        return d
+
+    def run_floors(self, decisions, **kw):
+        import contextlib
+        import io
+        dec = self.root / 'decisions.json'
+        dec.write_text(json.dumps(dict(header='include/item.h', tree=None, decisions=decisions)))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            V.record_floors(self.root, dec, None, **kw)
+        rows = [json.loads(l) for l in (self.root / 'ledger/prototype_floors.jsonl').read_text().splitlines()]
+        return {r['name']: r for r in rows}, out.getvalue()
+
+    def test_refresh_keeps_reviewed_fields_and_writes_declaration_cells(self):
+        rows, out = self.run_floors([self.decision()], refresh_reviewed={'probe'})
+        row = rows['probe']
+        self.assertIn('refreshed reviewed floor probe: 1 blocking entries re-derived', out)
+        self.assertEqual({k: v for k, v in row.items() if k != 'blocking'},
+                         {k: v for k, v in self.ROW.items() if k != 'blocking'})
+        self.assertEqual(row['blocking'], [dict(declaration='include/m/t.h', is_def=False, path='src/m/t.c',
+                                                reason='pointer_kind', spelling='s32 probe(void *e, u8 x)')])
+
+    def test_the_entry_form_is_one_the_integrity_check_accepts(self):
+        rows, _ = self.run_floors([self.decision()], refresh_reviewed={'probe'})
+        sys.path.insert(0, str(HERE.parent / 'lint'))
+        import decl_agreement as D
+        import ledger_integrity as I
+        before = I.floor_blocking([self.ROW], I.Texts(self.root), D.scalar_aliases(self.root))
+        after = I.floor_blocking([rows['probe']], I.Texts(self.root), D.scalar_aliases(self.root))
+        self.assertEqual([r['status'] for r in before], ['nofile'])
+        self.assertEqual([r['status'] for r in after], ['ok'])
+        # a fresh refusal row (not a refresh) gets the cell too
+        (self.root / 'ledger/prototype_floors.jsonl').write_text('')
+        rows, _ = self.run_floors([self.decision(name='probe')])
+        self.assertEqual(rows['probe']['blocking'][0]['declaration'], 'include/m/t.h')
+        self.assertEqual([r['status'] for r in I.floor_blocking([rows['probe']], I.Texts(self.root),
+                                                                D.scalar_aliases(self.root))], ['ok'])
+
+    def test_refresh_refuses_a_unified_name(self):
+        rows, out = self.run_floors([dict(name='probe', status='unified')], refresh_reviewed={'probe'},
+                                    drop_unified=True)
+        self.assertEqual(rows['probe'], self.ROW)
+        self.assertIn('refresh refused probe: the solver says unified: a drop needs its own proof', out)
+
+    def test_refresh_refuses_another_kind(self):
+        d = self.decision(floor_class='return_width',
+                          blocking=[dict(path='src/m/t.c', is_def=False, reason='return_width',
+                                         spelling='s32 probe(void *e, u8 x)')])
+        rows, out = self.run_floors([d], refresh_reviewed={'probe'})
+        self.assertEqual(rows['probe'], self.ROW)
+        self.assertIn('the re-derived disagreement is return_width; the row describes pointer_kind', out)
+
+    def test_refresh_refuses_a_spelling_no_file_declares(self):
+        d = self.decision(blocking=[dict(path='src/m/t.c', is_def=False, reason='pointer_kind',
+                                         spelling='s32 probe(void *e, s32 x, s32 y)')])
+        rows, out = self.run_floors([d], refresh_reviewed={'probe'})
+        self.assertEqual(rows['probe'], self.ROW)
+        self.assertIn('no file declares the re-derived spelling for src/m/t.c', out)
+
+
 class FloorRecordTests(unittest.TestCase):
     def test_resolve_keeps_knr_classification(self):
         prev = dict(name='f', owner='include/a.h', status='partial', floor_class='knr_call', reason='K&R call',

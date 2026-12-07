@@ -9,7 +9,7 @@
 void init_unit_scale_record(Rec_D_80081FDC *state, s32 initialValue) {
     state->unk_00 = 1;
     state->unk_04 = initialValue;
-    state->unk_08 = 0;
+    state->rotation_x = 0;
     state->unk_0A = 0;
     state->unk_0C = 0;
     state->unk_10 = 0;

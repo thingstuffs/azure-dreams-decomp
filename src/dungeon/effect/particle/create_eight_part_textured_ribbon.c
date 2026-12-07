@@ -11,11 +11,6 @@
 #include "sdk/memory.h"
 
 
-typedef struct S_801690D8_6 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_801690D8_6;   /* arg0_work in create_eight_part_textured_ribbon */
-
 extern u8 ribbon_vertices[96];
 
 typedef struct S_801690D8_8 {
@@ -53,7 +48,7 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
     SpriteFrameState *appearance;
     EightPartTexturedRibbonBody *effect;
     ObjectNodeHeader *object;
-    S_801690D8_6 *heading_source;
+    ActorRecord *heading_source;
     s32 *directions;
     u16 *side_direction;
     u8 *vertex_table;
@@ -99,18 +94,18 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
             effect->unk_82 = 0U;
             effect->unk_86 = 0U;
             effect->unk_80 = 0U;
-            effect->unk_74 = (u16) ((*(s16 *)((u8 *)directions + ((((u16) heading_source->unk_2A
+            effect->unk_74 = (u16) ((*(s16 *)((u8 *)directions + (((heading_source->facing
                 >> 7) & 0x1C)))) * 0xF);
-            effect->unk_7A = (u16) ((*(s16 *)((u8 *)directions + ((((u16) heading_source->unk_2A
+            effect->unk_7A = (u16) ((*(s16 *)((u8 *)directions + (((heading_source->facing
                 >> 7) & 0x1C)))) * 0xF);
-            effect->unk_76 = (u16) ((s16) *(u16 *)(((s8 *) directions + (((u16) heading_source->unk_2A >> 7) & 0x1C))
+            effect->unk_76 = (u16) ((s16) *(u16 *)(((s8 *) directions + ((heading_source->facing >> 7) & 0x1C))
                 + 2) * 0xF);
-            effect->unk_7C = (u16) ((s16) *(u16 *)(((s8 *) directions + (((u16) heading_source->unk_2A >> 7) & 0x1C))
+            effect->unk_7C = (u16) ((s16) *(u16 *)(((s8 *) directions + ((heading_source->facing >> 7) & 0x1C))
                 + 2) * 0xF);
             prev_segment = segment - 1;
-            effect->side_step_x = (*(s16 *)((u8 *)directions + (((((s32) (heading_source->unk_2A << 0x10) >> 0x19)
+            effect->side_step_x = (*(s16 *)((u8 *)directions + (((((s32) ((u16)heading_source->facing << 0x10) >> 0x19)
                 + 6) & 7) << 2))) * 0x3333;
-            side_direction = (u16 *)((s8 *)directions + (((((s32) (heading_source->unk_2A << 0x10) >> 0x19) + 6) & 7)
+            side_direction = (u16 *)((s8 *)directions + (((((s32) ((u16)heading_source->facing << 0x10) >> 0x19) + 6) & 7)
                 << 2));
             effect->side_step_y = (s32) ((s16) side_direction[1] * 0x3333);
             prev_tip_x = effect->side_step_x * prev_segment;

@@ -94,8 +94,26 @@ def native_flags(port, root, compiler_id='gcc'):
     return flags
 
 
+MODULES = 'config/overlays/modules.json'
+
+
+def module_sources(root):
+    """{source: ['module:<key>', ...]} for the overlay module sources config/overlays/modules.json names whose
+    file exists.  A module copy compiles its members' code as one file of its own, which no ledger row names."""
+    path = Path(root) / MODULES
+    if not path.is_file():
+        return {}
+    result = collections.defaultdict(list)
+    for module in json.loads(path.read_text()).get('modules', []):
+        source = module.get('source')
+        if source and (Path(root) / source).is_file():
+            result[source].append('module:' + module['key'])
+    return dict(result)
+
+
 def units(root):
-    """Enumerate source files and the ordinary and decoded rows they supply."""
+    """Enumerate source files and the ordinary, decoded and module rows they supply.  A module source that a
+    ledger or decoded row already compiles adds nothing; one that none compiles is a unit of its own."""
     result = collections.defaultdict(list)
     for row in source_layout.registry(root).values():
         if row.get('source_row'):
@@ -105,6 +123,9 @@ def units(root):
             result[source].append(row['id'])
     for row in decoded_rows(root):
         result[row['source']].append(row['id'])
+    for source, ids in module_sources(root).items():
+        if source not in result:
+            result[source] = ids
     return dict(sorted(result.items()))
 
 
@@ -228,17 +249,41 @@ def counts(findings, unlisted=None):
         unlisted_by_class=dict(unlisted or {}))
 
 
-def baseline_record(summary):
-    return {key: summary[key] for key in (
+def failure_key(failure):
+    """A failed compiler job as the baseline records it: unit, mode, phase and the first error."""
+    return dict(tu=failure['tu'], mode=failure['mode'], phase=failure['phase'], first_error=failure['first_error'])
+
+
+def baseline_record(summary, failures=()):
+    """The baseline of a complete census.  `failures` (written only with --record-failures) lists the compiler
+    jobs that failed on the census's tree, so that a later --check fails only on a job that newly fails (or now
+    fails with another first error); their warnings are counted as the failing compile printed them."""
+    record = {key: summary[key] for key in (
         'schema_version', 'compiler', 'units', 'compiler_jobs', 'modes', 'phases', 'flags',
         'by_class', 'by_subsystem', 'by_mode', 'normalized_findings', 'untagged_by_class')}
+    if failures:
+        record['known_failures'] = sorted((failure_key(f) for f in failures),
+                                          key=lambda f: (f['tu'], f['mode'], f['phase']))
+    return record
 
 
-def check_baseline(summary, baseline):
-    """Refuse incomparable coverage as well as any increased warning class."""
+def new_failures(failures, baseline):
+    """The failed jobs a baseline does not record as failing (with the same first error)."""
+    known = {tuple(sorted(f.items())) for f in (baseline or {}).get('known_failures') or ()}
+    return [f for f in failures if tuple(sorted(failure_key(f).items())) not in known]
+
+
+def check_baseline(summary, baseline, failures=None):
+    """Refuse incomparable coverage as well as any increased warning class.  A failed compiler job is a problem
+    unless the baseline records that job as failing with the same first error (`failures`: this census's failed
+    jobs; without it only their number is known and must not exceed the recorded number)."""
     problems = []
-    if summary['limited'] or summary['failed_jobs']:
-        problems.append('baseline requires a complete census with zero failed compiler jobs')
+    if failures is None:
+        unrecorded = max(0, summary['failed_jobs'] - len((baseline or {}).get('known_failures') or ()))
+    else:
+        unrecorded = len(new_failures(failures, baseline))
+    if summary['limited'] or unrecorded:
+        problems.append('baseline requires a complete census with no failed compiler job it does not record')
     for key in ('schema_version', 'compiler', 'units', 'compiler_jobs', 'modes', 'phases', 'flags'):
         if baseline.get(key) != summary[key]:
             problems.append(f'baseline {key} differs; review before recording a new baseline')
@@ -294,9 +339,14 @@ def main(argv=None):
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('--check', action='store_true', help='fail on any class increase above --baseline')
     actions.add_argument('--write-baseline', action='store_true', help='record a reviewed full census at --baseline')
+    parser.add_argument('--record-failures', action='store_true',
+                        help='with --write-baseline: also write a census whose compiler jobs fail, recording each failed '
+                             'job (unit, mode, phase, first error) in the baseline; --check then fails only on new ones')
     args = parser.parse_args(argv)
     if args.only and (args.check or args.write_baseline):
         parser.error('--only cannot check or write a baseline')
+    if args.record_failures and not args.write_baseline:
+        parser.error('--record-failures goes with --write-baseline')
     root, port, out = args.root.resolve(), args.port.resolve(), args.out.resolve()
     try:
         if not (root / 'ledger/rows.jsonl').is_file():
@@ -365,11 +415,15 @@ def main(argv=None):
                    source_repairs_applied=False, **totals)
     (out / 'lint_summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(format_summary(summary) if args.summary else format_summary(summary).splitlines()[0])
-    problems = check_baseline(summary, baseline) if args.check else []
-    if failures:
+    problems = check_baseline(summary, baseline, failures) if args.check else []
+    unrecorded = new_failures(failures, baseline) if args.check else failures
+    if unrecorded and not (args.write_baseline and args.record_failures):
         problems.append('compiler jobs failed; see lint_compile_failures.tsv and failed_logs/')
-    if args.write_baseline and not failures:
-        args.baseline.write_text(json.dumps(baseline_record(summary), indent=2) + '\n')
+    elif failures:
+        print(f'{len(failures)} failed compiler job(s) '
+              + ('recorded in the baseline' if args.write_baseline else 'that the baseline records as failing'))
+    if args.write_baseline and (not failures or args.record_failures):
+        args.baseline.write_text(json.dumps(baseline_record(summary, failures), indent=2) + '\n')
         print('Baseline written: ' + str(args.baseline))
     for problem in problems:
         print(problem, file=sys.stderr)

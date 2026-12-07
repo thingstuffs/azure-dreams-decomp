@@ -429,7 +429,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
                     s32 flags_or_page;
                     s32 object_or_state;
 
-                    ((S_8002520C_0_pre *)menu)[-1].unk_00 = (u16) (((S_8002520C_0_pre *)menu)[-1].unk_00 | 0x8000);
+                    NODE_HEADER(menu)->flags = (u16) (NODE_HEADER(menu)->flags | NODE_REMOVE);
                     flags_or_page = ((S_8002520C_17 *)side_ptr)->unk_14A0;
                     object_or_state = (s32) menu->unk_08;
                     object_or_flags = flags_or_page | 0x8000;
@@ -557,8 +557,7 @@ void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, Spr
         return;
     }
 
-    owner = state->unk_58;
-    owner = ((S_80025A14_4_pre *)owner)[-1].unk_00;
+    owner = NODE_HEADER(state->unk_58)->sprite;
     direction = ((((S_80025A14_4 *)owner)->unk_1A + 0x500) >> 9) & 7;
     if (state->unk_46 != direction) {
         state->unk_46 = direction;

@@ -43,13 +43,15 @@ typedef struct {
     ActorRecord *actor;
 } CL_CC5000_8017087C_Body;
 
-typedef struct CL_CC5000_80170920_S_80170920_0 {
+/* Body of the grow-then-shrink effect: phase 0 grows and brightens, 1 sets the fade state, 2 shrinks and fades;
+ * the node is removed when the timer reaches zero. */
+typedef struct ExpandShrinkEffectBody {
     u8 pad_00[0x1C];
-    s16 unk_1C;
+    s16 phase;
     u8 pad_1E[0x6];
-    s16 unk_24;
-    s16 unk_26;
-} CL_CC5000_80170920_S_80170920_0;   /* arg0 in update_growing_rotating_fade_slot_d */
+    s16 timer;
+    s16 duration;
+} ExpandShrinkEffectBody;
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -192,53 +194,12 @@ typedef struct CL_CC5000_8017102C_S_8017102C_3 {
 
 /* Run this action and restore the main state CL_CC5000_80172944_handler after completion. */
 
-typedef struct CL_CC5000_801729A8_S_801729A8_0 {
-    u8 pad_00[0x8C];
-    void (*unk_8C)(CL_CC5000_8017102C_S_8017102C_0 *, void *, CL_CC5000_8017102C_S_8017102C_2 *, ActorRecord *);
-    u8 pad_90[0xB];
-    u8 phase;
-} CL_CC5000_801729A8_S_801729A8_0;   /* arg0 in update_block_attack_slot_d */
-
 
 /* Advances a timed actor animation and performs its completion cleanup. */
 
 
 
 
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_4 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    void *unk_0C;
-    void *unk_10;
-    u8 pad_14[0x8];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    void *unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x4];
-    s8 unk_72;
-    s8 unk_73;
-} CL_CC5000_80172BCC_S_func_80C953CC_4;
-
-
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_6 {
-    u8 pad_00[0x24];
-    s16 unk_24;
-    s16 unk_26;
-} CL_CC5000_80172BCC_S_func_80C953CC_6;
-
-
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_9 {
-    u8 unk_00;
-    u8 pad_01[0x9];
-    u16 unk_0A;
-    s32 unk_0C;
-} CL_CC5000_80172BCC_S_func_80C953CC_9;
 
 typedef struct CL_CC5000_80172BCC_Copy12 {
     u8 bytes[12];
@@ -346,9 +307,6 @@ extern void *memcpy(void *, const void *, u32);
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
 
-typedef struct CL_CC5000_80174D14_S_80C97514_0_pre {
-    u16 unk_00;
-} CL_CC5000_80174D14_S_80C97514_0_pre;   /* the 0x2 bytes before arg0 in update_block_replacement_slot_d, addressed as arg0[-1] */
 
 typedef struct CL_CC5000_80174D14_S_80C97514_7 {
     u8 pad_00[0x4];
@@ -473,7 +431,7 @@ extern s16 relink_entity_and_clear_high_flag(void *context, void *position, Acto
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void init_neutral_sprite_effect_at_position(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void update_growing_rotating_fade_slot_d(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual);
+void update_growing_rotating_fade_slot_d(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *spawn_block_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void func_8015F02C(CL_CC5000_8017102C_S_8017102C_0 *state, void *motion, CL_CC5000_8017102C_S_8017102C_2 *sprite, ActorRecord *actor);
 void advance_block_path_slot_d(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);

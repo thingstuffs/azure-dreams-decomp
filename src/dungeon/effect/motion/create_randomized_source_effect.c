@@ -147,7 +147,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosi
         return;
 
     case 3:
-        ((Row_8191CA88_S_8191CA88_0_pre *)object)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(object)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

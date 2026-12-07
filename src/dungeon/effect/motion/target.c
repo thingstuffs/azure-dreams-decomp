@@ -51,8 +51,7 @@ void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *p
     }
 
     if ((u8)visual->color.c.r >= 0x60U) {
-        ((Row_818E71DC_S_800249DC_0_pre *)motion)[-1].unk_00 =
-            (u16)(((Row_818E71DC_S_800249DC_0_pre *)motion)[-1].unk_00 | 0x8000);
+        NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }
@@ -130,7 +129,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         u32 address_mask;
         Row_818E747C_Point3 *world_base;
         s32 corner_offset;
-        void *next_node;
+        ObjectNodeHeader *next_node;
 
         node = node_data;
         global_base = &g_game_work;
@@ -273,11 +272,11 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
             corner_offset -= 4;
         }
 
-        next_node = ((Row_818E747C_S_80024C7C_6_pre *)node_data)[-1].unk_00;
+        next_node = NODE_HEADER(node_data)->chain_next;
         if (next_node == NULL) {
             return 0;
         }
-        node_data = (u8 *)next_node + 0x20;
+        node_data = NODE_BODY(next_node);
     }
 }
 
@@ -294,7 +293,7 @@ void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index) {
     }
     shifted_index = pair_index << 0x10;
     pair = (u8 *)value_pairs + (shifted_index >> 0xE);
-    linked_record = ((Row_818E786C_S_8002506C_0 *)((u8 *)record_field - 0x14))->unk_00;
+    linked_record = NODE_HEADER(record_field)->sprite;
     linked_record->scale_x = (u16)pair->unk_00;
     linked_record->scale_y = (u16)pair->unk_02;
 }

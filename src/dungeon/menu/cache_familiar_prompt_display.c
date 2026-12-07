@@ -107,8 +107,8 @@ void build_familiar_backdrop(CachedFamiliarBackdrop *backdrop)
                                &shared_primitive_color);
 }
 
-CachedFamiliarPromptNode *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
-                                                      s32 x, s32 y)
+ObjectNodeHeader *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
+                                       s32 x, s32 y)
 {
     return create_familiar_prompt(owner, actor, x, y);
 }
@@ -242,24 +242,24 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
     parts[26]->position->y = -16;
 }
 
-CachedFamiliarPromptNode *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y)
+ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y)
 {
-    CachedFamiliarPromptNode *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
 
     if (node != 0) {
-        CachedFamiliarPrompt *prompt = &node->prompt;
+        CachedFamiliarPrompt *prompt = NODE_BODY(node);
 
         if (prepare_familiar_prompt(prompt, 27) != 0) {
             clear_win_sw0_resident_bit();
-            node->header.sprite = (SpriteFrameState *)&prompt->links;
+            node->sprite = (SpriteFrameState *)&prompt->links;
             prompt->draw_chain = link_familiar_prompt_parts(prompt->parts);
             setup_familiar_prompt(prompt, owner, actor, x, y);
-            register_node(&node->header, draw_tinted_node_sprites_scratch);
+            register_node(node, draw_tinted_node_sprites_scratch);
             enable_familiar_prompt_input(node);
             return node;
         }
         release_null_terminated_entries(prompt->resources);
-        node->header.flags |= OBJECT_REMOVE_PENDING;
+        node->flags |= OBJECT_REMOVE_PENDING;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

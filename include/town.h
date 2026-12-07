@@ -68,7 +68,8 @@ void set_ultima_egg_pickup_flag(u16 *record);
 struct ItemMenuInputObject;
 void sort_selected_record_entries(struct ItemMenuInputObject *record);
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
-void remove_object_with_item_data(void *object, void *update_data);
+struct TownObjectRecord;
+void remove_object_with_item_data(struct TownObjectRecord *object, s32 item_index);
 
 struct TownFlaggedSceneEntryTable;
 struct TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(struct TownFlaggedSceneEntryTable *table);

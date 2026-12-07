@@ -11,7 +11,7 @@
 typedef struct Rec_D_80081FDC {
     s32 unk_00;
     s32 unk_04;
-    s16 unk_08;
+    s16 rotation_x;
     s16 unk_0A;
     s16 unk_0C;
     u8 pad_0E[0x2];

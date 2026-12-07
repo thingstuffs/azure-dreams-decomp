@@ -227,7 +227,7 @@ void card_boot_refresh_five_slot_selection(CardSlotMenuState *state);
 void card_boot_refresh_paired_choice_labels(struct CardChoiceOwner *state);
 
 /* card_boot_render_panel_hierarchy.c */
-s16 card_boot_render_panel_hierarchy(s32 first_value, s32 second_value, struct CardDisplayNode *third_value);
+s16 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, struct CardDisplayNode *node);
 
 /* card_boot_reset_command_panel_highlight.c */
 void card_boot_reset_command_panel_highlight(CardCommandPanelBody *panel);

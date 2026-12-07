@@ -184,6 +184,7 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
 struct EffectPhaseTimer16;
 void create_eight_linked_scene_sprites(struct TownCollectionSequence *owner);
 void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
+void create_paired_vector_color_effect(void *effect_param, struct CollectionLineVector *vectors, void *colors, struct TownCollectionSequence *sub_param);
 void load_race_track_resource(void);
 void load_town_resource(void);
 void load_minigame_module(void);

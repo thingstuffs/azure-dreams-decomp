@@ -7,10 +7,6 @@
 #include "slus.h"
 #include "dungeon/effect/sprite.h"
 
-typedef struct S_818BD3B0_0_pre {
-    u16 flags; /* 0x00 */
-} S_818BD3B0_0_pre;   /* the 0x2 bytes before arg0 in update_orbital_motion_effect, addressed as arg0[-1] */
-
 typedef struct S_818BD3B0_0 {
     struct S_818BD3B0_1 * owner; /* 0x00 */
     u16 elapsed_ticks; /* 0x04 */
@@ -49,7 +45,7 @@ void update_orbital_motion_effect(S_818BD3B0_0 *motion, S_818BD3B0_2 *position, 
     tick = motion->elapsed_ticks + 1;
     motion->elapsed_ticks = tick;
     if (motion->lifetime < (s16) tick) {
-        ((S_818BD3B0_0_pre *)motion)[-1].flags = (u16) (((S_818BD3B0_0_pre *)motion)[-1].flags | 0x8000);
+        NODE_HEADER(motion)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }

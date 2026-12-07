@@ -5,32 +5,13 @@
 struct ObjectNodeHeader;
 /* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
+#include "shared/entity.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/record_ptrs.h"
 extern int D_800814A0;
 #include "shared/dungeon_status.h"
 
-typedef struct S_80042BDC {
-    /* 0x00 */ u8   pad00[0x13];
-    /* 0x13 */ u8   x13;
-    /* 0x14 */ u32  x14;
-    /* 0x18 */ u8   pad18[0x1C - 0x18];
-    /* 0x1C */ u32  x1C;
-    /* 0x20 */ u8   pad20[0x25 - 0x20];
-    /* 0x25 */ u8   x25;
-    /* 0x26 */ u8   pad26[0x60 - 0x26];
-    /* 0x60 */ void *x60;
-    /* 0x64 */ u8   pad64[0x71 - 0x64];
-    /* 0x71 */ u8   x71;
-    /* 0x72 */ u8   pad72[0x88 - 0x72];
-    /* 0x88 */ s16  x88;
-    /* 0x8A */ u16  x8A;
-    /* 0x8C */ u8   pad8C[0x98 - 0x8C];
-    /* 0x98 */ u16  x98;
-    /* 0x9A */ u8   pad9A[0xA6 - 0x9A];
-    /* 0xA6 */ u16  xA6;
-    /* 0xA8 */ u8   xA8;
-} S_80042BDC;
+
 
 
 extern void *familiar_record_slots[32];
@@ -51,26 +32,26 @@ extern u8 status_end_action_18_text[];
 extern u8 status_end_action_19_text[];
 extern u8 status_end_action_20_text[];
 
-typedef S_80042BDC *(*Ctor_80042BDC)(int a0, int a1, int a2, int a3);
+typedef ActorRecord *(*Ctor_80042BDC)(int a0, int a1, int a2, int a3);
 
 extern void          *get_unused_text_buffer(void);
 #include "dungeon/item/message/text.h"
-extern void           refresh_actor_proximity_state(S_80042BDC *ent);
+extern void           refresh_actor_proximity_state(ActorRecord *ent);
 extern void           create_colored_effect_with_event(struct ObjectNodeHeader *p, int a1, int a2);
 extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);
 extern void           update_map_cell_flags_with_item_limit(int a0, int a1, int a2);
 extern Ctor_80042BDC  load_monster_code_module(int a0, void *a1, int a2);
-extern void           set_troll_spawn_variant_code(S_80042BDC *ent);
-extern void           copy_entity_record(S_80042BDC *obj, S_80042BDC *ent);
-extern void           update_actor_status_and_mp(S_80042BDC *obj);
-extern void begin_actor_move_to_target_facing(S_80042BDC *obj,void *a1, void *a2, S_80042BDC *a3);
-extern s32 update_actor_transform_from_parent(S_80042BDC *obj, void *a1, void *a2,void *a3);
-extern void           unlink_entity_node(S_80042BDC *ent);
+extern void           set_troll_spawn_variant_code(ActorRecord *ent);
+extern void           copy_entity_record(void *obj, void *ent);
+extern void           update_actor_status_and_mp(ActorRecord *obj);
+extern void begin_actor_move_to_target_facing(ActorRecord *obj,void *a1, void *a2, ActorRecord *a3);
+extern s32 update_actor_transform_from_parent(ActorRecord *obj, void *a1, void *a2,void *a3);
+extern void           unlink_entity_node(void *ent);
 extern void           cycle_map_cell_flags(int a0, int a1, int a2);
 extern void apply_entity_effects(void *entity);
 
 /* Dispatch entity actions, update flags, and create a replacement entity when requested. */
 
-void end_status_effect_message(S_80042BDC *ent, s16 action);
+void end_status_effect_message(ActorRecord *ent, s16 action);
 
 #endif

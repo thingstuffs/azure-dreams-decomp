@@ -17,19 +17,9 @@
 #include "engine/scene.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-typedef struct S_800D58D8_0_pre {
-    void * unk_00;
-    u8 pad_04[0xE];
-    u16 unk_12;
-} S_800D58D8_0_pre;   /* the 0x14 bytes before arg0 in update_facing_and_spawn_expired_effect, addressed as arg0[-1] */
 
 
    /* arg1 in update_facing_and_spawn_expired_effect */
-
-typedef struct S_800D58D8_6 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_800D58D8_6;
 
 typedef struct {
     u16 x;
@@ -46,7 +36,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
     void *direction_frames;
     u16 ticks_left;
     SpriteFrameState *effect_render;
-    S_800D58D8_6 *owner;
+    SpriteFrameState *owner;
     ObjectPosition *effect_pos;
     ObjectNodeHeader *effect;
 
@@ -80,15 +70,15 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
             effect_render->color.c.r = 0x80;
             effect_render->depth_bias = (u16) ((u16)(sprite->depth_bias));
             effect->update_callback = update_effect_until_animation_ends;
-            owner = ((S_800D58D8_0_pre *)state)[-1].unk_00;
-            if (resolve_record_orientation_or_fallback(owner->unk_08, owner, &delta, 0) != 0) {
+            owner = NODE_HEADER(state)->sprite;
+            if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner->source, owner, &delta, 0) != 0) {
                 effect_pos->x.w.i = (u16) ((u16)effect_pos->x.w.i + delta.x);
                 effect_pos->y.w.i = (u16) ((u16)effect_pos->y.w.i + delta.y);
                 effect_pos->z.w.i = (u16) ((u16)effect_pos->z.w.i + delta.z);
             }
             select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
         }
-        NODE_HEADER(state)->flags = (u16) (((S_800D58D8_0_pre *)state)[-1].unk_12 | NODE_REMOVE);
+        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

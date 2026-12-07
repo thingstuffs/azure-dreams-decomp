@@ -34,18 +34,6 @@ typedef struct Inner {
     u8 flag;
 } Inner;
 
-typedef struct S_800A94A0_0 {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x23];
-    u8 unk_2B;
-    u8 pad_2C[0x4C];
-    void * unk_78;
-    u8 pad_7C[0x24];
-    s16 unk_A0;
-} S_800A94A0_0;
-
-/* arg0 in create_actor_spell_effect; pointer addresses record offset 0x18 */
 
 
 #include "dungeon/actor/spell_resource_ids_data.h"

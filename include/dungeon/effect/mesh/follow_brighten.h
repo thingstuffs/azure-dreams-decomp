@@ -29,11 +29,6 @@ typedef struct RadialHeightSpriteBody {
     u16 origin_x, origin_y, origin_z;
 } RadialHeightSpriteBody;
 
-typedef struct RadialHeightSpriteNode {
-    ObjectNodeHeader header;
-    RadialHeightSpriteBody body;
-} RadialHeightSpriteNode;
-
 typedef struct ovl_18d0850_818B11B4_S_818B11B4_0 {
     u8 pad_00[0x10];
     s16 unk_10;

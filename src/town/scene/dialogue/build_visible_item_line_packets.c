@@ -1,14 +1,14 @@
 #include "common.h"
 #include "town/line_packets.h"
 #include "town/scene/dialogue.h"
+#include "town/paired_indicators.h"
 #include "town/devkit/old_minigame_imports.h"
 
 extern u8 *D_8012F130;
 
 /* Builds line and draw-state packets for visible list items and links them by depth. */
-s32 build_visible_item_line_packets(void *first_item)
+s32 build_visible_item_line_packets(PairedIndicators *item)
 {
-    u8 *item;
     u8 **render_context;
     u8 *line_pool;
     u8 *pool_or_endpoint;
@@ -35,12 +35,11 @@ s32 build_visible_item_line_packets(void *first_item)
     u32 next;
     u32 pool_limit;
 
-    item = first_item;
     render_context = &D_8012F130;
     screen_y = &screen_coords[1];
 
     do {
-        if ((*(u16 *)(item + 0x24) & 1) == 0) {
+        if ((item->flags & 1) == 0) {
             depth_index = 0;
             line_pool = *render_context;
             line_packet = *(TownFlatLinePacket **)(line_pool + 0x8D0);
@@ -55,17 +54,17 @@ s32 build_visible_item_line_packets(void *first_item)
             }
             *(u8 **)(line_pool + 0x8D0) = (u8 *)depth_index;
 
-            line_packet->color = *(u32 *)(item + 0x14);
+            line_packet->color = item->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
 
-            line_pool = item + 4;
+            line_pool = (u8 *)&item->first_x;
             start_depth = func_8006BC50(line_pool, &line_packet->first_xy, &screen_coords[0], screen_y);
-            line_pool = item + 0xC;
             pool_or_endpoint = (u8 *)&line_packet->second_xy;
             out_x = &screen_coords[0];
             out_y = screen_y;
             first_depth = start_depth;
+            line_pool = (u8 *)&item->second_x;
             end_depth = func_8006BC50(line_pool, pool_or_endpoint, out_x, out_y);
             depth_sum = (s16)first_depth + end_depth;
             depth_index = depth_sum >> 1;
@@ -113,8 +112,8 @@ s32 build_visible_item_line_packets(void *first_item)
             }
         }
 
-        work_ptr = *(u8 **)(item - 8);
-        item = work_ptr + 0x20;
+        work_ptr = (u8 *)NODE_HEADER(item)->chain_next;
+        item = NODE_BODY(work_ptr);
     } while (work_ptr != 0);
 
     return 0;

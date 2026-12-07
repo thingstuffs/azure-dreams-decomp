@@ -17,10 +17,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-typedef struct S_81844800_0_pre {
-    u16 unk_00;
-} S_81844800_0_pre;   /* the 0x2 bytes before arg0 in func_80024020, addressed as arg0[-1] */
-
 /* Spell state for a fading projectile and its target particles. */
 typedef struct FadingProjectileSpellBody {
     SpellEffectHeader spell;
@@ -28,11 +24,6 @@ typedef struct FadingProjectileSpellBody {
     u16 unk_50;
     u16 unk_52;
 } FadingProjectileSpellBody;
-
-typedef struct S_81844800_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_81844800_1_pre;   /* the 0x14 bytes before root in func_80024020, addressed as root[-1] */
 
 
 

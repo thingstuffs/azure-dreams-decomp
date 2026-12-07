@@ -13,20 +13,6 @@
 
 
 
-typedef struct S_81978428_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_81978428_3;   /* angle_global in update_placed_effect_animation */
-
-typedef struct S_81978428_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_81978428_6;   /* work in update_placed_effect_animation */
-
 typedef struct S_81978428_8 {
     u8 pad_00[0x1C];
     u32 unk_1C;
@@ -37,10 +23,6 @@ typedef struct S_81978428_9 {
     u32 unk_1C;
 } S_81978428_9;   /* after_object in update_placed_effect_animation */
 
-
-typedef struct S_81978428_12_pre {
-    u16 unk_00;
-} S_81978428_12_pre;   /* the 0x2 bytes before self in update_placed_effect_animation, addressed as self[-1] */
 
 
 
@@ -80,11 +62,11 @@ extern s16 get_surface_height_at_record(void *);
 extern void func_80025508(void *, void *);
 
 /* Advances the object effect through placement, animation, and cleanup states. */
-void update_placed_effect_animation(State81978428 *state, s32 *position_out)
+void update_placed_effect_animation(State81978428 *state, ObjectPosition *position_out)
 {
     State81978428 *self = state;
-    s32 *position = position_out;
-    S_81978428_6 *target_pos;
+    ObjectPosition *position = position_out;
+    ObjectPosition *target_pos;
     s32 step_count;
     SpriteFrameState *tile_map;
     u8 *tint_data;
@@ -118,7 +100,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
     case 1:
         {
             ActorRecord *player_state;
-            u8 *facing_player;
+            ActorRecord *facing_player;
 
             if ((((ObjectPosition *)(self->part4))->x.w.frac & 0x80) == 0) {
                 break;
@@ -128,8 +110,8 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
             player_state->action_timer = 8;
             player_state->unk_A4.halves.high--;
             (*(u8 *)&player_state->unk_A8) = self->kind;
-            facing_player = (u8 *)primary_actor_record;
-            self->angle = ((S_81978428_3 *)facing_player)->unk_2A;
+            facing_player = primary_actor_record;
+            self->angle = facing_player->facing;
             self->state++;
             if (read_sound_mode_blocking_status(4) != 2) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -153,26 +135,26 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
             s32 player_x;
             player_x = view_reference_entity.x.v;
             player = primary_actor_record;
-            position[0] = player_x;
-            position[1] = view_reference_entity.y.v;
-            position[2] = (s32)player->ground_height << 16;
+            position->x.v = player_x;
+            position->y.v = view_reference_entity.y.v;
+            position->z.v = (s32)player->ground_height << 16;
             spawn_angle = player->facing;
             tile_map = &reference_tile_object;
             spawned_object = scan_actor_along_heading(player, tile_map->tile_x, tile_map->tile_y, spawn_angle, 8);
         }
         self->object = spawned_object;
         if (spawned_object != 0) {
-            target_pos = *(void **)((u8 *)spawned_object - 0x18);
+            target_pos = NODE_HEADER(spawned_object)->position;
         } else {
-            target_pos = (S_81978428_6 *)&fallback_pos;
+            target_pos = (ObjectPosition *)&fallback_pos;
             {
                 u8 tile_x;
                 u8 tile_y;
 
                 tile_x = tile_map->tile_x;
-                target_pos->unk_02 = (tile_x << 6) + 0x20;
+                target_pos->x.w.i = (tile_x << 6) + 0x20;
                 tile_y = tile_map->tile_y;
-                target_pos->unk_06 = (tile_y << 6) + 0x20;
+                target_pos->y.w.i = (tile_y << 6) + 0x20;
             }
 
             for (step_count = 0; step_count < 8; step_count++) {
@@ -181,33 +163,33 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
 
                     player = primary_actor_record;
                     tile_step = dir_step_x[(player->facing >> 9) & 7];
-                    target_pos->unk_02 += tile_step << 6;
+                    target_pos->x.w.i += tile_step << 6;
                     tile_step_2 = dir_step_y[(player->facing >> 9) & 7];
-                    target_pos->unk_06 += tile_step_2 << 6;
-                    target_pos->unk_0A = player->ground_height;
+                    target_pos->y.w.i += tile_step_2 << 6;
+                    target_pos->z.w.i = player->ground_height;
                 }
-                target_pos->unk_0A = get_surface_height_at_record(target_pos);
-                if (target_pos->unk_0A >= 0x201) {
+                target_pos->z.w.i = get_surface_height_at_record(target_pos);
+                if (target_pos->z.w.i >= 0x201) {
                     ActorRecord *player;
                     player = primary_actor_record;
-                    target_pos->unk_0A = player->ground_height;
+                    target_pos->z.w.i = player->ground_height;
                 }
 
-                if ((check_left_tile_and_center_height(target_pos->unk_02, target_pos->unk_06,
-                                    target_pos->unk_0A) << 16) != 0) {
+                if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i,
+                                    target_pos->z.w.i) << 16) != 0) {
                     ActorRecord *player;
 
                     player = primary_actor_record;
                     tile_step_3 = dir_step_x[(player->facing >> 9) & 7];
-                    target_pos->unk_02 -= tile_step_3 << 6;
+                    target_pos->x.w.i -= tile_step_3 << 6;
                     tile_step_4 = dir_step_y[(player->facing >> 9) & 7];
-                    target_pos->unk_06 -= tile_step_4 << 6;
-                    target_pos->unk_0A = player->ground_height;
-                    target_pos->unk_0A = get_surface_height_at_record(target_pos);
-                    if (target_pos->unk_0A >= 0x201) {
+                    target_pos->y.w.i -= tile_step_4 << 6;
+                    target_pos->z.w.i = player->ground_height;
+                    target_pos->z.w.i = get_surface_height_at_record(target_pos);
+                    if (target_pos->z.w.i >= 0x201) {
                         ActorRecord *height_player;
                         height_player = primary_actor_record;
-                        target_pos->unk_0A = height_player->ground_height;
+                        target_pos->z.w.i = height_player->ground_height;
                     }
                     break;
                 }
@@ -312,7 +294,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        ((S_81978428_12_pre *)self)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(self)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 
@@ -323,7 +305,7 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
 
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        ((S_81978428_12_pre *)self)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(self)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

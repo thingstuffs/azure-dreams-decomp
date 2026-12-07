@@ -53,15 +53,6 @@ typedef struct S_8080E59C_3 {
 } S_8080E59C_3;   /* slot in create_collection_center_group */
 
 typedef struct {
-    u8 bytes[8];
-} Copy8;
-
-typedef union {
-    Copy8 copy;
-    s16 half[4];
-} StackData;
-
-typedef struct {
     s32 word[6];
 } Copy24;
 
@@ -69,14 +60,14 @@ extern void *func_800373DC(); /* Unprototyped: this site's argument count or typ
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 extern u8 D_8052643C[];
-extern Copy8 D_80526440[];
+extern RECT D_80526440[];
 
 extern u8 D_805300C4[];
 
 /* Creates and initializes a group of town objects and loads their graphics. */
 void create_collection_center_group(void)
 {
-    StackData upload_rect;
+    RECT upload_rect;
     void **child_slots;
     S_8080E59C_0 *object;
     S_8080E59C_1 *render_part;
@@ -89,7 +80,7 @@ void create_collection_center_group(void)
     child_slots = 0;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8080E59C). */
     do {
-        upload_rect.copy = D_80526440[0];
+        upload_rect = D_80526440[0];
     } while (0);
     object = func_800373DC(2, D_80526440);
     shared_state = D_8052643C;
@@ -181,10 +172,10 @@ void create_collection_center_group(void)
         child_slot -= 4;
     } while (child_index >= 0);
 
-    upload_rect.half[0] = 0x70;
-    upload_rect.half[1] = 0x1C1;
-    upload_rect.half[2] = 0x30;
-    upload_rect.half[3] = 1;
-    func_8006E8B8(upload_rect.half, collection_center_image_data);
+    upload_rect.x = 0x70;
+    upload_rect.y = 0x1C1;
+    upload_rect.w = 0x30;
+    upload_rect.h = 1;
+    func_8006E8B8(&upload_rect, collection_center_image_data);
     func_8006E590(0);
 }

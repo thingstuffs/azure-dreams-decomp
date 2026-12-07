@@ -4,10 +4,6 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
 
-typedef struct S_818FEDEC_0_pre {
-    u16 unk_00;
-} S_818FEDEC_0_pre;   /* the 0x2 bytes before arg0 in update_eight_frame_animation_effect, addressed as arg0[-1] */
-
 typedef struct S_818FEDEC_0 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -78,7 +74,8 @@ void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *u
     if ((s16) anim_state->unk_02 > 0) {
         return;
     }
-    (*(u16 *)((u8 *)anim_state + -2)) = (u16) (((S_818FEDEC_0_pre *)anim_state)[-1].unk_00 | NODE_REMOVE);
+    /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+    (*(u16 *)((u8 *)anim_state + -2)) |= NODE_REMOVE;
     object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     return;
 }

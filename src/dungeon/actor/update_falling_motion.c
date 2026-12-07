@@ -10,14 +10,14 @@
 #include "town/map.h"
 #include "slus.h"
 
-typedef void (*Callback)(void *, void *, void *, s32);
+typedef void (*Callback)(void *, void *, void *, void *);
 
 #include "town/map/position.h"
 
 /* Updates motion, handles ground contact, and checks the tile height limit. */
 #include "dungeon/actor_callbacks_api.h"
 
-void update_falling_motion(void *owner, void *actor, ObjectPosition *motion, s32 callback_arg) {
+void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 ground_height;
     s32 ground_height_s32;
 
@@ -32,15 +32,15 @@ void update_falling_motion(void *owner, void *actor, ObjectPosition *motion, s32
     ground_height_s32 = ground_height;
     if (motion->z.w.i >= ground_height_s32) {
         stop_at_max_z(actor, motion, ground_height_s32);
-        ((Callback *)(*(void **)((u8 *)owner + 0x58)))[1](owner, actor, motion, callback_arg);
-    } else if (*((u8 *)actor + 0x3B) != 0) {
+        ((Callback *)owner->state_handlers)[1](owner, actor, motion, sprite);
+    } else if (actor->pending_flags[1] != 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
-        ((Callback *)(*(void **)((u8 *)owner + 0x58)))[1](owner, actor, motion, callback_arg);
+        ((Callback *)owner->state_handlers)[1](owner, actor, motion, sprite);
     }
-    if ((*(u16 *)((u8 *)owner - 2) & 0x8000) == 0 &&
-        *(void **)((u8 *)owner + 0x50) == actor_surface_callback_address) {
+    if ((NODE_HEADER(owner)->flags & 0x8000) == 0 &&
+        owner->state_callback.as_pv == actor_surface_callback_address) {
         s32 tile_type;
 
         tile_type = check_masked_value_in_current_range((u16)read_map_cell_at_world_position(

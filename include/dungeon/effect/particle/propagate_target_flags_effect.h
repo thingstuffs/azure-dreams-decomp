@@ -83,10 +83,6 @@ typedef struct S_8196BE48_0 {
     u8 pad_42[0xE];
     u16 unk_50;
 } S_8196BE48_0;
-typedef struct S_8196BD3C_2_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_8196BD3C_2_pre;
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];

@@ -5,6 +5,8 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 
 
@@ -12,7 +14,7 @@
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
     u16 *y_offsets;
-    void *entity_data;
+    SpriteFrameState *entity_data;
     void *entity_ptr;
     u16 origin_x;
     u16 origin_y;
@@ -25,13 +27,13 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     origin_y = y;
     x_offsets = dir_step_x;
     y_offsets = dir_step_y;
-    entity_data = *(void **)((s8 *)entity_ptr - 0x14);
+    entity_data = NODE_HEADER(entity_ptr)->sprite;
     direction = g_dungeon_status.turn_counter & 7;
     for (attempt = 0; attempt < 8; attempt++, direction = (direction + 1) & 7) {
         candidate = find_eligible_actor_at_tile_and_height(entity_ptr, (u16)(origin_x + x_offsets[direction]),
             (u16)(origin_y + y_offsets[direction]), *(s16 *)((s8 *)entity_ptr + 0x88));
         if (candidate != 0 && ((check_entity_interaction_compatibility((ActorRecord *)entity_ptr, candidate) << 16) != 0)) {
-            if (((check_diagonal_side_height(direction, *(u8 *)((s8 *)entity_data + 0x24), *(u8 *)((s8 *)entity_data + 0x25),
+            if (((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
                 (u16)*(s16 *)((s8 *)entity_ptr + 0x88) - 0x20) << 16) == 0)) {
                 continue;
             }

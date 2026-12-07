@@ -3,6 +3,7 @@
 /* Handles actor action attempts and starts the directional display on success. */
 #include "dungeon/monster/golem/actor_action_display_g00034.h"
 #include "dungeon/monster/golem.h"
+#include "dungeon/item/actor_target.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 #include "dungeon/player/object/action_state.h"
@@ -11,7 +12,7 @@
 s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *action_param, SpriteFrameState *actor_info, ActorRecord *acting_actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
-    s32 computed_angle;
+    ActorRecord *target_actor;
     s32 result;
     s32 action_code;
     u16 state_flags;
@@ -22,9 +23,9 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         return result;
     }
 
-    computed_angle = probe_directional_neighbor(acting_actor, actor_info->tile_x,
+    target_actor = (ActorRecord *)probe_directional_neighbor(acting_actor, actor_info->tile_x,
         actor_info->tile_y, acting_actor->facing);
-    if ((check_entity_interaction_compatibility(((acting_actor)), computed_angle) << 16) == 0) {
+    if ((check_entity_interaction_compatibility(((acting_actor)), target_actor) << 16) == 0) {
         result = 0;
         return result;
     }
@@ -41,7 +42,7 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         }
     }
 
-    if ((u16)(-get_actor_height_difference(computed_angle, acting_actor) + 0x3F) >= 0x7F) {
+    if ((u16)(-get_actor_height_difference(target_actor, acting_actor) + 0x3F) >= 0x7F) {
         result = 0;
         return result;
     }

@@ -692,7 +692,7 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
         display->depth_bias = 0;
         display->flags |= 0xC;
 
-        source_pos = ((S_8196BD3C_2_pre *)source)[-1].unk_00;
+        source_pos = NODE_HEADER(source)->position;
         object_pos = object->position;
         object_pos->x.v = source_pos->x.v;
         object_pos->y.v = source_pos->y.v;
@@ -996,7 +996,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
 
     case 2:
         if (work->timer < 39) {
-            if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), &work->x, 0)) {
+            if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
                     effect = allocate_flagged_object_node(0x212);
                     if (effect != 0) {
@@ -1084,7 +1084,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
     case 3:
         if (primary_actor_record->target != 0) {
             if (work->timer >= 13) {
-                if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), &work->x,
+                if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x,
                     0)) {
                     for (particle_index = 0; particle_index < 4; particle_index++) {
                         create_lingering_ballistic_sprite(work, position_arg, sprite_arg, work->x, work->y, work->z);

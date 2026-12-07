@@ -6,8 +6,6 @@
 
 
 
-extern void create_paired_vector_color_effect(void *, void *, void *, TownCollectionSequence *);
-
 /* Draws three depth layers of a rotating four-corner effect with complementary grayscale colors. */
 void create_rotating_layered_line_cage(TownCollectionSequence *effect)
 {

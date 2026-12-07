@@ -29,7 +29,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
     void *text_start;
     void *text_cursor;
     s32 state;
-    HeldItemAttachmentNode *spawned;
+    ObjectNodeHeader *spawned;
     ObjectPosition *position;
     HeldItemAttachment *spawned_state;
     SpriteFrameState *animation_actor;
@@ -70,15 +70,15 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
         spawned = create_item_render_object(
             NODE_HEADER(controller), controller_view->unk_110, 0, 0, 0);
         if (spawned != NULL) {
-            spawned->header.update_callback = update_held_item_attachment;
-            position = spawned->header.position;
+            spawned->update_callback = update_held_item_attachment;
+            position = spawned->position;
             position->x.w.i =
                 (actor->tile_x << 6) + 0x20;
             position->y.w.i =
                 (actor->tile_y << 6) + 0x20;
             position->z.w.i =
                 transform->ground_height - 0x30;
-            spawned_state = &spawned->attachment;
+            spawned_state = NODE_BODY(spawned);
             spawned_state->lifetime = 0x1E;
             spawned_state->visibility = 2;
             spawned_state->source_sprite = actor;

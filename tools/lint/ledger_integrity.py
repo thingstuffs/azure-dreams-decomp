@@ -631,6 +631,10 @@ def classify_lines(row, parsed, lines, layouts=None, texts=None, cache=None):
         if any(name in named and off == offset for _, name, off, _ in members):
             return 'renamed'
         return 'wrong' if named & present else 'renamed?'
+    if not declared:
+        # The owner's record is gone from the row's file (deleted, or its object folded into another record):
+        # no layout can say where its field was, so a cast of another member may be that field renamed.
+        return 'renamed?'
     # A named row field that the file's records still declare was not renamed away.
     return 'wrong' if field in present and named & present else 'renamed?'
 

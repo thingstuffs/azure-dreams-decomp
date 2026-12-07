@@ -4,15 +4,6 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-typedef struct Sprite {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} Sprite;
-
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"
@@ -30,9 +21,9 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
     if (spawned != 0) {
         spawned->update_callback = D_80025AC4;
         register_node(spawned, project_sprite_chain);
-        (*(Sprite * *)&spawned->position)->x = (u16)owner->position->x.w.i;
-        (*(Sprite * *)&spawned->position)->y = (u16)owner->position->y.w.i;
-        (*(Sprite * *)&spawned->position)->z = (u16)owner->position->z.w.i;
+        spawned->position->x.w.i = owner->position->x.w.i;
+        spawned->position->y.w.i = owner->position->y.w.i;
+        spawned->position->z.w.i = owner->position->z.w.i;
         node = spawned->sprite;
         node->source = screen_effect_sprite_entries;
         node->scale_y = 0x2800;

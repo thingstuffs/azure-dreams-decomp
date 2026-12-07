@@ -79,7 +79,14 @@ nice -n 10 python3 tools/lint/lint_build.py --port "$PORT" --summary \
 python3 -m unittest discover -s tools/tests -p 'test_lint_build.py' -v
 ```
 
-Only a complete, failure-free run may write a baseline. Review its diff before
+Only a complete, failure-free run may write a baseline, unless `--record-failures`
+is given with `--write-baseline`: the baseline then records each failed compiler
+job (unit, mode, phase, first error) under `known_failures`, and `--check` fails
+only on a job it does not record that way (a new failing job, or a recorded one
+failing with another first error). Use it when a registered unit does not compile
+on the host and its source is not this change's to fix (the overlay module copy
+`src/town/system/actor_display_resource.c` declares a routine `static` that
+`include/town.h` declares extern: four failed jobs). Review its diff before
 committing; do not raise counts just to silence a regression. The bundled
 baseline was measured with the compiler/flags recorded in that file.
 
@@ -179,7 +186,9 @@ for the next landing. A full census takes about four minutes at four jobs.
   of another member stands on the line, the row's field and its aliases are nowhere
   in the span, and no rename is possible (every cast is on an `unk_XX` member, the
   owner's record in the row's file still declares the field, or the layouts place
-  the member elsewhere). `--no-layouts` skips clang; renames are then `renamed?`.
+  the member elsewhere). When the owner's record is gone from the row's file (deleted,
+  or its object folded into another record), a cast of a differently named member is
+  `renamed?`: no layout can say where the deleted record's field was. `--no-layouts` skips clang; renames are then `renamed?`.
 - `--fail-new` fails on entries stale or `wrong` on HEAD that were neither on BASE
   (same entry, BASE text, HEAD's record layouts); `--fail-all` fails on every stale
   or `wrong` entry; with neither, sites are reported only. `--list` also prints the

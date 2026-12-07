@@ -52,7 +52,7 @@ typedef struct S_801714B8_0_pre {
  * attached effect. */
 void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
     ActorRecord *actor;
-    void *context;
+    ObjectPosition *context;
     SpriteFrameState *sprite;
     ActorRecord *stats;
     s32 room_id;

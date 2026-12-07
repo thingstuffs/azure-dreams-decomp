@@ -29,11 +29,6 @@ typedef struct CachedSelectionPanel {
     u16 *resources[1];
 } CachedSelectionPanel;
 
-typedef struct CachedSelectionPanelNode {
-    ObjectNodeHeader header;
-    CachedSelectionPanel panel;
-} CachedSelectionPanelNode;
-
 extern char *cached_selection_row_indicator_texts[2];
 
 #include "slus.h"
@@ -57,8 +52,8 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
 void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void release_selection_indicators(CachedSelectionPanel *panel);
-void release_selection_panel(CachedSelectionPanelNode *node);
-void enable_selection_panel(CachedSelectionPanelNode *node);
+void release_selection_panel(ObjectNodeHeader *node);
+void enable_selection_panel(ObjectNodeHeader *node);
 void schedule_selection_panel_open(ObjectNodeHeader *node);
 
 s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count);

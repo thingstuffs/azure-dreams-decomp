@@ -3,6 +3,7 @@
 #include "common.h"
 #include "records/Rec_D_80081FDC.h"
 struct WindowCursorSource;
+struct ScriptController;
 
 /* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
  * the two town-map object initializers): its first word selects the model, the transform record made by
@@ -27,4 +28,22 @@ typedef struct WindowCursorBody {
     u16 blink_frame;
     s16 variant_offset;
 } WindowCursorBody;
+
+/* Body of the window object create_window_object makes (the same node class as the cursor bodies: render prefix
+ * first). Its handler slot runs the opening sequence init_window_object, scroll_window_x, scroll_window_x_down_to_zero,
+ * await_window_signal, wait_both_window_flags, then advance_window_close_counter and cleanup_window_object; the handlers
+ * take this body and some pass on one more argument, so the slot has no parameter list. The controller word at
+ * +0x74 is the script controller whose first byte await_window_signal tests. */
+typedef struct WindowObjectBody {
+    WindowRenderPrefix render;
+    u8 pad_0C[0x40];
+    u8 state;
+    u8 state2;
+    u8 pad_4E[2];
+    u16 finished_flags; /* two flag bytes (+0x50, +0x51), each set when a linked object finishes; wait_both_window_flags tests both together */
+    u8 pad_52[0x16];
+    void (*handler)();
+    u8 pad_6C[8];
+    struct ScriptController *controller;
+} WindowObjectBody;
 #endif

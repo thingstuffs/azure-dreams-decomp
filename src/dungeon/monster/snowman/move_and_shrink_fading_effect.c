@@ -2000,10 +2000,10 @@ void fade_in_snowman(ActorRecord *state, ObjectPosition *motion, SpriteFrameStat
 
 /* Finds actors at the target tile and height, resolves attack damage, and bursts particles for kinds
  * 0x33-0x36. */
-void resolve_snowman_attack_at_tile(ActorRecord *node, s32 target_x, s32 target_y, s32 target_height)
+void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
     R10_8017442C_OffsetTable offsets = (*(R10_8017442C_OffsetTable *)&snowman_attack_direction_offsets);
-    ActorRecord *head = node;
+    ActorRecord *head = actor;
     register ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
@@ -2014,22 +2014,22 @@ void resolve_snowman_attack_at_tile(ActorRecord *node, s32 target_x, s32 target_
     s32 center_height;
     s32 low_height;
 
-    node = NODE_BODY(next_link);
+    actor = NODE_BODY(next_link);
     match_y = target_y;
 
-    if (node != head) {
+    if (actor != head) {
         center_height = (s32)(height_arg << 16) >> 16;
         low_height = center_height - 0x40;
         do {
-            SpriteFrameState *node_data = NODE_HEADER(node)->sprite;
-            ObjectPosition *node_position = NODE_HEADER(node)->position;
+            SpriteFrameState *node_data = NODE_HEADER(actor)->sprite;
+            ObjectPosition *node_position = NODE_HEADER(actor)->position;
             s32 height;
 
             if ((node_data->tile_x == (match_x & 0xFFFF)) &&
                 (node_data->tile_y == (match_y & 0xFFFF))) {
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
-                    ActorRecord *current = node;
+                    ActorRecord *current = actor;
                     if ((u32)(current->species - 0x33) < 4U) {
                         u16 angle;
                         R10_8017442C_OffsetPair *offset;
@@ -2054,8 +2054,8 @@ void resolve_snowman_attack_at_tile(ActorRecord *node, s32 target_x, s32 target_
                     }
                 }
             }
-            node = NODE_BODY(node->next_actor_header);
-        } while (node != head);
+            actor = NODE_BODY(actor->next_actor_header);
+        } while (actor != head);
     }
 
 }

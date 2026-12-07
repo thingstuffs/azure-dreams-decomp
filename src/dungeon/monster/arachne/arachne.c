@@ -2576,17 +2576,16 @@ void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos,
 
 /* Stops movement and waits for dungeon activity to finish, then clears the callback and counts the new
  * action. */
-void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *other_data)
+void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *other)
 {
     ActorRecord *entity = entity_data;
-    u8 *other = other_data;
     s32 kind = 0x17;
 
-    other[0x71] &= 0x7F;
+    other->movement_queue_state &= 0x7F;
     entity->unk_8C.address = wait_for_arachne_activity;
     entity->action_id = kind;
     entity->action_phase = 0;
-    other[0x6D] = 0;
+    other->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
         entity->unk_8C.address = 0;
         entity->action_id = kind;

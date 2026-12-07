@@ -46,8 +46,9 @@ void func_8006DBBC(void *, s32);
 void func_8006DD38(void *);
 void func_8006DD4C(void *);
 void func_8006E590(s32);
-void func_8006E854(s16 *, u8 *);
-void func_8006E8B8(void *, void *);
+struct RECT;
+void func_8006E854(struct RECT *, u8 *);
+void func_8006E8B8(struct RECT *, void *);
 void func_8006E91C(void *, s32, s32);
 void func_8006F49C(void *, s32, s32, s32, s32);
 s32 func_80071424(char *);   /* current strlen (0x80069E98; JP twin chain, town_prototypes_run7 owner audit) */

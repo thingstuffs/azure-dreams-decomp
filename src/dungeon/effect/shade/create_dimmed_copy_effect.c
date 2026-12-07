@@ -14,14 +14,6 @@ typedef struct S_818C32F4_1 {
 } S_818C32F4_1;
 
 
-typedef struct S_818C32F4_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_818C32F4_5;
 
 
 /* Creates an object with the supplied identifier, data, and visual template. */
@@ -31,7 +23,7 @@ s32 create_dimmed_copy_effect(s32 *object_id, ObjectPosition *source_data, Sprit
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     S_818C32F4_1 *object_state;
-    S_818C32F4_5 *object_data;
+    ObjectPosition *object_data;
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
@@ -61,7 +53,7 @@ s32 create_dimmed_copy_effect(s32 *object_id, ObjectPosition *source_data, Sprit
         visual->angle_z = angle;
         register_node(object, init_data);
         object_data = object->position;
-        *object_data = *(S_818C32F4_5 *)source_data;
+        *object_data = *source_data;
         return (s32)object;
     }
     return 0;

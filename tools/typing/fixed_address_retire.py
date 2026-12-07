@@ -27,12 +27,22 @@ from the clang AST of the file as it stands).  Classes:
   no_name            nothing named at A anywhere in the tree (a list for the declaration-homes work; no name
                      is invented here).
 
-apply rewrites only inside_record and named_same_type sites, compiles every unit against its cached baseline
-(sign_pun_retire.Compiler), keeps a file's set only when every unit's code is identical (a site whose
-compiled code differs is reported `object_differs`), the counted casts do not rise in any function, and the
-host build gains no warning; a failing set is retried one site at a time.
+apply rewrites only inside_record and named_same_type sites and judges each set by the CODE (the project's
+rule for a literal-to-symbol trial): writing a named object where a literal address stood always changes the raw
+object (a relocation replaces an immediate), so the raw object compare against the cached baseline
+(sign_pun_retire.Compiler) is only a secondary column (`raw`: object_equal / object_differs).  When the raw
+objects differ, the unit's assembly stream at its registered recipe (the gcc -S + ccproc stream the unit
+identity compare captures, without its file directives) is compiled before and after, and every address operand
+is resolved: a D_<address> symbol (ccproc writes every named data object back as its address spelling), its
+%hi/%lo parts and an offset against the literal's constant.  Verdicts:
+  same_code_relocation_only  the same instructions in the same order with the same registers; only address
+                             operands changed from constants to the symbol at that same address.  A candidate:
+                             the change is kept and only an image proof of the file confirms it.
+  code_differs:<n>           the code differs at instruction n (0-based, in stream order); never the text.
+A set is also refused when the counted casts rise in a function or the host build gains a warning; a failing set
+is retried one site at a time.
 
-Outputs under --out: sites.tsv (one row per site: class, address, type, name, its type, verdict) and
+Outputs under --out: sites.tsv (one row per site: class, address, type, name, its type, verdict, raw) and
 summary.json.
 """
 from __future__ import annotations
@@ -308,13 +318,176 @@ def respell(site, parents, text):
     return (r[0], r[1], '(&%s)' % lv)
 
 
+# ------------------------------------------------------------------ assembly stream compare (ruling 17)
+
+ASM_OPERAND = re.compile(r'^(?P<expr>.*?)(?P<base>\(\$\w+\))?$')
+RELOC = re.compile(r'^%(?P<part>hi|lo)\((?P<inner>[^()]*)\)$')
+SYMBOL = re.compile(r'^(?P<sym>[A-Za-z_.$][\w.$]*)(?P<off>[+-](?:0x[0-9A-Fa-f]+|\d+))?$')
+ADDRESS_SYMBOL = re.compile(r'^D_([0-9A-Fa-f]{8})$')
+DATA_DIRECTIVES = ('.word', '.half', '.short', '.byte')
+
+
+def stream_items(stream):
+    """[(is_instruction, mnemonic, [operands])] of an assembly stream: comments, blank lines and file/debug
+    directives dropped; labels and other directives kept (compared exactly) but not counted as instructions."""
+    out = []
+    for raw in (stream.decode(errors='replace') if isinstance(stream, bytes) else stream).splitlines():
+        line = raw.split('#', 1)[0].strip()
+        if not line or line.startswith(('.file', '.loc', '.ident')):
+            continue
+        if line.endswith(':') and ' ' not in line:
+            out.append((False, line, []))
+            continue
+        head, _, rest = line.replace('\t', ' ').partition(' ')
+        ops = [o.strip() for o in rest.split(',')] if rest.strip() else []
+        is_insn = not head.startswith('.') or head in DATA_DIRECTIVES
+        out.extend(expand_absolute(head, ops) if is_insn else [(False, head, ops)])
+    return out
+
+
+LOADS = ('lb', 'lbu', 'lh', 'lhu', 'lw', 'lwl', 'lwr')
+STORES = ('sb', 'sh', 'sw', 'swl', 'swr', 'lwc2', 'swc2')
+
+
+def expand_absolute(op, ops):
+    """A load or store whose address has no base register is an assembler macro: the high part into a register
+    (the destination for a plain load, else $at), then the access at the low part.  Written out so that
+    `lw $2,<constant>` and the compiler's own `lui $2,%hi(sym)` / `lw $2,%lo(sym)($2)` pair line up."""
+    if op not in LOADS + STORES or len(ops) != 2 or ASM_OPERAND.match(ops[1]).group('base'):
+        return [(True, op, ops)]
+    address = ops[1]
+    n = _number(address)
+    temp = ops[0] if op in LOADS else '$at'
+    if n is not None:
+        hi, lo = str(((n + 0x8000) >> 16) & 0xFFFF), str(((n & 0xFFFF) ^ 0x8000) - 0x8000)
+    elif SYMBOL.match(address):
+        hi, lo = '%%hi(%s)' % address, '%%lo(%s)' % address
+    else:
+        return [(True, op, ops)]
+    return [(True, 'lui', [temp, hi]), (True, op, [ops[0], '%s(%s)' % (lo, temp)])]
+
+
+def _number(text):
+    try:
+        return int(text, 0)
+    except ValueError:
+        return None
+
+
+def _symbol_value(text, resolve):
+    m = SYMBOL.match(text)
+    if not m:
+        return None
+    address = resolve(m.group('sym'))
+    if address is None:
+        return None
+    return (address + (int(m.group('off'), 0) if m.group('off') else 0)) & 0xFFFFFFFF
+
+
+def address_symbol(name):
+    """The address a D_<address> symbol names (None for any other symbol)."""
+    m = ADDRESS_SYMBOL.match(name)
+    return int(m.group(1), 16) if m else None
+
+
+def same_operand(a, b, resolve=address_symbol):
+    """'same' when equal text, 'relocation' when one side is a constant and the other the symbol (or its
+    %hi/%lo part) at that very address, else None."""
+    if a == b:
+        return 'same'
+    ma, mb = ASM_OPERAND.match(a), ASM_OPERAND.match(b)
+    if (ma.group('base') or '') != (mb.group('base') or ''):
+        return None
+    ea, eb = ma.group('expr').strip(), mb.group('expr').strip()
+    for const, sym in ((ea, eb), (eb, ea)):
+        n = _number(const)
+        if n is None:
+            continue
+        r = RELOC.match(sym)
+        if r:
+            v = _symbol_value(r.group('inner').strip(), resolve)
+            if v is None:
+                return None
+            want = ((v + 0x8000) >> 16) & 0xFFFF if r.group('part') == 'hi' else v & 0xFFFF
+            return 'relocation' if (n & 0xFFFF) == want else None
+        v = _symbol_value(sym, resolve)
+        if v is not None and (n & 0xFFFFFFFF) == v:
+            return 'relocation'
+    return None
+
+
+def stream_verdict(before, after, resolve=address_symbol):
+    """('same_code', None) for identical code, ('same_code_relocation_only', None) when only address operands
+    changed between a constant and the symbol at that address, else ('code_differs', index of the first
+    differing instruction, 0-based)."""
+    a, b = stream_items(before), stream_items(after)
+    index, relocated = 0, False
+    for x, y in zip(a, b):
+        if x[1] != y[1] or len(x[2]) != len(y[2]) or x[0] != y[0]:
+            return 'code_differs', index
+        for p, q in zip(x[2], y[2]):
+            how = same_operand(p, q, resolve)
+            if how is None:
+                return 'code_differs', index
+            relocated |= how == 'relocation'
+        index += x[0]
+    if len(a) != len(b):
+        return 'code_differs', index
+    return ('same_code_relocation_only' if relocated else 'same_code'), None
+
+
+_RECIPES = {}
+
+
+def assembly_stream(root, rel, text=None):
+    """The unit's canonical assembly stream (layout_compile_identity's capture: gcc -S at the primary production
+    compile, then ccproc, file directives removed), with `text` written to the source for the compile and the
+    file restored afterwards."""
+    import tempfile
+    import layout_compile_identity as L
+    from layout_identity import canonical
+    root = Path(root).resolve()
+    if root not in _RECIPES:
+        _RECIPES[root] = L.recipes(root)[0]
+    recipe = _RECIPES[root][rel]
+    path = root / rel
+    original = path.read_text()
+    if text is not None:
+        path.write_text(text)
+    try:
+        (root / 'build_ovl').mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='fixed-address-', dir=root / 'build_ovl') as td:
+            if recipe['container'] == 'slus':
+                import verify
+                from source_layout import registry
+                row = dict(registry(root)[recipe['row_id']], cell=recipe['cell'], flags=' '.join(recipe['flags']),
+                           row_asflags=' '.join(recipe['asflags']))
+                with L.compilation_input(root, rel, recipe, Path(td) / 'context') as cfile:
+                    out, error = verify._compile_slus_source(row, cfile, Path(td) / 'raw', root / 'include', root)
+                if error:
+                    raise ValueError(rel + ': ' + error)
+                return canonical((out.parent / 'a.proc.s').read_bytes())
+            c = L.production_compiles(root, rel, recipe)[0]
+            cc = root / 'toolchain/compilers' / ('gcc-' + c['cell'])
+            flags = c['flags'] if '-O2' in c['flags'] else ['-O2', *c['flags']]
+            asm = Path(td) / 'source.s'
+            L.command([cc / 'gcc', '-B' + str(cc) + '/', '-S', *flags, '-I' + str(root / 'include'), '-w', path,
+                       '-o', asm], cwd=root)
+            return canonical(L.command([sys.executable, root / 'tools/build/ccproc.py', '--names-tsv',
+                                        root / 'config/names.tsv'], cwd=root, data=asm.read_bytes()))
+    finally:
+        if text is not None:
+            path.write_text(original)
+
+
 def debt_scopes(rel, text):
     import int_pointer_retire as I
     return I.debt_scopes(rel, text)
 
 
-def trial_file(root, rel, sites, compiler, port, log):
-    """Keep the largest passing set of a file's sites; {site: verdict}."""
+def trial_file(root, rel, sites, compiler, port, log, raw=None, stream=assembly_stream):
+    """Keep the largest passing set of a file's sites; {site: verdict}.  `raw` (a dict) receives each tried
+    site's raw object compare (object_equal / object_differs), the secondary column."""
     import int_pointer_retire as I
     import sign_pun_retire as SP
     todo = [s for s in sites if s.edit and not s.verdict]
@@ -330,6 +503,10 @@ def trial_file(root, rel, sites, compiler, port, log):
         f, fail = LC.lint_tree(Path(root), units, port, jobs=2)
         lint_before = (LC.group_sites(f), len(fail))
 
+    raw = {} if raw is None else raw
+    base_stream = []
+    passed = {}
+
     def check(ss):
         try:
             text = I.apply_edits(original, [s.edit for s in ss])
@@ -337,8 +514,21 @@ def trial_file(root, rel, sites, compiler, port, log):
             return 'overlap', None
         if before.get(rel) is None:
             return 'baseline_compile_error', None
-        if SP.compile_with(Path(root), compiler, {rel: text}, units, before):
-            return 'object_differs', None
+        differs = bool(SP.compile_with(Path(root), compiler, {rel: text}, units, before))
+        for s in ss:
+            raw[s] = 'object_differs' if differs else 'object_equal'
+        code = 'same_code'
+        if differs:
+            # a relocation where a constant stood always changes the raw object: the code decides
+            try:
+                if not base_stream:
+                    base_stream.append(stream(root, rel))
+                code, index = stream_verdict(base_stream[0], stream(root, rel, text))
+            except (ValueError, KeyError) as error:
+                return 'stream_error:' + str(error).splitlines()[0][:80], None
+            if code == 'code_differs':
+                return 'code_differs:%d' % index, None
+        passed[frozenset(ss)] = code
         bridge = I.bridge_removed(root, rel, text)
         if bridge:
             return 'bridge_cast:' + bridge, None
@@ -362,17 +552,20 @@ def trial_file(root, rel, sites, compiler, port, log):
                 return 'warning:' + ','.join(rises or ['compile']), None
         return '', text
 
+    def kept_as(ss):
+        return 'same_code_relocation_only' if passed.get(frozenset(ss)) == 'same_code_relocation_only' else 'kept'
+
     verdicts = {}
     why, text = check(todo)
     if not why:
         (Path(root) / rel).write_text(text)
-        return {s: 'kept' for s in todo}
+        return {s: kept_as(todo) for s in todo}
     if len(todo) == 1:
         return {todo[0]: why}
     passing = []
     for s in todo:
         r, _ = check([s])
-        verdicts[s] = r or 'kept'
+        verdicts[s] = r or kept_as([s])
         if not r:
             passing.append(s)
     kept = []
@@ -429,20 +622,21 @@ def main(argv=None):
         unit, sites, err = census_file(root, rel, set(scope[rel]) or None, names, accessors)
         if unit is None:
             rows.append(dict(package=pkg[0], file=rel, function='', address='', type='', cls='clang_failed',
-                             name='', name_type='', replacement='', verdict=err))
+                             name='', name_type='', replacement='', verdict=err, raw=''))
             continue
-        verdicts = {}
+        verdicts, raw = {}, {}
         if rel in args.skip_file:
             for s in sites:
                 s.verdict = s.verdict or 'claimed'
         if args.mode == 'apply':
             verdicts = trial_file(root, rel, [s for s in sites if s.cls in ('inside_record', 'named_same_type')],
-                                  compiler, port, log)
+                                  compiler, port, log, raw)
         for s in sites:
             rows.append(dict(package=pkg[0], file=rel, function=s.func, address='0x%08X' % s.addr, type=s.ptype,
                              cls=s.cls, name=s.name, name_type=s.name_type, replacement=s.edit[2] if s.edit else '',
-                             verdict=s.verdict or verdicts.get(s, 'planned' if s.edit else '')))
-    fields = ['package', 'file', 'function', 'address', 'type', 'cls', 'name', 'name_type', 'replacement', 'verdict']
+                             verdict=s.verdict or verdicts.get(s, 'planned' if s.edit else ''), raw=raw.get(s, '')))
+    fields = ['package', 'file', 'function', 'address', 'type', 'cls', 'name', 'name_type', 'replacement', 'verdict',
+              'raw']
     with (out / 'sites.tsv').open('w', newline='') as f:
         w = csv.DictWriter(f, fields, delimiter='\t', lineterminator='\n')
         w.writeheader()

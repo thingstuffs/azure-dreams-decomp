@@ -9,7 +9,6 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/monster/glacier/advance_particle_with_collision.h"
 #include "records/Rec_func_801744DC_arg1.h"
-#include "records/Rec_func_801744DC_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
@@ -18,7 +17,7 @@
 
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
-void spawn_brief_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused)
+void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused)
 {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
@@ -49,8 +48,8 @@ void spawn_brief_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosi
 
         motion->velocity_z = 0xFFFA0000;
         motion->acceleration_z = 0x20000;
-        motion->velocity_x = glacier_direction_offsets[source->unk_1C].x << 18;
-        motion->velocity_y = glacier_direction_offsets[source->unk_1C].y << 18;
+        motion->velocity_x = glacier_direction_offsets[source->direction].x << 18;
+        motion->velocity_y = glacier_direction_offsets[source->direction].y << 18;
 
         velocity_bias = 0xFFF80000;
         motion->velocity_x = (motion->velocity_x + velocity_bias) + ((rand() & 0x3FFF) << 6);

@@ -5,23 +5,6 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-/* Golem callback work rooted at the actor body. The action dispatcher, forward
- * scan and motion transition share these slots; +0xAE selects the alternate mode. */
-typedef struct GolemActionWork {
-    u8 pad_00[0x8C];
-    s32 callback;
-    u8 pad_90[6];
-    s16 duration;
-    u16 flags;
-    u8 state;
-    u8 phase;
-    u8 pad_9C[0xC];
-    s16 target_x;
-    s16 target_y;
-    s16 steps;
-    u8 mode;
-} GolemActionWork;
-
 typedef struct CopiedRenderObjectBody {
     s16 phase;
     u16 frames;
@@ -61,9 +44,9 @@ typedef struct RandomizedOffsetObjectBody {
 } RandomizedOffsetObjectBody;
 
 s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *action_param, SpriteFrameState *actor_info, ActorRecord *acting_actor);
-s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_state, SpriteFrameState *render_data);
-s32 initialize_directional_animation_action(GolemActionWork *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr);
-s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state, SpriteFrameState *render_data);
+s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr);
+s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -72,7 +55,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
 void update_copied_render_object(CopiedRenderObjectBody *state, ObjectPosition *output, SpriteFrameState *target);
 void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, RandomizedOffsetVector *trajectory, void *context);
 
-void update_golem_actor_behavior(struct GolemActionWork *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats);
+void update_golem_actor_behavior(struct ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats);
 void func_80170E94(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats); /* Viper's bank-local action dispatcher. */
 
 /* Directional frame entries; the full allocation extent is not inferred. */

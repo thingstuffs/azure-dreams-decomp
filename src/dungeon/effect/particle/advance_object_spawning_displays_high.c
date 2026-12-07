@@ -166,7 +166,7 @@ void create_free_slot_display_spawner(void *source, ObjectPosition *unused_posit
         part->tpage_abr = 0x20;
         part->depth_bias = 0;
         part->flags = (u16) (part->flags | 0xC);
-        source_position = ((S_800243D8_1_pre *)source)[-1].unk_00;
+        source_position = NODE_HEADER(source)->position;
         position = object->position;
         position->x.v = (s32) source_position->x.v;
         position->y.v = (s32) source_position->y.v;
@@ -380,7 +380,7 @@ void *create_packed_sprite_effect(void *source, ObjectPosition *unused_1, Sprite
         render_param_copy = render_param;
         render_state->tpage_abr = (s16) (render_param_copy << 5);
         render_state->flags |= 0x80;
-        source_position = ((S_800249F0_2_pre *)source)[-1].unk_00;
+        source_position = NODE_HEADER(source)->position;
         position = object->position;
         position->x.v = (s32) source_position->x.v;
         position->y.v = (s32) source_position->y.v;
@@ -511,7 +511,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if (effect->timer < 11) {
             SpriteFrameState *dungeon = &reference_tile_object;
             if (get_sprite_attachment_vector(dungeon->source, dungeon,
-                              (SpriteAttachmentVector *)&effect->attachment_x, 0) != 0) {
+                              (SVECTOR *)&effect->attachment_x, 0) != 0) {
                 particle_index = 0;
                 do
                 {
@@ -736,7 +736,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         {
             SpriteFrameState *dungeon = &reference_tile_object;
             if (get_sprite_attachment_vector(dungeon->source, dungeon,
-                              (SpriteAttachmentVector *)&effect->attachment_x, 0) != 0) {
+                              (SVECTOR *)&effect->attachment_x, 0) != 0) {
                 position->x.v = (u32)((u32)(position->x.v) + ((u32)((s16)effect->attachment_x << 16)));
                 position->y.v = (u32)((u32)(position->y.v) + ((u32)((s16)effect->attachment_y << 16)));
                 position->z.v = (u32)((u32)(position->z.v) + ((u32)((s16)effect->attachment_z << 16)));
@@ -772,7 +772,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                         sprite->flags = (u16)(sprite->flags | 1);
                     }
                     position = particle->position;
-                    if (get_sprite_attachment_vector(spawn_tile->source, spawn_tile, (SpriteAttachmentVector *)&effect->attachment_x, 0) != 0) {
+                    if (get_sprite_attachment_vector(spawn_tile->source, spawn_tile, (SVECTOR *)&effect->attachment_x, 0) != 0) {
                         effect->attachment_x = effect->attachment_x + ((u16)(world_offset->x.w.i));
                         effect->attachment_y = effect->attachment_y + ((u16)(world_offset->y.w.i));
                         effect->attachment_z = effect->attachment_z + ((u16)(world_offset->z.w.i));

@@ -62,11 +62,6 @@ typedef struct SinePulseBody {
     DisplayCommand *command_list[2];
 } SinePulseBody;
 
-typedef struct SinePulseNode {
-    ObjectNodeHeader header;
-    SinePulseBody body;
-} SinePulseNode;
-
 void update_sine_pulse_color(SinePulseBody *, s32, SpriteFrameState *);
 
 #endif

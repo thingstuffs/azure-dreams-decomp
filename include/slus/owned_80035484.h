@@ -1,28 +1,17 @@
 #ifndef SLUS_OWNED_80035484_H
 #define SLUS_OWNED_80035484_H
 struct S_800355EC_0;
-struct S_80035614_0;
 struct ScriptController;
 
 /* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "engine/node/allocation.h"
-#include "engine/window/model_prefix.h"
+#include "records/Rec_D_80081FDC.h"
 
 struct SpriteFrameState;
 struct ObjectPosition;
 
 
-
-typedef struct S_func_80035484_1 {
-    WindowModelPrefix *model;
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x5C];
-    void (*initialize)(struct S_80035614_0 *);
-    u8 pad_6C[8];
-    struct ScriptController *controller;
-} S_func_80035484_1;
 
 extern void init_unit_scale_record(void *modelPtr, s32 value);
 extern void prepend_embedded_object_node(void *configPtr, void *statePtr);

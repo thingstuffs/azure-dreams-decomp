@@ -2,10 +2,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
 
-typedef struct S_800251E8_0_pre {
-    u16 unk_00;
-} S_800251E8_0_pre;   /* the 0x2 bytes before object in func_800251E8, addressed as object[-1] */
-
 typedef struct S_800251E8_0 {
     void * unk_00;
     u16 unk_04;
@@ -68,7 +64,7 @@ void update_timed_particle_arrays(void *object_data)
         object->unk_04++;
         break;
     case 4:
-        ((S_800251E8_0_pre *)object)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(object)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

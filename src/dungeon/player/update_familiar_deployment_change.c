@@ -56,12 +56,6 @@ typedef struct S_8009345C_4 {
 
    /* 0x2-byte header immediately before the payload. */
 
-typedef struct S_8009345C_10_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_8009345C_10_pre;   /* 0x18-byte header immediately before the payload. */
-
 
 
 
@@ -201,10 +195,10 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             if (new_object != NULL) {
                 (*(void **)((((familiar_deployment_slots.slot * 4) + (u8 *)actor)) + (0xAC))) = new_object;
                 familiar_record_slots[(*message_or_list.base)->flags & 0x1F] = new_object;
-                object_scale = ((S_8009345C_10_pre *)new_object)[-1].unk_04;
+                object_scale = NODE_HEADER(new_object)->sprite;
                 object_scale->scale_y = 0x800;
                 object_scale->scale_x = 0x800;
-                object_position = ((S_8009345C_10_pre *)new_object)[-1].unk_00;
+                object_position = NODE_HEADER(new_object)->position;
                 object_position->x.w.i = (u16) map->x.w.i;
                 object_position->y.w.i = (u16) map->y.w.i;
                 object_position->z.w.i = (s16) (map->z.w.i - 0x10);

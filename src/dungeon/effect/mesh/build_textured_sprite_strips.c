@@ -997,9 +997,9 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
             owner_height = owner_motion->z.w.i;
             motion->z.w.i = owner_height;
             if ((owner_object->sprite->flags & 0x8000) == 0) {
-                motion->x.w.i += work.attachment.x;
-                motion->y.w.i += work.attachment.y;
-                motion->z.w.i = motion->z.w.i + work.attachment.z;
+                motion->x.w.i += work.attachment.vx;
+                motion->y.w.i += work.attachment.vy;
+                motion->z.w.i = motion->z.w.i + work.attachment.vz;
             } else {
                 motion->z.w.i = owner_height - 0x40;
             }

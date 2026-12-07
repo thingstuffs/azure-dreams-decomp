@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
@@ -12,23 +13,13 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad00[0x1C];
-    u32 flags1C;
-    u8 pad20[0xA];
-    s16 direction2A;
-    u8 pad2C[0x1A];
-    u16 action_flags;
-} Entity;
-
 #include "dungeon/monster/metal.h"
 
 struct SpriteFrameState;
-extern void spend_actor_mp(Entity *, s32);
 
 
 /* Advance movement to the actor's tile and finish the timed action. */
-void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, Entity *entity)
+void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity)
 {
     s32 direction_work[2];
     s32 direction_index;
@@ -42,7 +33,7 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
             break;
         }
         actor->frameTable = metal_movement_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(actor, metal_movement_frames[direction_index & 7], 0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -87,7 +78,7 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         actor->frameTable = metal_frame_set_2;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(actor, metal_frame_set_2[direction_index & 7], 0);
         action->action_phase++;
         break;
@@ -121,7 +112,7 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
         }
     } else if ((entity_flags & 0x410) == 0) {
         if ((entity_flags & 0x20000) != 0) {
-            entity->direction2A = get_rounded_facing_and_rounding_flag(
+            entity->facing = get_rounded_facing_and_rounding_flag(
                 actor->tile_x, actor->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_work);
         }

@@ -8,20 +8,20 @@
 #include "engine/util.h"
 
 /* Initializes actor state and selects a display variant for its facing direction. */
-void begin_actor_display_action(void *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants) {
-    *((u8 *) actor + 0x9A) = 8;
-    *((u8 *) actor + 0x9B) = 0;
-    *(s32 *) ((u8 *) actor + 0x8C) = 0;
+void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants) {
+    actor->action_id = 8;
+    actor->action_phase = 0;
+    actor->unk_8C.word = 0;
     display->frameTable = facing_variants;
     if (facing_variants != 0) {
-        select_sprite_entry(display, facing_variants[(s32) (g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *) ((u8 *) actor + 0x2A) + 0x100)
+        select_sprite_entry(display, facing_variants[(s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9 & 7], 0);
     }
-    *(s32 *) ((u8 *) actor + 0x1C) = *(s32 *) ((u8 *) actor + 0x1C) | 0x04000000;
+    actor->flags1C = actor->flags1C | 0x04000000;
     clear_slots_of_type(actor, STATUS_PARALYSIS);
     if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-        *((u8 *) actor + 0x13) = *((u8 *) actor + 0xA8);
+        actor->species = actor->unk_A8;
         take_status_slot_value(actor, 0xA);
     }
-    *(s16 *) ((u8 *) actor + 0x96) = 0x40;
+    actor->action_timer = 0x40;
 }

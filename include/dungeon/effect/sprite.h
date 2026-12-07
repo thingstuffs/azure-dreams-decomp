@@ -260,7 +260,7 @@ typedef struct BlockSpriteBody {
 } BlockSpriteBody;
 void advance_block_sprite_entries(BlockSpriteBody *block);
 struct Inner;
-void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct Inner *fields_target, struct Inner *field_c_target);
+void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct ObjectPosition *fields_target, struct SpriteFrameState *field_c_target);
 void add_hp_delta_and_show_popup(ActorRecord *object, s32 unused, ActorRecord *record);
 
 

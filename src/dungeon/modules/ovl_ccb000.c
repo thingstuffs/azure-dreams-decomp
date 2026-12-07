@@ -57,14 +57,13 @@ void initialize_block_sprite_copy_slot_c(ObjectNodeHeader *object, ActorRecord *
 
 
 /* Grows and brightens a rotating effect, then shrinks and fades it until its lifetime expires. */
-void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual)
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual)
 {
-    CL_CCB000_80170920_S_80170920_0 *effect = effect_arg;
     s16 state;
     s32 fade_brightness;
     u8 brightness;
 
-    state = effect->unk_1C;
+    state = effect->phase;
     switch (state) {
     case 0:
         visual->scale_x += 0x258;
@@ -76,22 +75,22 @@ void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteF
         if (visual->scale_x < 0x1770) {
             break;
         }
-        effect->unk_1C++;
+        effect->phase++;
         break;
     case 1:
         visual->tpage_abr = 0x20;
         visual->color.c.b = 0x50;
         visual->color.c.g = 0x50;
         visual->color.c.r = 0x50;
-        effect->unk_1C++;
+        effect->phase++;
         break;
     case 2:
         visual->tpage_abr = 0x60;
-        effect->unk_24--;
+        effect->timer--;
         visual->scale_x -= 0x190;
         visual->scale_y -= 0x190;
-        fade_brightness = (effect->unk_24 << 7) /
-                   effect->unk_26;
+        fade_brightness = (effect->timer << 7) /
+                   effect->duration;
         visual->color.c.b = fade_brightness;
         visual->color.c.g = fade_brightness;
         visual->color.c.r = fade_brightness;
@@ -99,7 +98,7 @@ void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteF
     }
 
     visual->angle_z += 0x190;
-    if (effect->unk_24 <= 0) {
+    if (effect->timer <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -1217,14 +1216,14 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
         work->action_phase++;
         spawned = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
         if (spawned != 0) {
-            CL_CCB000_80172BCC_S_func_80C953CC_6 *transform;
+            ExpandShrinkEffectBody *transform;
             ObjectPosition *node;
             SpriteFrameState *frame_state;
 
             initialize_block_sprite_copy_slot_c(spawned, work, position);
             transform = NODE_BODY(spawned);
-            transform->unk_24 = 10;
-            transform->unk_26 = 10;
+            transform->timer = 10;
+            transform->duration = 10;
             node = spawned->position;
             spawned->update_callback = expand_then_shrink_effect;
             node->z.w.i -= 0x1E;
@@ -2403,7 +2402,7 @@ void update_block_replacement_slot_c(ActorRecord *state, ObjectPosition *positio
             return;
         }
         actor->target->facing = (u16) actor->unk_8A;
-        ((CL_CCB000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 = (u16) (((CL_CCB000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 | 0x8000);
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor->pending_turn_updates = 0;

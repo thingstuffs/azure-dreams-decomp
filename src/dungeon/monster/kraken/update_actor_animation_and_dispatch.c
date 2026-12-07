@@ -25,35 +25,11 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/kewne.h"
 
-typedef struct {
-    s8 pad_00[0x8C];
-    void *unk_8C;
-} Actor;
-typedef struct {
-    u8 pad_00[0x2C];
-    u8 *unk_2C;
-} Entity;
-typedef struct {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-} MapObject;
-
-typedef struct S_801711A4_2 {
-    u8 pad_00[0x5];
-    u8 unk_05;
-    u8 pad_06[0x1E];
-    u16 unk_24;
-    s8 unk_26;
-    u8 pad_27[0x5];
-    void * unk_2C;
-} S_801711A4_2;   /* arg2 in update_actor_animation_and_dispatch */
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void func_80171884(Rec_func_800A9E70_arg0 *move_data, void *context, SpriteFrameState *sprite, ActorRecord *actor_data);
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-extern void func_80173D10(Actor *actor, s32 action, Entity *entity, MapObject *map_object);
+extern void func_80173D10(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates the actor animation and dispatches dungeon actions based on status and position. */
 /* Selects Kraken's movement, attacks, spells, and turn processing, resetting its vertical animation state
@@ -148,7 +124,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(status);
             return;
         }
-        if (((S_801711A4_2 *)sprite)->unk_24 != reference_tile_position_alias) {
+        if (*(u16 *)&sprite->tile_x != reference_tile_position_alias) {
             if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(status, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {

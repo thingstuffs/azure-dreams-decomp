@@ -14,9 +14,4 @@ typedef struct ViperTimedEffectBody {
     u8 state;
 } ViperTimedEffectBody;
 
-typedef struct ViperTimedEffectNode {
-    ObjectNodeHeader header;
-    ViperTimedEffectBody body;
-} ViperTimedEffectNode;
-
 #endif

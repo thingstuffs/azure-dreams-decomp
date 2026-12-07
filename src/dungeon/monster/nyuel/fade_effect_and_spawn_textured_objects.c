@@ -3,22 +3,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/nyuel.h"
 
-typedef struct EffectState {
-    u8 pad00[4];
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad07[0x16 - 7];
-    s16 phase;
-    u8 pad18[2];
-    s16 lifetime;
-    u8 pad1C[2];
-    s16 grid_offset;
-    u16 spawn_count;
-    u8 pad22[0x64 - 0x22];
-    u16 grid[4][3];
-} EffectState;
-
 typedef struct RenderData {
     u8 pad00[6];
     s16 depth_bias;
@@ -52,7 +36,7 @@ extern void register_node(void *object, void *callback);
 extern Packed12 nyuel_fade_object_sprite_source_template;
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
-void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *position, SpriteFrameState *sprite)
+void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
     EffectObject *object;
     u8 *effect_data;
@@ -142,8 +126,8 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, ObjectPosition *
             do {
                 column = 0;
                 do {
-                    ((EffectState *)effect_data)->grid[row][column] =
-                        state->grid[row][column];
+                    ((NyuelEffectBody *)effect_data)->corners[row][column] =
+                        state->corners[row][column];
                     column++;
                 } while (column < 3);
                 row++;

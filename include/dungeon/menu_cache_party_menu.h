@@ -7,7 +7,7 @@
 typedef struct CachedPartyMenu {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *actor_choice;
-    CachedSelectionPanelNode *command_panel;
+    ObjectNodeHeader *command_panel;
     ObjectNodeHeader *command_state;
     ObjectNodeHeader *preview_controller;
     ObjectNodeHeader *behavior_panel;
@@ -30,7 +30,7 @@ void set_party_command_marker(ObjectNodeHeader *node);
 #include "dungeon/menu.h"
 void check_party_menu_close_signal(void *body);
 ObjectNodeHeader *create_party_actor_choice(ObjectNodeHeader *owner, s32 actor_index);
-CachedSelectionPanelNode *create_party_command_panel(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_party_command_state(ObjectNodeHeader *owner);
 void release_party_actor_choice(ObjectNodeHeader *node);
 void release_party_command_state(ObjectNodeHeader *node);

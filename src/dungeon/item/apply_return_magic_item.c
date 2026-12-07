@@ -26,7 +26,7 @@ extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped:
 
 /* Apply an event to the target and update the event count on completion. */
 s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 target_type, s32 target_record) {
-    u8 *entity_info;
+    SpriteFrameState *entity_info;
 
     if (target_type == 0xD) {
         return resolve_item_attack(event, target_record);
@@ -50,8 +50,8 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
             clear_item_slot(event);
             return 1;
         }
-        entity_info = *(u8 **)(((u8 *)entity) - 0x14);
-        if (create_five_point_effect(entity_info[0x24], entity_info[0x25],
+        entity_info = NODE_HEADER(entity)->sprite;
+        if (create_five_point_effect(entity_info->tile_x, entity_info->tile_y,
                           entity->ground_height, return_effect_sprite_source,
                           0x2800, 0x208020, begin_return_magic_for_player_and_familiars) == 0) {
             return 0;

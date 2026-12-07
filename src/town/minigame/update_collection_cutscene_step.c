@@ -35,27 +35,17 @@ typedef struct S_8002191C_5 {
 
    /* node in update_collection_cutscene_step */
 
-typedef struct TownPos {
-    u16 h00;
-    u16 h02;
-    s16 h04;
-    s16 h06;
-    s16 h08;
-    s16 h0A;
-    s16 h0C;
-    s16 h0E;
-} TownPos;
 
 
 
-extern void create_paired_vector_color_effect(void *, TownPos *, s32 *, TownCollectionSequence *);
+
 extern void return_zero_variadic(void *, s32);
 
 /* Town cutscene step machine: the 0x36 stage byte selects this frame's work -- seed the camera motion, run each animation phase in turn, and once past stage 4 clamp the camera to its limits. */
 void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
     TownTextSpriteInit draw;
-    TownPos pos;
+    CollectionLineVector pos[2];
     s32 color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
     u8 *work;
@@ -229,29 +219,29 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             }
             scene->flags = selected_flags;
         }
-        pos.h0C = 0;
-        pos.h04 = 0;
-        pos.h00 = scene->saved_x.u;
-        pos.h02 = scene->saved_y.u;
-        pos.h08 = scene->saved_x.u +
+        pos[1].z = 0;
+        pos[0].z = 0;
+        pos[0].x = scene->saved_x.u;
+        pos[0].y = scene->saved_y.u;
+        pos[1].x = scene->saved_x.u +
                   rsin(scene->angle.s) / 24;
         {
             s32 t = rcos(scene->angle.s);
 
             color[1] = 0x202020;
             color[0] = 0x202020;
-            pos.h0A = scene->saved_y.u - t / 24;
+            pos[1].y = scene->saved_y.u - t / 24;
         }
         if (part->unk_68 == 9) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_action_handler_table);
-            create_paired_vector_color_effect(D_80022454, &pos, color, scene);
+            create_paired_vector_color_effect(D_80022454, pos, color, scene);
             scene->timer_or_angle.u = 0x200;
             scene->angle_step.u = 0;
             scene->state.s = 7;
             scene->flags &= 0x7FFF;
         } else {
-            create_paired_vector_color_effect(D_8002241C, &pos, color, scene);
+            create_paired_vector_color_effect(D_8002241C, pos, color, scene);
         }
         break;
     }

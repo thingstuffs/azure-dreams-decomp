@@ -36,7 +36,7 @@ extern DungeonParameters pulsing_orb_ellipse_parameters;
 
 void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
-    SpriteAttachmentVector offset;
+    SVECTOR offset;
     GpuRectBuffer rect;
     s16 steps[8][2] = {
         { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
@@ -79,9 +79,9 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         position->y.w.i = caster_position->y.w.i;
         position->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & 0x8000)) {
-            position->x.w.i += offset.x;
-            position->y.w.i += offset.y;
-            position->z.w.i += offset.z;
+            position->x.w.i += offset.vx;
+            position->y.w.i += offset.vy;
+            position->z.w.i += offset.vz;
         } else {
             position->z.w.i -= 64;
         }

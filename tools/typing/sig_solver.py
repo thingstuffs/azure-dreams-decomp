@@ -15,6 +15,15 @@
   4. consensus (sig_consensus.py) -> DIR/decisions.json (unified names with their prototype) and
      DIR/floors.jsonl (refusals in ledger/prototype_floors.jsonl form).
 Names already in ledger/prototype_floors.jsonl are skipped (never re-tried) unless --retry-floors.
+Bytes alone never make agreement: a site whose own declaration differs in kind from the definition (a pointer
+where the definition has an integer, two record pointer types) refuses with `pointer_kind` even when its probe
+is neutral; a site no recipe compiles is left out only when it declares the definition's own text; a definition
+linked into images of several containers is several routines (name hold `defined_in_several_images`).
+
+`floors` never drops or replaces a row that carries reviewed evidence (REVIEWED_FIELDS: per-call arity evidence
+and route, arity decision, settlements, chosen/candidate spellings, callback contract; or the evidence of another
+tool, or a reason text) unless --replace-reviewed names it; it prints the disagreement and keeps the row.  --output writes the
+result elsewhere (a dry run that leaves the tree's ledger alone).
 
 `apply` (sig_txn.py) writes one owning-header transaction from decisions.json and proves it with the
 build-graph proof (tools/build/affected.py when present, else the recipe-closure fallback).
@@ -26,6 +35,7 @@ from collections import defaultdict
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -47,16 +57,23 @@ FLOORS = 'ledger/prototype_floors.jsonl'
 NATIVE = set()          # recipe ids built by the native (genuine ASPSX) module builder: probed in place
 
 
-def recipe_index(root):
-    """({source: [overlay recipe ids compiled from it]}, {file: [recipes listing it as a dependency]})."""
+def recipe_index(root, containers=None):
+    """({source: [overlay recipe ids compiled from it]}, {file: [recipes listing it as a dependency]}).
+    With `containers` (a dict), it also receives {source: {container of every image that links code compiled
+    from it, a placed copy (projection) included}}."""
     by_source, by_dep = defaultdict(list), defaultdict(list)
     # Only recipes some registered image links carry bytes worth keeping; unlinked facades are left to
     # natcheck (their build/obj objects need not reproduce, and the build-graph proof does not select them).
-    linked = set()
+    linked = defaultdict(set)
     for p in sorted((Path(root) / 'build/.state/images').glob('*.json')):
-        linked.update(u['recipe'] for u in json.loads(p.read_bytes()).get('units', ()))
+        image = json.loads(p.read_bytes())
+        for u in image.get('units', ()):
+            linked[u['recipe']].add(Path(image.get('container') or p.stem).stem)   # e.g. TOWN_TOWN
     for p in sorted((Path(root) / 'build/.state/recipes').glob('*.json')):
         spec = json.loads(p.read_bytes())
+        if containers is not None and p.stem in linked:
+            owner = (spec.get('projection') or {}).get('owner') or spec.get('source')
+            containers.setdefault(owner, set()).update(linked[p.stem])
         if spec.get('projection') or not spec.get('wrapper', '').endswith('cc.sh') or p.stem not in linked:
             continue
         by_source[spec.get('source')].append(p.stem)
@@ -89,7 +106,8 @@ class Solver:
             scan = A.scan(self.root, abi_cache or self.root / 'build/abi_facts.json.gz', workers, log=log)
             facts = A.Facts(self.root, scan)
         self.facts = facts
-        self.by_source, self.by_dep = recipe_index(self.root)
+        self.containers = {}
+        self.by_source, self.by_dep = recipe_index(self.root, self.containers)
         self.sdk = {}
         # headers the SLUS partition recipes read (through build_slus/include): the prober does not compile
         # SLUS recipes, so an overlay name declared in one of them is held instead of failing the proof
@@ -99,6 +117,14 @@ class Solver:
                 if d.startswith('build_slus/include/'):
                     self.slus_headers.add(d[len('build_slus/'):])
 
+    def definition_containers(self, info):
+        """Containers of the images that link the name's (non-static) definition, placed copies included."""
+        out = set()
+        for d in info.definitions:
+            if not d.static:
+                out |= getattr(self, 'containers', {}).get(d.path, set())
+        return out
+
     def recipe_source(self, rid):
         return json.loads((self.root / 'build/.state/recipes' / (rid + '.json')).read_bytes())['source']
 
@@ -106,6 +132,18 @@ class Solver:
         return (self.root / rel).read_bytes().decode('utf-8', 'surrogateescape')
 
     # ---- planning
+    def site_keys(self, info, path, is_def, header_sites):
+        """Signature keys of the declarations a TU sees of the name: its own, else (a user) the first header
+        declaration in its include closure; [] for a definition's own file or a TU that sees none."""
+        own = [s.key for s in getattr(info, 'sites', ()) if s.path == path and not s.in_header
+               and getattr(s, 'key', None)]
+        if own or is_def or not header_sites:
+            return own
+        closure = self.census.corpus.closure(path)
+        seen = sorted(((closure.index(s.path), s.start, s) for s in header_sites if s.path in closure),
+                      key=lambda x: x[:2])
+        return [seen[0][2].key] if seen and getattr(seen[0][2], 'key', None) else []
+
     def plan_name(self, info):
         """(definition dict, [site plans with tasks]) for one name; a site plan lists its probe tasks."""
         name = info.name
@@ -113,7 +151,8 @@ class Solver:
         dproto = row.proto
         d_ret, d_params = normalise_decl(dproto, name)
         d_arity = len([p for p in d_params.split(',') if p.strip() and p.strip() != 'void'])
-        definition = dict(path=row.definition.path, proto=dproto, ret=d_ret, params=d_params, arity=d_arity)
+        definition = dict(path=row.definition.path, proto=dproto, ret=d_ret, params=d_params, arity=d_arity,
+                          key=info.def_keys[0] if len(set(getattr(info, 'def_keys', ()))) == 1 else None)
         # an SDK name's prototype is its stand-in header's: no width-rule variant (there is no body to narrow)
         w_ret = None if getattr(row, 'kind', '') == 'sdk' else K.wide_return(d_ret)
         cands = {'D': S.proto(d_ret, name, d_params)}
@@ -126,7 +165,8 @@ class Solver:
         plans = []
         for path in sorted(set(info.users) | def_paths):
             is_def = path in def_paths
-            site = dict(path=path, is_def=is_def, tasks=[], results={}, detail={})
+            site = dict(path=path, is_def=is_def, tasks=[], results={}, detail={},
+                        keys=self.site_keys(info, path, is_def, header_sites))
             plans.append(site)
             rids = self.by_source.get(path, [])
             if not rids:
@@ -206,6 +246,10 @@ class Solver:
                 hold = info.row.reason if info.row is not None else 'no_definition'
             elif len({d.path for d in info.definitions if not d.static}) > 1:
                 hold = 'multiple_definitions'
+            elif len(self.definition_containers(info)) > 1:
+                # one source linked into images of several containers: one routine per image, each image keeps
+                # its own declarations (they are never one owning prototype)
+                hold = 'defined_in_several_images:' + ','.join(sorted(self.definition_containers(info)))
             elif info.header_users:
                 hold = 'header_reference:' + info.header_users[0]
             elif not self.slus_compare and info.owner not in self.slus_headers and any(
@@ -279,6 +323,8 @@ class Solver:
                 dec['sdk_prototype'] = self.sdk[info.name]       # ranking evidence only; bytes decide
             dec['site_results'] = [dict(path=s['path'], is_def=s.get('is_def'), spelling=s.get('spelling'),
                                         blocked=s.get('blocked'), calibrated=s.get('calibrated'),
+                                        unbuilt=s.get('unbuilt'), kind_clash=K.kind_clash(
+                                            next(iter(s.get('keys') or ()), None), definition.get('key')),
                                         results=s.get('results'),
                                         detail={k: (v if not isinstance(v, dict) or v.get('kind') != 'error'
                                                     else dict(v, detail=v['detail'][-240:]))
@@ -288,12 +334,147 @@ class Solver:
         return decisions
 
 
-def record_floors(root, decisions_path, txn_path=None, drop_unified=False):
+# A floor row carries REVIEWED evidence when a review (not the solver's own probe) wrote part of it: per-call arity
+# evidence and its route (tools/typing/floor_arity.py; the SD_Call row's town settlements), an arity decision,
+# settlements, chosen/candidate spellings or a callback contract, a reason text (the solver writes none on a floor it
+# records), or an evidence block of another tool (a per-TU compile, a source review).  The solver never drops or replaces such a row on its own verdict: it keeps the row
+# and reports the disagreement, unless the row's name is given with --replace-reviewed.
+REVIEWED_FIELDS = ('arity_evidence', 'arity_route', 'arity_decision', 'settlements', 'chosen', 'candidates',
+                   'callback_contract')
+SOLVER_TOOLS = ('tools/typing/sig_solver.py', 'tools/typing/sig_probe.py')
+
+
+def reviewed(row):
+    """The fields that mark a floor row as reviewed (empty when the solver alone wrote it)."""
+    if not row:
+        return []
+    marks = [k for k in REVIEWED_FIELDS if row.get(k)]
+    if row.get('reason'):
+        marks.append('reason')        # the solver writes a reason only for name holds, which are never recorded
+    tool = (row.get('evidence') or {}).get('tool')
+    if tool and tool not in SOLVER_TOOLS:
+        marks.append('evidence.tool')
+    return marks
+
+
+def keeps_review(prev, rec):
+    """True when `rec` keeps every reviewed field of `prev` and its status, class and reason (a refresh)."""
+    return all(rec.get(k) == prev.get(k) for k in REVIEWED_FIELDS + ('status', 'floor_class', 'reason')
+               if k in prev) and rec.get('evidence', {}).get('tool') == (prev.get('evidence') or {}).get('tool')
+
+
+_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
+
+
+def include_closure(root, rel):
+    """The file and the files it includes, transitively, in include order (quoted names from its own folder first,
+    then include/); names that resolve to no file are left out."""
+    root, seen, todo = Path(root), [], [rel]
+    while todo:
+        cur = todo.pop(0)
+        if cur in seen or not (root / cur).is_file():
+            continue
+        seen.append(cur)
+        for kind, inc in _INCLUDE.findall((root / cur).read_text(errors='replace')):
+            here = os.path.dirname(cur)
+            for cand in ([os.path.normpath(os.path.join(here, inc))] if kind == '"' else []) + \
+                    [os.path.normpath(os.path.join('include', inc))]:
+                if (root / cand).is_file():
+                    todo.append(cand)
+                    break
+    return seen
+
+
+class DeclarationFinder:
+    """The file that holds a blocking spelling, as the ledger's integrity check reads it: a blocking entry is checked
+    at its `declaration` cell (else its `path`), and the spelling must parse as a declaration of the name there
+    (tools/lint/decl_agreement normalisation: parameter names, spacing, struct keywords and scalar aliases aside)."""
+
+    def __init__(self, root):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lint'))
+        import decl_agreement as D
+        self.D, self.root = D, Path(root)
+        self.aliases = D.scalar_aliases(self.root)
+        self.cache = {}
+
+    @staticmethod
+    def _sig(found):
+        return found[3], None if found[4] is None else tuple(found[4])
+
+    def signature(self, spelling, name):
+        found = self.D.declarations(spelling.rstrip().rstrip(';') + ';', {name}, self.aliases)
+        return self._sig(found[0]) if found else None
+
+    def declares(self, rel, name):
+        key = (rel, name)
+        if key not in self.cache:
+            text = (self.root / rel).read_text(errors='replace')
+            self.cache[key] = {self._sig(d) for d in self.D.declarations(text, {name}, self.aliases)} \
+                if name in text else set()
+        return self.cache[key]
+
+    def locate(self, path, spelling, name):
+        """The first file of `path`'s include closure (the file itself first) that declares `spelling`, or None."""
+        want = self.signature(spelling, name) if spelling else None
+        if want is None:
+            return None
+        return next((rel for rel in include_closure(self.root, path) if want in self.declares(rel, name)), None)
+
+
+def with_declarations(rec, finder):
+    """The record's blocking entries with a `declaration` cell (the file that holds the spelling) where the solver
+    left none; an entry whose spelling no file of its closure declares keeps none (and is reported by the caller)."""
+    missing = []
+    for b in rec.get('blocking') or []:
+        if b.get('declaration') or not b.get('spelling') or not b.get('path'):
+            continue
+        found = finder.locate(b['path'], b['spelling'], rec['name'])
+        if found:
+            b['declaration'] = found
+        else:
+            missing.append(b['path'])
+    return missing
+
+
+def kinds(row):
+    """The disagreement kinds a floor row describes: its class and its blocking entries' reasons."""
+    out = {(b.get('reason') or '').split(':')[0] for b in row.get('blocking') or []} | {row.get('floor_class')}
+    return {k for k in out if k}
+
+
+def refresh_reviewed_row(prev, d, evidence, finder):
+    """(row, None) for a reviewed floor row whose name still disagrees: every field the review wrote (reason, ABI
+    facts, class, arity evidence, settlements, ...) byte-equal, only the blocking entries re-derived from the
+    decision, each with its declaration cell.  (None, why) when the refresh must not be done: the decision is not
+    a refusal (a drop needs its own proof), it is a refusal of a kind the row does not describe, or a re-derived
+    entry cannot be found in the tree."""
+    if d.get('status') != 'refused' or d.get('floor_class') == 'name_hold':
+        return None, 'the solver says %s%s: a drop needs its own proof' % (
+            d.get('status'), (' (%s)' % d.get('reason')) if d.get('floor_class') == 'name_hold' else '')
+    fresh = K.floor_record(d, evidence)
+    new_kinds, old_kinds = kinds(fresh), kinds(prev)
+    if new_kinds - old_kinds:
+        return None, 'the re-derived disagreement is %s; the row describes %s (a human decides)' % (
+            ', '.join(sorted(new_kinds)), ', '.join(sorted(old_kinds)))
+    missing = with_declarations(fresh, finder)
+    if missing:
+        return None, 'no file declares the re-derived spelling for %s' % ', '.join(missing)
+    row = json.loads(json.dumps(prev))
+    row['blocking'] = fresh['blocking']
+    return row, None
+
+
+def record_floors(root, decisions_path, txn_path=None, drop_unified=False, replace_reviewed=(), output=None,
+                  refresh_reviewed=()):
     """Upsert ledger/prototype_floors.jsonl: refused names not applied, and the per-site floors of names
     applied partially (one record per name; a later solve replaces it).  With drop_unified, a recorded
     floor whose re-solve on the current tree is `unified` (no declaration disagrees any more, e.g. a
     transaction outside the solver removed the blocking spelling) is dropped instead of left citing a
-    declaration that no longer exists."""
+    declaration that no longer exists.  A row with reviewed evidence (reviewed()) is never dropped or
+    replaced unless its name is in replace_reviewed: the disagreement is printed and the row kept.  A name in
+    refresh_reviewed keeps its reviewed row with only the blocking entries re-derived (refresh_reviewed_row), or is
+    refused and kept as it is.  Every blocking entry written carries the declaration cell the integrity check reads.
+    `output` writes the result there instead of the tree's ledger."""
     data = json.loads(decisions_path.read_text())
     txn = json.loads(txn_path.read_text()) if txn_path else dict(names={})
     applied = txn.get('names', {}) if txn.get('verdict') == 'PASS' else {}
@@ -301,14 +482,44 @@ def record_floors(root, decisions_path, txn_path=None, drop_unified=False):
     old = K.load_floors(ledger)
     evidence = dict(tree=data.get('tree'), tool='tools/typing/sig_solver.py', header=data.get('header'))
     n_new = 0
+    kept = []
+    finder = DeclarationFinder(root)
+
+    def guarded(name, verdict, rec=None):
+        """True when the reviewed row of `name` must stay (printed)."""
+        marks = reviewed(old.get(name))
+        if not marks or name in replace_reviewed or (rec is not None and keeps_review(old[name], rec)):
+            return False
+        kept.append(name)
+        print('kept reviewed floor %s (%s): the solver says %s; pass --replace-reviewed %s to take it'
+              % (name, ', '.join(marks), verdict, name))
+        return True
+
     for d in data['decisions']:
         name = d['name']
+        if name in refresh_reviewed:
+            if name not in old:
+                print('refresh refused %s: no recorded floor row' % name)
+                continue
+            row, why = refresh_reviewed_row(old[name], d, evidence, finder)
+            if why:
+                print('refresh refused %s: %s; the row is kept as it is' % (name, why))
+                continue
+            print('refreshed reviewed floor %s: %d blocking entries re-derived, every other field kept'
+                  % (name, len(row['blocking'])))
+            old[name] = row
+            n_new += 1
+            continue
         if drop_unified and d.get('status') == 'unified' and name not in applied:
+            if name in old and guarded(name, 'unified'):
+                continue
             if old.pop(name, None) is not None:
                 print('dropped floor %s: unified on the current tree' % name)
             continue
         if name in applied:
             if applied[name]['status'] != 'partial':
+                if name in old and guarded(name, 'applied (%s)' % applied[name]['status']):
+                    continue
                 old.pop(name, None)
                 continue
             sites = [f for f in txn.get('floor_sites', []) if f['name'] == name]
@@ -324,11 +535,18 @@ def record_floors(root, decisions_path, txn_path=None, drop_unified=False):
             rec = keep_classified(old.get(name), K.floor_record(d, evidence))
         else:
             continue
+        if name in old and guarded(name, '%s %s' % (rec.get('status'), rec.get('floor_class')), rec):
+            continue
+        for path in with_declarations(rec, finder):
+            print('floor %s: no file of %s declares its blocking spelling (entry without a declaration cell)'
+                  % (name, path))
         old[name] = rec
         n_new += 1
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    atomic_io.write_text(ledger, ''.join(json.dumps(old[k], sort_keys=True, default=str) + '\n' for k in sorted(old)))
-    print('%s: %d records (%d written from %s)' % (FLOORS, len(old), n_new, decisions_path))
+    target = Path(output) if output else ledger
+    target.parent.mkdir(parents=True, exist_ok=True)
+    atomic_io.write_text(target, ''.join(json.dumps(old[k], sort_keys=True, default=str) + '\n' for k in sorted(old)))
+    print('%s: %d records (%d written from %s; %d reviewed rows kept)' % (
+        target if output else FLOORS, len(old), n_new, decisions_path, len(kept)))
     return 0
 
 
@@ -424,6 +642,14 @@ def main(argv=None):
     fp.add_argument('--txn', type=Path, help='txn.json of the applied transaction (partial names, applied set)')
     fp.add_argument('--drop-unified', action='store_true',
                     help='drop recorded floors whose re-solve (--only-floors) decided unified on this tree')
+    fp.add_argument('--replace-reviewed', nargs='*', default=[], metavar='NAME',
+                    help='names whose reviewed floor row (arity evidence, settlements, another tool\'s evidence) '
+                         'the solver may drop or replace; without it such a row is kept and the disagreement printed')
+    fp.add_argument('--refresh-reviewed', nargs='*', default=[], metavar='NAME',
+                    help='names whose reviewed floor row is kept with only its blocking entries re-derived from the '
+                         'decisions (reason, ABI facts and every reviewed field byte-equal); refused when the solver no '
+                         'longer refuses the name, or refuses it for a kind the row does not describe')
+    fp.add_argument('--output', type=Path, help='write the floors there instead of ledger/prototype_floors.jsonl')
     ap_apply = sub.add_parser('apply', help='see tools/typing/sig_txn.py')
     ap_apply.add_argument('rest', nargs=argparse.REMAINDER)
     args = ap.parse_args(argv)
@@ -431,7 +657,11 @@ def main(argv=None):
         import sig_txn
         return sig_txn.main(args.rest)
     if args.mode == 'floors':
-        return record_floors(args.root.resolve(), args.decisions, args.txn, args.drop_unified)
+        both = set(args.replace_reviewed) & set(args.refresh_reviewed)
+        if both:
+            ap.error('a name is either replaced or refreshed: %s' % ', '.join(sorted(both)))
+        return record_floors(args.root.resolve(), args.decisions, args.txn, args.drop_unified,
+                             set(args.replace_reviewed), args.output, set(args.refresh_reviewed))
     if args.mode == 'headers':
         census = C.Census(args.root.resolve(), log=lambda m: print(m, file=sys.stderr), sdk_owners=args.sdk_owners)
         for h, n, sites in owning_headers(census, args.prefix):

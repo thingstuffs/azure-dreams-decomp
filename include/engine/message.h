@@ -118,7 +118,8 @@ void decrement_countdown_and_switch(MessageWindow *window);
 void decrement_countdown_and_switch_b(MessageWindow *window);
 
 /* end_status_effect_message.c */
-void end_status_effect_message(struct S_80042BDC *ent, s16 action);
+struct ActorRecord;
+void end_status_effect_message(struct ActorRecord *actor, s16 action);
 
 /* entry_ms_mot_accpt_ow.c */
 s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_value, s32 packed_index);

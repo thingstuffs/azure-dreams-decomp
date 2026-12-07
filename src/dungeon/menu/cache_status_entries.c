@@ -148,10 +148,10 @@ void initialize_status_state(ShopFirstCallbackObject *state, ActorRecord *actor,
     queue_monster_status_reload(state);
 }
 
-void change_status_display_target(MenuEntryObject *object, ActorRecord *actor, s16 slot_index)
+void change_status_display_target(ObjectNodeHeader *object, ActorRecord *actor, s16 slot_index)
 {
     if (object != 0) {
-        ShopFirstCallbackObject *state = &object->state;
+        ShopFirstCallbackObject *state = NODE_BODY(object);
 
         release_status_entries(state->parts);
         state->slot_index = slot_index;

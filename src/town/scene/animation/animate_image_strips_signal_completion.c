@@ -26,13 +26,13 @@ typedef struct CallbackOwner {
 /* Animate image strips and signal completion when the timer expires. */
 void animate_image_strips_signal_completion(CallbackState *callback)
 {
-    s16 rect[4];
+    RECT rect;
     s16 phase;
     u8 *image;
     s32 timer;
 
-    rect[2] = 0x10;
-    rect[3] = 1;
+    rect.w = 0x10;
+    rect.h = 1;
 
     switch (callback->state) {
     case 0:
@@ -45,44 +45,44 @@ void animate_image_strips_signal_completion(CallbackState *callback)
         return;
     }
 
-    rect[1] = 0x1D0;
+    rect.y = 0x1D0;
     if ((callback->timer >> 1) & 1) {
         image = D_805305D8;
-        rect[0] = 0x40;
-        func_8006E854(rect, image);
-        rect[0] = 0x50;
-        func_8006E854(rect, image - 0x20);
+        rect.x = 0x40;
+        func_8006E854(&rect, image);
+        rect.x = 0x50;
+        func_8006E854(&rect, image - 0x20);
     } else {
         image = D_805305B8;
-        rect[0] = 0x40;
-        func_8006E854(rect, image);
-        rect[0] = 0x50;
-        func_8006E854(rect, image + 0x20);
+        rect.x = 0x40;
+        func_8006E854(&rect, image);
+        rect.x = 0x50;
+        func_8006E854(&rect, image + 0x20);
     }
 
-    rect[1] = 0x1F8;
+    rect.y = 0x1F8;
     phase = (s16)callback->timer % 3;
     switch (phase) {
     case 0:
         image = D_80530638;
-        rect[0] = 0xC0;
-        func_8006E854(rect, image);
-        rect[0] = 0xD0;
-        rect[2] = 0x20;
-        func_8006E854(rect, image - 0x40);
+        rect.x = 0xC0;
+        func_8006E854(&rect, image);
+        rect.x = 0xD0;
+        rect.w = 0x20;
+        func_8006E854(&rect, image - 0x40);
         break;
     case 1:
-        rect[0] = 0xE0;
-        func_8006E854(rect, town_hud_image_data);
+        rect.x = 0xE0;
+        func_8006E854(&rect, town_hud_image_data);
         image = town_hud_image_data;
-        rect[0] = 0xC0;
-        rect[2] = 0x20;
-        func_8006E854(rect, image + 0x20);
+        rect.x = 0xC0;
+        rect.w = 0x20;
+        func_8006E854(&rect, image + 0x20);
         break;
     case 2:
-        rect[0] = 0xC0;
-        rect[2] = 0x30;
-        func_8006E854(rect, town_hud_image_data);
+        rect.x = 0xC0;
+        rect.w = 0x30;
+        func_8006E854(&rect, town_hud_image_data);
         break;
     default:
         break;

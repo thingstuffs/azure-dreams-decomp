@@ -12,10 +12,6 @@ typedef struct S_81814C48_0 {
 } S_81814C48_0;   /* arg1 in update_randomized_motion_and_completion */
 
 
-typedef struct S_81814C48_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_81814C48_2;   /* arg2 in update_randomized_motion_and_completion */
 
 
 extern s32 rand();
@@ -58,7 +54,7 @@ void update_randomized_motion_and_completion(PointRecord *state, void *position_
     }
     speed = (u16)state->brightness - 8;
     state->brightness = speed;
-    if (((speed << 16) <= 0) || (((S_81814C48_2 *)linked_state)->unk_14 & 0x8000)) {
+    if (((speed << 16) <= 0) || (linked_state->flags & 0x8000)) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

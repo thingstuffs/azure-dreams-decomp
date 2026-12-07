@@ -47,7 +47,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         owner_start = NODE_HEADER(owner);
     }
     state = effect->spell.phase;
-    owner_sprite = ((S_81844800_1_pre *)owner)[-1].unk_00;
+    owner_sprite = NODE_HEADER(owner)->sprite;
     if (state != 0) {
         if (state < 5) {
             particles_left = 12;
@@ -304,7 +304,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             return;
         }
         g_dungeon_status.active_actor = 0;
-        ((S_81844800_0_pre *)effect)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 

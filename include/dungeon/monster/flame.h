@@ -266,7 +266,7 @@ s32 project_textured_quad_chain(FlameStripPiece *initial_state, ObjectPosition *
 void tick_effect_lifetime(FlameStripPiece *piece);
 void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *origin, SpriteFrameState *render_data);
 void create_sixteen_segment_ring(ActorRecord *source, struct ObjectPosition *center, struct SpriteFrameState *unused_context);
-void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *other_data);
+void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *other);
 void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data);
 void advance_flame_transition(ActorRecord *action, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_flame_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

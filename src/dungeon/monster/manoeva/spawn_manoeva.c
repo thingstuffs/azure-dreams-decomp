@@ -26,7 +26,7 @@ typedef union SpawnState {
 extern u8 manoeva_frame_set_1[], manoeva_sleep_frames[], manoeva_action_resume_address[];
 
 /* Allocate Manoeva, set its spawn state, frames and strength variant, and try a valid tile. */
-void *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -87,5 +87,5 @@ void *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                                            &actor->actor.action_state_flags);
         try_move_actor_to_valid_position(&actor->actor, position, sprite, &work->actor);
     }
-    return work;
+    return &work->actor;
 }

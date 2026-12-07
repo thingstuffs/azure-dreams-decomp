@@ -6,10 +6,6 @@
 #include "slus.h"
 
 
-typedef struct S_800B63A8_1_pre {
-    u16 unk_00;
-} S_800B63A8_1_pre;   /* the 0x2 bytes before arg0 in advance_effect_fade_and_flag, addressed as arg0[-1] */
-
 
 /* Advance effect motion, fade its color, and flag it when its lifetime expires. */
 void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *primitive) {
@@ -62,7 +58,8 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     life_left = effect->lifetime - 1;
     effect->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (((S_800B63A8_1_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

@@ -6,7 +6,7 @@
 /* Find the first eligible entry matching both object filters within 32 units of the target height. */
 /* Finds an eligible actor on the target tile within 32 height units, excluding classes 0x33-0x36; returns
  * its object node. */
-void *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center)
+ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center)
 {
     ObjectNodeHeader *entry;
     s32 target_height;

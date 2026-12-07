@@ -17,10 +17,6 @@ extern M2C_UNK D_8010BA44;
 extern Copy12 scattered_emitter_sprite_command;
 
 
-typedef struct S_7FFE9150_0_pre {
-    u16 unk_00;
-} S_7FFE9150_0_pre;   /* the 0x2 bytes before arg0 in spawn_scattered_emitter_particles, addressed as arg0[-1] */
-
 typedef struct S_7FFE9150_0 {
     u8 pad_00[0x16];
     u16 unk_16;
@@ -97,7 +93,8 @@ void spawn_scattered_emitter_particles(void *emitter_arg, ObjectPosition *positi
         u16 *global_count = emitted_effect_counter;
         u16 next_global_count;
 
-        (*(u16 *)((u8 *)emitter + -2)) = (u16)(((S_7FFE9150_0_pre *)emitter)[-1].unk_00 | 0x8000);
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
+        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
         next_global_count = *global_count - 1;
         particle_object_flags |= 0x8000;
         *global_count = next_global_count;

@@ -168,7 +168,7 @@ s32 project_clown_sprite_chain(void *initial_payload, ObjectPosition *position, 
 void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *primitive);
 void create_angled_source_effect(
     ActorRecord *source, struct ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 depth_offset);
-void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, void *other_data);
+void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other);
 void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data);
 void advance_clown_cd_cue_effect(ActorRecord *state, struct ObjectPosition *position, struct SpriteFrameState *actor, void *model);
 

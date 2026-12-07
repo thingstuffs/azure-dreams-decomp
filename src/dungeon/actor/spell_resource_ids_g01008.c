@@ -102,7 +102,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             effect_id = effect_record[0];
             entry_variant = effect_record[1];
             current_spell_effect_variant = entry_variant;
-            effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_2B);
+            effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((ActorRecord *)actor)->species);
         }
         if (effect_data == 0) {
             effect_flags = effect->flags | 0x8000;
@@ -128,7 +128,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             effect_position->z.w.i = (u16) actor_position->z.w.i;
             text_context = rand();
             if (!((u16) *((s16 *)&system_update_flags) & 1)) {
-                linked_object = ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_78;
+                linked_object = ((ActorRecord *)actor)->target;
                 if (linked_object != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
                         NODE_HEADER(linked_object)->sprite);
@@ -147,7 +147,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             map_state = &reference_tile_object;
             if (!(actor_state->flags & 0x8000) && !(map_state->flags & 0x8000)) {
                 process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
-                    ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_A0, 8, 0x300);
+                    ((ActorRecord *)actor)->ground_height, 8, 0x300);
             } else {
                 direction_offset = ((u16) dungeon_actor_ring_anchor->facing >> 8) & 0xE;
                 setup_object_within_planar_range(NODE_HEADER(actor), (map_state->tile_x << 6) + ((s32) (*(u16 *)((u8 *)direction_x_offsets + direction_offset)
@@ -160,7 +160,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
-        if ((effect != NULL) && ((s8) ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_2B > 0)) {
+        if ((effect != NULL) && ((s8) ((ActorRecord *)actor)->species > 0)) {
             new_text_context = get_unused_text_buffer();
             message = append_entity_display_text(actor, new_text_context);
             message = expand_text_control_codes(spell_cast_verb_text, message);

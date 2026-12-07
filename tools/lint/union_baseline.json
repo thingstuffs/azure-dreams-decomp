@@ -1,5 +1,5 @@
 {
- "count": 305,
+ "count": 301,
  "ids": [
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F4",
@@ -263,8 +263,6 @@
   "src/dungeon/monster/noise/damp_and_fade_effect_sprite.c::S_80D17000_0.unk_00",
   "src/dungeon/monster/noise/damp_and_fade_effect_sprite.c::S_80D17000_0.unk_04",
   "src/dungeon/monster/noise/damp_and_fade_effect_sprite.c::S_80D17000_0.unk_08",
-  "src/dungeon/monster/picket/start_picket_steal_attempt.c::S_80174234_2.unk_48",
-  "src/dungeon/monster/pulunpa/choose_heading_and_advance_actor.c::S_8017405C_1.unk_24",
   "src/dungeon/monster/saber/update_fading_sprite_effect.c::Effect.out",
   "src/dungeon/monster/tyrant/spawn_tyrant_with_slot_f_action.c::S_8016A898_0.unk_14",
   "src/dungeon/monster/weadog/update_flight_landing_and_fall.c::S_func_80EF1000_2.unk_00",
@@ -293,11 +291,9 @@
   "src/town/minigame/initialize_mogura_minigame.c::S_80024100_2.unk_08",
   "src/town/minigame/initialize_mogura_minigame.c::S_80024100_2.unk_0C",
   "src/town/minigame/initialize_mogura_minigame.c::S_80024100_2.unk_10",
-  "src/town/scene/animation/animate_collection_center_sprite.c::RectUnion.RectUnion",
   "src/town/scene/animation/run_menu_entry_animation.c::Object.field_30",
   "src/town/scene/object/build_object_set_and_select_lists.c::S_8001A044_7.unk_00",
   "src/town/scene/object/create_collection_center_group.c::S_8080E59C_0.unk_74",
-  "src/town/scene/object/create_collection_center_group.c::StackData.StackData",
   "src/town/scene/object/create_title_menu_cursor.c::S_808106E0_0.unk_24",
   "src/town/scene/object/create_title_menu_cursor.c::S_808106E0_0.unk_28",
   "src/town/scene/object/create_title_menu_cursor.c::S_808106E0_0.unk_2C",
@@ -307,6 +303,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after four views were removed: the reference sprite's tile pair and colour unions and the selection word's view (the static is the sprite record and the selection record), and a flame view deleted without a user.",
+ "reason": "Record the live union inventory after four unions were removed: the rectangle view and the stack data view of the town scene (their objects are SDK rectangles), and two generated views deleted with their records.",
  "schema": 1
 }

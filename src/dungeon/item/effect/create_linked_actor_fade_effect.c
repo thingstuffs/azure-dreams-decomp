@@ -13,13 +13,8 @@
 #define NULL 0
 #endif
 
-typedef struct EntityFields {
-    ObjectNodeHeader header;
-    ActorRecord actor;
-} EntityFields;
-
 /* Creates and configures an entity, copies source fields, and links it to the source. */
-void *create_linked_actor_fade_effect(EntityFields *source) {
+void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
     ObjectNodeHeader *entity;
     ObjectPosition *source_fields;
     ObjectPosition *entity_fields;
@@ -28,14 +23,14 @@ void *create_linked_actor_fade_effect(EntityFields *source) {
     ActorRecord *source_actor;
     u16 size;
 
-    entity = allocate_list_node(2, &source->header.next);
+    entity = allocate_list_node(2, &source->next);
     if (entity != NULL) {
-        unlink_node(&source->header);
-        retire_tracked_effect_by_id(&source->header);
+        unlink_node(source);
+        retire_tracked_effect_by_id(source);
         entity->update_callback = update_return_magic_ascent;
         register_node(entity, project_sprite_chain);
 
-        source_fields = source->header.position;
+        source_fields = source->position;
         entity_fields = entity->position;
         entity_fields->x.w.i = source_fields->x.w.i;
         entity_fields->y.w.i = source_fields->y.w.i;
@@ -48,7 +43,7 @@ void *create_linked_actor_fade_effect(EntityFields *source) {
         config->scale_y = size;
         config->color.word = 0x808080;
         config->scale_x = size;
-        source_actor = &source->actor;
+        source_actor = NODE_BODY(source);
         config->flags |= 0xC;
         fade = NODE_BODY(entity);
         fade->counter = 0x10;

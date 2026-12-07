@@ -147,12 +147,9 @@ void resume_party_menu(CachedPartyMenu *menu)
 
 void finish_party_preview(CachedPartyMenu *menu)
 {
-    CachedSelectionPanelNode *panel;
-
     resume_party_menu(menu);
     start_party_choice_focus(menu->actor_choice, 1);
-    panel = menu->command_panel;
-    schedule_selection_panel_open(panel != 0 ? &panel->header : 0);
+    schedule_selection_panel_open(menu->command_panel);
 }
 
 void wait_for_party_preview_close(CachedPartyMenu *menu)

@@ -18,15 +18,6 @@
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 
-typedef struct S_800C13C8_0 {
-    void * unk_00;
-    u8 pad_04[0x23];
-    u8 unk_27;
-    u8 pad_28[0x74];
-    s16 unk_9C;
-    u8 pad_9E[0x86];
-    s32 unk_124;
-} S_800C13C8_0;   /* arg0 in use_item_to_draw_flame_circle; pointer addresses record offset 0x14 */
 
 
 
@@ -58,7 +49,7 @@ s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, 
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        object_data = ((S_800C13C8_0 *)((u8 *)object - 0x14))->unk_00;
+        object_data = NODE_HEADER(object)->sprite;
         if (create_five_point_effect(object_data->tile_x, object_data->tile_y, object->ground_height,
             &ribbon_sprite_entries, 0x5000, 0x202080, &create_and_initialize_player_tile_actor) == 0) {
             result = 0;

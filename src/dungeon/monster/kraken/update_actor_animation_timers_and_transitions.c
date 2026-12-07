@@ -35,7 +35,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/motion.h"
 
-extern void func_80173D10(void *, void *, void *, void *);
+extern void func_80173D10(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 
 /* Updates the actor's animation state, timers, and action transitions. */
