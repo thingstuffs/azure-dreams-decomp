@@ -98,5 +98,6 @@ void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *
 
 /* Data declarations. */
 extern void *runtime_resource_load_target;
+extern u8 *image_load_data_base;
 
 #endif

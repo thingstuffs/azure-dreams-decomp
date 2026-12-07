@@ -16,23 +16,10 @@
 #include "dungeon/level.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
-typedef struct Row_8191C848_S_8191C848_0_pre {
-    u16 unk_00;
-} Row_8191C848_S_8191C848_0_pre;   /* the 0x2 bytes before arg0 in func_80024048, addressed as arg0[-1] */
-
 typedef struct Row_8191C848_S_8191C848_1 {
     u8 pad_00[0x14];
     u16 unk_14;
 } Row_8191C848_S_8191C848_1;   /* temp_v1 in func_80024048 */
-
-typedef struct Row_8191C848_S_8191C848_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_8191C848_S_8191C848_3;
 
 
 
@@ -244,7 +231,7 @@ extern u8 D_80024048[];
 extern M2C_UNK D_80024288;
 extern M2C_UNK scaled_rotating_effect_commands;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
-void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, Row_8191C848_S_8191C848_3 *position, SpriteFrameState *status);
+void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);
 void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);
 void * create_scaled_rotating_effect(void *params_input, void *transform_input);

@@ -260,20 +260,6 @@ typedef struct CL_CC5000_80172BCC_S_func_80C953CC_6 {
 } CL_CC5000_80172BCC_S_func_80C953CC_6;
 
 
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_8 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void *unk_08;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0xA];
-    s16 unk_1C;
-    s16 unk_1E;
-} CL_CC5000_80172BCC_S_func_80C953CC_8;
-
 typedef struct CL_CC5000_80172BCC_S_func_80C953CC_9 {
     u8 unk_00;
     u8 pad_01[0x9];

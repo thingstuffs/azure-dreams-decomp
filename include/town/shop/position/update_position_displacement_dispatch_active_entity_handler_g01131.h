@@ -91,8 +91,6 @@ extern u8 D_8009EE9C[];
 extern u32 D_8009EF88;
 /* arg2 in bob_entity_and_wait_for_event */
 AllocatedObject *create_animated_menu_ring(ObjectPosition *source);
-/* extern */
-void spawn_randomized_motion_burst(ObjectPosition *input);
 extern void D_800935BC();
 #include "engine/node.h"
 extern void D_8009F2A8();
@@ -103,8 +101,6 @@ void func_8003E188(s32 field_index, s32 flag);
 /* extern */
 void func_80042640(void *obj, s16 monsterId);
 /* extern */
-/* extern */
-void set_window_sprite_for_mode(void *,struct SpriteFrameState *, s32, s32);
 #include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */

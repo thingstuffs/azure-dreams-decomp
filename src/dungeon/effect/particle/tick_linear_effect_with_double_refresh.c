@@ -2,15 +2,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/particle.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} Position;
-
 #include "slus.h"
 
 /* Advance the position and timer, setting completion flags when the timer expires. */

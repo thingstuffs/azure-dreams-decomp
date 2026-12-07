@@ -4,9 +4,7 @@
 
 struct ObjectPosition;
 struct SpriteFrameState;
-struct ParticleCleanupEffectBody;
 struct OrbitingEffectParticleBody;
 void update_orbiting_effect_particle(struct OrbitingEffectParticleBody *effect, struct ObjectPosition *motion, SpriteFrameState *primitive_data);
-void expire_effect_at_unit_scale(struct ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, struct SpriteFrameState *scale_data);
 
 #endif

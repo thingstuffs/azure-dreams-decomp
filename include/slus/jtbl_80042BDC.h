@@ -62,15 +62,12 @@ extern void           update_map_cell_flags_with_item_limit(int a0, int a1, int 
 extern Ctor_80042BDC  load_monster_code_module(int a0, void *a1, int a2);
 extern void           set_troll_spawn_variant_code(S_80042BDC *ent);
 extern void           copy_entity_record(S_80042BDC *obj, S_80042BDC *ent);
-extern void update_owner_class_bits(void *entity);
-extern void           func_80042984(S_80042BDC *obj);
 extern void           update_actor_status_and_mp(S_80042BDC *obj);
 extern void begin_actor_move_to_target_facing(S_80042BDC *obj,void *a1, void *a2, S_80042BDC *a3);
 extern s32 update_actor_transform_from_parent(S_80042BDC *obj, void *a1, void *a2,void *a3);
 extern void           unlink_entity_node(S_80042BDC *ent);
 extern void           cycle_map_cell_flags(int a0, int a1, int a2);
 extern void apply_entity_effects(void *entity);
-extern void           func_80041E70(S_80042BDC *ent);
 
 /* Dispatch entity actions, update flags, and create a replacement entity when requested. */
 

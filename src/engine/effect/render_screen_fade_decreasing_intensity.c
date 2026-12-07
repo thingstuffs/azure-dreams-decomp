@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "engine/effect/screen_fade.h"
 #include "engine/effect.h"
 
@@ -13,31 +14,12 @@ typedef struct {
 extern D80083160_t g_game_work;
 
 
-typedef struct {
-    u32 tag;
-    u32 code;
-    u32 tpage;
-} TPagePkt;
-
-typedef struct {
-    u32 tag;
-    u32 rgbc;
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-    s16 x2;
-    s16 y2;
-    s16 x3;
-    s16 y3;
-} PolyF4;
-
 /* Draw a fading fullscreen overlay and advance its frame counter. */
 s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
 {
     D80083160_t *render_state;
-    TPagePkt *tpage_pkt;
-    PolyF4 *poly;
+    DR_MODE *tpage_pkt;
+    POLY_F4 *poly;
     u32 addr_mask;
     u32 length_mask;
     GpuContext *draw_ctx;
@@ -50,9 +32,9 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     if (fade->elapsed_frames >= fade->param) {
         return 1;
     }
-    tpage_pkt = (TPagePkt *)g_game_work.ctx->packetCursor;
+    tpage_pkt = (DR_MODE *)g_game_work.ctx->packetCursor;
     g_game_work.ctx->packetCursor = (u8 *)tpage_pkt + 0xC;
-    poly = (PolyF4 *)g_game_work.ctx->packetCursor;
+    poly = (POLY_F4 *)g_game_work.ctx->packetCursor;
     g_game_work.ctx->packetCursor = (u8 *)poly + 0x18;
     blend_mode = (fade->blend_mode == 0) ? 2 : 1;
     tpage = GetTPage(0, blend_mode, 0, 0);
@@ -63,7 +45,7 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
         color = 0x100 - ((fade->elapsed_frames << 8) / fade->param);
         color = color + ((color << 8) + (color << 16));
     }
-    poly->rgbc = color;
+    *(u32 *)&poly->red = color;
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
     /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

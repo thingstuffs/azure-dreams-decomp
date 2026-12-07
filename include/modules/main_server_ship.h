@@ -51,8 +51,5 @@ extern void exit(s32 status) __attribute__((noreturn));
 
 /* Complete member contracts, one prototype per line. */
 #include "main.h"
-s32 card_boot_verify_save_xor_checksum(struct CardSaveImage *save);
-s32 card_boot_write_save_via_temporary_path(s32 slot, struct CardSaveImage *save);
-s32 card_boot_load_save_and_clear_marker(s32 entry_index, struct CardSaveImage *save, s32 update_entry);
 #include "modules/main_server_ship_interfaces.h"
 #endif

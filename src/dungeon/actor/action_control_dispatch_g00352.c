@@ -29,10 +29,9 @@ void request_scene_or_reload_level_module_a(void) {
  */
 void request_ending_scene_or_load_floor_module_b(void) {
     if (scene_mode_code == 0x11) {
-        SaveImage *save = (SaveImage *)0x80010000;
-        if (save->active == 0 && current_dungeon_floor == 0x28 &&
-            test_resident_bit(0xA2) == 0 && save->pending == 0) {
-            save->pending = 1;
+        if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 &&
+            test_resident_bit(0xA2) == 0 && GAME_STATE->ending_requested == 0) {
+            GAME_STATE->ending_requested = 1;
             request_scene_dispatch_state(0x21);
             sprite_bundle_loaded = 0;
             return;

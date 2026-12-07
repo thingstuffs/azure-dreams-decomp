@@ -38,5 +38,4 @@ typedef struct CardDevSlotMenu {
     MenuDisplayBlock primitives[4];
 } CardDevSlotMenu;
 
-void card_dev_init_slot_entry_tables(CardDevSlotMenu *menu, s32 entry_count);
 #endif

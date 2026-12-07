@@ -49,11 +49,6 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef struct R12_80172AF8_S_80172AF8_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} R12_80172AF8_S_80172AF8_7;
 typedef struct R12_80172FE8_S_801730B8_1 {
     u8 pad_00[0x8C];
     void * unk_8C;

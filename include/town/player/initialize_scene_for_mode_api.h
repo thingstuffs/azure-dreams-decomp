@@ -11,6 +11,5 @@ void process_scene_record_update(struct TownPlayerRecord *context, struct Object
 struct ObjectPosition;
 struct SpriteFrameState;
 struct TownPlayerRecord;
-void rebuild_menu_node_list(struct TownPlayerRecord *owner, struct ObjectPosition *node_in, struct SpriteFrameState *sprite);
 
 #endif

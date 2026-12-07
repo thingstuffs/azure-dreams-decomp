@@ -48,7 +48,6 @@ void store_scene_value_pair(s32 first_value, s32 second_value);
 s32 store_pair_and_process_entry(struct TownObjectSet *row, s32 entry_index);
 
 struct SceneActionEntry;
-s32 dispatch_first(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
 s32 store_pair_and_test_entry_flags(struct SceneActionEntry *entry, s32 value);
 
 void *lookup_race_track_entry(struct TownObjectSet *context, s32 unused, s32 code);

@@ -13,21 +13,21 @@
 
 /* Moves an animated sprite outward along its saved angle with a fixed vertical step and removes it
    when animation ends. */
-void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, Row_8191C848_S_8191C848_3 *position, SpriteFrameState *status) {
+void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status) {
     s32 y_step_scaled;
     Row_8191C848_S_8191C848_1 *counter_state;
     counter_state = motion->source_context;
     counter_state->unk_14 = (u16) (counter_state->unk_14 + 1);
     advance_sprite_animation_and_textures(status);
     if (status->flags & 0x6000) {
-        ((Row_8191C848_S_8191C848_0_pre *)motion)[-1].unk_00 = (u16) (((Row_8191C848_S_8191C848_0_pre *)motion)[-1].unk_00 | 0x8000);
+        NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
-    position->unk_02 = (u16) (position->unk_02 + ((s32) ((rsin(motion->heading)
-        >> 4) * motion->radius) >> 8));
+    position->x.w.i = position->x.w.i + ((s32) ((rsin(motion->heading)
+        >> 4) * motion->radius) >> 8);
     y_step_scaled = (rcos(motion->heading) >> 4) * motion->radius;
-    position->unk_0A = (u16) (position->unk_0A - 4);
-    position->unk_06 = (u16) (position->unk_06 + (y_step_scaled >> 8));
+    position->z.w.i = position->z.w.i - 4;
+    position->y.w.i = position->y.w.i + (y_step_scaled >> 8);
 }
 
 /* Creates a yellow sprite with a random radial angle, copied source motion, and an overridden height. */

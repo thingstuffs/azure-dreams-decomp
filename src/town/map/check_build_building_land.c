@@ -6,12 +6,6 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 
-typedef struct S_800B83DC_0 {
-    u8 pad_00[0x33A4];
-    u8 unk_33A4;
-    u8 unk_33A5;
-} S_800B83DC_0;   /* pair_a in CheckBuildBuildingLand */
-
 typedef struct S_800B83DC_1 {
     u8 pad_00[0x33A4];
     u8 unk_33A4;
@@ -30,12 +24,10 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
-    S_800B83DC_0 *pair;
     S_800B83DC_1 *slot_pair;
     TownBuildingSlotRectangle *entry;
     TownBuildingRecord *match_record;
     TownBuildingRecord *match_records;
-    u8 *pairs_page;
     u8 single_id;
 
     key = record_key;
@@ -56,11 +48,9 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         if (pair_id == 0)
             return 0;
         slot = 0;
-        pairs_page = (u8 *)0x80010000;
         do {
-            pair = (S_800B83DC_0 *)((u8)slot * 2 + (unsigned long)pairs_page);
-            if (pair->unk_33A4 == pair_id &&
-                pair->unk_33A5 != entry_id) return 1;
+            if (GAME_STATE->building_slots[(u8)slot][0] == pair_id &&
+                GAME_STATE->building_slots[(u8)slot][1] != entry_id) return 1;
             slot++;
         } while ((u8)slot < 0x21);
         return 0;
@@ -84,6 +74,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         u8 *slots_page;
         s32 excluded_id = 0;
         slot = 0;
+        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
         slots_page = (u8 *)0x80010000;
         entries = &town_building_slot_rectangles[0];
         record_id = key & 0xFF;

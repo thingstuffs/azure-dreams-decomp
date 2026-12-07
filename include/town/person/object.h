@@ -74,6 +74,9 @@ void load_entries_and_advance_state(TownObjectRecord *object, ObjectPosition *un
 void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* register_object_slot_with_tables.c */
+/* Install the generic person handlers, store the four per-person data tables
+ * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
+ * object_index_slots[slot]. */
 void func_800C3050(struct TownObjectRecord *object, s32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
 void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
 

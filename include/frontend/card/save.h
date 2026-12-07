@@ -8,12 +8,6 @@ struct ObjectNodeHeader;
 struct S_func_804061C4_0;
 struct CardSaveOperationBody;
 
-/* The five window headers stored by the save-slot builder at body offset 0x04. */
-typedef struct CardDevSaveSlotWindows {
-    u8 pad_00[4];
-    struct ObjectNodeHeader *windows[5];
-} CardDevSaveSlotWindows;
-
 /* card_dev_create_save_screen.c */
 struct CardSaveScreenState;
 struct ObjectNodeHeader;

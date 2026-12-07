@@ -95,7 +95,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     u8 next_state;
     ActorRecord *new_object;
     void *selected_object;
-    void *old_object;
+    ActorRecord *old_object;
     ActorRecord *removed_object;
     SpriteFrameState *object_scale;
     ObjectPosition *object_position;

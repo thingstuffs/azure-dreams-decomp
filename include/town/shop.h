@@ -165,4 +165,21 @@ void forward_source_data_to_component(StorageOwner *object);
 void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts);
 void update_storage_page_indicators(StorageOwner *control);
 void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *object);
+
+/* Functions defined in this translation unit. */
+void *format_gauge_text(void *output, void *object);
+
+void spawn_queued_item_object(s32 check_value);
+
+void destroy_monster_status_object(struct ObjectNodeHeader *object);
+
+void release_storage_item_menu(struct StorageMenuNode *object);
+
+/* extern */
+ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, void *entry);
+
+/* extern */
+struct ShopFirstCallbackObject;
+s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
+
 #endif

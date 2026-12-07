@@ -14,7 +14,8 @@ typedef struct RegionFlagExpiryBody {
 } RegionFlagExpiryBody;
 
 /* apply_item_and_update_matching_actor_state.c */
-s32 apply_item_and_update_matching_actor_state(void *entity, DungeonItemEntry *action_id, s16 action_arg);
+struct ActorRecord;
+s32 apply_item_and_update_matching_actor_state(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
 
 /* create_timed_region_flag_expiry.c */
 void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC);
@@ -25,7 +26,6 @@ s32 set_monster_reachability_flag(void);
 /* tick_region_flag_expiry.c */
 void tick_region_flag_expiry(RegionFlagExpiryBody *state);
 
-struct ActorRecord;
 struct SpriteFrameState;
 
 /* update_actor_proximity_flag.c */

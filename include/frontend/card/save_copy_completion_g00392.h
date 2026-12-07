@@ -11,8 +11,6 @@ struct CardSaveImage;
 
 #include "frontend/libcard/slot_menu.h"
 
-extern s32 card_boot_write_save_via_temporary_path(s32, struct CardSaveImage *);
-extern s32 card_boot_load_save_and_clear_marker(s32, struct CardSaveImage *, s32);
 
 
 

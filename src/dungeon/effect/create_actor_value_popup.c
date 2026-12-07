@@ -14,7 +14,7 @@
 #include "engine/util.h"
 
 /* Creates and positions a text object showing a formatted value or preset message. */
-void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 callback_mode) {
+void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 callback_mode) {
     u8 text_buffer[16];
     void *callback;
     s16 glyph_or_index;
@@ -50,7 +50,7 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
     if (object != NULL) {
         position = object->position;
         text_link = object->sprite;
-        source_object = NODE_HEADER(source_data);
+        source_object = NODE_HEADER(actor);
         state = NODE_BODY(object);
         state->fade.owner = source_object;
         source_position = source_object->position;

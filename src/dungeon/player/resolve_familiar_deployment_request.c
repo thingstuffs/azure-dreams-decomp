@@ -6,12 +6,12 @@
 #include "dungeon/player.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
+#include "dungeon/actor/object.h"
 
 
 extern void *familiar_record_slots[];
 #include "shared/dungeon_floor.h"
 
-extern s32 find_actor_ring_slot_by_value(void *target_value); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 extern u8 dungeon_familiar_red_collar_label_message[];
 extern u8 dungeon_familiar_blue_collar_label_message[];
@@ -20,7 +20,7 @@ extern u8 dungeon_familiar_blue_collar_label_message[];
 
 typedef struct S_800956B8_2 {
     u8 pad_00[0xAC];
-    void * unk_AC;
+    ActorRecord * unk_AC;
 } S_800956B8_2;   /* (u8 *)arg0 + index * 4 in resolve_familiar_deployment_request */
 
 
@@ -32,14 +32,14 @@ void resolve_familiar_deployment_request(void *player_data, s32 unused_one, void
     PlayerRecord *player = player_data;
     DungeonItemEntry *selection = selection_ptr;
 
-    void *object;
+    ActorRecord *object;
     s32 index;
     void *tail_result;
     s16 result;
     s32 value;
 
-    object = familiar_record_slots[selection->flags & 0x1F];
-    if (!(((ActorRecord *)object)->flags1C & 0x20000)) {
+    object = (ActorRecord *)familiar_record_slots[selection->flags & 0x1F];
+    if (!(object->flags1C & 0x20000)) {
         u8 *message;
 
         result = find_linked_object_slot_index(object);
@@ -76,10 +76,10 @@ void resolve_familiar_deployment_request(void *player_data, s32 unused_one, void
     index = (s16)find_actor_ring_slot_by_value(object);
     if (index >= 0) {
         object = ((S_800956B8_2 *)((u8 *)player + index * 4))->unk_AC;
-        if (((ActorRecord *)object)->flags14 & 0x20000000) {
-            ((ActorRecord *)object)->flags1C |= 0x10000;
+        if (object->flags14 & 0x20000000) {
+            object->flags1C |= 0x10000;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
-                                       NODE_HEADER(object)->sprite, object);
+                                       NODE_HEADER(object)->sprite, (EntityRec *)object);
             return;
         }
     }

@@ -2,13 +2,6 @@
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
 
-typedef struct {
-    u16 unk0;
-    u16 flags;
-    u8 pad4[6];
-    u16 count;
-} DungeonState;
-
 
 
 /* Update actor state and dungeon count, or dispatch special handling. */

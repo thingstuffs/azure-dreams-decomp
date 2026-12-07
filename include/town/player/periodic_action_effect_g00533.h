@@ -30,6 +30,5 @@ extern u8 periodic_action_direction_frames;
 
 /* Functions defined in this translation unit. */
 void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, s32 context);
-void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectPosition *context, SpriteFlagsView *state);
 
 #endif

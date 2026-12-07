@@ -3,6 +3,5 @@
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct TownObjectRecord;
-void turn_object_after_timeout(struct TownObjectRecord *object, int unused, void *update_context);
 
 #endif

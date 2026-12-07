@@ -7,12 +7,6 @@
 #include "town.h"
 #include "town/player.h"
 
-typedef struct {
-    u8 pad[0xC];
-    s32 x;
-    s32 y;
-} Func97514Object;
-
 /*
  * Adds sine/cosine input acceleration scaled by 64 and limits the resulting vector to its previous
  * magnitude or 0x80000, whichever is larger.

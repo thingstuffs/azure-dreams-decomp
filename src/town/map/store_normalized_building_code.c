@@ -10,11 +10,6 @@ typedef struct S_800B8B00_0 {
     u8 unk_33A5;
 } S_800B8B00_0;
 
-typedef struct S_800B8B00_1 {
-    u8 pad_00[0x33A5];
-    u8 unk_33A5;
-} S_800B8B00_1;
-
 /* Stores a normalized code in its designated slot, avoiding duplicate code 9 entries. */
 void store_normalized_building_code(s32 code) {
     s8 stored_code;
@@ -23,9 +18,7 @@ void store_normalized_building_code(s32 code) {
     s32 scan_count;
     s32 duplicate_code;
     S_800B8B00_0 *scan_slot;
-    S_800B8B00_1 *free_slot;
     u8 *scan_base;
-    u8 *free_base;
 
     stored_code = code;
     slot_ids = building_pair_indices;
@@ -40,6 +33,7 @@ void store_normalized_building_code(s32 code) {
     case 0x2A:
         stored_code = 9;
         scan_count = 0;
+        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
         scan_base = (u8 *)0x80010000;
         duplicate_code = 9;
         do {
@@ -49,11 +43,9 @@ void store_normalized_building_code(s32 code) {
             scan_count += 1;
         } while (scan_count < 5);
         scan_count = 0;
-        free_base = (u8 *)0x80010000;
         do {
-            free_slot = (u8 *)((u32)(slot_ids.value[scan_count] * 2) + (unsigned long)free_base);
-            if (free_slot->unk_33A5 == 0) {
-                free_slot->unk_33A5 = stored_code;
+            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == 0) {
+                GAME_STATE->building_slots[slot_ids.value[scan_count]][1] = stored_code;
                 return;
             }
             scan_count += 1;

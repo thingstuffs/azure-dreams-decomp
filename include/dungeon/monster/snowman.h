@@ -90,36 +90,6 @@ typedef struct R10_80170CF8_S_80AC55DC_2 {
 
 
 
-typedef struct R10_8017442C_S_801745BC_0_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} R10_8017442C_S_801745BC_0_pre;
-typedef struct R10_8017442C_S_801745BC_0 {
-    u8 pad_00[0x5C];
-    void * unk_5C;
-} R10_8017442C_S_801745BC_0;
-typedef struct R10_8017442C_S_801745BC_1_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} R10_8017442C_S_801745BC_1_pre;
-typedef struct R10_8017442C_S_801745BC_1 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[0x14];
-    s8 unk_28;
-    u8 pad_29[0x33];
-    void * unk_5C;
-    u8 pad_60[0x4];
-    s16 unk_64;
-} R10_8017442C_S_801745BC_1;
-typedef struct R10_8017442C_S_801745BC_4 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-    u8 pad_16[0x14];
-    u16 unk_2A;
-} R10_8017442C_S_801745BC_4;
 typedef struct R10_8017442C_OffsetPair {
     s16 x;
     u16 y;
@@ -127,15 +97,6 @@ typedef struct R10_8017442C_OffsetPair {
 typedef struct R10_8017442C_OffsetTable {
     R10_8017442C_OffsetPair entries[8];
 } R10_8017442C_OffsetTable;
-typedef struct R10_80174670_S_80174800_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} R10_80174670_S_80174800_0_pre;
-typedef struct R10_80174670_S_80174800_1_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} R10_80174670_S_80174800_1_pre;
 
 typedef struct R10_80174898_OffsetPair {
     s16 x;

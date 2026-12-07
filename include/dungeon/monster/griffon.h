@@ -47,9 +47,6 @@ typedef s32 R08_8017087C_M2C_UNK;
 
 
 
-typedef struct {
-    u32 words[3];
-} R08_801741D0_Packed12 __attribute__((packed));
 /* Lifetime stored in the body of the positioned black sprite effect. */
 typedef struct PositionedSpriteEffectBody {
     u8 pad_00[0x1A];

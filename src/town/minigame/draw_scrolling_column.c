@@ -3,17 +3,10 @@
 #include "town/minigame.h"
 #include "town/minigame/column_tiles_data.h"
 
-typedef struct {
-    u16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Rect;
-
 /* Draws a scrolling column of tiles, clipping at the top edge. */
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
 {
-    Rect rect;
+    RECT rect;
     s32 dest_x;
     s16 base_index;
     s16 src_y;

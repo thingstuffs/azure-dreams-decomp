@@ -54,21 +54,6 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *vector;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 padF;
-    u8 pad10[4];
-    u16 flags;
-    u8 pad16[6];
-    s16 scaleY;
-    s16 scaleX;
-} Display;
-
 extern PackedVec3 free_slot_display_sprite_source;
 
 /* Creates an object in the first free rectangle slot and decrements the owner timer. */
@@ -165,22 +150,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 typedef struct Copy12 {
     s32 word[3];
 } __attribute__((packed)) Copy12;
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *ptr8;
-    u8 byteC;
-    u8 byteD;
-    u8 byteE;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} Part;
-
 
 
 typedef struct S_800243E4_1_pre {

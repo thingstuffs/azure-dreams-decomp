@@ -11,10 +11,6 @@ typedef struct {
     u16 h2;
     s32 w4;
 } ovl_d54c_7FFED630_Record;
-typedef struct {
-    u8 pad_0[0x2C];
-    s32 field_2C;
-} ovl_d54c_7FFED6EC_DungeonState;
 typedef struct ovl_d54c_7FFED7CC_S_8008AF2C_0 {
     u8 pad_00[0x4];
     s32 unk_04;

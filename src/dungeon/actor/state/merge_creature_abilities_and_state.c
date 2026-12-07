@@ -594,7 +594,7 @@ merge_donor_primary:
             }
         }
         if (destination == 0) {
-            mark_owned_linked_actor_actions((struct Entity *)donor);
+            mark_owned_linked_actor_actions((ActorRecord *)donor);
             /*
              * BUG: A frogged donor has species 0x2E, but its familiar sprite slot is keyed by its saved native
              * species. Releasing 0x2E leaks that slot and can prevent deployment of another species.
@@ -625,13 +625,10 @@ merge_donor_primary:
                 GAME_STATE->town_monster_entries[donor->unk_43].subtype = result->unk_13;
                 donor->unk_43 = 0xFF;
             } else if (owner_action == 2) {
-                u32 room_base = 0x80010000;
                 s32 room_index;
                 room_index = donor->unk_43;
 
-                room_base |= 0x980;
-
-                *(s32 *) (room_base + (room_index * 4)) = 0;
+                *(s32 *)&GAME_STATE->town_monster_entries[room_index] = 0;
             }
             slot_index = find_linked_object_slot_index(donor);
             {

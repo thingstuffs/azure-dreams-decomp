@@ -1505,15 +1505,6 @@ void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s3
 
 
 
-typedef struct S_800C7930_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_800C7930_3;   /* destination in apply_camera_offset_and_select_target */
-
 /* Apply table offsets to a position near the camera and pass it to select_nearby_target_and_initialize_slot. */
 s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value)
 {
@@ -1526,7 +1517,7 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
     u16 source_x;
     ActorRecord *work;
     register ObjectPosition *camera;
-    S_800C7930_3 *destination;
+    ObjectPosition *destination;
     register u8 *x_offsets;
     register u8 *y_offsets;
     void *object = object_addr;
@@ -1550,16 +1541,16 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
         }
         if (delta < 0xC1) {
             work = (u8 *)object + 0x20;
-            destination = (S_800C7930_3 *)effect_saved_position;
+            destination = (ObjectPosition *)effect_saved_position;
             x_offsets = (u8 *)direction_x_offsets;
             x_offset_index = (work->facing >> 8) & 0xE;
             adjusted_x = (s16)*(u16 *)(x_offsets + x_offset_index) / 2;
-            destination->unk_02 = ((s32)(source_x - -adjusted_x));
+            destination->x.w.i = ((s32)(source_x - -adjusted_x));
             y_offsets = (u8 *)direction_y_offsets;
             y_offset_index = (work->facing >> 8) & 0xE;
             y_offset = *(u16 *)(y_offsets + y_offset_index);
-            destination->unk_06 = source->y.w.i + (s16)y_offset / 2;
-            destination->unk_0A = source->z.w.i;
+            destination->y.w.i = source->y.w.i + (s16)y_offset / 2;
+            destination->z.w.i = source->z.w.i;
             select_nearby_target_and_initialize_slot(object, destination, (s16)helper_arg, slot_value);
         }
     }

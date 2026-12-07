@@ -7,9 +7,9 @@
 #include "dungeon/player/state.h"
 #include "dungeon/actor/effect.h"
 #include "slus.h"
+#include "dungeon/system.h"
 
 
-extern s16 find_table_value_index(DungeonItemEntry *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Clears a slot and updates its associated entry or dungeon state. */

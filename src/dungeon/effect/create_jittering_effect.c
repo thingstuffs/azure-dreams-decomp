@@ -5,39 +5,28 @@
 #include "shared/sprite_frame_state.h"
 #include "engine/node.h"
 
-typedef struct {
-    u8 before_sprite[8];
-    ObjectPosition *sprite; /* The node position slot at +8. */
-    SpriteFrameState *render;
-    void *callback;
-    u8 before_work[0xC];
-    JitterEffectBody work[1]; /* Body at node +0x20. */
-} Effect;
-
 /* Create a positioned effect and set its animation and lifetime parameters. */
 ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, ObjectPosition *position, struct SpritePartCommand *command, s16 frame, ObjectPosition *anchor, s32 phase) {
     ObjectNodeHeader *node;
-    Effect *effect;
     ObjectPosition *sprite;
     JitterEffectBody *work;
     SpriteFrameState *render;
-    effect = allocate_list_node(0x212, source);
-    node = (ObjectNodeHeader *)effect;
-    if (effect != 0) {
-        effect->callback = jitter_effect_position_and_fade;
+    node = (ObjectNodeHeader *)allocate_list_node(0x212, source);
+    if (node != 0) {
+        node->update_callback = jitter_effect_position_and_fade;
         register_node(node, draw_linked_segment_aligned_quads);
-        sprite = effect->sprite;
+        sprite = node->position;
         sprite->x.w.i = (u16)position->x.w.i;
         sprite->y.w.i = (u16)position->y.w.i;
         sprite->z.w.i = (u16)position->z.w.i;
-        work = effect->work;
+        work = NODE_BODY(node);
         sprite->velocity_x.w.i = x;
         work->base_position[0] = x;
         sprite->velocity_y.w.i = y;
         work->base_position[1] = y;
         sprite->velocity_z.w.i = z;
         work->base_position[2] = z;
-        render = effect->render;
+        render = node->sprite;
         render->source = command;
         render->scale_y = 0x1000;
         render->scale_x = 0x1000;

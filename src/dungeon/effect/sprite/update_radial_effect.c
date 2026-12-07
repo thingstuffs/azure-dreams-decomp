@@ -51,15 +51,6 @@ typedef struct {
 } DungeonInner;
 
 typedef struct {
-    u8 pad0[8];
-    DungeonInner *unk8;
-    DungeonInner *unkC;
-    DungeonInner *unk10;
-    u8 pad14[0x18];
-    PositionCopy position;
-} DungeonObject;
-
-typedef struct {
     u8 pad0[0x18];
     s16 position;
     s32 radius;

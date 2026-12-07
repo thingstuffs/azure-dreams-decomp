@@ -10,6 +10,5 @@ extern u8 scene_slot_b_value_7c[];
 extern u8 scene_slot_b_value_80[];
 extern u8 scene_slot_b_value_58[];
 extern u8 scene_slot_b_value_5c[];
-extern void func_800C3050(void *object, u32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
 
 #endif

@@ -45,11 +45,6 @@ typedef struct SlotObject {
     s16 state;
 } SlotObject;
 
-typedef struct SlotSpriteData {
-    u8 pad_00[0x4];
-    s32 source;
-} SlotSpriteData;
-
 typedef struct ReelObject {
     u8 pad_00[0x2A];
     s16 column_offset;

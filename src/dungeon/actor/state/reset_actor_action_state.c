@@ -6,13 +6,6 @@
 #include "dungeon/actor/state.h"
 #include "shared/entity.h"
 
-typedef struct {
-    u16 unk0;
-    u16 flags;
-    u8 pad4[6];
-    u16 count;
-} DungeonState;
-
 
 /* Resets actor action state and selects a sprite frame for its facing direction. */
 s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames)

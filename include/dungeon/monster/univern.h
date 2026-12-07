@@ -125,10 +125,6 @@ typedef struct R17_80173F10_S_80173ED8_0 {
     u8 pad_9C[0xC];
     s16 unk_A8;
 } R17_80173F10_S_80173ED8_0;
-typedef struct R17_80173F10_S_80173ED8_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} R17_80173F10_S_80173ED8_2;
 typedef struct R17_80173F10_S_80173ED8_5 {
     u8 pad_00[0x58];
     void * unk_58;

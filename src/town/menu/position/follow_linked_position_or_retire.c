@@ -12,11 +12,6 @@
 #include "town/menu.h"
 
 
-typedef struct {
-    s32 unused;
-    void *record;
-} D_80082660_entry;
-
 
 /* Updates the linked position, or clears the object flag and sets cleanup bits. */
 void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *out_position)

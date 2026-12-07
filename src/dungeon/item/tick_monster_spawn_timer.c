@@ -2,12 +2,6 @@
 #include "dungeon/system/random.h"
 #include "shared/dungeon_status.h"
 
-typedef struct {
-    u8 pad0[6];
-    s16 field_0x6;
-    u8 pad8[4];
-} DungeonState;
-
 #include "dungeon/level/room_count_data.h"
 
 

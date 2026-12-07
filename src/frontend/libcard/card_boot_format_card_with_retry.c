@@ -7,6 +7,7 @@
 #include "modules/main_server_ship_interfaces.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
+#include "frontend/card.h"
 
 /* Polls status with bounded retries and dispatches the corresponding context update. */
 void card_boot_format_card_with_retry(CardFormatOperationBody *state) {

@@ -85,6 +85,7 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
     narrowed = (u16)second;
     *(s32 *)target = 0;
     target = (void *)address;
+    /* BYTES: The game state block is reached through a local page base; naming its member through GAME_STATE changes the compiled unit. */
     entry_base = (u8 *)0x80010000;
     address = narrowed << 16;
     address >>= 14;

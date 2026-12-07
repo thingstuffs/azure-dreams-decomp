@@ -6,22 +6,10 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/system.h"
 
-typedef struct S_801745BC_0_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_801745BC_0_pre;   /* the 0x18 bytes before head in resolve_saber_hits_on_target_tile, addressed as head[-1] */
-
 typedef struct S_801745BC_0 {
     u8 pad_00[0x5C];
     void * unk_5C;
 } S_801745BC_0;   /* head in resolve_saber_hits_on_target_tile */
-
-typedef struct S_801745BC_1_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_801745BC_1_pre;   /* the 0x18 bytes before node in resolve_saber_hits_on_target_tile, addressed as node[-1] */
 
 typedef struct S_801745BC_1 {
     u8 pad_00[0x13];

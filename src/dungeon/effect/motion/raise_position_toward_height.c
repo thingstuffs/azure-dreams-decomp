@@ -43,15 +43,15 @@ extern Packed12 rising_capture_source;
 
 /* Attempts to lower the target's level after a random threshold check and displays the fallback result
    on failure. */
-void try_lower_actor_level(void *target, s32 threshold_arg, void *owner_context) {
+void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, void *owner_context) {
     s32 value_index;
     s32 threshold;
 
-    if (try_trigger_target_record_effect((ActorRecord *)target, 4, owner_context) != 0) {
+    if (try_trigger_target_record_effect(target, 4, owner_context) != 0) {
         return;
     }
 
-    value_index = (s16)(random_dungeon_range_16(0, ((u8 *)target)[3]) - 16);
+    value_index = (s16)(random_dungeon_range_16(0, target->luck) - 16);
     threshold = threshold_arg & 0xFF;
     if (value_index < threshold) {
         if (lower_entity_level(target, 1) != 0) {
@@ -921,7 +921,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             if (target_mode != effect_kind) {
                 effect_kind = effect->unk_9;
             }
-            try_lower_actor_level(owner->unk_60, effect_kind, owner);
+            try_lower_actor_level((ActorRecord *)owner->unk_60, effect_kind, owner);
             effect->unk_A = 8;
             effect->unk_82 = 30;
         }

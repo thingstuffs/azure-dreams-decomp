@@ -15,16 +15,6 @@
 #endif
 
 
-typedef struct {
-    u8 pad0[8];
-    void *position;
-    void *sprite;
-    void *update_callback;
-    u8 pad14[12];
-    OppositeOffsetEffectBody sub20;
-    u8 pad_3C[4];
-} Object;
-
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Spawn an offset effect with randomized motion opposite to the source. */
@@ -36,16 +26,16 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     OppositeOffsetEffectBody *effect_params;
-    Object *effect;
+    ObjectNodeHeader *effect;
 
     source = source_data;
     direction_bits >>= 9;
     direction = direction_bits & 7;
-    effect = allocate_flagged_object_node(0x212);
+    effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;
-        effect_params = &effect->sub20;
+        effect_params = NODE_BODY(effect);
         effect->update_callback = advance_effect_fade_and_flag;
         register_node(effect, project_sprite_chain);
         x_offsets = dir_step_x;

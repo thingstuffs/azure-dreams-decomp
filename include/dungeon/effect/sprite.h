@@ -344,6 +344,7 @@ void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameSt
 struct ParticleCleanupEffectBody;
 void advance_timed_visual_effect(struct ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual);
 void update_tiled_fade_effect(struct ParticleCleanupEffectBody *effect, ObjectPosition *offset_state, SpriteFrameState *render_state);
+void expire_effect_at_unit_scale(struct ParticleCleanupEffectBody *state_data, ObjectPosition *unused, SpriteFrameState *scale_data);
 
 void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
 void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source_pos);
@@ -448,6 +449,7 @@ extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 extern u8 damped_projectile_direction_steps[];
 
+s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset);
 extern u8 D_80024088[];
 extern u8 D_800241CC[];
 extern u8 D_80024BB0[];

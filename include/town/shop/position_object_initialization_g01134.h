@@ -82,7 +82,6 @@ void clear_shop_record_queue(void);
 void enqueue_shop_record(TownRecord *record);
 s32 *get_shop_record_queue(void);
 void dequeue_shop_record(void);
-void spawn_queued_item_object(s32 check_value);
 void enqueue_unlinked_item_entries(void);
 
 #endif

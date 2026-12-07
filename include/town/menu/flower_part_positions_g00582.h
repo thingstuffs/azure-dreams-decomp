@@ -34,11 +34,6 @@ typedef struct {
     Inner inner;
 } Object;
 
-typedef struct {
-    s32 unk_0;
-    Object *object;
-} ObjectSlot;
-
 /* extern */
 #include "engine/node.h"
 

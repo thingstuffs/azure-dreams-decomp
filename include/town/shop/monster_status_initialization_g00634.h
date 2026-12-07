@@ -12,8 +12,6 @@ struct ShopFirstCallbackObject;
 
 extern SpritePartCommand *D_800D17C8[4];
 /* extern */
-s32 queue_monster_status_reload(ShopFirstCallbackObject *);
-/* extern */
 
 extern void initialize_positioned_display_templates(void *owner, void *instance_data, void *instance1, s32 x, s32 y_arg, s32 z_arg);
 extern void reset_monster_status_links(struct ShopFirstCallbackObject *object);

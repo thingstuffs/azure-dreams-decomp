@@ -6,17 +6,6 @@
 #include "town/data.h"
 #include "shared/object_index_slots.h"
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s8 unk2;
-    u8 unk3;
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-    u8 unk7;
-} D_80082660_entry;
-
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
 extern M2C_UNK person_bounce_handler_address;
 

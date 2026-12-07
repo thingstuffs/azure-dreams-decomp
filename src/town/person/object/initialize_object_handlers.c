@@ -6,12 +6,6 @@
 
 
 
-typedef struct {
-    u8 pad0;
-    s8 val;
-    u8 pad2[6];
-} Rec8;
-
 
 /* Installs object handlers, sets its status, and clears its object and slot state bytes. */
 void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused_context, SpriteFrameState *unused_setup) {

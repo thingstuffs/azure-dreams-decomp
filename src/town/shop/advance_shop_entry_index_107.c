@@ -5,11 +5,6 @@
 #include "town/data.h"
 #include "town/scene.h"
 
-typedef struct {
-    u16 flag_id;
-    u16 field_2;
-} TownPair;
-
 extern DevkitShopFlagLink D_00000DB4[];
 
 extern void func_80000B40(u16 value);

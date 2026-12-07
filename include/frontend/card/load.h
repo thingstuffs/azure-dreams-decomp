@@ -9,14 +9,6 @@ struct CardDevLoadSlotScreen;
 struct S_func_80406AA8_0;
 struct ObjectNodeHeader;
 
-/* The load-screen information window and the five slot headers built at body offset 0x0C. */
-typedef struct CardDevLoadSlotWindows {
-    u8 pad_00[4];
-    void *info_window;
-    u8 pad_08[4];
-    struct ObjectNodeHeader *windows[5];
-} CardDevLoadSlotWindows;
-
 #include "shared/object_node.h"
 
 struct ObjectNodeHeader;

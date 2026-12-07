@@ -154,11 +154,6 @@ typedef struct CB_80171590_S_80171590_1 {
 /* extern */
                 /* extern */
 
-typedef struct S_80172944_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80172944_handler;
-} S_80172944_0;   /* state in func_80172944 */
-
 /* Run this action and restore the main state CB_80172944_handler after completion. */
 
 
@@ -195,32 +190,6 @@ typedef struct CB_80172BCC_S_func_80C953CC_6 {
     s16 unk_26;
 } CB_80172BCC_S_func_80C953CC_6;
 
-typedef struct CB_80172BCC_S_func_80C953CC_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} CB_80172BCC_S_func_80C953CC_7;
-
-typedef struct CB_80172BCC_S_func_80C953CC_8 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void *unk_08;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0xA];
-    s16 unk_1C;
-    s16 unk_1E;
-} CB_80172BCC_S_func_80C953CC_8;
-
-typedef struct CB_80172BCC_S_func_80C953CC_9 {
-    u8 unk_00;
-    u8 pad_01[0x9];
-    u16 unk_0A;
-    s32 unk_0C;
-} CB_80172BCC_S_func_80C953CC_9;
-
 typedef struct CB_80172BCC_Copy12 {
     u8 bytes[12];
 } CB_80172BCC_Copy12;
@@ -243,11 +212,6 @@ typedef struct CB_80172BCC_Copy12 {
 
 /* extern */
 
-typedef struct S_80173364_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80173364_handler;
-} S_80173364_0;   /* state in func_80173364 */
-
 /* Run this action and restore the main state CB_80173364_handler when it completes. */
 
 
@@ -261,11 +225,6 @@ typedef struct S_80173364_0 {
                                 /* extern */
                   /* extern */
 
-typedef struct S_80173A38_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80173A38_unk_8C;
-} S_80173A38_0;
-
 /* Restore the main action handler after movement, or select its fallback animation. */
 
 /* extern */
@@ -276,28 +235,13 @@ typedef struct S_80173A38_0 {
 
 /* extern */
 
-typedef struct S_80173B64_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80173B64_handler;
-} S_80173B64_0;   /* state in func_80173B64 */
-
 /* Run this action and restore the main state CB_80173B64_handler when it completes. */
 
 /* extern */
 
-typedef struct S_80173B9C_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80173B9C_handler;
-} S_80173B9C_0;   /* state in func_80173B9C */
-
 /* Run this action and restore the main state CB_80173B9C_handler when it completes. */
 
 /* extern */
-
-typedef struct S_80173BD4_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler CB_80173BD4_handler;
-} S_80173BD4_0;   /* state in func_80173BD4 */
 
 /* Run this action and restore the main state CB_80173BD4_handler when it completes. */
 
@@ -336,14 +280,6 @@ extern void *memcpy(void *, const void *, u32);
 /* Create three bands of eight effect segments around the supplied position. */
 
 /* extern */
-
-typedef struct S_80174B3C_1 {
-    u8 pad_00[0x8C];
-    void (*CB_80174B3C_handler)();
-    u8 pad_90[0xA];
-    s8 action;
-    s8 action_tick;
-} S_80174B3C_1;   /* state in func_80174B3C */
 
 
 /* Enter action 23, then release the state CB_80174B3C_handler when the entity action completes. */

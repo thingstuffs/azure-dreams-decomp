@@ -217,13 +217,6 @@ typedef struct {
     u16 flags;
 } MapCell;
 
-typedef struct {
-    u8 pad0[0x1DC];
-    MapCell *map;
-    u8 pad1E0[0x10];
-    s16 mapShift;
-} DungeonState;
-
 /* Sets map cell flags or cycles the selected flag fields. */
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags)
 {

@@ -6,11 +6,6 @@
 #include "dungeon/player/object.h"
 
 typedef struct {
-    u8 pad_0[0x10];
-    s32 field_10;
-} State;
-
-typedef struct {
     u8 pad_0[0x1C];
     s32 flags_1C;
 } Entity;

@@ -228,7 +228,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             (*state4_global)--;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        mark_owned_linked_actor_actions((struct Entity *)actor);
+        mark_owned_linked_actor_actions(actor);
         actor_slot4 = (s16)find_linked_object_slot_index(actor);
         if (actor_slot4 >= 0) {
             void *actor_base4;
@@ -288,7 +288,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         if (flags_mask == 0) {
             actor->flags14 &= ~0x4000;
         }
-        mark_owned_linked_actor_actions((struct Entity *)actor);
+        mark_owned_linked_actor_actions(actor);
         actor_type = actor->town_monster_slot;
         actor->unk_44 = 0;
         if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {

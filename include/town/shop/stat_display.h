@@ -46,8 +46,6 @@ extern char *func_8004E5A0(s32 value, u16 width, char *dst);
 extern char *func_8004E634(u32 value, char *dst);
 extern u8 D_80089304[];
 
-/* Functions defined in this translation unit. */
-void *format_gauge_text(void *output, void *object);
 s32 compare_values_to_display_code(s32 left, s32 right);
 u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text);
 

@@ -31,13 +31,6 @@ typedef struct {
 } Arg1;
 
 typedef struct {
-    unsigned char pad0[0x14];
-    u16 flags;
-    unsigned char pad16[0x16];
-    void *unk2c;
-} Arg2;
-
-typedef struct {
     unsigned char pad0[0x2A];
     s16 facing;
     unsigned char pad2c[0x1A];

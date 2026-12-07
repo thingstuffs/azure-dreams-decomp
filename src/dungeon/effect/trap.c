@@ -644,11 +644,6 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
     }
 }
 
-typedef struct {
-    u8 pad[3];
-    u8 flags;
-} Entry4;
-
 
 s32 generate_random_value(void);
 
@@ -808,36 +803,6 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 #define NULL 0
 #endif
 
-typedef void (*BouncingTrapCallback)(BouncingTrapEffectBody *, ObjectPosition *, SpriteFrameState *);
-
-typedef struct S_800CD004_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    BouncingTrapCallback callback;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_800CD004_1;   /* object in spawn_source_sprite_effect */
-
-typedef struct S_800CD004_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_800CD004_3;   /* quad in spawn_source_sprite_effect */
-
-typedef struct S_800CD004_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    s32 unk_0C;
-    s16 unk_10;
-    u8 pad_12[0xA];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800CD004_4;   /* sprite in spawn_source_sprite_effect */
-
 
 
    /* counter in spawn_source_sprite_effect */
@@ -851,10 +816,10 @@ s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2
     s32 random;
     s16 roll;
     s32 tile_x;
-    S_800CD004_1 *effect;
-    S_800CD004_3 *quad;
+    ObjectNodeHeader *effect;
+    ObjectPosition *quad;
     BouncingTrapEffectBody *effect_state;
-    S_800CD004_4 *sprite;
+    SpriteFrameState *sprite;
     SpriteFrameState *map;
     void *texture;
     s32 color;
@@ -875,24 +840,24 @@ s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2
     }
 
     if (roll < 0x30) {
-        effect = allocate_flagged_object_node(2);
+        effect = (ObjectNodeHeader *)allocate_flagged_object_node(2);
         if (effect != NULL) {
             init_effect = effect;
-            effect->callback = update_bouncing_trap_effect;
+            effect->update_callback = update_bouncing_trap_effect;
             register_node(init_effect, project_sprite_chain);
 
             map = NODE_HEADER(source)->sprite;
             tile_x = map->tile_x;
-            quad = effect->unk_08;
-            quad->unk_02 = (tile_x << 6) + 0x20;
-            quad->unk_06 = (map->tile_y << 6) + 0x20;
-            quad->unk_0A = (u16)source->ground_height - 0x200;
+            quad = effect->position;
+            quad->x.w.i = (tile_x << 6) + 0x20;
+            quad->y.w.i = (map->tile_y << 6) + 0x20;
+            quad->z.w.i = (u16)source->ground_height - 0x200;
 
-            sprite = effect->unk_0C;
-            sprite->unk_1E = 0x1000;
-            sprite->unk_1C = 0x1000;
+            sprite = effect->sprite;
+            sprite->scale_y = 0x1000;
+            sprite->scale_x = 0x1000;
             color = 0x808080;
-            sprite->unk_0C = color;
+            sprite->color.word = color;
 
             variant = rand();
             if (variant & 3) {
@@ -900,14 +865,14 @@ s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2
             } else {
                 texture = bouncing_effect_rare_source;
             }
-            sprite->unk_08 = texture;
-            sprite->unk_10 = 0x20;
+            sprite->source = texture;
+            sprite->tpage_abr = 0x20;
 
             height_offset = entity_height_offsets[source->species];
-            effect_state = (u8 *)effect + 0x20;
+            effect_state = NODE_BODY(effect);
             height_delta = (u16)source->ground_height - height_offset;
             effect_state->floor_height = height_delta;
-            effect->unk_20 = source;
+            effect_state->source = source;
             effect_state->ticks_left = 0xC;
 
             g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;

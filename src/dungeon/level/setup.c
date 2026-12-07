@@ -252,7 +252,6 @@ void initialize_dungeon_actor(void) {
     s32 bind_count;
     DungeonGlobalStatus *bind_state;
     u8 *bind_angle;
-    u8 *defaults_page;
     u16 init_flags;
     s32 neutral_color;
     s32 object_color;
@@ -401,9 +400,8 @@ retry_position:
     }
     restore_player_control_callback(obj, entity);
     ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_14 |= 0x8000;
-    defaults_page = (u8 *)0x80010000;
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        tile = defaults_page[entry_index + 0x2D6C];
+        tile = GAME_STATE->carry_player_FA[entry_index];
         ((dungeon_setup_802835B8_S_800165B8_6 *)(obj + entry_index))->unk_FA = tile;
         if (tile == 2) {
             ((dungeon_setup_802835B8_S_800165B8_6 *)(obj + entry_index))->unk_FA = 1;

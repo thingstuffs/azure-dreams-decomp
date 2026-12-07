@@ -3,11 +3,6 @@
 #include "shared/entity_objects.h"
 #include "town/scene/collision.h"
 
-typedef struct {
-    s32 unk0;
-    void *object;
-} ObjectEntry;
-
 #include "town/person/position.h"
 
 #include "town/person/object_setup.h"

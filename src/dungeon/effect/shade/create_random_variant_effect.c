@@ -10,10 +10,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    s32 words[4];
-} Copy16;
-
 #define MULT_HI(a, b) (0)
 
 void func_80024C48(void *effect, void *motion, Rec_D_80082E80 *visual);

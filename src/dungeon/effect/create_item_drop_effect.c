@@ -23,7 +23,7 @@ extern void place_item_at_valid_floor_position(s32, s32, s32, void *, void *); /
 extern u8 item_effect_descriptor[9];
 
 /* Creates and initializes an effect, or invokes its fallback if allocation fails. */
-void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data) {
+void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
@@ -42,18 +42,18 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data) {
         appearance->color.word = 0x808080;
         appearance->scale_y = 0xC90;
         appearance->scale_x = 0xC90;
-        appearance->source = get_item_sprite_source(effect_data);
+        appearance->source = get_item_sprite_source(item);
         grid_position = NODE_BODY(effect);
         grid_position->grid_x = x >> 6;
         grid_position->grid_y = y >> 6;
-        *(PackedWord *)((u8 *)effect + 0xB8) = *(PackedWord *)effect_data;
+        *(PackedWord *)((u8 *)effect + 0xB8) = *(PackedWord *)item;
         create_tracked_effect(effect, 0, 0, 0);
         play_sound_if_enabled(0x51C);
     } else {
         place_item_at_valid_floor_position((s32)(x << 0xA) >> 0x10,
                       (s32)(y << 0xA) >> 0x10,
                       (s32)(z << 0x10) >> 0x10,
-                      item_effect_descriptor, effect_data);
+                      item_effect_descriptor, item);
     }
     return effect;
 }

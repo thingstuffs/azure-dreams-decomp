@@ -373,4 +373,7 @@ s32 is_next_entry_zero_after_skipping_b(s32 list_index);
 void advance_table_index_by_eight_byte_stride(void);
 s32 advance_mia_bikou_counter(TownObjectSet *fallback_arg_a, s32 fallback_arg_b);
 void *select_record_by_mode(TownObjectSet *unused_a, s32 unused_b, s32 selector);
+
+s32 dispatch_first(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
+
 #endif

@@ -5,17 +5,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/saber.h"
 
-typedef struct S_80174800_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80174800_0_pre;   /* the 0x14 bytes before head in saber_attack_actors_on_target_tile, addressed as head[-1] */
-
-typedef struct S_80174800_1_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_80174800_1_pre;   /* the 0x18 bytes before arg0 in saber_attack_actors_on_target_tile, addressed as arg0[-1] */
-
 
 
 

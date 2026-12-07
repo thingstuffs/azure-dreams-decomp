@@ -45,7 +45,8 @@ typedef struct SourceLinkedFadeEffectBody {
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorRecord *record);
 void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value, s32 part_b_value);
 void create_record_with_effect_callback(void);
-void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 callback_mode);
+struct ActorRecord;
+void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, u16 callback_mode);
 void advance_actor_hop_and_dispatch(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render, ActorRecord *context);
 void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target);
 void emit_scattered_effects_unless_blocked(ObjectPosition *source);
@@ -93,7 +94,8 @@ s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_
 void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
 
 struct ObjectNodeHeader;
-void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data);
+struct DungeonItemEntry;
+void *create_item_drop_effect(u32 x, u32 y, s32 z, struct DungeonItemEntry *item);
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
 void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
 

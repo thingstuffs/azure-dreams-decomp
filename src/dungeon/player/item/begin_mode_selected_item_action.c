@@ -3,13 +3,12 @@
 #include "shared/entity.h"
 
 
-/* Clear object fields and set its state to 0x2D when mode is zero, otherwise 0x2C. */
-void begin_mode_selected_item_action(void *object_data, void *unused_1, void *unused_2, void *mode) {
-    s8 *object = object_data;
-    object[0x9A] = 0x2C;
-    object[0x9B] = 0;
-    *(s32 *)(object + 0x8C) = 0;
+/* Clear the actor's handler slot and phase and set its action to 0x2D when mode is zero, otherwise 0x2C. */
+void begin_mode_selected_item_action(ActorRecord *actor, void *unused_1, void *unused_2, ActorRecord *mode) {
+    actor->action_id = 0x2C;
+    actor->action_phase = 0;
+    actor->unk_8C.word = 0;
     if (mode == 0) {
-        object[0x9A]++;
+        actor->action_id++;
     }
 }

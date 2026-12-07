@@ -26,13 +26,6 @@ typedef struct {
 } Child;
 
 typedef struct {
-    u8 pad0[8];
-    u32 *buffer;
-    Child *child;
-    void *field10;
-} Object;
-
-typedef struct {
     u8 pad0[0x18];
     u16 ticks_remaining;
     s16 field1A;

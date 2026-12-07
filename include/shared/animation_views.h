@@ -26,19 +26,6 @@ typedef struct AnimFrame {
     s32 ty;
     s32 tz;
 } AnimFrame;
-/* Caller-owned animation cursor; set_animation_entry_address resolves the entry through its owner.
- * advance_animation_index_within_bounds steps and clamps the signed entry index. */
-typedef struct AnimPlayer {
-    s32 entry; /* current entry address, owner table base plus signed index * 22 bytes */
-    u8 index; /* current animation entry index, interpreted as signed for bounds checks */
-    u8 pad_05[3];
-    void *owner; /* animation owner whose +0x0C word supplies the entry table base */
-    u8 pad_0C[8];
-    u16 flags; /* animation cursor flags; bit 0x4000 marks a clamped index and is cleared in range */
-} AnimPlayer;
-/* Caller-provided animation table owner, followed by the animation cursor helpers.
- * This sparse view does not establish an allocation boundary. */
-typedef struct AnimOwner { u8 pad_00[0xC]; s32 table; /* base address of the animation table with 22-byte entries */ } AnimOwner;
 
 /* Exact access views shared across registered binary consumers. */
 /* Leading unsigned frame value divided by the animation rate divisor. */

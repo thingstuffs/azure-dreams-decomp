@@ -11,6 +11,7 @@ struct EntityRec;
 #include "shared/entity.h"
 #include "shared/position_views.h"
 #include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object.h"
 
 void install_person_global_state_handler(TownObjectRecord *object);
 
@@ -35,15 +36,9 @@ void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *update
 /* The callback's third context has a halfword at +0x12; its other fields
  * are not established by the recovered initializer. */
 
-/* Install the generic person handlers, store the four per-person data tables
- * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
- * object_index_slots[slot]. */
-void register_object_slot_with_tables(TownObjectRecord *object, s32 slot, void *data_58, void *data_5C,
-                                         void *data_7C, void *descriptor);
 /* Point descriptor list 1 and the +0x7C table at fixed data; callers pass the
  * whole callback context. */
 struct SpriteFrameState;
-void initialize_object_referenced_data_pointers(TownObjectRecord *object, ObjectPosition *context, struct SpriteFrameState *output);
 s32 get_clamped_transform_coordinate(ObjectPosition *position);
 
 /* Handlers the person callbacks install in TownObjectRecord.handler. */
@@ -167,4 +162,8 @@ void randomize_person_color(TownObjectRecord *object, TownObjectRecord *context,
 void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *param_1, SpriteFrameState *param_2);
 void *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
+
+/* Functions defined in this translation unit. */
+void turn_object_after_timeout(TownObjectRecord *object, s32 unused, void *updateContext);
+
 #endif

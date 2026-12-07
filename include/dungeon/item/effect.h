@@ -64,7 +64,7 @@ void *create_linked_actor_fade_effect(struct EntityFields *source);
 void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode);
 
 /* create_return_magic_effect.c */
-void *create_return_magic_effect(s32 value);
+void *create_return_magic_effect(struct ActorRecord *actor);
 
 /* create_timed_paired_particle_emitter.c */
 void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, ActorRecord *state_param);

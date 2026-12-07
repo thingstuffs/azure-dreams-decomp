@@ -3,6 +3,7 @@
 #include "frontend/libcard.h"
 
 #include "slus/resource_transition_task.h"
+#include "frontend/card.h"
 
 /* Assigns the object descriptor when the object check succeeds. */
 void start_settings_after_transition(void *object_data_addr) {

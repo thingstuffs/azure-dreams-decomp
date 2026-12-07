@@ -124,11 +124,6 @@ typedef struct {
     s16 unk4;
     s16 dir;
 } floor_generate_isolated_802895E4_Pos;
-typedef struct {
-    s16 kind;
-    s16 value;
-    s16 flags;
-} floor_generate_isolated_802895E4_DungeonCell;
 typedef struct floor_generate_isolated_80289BD4_MapCell {
     u16 unk_00;
     u16 unk_02;
@@ -158,7 +153,6 @@ extern s32 floor_loaded_content_flags;
 extern void apply_state_index_tile_masks(void);
 extern void bind_view_triplet_source(void *state);
 extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
-extern void store_random_nibble(void);
 extern void file_load_com();
 extern floor_generate_isolated_80285A70_TrackRecord floor_track_configuration_records[];
 extern s32 floor_track_resource_descriptors[];
@@ -193,7 +187,6 @@ extern u16 generation_unflagged_room_count;
 extern u8 generation_search_forward_limit;
 extern s8 generation_search_turn_offsets[];
 extern void save_or_restore_random_seed(s32);
-extern u32 calculate_planar_heading(s16, s16, s16, s16);
 extern floor_generate_isolated_8028A0F4_DungeonGroup item_category_groups[];
 extern u8 D_800E3549[];
 extern s32 generation_special_feature_placed;

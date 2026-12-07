@@ -53,12 +53,6 @@ typedef struct FlameSpriteGroup {
 } FlameSpriteGroup;
 
 
-typedef struct R06_8017087C_S_8017087C_4 {
-    u8 pad_00[0x9A];
-    u8 unk_9A;
-    u8 pad_9B[0x9];
-    void * unk_A4;
-} R06_8017087C_S_8017087C_4;
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 typedef struct R06_80170BB8_S_80170BB8_2 {
     u8 pad_00[0xC];
@@ -68,11 +62,6 @@ typedef struct R06_80170BB8_S_80170BB8_2 {
     u8 pad_16[0x26];
     u32 unk_3C;
 } R06_80170BB8_S_80170BB8_2;
-typedef struct R06_80170BB8_S_80170BB8_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-} R06_80170BB8_S_80170BB8_3;
 
 
 

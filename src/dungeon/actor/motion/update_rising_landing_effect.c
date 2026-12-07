@@ -434,21 +434,6 @@ typedef struct Vec3 {
 } Vec3;
 
 typedef struct {
-    s32 field0;
-    u8 field4;
-    u8 field5;
-    u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    u16 field1C;
-    u16 field1E;
-} SpawnState;
-
-typedef struct {
     u8 pad0[8];
     Vec3 *position;
     SpriteFrameState *state;

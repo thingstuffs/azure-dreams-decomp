@@ -5,13 +5,9 @@
 #include "engine/resource.h"
 #include "engine/text.h"
 #include "engine/util.h"
+#include "engine/item.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    u8 pad[0x10];
-    u8 kind;
-    u8 pad2[3];
-} ItemCategory;
 extern ItemCategory item_category_groups[];
 /*
  * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
@@ -25,7 +21,7 @@ static void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *i
     memset(text, 0x20, 0x20);
     text[0x1F] = 0;
     category = item->kind;
-    category_kind = item_category_groups[category].kind;
+    category_kind = item_category_groups[category].name_format;
     if (category_kind == 1) {
         s8 value = item->amount;
 

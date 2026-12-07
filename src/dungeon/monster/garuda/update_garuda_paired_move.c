@@ -39,10 +39,6 @@ typedef struct S_func_81008664_9 {
 typedef struct S_func_81008664_10 {
     s16 unk_00;
 } S_func_81008664_10;
-typedef struct S_func_81008664_12 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} S_func_81008664_12;
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

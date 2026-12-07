@@ -10,6 +10,7 @@ void BuildLandBuilding(s32 slot, s16 palette)
     switch (palette) {
     default:
         {
+            /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
             u8 *state = (u8 *)0x80010000;
             s32 index = (s16)palette_offset * 2;
             u8 previous_palette;
@@ -24,10 +25,7 @@ void BuildLandBuilding(s32 slot, s16 palette)
     case 2:
     case 3:
         {
-            u8 *state = (u8 *)0x80010000;
-            s32 index = (slot << 16) >> 15;
-
-            state[0x33A5 + index] = (u8)palette;
+            GAME_STATE->building_slots[(s16)slot][1] = (u8)palette;
             return;
         }
     case 37:

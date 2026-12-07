@@ -33,7 +33,5 @@ extern M2C_UNK D_800B0490;
 void release_item_menu_list_object(ObjectNodeHeader *object);
 /* extern */
 
-/* Functions defined in this translation unit. */
-ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, void *init_config);
 
 #endif

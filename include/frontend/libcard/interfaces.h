@@ -13,7 +13,6 @@ struct CardSaveHeadingDisplayPrefix;
 struct Object_800128C8;
 
 void func_80023730(void *sprite, void *data, void *context);
-void card_boot_position_dialog_selection_marker(struct CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value);
 void card_boot_wait_before_copying_slot(void *record_data);
 
 #endif

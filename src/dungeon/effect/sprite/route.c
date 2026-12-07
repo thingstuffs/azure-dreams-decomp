@@ -736,7 +736,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         if (entity->unk_02 >= 0x29) {
             entity->unk_02 = 0;
             entity->unk_00++;
-            if (try_trigger_target_record_effect(env->unk_60, 2, env) == 0) {
+            if (try_trigger_target_record_effect(env->target, 2, env) == 0) {
                 s32 a2v;
                 s32 a1v;
                 s32 rr;

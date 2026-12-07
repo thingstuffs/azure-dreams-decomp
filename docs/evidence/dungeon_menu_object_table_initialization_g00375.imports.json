@@ -27,6 +27,15 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
       "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
+    },
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 16,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
+      "declaration": "include/shared/object_flags.h"
     }
   },
   "views": {},
@@ -39,6 +48,7 @@
     "D_8002E5D8": "sizeof",
     "D_8002E5E8": "sizeof",
     "D_8004CAA0": "word_default",
+    "D_800814A0": "sizeof",
     "D_800DC8F8": "retail_string",
     "D_800E2804": "sizeof",
     "D_800E2828": "sizeof",

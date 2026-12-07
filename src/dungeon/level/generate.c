@@ -1,3 +1,5 @@
+#include "dungeon/item.h"
+#include "dungeon/item/position.h"
 #include "shared/monster_ids.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_state.h"
@@ -1960,11 +1962,11 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
         start.y = end.y;
         if (dir_step_x[travel_dir] != 0) {
             if (cursor_x == dest_grid_x) {
-                start.dir = (calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
+                start.dir = ((u32)calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
             }
         } else {
             if (cursor_y == dest_grid_y) {
-                start.dir = (calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
+                start.dir = ((u32)calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
             }
         }
         cursor_x = cursor_x + dir_step_x[start.dir];
@@ -2137,11 +2139,11 @@ failed:
         start.y = end.y;
         if (dir_step_x[travel_dir] != 0) {
             if (cursor_x == dest_grid_x) {
-                start.dir = (calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
+                start.dir = ((u32)calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
             }
         } else {
             if (cursor_y == dest_grid_y) {
-                start.dir = (calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
+                start.dir = ((u32)calculate_planar_heading(cursor_x, cursor_y, dest_grid_x, dest_grid_y) >> 9) & 6;
             }
         }
         cursor_x = cursor_x + dir_step_x[start.dir];

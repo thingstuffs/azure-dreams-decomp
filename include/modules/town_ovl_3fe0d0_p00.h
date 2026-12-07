@@ -20,20 +20,10 @@ typedef struct {
     CallbackEntry *callbacks;
 } Runtime;
 typedef struct {
-    s32 _0;
-    s32 _4;
-} EntryWords;
-typedef struct {
     void *_0;
     s32 _4;
     s32 _8;
 } PointerRecord;
-typedef struct S_8047E130_2 {
-    EntryWords * unk_00;
-} S_8047E130_2;
-typedef struct S_8047E178_2 {
-    EntryWords * unk_00;
-} S_8047E178_2;
 typedef void (*TownCall)(s32, s32);
 typedef struct { unsigned char pad_000[0x2a4]; int (*service)(int); } SceneService2A4;
 typedef union { PointerRecord record; s32 *pointers[3]; s32 *pointer; } ScenePointerStorage;

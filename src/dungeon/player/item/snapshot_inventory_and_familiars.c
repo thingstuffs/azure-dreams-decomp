@@ -81,6 +81,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
         u8 *index_cursor;
 
         slot_index = 1;
+        /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
         index_cursor = (u8 *)0x80010000;
         saved_source = state;
         saved_source += 4;

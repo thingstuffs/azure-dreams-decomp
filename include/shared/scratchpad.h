@@ -5,10 +5,6 @@
  * address the same storage; the base remains explicit at each caller. */
 typedef union ScratchPad { u8 b[0x400]; u16 h[0x200]; u32 w[0x100]; s32 sw[0x100]; } ScratchPad;
 
-/* Exact access views shared across registered binary consumers. */
-/* Unsigned halfword access within the renderer scratchpad; two-byte extent. */
-typedef struct ScratchUnsignedHalf { unsigned short v; } ScratchUnsignedHalf;
-
 /* Corner angles and the half-turn gaps between consecutive angles. */
 typedef struct ScratchQuadTurnOutput {
     /* 0x000 */ s32 angles[4]; /* ratan2 results; slots 1 to 3 are overwritten with deltas */

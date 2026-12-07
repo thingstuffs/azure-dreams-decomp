@@ -84,4 +84,9 @@ void run_record_handler_if_active(TownObjectRecord *record, ObjectPosition *posi
 void update_catalog_scroll_availability(struct CatalogDisplay *entry);
 void update_scale_effect_and_advance(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale);
 
+void set_window_sprite_for_mode(void *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
+
+/* Functions defined in this translation unit. */
+void spawn_randomized_motion_burst(ObjectPosition *input);
+
 #endif

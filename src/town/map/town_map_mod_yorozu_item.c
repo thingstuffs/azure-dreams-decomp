@@ -8,6 +8,7 @@
 #include "town/map.h"
 #include "town/data.h"
 #include "town/scene.h"
+#include "town/map/object.h"
 typedef union
 {
     s32 coord;

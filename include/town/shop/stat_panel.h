@@ -22,7 +22,6 @@ extern s32 D_800D1790[2];
 extern s32 D_800892C0[3];
 extern u8 D_8008933C[];
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
-extern void *format_gauge_text(void *, void *);
 extern s32 level_line_indent[2];
 extern u8 level_line_break_text[8];
 extern u8 hp_label_text[8];

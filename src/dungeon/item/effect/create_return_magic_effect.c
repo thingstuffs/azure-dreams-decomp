@@ -8,17 +8,17 @@ typedef struct {
     u8 pad00[0x10];
     void *field10;
     u8 pad14[0x0C];
-    s32 field20;
+    ActorRecord *field20;
 } S_800BD51C_node;
 
-/* Create an object with the supplied value and increment the global object count. */
-void *create_return_magic_effect(s32 value) {
+/* Create an object holding the actor record and increment the global object count. */
+void *create_return_magic_effect(ActorRecord *actor) {
     S_800BD51C_node *object;
 
     object = allocate_flagged_object_node(2);
     if (object != 0) {
         object->field10 = update_return_magic_sacrifice;
-        object->field20 = value;
+        object->field20 = actor;
         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     }
     return object;

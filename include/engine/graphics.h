@@ -302,4 +302,6 @@ typedef struct {
 
 extern ShadedLineRenderTemplate shaded_line_render_templates[16];
 
+void run_image_load_commands(s32 data_base, void *scratch);
+
 #endif

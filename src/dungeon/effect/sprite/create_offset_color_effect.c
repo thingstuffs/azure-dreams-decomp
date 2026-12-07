@@ -11,12 +11,12 @@ typedef struct S_818BCFB0_0 {
     void * unk_0C;
     void * unk_10;
     u8 pad_14[0xC];
-    s32 unk_20;
+    FacingTravelSpell *owner;
 } S_818BCFB0_0;   /* obj in create_offset_color_effect */
 
 
 /* Create an object, initialize its state, and copy data with a scaled component offset. */
-s32 create_offset_color_effect(s32 *initial_word, ObjectPosition *source_data, s16 offset)
+s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset)
 {
     s32 offset_numerator;
     ObjectPosition *object_data;
@@ -33,7 +33,7 @@ s32 create_offset_color_effect(s32 *initial_word, ObjectPosition *source_data, s
             s32 init_value;
 
             init_value = 0x7DCF;
-            ((S_818BCFB0_0 *)obj)->unk_20 = *initial_word;
+            ((S_818BCFB0_0 *)obj)->owner = source_effect->owner;
             init_state = NODE_BODY(obj);
             init_state->elapsed_ticks.s16 = 0;
             init_state->unk_06 = 0;

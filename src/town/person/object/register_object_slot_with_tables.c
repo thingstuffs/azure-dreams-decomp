@@ -4,15 +4,6 @@
 #include "town/person/object.h"
 #include "town/person/person_object_lifecycle_g00659.h"
 
-typedef struct {
-    s32 active;
-    void *object;
-} ObjectSlot;
-
-
-typedef struct {
-    s32 value;
-} WordField;
 
 
 

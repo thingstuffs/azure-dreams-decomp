@@ -2,13 +2,6 @@
 #include "shared/entity.h"
 #include "dungeon/actor.h"
 
-typedef struct {
-    u8 pad0[0x50];
-    void *unk50;
-    u8 pad54[0x32];
-    u8 unk86;
-} UnkStruct;
-
 /* Return the adjusted value clamped to the range 0 through 99. */
 s16 get_shield_defense_bonus(ActorRecord *entity) {
     s16 adjusted_value;

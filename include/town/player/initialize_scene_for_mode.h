@@ -80,7 +80,6 @@ extern void register_node(func_80092868_TownObject *object, void *data);
 #include "town/person/object.h"
 #include "town/map/position.h"
 #include "town/player/object.h"
-extern s32 service_script_controller(void);
 extern void submit_object_resource_data(void *owner);
 extern void store_position_and_compute_delta(ObjectPosition *position);
 #include "engine/resource.h"
@@ -103,7 +102,6 @@ extern u8 D_800A5638[];
 
 extern s16 town_scene_effect_flips[];
 
-void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, struct SpriteFrameState *sprite);
 
 
 #include "town/scene/active_object_overlap_g00529.h"

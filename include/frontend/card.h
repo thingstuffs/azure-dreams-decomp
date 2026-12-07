@@ -600,4 +600,8 @@ extern s32 D_8008DAB4_2[];
 
 extern u8 D_8040C628[0x1C];
 
+void card_dev_init_slot_entry_tables(CardDevSlotMenu *menu, s32 entry_count);
+
+void card_dev_initialize_slot_window(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);
+
 #endif

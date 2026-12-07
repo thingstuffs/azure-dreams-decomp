@@ -9,11 +9,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
-typedef struct {
-    u8 pad[10];
-    u16 counter;
-} DungeonState;
-
 /* Resets entity state, selects a new position, and increments the dungeon counter. */
 void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *entity_state) {
     s32 tile_mask;

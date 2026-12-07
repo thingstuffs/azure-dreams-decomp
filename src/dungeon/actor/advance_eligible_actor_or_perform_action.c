@@ -63,6 +63,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
             actor->ai_mode = state_index + 1;
             state_index = (s16)find_linked_object_slot_index(actor);
             if (state_index >= 0) {
+                /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
                 table_page = (TablePage *)0x80010000;
                 state_offset = state_index * 2;
                 next_state = actor->ai_mode;

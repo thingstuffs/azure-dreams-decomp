@@ -22,43 +22,43 @@ struct ObjectNodeHeader;
 #include "dungeon/system.h"
 
 /* Applies an entity action, updates its state, and displays the result. */
-s32 apply_item_and_update_matching_actor_state(void *entity, DungeonItemEntry *action_id, s16 action_arg) {
+s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg) {
     s16 match_state;
     void *message_id;
     u16 type_flags;
     u8 update_count;
 
     match_state = 0;
-    if (entity == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
-        begin_deferred_item_action((ActorRecord *)entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
 
     if ((u32)entity <= 0x9FFFFFFFU) {
         display_item_status_message(entity, action_id, action_arg);
 
-        if (((u8 *)entity)[0x25] == ((u8 *)entity)[0x66]) {
+        if (entity->mp == entity->max_mp) {
             match_state = 1;
         }
 
-        type_flags = entity_action_selectors[((u8 *)entity)[0x13]];
+        type_flags = entity_action_selectors[entity->species];
         if ((feed_actor_restore_mp(entity, ((u32)type_flags >> 8) & 3, action_id) << 16) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }
 
         if (match_state != 0) {
-            update_count = ((u8 *)entity)[4];
+            update_count = entity->level_max_mp;
             if (update_count < 0xFF) {
-                ((u8 *)entity)[4] = update_count + 1;
+                entity->level_max_mp = update_count + 1;
                 apply_entity_effects(entity);
             }
         }
 
-        if ((*(u32 *)((u8 *)entity + 0x14) & ACTOR_PARTY_MEMBER) != 0) {
+        if ((entity->flags14 & ACTOR_PARTY_MEMBER) != 0) {
             if (match_state == 0) {
-                if (((u8 *)entity)[0x25] != ((u8 *)entity)[0x66]) {
+                if (entity->mp != entity->max_mp) {
                     match_state = -1;
                 }
             }

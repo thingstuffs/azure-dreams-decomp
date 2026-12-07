@@ -7,15 +7,6 @@
 #include "dungeon/actor/effect.h"
 
 
-typedef struct {
-    u16 unk0;
-    u16 flags;
-    u8 pad4[6];
-    u16 fieldA;
-    void *fieldC;
-    void *field10;
-} D_80083460_t;
-
 
 void unlink_entity_node(void *node);
 

@@ -36,7 +36,6 @@ typedef struct {
     u16 x1C;
     u16 y1E;
 } DungeonEffect;
-typedef struct { u32 addr:24; u32 length:8; } PacketTag;
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern const s16 transition_direction_offsets[8][2];

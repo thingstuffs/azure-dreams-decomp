@@ -16,16 +16,6 @@ typedef struct DelayedTargetEffect {
     s16 child_activity;
 } DelayedTargetEffect;
 
-/* Position/motion prefix of delayed particle nodes, reserved by allocate_list_node.
- * advance_delayed_fading_sprite adds the horizontal motion increments after registration. */
-typedef struct {
-    s32 f0; /* world X in 16.16 units */
-    s32 f4; /* world Y in 16.16 units */
-    s32 f8; /* world height in 16.16 units */
-    s32 fC; /* X increment per motion update, in 16.16 world units */
-    s32 f10; /* Y increment per motion update, in 16.16 world units */
-} DelayPosition;
-
 /* Delayed-effect work at node +0x20, reserved by allocate_list_node.
  * brighten_accelerate_and_fade_effect advances its brightness, rising and fade phases. */
 typedef struct DelayParticle {
@@ -42,28 +32,6 @@ typedef struct DelayOwner {
     u8 pad_00[0x52];
     u16 child_activity; /* child-activity flags; each delayed child update sets bit 0x8000 */
 } DelayOwner;   /* temp_v1 in func_800247D8 */
-
-typedef struct DelayMotionZ {
-    u8 pad_00[0x8];
-    s32 z;
-} DelayMotionZ;   /* child in func_800247D8 */
-
-/* Sprite part initialized for children emitted by brighten_accelerate_and_fade_effect.
- * allocate_list_node reserves it; the delayed callback animates and fades it. */
-typedef struct DelaySprite {
-    u8 * frame_entry; /* selected sprite-source entry */
-    s8 frame_index; /* source entry index; initialized to zero */
-    s8 frame_ticks; /* animation delay/rate byte; initialized to zero */
-    u8 pad_06[0x2];
-    s32 source; /* command/attachment source copied from source entry +4 */
-    s32 color; /* packed little-endian RGB modulation and primitive command byte */
-    s16 tpage_abr; /* texture-page blend override; child initialization selects 0x20 */
-    u8 pad_12[0x2];
-    u16 flags; /* sprite status/render flags */
-    u8 pad_16[0x6];
-    s16 scale_x; /* horizontal scale; 0x1000 = 1.0 */
-    s16 scale_y; /* vertical scale; 0x1000 = 1.0 */
-} DelaySprite;   /* temp_s0 in func_800247D8 */
 
 
 

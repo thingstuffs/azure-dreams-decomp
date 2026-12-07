@@ -1,11 +1,6 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
 
-typedef struct {
-    s8 val;
-    u8 pad[7];
-} Rec8;
-
 #include "town/person/object/initialize_object_entries_api.h"
 
 #include "town/person/object_setup.h"

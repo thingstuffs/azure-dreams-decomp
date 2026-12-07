@@ -1,5 +1,6 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 #include "shared/object_node.h"
+#include "shared/object_flags.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu_callbacks_api.h"
 #include "engine/resource.h"
@@ -35,7 +36,6 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, void *mode) {
 void *create_dungeon_menu_object(void) {
     void *allocation;
     register DungeonMenuSetupBody *header;
-    s32 *status_page;
     s32 *source_table;
     MenuTableSetup *data;
     ObjectNodeHeader *object;
@@ -57,10 +57,8 @@ void *create_dungeon_menu_object(void) {
             return object;
         }
         object->flags |= 0x8000;
-        /* BYTES: Naming the object flag block here needs a symbol import that the module's recorded import list does not hold; the literal stays until that import is recorded. */
-        status_page = (s32 *)0x80080000;
         object = 0;
-        status_page[0x528] |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;
 }

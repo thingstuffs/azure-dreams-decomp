@@ -13,21 +13,6 @@ typedef struct {
     u16 value_b2;
 } State;
 
-typedef struct {
-    u8 pad_00[0x14];
-    s32 value_14;
-} Position;
-
-typedef struct {
-    u8 pad_00[0xc];
-    u8 r;
-    u8 g;
-    u8 value_0e;
-    u8 pad_0f[0xd];
-    u16 value_1c;
-    u16 value_1e;
-} Motion;
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object.h"
 

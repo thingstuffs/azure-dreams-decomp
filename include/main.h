@@ -34,8 +34,6 @@ s32 card_boot_latch_hw_new_card(void);
 
 /* func_8000DA80.c */
 
-/* func_8000DEA0.c */
-void card_boot_init_server(void);
 
 /* func_8000DF18.c */
 

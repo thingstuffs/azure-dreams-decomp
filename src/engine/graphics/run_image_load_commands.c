@@ -1,6 +1,7 @@
 #include "slus/jtbl_80041344.h"
 
 #include "common.h"
+#include "engine/resource.h"
 
 /* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
  * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
@@ -90,7 +91,7 @@ call_tile:
         case 2:
         src_addr = (void *)command->offset;
         decompress_lz((void *)(data_base + (unsigned long)src_addr),
-                      (void *)(image_load_data_base + command->u.m.a));
+                      image_load_data_base + command->u.m.a);
         break;
         case 3:
         src_addr = (void *)0x80080000;

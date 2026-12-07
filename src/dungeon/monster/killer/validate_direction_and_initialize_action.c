@@ -41,14 +41,6 @@ typedef struct {
     u8 field_85;
 } Arg3;
 
-typedef struct {
-    u8 pad_00[0x24];
-    u8 field_24;
-    u8 field_25;
-    u8 pad_26[0x06];
-    u8 *field_2c;
-} Arg2;
-
 #include "dungeon/monster/killer.h"
 #include "dungeon/effect.h"
 

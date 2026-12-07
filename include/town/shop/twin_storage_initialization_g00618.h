@@ -26,7 +26,6 @@ s32 func_800B3924();
 /* extern */
 /* extern */
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
-extern void release_storage_item_menu(StorageMenuNode *object);
 
 #include "town/map.h"
 

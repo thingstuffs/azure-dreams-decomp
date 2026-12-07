@@ -11,13 +11,12 @@
 #include "town/person/position.h"
 #include "engine/object.h"
 #include "town/event/state.h"
-#include "town/person/object/run_object_callback_api.h"
+#include "town/person/object.h"
 #include "town/person/timed_actor_motion_g00677_api.h"
+#include "town/person.h"
 
-typedef struct Work { u8 pad_00[0x6C]; s16 timer; u8 pad_6E[0x28]; s8 variant; } Work;
-typedef struct Node { u8 pad_00[8]; ObjectPosition *header; SpriteFrameState *aux; u8 pad_10[0x10]; Work work; } Node;
+typedef struct Node { u8 pad_00[8]; ObjectPosition *header; SpriteFrameState *aux; u8 pad_10[0x10]; TownObjectRecord work; } Node;
 extern void register_node_if_unregistered(void *block_data, void *registration_id);
-extern void initialize_object_entries(Work * , SpriteFrameState *, void *);
 
 extern struct ObjectNodeHeader scene_object_list_anchor;
 
@@ -28,7 +27,7 @@ void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header
 {
     Node *node;
     ObjectPosition *header;
-    Work *work;
+    TownObjectRecord *work;
     SpriteFrameState *node_aux;
     if (test_resident_bitmap_bit(snf_truth) == 0)
         return;

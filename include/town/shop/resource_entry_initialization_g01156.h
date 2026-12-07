@@ -45,7 +45,6 @@ s32 func_800B0718(void);
 /* extern */
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
 extern void func_800B3A80(s32);
-extern void release_storage_item_menu(StorageMenuNode *object);
 extern void release_storage_owner_menu(StorageMenuNode *object);
 #include "slus/gp_shared_8099c.h"
 #include "town/map.h"

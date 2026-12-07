@@ -59,7 +59,6 @@ void func_80404708(void *templates, void *primary, void *secondary);
 void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, struct DisplayPositionWords *secondary);   /* card_dev_init_view_defaults */
 void func_80403DA0(struct CardDevMenuEntry *entry, union CardDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
 void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
-void card_dev_initialize_slot_window(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */
 
 /* Imported declarations, one per address. */
@@ -84,7 +83,6 @@ void update_embedded_selected_slot_outputs(struct ObjectNodeHeader *node, s32 *e
 void update_two_slots_using_selection_mapping(struct CardDevSlotMenu *panel);
 void initialize_child(struct CardDevSlotMenu *panel);
 void initialize_two_positioned_object_entries(struct CardDevSlotMenu *panel);
-void card_dev_init_slot_entry_tables(struct CardDevSlotMenu *panel, s32 count);
 void func_80407688(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner);
 struct FrameState;
 s32 advance_timed_tagged_stream_8004DCCC(struct FrameState *cursor);

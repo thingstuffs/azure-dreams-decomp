@@ -1190,10 +1190,6 @@ typedef struct {
     u8 bytes[16];
 } __attribute__((packed)) Packed16;
 
-typedef struct {
-    s32 words[4];
-} Aligned16;
-
 
 
 typedef struct {
@@ -1752,15 +1748,6 @@ void create_impact_particle_at_offset(
 
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
-
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} Position;
 
 typedef struct {
     u8 pad0[0x2A];

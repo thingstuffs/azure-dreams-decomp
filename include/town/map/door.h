@@ -43,19 +43,6 @@ typedef struct S_800A06A4_0 {
     u8 unk_A4;
 } S_800A06A4_0;
 
-typedef struct {
-    u8 pad00[0x50];
-    void *unk50;
-    u8 pad54[0x68 - 0x54];
-    s16 unk68;
-    u8 pad6A[0x72 - 0x6A];
-    s16 unk72;
-    u8 pad74[0x95 - 0x74];
-    u8 unk95;
-    u8 pad96[2];
-    void *unk98;
-} S800A3088Arg0;
-
 typedef struct Node {
     struct Node *next;
     u8 pad_04[0xC];
@@ -98,7 +85,6 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
 #include "town/player/object.h"
 s32 count_used_item_slots(void);
 void set_player_block_value(s32 value);
-s32 service_script_controller(void);
 void sound_set_cd_cue_parameters(s32 value0, s32 value1, s32 value2, s32 value3);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"

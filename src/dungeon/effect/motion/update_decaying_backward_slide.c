@@ -43,13 +43,6 @@ typedef struct {
     u16 key6a;
 } Entity;
 
-typedef struct {
-    u8 pad0[0xa];
-    u16 count;
-    u8 padc[4];
-    s32 value;
-} Global83460;
-
 extern void unlink_entity_node(Entity *);
 
 /* Initializes and slows entity motion, then stops it or moves it to the target tile. */

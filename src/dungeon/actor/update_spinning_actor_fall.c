@@ -11,11 +11,6 @@
 struct EntityLinkNode;
 
 
-typedef struct {
-    u8 pad[0xA];
-    u16 field_A;
-} D_80083460_t;
-
 
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"

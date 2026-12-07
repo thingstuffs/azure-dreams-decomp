@@ -13,6 +13,7 @@
  * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
 
 #include "engine/cd.h"
+#include "engine/entity.h"
 #include "engine/message.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"

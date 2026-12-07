@@ -37,7 +37,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 typedef ActorActionHandler E_80170854_ActorAction;
-typedef struct { u8 pad00[0xA]; s16 height; } E_80170854_SpawnMotion;
 
 typedef struct { ObjectNodeHeader header; } E_80170854_SpawnObject;
 
@@ -226,15 +225,6 @@ typedef s32 E_80174084_M2C_UNK;
 
 
 
-typedef struct E_80174084_S_80DE6884_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} E_80174084_S_80DE6884_3;   /* held_arg1 in func_80174084 */
-
 typedef struct E_80174084_S_80DE6884_4 {
     u8 pad_00[0x2]; u16 unk_02;
     u8 pad_04[0x2]; u16 unk_06;
@@ -263,10 +253,6 @@ static __inline__ u16 set_flags(u16 value, u16 flags) {
 
 
 #define NULL 0
-
-typedef struct {
-    s32 words[6];
-} E_801742AC_Copy24;
 
 typedef struct E_801742AC_S_80DE6AAC_1 {
     u16 counter;

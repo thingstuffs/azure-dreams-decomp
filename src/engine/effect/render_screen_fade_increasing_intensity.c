@@ -1,29 +1,10 @@
 #include "common.h"
 
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "engine/effect/screen_fade.h"
 #include "engine/effect.h"
 
-typedef struct
-{
-    u32 tag;
-    char pad4[8];
-}
-S_80053604_TPage;
-typedef struct
-{
-    u32 tag;
-    u32 rgbc;
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-    s16 x2;
-    s16 y2;
-    s16 x3;
-    s16 y3;
-}
-S_80053604_PolyF4;
 typedef struct
 {
     GpuContext *renderState;
@@ -37,20 +18,20 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     u32 addr_mask;
     register u32 tag_mask;
     u32 color;
-    S_80053604_TPage *tpage;
-    S_80053604_PolyF4 *poly;
+    DR_MODE *tpage;
+    POLY_F4 *poly;
     S_80053604_Main *main_state;
     s32 blend_mode;
     s32 done;
     s32 elapsed;
     s16 duration;
     s32 scaled_elapsed;
-    tpage = g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor =  (((u8 *) tpage) + (sizeof(S_80053604_TPage)));
+    tpage = (DR_MODE *)g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor =  (((u8 *) tpage) + (sizeof(DR_MODE)));
     done = 0;
     main_state = &g_game_work;
-    poly = g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor =  (((u8 *) poly) + (sizeof(S_80053604_PolyF4)));
+    poly = (POLY_F4 *)g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor =  (((u8 *) poly) + (sizeof(POLY_F4)));
     blend_mode = 1;
     if (fade->blend_mode == 0) {
         blend_mode = 2;
@@ -72,7 +53,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     if (!done) {
         fade->elapsed_frames = (fade->elapsed_frames) + 1;
     }
-    poly->rgbc = color;
+    *(u32 *)&poly->red = color;
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
     /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

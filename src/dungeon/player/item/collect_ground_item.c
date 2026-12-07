@@ -133,7 +133,7 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
         } else if (item_kind == ITEM_KIND_COIN) {
             pickup_value = get_scaled_byte_value(special_item);
             ctx->total += pickup_value;
-            create_actor_value_popup(151, unit, (s16) pickup_value, 1);
+            create_actor_value_popup(151, (ActorRecord *)unit, (s16) pickup_value, 1);
         }
         consumed_id = (s16) item_lookup;
         pickup_slot = &GAME_STATE->pickup_item;

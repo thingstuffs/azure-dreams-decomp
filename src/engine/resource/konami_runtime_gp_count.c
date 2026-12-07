@@ -17,7 +17,7 @@ void load_indexed_resource_record(void *data, s32 entry_index)
     paired_data = entry->resource_data;
     entry->key = data;
     runtime_resource_load_target = data;
-    *(void **)0x80080A8C = paired_data;
+    image_load_data_base = paired_data;
     file_load_com(data);
 
     if (runtime_dispatch_state.mode == 2) {

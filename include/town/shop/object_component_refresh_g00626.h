@@ -13,6 +13,5 @@ extern void release_null_terminated_entries(u16 **entries);
 
 /* Functions defined in this translation unit. */
 void release_paired_entry_objects(struct StorageMenuObject *owner);
-void release_storage_item_menu(struct StorageMenuNode *object);
 
 #endif

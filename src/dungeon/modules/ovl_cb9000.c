@@ -1219,7 +1219,7 @@ void update_block_spell_slot_f(ActorRecord *work, ObjectPosition *position, Spri
         if (spawned != 0) {
             CL_CB9000_80172BCC_S_func_80C953CC_6 *transform;
             ObjectPosition *node;
-            SpriteFrameState *model;
+            SpriteFrameState *frame_state;
 
             initialize_gray_sprite_copy(spawned, work, position);
             transform = NODE_BODY(spawned);
@@ -1228,16 +1228,16 @@ void update_block_spell_slot_f(ActorRecord *work, ObjectPosition *position, Spri
             node = spawned->position;
             spawned->update_callback = expand_then_shrink_effect;
             node->z.w.i -= 0x1E;
-            model = spawned->sprite;
-            model->tpage_abr = 0x60;
-            model->depth_bias = 6;
-            model->scale_y = 0;
-            model->scale_x = 0;
-            model->color.c.b = 0;
-            model->color.c.g = 0;
-            model->color.c.r = 0;
+            frame_state = spawned->sprite;
+            frame_state->tpage_abr = 0x60;
+            frame_state->depth_bias = 6;
+            frame_state->scale_y = 0;
+            frame_state->scale_x = 0;
+            frame_state->color.c.b = 0;
+            frame_state->color.c.g = 0;
+            frame_state->color.c.r = 0;
             *(CL_CB9000_80172BCC_Copy12 *)((u8 *)spawned + 0x9A) = block_slot_f_spell_sprite_source;
-            model->source = (u8 *)spawned + 0x9A;
+            frame_state->source = (u8 *)spawned + 0x9A;
         }
         play_sound_if_enabled(0x703);
         break;

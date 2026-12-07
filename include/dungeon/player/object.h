@@ -26,8 +26,7 @@ u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 
 
-struct Entity;
-void mark_owned_linked_actor_actions(struct Entity *owner_entity);
+void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);
 
 void * detach_record_and_update_slot_state(void *record);
 

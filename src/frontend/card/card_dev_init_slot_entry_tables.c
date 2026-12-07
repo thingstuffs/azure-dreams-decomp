@@ -1,6 +1,7 @@
 #include "frontend/card/choice_panel.h"
 #include "common.h"
 #include "frontend/card/menu_defaults.h"
+#include "frontend/card.h"
 
 /*
  * Devkit-server build of card_background_init_entry_tables: point every entry at its primitive words (copied from

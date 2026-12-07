@@ -11,6 +11,7 @@
 #include "frontend/settings/controller_body.h"
 #include "main/data.h"
 #include "sdk/libgte.h"
+#include "frontend/card.h"
 
    /* the 0x2 bytes before arg0 in update_settings_effect, addressed as arg0[-1] */
 

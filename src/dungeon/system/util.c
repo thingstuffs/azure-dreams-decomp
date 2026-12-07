@@ -340,11 +340,6 @@ void store_dungeon_turn_counter(void) {
     GAME_STATE->saved_turn_counter = (s32) g_dungeon_status.turn_counter;
 }
 
-typedef struct {
-    u8 pad[0xA];
-    u16 fieldA;
-} D_80083460_t;
-
 /* Advance the counter and mark completion at 16 ticks, decrementing the global count. */
 void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
     u16 tick_count;
@@ -626,7 +621,7 @@ void *create_fullscreen_grayscale_ramp(s16 initialValue) {
 
 
 /* Builds and displays an item message with the selected phrase and entity name. */
-void display_item_status_message(void *entity, struct DungeonItemEntry *item, s32 message_kind) {
+void display_item_status_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind) {
     void *message;
 
     void *text_end;

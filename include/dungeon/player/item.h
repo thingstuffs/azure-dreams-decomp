@@ -46,7 +46,7 @@ void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_posi
 
 
 /* The final context is null for state 0x2D; a non-null context selects 0x2C. */
-void begin_mode_selected_item_action(void *object_data, void *unused_1, void *unused_2, void *mode);
+void begin_mode_selected_item_action(ActorRecord *actor, void *unused_1, void *unused_2, ActorRecord *mode);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct Ctx;

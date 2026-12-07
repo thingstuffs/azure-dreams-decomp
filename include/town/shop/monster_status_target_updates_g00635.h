@@ -18,12 +18,9 @@ extern int D_800814A0;
 extern void release_null_terminated_entries(u16 **a0);
 #include "town/shop/monster_status_display_chains_g00632.h"
 struct Rec_func_800B683C_arg0;
-/* extern */
-s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
 
 /* Functions defined in this translation unit. */
 void release_monster_status_entries(ItemMenuPart **entries);
-void destroy_monster_status_object(ObjectNodeHeader *object);
 void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 field08Value);
 
 #endif

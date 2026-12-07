@@ -49,13 +49,6 @@ typedef struct {
     s16 field14;
 } FuncBlock;
 
-typedef struct {
-    u8 pad0[8];
-    FuncData *data_block;
-    FuncBlock *block;
-    void *field10;
-} FuncItem;
-
 
 
 /* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */

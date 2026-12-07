@@ -42,19 +42,13 @@ typedef struct YorozuPoseProp {
     s32 animation_index;
 } YorozuPoseProp;
 struct ObjectPosition;
-void *create_town_prop_graphic_object(TownPropPosition *position, void (*update)(), s32 graphics_id);
-void *create_positioned_visual_object(TownPropPosition *position, void (*update)(), s32 angle, s32 mesh_index);
 #include "town/map/state.h"
-void cycle_prop_output_values(struct YorozuMeshProp *record, struct ObjectPosition *unused_position, struct LitMeshSprite *output, s32 unused_value2);
 #include "town/map/effect.h"
 void advance_actor_animation_pose(struct YorozuPoseProp *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
 void *allocate_list_node(s32 object_type, void *list);
 s32 register_node(void *entry, void *registration_id);
 #include "town/person.h"
-s32 service_script_controller(void);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_tori_pair_motion(struct EventToriInBody *pair);
-void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPosition *motion, struct SpriteFrameState *actor_id);
 void *memcpy(void *dst, const void *src, u32 n);
 /* The caller's historical short arguments are explicit casts in its body.
  * The grid helper's third argument is passed by retail and unused by it. */

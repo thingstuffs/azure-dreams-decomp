@@ -110,7 +110,6 @@ typedef struct ovl_19a332c_8198332C_Actor {
     u8 pad14[0x50 - 0x14];
     s16 unk50;
 } ovl_19a332c_8198332C_Actor;
-typedef struct { s16 x, y, z; } ovl_19a332c_819835AC_M2C_VEC3S;
 typedef struct { s32 sf; } ovl_19a332c_819835AC_M2C_S32F;
 /* Previous positions stored by the parent and read by attached copies. */
 typedef struct LinkedHomingPosition {

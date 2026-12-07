@@ -8,15 +8,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} SourcePosition;
-
 
 typedef struct {
     u8 pad0[0x2A];

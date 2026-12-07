@@ -6,9 +6,6 @@
 #include "dungeon/system.h"
 #include "sdk/memory.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct { u16 flags; } AnimationFieldView_813374E8Prefix;
-
 #ifndef NULL
 #define NULL 0
 #endif

@@ -142,7 +142,7 @@ typedef struct B32_818CF0E8_S_818CF0E8_2 {
 } B32_818CF0E8_S_818CF0E8_2;
 typedef struct B32_818CF0E8_S_818CF0E8_7 {
     u8 pad_00[0x60];
-    s32 unk_60;
+    struct ActorRecord *target; /* actor handed to the target-record effect trigger */
 } B32_818CF0E8_S_818CF0E8_7;
 typedef struct B32_818CF0E8_S_818CF0E8_8_pre {
     void * unk_00;

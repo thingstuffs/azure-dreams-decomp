@@ -1,14 +1,8 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
-#include "town/map/spawn_burst_particles_around_origin_api.h"
+#include "town/map.h"
 
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
 extern void clear_resident_bit(s16 flag_id);
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 

@@ -9,10 +9,6 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/weadog.h"
 
-typedef struct GridData {
-    GridPoint point[8];
-} GridData __attribute__((packed));
-
 
 typedef struct S_func_80EDF000_1 {
     union {

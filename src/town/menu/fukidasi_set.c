@@ -34,11 +34,6 @@ typedef struct S_800A75E4_4 {
     s8 unk_96;
 } S_800A75E4_4;   /* body in fukidasi_set */
 
-typedef struct {
-    s32 unk0;
-    void *value;
-} EntryRecord;
-
 
 extern s32 fukidasi_sprite_sources[];
 extern s32 fukidasi_callbacks[];

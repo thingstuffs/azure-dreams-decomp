@@ -1,6 +1,7 @@
 #ifndef TOWN_MAP_SURFACE_QUERIES_H
 #define TOWN_MAP_SURFACE_QUERIES_H
 
+#include "common.h"
 #include "shared/entity.h"
 
 /* Three fixed-point coordinates assembled by the caller for a surface query. */
@@ -9,6 +10,20 @@ typedef struct SurfaceQueryPosition {
     Fixed1616 y;
     Fixed1616 z;
 } SurfaceQueryPosition;
+
+/* One 16-byte entry of a table of integer offsets added to a query position (the fourth word is unused). */
+typedef struct SurfaceQueryOffset {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} SurfaceQueryOffset;
+
+/* The offset query's stack scratch: the summed position followed by unused words. */
+typedef struct SurfaceQueryScratch {
+    SurfaceQueryPosition position;
+    s32 unused[3];
+} SurfaceQueryScratch;
 
 int find_highest_surface_within_range_at(const SurfaceQueryPosition *record);
 int find_smallest_surface_x_at(const SurfaceQueryPosition *record);

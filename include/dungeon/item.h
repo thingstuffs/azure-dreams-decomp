@@ -101,6 +101,7 @@ struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ovl_1830850_81811168_DungeonObj81811168 *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct Object *object, u8 *input_value);
+void store_random_nibble(void);
 void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 

@@ -43,19 +43,6 @@ typedef struct Actor {
     Owner *ownerAC;
 } Actor;
 
-typedef struct Anim {
-    void *data0;
-    u8 frame4;
-    u8 frame5;
-    s16 value6;
-    void *data8;
-    u8 padC[0x14 - 0xC];
-    u16 flags14;
-    u8 pad16[0x1C - 0x16];
-    u16 scale1C;
-    u16 scale1E;
-} Anim;
-
 
 typedef struct AnimData {
     u8 pad0[4];

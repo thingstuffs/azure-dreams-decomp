@@ -156,4 +156,8 @@ extern s32 D_80110EC0;
 extern u8 player_block_value_script[];
 extern s32 player_target_y_bases[3];
 
+void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectPosition *context, SpriteFlagsView *state);
+
+void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, struct SpriteFrameState *sprite);
+
 #endif

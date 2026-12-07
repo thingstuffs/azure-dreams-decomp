@@ -3,6 +3,8 @@
 #include "town/shop/item_menu_object_lifecycle_g00600.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
+#include "town/shop/state.h"
+#include "town/shop/item.h"
 #include "shared/game_state.h"
 
 /* Create an object and initialize its state, releasing the state if setup fails. */

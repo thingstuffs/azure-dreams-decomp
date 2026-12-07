@@ -101,7 +101,5 @@ struct Dst;
 struct Elem;
 struct ObjectNodeHeader;
 extern s32 tori_ascend_sprite_entries[];
-void update_tori_pair_motion(EventToriInBody *pair);
-void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion, struct SpriteFrameState *actor_id);
 
 #endif

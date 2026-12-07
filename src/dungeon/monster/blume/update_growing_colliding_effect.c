@@ -7,9 +7,6 @@
 #include "records/Rec_D_80082E80.h"
 #include "slus.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct { u16 flags; } EffectFieldView_80DB9C2CPrefix;
-
 
 
 /* Update effect motion, collisions, sprite growth, and timed fading. */

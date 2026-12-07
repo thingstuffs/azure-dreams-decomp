@@ -14,28 +14,6 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 
 typedef struct {
-    s32 value0;
-    s32 value4;
-    s32 value8;
-} PayloadObject;
-
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *ptr8;
-    u8 fieldc;
-    u8 fieldd;
-    u8 fielde;
-    u8 padf;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    s16 field1c;
-    s16 field1e;
-} ChildObject;
-
-typedef struct {
     u8 pad0[0x1a];
     u16 angle_copy;
     s16 angle_index;

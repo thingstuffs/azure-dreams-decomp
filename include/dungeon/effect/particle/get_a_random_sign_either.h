@@ -15,7 +15,6 @@ typedef struct { u8 pad[0x32]; s16 lifetime; } ParticleWork;
 
 /* Raise a particle below terrain, then retire it when its lifetime expires. */
 typedef struct { u16 pad0, x, pad4, y, pad8, z; } ParticleVector;
-typedef struct { s32 x, y, z; } ParticleOffsets;
 typedef struct { u8 pad0[8]; s32 color; u8 padC[8]; u16 age; u8 pad16[0x1C]; u16 lifetime; } NewParticleWork;
 
 

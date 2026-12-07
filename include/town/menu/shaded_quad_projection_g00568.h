@@ -14,11 +14,6 @@ struct ObjectPosition;
 #include "sdk/libgte.h"
 typedef POLY_G4 ShadedQuadPacket;
 
-typedef struct InputPair {
-    u32 first;
-    u32 second;
-} InputPair;
-
 typedef struct OutputPair {
     u16 first;
     u16 second;

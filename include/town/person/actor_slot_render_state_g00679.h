@@ -10,6 +10,5 @@ extern u8 D_800D6430[];
 extern u8 D_800D6438[];
 extern u8 D_800D6460[];
 extern u8 D_800D6464[];
-extern void func_800C3050(void *object, u32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
 
 #endif

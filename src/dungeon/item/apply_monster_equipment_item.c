@@ -19,28 +19,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 
-typedef struct S_800C08A4_0 {
-    void * unk_00;
-    u8 pad_04[0x27];
-    u8 unk_2B;
-    u8 pad_2C[0x34];
-    u8 unk_60;
-    u8 unk_61;
-    u8 pad_62[0x1];
-    u8 unk_63;
-    u8 pad_64[0xC4];
-    u8 * unk_128;
-} S_800C08A4_0;   /* Pointer addresses record offset 0x18. */
-
-typedef struct S_800C08A4_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_800C08A4_1;
-
    /* counter_base in apply_monster_equipment_item */
 
  /* Unprototyped: zero, one or three arguments; retail replaces all incoming arguments. */
@@ -48,34 +26,30 @@ struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
 
 /* Applies an entity action to a target and updates the pending count. */
-s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 action, void *context) {
+s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, s16 action, void *context) {
     u8 *entity_value;
     void *event_value;
     void *external_entity_value;
     void *external_event_value;
     u8 *compare_ptr;
     void *script;
-    S_800C08A4_1 *position;
+    ObjectPosition *position;
 
     if (action == 0xD) {
-        if ((((S_800C08A4_0 *)(entity - 0x18))->unk_2B != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
+        if ((entity->species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
             return resolve_item_attack(target, context);
         }
     }
-    compare_ptr = ((u8 *)dungeon_actor_ring_anchor);
-    if (entity == compare_ptr) {
+    if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = target;
         begin_mode_selected_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
     compare_ptr = (u8 *) 0x9FFFFFFF;
     if ((u32) entity <= (u32) compare_ptr) {
-        if (((S_800C08A4_0 *)(entity - 0x18))->unk_2B != MONSTER_TROLL) {
-            void *body = entity;
-            ActorRecord *actor = (ActorRecord *)body;
-
+        if (entity->species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, target);
-            if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 4) & 3, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 4) & 3, 0) == 0) {
                 place_actor_item(entity, target);
                 return 1;
             }
@@ -84,13 +58,13 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
             return 1;
 
         }
-        position = ((S_800C08A4_0 *)(entity - 0x18))->unk_00;
-        ((S_800C08A4_0 *)(entity - 0x18))->unk_63 = (u8) (((S_800C08A4_0 *)(entity - 0x18))->unk_63 & 0xDF);
-        place_item_at_valid_floor_position((u16) position->unk_02 >> 6, (u16) position->unk_06 >> 6, position->unk_0A,
-            (s32)(unsigned long)lookup_item_category_mapped_value(((S_800C08A4_0 *)(entity - 0x18))->unk_61,
-            ((S_800C08A4_0 *)(entity - 0x18))->unk_60), entity + 0x48);
-        ((S_800C08A4_0 *)(entity - 0x18))->unk_60 = (u8) target->subtype;
-        ((S_800C08A4_0 *)(entity - 0x18))->unk_63 = (u8) (((S_800C08A4_0 *)(entity - 0x18))->unk_63 | 0x20);
+        position = NODE_HEADER(entity)->position;
+        entity->carried_item.flags = (u8) (entity->carried_item.flags & 0xDF);
+        place_item_at_valid_floor_position((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
+            (s32)(unsigned long)lookup_item_category_mapped_value(entity->carried_item.kind,
+            entity->carried_item.subtype), (s32 *)&entity->carried_item);
+        entity->carried_item.subtype = (u8) target->subtype;
+        entity->carried_item.flags = (u8) (entity->carried_item.flags | 0x20);
         script = get_unused_text_buffer();
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);

@@ -79,14 +79,6 @@ typedef struct {
     u32 field20;
 } TempObj;
 typedef struct {
-    u8 pad0[2];
-    s16 field2;
-    u8 pad4[2];
-    s16 field6;
-    u8 pad8[2];
-    s16 fieldA;
-} TempBuffer;
-typedef struct {
     u8 pad0[8];
     void *field8;
     u8 padC[8];

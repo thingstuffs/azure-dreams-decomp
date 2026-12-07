@@ -14,7 +14,7 @@
 typedef struct ItemMenuParameters {
     struct ItemMenuObjectNode *menu_object; /* primary menu object header passed to the retirement/reset handler */
     ObjectNodeHeader *display_controller; /* display controller header scheduled for linked-entry release, or zero */
-    int dual_buffer_object; /* auxiliary display object whose update callback is replaced for completion */
+    ObjectNodeHeader *dual_buffer_object; /* auxiliary display object whose update callback is replaced for completion */
 } ItemMenuParameters;
 
 /* Three-word item-menu scene state rooted at D_80110EB8. */

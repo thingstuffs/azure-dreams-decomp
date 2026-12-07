@@ -1,7 +1,6 @@
 #ifndef SLUS_SLOT_TRANSITION_H
 #define SLUS_SLOT_TRANSITION_H
 #include "common.h"
-typedef struct { s32 field0; s32 pad4; s32 pad8; } SlotTransitionWords3;
 #include "shared/transition_slots.h"
 #include "shared/runtime_dispatch.h"
 extern volatile s32 gpu_scratch_write_pointer;

@@ -6,11 +6,6 @@
 #include "engine/menu.h"
 #include "town/person.h"
 #include "town/person/position.h"
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Vec3_32;
 struct ObjectNodeHeader;             /* extern */
 
 /* Creates an object, initializes its render data, and runs its callback. */

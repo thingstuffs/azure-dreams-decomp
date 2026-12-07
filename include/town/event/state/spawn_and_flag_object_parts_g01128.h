@@ -78,7 +78,6 @@ typedef struct S_8009C648_3 {
     u8 pad_00[0x60];
     s32 unk_60;
 } S_8009C648_3;
-extern void spawn_queued_item_object(s32 check_value);
 extern u8 D_8009C4E8[];
 extern u8 D_8009C5D8[];
 extern u8 randomized_effect_part_source_indices[8];

@@ -8,5 +8,4 @@ typedef struct CardDevSlotWindow {
     CardDevMenu10 body;
 } CardDevSlotWindow;
 
-void card_dev_initialize_slot_window(CardDevMenu10 *window, struct ObjectNodeHeader *owner, s32 slot_index);
 #endif

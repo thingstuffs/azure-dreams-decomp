@@ -17,29 +17,6 @@ typedef struct {
     s16 remaining;
     s16 unk_04;
 } OffsetPalettedSpriteBody;
-typedef struct {
-    u8 pad0[2];
-    s16 f2;
-    u8 pad4[2];
-    s16 f6;
-    u8 pad8[2];
-    s16 fa;
-} D8181A8C0Vector;
-typedef struct {
-    u8 pad0[6];
-    s16 f6;
-    u8 pad8[4];
-    u8 fc;
-    u8 fd;
-    u8 fe;
-    u8 padf;
-    s16 f10;
-    s16 f12;
-    u16 f14;
-    u8 pad16[6];
-    s16 f1c;
-    s16 f1e;
-} D8181A8C0Asset;
 typedef struct MotionState {
     unsigned char pad_00[2];
     u16 frames_left;

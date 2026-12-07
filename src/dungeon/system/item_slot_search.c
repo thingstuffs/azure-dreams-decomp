@@ -46,13 +46,13 @@ s32 find_and_clear_empty_item_slot(void) {
  * Searches up to 20 words at 0x8001029C, stopping at the first zero; returns the matching index or
  * -1.
  */
-s32 find_table_value_index(s32 target_value) {
+s32 find_table_value_index(DungeonItemEntry *target_entry) {
     GameState *state = GAME_STATE;
     s32 entry_index;
     for (entry_index = 0; entry_index < 20; entry_index++) {
         if (state->item_list[entry_index] == 0)
             break;
-        if (state->item_list[entry_index] == (DungeonItemEntry *)(unsigned long)(u32)target_value)
+        if (state->item_list[entry_index] == target_entry)
             return (s16)entry_index;
     }
     return -1;

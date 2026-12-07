@@ -5,6 +5,7 @@
 #include "dungeon/menu_cache_stats.h"
 #include "engine/resource.h"
 #include "slus.h"
+#include "town/shop.h"
 
 const u8 menu_opening_icon_order[4] = {5, 3};
 

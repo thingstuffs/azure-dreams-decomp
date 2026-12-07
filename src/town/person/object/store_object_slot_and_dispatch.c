@@ -2,12 +2,6 @@
 #include "shared/object_node.h"
 #include "shared/object_index_slots.h"
 
-typedef struct {
-    s8 active;
-    u8 pad1[3];
-    void *object;
-} ObjectSlot;
-
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 

@@ -42,61 +42,12 @@
 
 
 
-typedef struct T_80173734_S_80173734_0 {
-    u8 pad_00[0x14];
-    u32 unk_14;
-    u8 pad_18[0x12];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 unk_48;
-    u8 pad_49[0x17];
-    void * unk_60;
-    u8 pad_64[0x6];
-    u16 unk_6A;
-    u8 pad_6C[0x1];
-    u8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-    s8 unk_72;
-    s8 unk_73;
-    u8 pad_74[0x10];
-    u8 unk_84;
-    u8 unk_85;
-    u8 pad_86[0x2];
-    s16 unk_88;
-} T_80173734_S_80173734_0;
 
 
 
 
 
 
-
-
-typedef struct T_80173B48_S_80173B48_0 {
-    u8 pad_00[0x14];
-    u32 unk_14;
-    u8 pad_18[0x12];
-    s16 unk_2A;
-    u8 pad_2C[0x1C];
-    u8 unk_48;
-    u8 pad_49[0x17];
-    void * unk_60;
-    u8 pad_64[0x6];
-    u16 unk_6A;
-    u8 pad_6C[0x1];
-    u8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-    s8 unk_72;
-    s8 unk_73;
-    u8 pad_74[0x10];
-    u8 unk_84;
-    u8 unk_85;
-    u8 pad_86[0x2];
-    s16 unk_88;
-} T_80173B48_S_80173B48_0;
 
 
 

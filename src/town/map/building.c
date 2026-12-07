@@ -38,8 +38,6 @@ s8 *slots_out;
     case 4:
     case 8:
     {
-        u8 *slot_table_base;
-        u8 *slot_row;
         u32 selected_id;
 
         TownBuildingRecord *records = town_building_records;
@@ -47,12 +45,10 @@ s8 *slots_out;
         if (records[selected_id].partner_building_id == 0) {
             break;
         }
-        slot_table_base = (u8 *)0x80010000;
         slot = 0;
         do {
-            slot_row = (u8 *)((u8)slot * 2 + (unsigned long)slot_table_base);
-            if ((slot_row[0x33A4] == records[selected_id].partner_building_id) &&
-                (slot_row[0x33A5] != selected_id)) {
+            if ((GAME_STATE->building_slots[(u8)slot][0] == records[selected_id].partner_building_id) &&
+                (GAME_STATE->building_slots[(u8)slot][1] != selected_id)) {
                 *slots_out++ = slot;
                 slot_count++;
             }
@@ -82,6 +78,7 @@ s8 *slots_out;
         u8 *slots_page;
         s32 excluded_id = 0;
         slot = 0;
+        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
         slots_page = (u8 *)0x80010000;
         entries = &town_building_slot_rectangles[0];
         record_id = record_key & 0xFF;

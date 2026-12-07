@@ -443,8 +443,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 level_term_2;
     s32 *xp_table;
 
-    entity = (u8 *)body;
-    if (entity[0x11] < 2U) {
+    if (body->level < 2U) {
         return 0;
     }
     /*
@@ -453,11 +452,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    entity[0x11] -= 1;
-    level = entity[0x11];
-    monster_id = entity[0x13];
+    body->level -= 1;
+    level = body->level;
+    monster_id = body->species;
     xp_table = entity_level_thresholds;
-    *(s32 *)(entity + 0x18) = xp_table[level] - 1;
+    body->experience = xp_table[level] - 1;
     stat_growth = species_growth_table[monster_id].growth;
     level_offset = level - 1;
     initial_stats = species_base_stats + (monster_id * 0x18);
@@ -497,11 +496,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         upper_hp_growth = lower_hp_curve + (upper_hp_growth >> 4);
         upper_stat = upper_hp_growth + (upper_hp_curve / 32768);
 
-        stat_value = entity[5] + (lower_stat - upper_stat);
+        stat_value = body->level_max_hp + (lower_stat - upper_stat);
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[5] = stat_value;
+        body->level_max_hp = stat_value;
     }
 
     {
@@ -524,11 +523,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
             stat_value += 0x3FF;
         }
         upper_stat = initial_stats[4] + (stat_value >> 0xA);
-        stat_value = entity[4] + (lower_stat - upper_stat);
+        stat_value = body->level_max_mp + (lower_stat - upper_stat);
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[4] = stat_value;
+        body->level_max_mp = stat_value;
     }
 
     {
@@ -540,7 +539,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         base_stat = initial_stats[0];
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * level_offset;
-        stat_value = entity[0];
+        stat_value = body->attack;
         if (lower_growth < 0) {
             lower_growth += 0x3F;
         }
@@ -554,7 +553,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[0] = stat_value;
+        body->attack = stat_value;
     }
 
     {
@@ -568,7 +567,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         base_stat = initial_stats[1];
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
-        stat_value = entity[1];
+        stat_value = body->defense;
         if (lower_growth < 0) {
             lower_growth += 0x3F;
         }
@@ -582,13 +581,13 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[1] = stat_value;
+        body->defense = stat_value;
 
         lower_growth = stat_growth[2];
         base_stat = initial_stats[2];
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
-        stat_value = entity[2];
+        stat_value = body->agility;
         if (lower_growth < 0) {
             lower_growth += 0x3F;
         }
@@ -602,13 +601,13 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[2] = stat_value;
+        body->agility = stat_value;
 
         lower_growth = stat_growth[3];
         base_stat = initial_stats[3];
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
-        stat_value = entity[3];
+        stat_value = body->luck;
         if (lower_growth < 0) {
             lower_growth += 0x3FF;
         }
@@ -622,7 +621,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         if (stat_value == 0) {
             stat_value = 1;
         }
-        entity[3] = stat_value;
+        body->luck = stat_value;
     }
 
     {
@@ -644,10 +643,10 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         if (xp_given > 0xFFFFU) {
             xp_given = 0xFFFF;
         }
-        *(u16 *)(entity + 6) = xp_given;
+        body->exp_reward = xp_given;
     }
 
-    if (entity[0x13] != 0) {
+    if (body->species != 0) {
         spell_index = 2;
         {
             u8 *spell_flags;
@@ -660,11 +659,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
             do {
                 lowered_flag = spell_flags + spell_index;
                 *lowered_flag = 0;
-                temp = entity[spell_index * 3 + 8];
-                if (temp != 0 && (((spell_table[temp].element_flags >> 4) & (*(s32 *)(entity + 0x14))) != 0)) {
-                    u8 spell_level = entity[spell_index * 3 + 10];
+                temp = body->abilities[spell_index].id;
+                if (temp != 0 && (((spell_table[temp].element_flags >> 4) & (body->flags14)) != 0)) {
+                    u8 spell_level = body->abilities[spell_index].stored_level;
                     if (spell_level >= 2U) {
-                        entity[spell_index * 3 + 10] = spell_level - 1;
+                        body->abilities[spell_index].stored_level = spell_level - 1;
                         *lowered_flag = lowered_value;
                     }
                 }
@@ -673,20 +672,20 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         }
     }
 
-    apply_entity_effects(entity);
+    apply_entity_effects(body);
 
-    if (entity[0x29] < entity[0x28]) {
-        entity[0x28] = entity[0x29];
+    if (body->max_hp < body->hp) {
+        body->hp = body->max_hp;
     }
-    if (entity[0x66] < entity[0x25]) {
-        entity[0x25] = entity[0x66];
-        entity[0x24] = (u8)0xFF;
+    if (body->max_mp < body->mp) {
+        body->mp = body->max_mp;
+        body->mp_fraction = (u8)0xFF;
     }
-    if (entity[0x68] < entity[0x26]) {
-        entity[0x26] = entity[0x68];
+    if (body->base_attack < body->current_attack) {
+        body->current_attack = body->base_attack;
     }
-    if (entity[0x69] < entity[0x27]) {
-        entity[0x27] = entity[0x69];
+    if (body->base_defense < body->current_defense) {
+        body->current_defense = body->base_defense;
     }
 
     if ((show_message << 0x10) == 0) {
@@ -697,18 +696,19 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
             dungeon_event_pending_flag = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
-        create_actor_value_popup(0x8003, entity, -3, 1);
+        create_actor_value_popup(0x8003, body, -3, 1);
         play_sound_if_enabled(0x615);
 
         message_start = get_unused_text_buffer();
         message_end = expand_text_control_codes(dungeon_level_down_banner_message, message_start);
         message_end = write_text_byte_and_advance(0xA, message_end);
-        message_end = append_entity_display_text(entity, message_end);
+        message_end = append_entity_display_text(body, message_end);
         message_end = expand_text_control_codes(dungeon_level_demoted_to_level_infix_message, message_end);
-        message_end = format_fullwidth_decimal(entity[0x11], message_end);
+        message_end = format_fullwidth_decimal(body->level, message_end);
         message_end = expand_text_control_codes(fullwidth_period, message_end);
 
-        if (entity[0x13] != 0 && ((*(s32 *)(entity + 0x14) & 0x4000) != 0)) {
+        if (body->species != 0 && ((body->flags14 & 0x4000) != 0)) {
+            entity = (u8 *)body;
             spell_index = 0;
             do {
                 if (spell_lowered[spell_index] != 0) {
@@ -968,7 +968,7 @@ s32 distribute_experience_awards(ActorRecord *source)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & 0xFFFF);
-            create_actor_value_popup(0x82, global_page->unk_3D7C, (s16)award, 1);
+            create_actor_value_popup(0x82, (ActorRecord *)global_page->unk_3D7C, (s16)award, 1);
             return award;
         }
 
@@ -1046,55 +1046,36 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
 }
 
 
-typedef struct Entity Entity;
-
-struct Entity {
-    s8 pad00[0x13];
-    u8 kind;
-    u32 flags;
-    u32 pad18;
-    u32 status;
-    u8 pad20[0x3C];
-    Entity *next;
-    u8 pad60[0xD];
-    s8 pending_turn_updates;
-    s16 field6E;
-    u8 pad70[0x34];
-    void *owner;
-    u8 padA8[2];
-    s16 fieldAA;
-};
-
 /* Mark owned entities of kind 0x1E and increment the dungeon counters. */
-void mark_owned_linked_actor_actions(Entity *owner_entity) {
-    Entity *node;
+void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
+    ActorRecord *node;
     ActorRecord *sentinel;
     u16 marked_count;
     u32 node_status;
     u32 incremented_count;
 
-    if (owner_entity->kind == 0x1E) {
-        if (owner_entity->flags & 0x4000) {
-            if (owner_entity->fieldAA != 0) {
+    if (owner_entity->species == 0x1E) {
+        if (owner_entity->flags14 & 0x4000) {
+            if (owner_entity->unk_AA != 0) {
                 sentinel = dungeon_actor_ring_anchor;
                 node = NODE_BODY(sentinel->next_actor_header);
                 if (node != sentinel) {
                     do {
-                        if ((node->kind == 0x1E) &&
-                            (node->owner == (void *)((u8 *)owner_entity - 0x20))) {
+                        if ((node->species == 0x1E) &&
+                            (node->unk_A4.address == (void *)NODE_HEADER(owner_entity))) {
                             incremented_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                             g_dungeon_status.activity_counts.parts.pending_action_count = incremented_count;
                             marked_count = pending_marked_actor_count;
-                            node_status = node->status;
-                            node->field6E = 0;
+                            node_status = node->flags1C;
+                            node->turn_speed = 0;
                             incremented_count = marked_count + 1;
                             node_status |= 0x400000;
                             pending_marked_actor_count = incremented_count;
                             node->pending_turn_updates = 0;
-                            node->status = node_status;
+                            node->flags1C = node_status;
                         }
-                        node = (Entity *)((u8 *)node->next + 0x20);
-                    } while (node != ((Entity *)dungeon_actor_ring_anchor));
+                        node = NODE_BODY(node->next_actor_header);
+                    } while (node != dungeon_actor_ring_anchor);
                 }
             }
         }
@@ -1172,7 +1153,7 @@ void * detach_record_and_update_slot_state(void *record) {
     clear_slots_of_type(record, 0x1C);
     clear_slots_of_type(record, STATUS_DAMAGE_GUARD);
     if (!(((EntityRec *)record)->flags14 & 0x20000000)) {
-        mark_owned_linked_actor_actions(record);
+        mark_owned_linked_actor_actions((ActorRecord *)record);
         slot_index = 0;
         page_base = (S_800A32A4_1 *)0x80080000;
         copy_src = (void *)~0x4000;

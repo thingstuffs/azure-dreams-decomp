@@ -8,14 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/action_control_dispatch_g00352.h"
 
-typedef struct Entity {
-    u8 pad[0x13];
-    u8 species;
-    u32 flags;
-    u8 pad2[0x110 - 0x18];
-    DungeonItemEntry *pending_item_action;
-} Entity;
-
 #include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
@@ -23,21 +15,21 @@ typedef struct Entity {
 
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"
+#include "dungeon/item/effect.h"
 #include "dungeon/player/state.h"
 #include "engine/runtime.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 
-s32 create_return_magic_effect(Entity *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Handles an item's effect on an entity and updates the pending action count. */
-s32 use_return_magic(Entity *entity, DungeonItemEntry *item, s16 action_type) {
-    if (entity == ((Entity *)dungeon_actor_ring_anchor)) {
-        entity->pending_item_action = item;
-        begin_deferred_item_action((ActorRecord *)entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
+    if (entity == dungeon_actor_ring_anchor) {
+        ((PlayerRecord *)entity)->pending_item_action = item;
+        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
-    if (entity->flags & 0x4000) {
+    if (entity->flags14 & 0x4000) {
         if ((u32)(entity->species - 3) < 0x2B) {
             if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 && test_resident_bit(0xA2) == 0) {
                 DungeonGlobalStatus *counter;

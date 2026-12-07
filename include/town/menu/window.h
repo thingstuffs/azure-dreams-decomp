@@ -142,7 +142,6 @@ void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, 
 void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries, TownRectangle **matches);
 void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0284_S_8009D9E4_1 *vertices);
 void process_eligible_entries(TownSpawnEntry *entries, void *bounds, s32 origin_x, s32 origin_y);
-void set_window_sprite_for_mode(void *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
 void retire_or_run_record_callback(void *object, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data);
 void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -178,7 +177,6 @@ void restore_actor_stats_from_snapshot();
 struct ActorRecord;
 void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second_arg, s32 third_arg, s32 fourth_arg, s32 fifth_arg);
 struct ObjectNodeHeader;
-void destroy_monster_status_object(struct ObjectNodeHeader *object);
 #include "engine/item.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 

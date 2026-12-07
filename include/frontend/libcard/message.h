@@ -144,4 +144,6 @@ extern CardMessageDialogBody D_80028808;
 
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value);
+
 #endif

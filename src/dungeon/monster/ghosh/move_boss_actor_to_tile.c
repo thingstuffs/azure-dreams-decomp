@@ -19,11 +19,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/state/advance_status_timers_api.h"
 struct ActorRecord; struct Rec_D_80082E80; 
 
-typedef struct {
-    u8 pad[8];
-    s16 count;
-} Global83460;
-
 #include "dungeon/monster/ghosh.h"
 
 /* Updates movement toward a tile and completes the timed action. */

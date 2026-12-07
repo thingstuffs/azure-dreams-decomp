@@ -1,29 +1,14 @@
 #include "town/map/surface_queries.h"
 
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned char u8;
 typedef unsigned long uptr;
-
-typedef struct Vec4 {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 pad;
-} Vec4;
-
-typedef struct WorkVec {
-    SurfaceQueryPosition position;
-    s32 unused[3];
-} WorkVec;
 
 
 /* Evaluate the vector sum and adjust a nonzero result by the entry's integer x component. */
-s16 query_offset_position_minus_x(Vec4 *vector, Vec4 *entries, s32 entry_index)
+s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset *entries, s32 entry_index)
 {
-    WorkVec sum;
+    SurfaceQueryScratch sum;
     s32 offset = entry_index * 16;
-    Vec4 *entry = (Vec4 *)((uptr)offset + (uptr)entries);
+    SurfaceQueryOffset *entry = (SurfaceQueryOffset *)((uptr)offset + (uptr)entries);
     s32 result;
 
     sum.position.x.v = vector->x + entry->x;

@@ -1,3 +1,4 @@
+#include "dungeon/player/held_item_kind_data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
@@ -12,7 +13,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-extern u8 resident_globals_page[];
 extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
@@ -20,10 +20,6 @@ extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a point
 
 
 
-typedef struct S_8008C5C4_4 {
-    u8 pad_00[0x1484];
-    s32 unk_1484;
-} S_8008C5C4_4;   /* (void *)tail_page in try_begin_lift_object */
 
 
 /* Find a target ahead of the actor and initialize the interaction state. */
@@ -32,7 +28,6 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
     s32 target_result;
     s32 direction_offset;
     s32 result;
-    u8 * tail_page;
     s32 tail_result;
     s32 mode;
     register s32 target_kind;
@@ -61,8 +56,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
                         } else {
                             tail_result = 0;
                         }
-                        tail_page = resident_globals_page;
-                        ((S_8008C5C4_4 *)((void *)tail_page))->unk_1484 = 0;
+                        *(s32 *)&held_item_record = 0;
                         action->unk_124 = 0;
                         action->actor.unk_8C.handler = handle_player_input;
                         return tail_result;

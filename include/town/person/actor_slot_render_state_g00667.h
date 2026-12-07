@@ -10,6 +10,5 @@ extern u8 D_800D5DD4[];
 extern u8 D_800D5DDC[];
 extern u8 D_800D5E04[];
 extern u8 D_800D5E08[];
-extern void func_800C3050(void *, s32, s32, s32, s32, s32);
 
 #endif

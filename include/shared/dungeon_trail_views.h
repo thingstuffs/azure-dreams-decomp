@@ -14,11 +14,6 @@ typedef struct GroundTrailSpell {
 } GroundTrailSpell;
 
 
-typedef struct TrailHeightView {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} TrailHeightView;
-
 /* One transformed point inside caller-owned trail child work.
  * update_flickering_effect_vertices moves these integer coordinates during the final fade. */
 typedef struct {

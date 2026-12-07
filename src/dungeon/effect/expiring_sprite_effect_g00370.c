@@ -2,6 +2,7 @@
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/object_flags.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/effect/shade_callbacks_api.h"
@@ -62,7 +63,6 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2
     s32 emit_offset;
     u32 size_step;
     S_800D6C18_1 *size_source;
-    s32 *global_base;
 
     size_source = effect->origin_position;
     if (effect->ticks_remaining >= 0xF) {
@@ -106,10 +106,8 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2
     }
     ticks_left = (u16) effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
-    /* BYTES: Naming the object flag block here needs a symbol import that the module's recorded import list does not hold; the literal stays until that import is recorded. */
-    global_base = (s32 *) 0x80080000;
     if ((ticks_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        global_base[0x14A0 / 4] |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

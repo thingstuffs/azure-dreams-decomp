@@ -5,7 +5,7 @@
 #include "common.h"
 
 struct ObjectPosition;
-struct Vec4;
+struct SurfaceQueryOffset;
 struct TownObjectRecord;
 
 typedef struct TownMapEntryProcessorBody {
@@ -25,7 +25,7 @@ void init_view_reference_entity(void);
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, struct ObjectPosition *position);
 
 /* query_offset_position_minus_x.c */
-s16 query_offset_position_minus_x(struct Vec4 *vector, struct Vec4 *entries, s32 entry_index);
+s16 query_offset_position_minus_x(struct SurfaceQueryOffset *vector, struct SurfaceQueryOffset *entries, s32 entry_index);
 
 /* read_map_cell_at_tile_g01115.c */
 s32 read_map_cell_at_tile(s32 tile_x, s32 tile_y);

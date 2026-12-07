@@ -13,6 +13,7 @@ void set_packed_2bit_flag(s32 field_index, s32 flag) {
     /* Integer page: docs/evidence/r97_decisions.md, decision 44.
        Runtime-indexed base has two genuine uses: byte load and byte store.
        Retail uses page 0x80010000 plus access offset 0x3614. */
+    /* BYTES: keep the literal page address; naming the catalog flags through GAME_STATE changes the compiled code (the unit differs). */
     packed_byte = (u8 *)0x80010000U;
     byte_index = (s16)field_index >> 2;
     packed_byte = packed_byte + byte_index;

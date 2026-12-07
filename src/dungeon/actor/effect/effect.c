@@ -563,8 +563,6 @@ void create_floor_item_renderer(void) {
 
 #include "sdk/libgpu.h"
 
-typedef struct { u8 b0, b1; u16 h2, h4; u8 *p8; } Ent12;
-
 /* Draw visible entity sprite quads and their translucent shadows. */
 s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *render_params) {
     s32 entity_index;
@@ -1139,25 +1137,6 @@ check_completion:
 #define NULL 0
 #endif
 
-typedef struct {
-    u8 pad0[8];
-    void *field8;
-    void *fieldC;
-    void *field10;
-} DungeonObject;
-
-
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    s32 field8;
-    u8 fieldC;
-    u8 fieldD;
-    u8 fieldE;
-    u8 padF[0xD];
-    s16 field1C;
-    s16 field1E;
-} DungeonState;
 
 
 
@@ -1230,6 +1209,7 @@ void mark_category_items(s32 group_bit) {
     void *bitset_base;
 
     group_index = 0;
+    /* BYTES: The item mark bitmap is reached through a local page base; naming it through GAME_STATE->item_mark_bits changes the compiled unit. */
     ram_base = 0x80010000;
     bit_mask = 1;
     do {
@@ -1299,6 +1279,7 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
     RamPage *ram;
 
     group_index = 0;
+    /* BYTES: The item mark bitmap is reached through a local page base; naming it through GAME_STATE->item_mark_bits changes the compiled unit. */
     ram = (RamPage *)0x80010000;
     item_category = item_category_groups;
     do {
