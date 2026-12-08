@@ -17,10 +17,6 @@ struct B22_81893474_EffectState;
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-typedef struct B22_81893474_ColorPart {
-    u8 pad[0xC];
-    u32 color;
-} B22_81893474_ColorPart;
 /* Target coordinates passed to terrain helpers; the original work area is
  * sixteen bytes, followed by the independent orientation probe and flags. */
 typedef struct EffectTargetPosition {
@@ -45,10 +41,6 @@ typedef struct VerticalAccelerationSpriteBody {
     s16 update_count;
     s16 update_limit;
 } VerticalAccelerationSpriteBody;
-typedef struct B22_818931B8_S_818931B8_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} B22_818931B8_S_818931B8_2;
 typedef struct TimedTransformCopyEffectBody {
     struct B22_81893474_EffectState *linked_counter;
     s16 frame;
@@ -68,34 +60,12 @@ typedef struct B22_81892C5C_S_81892C5C_4 {
     u16 unk_12;
     u32 unk_14;
 } B22_81892C5C_S_81892C5C_4;
-struct B22_81892C5C_OtCtxS { void *cur; };
-typedef struct B22_81892AF0_Copy24 {
-    s32 words[6];
-} B22_81892AF0_Copy24;
 typedef struct B22_818928F8_S_818928F8_0 {
     u8 pad_00[0xC];
     void * unk_0C;
     s16 unk_10;
     s16 unk_12;
 } B22_818928F8_S_818928F8_0;
-typedef struct B22_818928F8_Copy24 {
-    s32 word[6];
-} B22_818928F8_Copy24;
-typedef struct B22_818928F8_Sprite {
-    u8 pad0[8];
-    void *callback;
-    u8 color[3];
-    u8 padF[11];
-    s16 rotation;
-    s16 scale_x;
-    s16 scale_y;
-} B22_818928F8_Sprite;
-typedef struct B22_818928F8_Object {
-    u8 pad0[8];
-    B22_818928F8_Copy24 *dst;
-    B22_818928F8_Sprite *sprite;
-    void *callback;
-} B22_818928F8_Object;
 typedef struct B22_81892800_Link {
     u8 pad_00[0x14];
     u16 counter;
@@ -108,16 +78,16 @@ typedef struct B22_81892800_Entity {
     s16 limit;
 } B22_81892800_Entity;
 void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPosition *motion, SpriteFrameState *aux);
-void *create_randomly_rotated_sprite_object(struct B22_81893474_EffectState *context, B22_818928F8_Copy24 *src_data, s16 state_value);
+void *create_randomly_rotated_sprite_object(struct B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target);
-void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, B22_81892AF0_Copy24 *source_transform, s16 variant);
+void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, ObjectPosition *source_transform, s16 variant);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center);
 void *create_timed_transform_copy_effect(struct B22_81893474_EffectState *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);
 void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context);
-void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931B8_S_818931B8_2 *source, SpriteFrameState *target);
+void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosition *source, SpriteFrameState *target);
 void create_animated_sprite_burst(struct B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param);
-void update_launched_projectile_effect(struct B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, B22_81893474_ColorPart *color_part);
+void update_launched_projectile_effect(struct B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 extern s32 generate_random_value(void);
 extern void func_80042640(void *, s32);

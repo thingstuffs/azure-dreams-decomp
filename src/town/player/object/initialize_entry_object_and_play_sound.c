@@ -10,11 +10,11 @@
 extern u8 periodic_action_direction_frames;
 
 /* Set the object's handler, state, and entry-specific value, then update the table target. */
-void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, void *ptr2) {
+void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, struct SpriteFrameState *sprite) {
     ObjectIndexSlot *entries;
     u16 entry_value;
 
-    dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, object, ptr2);
+    dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, object, sprite);
     entries = object_index_slots;
     entries[1].motion_id = 0;
     entry_value = town_facing_angles[(s8)entries[object->slot].motion_param];

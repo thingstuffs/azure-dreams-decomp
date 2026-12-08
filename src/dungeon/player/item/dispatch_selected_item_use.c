@@ -7,7 +7,6 @@
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
-struct S_80098614_0;
 
 
 /* Dispatches an item effect or equipment update according to the item type. */

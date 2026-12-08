@@ -38,7 +38,7 @@ void create_expand_fade_sprite_effect(void)
     s32 height_quotient;
     TargetSub *motion;
     ObjectNodeHeader *obj;
-    obj = (ObjectNodeHeader *)allocate_list_node(0x212, &scene_object_list_anchor.next);
+    obj = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (obj != 0) {
         motion = NODE_BODY(obj);
         obj->update_callback = &expand_fade;

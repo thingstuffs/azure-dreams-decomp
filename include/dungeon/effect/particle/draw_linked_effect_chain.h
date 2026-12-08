@@ -131,14 +131,6 @@ typedef struct Row_819A1654_GlobalState {
     Row_819A1654_World *world;
 } Row_819A1654_GlobalState;
 
-typedef struct Row_819A1654_LookupGlobal {
-    u8 pad0[6];
-    s16 field6;
-    void *found;
-    u8 padC[8];
-    u16 flags;
-} Row_819A1654_LookupGlobal;
-
 
 typedef struct Row_819A1654_Point {
     s16 x;

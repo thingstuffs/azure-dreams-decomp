@@ -11,7 +11,7 @@ ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, Obj
     ObjectPosition *sprite;
     JitterEffectBody *work;
     SpriteFrameState *render;
-    node = (ObjectNodeHeader *)allocate_list_node(0x212, source);
+    node = allocate_list_node(0x212, source);
     if (node != 0) {
         node->update_callback = jitter_effect_position_and_fade;
         register_node(node, draw_linked_segment_aligned_quads);

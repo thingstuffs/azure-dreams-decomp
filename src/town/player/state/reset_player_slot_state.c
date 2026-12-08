@@ -10,8 +10,8 @@
 #include "town/player/state.h"
 
 /* Updates the object using its linked data, clears its slot flag, and resets its state. */
-void reset_player_slot_state(TownPlayerRecord *object, void *ptr, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[2], object, ptr2);
+void reset_player_slot_state(TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(object->handler_entries[2], object, sprite);
     object_index_slots[object->slot].motion_id = 0;
     object->sub_callback = &move_player_toward_target_with_timer;
     object->timer = 0x20;

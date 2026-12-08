@@ -162,7 +162,7 @@ void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *object);
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child, SpritePartCommand *tail);
 
-void *allocate_flagged_object_node(int flags);
+ObjectNodeHeader *allocate_flagged_object_node(int flags);
 extern void *screen_effect_target[];
 s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);

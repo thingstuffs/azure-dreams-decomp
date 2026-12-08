@@ -205,8 +205,8 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
    it to removal. */
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *position_arg, SpriteFrameState *sprite) {
     Row_8194CD5C_S_8002455C_2 *position = position_arg;
-    Row_8194CD5C_InputVector local_offset;
-    Row_8194CD5C_OutputVector rotated_offset;
+    SVECTOR local_offset;
+    SVECTOR rotated_offset;
     s32 y_product;
     u16 scale;
     u8 brightness;
@@ -218,17 +218,17 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     position->unk_00.v = (s32) position->unk_0C;
     position->unk_04.v = (s32) position->unk_10;
     position->unk_08.v = (s32) position->unk_14;
-    local_offset.x = (s16) ((s32) ((rsin(effect->angle)
+    local_offset.vx = (s16) ((s32) ((rsin(effect->angle)
         >> 4) * effect->radius) >> 8);
     y_product = (rcos(effect->angle) >> 4) * effect->radius;
-    local_offset.z = 0;
-    local_offset.y = (s16) (y_product >> 8);
+    local_offset.vz = 0;
+    local_offset.vy = (s16) (y_product >> 8);
     PushMatrix();
     ApplyMatrixSV(&effect->transform, &local_offset, &rotated_offset);
     PopMatrix();
-    position->unk_00.w.i = (u16) (position->unk_00.w.i + rotated_offset.x);
-    position->unk_04.w.i = (u16) (position->unk_04.w.i + rotated_offset.y);
-    position->unk_08.w.i = (u16) (position->unk_08.w.i + rotated_offset.z);
+    position->unk_00.w.i = (u16) (position->unk_00.w.i + rotated_offset.vx);
+    position->unk_04.w.i = (u16) (position->unk_04.w.i + rotated_offset.vy);
+    position->unk_08.w.i = (u16) (position->unk_08.w.i + rotated_offset.vz);
     if (effect->unk_30 != 0) {
         effect->unk_30 = 0U;
     }
@@ -272,7 +272,6 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         data = NODE_BODY(object);
         data->owner = source->owner;
         data->transform = source->transform;
-        data->source_offset = source->source_offset;
 
         offset_length = (u16)source->angle;
         angle_or_zero = 0;
@@ -577,32 +576,32 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             actor_or_frame->flags1C = actor_or_frame->flags1C | 0x10000000;
             effect_data = NODE_HEADER(effect_arg->target)->sprite;
             if ((s16)effect_arg->ticks_left >= 0xC) {
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C + 8);
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D - 8);
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E - 8);
-                if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C >= 0xE1U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = 0xE0U;
+                ((SpriteFrameState *)effect_data)->color.c.r = (u8)(((SpriteFrameState *)effect_data)->color.c.r + 8);
+                ((SpriteFrameState *)effect_data)->color.c.g = (u8)(((SpriteFrameState *)effect_data)->color.c.g - 8);
+                ((SpriteFrameState *)effect_data)->color.c.b = (u8)(((SpriteFrameState *)effect_data)->color.c.b - 8);
+                if ((u8)((SpriteFrameState *)effect_data)->color.c.r >= 0xE1U) {
+                    ((SpriteFrameState *)effect_data)->color.c.r = 0xE0U;
                 }
-                if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D < 0x20U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = 0x20U;
+                if ((u8)((SpriteFrameState *)effect_data)->color.c.g < 0x20U) {
+                    ((SpriteFrameState *)effect_data)->color.c.g = 0x20U;
                 }
-                if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E < 0x20U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = 0x20U;
+                if ((u8)((SpriteFrameState *)effect_data)->color.c.b < 0x20U) {
+                    ((SpriteFrameState *)effect_data)->color.c.b = 0x20U;
                 }
                 input_page = (u8 *)0x80080000;
             } else {
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C - 8);
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D + 8);
-                ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E + 8);
-                if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C < 0x80U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = 0x80U;
+                ((SpriteFrameState *)effect_data)->color.c.r = (u8)(((SpriteFrameState *)effect_data)->color.c.r - 8);
+                ((SpriteFrameState *)effect_data)->color.c.g = (u8)(((SpriteFrameState *)effect_data)->color.c.g + 8);
+                ((SpriteFrameState *)effect_data)->color.c.b = (u8)(((SpriteFrameState *)effect_data)->color.c.b + 8);
+                if ((u8)((SpriteFrameState *)effect_data)->color.c.r < 0x80U) {
+                    ((SpriteFrameState *)effect_data)->color.c.r = 0x80U;
                 }
-                if ((u8)((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D >= 0x81U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0D = 0x80U;
+                if ((u8)((SpriteFrameState *)effect_data)->color.c.g >= 0x81U) {
+                    ((SpriteFrameState *)effect_data)->color.c.g = 0x80U;
                 }
-                blue_component = ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E;
+                blue_component = ((SpriteFrameState *)effect_data)->color.c.b;
                 if (blue_component >= 0x81U) {
-                    ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0E = 0x80U;
+                    ((SpriteFrameState *)effect_data)->color.c.b = 0x80U;
                 }
                 input_page = (u8 *)0x80080000;
             }

@@ -38,7 +38,7 @@ void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unus
 
 /* Creates a type 0x116 object with an optional parent and position, and initializes its rendering. */
 void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, s32 object_value, s32 state_value) {
-    S_8009C390_1 *state;
+    TownObjectRecord *state;
     ObjectPosition *object_position;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
@@ -56,9 +56,9 @@ void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, 
     object_position = object->position;
     render = object->sprite;
     object->update_callback = object_value;
-    state->unk_50 = state_value;
+    state->state_callback.as_s32 = state_value;
     if (parent != 0) {
-        state->owner_body = NODE_BODY(parent);
+        state->parent = NODE_BODY(parent);
     }
     if (position != NULL) {
         object_position->x.v = position->x;

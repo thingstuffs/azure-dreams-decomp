@@ -83,7 +83,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         }
         distance = count;
         while (distance >= 0) {
-            particle = (ObjectNodeHeader *)allocate_list_node(786, &scene_object_list_anchor.next);
+            particle = allocate_list_node(786, &scene_object_list_anchor.next);
             if (particle != 0) {
                 register_node(particle, project_sprite_chain);
                 render_data = particle->sprite;
@@ -239,7 +239,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             effect->frame = frame_counter;
             if (effect->ticks_left == mode) {
                 if (actor->target != 0) {
-                    particle = (ObjectNodeHeader *)allocate_list_node(770, &scene_object_list_anchor.next);
+                    particle = allocate_list_node(770, &scene_object_list_anchor.next);
                     if (particle != 0) {
                         register_node(particle, directional_particle_node_callback);
                         particle->update_callback = directional_particle_callback;
@@ -304,7 +304,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         case 256:
             if (effect->ticks_left < 0) {
                 g_dungeon_status.active_actor = 0;
-                ((ObjectStatusPrefix16 *)effect)[-1].flags = (u16)(((ObjectStatusPrefix16 *)effect)[-1].flags | 0x8000);
+                NODE_HEADER(effect)->flags |= 0x8000;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
             break;

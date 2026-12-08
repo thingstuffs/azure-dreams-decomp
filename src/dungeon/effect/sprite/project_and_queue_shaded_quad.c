@@ -329,12 +329,12 @@ void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPo
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteFrameState *effect_data) {
+void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *effect_data) {
     u16 ticks_left;
     u16 updated_value;
     s32 fade_level;
 
-    ticks_left = *(u16 *)(entity_data + 0x5A);
+    ticks_left = (u16)effect_body->ticks_left;
     shaded_effect_update_flag = 1;
     if (!(ticks_left & 3)) {
         advance_sprite_animation_and_textures(effect_data);
@@ -352,19 +352,19 @@ void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteF
         effect_data->scale_y = 0x2000;
     }
 
-    updated_value = *(u16 *)(entity_data + 0x5A) - 1;
-    fade_level = ((s32)(updated_value << 16) >> 9) / *(s16 *)(entity_data + 0x5C);
-    *(u16 *)(entity_data + 0x5A) = updated_value;
+    updated_value = (u16)effect_body->ticks_left - 1;
+    fade_level = ((s32)(updated_value << 16) >> 9) / effect_body->tick_total;
+    effect_body->ticks_left = updated_value;
     effect_data->color.c.b = fade_level;
     effect_data->color.c.g = fade_level;
     effect_data->color.c.r = fade_level;
 
-    if (*(s16 *)(entity_data + 0x5A) <= 0) {
-        *(u16 *)(entity_data - 2) |= NODE_REMOVE;
+    if (effect_body->ticks_left <= 0) {
+        NODE_HEADER(effect_body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     if (effect_data->flags & 0x8000) {
-        *(u16 *)(entity_data - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect_body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -378,14 +378,14 @@ void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFra
     SpriteFrameState *render_style;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
-    Row_81923534_S_80024D34_0 *effect_data;
+    FadingSpriteEffectBody *effect_data;
     s32 random_value;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
-        effect_data->unk_5A = 0xE;
-        effect_data->unk_5C = 0xE;
+        effect_data->ticks_left = 0xE;
+        effect_data->tick_total = 0xE;
         effect->update_callback = D_80024C0C;
         register_node(effect, project_sprite_chain);
 

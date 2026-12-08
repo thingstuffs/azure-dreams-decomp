@@ -101,9 +101,9 @@ void init_item_list_group(ItemMenuInputObject *record) {
 
 /* Initializes the task and resources for open_twin_souko. */
 void * open_twin_souko(s32 option) {
-    StorageMenuNode *resource_08;
+    ObjectNodeHeader *resource_08;
     ItemMenuObjectNode *resource_00;
-    StorageMenuNode *resource_04;
+    ObjectNodeHeader *resource_04;
     ItemMenuInputObject *state;
     void *task;
 
@@ -117,7 +117,7 @@ void * open_twin_souko(s32 option) {
           state->destination_menu = resource_08,
           resource_08 != 0) &&
          (resource_00 = func_800B3924(task),
-          ((S_800B2BA0_1 *)task)->unk_20 = resource_00,
+          state->item_menu_object = resource_00,
           resource_00 != 0) &&
          (resource_04 = create_storage_owner_menu(task),
           state->source_menu = resource_04,

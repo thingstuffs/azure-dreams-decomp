@@ -27,7 +27,7 @@ void retire_object_on_check_or_call_handler(struct S_func_800A6C4C_0 *object, Ob
 void initialize_action_object_and_play_sound(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *sprite);
 
 /* initialize_entry_object_and_play_sound.c */
-void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, void *ptr2);
+void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, struct SpriteFrameState *sprite);
 
 /* initialize_global_player_object.c */
 void initialize_global_player_object(void);
@@ -39,13 +39,13 @@ void initialize_indexed_object_and_clear_flags(struct TownPlayerRecord *object, 
 void initialize_indexed_object_and_lookup_value(TownPlayerRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_object_and_reset_value.c */
-void initialize_object_and_reset_value(struct TownPlayerRecord *object, ObjectPosition *setupArgument, void *ptr2);
+void initialize_object_and_reset_value(struct TownPlayerRecord *object, ObjectPosition *setupArgument, struct SpriteFrameState *sprite);
 
 /* initialize_object_and_run_follow_up.c */
-void initialize_object_and_run_follow_up(struct TownPlayerRecord *object, ObjectPosition *followUpArg, void *ptr2);
+void initialize_object_and_run_follow_up(struct TownPlayerRecord *object, ObjectPosition *followUpArg, struct SpriteFrameState *sprite);
 
 /* initialize_object_transform_and_handler.c */
-void initialize_object_transform_and_handler(struct TownPlayerRecord *object, ObjectPosition *transform, void *ptr2);
+void initialize_object_transform_and_handler(struct TownPlayerRecord *object, ObjectPosition *transform, struct SpriteFrameState *sprite);
 
 /* initialize_player_entity_callbacks.c */
 void initialize_player_entity_callbacks(s32 entity_id, s32 x, s32 y);
@@ -65,16 +65,16 @@ void initialize_scaled_effect_object(TownObjectRecord *object, ObjectPosition *p
 void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *transform);
 
 /* reset_indexed_object_and_process_context.c */
-void reset_indexed_object_and_process_context(struct TownPlayerRecord *object, ObjectPosition *context, void *ptr2);
+void reset_indexed_object_and_process_context(struct TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite);
 
 /* reset_indexed_object_and_set_handler.c */
-void reset_indexed_object_and_set_handler(struct TownPlayerRecord *object, ObjectPosition *context, void *ptr2);
+void reset_indexed_object_and_set_handler(struct TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite);
 
 /* retire_object_on_check_or_callback.c */
 void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* tick_countdown_and_initialize_object.c */
-void tick_countdown_and_initialize_object(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
+void tick_countdown_and_initialize_object(struct TownPlayerRecord *state, ObjectPosition *context, struct SpriteFrameState *sprite);
 /* Placed copies of tick_countdown_and_initialize_object, installed by address. */
 void record_action_update_address(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
 void D_80098104(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
@@ -95,9 +95,9 @@ void update_object_and_countdown(struct TownPlayerRecord *state, ObjectPosition 
 
 void initialize_randomized_object_action(struct TownPlayerRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void update_entity_and_handle_flagged_action(struct TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite);
+void update_entity_and_handle_flagged_action(struct TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_entity_countdown_transition(struct TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite);
+void update_entity_countdown_transition(struct TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Retail motion-handler callback address used by the object binder. */
 void adjust_object_motion_at_threshold(s32 context, ObjectPosition *record, s32 action_data);

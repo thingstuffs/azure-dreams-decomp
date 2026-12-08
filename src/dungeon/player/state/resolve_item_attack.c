@@ -13,15 +13,17 @@ Ent *prepare_directional_attack();
 s32 resolve_item_attack(DungeonItemEntry *request, void *record_data) {
     SpriteFrameState *record_id;
     ActorRecord *linked_record;
+    ActorRecord *actor;
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
+    actor = (ActorRecord *)record_data;
     record_id = NODE_HEADER(record_data)->sprite;
     copy_item_category_damage(record_data, request);
-    prepare_directional_attack(record_data, record_id, ((ActorRecord *)record_data)->facing, 0, 0);
-    if (resolve_attack_damage_and_effects((ActorRecord *)record_data, record_id, ((ActorRecord *)record_data)->facing, 0) == 0) {
+    prepare_directional_attack(record_data, record_id, actor->facing, 0, 0);
+    if (resolve_attack_damage_and_effects(actor, record_id, actor->facing, 0) == 0) {
         return 0;
     }
-    linked_record = ((ActorRecord *)record_data)->target;
+    linked_record = actor->target;
     if (linked_record != 0) {
         linked_record->target = dungeon_actor_ring_anchor;
     }

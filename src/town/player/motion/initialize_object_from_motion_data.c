@@ -9,10 +9,10 @@
 #include "shared/object_node.h"
 
 /* Initializes an object from the supplied data and sets its handler and state. */
-void initialize_object_from_motion_data(TownPlayerRecord *object, ObjectPosition *initializationData, void *ptr2) {
+void initialize_object_from_motion_data(TownPlayerRecord *object, ObjectPosition *initializationData, struct SpriteFrameState *sprite) {
     unsigned short secondaryValue;
 
-    dispatch_selected_entry_if_nonzero(motion_interpolation_direction_frames, object, ptr2);
+    dispatch_selected_entry_if_nonzero(motion_interpolation_direction_frames, object, sprite);
     town_action_reset_byte[0] = 0;
     object->move_target_x =
         *(unsigned short *)((unsigned char *)initializationData + 2);

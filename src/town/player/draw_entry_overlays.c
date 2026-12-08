@@ -101,11 +101,11 @@ s32 draw_entry_overlays(void) {
                 overlay_height_in_range = 1;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(NULL, coord, D_800D04E0, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
+                project_sprite_commands(NULL, coord, D_800D04E0, (s16) (rotation + town_overlay_rotation_offset));
                 scratch_control = (void *)0;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
+                project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + town_overlay_rotation_offset));
                 primitive = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = (primitive + 0xC);
                 SetDrawArea(primitive, &CUR_PAGE->draw.clip);
@@ -289,7 +289,7 @@ s32 draw_entry_overlays(void) {
         scratch_control = (void *)0;
         scratch_control = SPRITE_SCRATCH;
         scratch_control->vertex_y_offset = 0;
-        project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
+        project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + town_overlay_rotation_offset));
         return 0;
     }
     return 0;

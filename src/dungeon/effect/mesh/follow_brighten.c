@@ -13,7 +13,16 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_ovl_18d0850_entry)(ovl_18d0850_818B1664_State *state_arg, ovl_18d0850_818B1664_Motion *motion_arg, ovl_18d0850_818B1664_DrawInfo *draw_info) = update_radial_effect_toward_target;
+typedef struct ovl_18d0850_818B1664_Motion {
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
+    Fixed1616 dx;
+    Fixed1616 dy;
+    Fixed1616 dz;
+} ovl_18d0850_818B1664_Motion;
+
+void (*const dungeon_ovl_18d0850_entry)(ovl_18d0850_818B1664_State *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_radial_effect_toward_target;
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
@@ -75,8 +84,8 @@ void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition
 }
 
 /* Creates a gray sprite at the supplied coordinates and links its update counter to the owner. */
-ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *source) {
-    ObjectNodeHeader *obj = (ObjectNodeHeader *)allocate_flagged_object_node(530);
+ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *source) {
+    ObjectNodeHeader *obj = allocate_flagged_object_node(530);
     OwnerCounterSpriteBody *effect;
     SpriteFrameState *sub;
     ObjectPosition *vec;
@@ -137,7 +146,7 @@ void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPo
 }
 
 /* Creates a black sprite at a random radial offset, saving its origin and a randomized vertical step. */
-ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *origin, s16 motion, s16 frame) {
+ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *origin, s16 motion, s16 frame) {
     RadialHeightSpriteBody *state;
     unsigned long node_word;
     u16 position_z;
@@ -149,7 +158,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State 
     s16 frame_index = frame;
     s32 sprite_mode;
 
-    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         node_word = (unsigned long)advance_height_offset_and_placement;
         state = NODE_BODY(node);
@@ -492,19 +501,19 @@ s32 dispatch_effect_state_handler(void *state_ptr, ObjectPosition *second_ptr, S
 }
 
 /* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
-void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, ovl_18d0850_818B1664_Motion *motion_arg, ovl_18d0850_818B1664_DrawInfo *draw_info)
+void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info)
 {
     ovl_18d0850_818B1664_WorkFrame work;
     u16 saved_y;
-    ovl_18d0850_818B1664_DrawInfo *draw = draw_info;
-    ovl_18d0850_818B1664_Entity *entity;
-    ovl_18d0850_818B1664_EntityHeader *header;
+    SpriteFrameState *draw = draw_info;
+    ActorRecord *entity;
+    ObjectNodeHeader *header;
     s32 dispatch_state;
     s32 direction;
     s32 color;
     u16 source_z;
-    ovl_18d0850_818B1664_TargetInfo *target_info;
-    ovl_18d0850_818B1664_Motion *step_x;
+    SpriteFrameState *target_info;
+    ObjectPosition *step_x;
     u8 *angle_update;
     u8 *angle_clear;
     ObjectNodeHeader **effect_create;
@@ -581,15 +590,15 @@ loop_0:
         } while (index >= 0);
         write_fixed_palette_pixels(angle_clear, angle_update, draw_info);
         color = 0x00808080;
-        direction = (entity->flags2A >> 9) & 7;
+        direction = ((u16)entity->facing >> 9) & 7;
         state_arg->direction = direction;
-        draw->color = color;
+        draw->color.word = color;
 
     case 1:
-        header = (ovl_18d0850_818B1664_EntityHeader *)((u8 *)entity - 0x20);
-        target_info = header->info;
-        if (resolve_record_orientation_or_fallback(target_info->map, target_info, work.distance, 0) == 0) {
-            if (!(header->info->flags & 0x8000)) {
+        header = NODE_HEADER(entity);
+        target_info = header->sprite;
+        if (resolve_record_orientation_or_fallback(target_info->source, target_info, work.distance, 0) == 0) {
+            if (!(header->sprite->flags & 0x8000)) {
                 break;
             }
         }
@@ -599,7 +608,7 @@ loop_0:
         motion_arg->y.w.i = step_x->y.w.i;
         source_z = step_x->z.w.i;
         motion_arg->z.w.i = source_z;
-        if (!(header->info->flags & 0x8000)) {
+        if (!(header->sprite->flags & 0x8000)) {
             motion_arg->x.w.i += work.distance[0];
             motion_arg->y.w.i += work.distance[1];
             motion_arg->z.w.i += work.distance[2];
@@ -617,13 +626,13 @@ loop_0:
         }
 
         index = 0;
-        if (entity->child != 0) {
-            cleanup_base = (*(ovl_18d0850_818B1664_Motion **)((u8 *)entity->child - 0x18));
+        if (entity->target != 0) {
+            cleanup_base = (ovl_18d0850_818B1664_Motion *)NODE_HEADER(entity->target)->position;
 
             color = motion_arg->x.w.i;
             work.distance[0] = abs(cleanup_base->x.w.i - color);
             work.distance[1] = abs(cleanup_base->y.w.i - motion_arg->y.w.i);
-            if (entity->child->flags1C & 0x40000) {
+            if (entity->target->flags1C & 0x40000) {
                 color = motion_arg->z.w.i;
                 color -= 16;
                 work.distance[2] = abs(cleanup_base->z.w.i - color);
@@ -646,17 +655,17 @@ loop_0:
                 state_arg->duration = 1;
             }
 
-            motion_arg->dx.w.i =
+            motion_arg->velocity_x.w.i =
                 (cleanup_base->x.w.i - motion_arg->x.w.i) / state_arg->duration;
-            motion_arg->dy.w.i =
+            motion_arg->velocity_y.w.i =
                 (cleanup_base->y.w.i - motion_arg->y.w.i) / state_arg->duration;
-            if (entity->child->flags1C & 0x40000) {
+            if (entity->target->flags1C & 0x40000) {
                 s32 coord;
                 coord = motion_arg->z.w.i - 16;
-                motion_arg->dz.w.i =
+                motion_arg->velocity_z.w.i =
                     (cleanup_base->z.w.i - coord) / state_arg->duration;
             } else {
-                motion_arg->dz.w.i =
+                motion_arg->velocity_z.w.i =
                     (cleanup_base->z.w.i - motion_arg->z.w.i) /
                     state_arg->duration;
             }
@@ -665,11 +674,11 @@ loop_0:
         }
 
         {
-            ovl_18d0850_818B1664_TargetInfo *tile_info;
+            SpriteFrameState *tile_info;
 
-            tile_info = header->info;
-            tile_x = tile_info->tileX;
-            tile_y = tile_info->tileY;
+            tile_info = header->sprite;
+            tile_x = tile_info->tile_x;
+            tile_y = tile_info->tile_y;
         }
         final_x = tile_x;
         saved_y = tile_y;
@@ -680,13 +689,13 @@ loop_0:
             collision_result = check_layer_offset_height(
                 (grid_x << 6) & 0xFFC0,
                 (grid_y << 6) & 0xFFC0,
-                entity->height,
+                entity->ground_height,
                 (s16)(state_arg->direction << 9));
             if ((s16)collision_result != 0) {
                 break;
             }
-            step_x = (ovl_18d0850_818B1664_Motion *)&dir_step_x[state_arg->direction];
-            target = (u16)entity->height;
+            step_x = (ObjectPosition *)&dir_step_x[state_arg->direction];
+            target = (u16)entity->ground_height;
             target -= 32;
             target = (u32)target << 16;
             target >>= 16;
@@ -696,7 +705,7 @@ loop_0:
                 ((grid_y + *step_y) << 6) + 32 & 0xFFE0,
                 target);
             if ((s16)terrain_height >= 513 ||
-                (s16)(terrain_height - entity->height) < -63) {
+                (s16)(terrain_height - entity->ground_height) < -63) {
                 break;
             }
             index++;
@@ -710,13 +719,13 @@ loop_0:
         index = 1;
         target_cursor = &work.target.x.w.i;
         target_x = ((final_x << 16) >> 10) + ((dir_step_x[state_arg->direction] + 1) << 5);
-        ((ovl_18d0850_818B1664_Motion *)target)->x.w.i = target_x;
+        ((ObjectPosition *)target)->x.w.i = target_x;
         target_y = ((saved_y << 16) >> 10) + ((dir_step_y[state_arg->direction] + 1) << 5);
-        ((ovl_18d0850_818B1664_Motion *)target)->y.w.i = target_y;
-        ((ovl_18d0850_818B1664_Motion *)target)->z.w.i = motion_arg->z.w.i + 32;
-        work.distance[0] = abs(((ovl_18d0850_818B1664_Motion *)target)->x.w.i - motion_arg->x.w.i);
-        work.distance[1] = abs(((ovl_18d0850_818B1664_Motion *)target)->y.w.i - motion_arg->y.w.i);
-        work.distance[2] = abs(((ovl_18d0850_818B1664_Motion *)target)->z.w.i - motion_arg->z.w.i);
+        ((ObjectPosition *)target)->y.w.i = target_y;
+        ((ObjectPosition *)target)->z.w.i = motion_arg->z.w.i + 32;
+        work.distance[0] = abs(((ObjectPosition *)target)->x.w.i - motion_arg->x.w.i);
+        work.distance[1] = abs(((ObjectPosition *)target)->y.w.i - motion_arg->y.w.i);
+        work.distance[2] = abs(((ObjectPosition *)target)->z.w.i - motion_arg->z.w.i);
 
         state_arg->duration = work.distance[0];
         do {
@@ -730,18 +739,18 @@ loop_0:
         if (state_arg->duration == 0) {
             state_arg->duration = 1;
         }
-        motion_arg->dx.v = (((ovl_18d0850_818B1664_Motion *)target)->x.v - motion_arg->x.v) / state_arg->duration;
-        motion_arg->dy.v = (((ovl_18d0850_818B1664_Motion *)target)->y.v - motion_arg->y.v) / state_arg->duration;
-        motion_arg->dz.v = (((ovl_18d0850_818B1664_Motion *)target)->z.v - motion_arg->z.v) / state_arg->duration;
+        motion_arg->velocity_x.v = (((ObjectPosition *)target)->x.v - motion_arg->x.v) / state_arg->duration;
+        motion_arg->velocity_y.v = (((ObjectPosition *)target)->y.v - motion_arg->y.v) / state_arg->duration;
+        motion_arg->velocity_z.v = (((ObjectPosition *)target)->z.v - motion_arg->z.v) / state_arg->duration;
         state_arg->state = 8;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         break;
 
     case 2:
-        motion_arg->x.w.i += motion_arg->dx.w.i;
-        motion_arg->y.w.i += motion_arg->dy.w.i;
-        motion_arg->z.w.i += motion_arg->dz.w.i;
+        motion_arg->x.w.i += motion_arg->velocity_x.w.i;
+        motion_arg->y.w.i += motion_arg->velocity_y.w.i;
+        motion_arg->z.w.i += motion_arg->velocity_z.w.i;
         create_owner_counter_sprite_effect(state_arg, motion_arg);
         if (state_arg->timer < state_arg->duration) {
             break;
@@ -756,10 +765,10 @@ loop_0:
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         state_arg->state++;
-        cleanup_base = (*(ovl_18d0850_818B1664_Motion **)((u8 *)entity->child - 0x18));
+        cleanup_base = (ovl_18d0850_818B1664_Motion *)NODE_HEADER(entity->target)->position;
         motion_arg->x.w.i = cleanup_base->x.w.i;
         motion_arg->y.w.i = cleanup_base->y.w.i;
-        if (entity->child->flags1C & 0x40000) {
+        if (entity->target->flags1C & 0x40000) {
             motion_arg->z.w.i = cleanup_base->z.w.i + 16;
         } else {
             motion_arg->z.w.i = cleanup_base->z.w.i;
@@ -845,7 +854,7 @@ create_loop:
         if (state_arg->timer2 < 32) {
             break;
         }
-        apply_random_actor_value_gain(entity->child, state_arg->id, entity);
+        apply_random_actor_value_gain(entity->target, state_arg->id, entity);
         index = 9;
         /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         cleanup_base = (void *)0x80080000;
@@ -880,9 +889,9 @@ create_loop:
         break;
 
     case 8:
-        motion_arg->x.w.i += motion_arg->dx.w.i;
-        motion_arg->y.w.i += motion_arg->dy.w.i;
-        motion_arg->z.w.i += motion_arg->dz.w.i;
+        motion_arg->x.w.i += motion_arg->velocity_x.w.i;
+        motion_arg->y.w.i += motion_arg->velocity_y.w.i;
+        motion_arg->z.w.i += motion_arg->velocity_z.w.i;
         create_owner_counter_sprite_effect(state_arg, motion_arg);
         if (state_arg->timer < state_arg->duration) {
             break;

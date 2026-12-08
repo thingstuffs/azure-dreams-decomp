@@ -5,7 +5,7 @@
 #include "town/player/state.h"
 
 /* Initializes the record handler and count, then clears town_action_reset_byte. */
-void initialize_record_and_clear_shared_flag(TownPlayerRecord *primary_value, ObjectPosition *secondary_value, void *context_value) {
-    init_tick_countdown_record(primary_value, secondary_value, context_value);
+void initialize_record_and_clear_shared_flag(TownPlayerRecord *primary_value, ObjectPosition *secondary_value, struct SpriteFrameState *sprite) {
+    init_tick_countdown_record(primary_value, secondary_value, sprite);
     town_action_reset_byte[0] = 0;
 }

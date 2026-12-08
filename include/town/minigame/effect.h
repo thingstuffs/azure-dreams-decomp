@@ -33,9 +33,14 @@ typedef struct SceneEffectCopyObject {
 } SceneEffectCopyObject;
 
 struct S_80026978_1;
+struct CollectionLineVector;
+struct TownCollectionSequence;
 
 /* create_brief_randomized_particle.c */
 void create_brief_randomized_particle(struct S_80026978_1 *origin);
+
+/* create_paired_vector_color_effect.c */
+void create_paired_vector_color_effect(void *effect_param, struct CollectionLineVector *vectors, void *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */
 void create_randomized_trail_particle(ObjectPosition *source);

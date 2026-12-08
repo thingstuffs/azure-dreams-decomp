@@ -151,12 +151,13 @@ typedef struct Row_819232EC_S_80024AEC_1 {
 
 /* Create an effect at the supplied position and initialize its rendering state. */
 
-/* Advance the effect, fade it as its timer runs down, and flag it for removal when finished. */
-typedef struct Row_81923534_S_80024D34_0 {
+/* Body of the sprite effect that grows and fades: create_random_offset_effect sets the two counts and
+ * installs grow_sprite_to_double_scale_and_fade. */
+typedef struct FadingSpriteEffectBody {
     u8 pad_00[0x5A];
-    s16 unk_5A;
-    s16 unk_5C;
-} Row_81923534_S_80024D34_0;   /* sub in func_80024D34 */
+    s16 ticks_left;
+    s16 tick_total;
+} FadingSpriteEffectBody;
 
 /* Creates and initializes an effect at a random offset from the given position. */
 
@@ -228,7 +229,7 @@ void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
 void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect);
 void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteFrameState *effect_data);
+void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *effect_data);
 void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

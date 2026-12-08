@@ -31,7 +31,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
 {
     GameWork *input_state = &g_game_work;
     register s32 saved_context;
-    s32 *map_work;
+    struct TownVec **map_work;
     s16 sampled_height;
     u16 timer;
     s32 buttons;

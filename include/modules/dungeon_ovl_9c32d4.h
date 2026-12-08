@@ -62,8 +62,8 @@ extern void register_node(void *, void *);
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
                    u32 *draw_bucket, s32 start_segment, s32 end_segment);
-extern void *allocate_list_node();
-extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node();
+extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern u8 kewne_ellipse_ring_sprite_source[12];
 extern u8 kewne_motion_particle_sprite_source[12];
 static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center);

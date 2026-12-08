@@ -13,12 +13,6 @@
 #include "engine/effect.h"
 #include "dungeon/level.h"
 
-typedef struct S_800D13B8_1 {
-    u8 pad_00[0xA4];
-    s16 unk_A4;
-    s16 unk_A6;
-} S_800D13B8_1;
-
 extern s16 sound_idle_vsync_frame_alias[8];
 extern u8 *tile_coordinate_records;
 
@@ -199,7 +193,7 @@ void clear_listed_tile_flags(void) {
 /* Processes directions around the current position based on the facing angle. */
 void mark_tiles_in_view_direction(void) {
     GameWork *state;
-    S_800D13B8_1 *direction_work;
+    GameView *direction_work;
     s32 next_axis_direction;
     s32 axis_index = 0;
     u16 *y_step;
@@ -221,12 +215,12 @@ void mark_tiles_in_view_direction(void) {
     u16 *diagonal_x_step;
 
     state = &g_game_work;
-    direction_work = (S_800D13B8_1 *)((u8 *)state + 0x18);
+    direction_work = &state->view;
     if (sync_saved_view_vectors() != 0) {
         facing = 2 - ((s32) (state->view.camera_rotation.parts.viewAngle + 0x100) >> 9);
         clear_listed_tile_flags();
-        coord_x = (u16) direction_work->unk_A4 >> 6;
-        coord_y = (u16) direction_work->unk_A6 >> 6;
+        coord_x = (u16) direction_work->camera_position.camera_position_x >> 6;
+        coord_y = (u16) direction_work->camera_position.camera_position_y >> 6;
         direction = facing & 7;
         if (facing & 1) {
             diagonal_x = coord_x;

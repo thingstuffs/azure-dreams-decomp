@@ -1,19 +1,7 @@
 #include "shared/object_flags.h"
 #include "common.h"
-
-typedef union FixedWord {
-    s32 value;
-    struct {
-        s16 lo;
-        s16 hi;
-    } part;
-} FixedWord;
-
-typedef struct MotionVector {
-    FixedWord x;
-    FixedWord y;
-    FixedWord z;
-} MotionVector;
+#include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 
 typedef struct ObjectState {
     u8 pad00[0x18];
@@ -31,20 +19,13 @@ typedef struct ObjectState {
     s32 ddz;
 } ObjectState;
 
-typedef struct ByteState {
-    u8 pad00[0xC];
-    u8 c;
-    u8 d;
-    u8 e;
-} ByteState;
-
 extern struct {
     s32 value;
     s32 pad[2];
 } D_800814A0;
 
 /* Advances motion and byte state, flagging completion near the target or when the timer expires. */
-void advance_beldo_large_particle(ObjectState *obj, MotionVector *pos, ByteState *state)
+void advance_beldo_large_particle(ObjectState *obj, ObjectPosition *pos, SpriteFrameState *sprite)
 {
     s32 distance;
     s32 pos_coord;
@@ -58,9 +39,9 @@ void advance_beldo_large_particle(ObjectState *obj, MotionVector *pos, ByteState
     s32 accel_z;
     u16 remaining_time;
 
-    pos->x.value += obj->dx;
-    pos->y.value += obj->dy;
-    pos->z.value += obj->dz;
+    pos->x.v += obj->dx;
+    pos->y.v += obj->dy;
+    pos->z.v += obj->dz;
 
     velocity_x = obj->dx;
     accel_x = obj->ddx;
@@ -75,20 +56,20 @@ void advance_beldo_large_particle(ObjectState *obj, MotionVector *pos, ByteState
     *&obj->dy = velocity_y + accel_y;
     *&obj->dz = velocity_z + accel_z;
 
-    distance = obj->x - (pos_coord = pos->x.part.hi);
+    distance = obj->x - (pos_coord = pos->x.w.i);
     if (distance < 0) {
         distance = -distance;
     }
     if (distance < 0x10) {
         target_coord = obj->y;
-        pos_coord = pos->y.part.hi;
+        pos_coord = pos->y.w.i;
         distance = target_coord - pos_coord;
         if (distance < 0) {
             distance = -distance;
         }
         if (distance < 0x10) {
             target_coord = obj->z;
-            pos_coord = pos->z.part.hi;
+            pos_coord = pos->z.w.i;
             distance = target_coord - pos_coord;
             if (distance < 0) {
                 distance = -distance;
@@ -100,11 +81,11 @@ void advance_beldo_large_particle(ObjectState *obj, MotionVector *pos, ByteState
         }
     }
 
-    if (state->c < 0x80) {
-        channel_value = state->e + 8;
-        state->e = channel_value;
-        state->d = channel_value;
-        state->c = channel_value;
+    if (sprite->color.c.r < 0x80) {
+        channel_value = sprite->color.c.b + 8;
+        sprite->color.c.b = channel_value;
+        sprite->color.c.g = channel_value;
+        sprite->color.c.r = channel_value;
     }
 
     remaining_time = obj->timer - 8;

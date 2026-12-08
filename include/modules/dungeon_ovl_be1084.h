@@ -46,7 +46,7 @@ struct ObjectNodeHeader;
 
 
 
-extern void *allocate_list_node(s32, void *);
+extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Creates an offset effect and initializes its motion back toward the parent. */

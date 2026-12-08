@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -25,7 +26,7 @@ void move_particle_until_animation_ends(void *object_data, S_8081C8DC *motion, S
     motion->field8 += delta_z;
     advance_sprite_animation_and_textures(result);
     if (result->flags & 0x6000) {
-        *(u16 *)((u8 *)object_data - 2) |= NODE_REMOVE;
+        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

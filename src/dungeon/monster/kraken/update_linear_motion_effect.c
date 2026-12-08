@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "slus/imports.h"
@@ -25,7 +26,7 @@ void update_linear_motion_effect(EffectState *effect, VecState *motion, SpriteFr
     motion->z += motion->vz;
     advance_sprite_animation_and_textures(update_data);
     if ((s16)--effect->timer <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

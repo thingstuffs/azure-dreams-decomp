@@ -13,100 +13,27 @@
 #include "dungeon/item/actor_target.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-typedef struct Row_818E0800_S_818E0800_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} Row_818E0800_S_818E0800_1_pre;   /* the 0x14 bytes before object in func_8002401C, addressed as object[-1] */
-
-typedef struct Row_818E0800_S_818E0800_1 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-} Row_818E0800_S_818E0800_1;   /* object in func_8002401C */
-
-typedef struct Row_818E0800_S_818E0800_2 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    Fixed1616 unk_0C;
-    Fixed1616 unk_10;
-    Fixed1616 unk_14;
-} Row_818E0800_S_818E0800_2;
-
-typedef struct Row_818E0800_S_818E0800_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} Row_818E0800_S_818E0800_3;   /* base in func_8002401C */
-
 typedef struct Row_818E0800_S_818E0800_7 {
     u8 pad_00[0x4];
     void * unk_04;
 } Row_818E0800_S_818E0800_7;   /* page in func_8002401C */
 
-typedef struct Row_818E0800_S_818E0800_8 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} Row_818E0800_S_818E0800_8;   /* header in func_8002401C */
-
-typedef struct Row_818E0800_S_818E0800_10 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_818E0800_S_818E0800_10;
-
-typedef struct Row_818E0800_S_818E0800_12 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818E0800_S_818E0800_12;
-
-typedef struct Row_818E0800_S_818E0800_13 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} Row_818E0800_S_818E0800_13;
-
 typedef struct Row_818E0800_S_818E0800_14 {
     u16 unk_00;
 } Row_818E0800_S_818E0800_14;
 
-typedef struct Row_818E0800_S_818E0800_15 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} Row_818E0800_S_818E0800_15;
-
 /* Updates target-directed movement, spawns particles, and advances the effect state. */
-
-/* The particle transform copies both four-halfword vectors into its call record. */
-typedef struct {
-    s16 x, y, z, pad;
-} SpiralTransformVector;
 
 typedef struct SpiralingSpriteEffectBody {
     EntityRec *parent;
     u8 pad04[8];
-    SpiralTransformVector origin;
-    SpiralTransformVector angles;
+    SVECTOR origin;
+    SVECTOR angles;
     u8 pad1C[0x2C];
     s16 ticks;
     u8 pad4A[2];
     s16 unk_4C;
 } SpiralingSpriteEffectBody;
-
-typedef struct {
-    void *field0;
-    void *field4;
-    SpiralTransformVector field8;
-    SpiralTransformVector field10;
-    s16 field18;
-    s16 field1A;
-    u32 unused1C;
-} Row_818E0D94_CallRecord;
 
 typedef struct {
     u16 x;
@@ -116,10 +43,10 @@ typedef struct {
 } Row_818E0D94_OutputVector;
 
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */
-void *allocate_list_node(s32, void *);
+ObjectNodeHeader *allocate_list_node(s32, void *);
 void initialize_timed_motion_step(s32, s32);
 s32 get_spell_range(s16 entry_index);
 #include "dungeon/data.h"
-void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0800_2 *motion_arg, Row_818E0800_S_818E0800_10 *actor_state);
+void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *actor_state);
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

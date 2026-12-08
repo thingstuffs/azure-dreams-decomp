@@ -56,7 +56,7 @@ void *create_actor_status_panel(ActorRecord *owner)
     ObjectNodeHeader *panel;
     SpriteFrameState *transform;
     entity = owner;
-    panel = (ObjectNodeHeader *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    panel = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (panel != 0) {
         color_or_addr = 0x808080;
         transform = panel->sprite;
@@ -538,7 +538,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
     u8 tail_flags;
     u32 tail_field1c;
 
-    obj = (ObjectNodeHeader *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    obj = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (obj != NULL) {
         meta = obj->sprite;
         header = obj->position;

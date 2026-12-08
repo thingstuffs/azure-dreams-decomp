@@ -216,6 +216,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         if (!spell->busy) {
             g_dungeon_status.active_actor = 0;
             /* BYTES: The direct halfword access keeps the two flag stores in retail order. */
+            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             *((u16 *)spell - 1) |= NODE_REMOVE;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
         }

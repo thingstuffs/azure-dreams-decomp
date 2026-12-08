@@ -166,11 +166,6 @@ typedef struct {
     void *field_70;
     void *field_74;
 } ovl_1831370_81811B94_CleanupData;
-typedef struct {
-    u8 pad_00[0x1E];
-    u16 flags;
-    ovl_1831370_81811B94_CleanupData cleanup;
-} ovl_1831370_81811B94_CleanupObject;
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
 s32 func_8004DC14();
@@ -205,6 +200,6 @@ void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recor
 void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text);
 s32 allocate_menu_part_handle(void *object);
 void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner);
-void remove_selection_child_object(ovl_1831370_81811B94_CleanupObject *object);
+void remove_selection_child_object(ObjectNodeHeader *object);
 void update_text_editor_selection(ovl_1831370_8181140C_MenuState *menu);
 #endif

@@ -435,7 +435,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
                     {
 
                         target_direction = (actor->approach_direction
-                            + ((s32) (((S_800D92C0_1 *)(((int)primary_actor_record)))->unk_2A << 0x10) >> 0x19)) & 7;
+                            + ((s32) ((u16)primary_actor_record->facing << 0x10) >> 0x19)) & 7;
                         target_x = D_80082E80_initial.tile_x + (u16)dir_step_x[target_direction];
                         target_y = D_80082E80_initial.tile_y + (u16)dir_step_y[target_direction];
                     }
@@ -525,7 +525,7 @@ try_heading:
                     }
                     goto post_loop;
                 }
-                if ((check_entity_relation(actor, ((S_800D92C0_1 *)(((int)primary_actor_record)))->unk_58 + 0x20) << 0x10) != 0) {
+                if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
                     /* BYTES: reorg mostly_true_jump: LOOP_BEG before the join label decides a delay-slot fill (ledger/onetrip_loadbearing.jsonl: dungeon/func_800D3B60). */
                     do {
                         return;

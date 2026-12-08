@@ -63,18 +63,6 @@ typedef struct ExpandShrinkEffectBody {
 
 typedef void (*CL_CC5000_80170C24_Callback)(void *, void *, void *, void *);
 
-typedef struct CL_CC5000_80170C24_S_80170C24_0 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} CL_CC5000_80170C24_S_80170C24_0;   /* monster in func_8015EC24 */
-
 
 /* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
 
@@ -119,13 +107,6 @@ typedef struct CL_CC5000_8017102C_S_8017102C_2 {
     u8 pad_27[0x5];
     u8 *unk_2C;
 } CL_CC5000_8017102C_S_8017102C_2;   /* arg2 in func_8015F02C */
-
-typedef struct CL_CC5000_8017102C_S_8017102C_3 {
-    u8 pad_00[0x58];
-    s32 unk_58;
-    u8 pad_5C[0x3E];
-    u8 unk_9A;
-} CL_CC5000_8017102C_S_8017102C_3;   /* D_800814A8 in func_8015F02C */
 
 
 
@@ -284,11 +265,6 @@ typedef struct {
 
 /* Update an effect's color phases, burst, movement, and remaining lifetime. */
 
-typedef struct CL_CC5000_80174724_S_80C96F24_0 {
-    u8 pad_00[0xA4];
-    u16 unk_A4;
-} CL_CC5000_80174724_S_80C96F24_0;   /* arg0 in create_segmented_effect_rings_slot_d */
-
 
 
 
@@ -378,7 +354,7 @@ extern u8 block_slot_d_image_load_done;
 extern u8 block_slot_d_effect_load_done;
 extern s32 block_slot_d_replacement_source_word;
 extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/graphics.h"
 extern void initialize_timed_motion_step(s32, s32);
 extern s32 get_entity_effect_value(void *, s32);
@@ -461,7 +437,7 @@ void create_gray_fading_sprite_slot_d(void *unused_context, ObjectPosition *sour
 void draw_shaded_effect_quad_slot_d(RadialBandSegment *quad, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_d(void *point, ObjectPosition *position, SpriteFrameState *color);
 void update_flashing_effect_segment_slot_d(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *effect_param);
-void create_segmented_effect_rings_slot_d(CL_CC5000_80174724_S_80C96F24_0 *owner, ObjectPosition *origin, SpriteFrameState *entity);
+void create_segmented_effect_rings_slot_d(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *entity);
 void func_80162BE8(u8 *task, void *context, u8 *input);
 void update_block_replacement_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_block_floor_trap_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);

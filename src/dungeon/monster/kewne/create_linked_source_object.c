@@ -30,7 +30,7 @@ extern void func_801756D4(S807AF9A4 *data);
 void create_linked_source_object(ActorRecord *source_actor) {
     S_80175814_0 *createdObject;
 
-    createdObject = allocate_list_node(0x202, NODE_HEADER(source_actor));
+    createdObject = (S_80175814_0 *)allocate_list_node(0x202, NODE_HEADER(source_actor));
     if (createdObject != 0) {
         createdObject->unk_10 = &func_801756D4;
         createdObject->unk_20 = source_actor;

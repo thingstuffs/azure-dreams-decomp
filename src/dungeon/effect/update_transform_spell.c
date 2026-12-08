@@ -193,6 +193,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 4:
         if (spell->active == 0) {
             g_dungeon_status.active_actor = 0;
+            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             *((u16 *)spell - 1) |= 0x8000;
             D_800814A0 |= 0x8000;
         }

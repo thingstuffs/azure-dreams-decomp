@@ -745,6 +745,96 @@ class RefreshReviewedTests(unittest.TestCase):
         self.assertIn('no file declares the re-derived spelling for src/m/t.c', out)
 
 
+class RewordReviewedTests(unittest.TestCase):
+    """--reword-reviewed NAME --reason-file FILE: only the reason text of a reviewed row changes; a text naming a
+    declaration the row does not cite, or a file that does not exist, is refused and the row kept."""
+    ROW = dict(RefreshReviewedTests.ROW,
+               blocking=[dict(declaration='include/m/t.h', is_def=False, path='src/m/a.c', reason='pointer_kind',
+                              spelling='s32 probe(void *e, u8 x)')])
+    OTHER = dict(name='other', status='refused', floor_class='return_width', blocking=[],
+                 evidence=dict(tool='tools/typing/sig_solver.py'))
+
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = self.root = Path(holder.name)
+        for d in ('include/m/golem', 'src/m', 'src/item', 'ledger'):
+            (root / d).mkdir(parents=True)
+        (root / 'include/m/t.h').write_text('typedef int s32;\ntypedef unsigned char u8;\ns32 probe(void *e, u8 x);\n')
+        (root / 'include/m/golem/display.h').write_text('void *probe(void *e, s32 x);\n')
+        (root / 'src/m/a.c').write_text('#include "m/t.h"\nvoid g(void) { probe(0, 1); }\n')
+        (root / 'src/item/probe.c').write_text('void *probe(void *e, s32 x) { return e; }\n')
+        self.ledger = root / 'ledger/prototype_floors.jsonl'
+        self.ledger.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in (self.OTHER, self.ROW)))
+
+    def reword(self, text, name='probe'):
+        import contextlib
+        import io
+        (self.root / 'reason.txt').write_text(text)
+        before = self.ledger.read_text()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = V.main(['floors', '--root', str(self.root), '--reword-reviewed', name,
+                           '--reason-file', str(self.root / 'reason.txt')])
+        after = self.ledger.read_text()
+        rows = {json.loads(l)['name']: json.loads(l) for l in after.splitlines()}
+        return code, out.getvalue(), rows, before, after
+
+    def test_only_the_reason_changes_and_both_texts_are_printed(self):
+        code, out, rows, before, after = self.reword('The declaration in src/m/a.c\n still takes a byte.\n')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(rows['probe']['reason'], 'The declaration in src/m/a.c still takes a byte.')
+        self.assertEqual(dict(rows['probe'], reason=self.ROW['reason']), json.loads(json.dumps(self.ROW)))
+        self.assertIn('old reason: ' + self.ROW['reason'], out)
+        self.assertIn('new reason: The declaration in src/m/a.c still takes a byte.', out)
+        self.assertEqual(before.splitlines()[0], after.splitlines()[0])     # the other row byte-equal
+        self.assertEqual(V.reviewed(rows['probe']), ['arity_evidence', 'reason'])
+        # (h) of the integrity check: every path the reason cites exists
+        sys.path.insert(0, str(HERE.parent / 'lint'))
+        import ledger_integrity as I
+        self.assertEqual([p for p in I.CITED_PATH.findall(rows['probe']['reason']) if not (self.root / p).is_file()],
+                         [])
+
+    def test_a_declaration_the_row_does_not_cite_refuses(self):
+        code, out, _, before, after = self.reword('include/m/golem/display.h still declares an integer result.')
+        self.assertEqual(code, 2)
+        self.assertIn('include/m/golem/display.h is not a declaration site the row cites', out)
+        self.assertEqual(before, after)
+
+    def test_a_partition_site_is_not_a_cited_declaration(self):
+        # a partition lists sites that may accept the definition: naming one as a blocking declaration is refused
+        led = [json.loads(l) for l in self.ledger.read_text().splitlines()]
+        led[1]['partitions'] = [dict(accepts=['D'], sites=['include/m/golem/display.h'], spellings=[])]
+        self.ledger.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in led))
+        code, out, _, before, after = self.reword('include/m/golem/display.h still declares an integer result.')
+        self.assertEqual((code, before), (2, after))
+        self.assertIn('include/m/golem/display.h is not a declaration site the row cites', out)
+
+    def test_a_file_that_does_not_exist_refuses(self):
+        code, out, _, before, after = self.reword('include/m/gone.h still declares an integer result.')
+        self.assertEqual(code, 2)
+        self.assertIn('include/m/gone.h does not exist', out)
+        self.assertEqual(before, after)
+
+    def test_an_empty_text_and_an_unreviewed_row_refuse(self):
+        code, out, _, before, after = self.reword('  \n')
+        self.assertEqual((code, before), (2, after))
+        self.assertIn('the new text is empty', out)
+        code, out, _, before, after = self.reword('Return width.', name='other')
+        self.assertEqual((code, before), (2, after))
+        self.assertIn('the solver alone wrote this row', out)
+
+    def test_a_folder_word_of_an_uncited_declaration_is_noted(self):
+        code, out, rows, _, _ = self.reword('Golem and the t header still declare an integer result.')
+        self.assertEqual(code, 0, out)
+        self.assertIn('note probe: "golem" may name include/m/golem/display.h', out)
+
+    def test_reword_takes_no_solve_arguments(self):
+        with self.assertRaises(SystemExit):
+            V.main(['floors', '--root', str(self.root), '--reword-reviewed', 'probe', '--reason-file', 'x',
+                    '--decisions', 'd.json'])
+
+
 class FloorRecordTests(unittest.TestCase):
     def test_resolve_keeps_knr_classification(self):
         prev = dict(name='f', owner='include/a.h', status='partial', floor_class='knr_call', reason='K&R call',

@@ -7,16 +7,7 @@
 
    /* (void *)part_ptr in func_80158894 */
 
-typedef struct S_80158894_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_80158894_4;   /* (void *)actor_ptr in func_80158894 */
-
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern void register_node(void *, void *);
 extern s32 generate_random_value(void);
 struct ObjectNodeHeader;

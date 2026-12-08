@@ -159,7 +159,7 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
 #include "town/map.h"
 #include "engine/object.h"
 s32 check_four_vector_half_turn_gaps();
-extern void *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
 struct S_8008B23C_0;
 extern void ensure_packed_resource_list(struct S_8008B23C_0 *entries_in);
 void unlink_node_if_registered(void *block_data);

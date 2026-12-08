@@ -17,6 +17,7 @@ struct ResourceTransitionBody;
 #include "slus/window_choice_data.h"
 
 struct InputRecord;
+struct Rec_D_80081FDC;
 struct RECT;
 
 /* Data declarations. */
@@ -103,7 +104,7 @@ extern SpritePartCommand cursor_texture_template_3[];
 extern SpritePartCommand cursor_texture_template_4[];
 extern SpritePartCommand cursor_texture_template_5[];
 extern u8 cursor_variant_values[ ];
-extern u8 default_window_model_storage[ ];
+extern struct Rec_D_80081FDC default_window_model_storage;
 extern u8 default_window_node_storage[ ];
 extern char direct_load_resource_descriptor;
 extern s32 dispatch_entry_resource_values[ ];

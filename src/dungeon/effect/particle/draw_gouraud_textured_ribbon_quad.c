@@ -11,19 +11,6 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-typedef struct S_801663AC_2 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-    u8 pad_0C[0x3];
-    u8 unk_0F;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-} S_801663AC_2;   /* arg2 in draw_gouraud_textured_ribbon_quad */
-
    /* *(u8 **)D_80083160 in draw_gouraud_textured_ribbon_quad */
 
 
@@ -62,7 +49,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = ((S_801663AC_2 *)render_state)->unk_08;
+    texture = render_state->source;
     scratch->render_flags = render_state->flags;
     scratch->uv_u_start = texture[8];
     scratch->uv_v_start = texture[9];

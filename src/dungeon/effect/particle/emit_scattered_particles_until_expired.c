@@ -92,6 +92,7 @@ void emit_scattered_particles_until_expired(Entity *self, Position *origin, s32 
         u16 *global_count = emitted_effect_counter;
         u16 remaining_count;
 
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
         *((u16 *)self - 1) |= 0x8000;
         remaining_count = *global_count - 1;
         particle_object_flags |= 0x8000;

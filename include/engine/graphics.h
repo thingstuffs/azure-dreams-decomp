@@ -208,9 +208,9 @@ void copy_and_scale_screen_outline_points(void);
 void begin_transition_texture_read(unsigned char *task_state);
 
 /* init_orbit_motion_sprite.c */
-struct SineMotionEffectNode;
+struct ObjectNodeHeader;
 struct Controller;
-void init_orbit_motion_sprite(struct SineMotionEffectNode *object, struct Controller *owner);
+void init_orbit_motion_sprite(struct ObjectNodeHeader *object, struct Controller *owner);
 
 /* load_scene_texture_and_data.c */
 void load_scene_texture_and_data(s8 *status);

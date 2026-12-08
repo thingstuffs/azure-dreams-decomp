@@ -42,6 +42,6 @@ extern ObjectNodeHeader scene_object_list_anchor;
 extern void *registered_draw_callbacks[0x20];
 extern ObjectNodeHeader *registered_draw_objects[0x20];
 /* Returns pool storage containing this header and a flag-selected body. */
-void *allocate_flagged_object_node(int flags);
+ObjectNodeHeader *allocate_flagged_object_node(int flags);
 
 #endif

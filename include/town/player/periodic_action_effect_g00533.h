@@ -21,7 +21,7 @@ typedef struct S_800917EC_2 {
 } S_800917EC_2;
 
 #include "town/player/action_initializers.h"
-void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
+void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
 #include "town/player.h"
 void spawn_radial_effect_objects();
 extern u8 periodic_radial_effect_spread[];
@@ -29,6 +29,6 @@ extern s32 periodic_effect_position;
 extern u8 periodic_action_direction_frames;
 
 /* Functions defined in this translation unit. */
-void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, s32 context);
+void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

@@ -51,7 +51,7 @@ void *create_town_prop_graphic_object(struct TownPropPosition *position, void (*
 void *create_positioned_visual_object(struct TownPropPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index);
 
 /* update_player_spun_object.c */
-void update_player_spun_object(void *object, ObjectPosition *position, struct LitMeshSprite *rotation);
+void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *rotation);
 
 /* decrease_town_map_object_field_and_transition.c */
 void lower_town_map_object_value_to_input(struct S_8008BA44_0 *obj);

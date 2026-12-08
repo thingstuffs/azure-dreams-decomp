@@ -36,7 +36,7 @@ void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_h
  SpriteFrameState *sprite;
  ActorRecord *state;
  tile_x=attr_x; height=attr_height; tile_y=attr_y;
- object=allocate_list_node(0x112,&scene_object_list_anchor.next);
+ object=(E_80170854_SpawnObject *)allocate_list_node(0x112,&scene_object_list_anchor.next);
  saved_flags=flags;
  if(object) {
   actor=NODE_BODY(&object->header);
@@ -1903,7 +1903,7 @@ s32 select_actor_relation_state(ActorRecord *actor, ObjectPosition *primary_cont
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object) {
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
-        *(u16 *)((u8 *)state_data - 2) |= NODE_REMOVE;
+        NODE_HEADER(state_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

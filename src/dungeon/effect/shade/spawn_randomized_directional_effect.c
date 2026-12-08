@@ -12,11 +12,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_800D5DCC_3 {
-    s16 unk_00;
-    s16 unk_02;
-} S_800D5DCC_3;
-
    /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_randomized_directional_effect */
 
 #include "engine/node/allocation.h"
@@ -31,7 +26,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, 
     ObjectPosition *pos_y;
     ObjectPosition *velocity_x;
     ObjectPosition *velocity_y;
-    S_800D5DCC_3 *direction;
+    ActorDirectionStep *direction;
     FadeEffect *effect_state;
     ObjectNodeHeader *effect;
 
@@ -44,11 +39,11 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, 
             (u16)source->position->y.w.i;
         (effect->position)->z.w.i =
             (u16)source->position->z.w.i - 0x14;
-        direction = ((angle >> 7) & 0x1C) + (u8 *)actor_direction_step_pairs;
+        direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         pos_x = effect->position;
-        pos_x->x.w.i = (u16)pos_x->x.w.i + (direction->unk_00 * 0x10);
+        pos_x->x.w.i = (u16)pos_x->x.w.i + (direction->x * 0x10);
         pos_y = effect->position;
-        pos_y->y.w.i = (u16)pos_y->y.w.i + (direction->unk_02 * 0x10);
+        pos_y->y.w.i = (u16)pos_y->y.w.i + (direction->y * 0x10);
         effect->sprite->depth_bias = 6;
         (effect->position)->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;
@@ -57,10 +52,10 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, 
         (effect->position)->velocity_z.v =
             ((rand() & 0x7FFF) - 0x4000) << 5;
         velocity_x = effect->position;
-        velocity_x->velocity_x.v += direction->unk_00 * 0x160000;
+        velocity_x->velocity_x.v += direction->x * 0x160000;
         effect_state = NODE_BODY(effect);
         velocity_y = effect->position;
-        velocity_y->velocity_y.v += direction->unk_02 * 0x160000;
+        velocity_y->velocity_y.v += direction->y * 0x160000;
         effect_state->angle = angle;
         effect_state->remaining = 7;
         effect_state->total = 7;

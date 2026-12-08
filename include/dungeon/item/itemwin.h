@@ -74,7 +74,7 @@ extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
 extern u8 inventory_default_entry_data[];
 extern void SD_Call(s32 value);
-extern void install_mode_gated_callback(void *object);
+extern void install_mode_gated_callback(struct ObjectNodeHeader *object);
 extern s32 advance_index_with_single_wrap(s32 selection_step, s32 unk8, s32 value);
 extern u8 D_800789B8[9];
 extern s32 inventory_shared_entry_value;

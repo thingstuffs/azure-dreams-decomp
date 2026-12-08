@@ -11,7 +11,7 @@ s32 clear_paired_flags_and_install_handler(void) {
     S_800C0C48_0 *object;
 
     clear_paired_resident_flags();
-    object = allocate_flagged_object_node(0);
+    object = (S_800C0C48_0 *)allocate_flagged_object_node(0);
     if (object != NULL) {
         object->unk_10 = forward_context_value_options;
     }

@@ -4,6 +4,8 @@
 
 #include "common.h"
 
+struct ActorRecord;
+
 /* 58 independent 24-byte initial-stat records end at monster_native_trait_masks.
  * The bytes copied by init_monster_from_stats are not presumed padding. */
 typedef MonsterInitialStats EntityInitialStats;
@@ -41,7 +43,7 @@ void apply_actor_template_and_direction(struct S_800423C0_Obj *obj, s16 unused, 
 
 /* init_monster_from_stats.c */
 void func_80042640(void *obj, s16 monsterId);
-void init_monster_from_stats(void *obj, s16 monsterId);
+void init_monster_from_stats(struct ActorRecord *obj, s16 monsterId);
 
 /* is_frame_packet_arena_overflowed.c */
 short enqueue_audio_command(int value);

@@ -416,6 +416,22 @@ def operand_members(text, i):
 
     `(s16)p->a.b` gives [a, b]; `((S *)p)->f` gives [f] (the closing parenthesis of the
     cast's own group is crossed); `(u16)d[i]` and `(s16)award` give []."""
+    return operand_access(text, i)[1]
+
+
+POINTER_CAST = re.compile(r'\((?:(?:const|struct|union|enum|unsigned|signed|volatile))*[A-Za-z_]\w*\*+\)')
+
+
+def operand_access(text, i):
+    """(object, members, embedded) of the operand an operator ending at i applies to.
+
+    members as operand_members gives them; embedded are the members after the last `->`
+    (the chain inside one record).  object is the operand's text before its last `->` (the
+    pointer the record is reached through), or before its first `.` when it has no `->`,
+    squashed, with pointer casts and parentheses taken out: `(s16)p->a.b` gives
+    ('p', [a, b], [a, b]); `(s16)e->pos->z.w.i` ('e->pos', [pos, z, w, i], [z, w, i]);
+    `((S *)p)->f` ('p', [f], [f]); `(u16)d[i]` ('d[i]', [], []).  The same object spelled
+    the same way gives the same text; a renamed local or another spelling of one pointer does not."""
     n, depth = len(text), 0
     while i < n:
         while i < n and text[i].isspace():
@@ -434,12 +450,17 @@ def operand_members(text, i):
             break
     m = IDENT.match(text, i)
     if not m:
-        return []
+        return '', [], []
+    start, arrow, dot, after_arrow = m.start(), None, None, 0
     i, names = m.end(), []
     while i < n:
         while i < n and text[i].isspace():
             i += 1
         if text.startswith('->', i) or text.startswith('.', i):
+            if text.startswith('->', i):
+                arrow, after_arrow = i, len(names)
+            elif dot is None:
+                dot = i
             i += 2 if text.startswith('->', i) else 1
             while i < n and text[i].isspace():
                 i += 1
@@ -471,7 +492,9 @@ def operand_members(text, i):
                 i += 1
         else:
             break
-    return names
+    end = arrow if arrow is not None else dot if dot is not None else i
+    obj = re.sub(r'[()]', '', POINTER_CAST.sub('', squash(text[start:end])))
+    return obj, names, names[after_arrow:]
 
 
 def cast_targets(text, token, limit=None):
@@ -482,6 +505,33 @@ def cast_targets(text, token, limit=None):
             break
         out.append(operand_members(text, match.end()))
     return out
+
+
+def cast_operands(text, token, limit=None):
+    """[(object, embedded members)] for each occurrence of token (squashed) starting before limit."""
+    out = []
+    for match in token_pattern(token).finditer(text or ''):
+        if limit is not None and match.start() >= limit:
+            break
+        obj, _, embedded = operand_access(text, match.end())
+        out.append((obj, embedded))
+    return out
+
+
+def line_operands(lines, n, token, field=None):
+    """{(object, embedded members)} of the casts (token) on 1-based line n (a cast that ends the
+    line reads the next line); with field, only those whose member chain names it, when any does."""
+    if not 1 <= n <= len(lines):
+        return set()
+    found = {(obj, tuple(chain)) for obj, chain in
+             cast_operands(with_next(lines, n - 1), token, limit=len(lines[n - 1]))}
+    named = {item for item in found if field and field in item[1]}
+    return named or found
+
+
+def line_objects(lines, n, token, field=None):
+    """The objects of line_operands."""
+    return {obj for obj, _ in line_operands(lines, n, token, field)}
 
 
 def cast_fields(text, token):
@@ -850,7 +900,10 @@ def relocate(row, entries, texts, history=None, layouts=None):
     diff to the current text, onto a line that passes the field rule), 'history-renamed' (as
     history, but the line passes only through a proven rename: review), 'history+field' or
     'field' (nearest line holding the cast that passes the field rule) or 'gone' (no such
-    line left)."""
+    line left).  With a history anchor, a line is chosen only when its cast applies to an object
+    (operand_access) that the anchored casts applied to: a same-text cast of a same-named member
+    reached through another pointer is not the cited cast.  When only such lines pass the field rule
+    the entry is 'held': left as it is (stale, reported), neither moved nor marked gone."""
     cache = {}
     cited = set()
     for entry in row.get('retired_to_cast') or []:
@@ -877,7 +930,20 @@ def relocate(row, entries, texts, history=None, layouts=None):
             # The field rule never held on a commit; the newest version whose cited lines hold the
             # cast text still gives the git line offsets, which beat a text search from the old number.
             rev, old = history.anchor(path, numbers, token)
-        near = [i + 1 for i, t in enumerate(lines) if token in squash(t) and at(i + 1) in ACCEPTED]
+        # The objects the anchored casts applied to: a line moves only onto a cast of one of them
+        # (a same-text cast of the same member name on another pointer is another object's cast).
+        objects = set()
+        if old:
+            for n in numbers:
+                objects |= line_objects(old, n, token, row_field(row))
+
+        def same_object(line):
+            return not old or bool(line_objects(lines, line, token) & objects)
+
+        def at_same(line):
+            return at(line) if same_object(line) else None
+        near = [i + 1 for i, t in enumerate(lines) if token in squash(t) and same_object(i + 1)
+                and at(i + 1) in ACCEPTED]
 
         def free(n):
             return n is not None and (path, token, n) not in cited
@@ -887,7 +953,7 @@ def relocate(row, entries, texts, history=None, layouts=None):
             return min(pool, key=lambda n: (abs(n - target), n)) if pool else None
         found, how = [], 'history' if old else 'field'
         for n in numbers:
-            choice, target, cls = (map_line(history.diff(rev, path, old, lines), lines, n, token, at)
+            choice, target, cls = (map_line(history.diff(rev, path, old, lines), lines, n, token, at_same)
                                    if old else (None, n, None))
             if free(choice) and cls == 'renamed':
                 how = 'history-renamed'
@@ -900,6 +966,11 @@ def relocate(row, entries, texts, history=None, layouts=None):
             cited.add((path, token, choice))
             found.append(choice)
         if not found:
+            if old and any(token in squash(t) and at(i + 1) in ACCEPTED for i, t in enumerate(lines)):
+                # a cast with that text still passes the field rule, but on another spelling of the object (a
+                # renamed pointer, or another object): not gone, and not this entry's to take; it stays stale
+                out[entry] = (entry, 'held')
+                continue
             out[entry] = (' '.join(f'{path} {parsed["rest"].strip()} {GONE}'.split()), 'gone')
             continue
         location = f'{path}:{min(found)}' + (f',{max(found)}' if len(found) > 1 else '')

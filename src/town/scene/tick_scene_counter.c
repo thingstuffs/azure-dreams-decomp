@@ -13,17 +13,17 @@ s32 tick_scene_counter(void) {
     if (get_script_flag_mask(F_sbs11_pad37) != 0) {
         {
             Rec_D_80016000 *context;
-            TownTheaterEntry *entry;
+            TownEntryStatus *entry;
             context = town_scene_root;
-            entry = (TownTheaterEntry *)((context->entry_index << 3) + (unsigned long)context->event_data);
+            entry = (TownEntryStatus *)((context->entry_index << 3) + (unsigned long)context->event_data);
             entry->countdown -= 1;
         }
         result = 0;
         {
             Rec_D_80016000 *context;
-            TownTheaterEntry *entry;
+            TownEntryStatus *entry;
             context = town_scene_root;
-            entry = (TownTheaterEntry *)((context->entry_index << 3) + (unsigned long)context->event_data);
+            entry = (TownEntryStatus *)((context->entry_index << 3) + (unsigned long)context->event_data);
             if (entry->countdown == 0) {
                 clear_script_flag_bit(F_sbs11_pad37);
             }

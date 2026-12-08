@@ -16,7 +16,7 @@ struct TownPlayerRecord;
 #endif
 
 extern void initialize_actor_action_state();
-void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
+void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
 void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 
 
@@ -25,7 +25,7 @@ void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPos
     s16 sampled_value;
     u16 countdown;
     GameWork *state = &g_game_work;
-    s32 *samples;
+    struct TownVec **samples;
 
     resolve_collision_axis_order(entity);
     apply_velocity_friction(entity);

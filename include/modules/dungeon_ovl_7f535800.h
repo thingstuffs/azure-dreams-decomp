@@ -14,8 +14,8 @@ extern s32 D_80159014;
 extern u8 clown_slot_c_direction_frames[];
 extern u8 clown_slot_c_sleep_direction_frames[];
 
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern void set_or_clear_actor_status_slot();
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 

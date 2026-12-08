@@ -19,27 +19,7 @@
 #include "shared/tile_object.h"
 #include "dungeon/system.h"
 
-typedef struct S_81809800_0 {
-    u8 pad_00[0x26];
-    s16 unk_26;
-} S_81809800_0;   /* temp_v1 in func_80025014 */
 
-typedef struct S_81809800_1 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_81809800_1;
-
-
-
-typedef struct S_81809800_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_81809800_3;   /* temp_a2_base in func_80025014 */
-
-typedef struct S_81809800_4 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-} S_81809800_4;   /* temp_a2 in func_80025014 */
 
 
 
@@ -59,20 +39,10 @@ typedef struct S_80025170_0 {
 
 
 
-typedef struct S_8002520C_24 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_8002520C_24;
-
-typedef struct S_8002520C_25 {
-    u8 pad_00[0xB6];
-    s16 unk_B6;
-} S_8002520C_25;
-
 typedef struct S_8002520C_0 {
     u8 pad_00[0x8];
     void * unk_08;
-    void *side_slots[2];
+    ObjectNodeHeader *side_slots[2];
     void * unk_14;
     u8 pad_18[0x4];
     s16 unk_1C;
@@ -87,26 +57,10 @@ typedef struct S_8002520C_0 {
 
    /* state_base in func_8002520C */
 
-typedef struct S_8002520C_5_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_8002520C_5_pre;   /* the 0x14 bytes before dest in func_8002520C, addressed as dest[-1] */
-
 typedef struct S_8002520C_5 {
     u8 pad_00[0x96];
     s16 unk_96;
 } S_8002520C_5;   /* dest in func_8002520C */
-
-typedef struct S_8002520C_6 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_8002520C_6;   /* cell in func_8002520C */
-
-typedef struct S_8002520C_7 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_8002520C_7;   /* *var_v0_4 in func_8002520C */
 
 
 typedef struct S_8002520C_9 {
@@ -130,11 +84,6 @@ typedef struct S_8002520C_14 {
     u8 pad_00[0x45];
     s8 unk_45;
 } S_8002520C_14;   /* temp_s1_2 in func_8002520C */
-
-typedef struct S_8002520C_15 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_8002520C_15;   /* var_v1_4 in func_8002520C */
 
 typedef struct S_8002520C_16 {
     u8 pad_00[0xB6];
@@ -180,11 +129,6 @@ typedef struct S_80025A14_0 {
 
    /* template in func_80025A14 */
 
-typedef struct S_80025A14_4 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} S_80025A14_4;   /* p in func_80025A14 */
-
 /* Updates the object fade and selects its animation and render flags by direction. */
 
 typedef struct S_80025C94_0 {
@@ -214,98 +158,24 @@ typedef struct S_80025C94_1 {
 } S_80025C94_1;   /* temp_a3 in func_80025C94 */
 
 
-typedef struct S_80025C94_3 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 pad_0C[0xA];
-    s16 unk_16;
-} S_80025C94_3;   /* temp_s2 in func_80025C94 */
-
    /* temp_s5 in func_80025C94 */
 
-typedef struct S_80025C94_5 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xB];
-    u16 unk_1A;
-} S_80025C94_5;   /* temp_s3 in func_80025C94 */
-
-typedef struct S_80025C94_7_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80025C94_7_pre;   /* the 0x14 bytes before ((S_80025C94_0 *)temp_s0)->unk_58 in func_80025C94, addressed as ((S_80025C94_0 *)temp_s0)->unk_58[-1] */
-
-typedef struct S_80025C94_7 {
-    u8 pad_00[0x26];
-    s16 unk_26;
-} S_80025C94_7;
-
 /* Updates an object's fade and position, draws it, and restores its color. */
-
-typedef struct S_800260C8_4 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_800260C8_4;
-
-typedef struct S_800260C8_5 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_800260C8_5;
-
-typedef struct S_800260C8_6 {
-    u8 pad_00[0xB6];
-    s16 unk_B6;
-} S_800260C8_6;
-
-typedef struct S_800260C8_7 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_800260C8_7;
-
-typedef struct S_800260C8_0 {
-    u8 pad_00[0x26];
-    s16 unk_26;
-} S_800260C8_0;   /* temp_a2 in func_800260C8 */
-
-typedef struct S_800260C8_1 {
-    u8 pad_00[0x20];
-    void * unk_20;
-} S_800260C8_1;
-
-typedef struct S_800260C8_2 {
-    u8 pad_00[0x24];
-    s8 unk_24;
-    s8 unk_25;
-} S_800260C8_2;   /* temp_a0_2 in func_800260C8 */
-
-typedef struct S_800260C8_3 {
-    u8 pad_00[0x26];
-    s16 unk_26;
-} S_800260C8_3;   /* temp_a0_3 in func_800260C8 */
 
 /* Update the active index and reset the previous entry's state and offsets. */
 
 typedef MonsterFactory SpawnFunc;
 
 typedef struct S_80026190_0 {
-    void * unk_00;
+    S_8002520C_0 *unk_00;
     void * unk_04;
     u8 pad_08[0x14];
     s16 unk_1C;
     u8 pad_1E[0x8];
-    u16 unk_26;
+    s16 unk_26;
 } S_80026190_0;   /* owner in func_80026190 */
 
    /* status in func_80026190 */
-
-typedef struct S_80026190_2 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-} S_80026190_2;   /* early0 in func_80026190 */
 
 typedef struct S_80026190_3 {
     u8 pad_00[0xE];
@@ -318,16 +188,6 @@ typedef struct S_80026190_4 {
     u8 pad_14[0x64];
     void * unk_78;
 } S_80026190_4;   /* (void *)role_s1 in func_80026190 */
-
-typedef struct S_80026190_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x4];
-    void * unk_14;
-    u8 pad_18[0xE];
-    u16 unk_26;
-} S_80026190_5;   /* container in func_80026190 */
 
 typedef struct S_80026190_9 {
     u8 pad_00[0x1E];
@@ -470,7 +330,7 @@ typedef struct {
 void *create_selection_blink_sprite(s32 user_data);
 void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
 void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
-void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFrameState *sprite_arg);
+void update_preview_monster_fade(void *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 void update_selection_menu_controller(S_80026190_0 *owner);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {

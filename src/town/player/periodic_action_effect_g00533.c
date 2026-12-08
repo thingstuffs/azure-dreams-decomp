@@ -7,7 +7,7 @@
 #include "town/player/position.h"
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
-void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, s32 context) {
+void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 surface_height;
     s16 action_timer;
@@ -20,7 +20,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if ((surface_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(actor, position, context);
+            initialize_action_object(actor, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
@@ -47,11 +47,11 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
         accelerate_toward_input_angle(position);
         return;
     }
-    init_flagged_action_fallback(actor, position, context);
+    init_flagged_action_fallback(actor, position, sprite);
 }
 
 /* Resets the handler when state flags are set, then invokes the base handler. */
-void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, SpriteFlagsView *state) {
+void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state) {
     if (state->flags & 0x6000) {
         dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, handler_slot, state);
         handler_slot->action_callback = &update_actor_with_periodic_effect;

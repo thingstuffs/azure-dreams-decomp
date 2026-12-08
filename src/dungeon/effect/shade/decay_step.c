@@ -52,7 +52,7 @@ void advance_decaying_effect_state(void *effect_arg, ObjectPosition *state_data)
     effect->unk_32 = frames_left;
     effect->unk_08 = effect->unk_04.at00u.v;
     if ((frames_left << 16) <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

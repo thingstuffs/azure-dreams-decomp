@@ -22,7 +22,7 @@ void create_randomized_trail_particle(ObjectPosition *source) {
     ObjectPosition *motion;
     ProjectileObject *effect;
 
-    effect = allocate_flagged_object_node(0x136);
+    effect = (ProjectileObject *)allocate_flagged_object_node(0x136);
     if (effect != NULL) {
         effect->update_callback = D_800268DC;
         register_node(effect, project_sprite_chain);

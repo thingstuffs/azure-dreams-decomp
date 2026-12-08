@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/game_state.h"
+#include "shared/object_node.h"
 #include "shared/object_index_slots.h"
 
 #include "engine/message.h"
@@ -9,27 +10,19 @@
 #include "sdk/libc.h"
 #include "slus/window_node_list_data.h"
 
-typedef struct RuntimeTask {
-    u8 pad00[0x10];
-    void (*sync)(MessageWindowLinks *);
-    u8 pad14[0x0C];
-    MessageWindowLinks links;
-} RuntimeTask;
-
-
 /* Create the runtime task and initialize its shared state and blocks. */
 void initialize_message_window_runtime_task(void)
 {
-    RuntimeTask *task;
+    ObjectNodeHeader *task;
     MessageWindowLinks *links;
     ScriptController *controller;
     ScriptController *linked_controller;
     u8 *state_data;
     s32 index;
 
-    task = initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
-    links = &task->links;
-    task->sync = sync_message_window_state;
+    task = (ObjectNodeHeader *)initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
+    links = (MessageWindowLinks *)NODE_BODY(task);
+    task->update_callback = sync_message_window_state;
     links->controller = &runtime_script_state;
     links->window = &runtime_script_state.window;
 

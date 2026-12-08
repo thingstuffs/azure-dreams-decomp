@@ -1611,8 +1611,12 @@ def check_dungeon_startup_payload(group, data):
         raise ValueError('Dungeon startup menu upload differs from the expected command')
 
 
-def check_dungeon_graphics_payload(data, *, floor_package=False):
-    """Verify each source and destination for the reviewed Dungeon graphics lists."""
+def check_dungeon_graphics_payload(data, *, floor_package=False, allowed=(1, 2, 7, 8)):
+    """Verify each source and destination for the reviewed Dungeon graphics lists.
+
+    Command 1 decodes an image and uploads it, command 5 uploads an image stored raw, and commands 2, 7 and 8
+    upload palette rows (run_image_load_commands).
+    """
     record = struct.Struct('<HHIhhhh')
     commands = []
     first_source = len(data)
@@ -1622,7 +1626,7 @@ def check_dungeon_graphics_payload(data, *, floor_package=False):
         command, step = struct.unpack_from('<HH', data, cursor)
         if (command, step) == (0, 0):
             break
-        if command not in (1, 2, 7, 8) or step != record.size or cursor + step > first_source:
+        if command not in allowed or step != record.size or cursor + step > first_source:
             raise ValueError('invalid Dungeon graphics command')
         _, _, source, x, y, width, height = record.unpack_from(data, cursor)
         if not cursor + step + 4 <= source < len(data):
@@ -1642,9 +1646,12 @@ def check_dungeon_graphics_payload(data, *, floor_package=False):
     sources = sorted({source for _, source, *_ in commands} | {len(data)})
     next_source = dict(zip(sources, sources[1:]))
     for command, source, x, y, width, height in commands:
-        if command == 1:
-            if not (0 <= x < x + width <= 1024 and 0 <= y < y + height <= 512):
-                raise ValueError('Dungeon graphics image lies outside VRAM')
+        if command in (1, 5) and not (0 <= x < x + width <= 1024 and 0 <= y < y + height <= 512):
+            raise ValueError('Dungeon graphics image lies outside VRAM')
+        if command == 5:
+            if source + width * height * 2 > len(data):
+                raise ValueError('Dungeon graphics raw image lies outside its transfer')
+        elif command == 1:
             # The floor packages fill only half of each requested upload.
             decoded_size = width * height if floor_package else width * height * 2
             decoded, _ = decode(data[source:next_source[source]], decoded_size)
@@ -1658,6 +1665,71 @@ def check_dungeon_graphics_payload(data, *, floor_package=False):
             if (not 0 <= slot < 128 or not 0 < y <= (1024 - left) // 16
                     or source % 2 or source + y * 32 > len(data)):
                 raise ValueError('Dungeon graphics palette lies outside VRAM or its transfer')
+
+
+DISPATCH_FILE_LIST = 'dispatch_file_list_read'
+# Dispatch entries 2 and 3 share one record; load_dispatch_entry_files passes each descriptor of the record's
+# zero-terminated file list to file_load_com, which reads it to the GPU scratch buffer and runs the image command
+# list at its start (run_image_load_commands). Every captured session read the files of this list.
+DISPATCH_FILE_LIST_ENTRIES = (2, 3)
+DISPATCH_FILE_LIST_LIMIT = 16
+DISPATCH_FILE_READERS = {'load_dispatch_entry_files': TOWN_MAP_FILE_EXEC_READERS[2][1:], **DUNGEON_GRAPHICS_READERS}
+
+
+def dispatch_file_list_transfers(executable, volumes, read_slice):
+    """Follow the shared dispatch record to its file list and check each read and its image commands."""
+    read_span = executable_reader(executable)
+    for name, (address, size, digest) in DISPATCH_FILE_READERS.items():
+        check_reader(read_span(address, size), size, digest, name)
+
+    def read(address):
+        return struct.unpack('<I', read_span(address, 4))[0]
+
+    records = {read(TOWN_DISPATCH_RECORDS + 12 * entry + 4) for entry in DISPATCH_FILE_LIST_ENTRIES}
+    if len(records) != 1 or not all(records):
+        raise ValueError('dispatch entries no longer share one file list record')
+    files = read(records.pop() + 12)
+    spans = {}
+    for index in range(DISPATCH_FILE_LIST_LIMIT + 1):
+        descriptor = read(files + 4 * index)
+        if not descriptor:
+            break
+        if index == DISPATCH_FILE_LIST_LIMIT:
+            raise ValueError('dispatch file list has no terminator')
+        packed, lba = read(descriptor), read(descriptor + 4)
+        if packed & 0x7fffff or not packed >> 23:
+            raise ValueError('dispatch file list read does not go to the scratch buffer')
+        size = (packed >> 23) * SECTOR_BYTES
+        hits = [(family, (lba - first) * SECTOR_BYTES) for family, (first, length) in volumes.items()
+                if 0 <= (lba - first) * SECTOR_BYTES <= length - size]
+        if len(hits) != 1:
+            raise ValueError('dispatch file list read lies outside a single disc container')
+        family, start = hits[0]
+        check_dungeon_graphics_payload(read_slice(family, start, size), allowed=(1, 2, 5))
+        spans.setdefault(family, []).append([start, start + size])
+    if not spans:
+        raise ValueError('dispatch file list is empty')
+    return spans
+
+
+def dispatch_file_list_ranges(root, disc_root, executable, containers):
+    """{container: extents} of the dispatch file list reads, checked against the disc image and its files."""
+    disc_path = Path(os.environ.get('AZURE_CLEAN_DISC') or root / 'bin/Azure Dreams.bin')
+    with Disc(disc_path) as disc:
+        volumes = {family: disc.locate(name) for family, name in VOLUMES.items()}
+        if any(size != containers[family][0] for family, (_, size) in volumes.items()):
+            raise ValueError('resource disc directory differs from the registered containers')
+
+        def read_slice(family, start, size):
+            name = VOLUMES[family]
+            with (disc_root / FILES[name]).open('rb') as extracted:
+                extracted.seek(start)
+                data = extracted.read(size)
+            if len(data) != size or disc.slice(name, start, size) != data:
+                raise ValueError(f'{family}: resource read differs from the extracted disc bytes')
+            return data
+
+        return dispatch_file_list_transfers(executable, volumes, read_slice)
 
 
 def check_town_runtime_payload(data):

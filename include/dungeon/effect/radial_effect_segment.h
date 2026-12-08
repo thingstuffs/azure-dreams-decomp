@@ -10,7 +10,7 @@ typedef struct RadialEffectSegmentBody {
     s16 total_ticks;
     s16 segment_index;
     u8 pad_12[0x2];
-    void *origin_position;
+    struct ObjectPosition *origin_position;
     u8 pad_18[0x2C];
     s16 x[4];
     s16 y[4];

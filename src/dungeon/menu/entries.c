@@ -911,7 +911,7 @@ void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
     ObjectNodeHeader *obj;
     MenuPanelBody *sub;
 
-    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    obj = allocate_flagged_object_node(0);
     if (obj != 0) {
         sub = NODE_BODY(obj);
         if (allocate_menu_object_buffers(sub, 15) != 0) {

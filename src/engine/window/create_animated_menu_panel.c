@@ -21,7 +21,7 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
     s32 global_flags;
     s32 *global_page;
 
-    entity = allocate_flagged_object_node(0);
+    entity = (AnimatedMenuPanelNode *)allocate_flagged_object_node(0);
     if (entity != 0) {
         state = &entity->body;
         buffer_addr = allocate_node_body(0);

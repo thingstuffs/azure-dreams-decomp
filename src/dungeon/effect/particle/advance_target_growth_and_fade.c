@@ -203,7 +203,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     }
     if (actor->target != 0) {
         ObjectNodeHeader *impact_obj;
-        impact_obj = (ObjectNodeHeader *)allocate_list_node(0x201, &scene_object_list_anchor.next);
+        impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);
         if (impact_obj != 0) {
             u16 effect_y;
             u16 effect_z;

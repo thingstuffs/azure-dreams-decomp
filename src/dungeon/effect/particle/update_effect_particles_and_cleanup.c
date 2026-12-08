@@ -74,24 +74,6 @@ typedef struct S_818FF710_2 {
 
 
 
-typedef struct S_818FF710_27 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_818FF710_27;
-
-
-
-typedef struct S_818FF710_31_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_818FF710_31_pre;
-
-typedef struct S_818FF710_31 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_818FF710_31;
-
 typedef struct S_818FF710_32 {
     u8 pad_00[0x4];
     s16 unk_04;
@@ -187,7 +169,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ObjectPosition *second_position;
     ObjectPosition *third_position;
     ObjectPosition *fourth_position;
-    S_818FF710_27 *target_release_flags;
+    SpriteFrameState *target_release_sprite;
     ActorRecord *flight_target;
     ActorRecord *impact_target;
 
@@ -242,7 +224,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             target_pos_or_step = NODE_HEADER(flight_target)->position;
             effect->target_height = (s16) (target_pos_or_step->z.w.i
                 - (entity_height_offsets[flight_target->species] + 0x40));
-            origin = ((SpriteLinkPrefixView *)parent)[-1].sprite;
+            origin = NODE_HEADER(parent)->sprite;
             effect->next_tile_x = (s8) (origin->tile_x + dir_step_x[effect->direction]);
             effect->next_tile_y = (s8) (origin->tile_y + dir_step_y[effect->direction]);
             parent_tile = parent->unk_72;
@@ -322,7 +304,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 effect->timer = 0U;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 impact_target = parent->unk_60;
-                target_hit_flags = ((SpriteLinkPrefixView *)impact_target)[-1].sprite;
+                target_hit_flags = NODE_HEADER(impact_target)->sprite;
                 if ((u32) (impact_target->species - 0x33) >= 4U) {
                     target_hit_flags->flags = (u16) (target_hit_flags->flags | 0x800);
                     hit_target = parent->unk_60;
@@ -428,7 +410,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->scale_x = 0x1004;
             first_sprite->scale_y = 0x1004;
             first_sprite->offset_y = (s16) ((s32) (0
-                - entity_height_offsets[((S_818FF710_31 *)(parent->unk_60))->unk_13]) / 2);
+                - entity_height_offsets[((ActorRecord *)(parent->unk_60))->species]) / 2);
             first_sprite->color.c.b = 0x80;
             first_sprite->color.c.g = 0x80;
             first_sprite->color.c.r = 0x80;
@@ -599,8 +581,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if ((s16) release_tick < 0x1F) {
             return;
         }
-        target_release_flags = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_04;
-        target_release_flags->unk_14 = (u16) (target_release_flags->unk_14 & 0xF7FF);
+        target_release_sprite = NODE_HEADER(parent->unk_60)->sprite;
+        target_release_sprite->flags = (u16) (target_release_sprite->flags & 0xF7FF);
         released_target = parent->unk_60;
         released_target->velocity_z.v = (released_target->velocity_z.v & 0xFFEFFFFF);
         effect->state = 8;

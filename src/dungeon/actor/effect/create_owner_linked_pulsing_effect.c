@@ -79,7 +79,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         object_state->unk_08 = (u8) active_spell_parameters;
         object_state->unk_09 = (u8) ((S_800CB82C_5 *)(&active_spell_parameters))->unk_01;
         object_state->unk_60 = owner;
-        owner_map = ((SpriteLinkPrefixView *)owner)[-1].sprite;
+        owner_map = NODE_HEADER(owner)->sprite;
         object_state->unk_72 = (u8) owner_map->tile_x;
         object_state->unk_73 = (u8) owner_map->tile_y;
         object_state->unk_88 = source_state->ground_height;

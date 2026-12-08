@@ -14,7 +14,7 @@ struct TownPlayerRecord;
 
 
 extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, void *);
+extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_action_object_with_counter(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, ObjectPosition *,void *);

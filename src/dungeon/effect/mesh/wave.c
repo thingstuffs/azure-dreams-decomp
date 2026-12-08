@@ -948,11 +948,6 @@ extern Copy12 wave_projectile_ellipse_parameters;
 #include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);
 
-typedef struct ParentHead {
-    void * sprite;
-    u8 pad_04[0x10];
-} ParentHead;
-
 typedef struct ParentView {
     u8 pad_00[0x2A];
     u16 facing;
@@ -979,11 +974,6 @@ typedef struct ColorsView {
 typedef struct SelfChildView {
     u16 flags;
 } SelfChildView;
-
-typedef struct ParentLink {
-    u8 pad_00[0x13];
-    u8 species;
-} ParentLink;
 
 
 
@@ -1089,9 +1079,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         }
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
-            target_height = entity_height_offsets[((ParentLink *)target)->species];
+            target_height = entity_height_offsets[((ActorRecord *)target)->species];
             self->target_y = target_pos->z.w.i - (target_height >> 1);
-            parent_data = (SpriteFrameState *)((ParentHead *)parent)[-1].sprite;
+            parent_data = NODE_HEADER(parent)->sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
             self->tile_y = parent_data->tile_y
@@ -1200,9 +1190,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 position->x.w.i = target_pos->x.w.i;
                 position->y.w.i = target_pos->y.w.i;
                 position->z.w.i = target_pos->z.w.i
-                - entity_height_offsets[((ParentLink *)(parent->target.p))->species];
+                - entity_height_offsets[((ActorRecord *)(parent->target.p))->species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                flash = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                flash = allocate_flagged_object_node(0x212);
                 if (flash != 0) {
                     ((ParticleState *)NODE_BODY(flash))->unk_02 = 120;
                     flash->update_callback = tick_wave_effect_countdown;
@@ -1226,7 +1216,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     ((ParticleState *)NODE_BODY(flash))->anim = wave_target_flash_sprite_source;
                     flash_data->source = &((ParticleState *)NODE_BODY(flash))->anim;
                 }
-                impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                impact = allocate_flagged_object_node(0x212);
                 if (impact != 0) {
                     particle_state = NODE_BODY(impact);
                     index = 95;
@@ -1295,7 +1285,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if ((s16)ticks != 4) {
             return;
         }
-        impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        impact = allocate_flagged_object_node(0x212);
         if (impact != 0) {
             particle_state = NODE_BODY(impact);
             index = 95;
@@ -1354,7 +1344,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         ticks = self->timer + 1;
         self->timer = ticks;
         if (!((ticks & 3) != 0 || (s16)ticks >= 80)) {
-            impact = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+            impact = allocate_flagged_object_node(0x212);
             if (impact != 0) {
                 particle_state = NODE_BODY(impact);
                 particle_state->unk_02 = 20;

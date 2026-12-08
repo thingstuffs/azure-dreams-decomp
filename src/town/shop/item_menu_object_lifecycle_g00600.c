@@ -34,7 +34,7 @@ void * create_item_menu_object(s32 selector) {
         set_message_mode(1);
         call_message_mode_handler();
         result = create_item_menu_child_object(object);
-        ((S_800AE324_1 *)object)->unk_20 = result;
+        ((ItemMenuParameters *)state)->menu_object = result;
         if (result != 0) {
             result = create_floating_number_widget(object, 0x48, -0x5C);
             state->unk_08 = result;

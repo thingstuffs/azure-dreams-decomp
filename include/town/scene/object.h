@@ -112,7 +112,7 @@ extern u8 D_802430A8[12];
 extern u8 D_80243200[12];
 extern u8 D_802434B0[12];
 extern u8 colored_object_sprite_frames[];
-extern s32 D_80284434[];
+extern void *D_80284434[];
 extern u8 D_80288EE0[];
 extern u8 collection_actor_walk_frames[12];
 extern u8 D_80289334[12];

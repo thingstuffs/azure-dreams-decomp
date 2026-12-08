@@ -16,17 +16,8 @@ struct ObjectNodeHeader;
 
    /* part_b in func_80158854 */
 
-typedef struct S_80158854_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_80158854_4;   /* actor in func_80158854 */
-
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 extern void set_or_clear_actor_status_slot();
 extern u8 D_80158A28[];

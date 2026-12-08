@@ -14,13 +14,6 @@ struct ObjectPosition;
 #include "dungeon/effect/orbit_ring_spell.h"
 
 /* Applies a flag-adjusted stat increase to an eligible target and updates its state. */
-typedef struct {
-    u8 pad14[0x14];
-    u16 flags;
-    u8 pad1a[4];
-    s16 value;
-} Row_818A48C4_Func818A48C4Object;
-
 
 /* Creates and initializes an object with the supplied data and coordinates. */
 /* Increment the object counter and pass the low 32 bits of the value to the helper. */
@@ -40,18 +33,13 @@ typedef struct Row_818A4A64_S_818A4A64_2 {
 /* Creates an object, initializes its rendering state, and copies its position. */
 
 typedef struct Row_818A4B40_S_818A4B40_0 {
-    void * unk_00;
+    struct OrbitRingSpell *unk_00;
     u16 unk_04;
     u16 unk_06;
     u16 unk_08;
     u16 unk_0A;
     u16 unk_0C;
 } Row_818A4B40_S_818A4B40_0;
-
-typedef struct Row_818A4B40_S_818A4B40_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_818A4B40_S_818A4B40_1;   /* temp_v1 in func_80024340 */
 
 /* Advance the height offset, randomize position on wrap, and update the object. */
 
@@ -66,11 +54,6 @@ typedef struct Row_818A4CA0_S_818A4CA0_1 {
 
 
 /* Create a sprite effect at a random offset from the supplied position. */
-typedef struct Row_818A4E74_S_func_818A4E74_0 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_818A4E74_S_func_818A4E74_0;
-
 /* Increment the object counter and store a random remainder modulo 4096 in the target. */
 
 
@@ -83,7 +66,7 @@ extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"
 extern u8 randomly_rotated_effect_sprite_commands[];
 void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record);
-void animate_randomly_rotated_sprite(Row_818A48C4_Func818A48C4Object **source_ref, struct ObjectPosition *unused,
+void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused,
                    SpriteFrameState *target);
 void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
 void advance_counted_sprite_animation(void **object_ref, long long value);

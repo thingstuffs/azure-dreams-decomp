@@ -45,7 +45,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
         return 0;
     }
 
-    entity = ((SpriteLinkPrefixView *)body)[-1].sprite;
+    entity = NODE_HEADER(body)->sprite;
     node = create_central_and_child_effects(entity->tile_x,
                            entity->tile_y,
                            body->ground_height, 7, object_data->subtype);

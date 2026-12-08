@@ -20,7 +20,7 @@ typedef struct { u8 pad0[8]; s32 color; u8 padC[8]; u16 age; u8 pad16[0x1C]; u16
 
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
-void *allocate_list_node(s32, void *);
+struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 extern u8 D_80020000[];
 s32 random_sign(void);

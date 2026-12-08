@@ -14,7 +14,7 @@ ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index,
     ObjectNodeHeader *object;
     void *sprite;
 
-    object = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    object = allocate_flagged_object_node(0);
     state = NODE_BODY(object);
     if (object != 0) {
         if (prepare_menu_entries(state, 25) != 0) {

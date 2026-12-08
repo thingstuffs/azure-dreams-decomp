@@ -798,7 +798,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             return;
         }
         {
-            motion_or_child = allocate_flagged_object_node(0x212);
+            motion_or_child = (S_func_8190B2D0_4 *)allocate_flagged_object_node(0x212);
             if (motion_or_child != 0) {
                 child_object = motion_or_child;
                 child_data = ((ShuffledSpriteClearBody *)((u8 *)motion_or_child + 32));

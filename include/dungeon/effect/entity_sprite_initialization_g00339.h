@@ -21,7 +21,7 @@ typedef s32 M2C_UNK;
 extern void insert_node_before_primary_actor(struct ObjectNodeHeader *);
 #include "dungeon/effect/tracked_sprite.h"
 /* (void *)reg_s3 in create_actor_node_at_tile */
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern void register_node(void *, void *);
 
 

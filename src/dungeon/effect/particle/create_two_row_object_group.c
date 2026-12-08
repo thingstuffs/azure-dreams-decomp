@@ -484,7 +484,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
     do {
         effects_left = 3;
         do {
-            effect = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+            effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect != 0) {
                 effect->update_callback = callback;
                 visual = effect->sprite;
@@ -574,16 +574,8 @@ typedef struct
     s16 y;
     s16 z;
     s16 pad;
-}
-Vec16;
-typedef struct
-{
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-    Vec16 *p0;
-    Vec16 *p1;
+    SVECTOR *p0;
+    SVECTOR *p1;
     s32 pad10;
     s16 sx;
     s16 pad16;
@@ -616,8 +608,8 @@ extern s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *,
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
 s32 draw_fading_linked_quads(ViperTrailBody *item)
 {
-    Vec16 local_vertices[4];
-    Vec16 quad_vertices[4];
+    SVECTOR local_vertices[4];
+    SVECTOR quad_vertices[4];
     Transform transform;
     s32 projection_scratch;
     Dungeon *dungeon_copy;
@@ -642,21 +634,21 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
         s32 offset_phase;
         ViperTrailBody *current_item;
         ObjectNodeHeader *next_node;
-        local_vertices[1].x = left_x;
-        local_vertices[0].x = left_x;
+        local_vertices[1].vx = left_x;
+        local_vertices[0].vx = left_x;
         near_z = (-item->height) >> 1;
-        local_vertices[2].z = near_z;
-        local_vertices[0].z = near_z;
+        local_vertices[2].vz = near_z;
+        local_vertices[0].vz = near_z;
         right_x = left_x + ((u16) item->width);
-        local_vertices[3].x = right_x;
-        local_vertices[2].x = right_x;
+        local_vertices[3].vx = right_x;
+        local_vertices[2].vx = right_x;
         far_z = near_z + ((u16) item->height);
-        local_vertices[3].z = far_z;
-        local_vertices[1].z = far_z;
-        local_vertices[3].y = 0;
-        local_vertices[2].y = 0;
-        local_vertices[1].y = 0;
-        local_vertices[0].y = 0;
+        local_vertices[3].vz = far_z;
+        local_vertices[1].vz = far_z;
+        local_vertices[3].vy = 0;
+        local_vertices[2].vy = 0;
+        local_vertices[1].vy = 0;
+        local_vertices[0].vy = 0;
         quad_index = 0;
         current_item = item;
         z_phase = item->vertical.phase;
@@ -687,8 +679,8 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                 transform.x = (wave_value * current_item->horizontal.amplitude) >> 12;
                 transform.z = 0;
                 transform.y = 0;
-                transform.p0 = &transform.x;
-                transform.p1 = &transform.x;
+                transform.p0 = (SVECTOR *)&transform.x;
+                transform.p1 = (SVECTOR *)&transform.x;
                 transform.sx = current_item->facing;
                 transform.sy = current_item->x0 + (accum_x / current_item->count);
                 transform.sz = current_item->y0 + (accum_y / current_item->count);
@@ -702,18 +694,18 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                 vertex_0 = vertex_bytes;
                 vertex_2 = vertex_bytes + 16;
                 vertex_3 = vertex_bytes + 24;
-                quad_vertices[1].x = transform.x - (((s16) current_item->width) >> 1);
-                quad_vertices[0].x = quad_vertices[1].x;
-                quad_vertices[3].x = quad_vertices[0].x + current_item->width;
-                quad_vertices[2].x = quad_vertices[3].x;
-                quad_vertices[2].z = transform.z - (((s16) current_item->height) >> 1);
-                quad_vertices[0].z = quad_vertices[2].z;
-                quad_vertices[3].z = quad_vertices[2].z + current_item->height;
-                quad_vertices[1].z = quad_vertices[3].z;
-                quad_vertices[3].y = transform.y;
-                quad_vertices[2].y = quad_vertices[3].y;
-                quad_vertices[1].y = quad_vertices[2].y;
-                quad_vertices[0].y = quad_vertices[1].y;
+                quad_vertices[1].vx = transform.x - (((s16) current_item->width) >> 1);
+                quad_vertices[0].vx = quad_vertices[1].vx;
+                quad_vertices[3].vx = quad_vertices[0].vx + current_item->width;
+                quad_vertices[2].vx = quad_vertices[3].vx;
+                quad_vertices[2].vz = transform.z - (((s16) current_item->height) >> 1);
+                quad_vertices[0].vz = quad_vertices[2].vz;
+                quad_vertices[3].vz = quad_vertices[2].vz + current_item->height;
+                quad_vertices[1].vz = quad_vertices[3].vz;
+                quad_vertices[3].vy = transform.y;
+                quad_vertices[2].vy = quad_vertices[3].vy;
+                quad_vertices[1].vy = quad_vertices[2].vy;
+                quad_vertices[0].vy = quad_vertices[1].vy;
                 z_phase += current_item->vertical.phase_step;
                 vertex_1 = vertex_bytes + 8;
                 {

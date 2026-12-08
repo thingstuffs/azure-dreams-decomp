@@ -21,39 +21,39 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
     callback = fade_effect_and_spawn_textured_objects;
     base_color = 32;
     for (; segment < 16; segment++) {
-        NyuelEffectNode *entity;
+        ObjectNodeHeader *entity;
         NyuelEffectBody *sub;
         ObjectPosition *position;
         SpriteFrameState *prim;
         s32 angle;
         s32 next_angle;
         s16 radial_offset;
-        NyuelEffectNode *init_entity;
+        ObjectNodeHeader *init_entity;
         s32 lifetime;
         s32 unit_scale;
         u8 color_copy;
         s32 trig_angle;
         s32 trig_value;
 
-        entity = (NyuelEffectNode *)allocate_flagged_object_node(18);
+        entity = allocate_flagged_object_node(18);
         if (entity == 0) {
             continue;
         }
 
-        sub = &entity->body;
+        sub = NODE_BODY(entity);
         lifetime = 50;
         init_entity = entity;
         sub->lifetime = lifetime;
         sub->timer = source->action_timer;
-        entity->header.update_callback = callback;
-        register_node(&init_entity->header, project_sprite_chain);
+        entity->update_callback = callback;
+        register_node(init_entity, project_sprite_chain);
 
-        prim = entity->header.sprite;
+        prim = entity->sprite;
         prim->flags |= 0xC;
         prim->tpage_abr = base_color;
         prim->flags |= 0x80;
 
-        position = entity->header.position;
+        position = entity->position;
         position->x.v = origin->x.v;
         next_angle = (segment + 1) << 8;
         position->y.v = origin->y.v;
@@ -88,7 +88,7 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
         sub->corners[3][1] = radial_offset;
         sub->corners[1][1] = radial_offset;
 
-        prim = entity->header.sprite;
+        prim = entity->sprite;
         prim->color.c.r = base_color;
         color_copy = base_color;
         unit_scale = 4096;

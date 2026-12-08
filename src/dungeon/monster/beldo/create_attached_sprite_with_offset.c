@@ -23,7 +23,7 @@ typedef struct {
     s32 d;
 } Copy4;
 
-extern void *allocate_list_node();
+extern ObjectNodeHeader *allocate_list_node();
 extern s32 register_node();
 
 /* Creates an attached sprite object with copied appearance and an optional position offset. */

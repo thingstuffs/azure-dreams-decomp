@@ -16,21 +16,6 @@ typedef struct S_8001A044_1 {
 
    /* l1_v1 in build_object_set_and_select_lists */
 
-typedef struct S_8001A044_3 {
-    s32 unk_00;
-    void * unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    void * unk_10;
-} S_8001A044_3;
-
-typedef struct S_8001A044_4 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    u8 pad_08[0x8];
-    s32 unk_10;
-} S_8001A044_4;
-
 
 
 typedef struct S_8001A044_7 {
@@ -63,8 +48,8 @@ void build_object_set_and_select_lists(TownObjectSet *records, void *ost_w, void
     register s32 previous_group;
     s32 cdhd_cnt;
     register s32 record_index;
-    S_8001A044_3 *record;
-    S_8001A044_4 *direct_record;
+    TownObjectSet *record;
+    TownObjectSet *direct_record;
     register S_8001A044_8 *group_data;
     register S_8001A044_7 *lookup_entry;
     register TownResidentPage *data_page;
@@ -94,28 +79,28 @@ void build_object_set_and_select_lists(TownObjectSet *records, void *ost_w, void
                 group_bank = group_bank->unk_00;
                 group_entry = (void *)((u32)group_entry + (u32)group_bank);
                 if (group_entry->unk_0A != 0 || bank_bits != 0) {
-                    record = (void *)((u32)(record_index * 0x1C) + (unsigned long)records);
-                    if (record->unk_08 != 0) {
+                    record = (TownObjectSet *)((u32)(record_index * 0x1C) + (unsigned long)records);
+                    if (record->cd_header != 0) {
                         data_page->scene_root->unk_14 = record_index;
-                        variant_index = find_eligible_entry((TownObjectSet *)record, group_bits);
-                        updated_flags = (record->unk_00 & ~0xFF) |
+                        variant_index = find_eligible_entry(record, group_bits);
+                        updated_flags = (record->flags & ~0xFF) |
                                    (variant_index & 0xFF);
-                        record->unk_00 = updated_flags;
+                        record->flags = updated_flags;
                         next_object_set = populate_and_dispatch_entry_records(p,
                               (void *)((TownEventEntryValueView *)((variant_index * 0x10) +
-                                            (u8 *)record->unk_10))->value,
+                                            (u8 *)record->choices))->value,
                               updated_flags, record_index);
                         if ((next_object_set - 0x14) != p) {
                             find_masked_record_and_initialize(scene_object_image_data, record);
-                            record->unk_04 = p;
+                            record->object_record = (TownSpawnEntry *)p;
                             p = next_object_set;
                         }
                     } else {
-                        direct_record = (void *)((u32)(record_index * 0x1C) +
+                        direct_record = (TownObjectSet *)((u32)(record_index * 0x1C) +
                                                  (unsigned long)records);
-                        direct_record->unk_04 = p;
+                        direct_record->object_record = (TownSpawnEntry *)p;
                         p = populate_and_dispatch_entry_records(p,
-                            (void *)direct_record->unk_10, 0, record_index);
+                            direct_record->choices, 0, record_index);
                     }
                 }
                 record_index += 1;

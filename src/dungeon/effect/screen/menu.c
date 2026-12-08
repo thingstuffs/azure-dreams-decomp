@@ -518,28 +518,13 @@ void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *object, ObjectP
 
 
 
-typedef struct {
-    u8 pad0[2];
-    u16 start_x;
-    u8 pad4[2];
-    u16 start_y;
-    u8 pad8[2];
-    u16 start_z;
-    u8 padC[2];
-    s16 end_x;
-    s16 unk10;
-    s16 end_y;
-    s16 unk14;
-    s16 end_z;
-} FuncChild;
-
 /* Allocate and initialize a type-0x12 object with child and metadata values. */
 void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z,
                    FuncInput *input, SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     AttenuatingTrailBody *trail;
-    FuncChild *child;
+    ObjectPosition *child;
     u16 input_z;
     s32 signed_count;
 
@@ -547,14 +532,14 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
     if (object != NULL) {
         object->update_callback = attenuate_effect_scale_and_brightness;
         register_node(object, draw_linked_segment_aligned_quads);
-        child = (FuncChild *)object->position;
-        child->start_x = input->x;
-        child->start_y = input->y;
+        child = object->position;
+        child->x.w.i = input->x;
+        child->y.w.i = input->y;
         input_z = input->z;
-        child->end_x = child_x;
-        child->end_y = child_y;
-        child->end_z = child_z;
-        child->start_z = input_z;
+        child->velocity_x.w.i = child_x;
+        child->velocity_y.w.i = child_y;
+        child->velocity_z.w.i = child_z;
+        child->z.w.i = input_z;
         sprite = object->sprite;
         sprite->source = trail_source;
         sprite->scale_y = range_value;
@@ -1683,11 +1668,6 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
 
 
 void flag_nodes_with_callback_for_removal(s32 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                  /* extern */
-typedef struct S_8006DE24_Entry {
-    u8 pad[0x12];
-    u8 type;
-    u8 pad13;
-} S_8006DE24_Entry;
 
 /* Updates marked dungeon tiles for the selected entity, mode, and facing. */
 void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
@@ -1809,7 +1789,6 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         }
     }
 }
-/* Warning: struct S_8006DE24_Entry is not defined (only forward-declared) */
 
 typedef struct DungeonObject DungeonObject;
 struct DungeonObject {
@@ -2010,7 +1989,7 @@ void create_actor_linked_effect(ActorRecord *source_data) {
     ObjectNodeHeader *created_object;
     ActorLinkedParticleEffectBody *body;
 
-    created_object = (ObjectNodeHeader *)allocate_list_node(0x202, &NODE_HEADER(source_data)->next);
+    created_object = allocate_list_node(0x202, &NODE_HEADER(source_data)->next);
     if (created_object != 0) {
         body = NODE_BODY(created_object);
         created_object->update_callback = update_actor_linked_particle_effect;
@@ -2101,8 +2080,7 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
             s16 fade_ticks = ((u16) effect->count) - 1;
             effect->count = fade_ticks;
             if (fade_ticks < 0) {
-                u16 header_flags = ((u16 *) effect)[-1];
-                ((u16 *) effect)[-1] = header_flags | NODE_REMOVE;
+                NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
                 return;
             }

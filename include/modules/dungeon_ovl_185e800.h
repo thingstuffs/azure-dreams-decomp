@@ -10,7 +10,7 @@
 #include "shared/slus_callbacks.h"
 #include "sdk/rand.h"
 #include "dungeon/effect/sprite/landing_entries.h"
-void *allocate_list_node(s32, void *);
+struct ObjectNodeHeader *allocate_list_node(s32, void *);
 s32 get_spell_range(s16);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void register_node(void *, void *);

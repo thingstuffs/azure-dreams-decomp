@@ -34,7 +34,7 @@ void create_owner_offset_sprite_effect(S_81977D08_4 *owner, ObjectPosition *posi
     ObjectNodeHeader *effect;
     OwnerLinkedSpriteEffectBody *body;
 
-    effect = (ObjectNodeHeader *)allocate_list_node(0x212, &scene_object_list_anchor.next);
+    effect = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (effect != NULL) {
         void *sprite_data = &D_800DEB70;
 

@@ -126,7 +126,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
         particle_callback = &update_shrinking_effect_sprite;
         particle_texture = (S_func_81832800_7 *) &secondary_sprite;
         while (count >= 0) {
-            object = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
                 void *callback;
                 ObjectPosition *spawn_position;
@@ -257,7 +257,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
         ground_height = (s16) sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
             position->z.w.i - 0x30);
         do {
-            object = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
                 void *callback;
                 register_node(object, project_sprite_chain);
@@ -459,7 +459,7 @@ void update_homing_brightening_effect(void *effect_arg, struct ObjectPosition *p
     owner->unk_52 = (u16) (owner->unk_52 | 0x8000);
     advance_sprite_animation_and_textures(primitive);
     if ((u8) primitive->color.word >= 0x91U) {
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (((u16 *)effect)[-1] | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

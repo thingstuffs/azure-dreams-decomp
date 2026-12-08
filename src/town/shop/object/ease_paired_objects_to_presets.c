@@ -66,8 +66,8 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         item_index++;
     } while (item_index < 2);
     if (coords[0] > coords[second_index]) {
-        link_typed_list_node(&pair_state->source_menu->header, &pair_state->item_menu_object->header);
+        link_typed_list_node(pair_state->source_menu, &pair_state->item_menu_object->header);
     } else {
-        link_typed_list_node(&pair_state->item_menu_object->header, &pair_state->source_menu->header);
+        link_typed_list_node(&pair_state->item_menu_object->header, pair_state->source_menu);
     }
 }

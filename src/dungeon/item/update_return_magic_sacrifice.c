@@ -263,6 +263,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
         if ((get_entity_effect_value(effect->unk_00, STATUS_NO_TILE_OCCUPANCY) << 0x10) != 0) {
             unlink_entity_node(effect->unk_00);
             finished_object = effect->unk_00;
+            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
             /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
@@ -282,6 +283,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             update_map_cell_flags_with_item_limit(expired_x, expired_coord, tile_flags);
             unlink_entity_node(effect->unk_00);
             finished_object = effect->unk_00;
+            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
             /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */

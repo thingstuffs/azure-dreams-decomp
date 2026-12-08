@@ -35,7 +35,7 @@ void update_ground_timed_action(TownPlayerRecord *state, ObjectPosition *entity,
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((entity), sampled_value, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((entity), sampled_value, &position_query_scratch);
     }
     if (state->timer == 0) {
         dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, state, context);

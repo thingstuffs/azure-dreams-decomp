@@ -95,6 +95,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
     if ((ticks_left << 0x10) <= 0) {
         header = (u16 *)emitter - 1;
         z_offset = (s32)emitted_effect_counter;
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
         *header |= 0x8000;
         active_count = *(u16 *)z_offset - 1;
         particle_object_flags |= 0x8000;

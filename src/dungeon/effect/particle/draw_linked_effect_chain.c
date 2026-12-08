@@ -529,7 +529,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                     particle_callback = fade_and_rotate_effect_sprite;
                     origin_loop = &view_reference_entity;
                     do {
-                        task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                        task = allocate_flagged_object_node(0x212);
                         task_body = NODE_BODY(task);
                         effect = &task_body->prefix;
                         if (task != 0) {
@@ -566,7 +566,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
 
             if (entity->timer == 24) {
                 if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
-                    task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                    task = allocate_flagged_object_node(0x212);
                     task_body = NODE_BODY(task);
                     effect = &task_body->prefix;
                     if (task != 0) {
@@ -632,7 +632,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                             next_entity->path[2] = entity->z / 4 + (origin_path->z.w.i - entity->base[2]) / 2;
 
                             if (entity->timer == first_path_timer) {
-                                task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                                task = allocate_flagged_object_node(0x212);
                                 task_body = NODE_BODY(task);
                                 effect = &task_body->prefix;
                                 if (task != 0) {
@@ -671,7 +671,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                             }
 
                             if (entity->timer == 2) {
-                                task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                                task = allocate_flagged_object_node(0x212);
                                 task_body = NODE_BODY(task);
                                 effect = &task_body->prefix;
                                 if (task != 0) {
@@ -722,7 +722,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
 
                             saved_timer = entity->timer;
                             if (saved_timer == 1) {
-                                task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                                task = allocate_flagged_object_node(0x212);
                                 task_body = NODE_BODY(task);
                                 effect = &task_body->prefix;
                                 if (task != 0) {
@@ -772,7 +772,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
 
                                 rechecked_timer = entity->timer;
                                 if (rechecked_timer == saved_timer) {
-                                    task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                                    task = allocate_flagged_object_node(0x212);
                                     task_body = NODE_BODY(task);
                                     effect = &task_body->prefix;
                                     if (task != 0) {
@@ -826,7 +826,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
 
                                     saved_timer = entity->timer;
                                     if (saved_timer == rechecked_timer) {
-                                        task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                                        task = allocate_flagged_object_node(0x212);
                                         task_body = NODE_BODY(task);
                                         effect = &task_body->prefix;
                                         if (task != 0) {
@@ -935,7 +935,7 @@ loop_1:
             world = primary_actor_record;
             focus = world->target;
             if (focus != 0 && entity->timer == 1) {
-                task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+                task = allocate_flagged_object_node(0x212);
                 task_body = NODE_BODY(task);
                 effect = &task_body->prefix;
                 if (task != 0) {
@@ -977,7 +977,7 @@ loop_1:
                 g_dungeon_status.active_actor = 0;
                 linked_effect_chain_count[0] = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                *((u16 *)entity - 1) |= 0x8000;
+                NODE_HEADER(entity)->flags |= 0x8000;
                 D_800814A0[0].flags |= 0x8000;
                 break;
             }

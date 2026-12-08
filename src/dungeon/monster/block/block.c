@@ -1237,7 +1237,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
 
         entity->flags &= 0xF7FF;
         work->action_phase++;
-        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(0x212);
         if (effect != 0) {
             CB_80172BCC_S_func_80C953CC_6 *transform;
             ObjectPosition *node;

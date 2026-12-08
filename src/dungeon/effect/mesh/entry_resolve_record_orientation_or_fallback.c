@@ -52,19 +52,13 @@ typedef struct S_81976850_8 {
 
 
 
-typedef struct Vec16 {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec16;
-
 #include "dungeon/player/actor_sprite_sources.h"
 
 /* Follow the source, then brighten and move to the target over ten frames. */
 void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, void *visual_arg)
 {
     S_81976850_4 *visual = visual_arg;
-    Vec16 delta;
+    SVECTOR delta;
     SpriteFrameState *source;
     MovingPosition *source_pos;
     S_81976850_5 *target_pos;
@@ -96,9 +90,9 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
             motion->z.w.i = source_z;
 
             if (!(source->flags & 0x8000)) {
-                motion->x.w.i = (u16)((u16)(motion->x.w.i) + (delta.x));
-                motion->y.w.i = (u16)((u16)(motion->y.w.i) + (delta.y));
-                motion->z.w.i = (u16)((u16)(motion->z.w.i) + (delta.z));
+                motion->x.w.i = (u16)((u16)(motion->x.w.i) + (delta.vx));
+                motion->y.w.i = (u16)((u16)(motion->y.w.i) + (delta.vy));
+                motion->z.w.i = (u16)((u16)(motion->z.w.i) + (delta.vz));
             } else {
                 motion->z.w.i = source_z - 0x20;
             }
@@ -131,9 +125,9 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
                 &reference_tile_object,
                 &delta,
                 0) != 0) {
-            motion->velocity_x.v += delta.x << 16;
-            motion->velocity_y.v += delta.y << 16;
-            motion->velocity_z.v += delta.z << 16;
+            motion->velocity_x.v += delta.vx << 16;
+            motion->velocity_y.v += delta.vy << 16;
+            motion->velocity_z.v += delta.vz << 16;
         }
 
         motion->x.v +=
@@ -155,7 +149,7 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;
             motion->z.v = motion->velocity_z.v;
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

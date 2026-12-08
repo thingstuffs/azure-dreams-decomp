@@ -24,7 +24,7 @@ void initialize_player_data_reference(struct TownPlayerRecord *record, struct Ob
 
 /* Phase-specific names of the existing linked-value and flag helpers. */
 
-void set_no_op_scene_handler(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, void *unused_context);
+void set_no_op_scene_handler(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 void initialize_threshold_interaction_action(TownPlayerRecord *record, struct ObjectPosition *unused_entity, s32 unused_context);
 
@@ -61,7 +61,7 @@ void correct_fixed_point_value_at_boundaries(ObjectPosition *value);
 struct MovingCollider;
 s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
 void init_approach_record(struct TownPlayerRecord *record, ObjectPosition *setup_value, struct SpriteFrameState *init_context);
-void initialize_scene_action_record(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_scene_action_record(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
 void initialize_timed_scene_action(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *setup_value);
 void apply_velocity_friction(ObjectPosition *record);
 void noop_player_scene_action(void);
@@ -156,7 +156,7 @@ extern s32 D_80110EC0;
 extern u8 player_block_value_script[];
 extern s32 player_target_y_bases[3];
 
-void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectPosition *context, SpriteFlagsView *state);
+void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state);
 
 void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, struct SpriteFrameState *sprite);
 

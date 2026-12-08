@@ -35,6 +35,6 @@ int find_highest_surface_within_range(int world_x, int world_y, short height);
 int find_highest_valid_cell_height(int world_x, int world_z, int world_y);
 int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height, void **plane_out);
 short find_smallest_surface_x_across_tiles(int query_x, int query_y, int query_z);
-int sign_of_q12_dot_product(int recordTableAddress, int recordIndexOrCoefficient, int componentsOrSum);
+int sign_of_q12_dot_product(int recordTableAddress, int recordIndexOrCoefficient, short *weights);
 
 #endif

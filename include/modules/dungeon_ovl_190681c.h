@@ -48,7 +48,7 @@ typedef struct Row_818E6F98_DungeonState {
 
 
 /* Queues a textured quad at the supplied world position. */
-void *allocate_list_node(s32, void *);
+ObjectNodeHeader *allocate_list_node(s32, void *);
 void register_node(void *, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 get_spell_range(s16 entry_index);

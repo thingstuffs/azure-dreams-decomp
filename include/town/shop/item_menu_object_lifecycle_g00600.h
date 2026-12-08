@@ -21,13 +21,7 @@ typedef struct S_800AE324_0 {
     s32 unk_74;
 } S_800AE324_0;
 
-/* state in create_item_menu_object */
-typedef struct S_800AE324_1 {
-    u8 pad_00[0x20];
-    ItemMenuObjectNode *unk_20;
-} S_800AE324_1;
-
-extern void *allocate_list_node(s32 flags, s32 list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, s32 list_head);
 #include "slus.h"
 extern s32 func_800B0718(void);
 extern void *create_floating_number_widget(void *setup_value, s32 x, s32 y);

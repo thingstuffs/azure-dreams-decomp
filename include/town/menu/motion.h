@@ -63,6 +63,6 @@ void draw_textured_sprite_quad(void *sprite, struct ObjectPosition *position);
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* Animated menu ring callback installed by its object creator. */
-void initialize_animated_menu_ring(MenuRingAnimationState *state);
+void initialize_animated_menu_ring(MenuRingAnimationState *state, struct ObjectPosition *unused);
 
 #endif

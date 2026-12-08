@@ -7,23 +7,10 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "dungeon/item_callbacks_api.h"
-
-typedef struct EffectState EffectState;
-
-struct EffectState {
-    s16 type;
-    u16 count;
-    s8 pad_04[0x0c];
-    u16 phase;
-    s16 max;
-    s16 current;
-    s16 angle;
-    s16 mode;
-    ObjectPosition *work; /* the emitter source position (create_timed_paired_particle_emitter -> tick_paired_particle_emitter) */
-};
+#include "dungeon/item/effect.h"
 
 /* Updates effect brightness, paired color values, and motion through three stages. */
-void animate_orbiting_effect_particle(EffectState *state, ObjectPosition *work, SpriteFrameState *color) {
+void animate_orbiting_effect_particle(OrbitingParticleBody *state, ObjectPosition *work, SpriteFrameState *color) {
     s16 stage;
 
     stage = state->type;

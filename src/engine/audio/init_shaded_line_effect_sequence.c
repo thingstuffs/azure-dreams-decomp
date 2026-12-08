@@ -14,16 +14,16 @@
 extern void init_shaded_line_effect(void *a0, s16 a1);
 
 /* Initializes the entity state and sub-object, creates up to 16 slots, and initializes the global table. */
-void init_shaded_line_effect_sequence(CdCueSequenceNode *entity, void *owner)
+void init_shaded_line_effect_sequence(ObjectNodeHeader *node, void *owner)
 {
     CdCueSequenceBody *body;
     s32 slot_index;
 
-    void *slot;
+    ObjectNodeHeader *slot;
 
     slot_index = 0;
-    body = &entity->body;
-    entity->header.update_callback = play_timed_animation_sequence;
+    body = (CdCueSequenceBody *)NODE_BODY(node);
+    node->update_callback = play_timed_animation_sequence;
     body->owner = owner;
     body->state = 0;
     body->timer = 0;
@@ -32,7 +32,7 @@ void init_shaded_line_effect_sequence(CdCueSequenceNode *entity, void *owner)
     body->frame = (CdCueSequenceFrame *)&sixteen_sprite_sequence_source;
 
     do {
-        slot = allocate_list_node(0x212, &entity->header.next);
+        slot = allocate_list_node(0x212, &node->next);
         if (slot != 0) {
             init_shaded_line_effect(slot, (s16)slot_index);
             body->children[slot_index] = slot;

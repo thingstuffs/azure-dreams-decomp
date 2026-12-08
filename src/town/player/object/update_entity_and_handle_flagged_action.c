@@ -12,27 +12,27 @@
 
 extern s32 init_button_transition_action();
 /* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
-void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite) {
+void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *global_state;
     u16 ticks_left;
 
     global_state = &g_game_work;
     previous_action = record_arg->action_callback;
-    dispatch_actor_interaction_actions(record_arg, context, sprite);
+    dispatch_actor_interaction_actions(record_arg, position, sprite);
     if (previous_action == record_arg->action_callback) {
         if (global_state->buttons & 0x80) {
-            clear_object_velocity(context);
-            sync_collision_motion_xyz(context);
+            clear_object_velocity(position);
+            sync_collision_motion_xyz(position);
             if (create_item_menu_unless_minigame((u8 *)record_arg - 0x20) != 0) {
-                initialize_shared_scene_data(record_arg, context, sprite);
+                initialize_shared_scene_data(record_arg, position, sprite);
                 return;
             }
         } else {
             ticks_left = record_arg->timer - 1;
             record_arg->timer = ticks_left;
             if ((ticks_left << 0x10) <= 0) {
-                init_button_transition_action(record_arg, context, sprite);
+                init_button_transition_action(record_arg, position, sprite);
             }
         }
     }

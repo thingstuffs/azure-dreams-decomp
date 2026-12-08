@@ -16,12 +16,12 @@ typedef struct dungeon_return_magic_object {
 } ReturnMagicAscentBody;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct EffectState;
+struct OrbitingParticleBody;
 struct ObjectPosition;
 struct RadialParticleBurstBody;
 struct SpriteFrameState;
 void advance_or_block_fading_record(struct RadialParticleBurstBody *state, struct ObjectPosition *motion, struct SpriteFrameState *record);
-void animate_orbiting_effect_particle(struct EffectState *state, struct ObjectPosition *work, struct SpriteFrameState *color);
+void animate_orbiting_effect_particle(struct OrbitingParticleBody *state, struct ObjectPosition *work, struct SpriteFrameState *color);
 void update_return_magic_ascent(ReturnMagicAscentBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *effect);
 
 #endif

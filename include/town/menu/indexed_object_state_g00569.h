@@ -8,7 +8,7 @@
 #include "shared/dungeon_effect_views.h"
 #include "shared/object_payload.h"
 
-extern void *allocate_list_node(s32, ObjectNodeHeader **);
+extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 extern u8 D_800A34E0[];
 extern u8 D_800A3508[];
 

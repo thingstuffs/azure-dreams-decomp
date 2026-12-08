@@ -11,27 +11,10 @@
 #include "dungeon/item_callbacks_api.h"
 #include "dungeon/item/effect.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 stage_timer;
-    u8 pad4[8];
-    u16 fieldC;
-    u16 fieldE;
-    u8 pad10[2];
-    s16 max_radius;
-    u8 pad14[2];
-    u16 orbit_angle;
-    s16 particle_mode;
-    u8 pad1A[2];
-    void *field1C;
-} FuncSub;
-
-
-
 /* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */
 void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
     s32 effect_index;
-    FuncSub *effect_state;
+    OrbitingParticleBody *effect_state;
     ObjectNodeHeader *effect_item;
     SpriteFrameState *effect_block;
     ObjectPosition *effect_pos;
@@ -57,20 +40,20 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
             effect_item->update_callback = effect_def;
             effect_state = NODE_BODY(effect_item);
             register_node(effect_item, project_sprite_chain);
-            effect_state->max_radius = (random_values[0] & 0xF) + 0x10;
-            effect_state->orbit_angle = random_values[1];
+            effect_state->max = (random_values[0] & 0xF) + 0x10;
+            effect_state->angle = random_values[1];
             source_pos = source->data;
             effect_pos = effect_item->position;
             x = source_pos->x.w.i;
             effect_pos->x.w.i = x;
-            effect_state->fieldC = x;
+            effect_state->source_x = x;
             y = source->data->y.w.i;
             effect_pos->y.w.i = y;
-            effect_state->fieldE = y;
+            effect_state->source_y = y;
             source_meta = source->meta;
             effect_pos->z.w.i = source->data->z.w.i - *(u8 *)(source_meta->species + (s32)height_offsets)
                 - (random_values[2] & 0xF);
-            effect_state->field1C = source->data;
+            effect_state->work = source->data;
             effect_block = effect_item->sprite;
             effect_block->flags = 0xC;
             effect_block->source = tile_data;
@@ -79,8 +62,8 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
             } else {
                 effect_block->tpage_abr = 0x60;
             }
-            effect_state->stage_timer = 8;
-            effect_state->particle_mode = effect_index;
+            effect_state->count = 8;
+            effect_state->mode = effect_index;
         }
         effect_index -= 1;
     } while (effect_index >= 0);
@@ -89,9 +72,7 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
         remaining = source->count - 1;
         source->count = remaining;
         if ((remaining << 0x10) <= 0) {
-            u16 *source_flags;
-            source_flags = (u16 *)source - 1;
-            *source_flags = *source_flags | 0x8000;
+            NODE_HEADER(source)->flags |= 0x8000;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         }

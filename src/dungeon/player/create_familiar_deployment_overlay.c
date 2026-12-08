@@ -22,7 +22,7 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
     FamiliarDeploymentOverlayBody *effect_state;
     ObjectPosition *position;
 
-    effect = (ObjectNodeHeader *)allocate_list_node(0x310, &owner_node->next);
+    effect = allocate_list_node(0x310, &owner_node->next);
     if (effect != NULL) {
         position = effect->position;
         effect->update_callback = &dungeon_familiar_deploy_update_address;

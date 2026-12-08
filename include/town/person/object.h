@@ -53,7 +53,7 @@ void clear_object_slot_and_run_callbacks(TownObjectRecord *object, ObjectPositio
 void create_person_object(void);
 
 /* finalize_transform_object_or_callback.c */
-void finalize_transform_object_or_callback(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void finalize_transform_object_or_callback(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* forward_object_setup_arguments.c */
 void forward_object_setup_arguments(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *update_data);

@@ -26,17 +26,12 @@ typedef struct BouncingPickupAfterHitObject {
     /* 0x54 */ s16 denomination;
 } BouncingPickupAfterHitObject;
 
-/* Body of a timed-sound node. The creator's node view is TimedSoundNode below. */
+/* Body of a timed-sound node, created by create_timed_sound behind the node header. */
 typedef struct TimedSoundObject {
     /* 0x00 */ u8 pad_00[0x50];
     /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;
 } TimedSoundObject;
-
-typedef struct TimedSoundNode {
-    ObjectNodeHeader header;
-    TimedSoundObject body;
-} TimedSoundNode;
 
 /* State and countdown for the slot-machine image animation. */
 typedef struct MinigameImageAnimationObject {
@@ -184,7 +179,6 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
 struct EffectPhaseTimer16;
 void create_eight_linked_scene_sprites(struct TownCollectionSequence *owner);
 void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
-void create_paired_vector_color_effect(void *effect_param, struct CollectionLineVector *vectors, void *colors, struct TownCollectionSequence *sub_param);
 void load_race_track_resource(void);
 void load_town_resource(void);
 void load_minigame_module(void);

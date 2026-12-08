@@ -20,7 +20,7 @@ void invoke_handler_when_countdown_expires(struct TownPlayerRecord *state, struc
 void accelerate_toward_input_keep_speed(struct ObjectPosition *object);
 void set_player_y_and_sync_collision(struct ObjectPosition *record, int initial_value);
 void set_player_x_and_sync_collision(struct ObjectPosition *record, int initial_value);
-void init_player_halfway_move_action(struct TownPlayerRecord *object, struct ObjectPosition *context, void *ptr2);
+void init_player_halfway_move_action(struct TownPlayerRecord *object, struct ObjectPosition *context, struct SpriteFrameState *sprite);
 void advance_coordinates_toward_target(struct TownPlayerRecord *state, struct ObjectPosition *position);
 void bind_default_data_and_clear_record(struct TownPlayerRecord *object, struct ObjectPosition *forwarded_arg);
 void clear_record_and_set_next_handler(struct TownPlayerRecord *object, struct ObjectPosition *setup_arg);
@@ -30,9 +30,9 @@ void tick_countdown_or_advance_cursor(struct TownPlayerRecord *countdown_state, 
 int query_lower_bound_with_x_offset(struct ObjectPosition *input_pos);
 int get_probe_min_result(struct ObjectPosition *input_pos);
 short get_probe_max_result(struct ObjectPosition *input);
-void initialize_indexed_object_state(TownPlayerRecord *object, struct ObjectPosition *context, void *ptr2);
-void interpolate_actor_height_until_timeout(struct TownPlayerRecord *state, struct ObjectPosition *motion, void *context);
-void update_airborne_object_until_ground(struct TownPlayerRecord *context, struct ObjectPosition *object, void *update_data);
+void initialize_indexed_object_state(TownPlayerRecord *object, struct ObjectPosition *context, struct SpriteFrameState *sprite);
+void interpolate_actor_height_until_timeout(struct TownPlayerRecord *state, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_airborne_object_until_ground(struct TownPlayerRecord *context, struct ObjectPosition *object, struct SpriteFrameState *sprite);
 
 extern s32 player_halfway_move_direction_frames;
 #endif

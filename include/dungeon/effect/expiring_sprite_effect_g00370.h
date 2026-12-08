@@ -22,16 +22,6 @@ typedef struct S_800D6AD4_5 {
     s16 unk_34;
 } S_800D6AD4_5;
 
-typedef struct S_800D6C18_1 {
-    u8 pad_00[0x14];
-    u32 unk_14;
-} S_800D6C18_1;
-
-typedef struct S_800D6C18_2 {
-    u8 pad_00[0x14];
-    Fixed1616 unk_14;
-} S_800D6C18_2;
-
 /* arg1 in update_expiring_sprite_effect */
 /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_offset_sprite_effect */
 
@@ -39,6 +29,6 @@ typedef struct S_800D6C18_2 {
 
 /* Functions defined in this translation unit. */
 void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 x_offset, s16 y_offset, s32 z_offset, s32 motion_scale);
-void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2 *size_state);
+void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state);
 
 #endif

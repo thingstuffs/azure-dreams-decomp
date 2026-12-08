@@ -57,7 +57,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         }
     } else {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            set_height_and_slope_velocity((position), ground_height, (struct TownVec * *)(&position_query_scratch));
+            set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
         }
     }
     if ((input->pressed_buttons) & 0x10) {

@@ -9,8 +9,8 @@
 #include "town/player/object/entity_record_fields.h"                     /* extern */
 
 /* Initialize the record, assign its handler and count, and apply the setup value. */
-void init_tick_countdown_record(TownPlayerRecord *record, ObjectPosition *position, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, ptr2);
+void init_tick_countdown_record(TownPlayerRecord *record, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, sprite);
     record->sub_callback = &tick_countdown_and_initialize_target;
     record->timer = 0x10;
     clear_object_velocity(position);

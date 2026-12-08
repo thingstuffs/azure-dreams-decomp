@@ -80,13 +80,13 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     set_packed_2bit_flag(0x3D, root_part);
     set_packed_2bit_flag(0x3E, root_part);
 
-    object = allocate_list_node(1, &scene_object_list_anchor.next);
+    object = (TownObject *)allocate_list_node(1, &scene_object_list_anchor.next);
     if (object != 0) {
         root_part = &object->part;
         object->callback = update_collection_cutscene_step;
     }
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = (TownObject *)allocate_list_node(0x136, &scene_object_list_anchor.next);
     root_part->child = object;
     if (object != 0) {
         object->callback = update_snowball_minigame_actor;

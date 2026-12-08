@@ -17,9 +17,6 @@
 #include "shared/entity_objects.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
-typedef struct ovl_19a332c_81982864_S_80024064_0_pre {
-    u16 unk_00;
-} ovl_19a332c_81982864_S_80024064_0_pre;
 typedef struct ovl_19a332c_81982864_S_80024064_0 {
     void * unk_00;
     u16 * unk_04;
@@ -182,7 +179,7 @@ extern u8 linked_homing_part_parent_indices[];
 extern u8 D_80080010[];
 extern void draw_linked_model_chain(void);
 extern s32 has_enough_available_nodes(s32 limit);
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];

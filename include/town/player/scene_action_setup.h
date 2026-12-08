@@ -17,7 +17,7 @@ void initialize_flagged_actor_action_d(void *actor, void *action_id, void *actio
 void initialize_optional_scene_state_a(void *object, s32 selector, void *state);
 void initialize_optional_scene_state_b(void *object, s32 selector, void *state);
 void initialize_optional_scene_state_c(void *object, s32 selector, void *state);
-void init_stopped_target_action(struct TownPlayerRecord *object, void *position, void *handler_context);
+void init_stopped_target_action(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
 /* Registered code-address alias for forward_player_motion_state. */

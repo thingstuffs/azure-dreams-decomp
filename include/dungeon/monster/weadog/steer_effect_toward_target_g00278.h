@@ -49,7 +49,7 @@ typedef struct SteeringEffectWork {
     Fixed1616 target_x, target_y, target_z;
 } SteeringEffectWork;
 
-void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern u8 D_80170ED8[];
 extern u8 D_801712C4[];
 

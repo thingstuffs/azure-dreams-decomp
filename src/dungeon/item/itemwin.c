@@ -359,7 +359,7 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value
     ObjectNodeHeader *obj;
     ItemWindowBody *state;
 
-    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    obj = allocate_flagged_object_node(0);
     state = NODE_BODY(obj);
     if (obj != 0) {
         if (allocate_item_window_buffers(state, 13) != 0) {

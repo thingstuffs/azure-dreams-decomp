@@ -7,6 +7,6 @@
 /* Run the fallback handler when the request check returns zero. */
 void dispatch_fallback_request(TownPlayerRecord *request, void *request_data, void *request_param, s32 check_param) {
     if (service_script_controller() == 0) {
-        initialize_scene_action_record(request, request_data, request_param);
+        initialize_scene_action_record(request, request_data, (SpriteFrameState *)request_param);
     }
 }

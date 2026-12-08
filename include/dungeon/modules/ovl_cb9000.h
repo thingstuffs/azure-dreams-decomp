@@ -24,7 +24,7 @@ void create_gray_fading_sprite_slot_f(void *unused_context, struct ObjectPositio
 void draw_shaded_effect_quad_slot_f(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_f(void *point, struct ObjectPosition *position, SpriteFrameState *color);
 void update_flashing_effect_segment_slot_f(struct RadialBandSegment *effect, ObjectPosition *position, struct SpriteFrameState *effect_param);
-void create_segmented_effect_rings_slot_f(CL_CB9000_80174724_S_80C96F24_0 *owner, struct ObjectPosition *origin, SpriteFrameState *entity);
+void create_segmented_effect_rings_slot_f(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *entity);
 void begin_block_action_23_slot_f(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void restore_scene_tint_slot_f(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
 void update_block_replacement_slot_f(ActorRecord *state, struct ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);

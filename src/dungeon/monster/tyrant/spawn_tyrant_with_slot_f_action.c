@@ -18,15 +18,6 @@ extern void D_8016DFB8(void);
 extern void D_8016E000(void);
 extern void tyrant_slot_f_action_callback(void);
 
-typedef struct S_8016A898_0 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    union { u32 u32; u16 u16; } unk_14;   /* accessed as both */
-    u8 pad_18[0x4];
-    u32 unk_1C;
-    u8 pad_20[0x78];
-    u16 unk_98;
-} S_8016A898_0;   /* result in spawn_tyrant_with_slot_f_action */
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */

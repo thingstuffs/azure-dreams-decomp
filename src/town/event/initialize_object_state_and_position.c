@@ -14,10 +14,10 @@
 
 
 /* Initializes object state and sets its starting position. */
-void initialize_object_state_and_position(TownPlayerRecord *object, IntVector3 *start_position, void *ptr2) {
+void initialize_object_state_and_position(TownPlayerRecord *object, IntVector3 *start_position, struct SpriteFrameState *sprite) {
         s32 *position;
 
-    dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, object, ptr2);
+    dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, object, sprite);
     object->action_callback = update_input_motion_and_action;
     town_orbit_radius = 0;
     town_motion_x_step = 8;

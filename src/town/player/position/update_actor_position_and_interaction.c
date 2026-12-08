@@ -39,7 +39,7 @@ typedef struct S_80092A84_3 {
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {
     GameWork *input_state;
-    s32 *position_data;
+    struct TownVec **position_data;
     MovingCollider *interaction_ctrl;
     s16 position;
     s32 input_flags;
@@ -59,7 +59,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((body), position, (struct TownVec * *)(position_data));
+        set_height_and_slope_velocity((body), position, position_data);
     }
 
     input_flags = (input_state->pressed_buttons);

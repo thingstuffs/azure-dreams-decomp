@@ -232,7 +232,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             return;
         }
         effect->pos_z.w.i = surface_height;
-        impact_effect = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+        impact_effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (impact_effect != 0) {
             impact_effect->update_callback = &D_80024928;
             impact_body = NODE_BODY(impact_effect);

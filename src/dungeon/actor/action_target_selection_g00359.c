@@ -107,7 +107,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
             break;
         }
         if (scan_result == 0 && *(u16 *)&map_state->tile_x != *(u16 *)&sprite->tile_x) {
-            if ((check_entity_relation(actor, ((S_800CA444_4 *)((primary_actor_record)))->unk_58 + 0x20) << 0x10) != 0) {
+            if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
                 return;
             }
         }

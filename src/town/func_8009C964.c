@@ -16,8 +16,8 @@
  */
 #include "town/player/action_initializers.h"
 
-void init_positive_x_step_action(TownPlayerRecord *object, void *unused, void *handler_context) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[6], object, handler_context);
+void init_positive_x_step_action(TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(object->handler_entries[6], object, sprite);
     object_index_slots[object->slot].motion_id = 0;
     object->sub_callback = step_actor_plus_x_for_timer;
     object->timer = 0x20;

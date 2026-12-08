@@ -47,13 +47,6 @@ typedef struct {
 } Box __attribute__((packed));
 
 typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} PackedVector __attribute__((packed));
-
-typedef struct {
     u8 bytes[12];
 } Copy12;
 

@@ -13,10 +13,9 @@
 
 
 /* Deactivate the object when triggered; otherwise update its spin from nearby motion and advance rotation. */
-void update_player_spun_object(void *object_arg, ObjectPosition *origin, LitMeshSprite *mesh) {
+void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin, LitMeshSprite *mesh) {
     ObjectPosition *position = origin;
     LitMeshSprite *rotation = mesh;
-    TownObjectRecord *object = object_arg;
     u8 *active_flag;
     ObjectPosition *town_state;
     s32 dx;

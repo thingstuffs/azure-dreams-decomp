@@ -6,7 +6,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
 struct StorageMenuObject;
-struct StorageMenuNode;
 
 #include "slus.h"
 extern void release_null_terminated_entries(u16 **entries);

@@ -10,6 +10,8 @@
 #include "town/person/effects.h"
 
 struct ObjectPosition;
+struct TownObjectRecord;
+struct SpriteFrameState;
 
 
 
@@ -26,21 +28,6 @@ typedef struct S_800A6F48_0 {
     PairedEffectOffsets *unk_0C;
 } S_800A6F48_0;
 
-typedef struct S_800A6F48_10 {
-    u8 pad_00[0x50];
-    void (*unk_50)();
-    u8 pad_54[0x18];
-    s16 unk_6C;
-} S_800A6F48_10;
-
-/* arg0 in create_paired_offset_effects */
-typedef struct S_800A6F48_11 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_800A6F48_11;
-
 #include "town/menu/object/create_positioned_sprite_object_g01142.h"
 #include "shared/entity.h"
 /* extern */
@@ -48,6 +35,6 @@ typedef struct S_800A6F48_11 {
 extern void D_800A70EC();
 extern PairedEffectOffsets paired_effect_spawn_offsets;
 
-void create_paired_offset_effects(S_800A6F48_10 *owner, S_800A6F48_0 *spawn_state, IntVector3 *origin, S_800A6F48_11 *color);
+void create_paired_offset_effects(struct TownObjectRecord *owner, S_800A6F48_0 *spawn_state, IntVector3 *origin, struct SpriteFrameState *color);
 
 #endif

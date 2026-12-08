@@ -614,6 +614,49 @@ class FieldRuleRepoTests(unittest.TestCase):
         out = I.read_ledger((self.root / I.LEDGER).read_text())[0]
         self.assertEqual(out['retired_to_cast'], ['src/a.c (u16) (cast gone)'])
 
+    def test_rederive_never_lands_on_another_objects_cast(self):
+        # The create_randomized_source_effect shape: two pointers of one routine each carry a
+        # `z.unk_0A`; the cited cast on `position` goes, the same-text cast of the same member on
+        # `work_base` stays two lines away.  The field rule alone accepts it (same member name).
+        source = ('/* header */\nvoid f(Pos *position, Pos *work_base)\n{\n'
+                  '    a = (s16)work_base->z.unk_0A;\n'
+                  '    b = (s16)position->z.unk_0A;\n}\n')
+        self.source.write_text(source)
+        self.write([dict(frow('unk_0A', 'Pos'), retired_to_cast=['src/a.c:5 (s16)'])])
+        git(self.root, 'commit', '-qam', 'two objects')
+        self.source.write_text(source.replace('b = (s16)position', 'b = position'))
+        git(self.root, 'commit', '-qam', 'cast gone')
+        row = I.read_ledger((self.root / I.LEDGER).read_text())[0]
+        self.assertEqual(I.field_class(row, 'src/a.c:4 (s16)', I.Texts(self.root)), 'field')
+        self.assertEqual(I.line_objects(self.source.read_text().splitlines(), 4, '(s16)'), {'work_base'})
+        code, printed = self.run_main('--rederive', '--write')
+        out = I.read_ledger((self.root / I.LEDGER).read_text())[0]
+        # neither moved onto the other pointer's cast nor marked gone (a cast passing the field rule is left):
+        # the entry stays stale, so the check stays loud
+        self.assertEqual(out['retired_to_cast'], ['src/a.c:5 (s16)'])
+        self.assertIn('held 1', printed)
+        self.assertEqual(I.check_entry('src/a.c:5 (s16)', I.Texts(self.root)), 'stale')
+
+    def test_rederive_of_a_renamed_pointer_is_held_not_gone(self):
+        # a formal renamed with its retype and a line inserted above: the cast is kept under the new spelling
+        source = ('/* header */\nvoid f(Pos *position)\n{\n    b = (s16)position->z.unk_0A;\n}\n')
+        self.source.write_text(source)
+        self.write([dict(frow('unk_0A', 'Pos'), retired_to_cast=['src/a.c:4 (s16)'])])
+        git(self.root, 'commit', '-qam', 'one pointer')
+        self.source.write_text(source.replace('/* header */\n', '/* header */\n/* two */\n')
+                               .replace('position', 'pos'))
+        git(self.root, 'commit', '-qam', 'renamed and shifted')
+        self.run_main('--rederive', '--write')
+        out = I.read_ledger((self.root / I.LEDGER).read_text())[0]
+        self.assertEqual(out['retired_to_cast'], ['src/a.c:4 (s16)'])
+
+    def test_operand_objects(self):
+        self.assertEqual(I.cast_operands('x = (s16)p->a.b + (s16)e->pos->z.w.i;', '(s16)'),
+                         [('p', ['a', 'b']), ('e->pos', ['z', 'w', 'i'])])
+        self.assertEqual(I.cast_operands('((S_1 *)p)->unk_96 = (u16)d[i];', '(S_1*)'), [('p', ['unk_96'])])
+        self.assertEqual(I.cast_operands('(u16)(h[0]\n .vx) + 1', '(u16)'), [('h[0]', ['vx'])])
+        self.assertEqual(I.line_objects(['a = (s16)p->z.k + (s16)q->y.j;'], 1, '(s16)', 'j'), {'q'})
+
 
 # The four developer identifiers rename waves renamed in ACCURACY 154/155 review (base rows from master); the HEAD
 # names are the ones those waves chose (door_open_demo_set_sub's is a stand-in).

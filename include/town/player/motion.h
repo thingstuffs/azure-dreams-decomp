@@ -30,7 +30,7 @@ void copy_motion_parameters_and_reset_flag(struct TownPlayerRecord *record, Obje
 /* initialize_motion_action.c */
 
 /* initialize_object_from_motion_data.c */
-void initialize_object_from_motion_data(struct TownPlayerRecord *object, ObjectPosition *initializationData, void *ptr2);
+void initialize_object_from_motion_data(struct TownPlayerRecord *object, ObjectPosition *initializationData, struct SpriteFrameState *sprite);
 
 /* initialize_player_motion_parameters.c */
 

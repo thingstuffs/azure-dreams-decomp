@@ -66,7 +66,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
             object->copy = *record;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
-            spawned = create_item_render_object((u8 *)entity - 0x20, record, (tile->x << 6) | 0x20,
+            spawned = create_item_render_object(NODE_HEADER(entity), record, (tile->x << 6) | 0x20,
                                     (tile->y << 6) | 0x20, motion->z.w.i);
             if (spawned != 0) {
                 spawned->update_callback = update_timed_effect_size_and_position;

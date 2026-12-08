@@ -42,7 +42,7 @@ void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *act
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((actor), reference_value, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((actor), reference_value, &position_query_scratch);
     }
     if ((state->pressed_buttons) & 0x10) {
         initialize_actor_action_state(action, (actor), sprite);

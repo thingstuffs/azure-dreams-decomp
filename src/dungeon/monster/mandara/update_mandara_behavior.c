@@ -186,7 +186,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 aux_entity->velocity_y.v = aux_entity->velocity_y.v +
                     (aux_entity->velocity_y.v * scale >> 9);
 
-                object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                object = (S_80170F6C_4 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (object != 0) {
                     register_node(&object->node, project_sprite_chain);
                     payload = object->node.position;

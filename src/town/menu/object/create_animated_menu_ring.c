@@ -5,19 +5,11 @@
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-typedef struct AllocatedObject {
-    u8 pad_0[8];
-    ObjectPosition *data;
-    u8 pad_C[4];
-    void (*callback_10)(void *, struct ObjectPosition *, void *);
-    u8 pad_14[12];
-    void (*callback_20)(MenuRingAnimationState *);
-} AllocatedObject;
-
 /* Allocate an object, copy its initial data, and set its callbacks. */
-AllocatedObject *create_animated_menu_ring(ObjectPosition *source)
+ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source)
 {
-    AllocatedObject *obj;
+    ObjectNodeHeader *obj;
+    MenuRingAnimationState *state;
     ObjectPosition *data;
 
     obj = allocate_list_node(0x10, &scene_object_list_anchor.next);
@@ -25,11 +17,12 @@ AllocatedObject *create_animated_menu_ring(ObjectPosition *source)
         return 0;
     }
 
-    data = obj->data;
+    data = obj->position;
     data->x.v = source->x.v;
     data->y.v = source->y.v;
     data->z.v = source->z.v;
-    obj->callback_10 = invoke_menu_motion_handler;
-    obj->callback_20 = initialize_animated_menu_ring;
+    obj->update_callback = invoke_menu_motion_handler;
+    state = (MenuRingAnimationState *)NODE_BODY(obj);
+    state->update = initialize_animated_menu_ring;
     return obj;
 }

@@ -270,7 +270,7 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *targe
     s32 offset;
 
     if (spiral_effect_stop_flag != 0) return;
-    node = (ObjectNodeHeader *)allocate_list_node(0x212, anchor);
+    node = allocate_list_node(0x212, anchor);
     if (node == 0) return;
     node->update_callback = update_spiraling_effect_growth_and_fade;
     register_node(node, linked_mesh_processor_address);

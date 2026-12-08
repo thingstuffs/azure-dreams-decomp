@@ -8,14 +8,6 @@
 #include "engine/node.h"
 
 
-typedef struct S_8016E998_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s8 unk_20;
-} S_8016E998_1;
 
 /* Creates sixteen radial effect segments around the supplied position. */
 void create_multi_form_segment_ring(ObjectPosition *origin) {
@@ -83,7 +75,7 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             appearance->scale_x = 0x1000;
             appearance->color.c.g = color_level;
             appearance->color.c.b = color_level;
-            ((S_8016E998_1 *)effect)->unk_20 = ((s8)(appearance->color.c.r));
+            effect_data->base_r = appearance->color.c.r;
             effect_data->base_g = appearance->color.c.g;
             effect_data->base_b = appearance->color.c.b;
             *effect_slot = effect;

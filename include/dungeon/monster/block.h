@@ -368,7 +368,7 @@ extern u8 block_effect_load_done;
 extern s32 block_transition_sprite_source;
 #include "engine/cd.h"
 extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "engine/graphics.h"
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);

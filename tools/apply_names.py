@@ -21,6 +21,17 @@ Touched windows still need the window gate afterwards (tools/build/gate_all.py) 
 SHA-1 gate (tools/build/build_slus.sh); both are the proof of record.
 In --data mode, old must be D_<addr>; the row is appended without a defining function row.
 Source references are rewritten and verified only with --rewrite.
+
+    python3 tools/apply_names.py --reword-evidence SYMBOL --evidence-file FILE [--scope SCOPE] [--dry-run]
+
+replaces the evidence text of exactly one existing row: SYMBOL is its old symbol (func_/D_<addr>), its new
+name, or both as OLD:NEW (an address reused under another name whose name is also a placed copy's), --scope its
+scope cell where one address and name stand for several objects.  Every other field of the row and every
+other line stay byte-equal; a leading `copy_of=0x<addr>` marker (a build input, tools/build/name_inputs.py) is
+kept in front of the new text.  The new text (whitespace runs made one space) is refused when it is empty, holds
+a `#` (the table's comment mark), carries another copy_of marker, or quotes values by the table's evidence lint
+(tools/lint/evidence_values.py).  Old and new text are printed.  Exit 0 written (or unchanged, or --dry-run),
+2 refused.
 """
 import argparse, json, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -67,6 +78,91 @@ def names_line(addr, old, new, evidence, scope=""):
     """One config/names.tsv row, newline-ended; the scope column is written only when there is one."""
     return f"{addr}\t{old}\t{new}\t{evidence}" + (f"\t{scope}" if scope else "") + "\n"
 
+def reword_evidence(symbol, text, scope=None, dry_run=False, out=print):
+    """Replace the evidence column of the one names.tsv row of SYMBOL (old symbol or new name, narrowed by its
+    scope cell); 0 written or unchanged, 2 refused.  See the module text for the rules."""
+    from build.name_inputs import COPY_OF
+    from lint.evidence_values import findings
+    from name_scope import ScopeError, format_scope, parse_scope
+
+    def refuse(why):
+        out(f"refuse --reword-evidence {symbol}: {why}")
+        return 2
+
+    def cell(value):
+        try:
+            return format_scope(parse_scope(value))
+        except ScopeError:
+            return value
+
+    new_text = " ".join(text.split())
+    if not new_text:
+        return refuse("the new evidence text is empty")
+    if "#" in new_text:
+        return refuse("the new text holds `#`, the table's comment mark (the rest of the row would be read as a comment)")
+    lines = NAMES.read_text().splitlines(keepends=True)
+    hits = []
+    for index, raw in enumerate(lines):
+        body = raw.rstrip("\n")
+        if not body.strip() or body.lstrip().startswith("#"):
+            continue
+        cols = body.split("\t")
+        if len(cols) < 4:
+            continue
+        if ":" in symbol:
+            if symbol.split(":", 1) != [cols[1].strip(), cols[2].strip()]:
+                continue
+        elif symbol not in (cols[1].strip(), cols[2].strip()):
+            continue
+        if scope is not None and cell(cols[4].strip() if len(cols) > 4 else "") != cell(scope):
+            continue
+        hits.append((index, cols))
+    if len(hits) != 1:
+        shown = "; ".join(f"line {i + 1}: {c[1]} -> {c[2]} scope '{c[4] if len(c) > 4 else ''}'" for i, c in hits)
+        return refuse(f"{len(hits)} rows match" + (f" ({shown}); name the row by OLD:NEW or --scope"
+                                                     if hits else (" with that scope" if scope is not None else "")))
+    index, cols = hits[0]
+    old_text = cols[3]
+    marker = COPY_OF.match(old_text.strip())
+    lead = old_text.strip()[:marker.end()].rstrip(";").rstrip() if marker else None
+    given = COPY_OF.match(new_text)
+    if given:
+        if lead is None or new_text[:given.end()].rstrip(";").rstrip() != lead:
+            return refuse("the new text carries a copy_of marker the row does not have (the marker is a build input, "
+                          "not evidence text)")
+        new_text = new_text[given.end():].lstrip("; ").strip()
+        if not new_text:
+            return refuse("the new evidence text is empty")
+    if "copy_of=" in new_text.split(" ", 1)[0]:
+        return refuse("the new text starts with a malformed copy_of marker")
+    kinds = sorted({finding.split(":")[0] for finding in findings(new_text)})
+    if kinds:
+        return refuse("the new text quotes values (" + ", ".join(kinds) + "; tools/lint/evidence_values.py)")
+    evidence = f"{lead}; {new_text}" if lead else new_text
+    out(f"row {index + 1}: {cols[0]} {cols[1]} -> {cols[2]}" + (f" scope {cols[4]}" if len(cols) > 4 and cols[4] else ""))
+    out(f"old evidence: {old_text}")
+    out(f"new evidence: {evidence}")
+    if evidence == old_text:
+        out("unchanged: nothing written")
+        return 0
+    if dry_run:
+        out("dry run: nothing written")
+        return 0
+    expected = lines[index]
+
+    def replace(data):
+        current = data.decode().splitlines(keepends=True)
+        if index >= len(current) or current[index] != expected:
+            raise ValueError("config/names.tsv changed while rewording; run again")
+        row = current[index].rstrip("\n").split("\t")
+        row[3] = evidence
+        current[index] = "\t".join(row) + ("\n" if current[index].endswith("\n") else "")
+        return "".join(current).encode()
+
+    atomic_io.update_bytes(NAMES, replace)
+    out("written: config/names.tsv, one row's evidence column")
+    return 0
+
 def load_tree():
     """{path: text} for every src/ file, and the set of identifiers the tree uses."""
     texts = {}
@@ -95,7 +191,10 @@ def main():
     ap.add_argument("--identity-map", type=Path, help="JSON new name (or proposal symbol) -> {row, symbol}; validate an explicit current C definition when row metadata is stale")
     ap.add_argument("--rename-existing", action="store_true", help="with --batch, accept a new name for an already-named symbol (renames the names.tsv row and rewrites every reference to the old spelling)")
     ap.add_argument("--bad-report", type=Path, help="with --batch, do not revert on non-exact rows: write them to this JSON for comparison against the base")
-    ap.add_argument("tsv"); ap.add_argument("--limit", type=int); ap.add_argument("--only")
+    ap.add_argument("--reword-evidence", metavar="SYMBOL", help="replace the evidence text of the one names.tsv row of SYMBOL (old symbol, new name, or OLD:NEW) with --evidence-file's text")
+    ap.add_argument("--evidence-file", type=Path, help="with --reword-evidence, the new evidence text")
+    ap.add_argument("--scope", help="with --reword-evidence, the row's scope cell (an address reused across images)")
+    ap.add_argument("tsv", nargs="?"); ap.add_argument("--limit", type=int); ap.add_argument("--only")
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--data", action="store_true", help="accept D_<addr> data aliases without a defining function row")
     ap.add_argument("--rewrite", action="store_true", help="with --data, rewrite and verify source references")
@@ -106,6 +205,12 @@ def main():
     ap.add_argument("--reference-map", type=Path, help="explicit original-symbol reference sites for separately linked overlays")
     ap.add_argument("--restored-uses", type=Path, help="check address spellings restored in the named source files")
     a = ap.parse_args()
+    if a.reword_evidence or a.evidence_file or a.scope is not None:
+        if not (a.reword_evidence and a.evidence_file) or a.tsv or a.batch or a.data or a.comments_only:
+            ap.error("--reword-evidence SYMBOL --evidence-file FILE [--scope SCOPE] [--dry-run] takes no proposal table")
+        sys.exit(reword_evidence(a.reword_evidence, a.evidence_file.read_text(), a.scope, a.dry_run))
+    if not a.tsv:
+        ap.error("the proposal table (tsv) is required")
     if a.comments_only:
         if not a.reference_map or a.batch or a.data or a.rewrite or a.symbol_scope_map or a.scope_map:
             ap.error("--comments-only requires --reference-map and a names.tsv-format input")

@@ -26,7 +26,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height) {
     held_c = spawn_height;
     held_b = tile_y;
     body = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = (Object *)allocate_list_node(0x112, &scene_object_list_anchor.next);
     arg0_copy = held_flags;
     if (object != 0) {
         body = &object->body_20;

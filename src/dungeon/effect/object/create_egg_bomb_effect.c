@@ -16,7 +16,7 @@ void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_
     ObjectNodeHeader *object;
     ObjectPosition *dst_coords;
 
-    object = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
         object->update_callback = &advance_egg_bomb_sequence;
         *(s32 *)NODE_BODY(object) = *init_value;

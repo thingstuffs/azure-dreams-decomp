@@ -18,7 +18,7 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_
     SpriteFrameState *render_data;
     ObjectPosition *position;
 
-    object = (ObjectNodeHeader *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = &retire_effect_when_status_set;
         register_node(object, &render_actor_sprite_chain);

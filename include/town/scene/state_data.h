@@ -38,19 +38,15 @@ extern s32 scene_update_state;
 /* Four-byte context passed to town scene entry dispatchers. */
 extern s32 scene_state_dispatch_context;
 
-/* Indexed progress entries reached through the town scene root's event_data. */
+/* Indexed progress entries reached through the town scene root's event_data; the theater event keeps its
+ * countdown in the second byte of the current entry. */
 typedef struct TownEntryStatus {
-    u8 pad_00[4];
+    u8 pad_00;
+    u8 countdown;
+    u8 pad_02[2];
     u8 state;
     u8 pad_05[3];
 } TownEntryStatus;
-
-/* The theater event starts the current entry's countdown before changing maps. */
-typedef struct TownTheaterEntry {
-    u8 pad_00;
-    u8 countdown;
-    u8 pad_02[6];
-} TownTheaterEntry;
 
 void decrement_entry_counter_if_flag(void);
 

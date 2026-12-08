@@ -29,7 +29,7 @@ typedef struct EncounterOverlayBody {
 
 /* Body fields observed across the single multi-form segment ring generation. */
 typedef struct MultiFormSegmentRingBody {
-    u8 unk_00;
+    u8 base_r;
     u8 base_g;
     u8 base_b;
     u8 pad_03[0x0F];

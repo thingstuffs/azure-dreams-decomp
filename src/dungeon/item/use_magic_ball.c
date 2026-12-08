@@ -16,11 +16,6 @@
 #include "dungeon/player/item.h"
 #include "sdk/libc.h"
 
-typedef struct S_800C0E88_2_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} S_800C0E88_2_pre;   /* the 0x14 bytes before object in use_magic_ball, addressed as object[-1] */
-
 
 
 #include "dungeon/player/state.h"
@@ -35,7 +30,7 @@ struct DungeonItemEntry;
 s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void *context)
 {
     u8 *slot_scan;
-    u8 *object_record;
+    SpriteFrameState *object_sprite;
     DungeonGlobalStatus *status;
     ActorRecord *current_object;
     DungeonGlobalStatus *tail_status;
@@ -152,12 +147,12 @@ scan_next:
             object->abilities[0].id = slot + 3;
         }
 
-        object_record = ((S_800C0E88_2_pre *)object)[-1].unk_00;
+        object_sprite = NODE_HEADER(object)->sprite;
         object = (ActorRecord *)((u32)object & 0xDFFFFFFF);
         search_body = object;
         search_actor = search_body;
         object->target = scan_actor_along_heading(
-            search_actor, object_record[0x24], object_record[0x25], object->facing, 16);
+            search_actor, object_sprite->tile_x, object_sprite->tile_y, object->facing, 16);
 
         object->target_tile_x = abs(object->target_tile_x);
         object->target_tile_y = abs(object->target_tile_y);

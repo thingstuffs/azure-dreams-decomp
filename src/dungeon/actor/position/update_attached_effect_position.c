@@ -9,11 +9,6 @@
 
 extern void func_8004E994(); /* Unprototyped: shared empty hook receives varying ignored arguments. */
 
-typedef struct S_800B0D34_4 {
-    u8 pad_00[0x104];
-    void * unk_104;
-} S_800B0D34_4;   /* D_800E3D7C[0] in update_attached_effect_position */
-
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
 void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state) {
     u16 frame_count;
@@ -62,7 +57,7 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
         if (anim_offset != 0) {
             anim_state->angle_y = anim_offset + 0x80;
         }
-        if (((S_800B0D34_4 *)(((u8 *)dungeon_actor_ring_anchor)))->unk_104 !=
+        if (((PlayerRecord *)dungeon_actor_ring_anchor)->selected_familiar !=
             object->actor) {
             object->mode++;
         }

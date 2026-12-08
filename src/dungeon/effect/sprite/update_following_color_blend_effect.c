@@ -44,8 +44,6 @@ typedef struct FollowingColorEffect {
     s16 speed;
 } FollowingColorEffect;
 
-typedef struct FollowingColorPrefix { u16 flags; } FollowingColorPrefix;
-
 extern void draw_ball_effect_points(void *, s16, Vec3i *); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern void compute_direction_angles_between_points(s16 from_x, s16 from_y, s16 from_z, s16 to_x, s16 to_y, s16 to_z, s16 *angles);
 extern s32 create_random_spin_effect(s16, s16, s16, s16);
@@ -299,7 +297,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         tint->color.c.b = fade;
         state->steps--;
         if (state->steps <= 0) {
-            ((FollowingColorPrefix *)state)[-1].flags |= 0x8000;
+            NODE_HEADER(state)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

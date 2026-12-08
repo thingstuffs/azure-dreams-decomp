@@ -575,5 +575,129 @@ class DefinitionGoneTest(unittest.TestCase):
         self.assertEqual(row['status'], 'retired')
 
 
+@unittest.skipUnless(__import__('shutil').which('clang'), 'needs clang for record layouts')
+class ReciteTest(unittest.TestCase):
+    """--mode recite: a retired row whose kept casts now stand on a respelled operand (its record replaced by a
+    declared record) is re-cited at the same reads; a cast that is gone, or that stands on another object or
+    member, refuses the row.  The create_randomized_source_effect shape, small."""
+    ID = 'include/pos.h::parts_0A.unk_0A'
+    OLD_H = TYPES + ('typedef struct Old { s32 x; s32 y; union { s32 s32; struct { u8 pad_08[0x2]; u16 unk_0A; } '
+                     'parts_0A; } z; } Old;\n')
+    NEW_H = TYPES + ('typedef union Fixed { int v; struct { unsigned short frac; short i; } w; } Fixed;\n'
+                     'typedef struct Pos { Fixed x; Fixed y; Fixed z; } Pos;\n')
+    OLD_C = ('#include "pos.h"\nvoid seq(Old *position, Old *work_base, s32 *out)\n{\n'
+             '    out[0] = (s16)work_base->z.parts_0A.unk_0A;\n'
+             '    out[1] = (s16)position->z.parts_0A.unk_0A;\n'
+             '    out[2] = position->z.parts_0A.unk_0A;\n}\n')
+    NEW_C = ('#include "pos.h"\nvoid seq(Pos *position, Pos *work_base, s32 *out)\n{\n'
+             '    out[0] = (s16)work_base->z.w.i;\n'
+             '    out[1] = (s16)position->z.w.i;\n'
+             '    out[2] = position->z.w.i;\n}\n')
+    EVIDENCE = 'One u16 scalar, with signed value casts at the listed minority reads.'
+
+    def git(self, *args):
+        import os
+        import subprocess
+        env = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@invalid',
+                   GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@invalid')
+        return subprocess.run(['git', *args], cwd=self.root, env=env, check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def row(self, entries):
+        return dict(id=self.ID, file='include/pos.h', owner='parts_0A', path='unk_0A', kind='sign_pun',
+                    status='retired', evidence=self.EVIDENCE, retired_to_cast=entries,
+                    members=[dict(name='s16', type='s16'), dict(name='u16', type='u16')])
+
+    def write(self, header, source, entries):
+        (self.root / 'include/pos.h').write_text(header)
+        (self.root / 'src/e.c').write_text(source)
+        (self.root / 'ledger/unions.jsonl').write_text(json.dumps(self.row(entries), sort_keys=True) + '\n')
+
+    def fixture(self, source=NEW_C, entries=('src/e.c:4 (s16)',)):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.root = Path(td.name)
+        for d in ('include', 'src', 'ledger'):
+            (self.root / d).mkdir()
+        self.git('init', '-q')
+        self.write(self.OLD_H, self.OLD_C, ['src/e.c:5 (s16)'])
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'batch start')
+        # the record is replaced by the declared one; the refresh moved the citation onto the neighbour's cast
+        self.write(self.NEW_H, source, list(entries))
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'record replaced')
+
+    def recite(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        before = (self.root / 'ledger/unions.jsonl').read_text()
+        with contextlib.redirect_stdout(out):
+            UVR.main(['--root', str(self.root), '--id', self.ID, '--mode', 'recite', '--since', 'HEAD~1', '--apply'])
+        after = (self.root / 'ledger/unions.jsonl').read_text()
+        return json.loads(after), out.getvalue(), before == after
+
+    def test_recited_at_the_same_reads_with_the_retirement_kept(self):
+        self.fixture()
+        row, out, unchanged = self.recite()
+        self.assertIn('recited\t' + self.ID, out)
+        self.assertFalse(unchanged)
+        self.assertEqual(row['status'], 'retired')
+        self.assertEqual(row['retired_to_cast'], ['src/e.c:5 (s16) value cast of z.w.i'])
+        self.assertEqual(row['evidence'],
+                         'Re-cited: the retained cast stands at the same read of the same object, now on z.w.i '
+                         'of Pos (offset 0xA, 2 bytes, declared short), each a cast to the member\'s declared type. '
+                         'Earlier evidence: ' + self.EVIDENCE)
+        texts = UVR.LI.Texts(self.root)
+        self.assertEqual(UVR.LI.check_entry(row['retired_to_cast'][0], texts), 'ok')
+        self.assertEqual(UVR.LI.field_class(row, row['retired_to_cast'][0], texts), 'named')
+        # the entry the refresh had moved (the neighbour's cast) is what the integrity check reports
+        self.assertEqual(UVR.LI.field_class(row, 'src/e.c:4 (s16)', texts), 'renamed?')
+        _, out, unchanged = self.recite()                  # a second run is a fixpoint
+        self.assertTrue(unchanged)
+        self.assertIn('skipped\t' + self.ID + '\tholds', out)
+
+    def test_a_cast_that_is_gone_refuses(self):
+        self.fixture(self.NEW_C.replace('out[1] = (s16)position', 'out[1] = position'))
+        _, out, unchanged = self.recite()
+        self.assertIn('refused\t' + self.ID + '\tcast_gone', out)
+        self.assertTrue(unchanged)
+
+    def test_a_cast_moved_to_another_object_refuses(self):
+        self.fixture(self.NEW_C.replace('out[1] = (s16)position', 'out[1] = (s16)work_base')
+                     .replace('out[0] = (s16)work_base', 'out[0] = work_base'))
+        _, out, unchanged = self.recite()
+        self.assertIn('refused\t' + self.ID + '\tother_object\tsrc/e.c:5 casts work_base, not position', out)
+        self.assertTrue(unchanged)
+
+    def test_a_cast_on_another_member_of_the_object_refuses(self):
+        self.fixture(self.NEW_C.replace('(s16)position->z.w.i', '(s16)position->y.w.i'))
+        _, out, unchanged = self.recite()
+        self.assertIn('refused\t' + self.ID + '\tother_member', out)
+        self.assertIn('w.i of Pos is short at 0x6', out)
+        self.assertTrue(unchanged)
+
+    def test_entries_edited_since_refuse(self):
+        self.fixture(entries=('src/e.c:4 (s16) reviewed by hand',))
+        _, out, unchanged = self.recite()
+        self.assertIn('refused\t' + self.ID + '\tedited_since', out)
+        self.assertTrue(unchanged)
+
+    def test_a_gone_mark_of_the_refresh_is_recited(self):
+        self.fixture(entries=('src/e.c (s16) (cast gone)',))
+        row, out, _ = self.recite()
+        self.assertEqual(row['retired_to_cast'], ['src/e.c:5 (s16) value cast of z.w.i'])
+
+    def test_record_chains_follow_nesting(self):
+        dump = ('*** Dumping AST Record Layout\n         0 | struct Pos\n         0 |   union Fixed x\n'
+                '         0 |     int v\n         0 |     struct Fixed::(unnamed at x.h:1:2) w\n'
+                '         0 |       unsigned short frac\n         2 |       short i\n'
+                '         4 |   union Fixed y\n           | [sizeof=8, align=4]\n')
+        chains = UVR.RecordChains.parse(dump)['Pos']
+        self.assertEqual(chains[('x', 'w', 'i')], (2, 'short'))
+        self.assertEqual(chains[('y',)], (4, 'union Fixed'))
+
+
 if __name__ == '__main__':
     unittest.main()

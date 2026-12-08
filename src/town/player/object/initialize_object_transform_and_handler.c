@@ -12,8 +12,8 @@
 #include "town/player/object/entity_record_fields.h"                      /* extern */
 
 /* Initialize the object and its transform with fixed placement and settings. */
-void initialize_object_transform_and_handler(TownPlayerRecord *object, ObjectPosition *transform, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, object, ptr2);
+void initialize_object_transform_and_handler(TownPlayerRecord *object, ObjectPosition *transform, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, object, sprite);
     object->sub_callback = &update_actor_and_select_ground_handler;
     clear_object_velocity(transform);
     transform->velocity_x.v = 0xFFFE0000;

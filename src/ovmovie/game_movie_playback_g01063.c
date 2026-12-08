@@ -310,8 +310,8 @@ static inline s32 movie_skip_requested(s32 buttons,s32 previous) {
 
 /* Streams and displays movie frames, fading the audio when skipped or near the frame limit. */
 s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 mode) {
-    MovieDisplayEnv display;
-    MovieDrawEnv draw;
+    DISPENV display;
+    DRAWENV draw;
     s32 fade_started = 0;
     s32 fade_step = 1;
     s32 frames = 0;
@@ -332,8 +332,8 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
             func_8006636C(&draw,active_movie->buffers.screen[1].x,active_movie->buffers.screen[1].y,active_movie->buffers.screen[1].w,active_movie->buffers.screen[1].h);
         }
         if (movie_rgb24_mode & 1) {
-            display.rgb24 = 1;
-            display.viewport.w = (display.viewport.w * 2) / 3;
+            display.isrgb24 = 1;
+            display.disp.w = (display.disp.w * 2) / 3;
         }
         if (active_movie->height >= 225) {
             func_800678E0(&display);
@@ -359,8 +359,8 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
                 *screen_slot = buffer;
             }
             if (movie_rgb24_mode & 1) {
-                display.rgb24 = 1;
-                display.viewport.w = (display.viewport.w * 2) / 3;
+                display.isrgb24 = 1;
+                display.disp.w = (display.disp.w * 2) / 3;
             }
             if (active_movie->height >= 225) {
                 func_800678E0(&display);
@@ -401,10 +401,10 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
             }
         }
     }
-    display.rgb24 = 0;
+    display.isrgb24 = 0;
     /* The integer ratio truncates to one. This compiler retains the width
        read (retail word 310) while deleting the redundant store. */
-    display.viewport.w *= 3 / 2;
+    display.disp.w *= 3 / 2;
     if (active_movie->height >= 225) func_800678E0(&display);
     else func_800678E0(&(*screen_slot)->disp);
     func_80063538();

@@ -129,9 +129,6 @@ typedef struct Texture {
     u8 pad_06[0x2];
     u8 u, v, w, h;
 } Texture;
-typedef struct S_81960CD4_1_pre {
-    u16 unk_00;
-} S_81960CD4_1_pre;
 typedef union {
     s32 w;
     u16 h[2];

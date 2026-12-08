@@ -9,14 +9,13 @@
 typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
 /* Clears and flags the object when the check succeeds, or invokes its callback. */
-void finalize_transform_object_or_callback(void *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    TownObjectRecord *body = object;
+void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     Callback callback;
     u8 *status_byte;
 
-    if (classify_object_against_bounds(body, position) != 0) {
+    if (classify_object_against_bounds(object, position) != 0) {
         unlink_scene_list_node(object);
-        status_byte = body->spawn_active;
+        status_byte = object->spawn_active;
         if (status_byte != 0) {
             *status_byte = 0;
         }
@@ -24,7 +23,7 @@ void finalize_transform_object_or_callback(void *object, ObjectPosition *positio
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     } else {
-        callback = body->state_callback.as_pv;
-        callback(body, position, sprite);
+        callback = object->state_callback.as_pv;
+        callback(object, position, sprite);
     }
 }

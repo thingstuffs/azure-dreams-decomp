@@ -15,7 +15,7 @@ typedef struct {
 void *create_return_magic_effect(ActorRecord *actor) {
     S_800BD51C_node *object;
 
-    object = allocate_flagged_object_node(2);
+    object = (S_800BD51C_node *)allocate_flagged_object_node(2);
     if (object != 0) {
         object->field10 = update_return_magic_sacrifice;
         object->field20 = actor;

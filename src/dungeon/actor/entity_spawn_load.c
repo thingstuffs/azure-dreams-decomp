@@ -311,6 +311,7 @@ case 2:
             remaining_count = status->activity_counts.parts.pending_action_count;
             staged_spawn_count = count;
             status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
+            /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
             global_flags = object_flag_block.flags;
             entity->height_offset.value = 0;

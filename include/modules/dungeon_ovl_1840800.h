@@ -9,7 +9,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-void *allocate_list_node(s32, void *);
+struct ObjectNodeHeader *allocate_list_node(s32, void *);
 void register_node(void *, void *);
 s32 get_spell_range(s16);
 void run_ground_trail_projectile(void *, ObjectPosition *, void *);

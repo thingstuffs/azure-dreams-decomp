@@ -1099,16 +1099,6 @@ typedef struct {
     u32 w[3];
 } Copy12 __attribute__((packed));
 
-typedef struct {
-    u8 pad[0x98];
-    Copy12 copy;
-} PackedArg0 __attribute__((packed));
-
-typedef struct {
-    u8 pad[0x64];
-    Copy12 copy;
-} PackedSpawn __attribute__((packed));
-
 const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 extern Copy12 projectile_trail_sprite_source;
 

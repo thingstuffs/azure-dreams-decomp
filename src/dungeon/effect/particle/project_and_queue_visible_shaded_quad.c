@@ -498,33 +498,6 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, s32 unused, 
 struct Dst;
 struct Elem;
 
-typedef struct Bank1990800_19915d4_Sprite Bank1990800_19915d4_Sprite;
-typedef struct Bank1990800_19915d4_Object Bank1990800_19915d4_Object;
-
-struct Bank1990800_19915d4_Sprite {
-    u8 pad0[12];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF;
-    u16 flags10;
-    s16 angle;
-    u16 flags14;
-    u8 pad16[6];
-    s16 scale_x;
-    s16 scale_y;
-};
-
-struct Bank1990800_19915d4_Object {
-    u8 pad0[8];
-    u16 *dst;
-    Bank1990800_19915d4_Sprite *sprite;
-    u8 *callback;
-    u8 pad14[0x44];
-    s16 unk58;
-    s16 unk5A;
-};
-
 s32 rand();
 
 /* Creates a sprite object with randomized offsets from the source position. */

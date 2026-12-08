@@ -40,10 +40,5 @@ typedef struct IndicatorChild {
     s16 use_first;
 } IndicatorChild;
 
-typedef struct IndicatorChildNode {
-    ObjectNodeHeader header;
-    IndicatorChild work;
-} IndicatorChildNode;
-
 extern u8 paired_indicator_sprite_source[16];
 #endif

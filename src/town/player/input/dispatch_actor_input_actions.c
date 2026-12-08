@@ -50,7 +50,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((position), height, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
 
     input_flags = (input_state->pressed_buttons);

@@ -45,7 +45,7 @@ struct ObjectPosition;
 #include "town/map/state.h"
 #include "town/map/effect.h"
 void advance_actor_animation_pose(struct YorozuPoseProp *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
-void *allocate_list_node(s32 object_type, void *list);
+ObjectNodeHeader *allocate_list_node(s32 object_type, void *list);
 s32 register_node(void *entry, void *registration_id);
 #include "town/person.h"
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

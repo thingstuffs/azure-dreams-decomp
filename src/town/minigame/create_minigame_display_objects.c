@@ -18,17 +18,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_800224E0_0 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-    u8 * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void *unk_20;
-    u8 pad_24[0x4];
-    s16 unk_28;
-} S_800224E0_0;   /* node in create_minigame_display_objects */
-
    /* prim in create_minigame_display_objects */
 
 
@@ -97,7 +86,7 @@ void create_minigame_display_objects(void)
         node->update_callback = D_80023DE0;
         prim = node->position;
         draw_state = node->sprite;
-        ((S_800224E0_0 *)node)->unk_20 = parent_state;
+        *(void **)object_state = parent_state;
         draw_state->scale_x = 0x1000;
         draw_state->scale_y = 0x1000;
         draw_state->offset_x = 0x1000;

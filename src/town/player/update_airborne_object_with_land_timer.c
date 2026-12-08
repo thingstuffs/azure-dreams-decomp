@@ -34,7 +34,7 @@ void update_airborne_object_with_land_timer(TownPlayerRecord *state, ObjectPosit
     threshold = query_capped_surface_height(entity, &position_query_scratch);
     if (entity->z.w.i >= threshold) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity((entity), threshold, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((entity), threshold, &position_query_scratch);
         spawn_person_radial_effects(entity);
         initialize_action_object_type_six(state, entity, context);
         return;

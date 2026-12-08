@@ -20,7 +20,7 @@ extern u8 nyuel_frame_set_7[9];
 extern u8 nyuel_slot_d_sleep_direction_frames[9];
 extern u8 D_8015EA98[9];
 
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(void);
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */

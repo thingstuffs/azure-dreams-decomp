@@ -12,8 +12,8 @@
 
 
 /* Clears the object's indexed flag and resets its state before processing the context. */
-void reset_indexed_object_and_process_context(TownPlayerRecord *object, ObjectPosition *context, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(counted_action_handler_table, object, ptr2);
+void reset_indexed_object_and_process_context(TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(counted_action_handler_table, object, sprite);
     object_index_slots[object->slot].motion_id = 0;
     object->sub_callback = tick_countdown_and_initialize_target;
     object->timer = 6;

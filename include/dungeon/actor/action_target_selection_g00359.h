@@ -16,11 +16,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 
-typedef struct S_800CA444_4 {
-    u8 pad_00[0x58];
-    s32 unk_58;
-} S_800CA444_4;
-
 /* *D_800814A8 in step_actor_along_route */
 /* (arg3 + (((S_800CA444_1 *)arg3)->unk_71 & 0x7F)) in step_actor_along_route */
 

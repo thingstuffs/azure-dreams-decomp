@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/object_flags.h"
 
@@ -34,7 +35,7 @@ void update_fading_sprite_effect(Effect *effect, Vec3 *position) {
     effect->pos[2] += effect->vel[2];
 
     if (__builtin_abs(effect->x - *(s16 *)((u8 *)position + 2)) < 0x10) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
@@ -45,7 +46,7 @@ void update_fading_sprite_effect(Effect *effect, Vec3 *position) {
     effect->scale = next_scale;
     effect->saved_out = effect->out.word;
     if (next_scale <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

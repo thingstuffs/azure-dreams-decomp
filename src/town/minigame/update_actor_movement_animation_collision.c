@@ -35,13 +35,6 @@ typedef struct Actor {
 } Actor;
 
 
-typedef struct AnimData {
-    u8 pad0[4];
-    void *data4;
-    u32 pad8;
-} AnimData;
-
-
 /* Updates actor movement, animation, and collision through its timed states. */
 void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
@@ -153,7 +146,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             motion->velocity_x.v = 0;
             motion->y.v += -0x40000;
             anim->frame_entry = minigame_sprite_entries;
-            anim->source = ((AnimData *)minigame_sprite_entries)->data4;
+            anim->source = minigame_sprite_entries[0].source;
             anim->frame_index = 0;
             anim->frame_ticks = 0;
             if (rand() & 7) {
@@ -183,7 +176,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         }
         if (actor->timerA2 == 3) {
             anim->frame_entry = minigame_sprite_entries;
-            anim->source = ((AnimData *)minigame_sprite_entries)->data4;
+            anim->source = minigame_sprite_entries[0].source;
             anim->frame_index = 0;
             anim->frame_ticks = 0;
         }
@@ -276,7 +269,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         actor->ownerAC->count6++;
         actor->flagsA4 &= ~2;
         anim->frame_entry = minigame_sprite_entries;
-        anim->source = ((AnimData *)minigame_sprite_entries)->data4;
+        anim->source = minigame_sprite_entries[0].source;
         anim->frame_index = 0;
         anim->frame_ticks = 0;
         actor->timerA2 = 14;

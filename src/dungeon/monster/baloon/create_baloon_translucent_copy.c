@@ -21,7 +21,7 @@ void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
     AnchoredDirectionalObjectBody *work;
     ObjectPosition *position;
 
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = (BaloonTemplateNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         work = &object->work;
         work->remaining = 4;

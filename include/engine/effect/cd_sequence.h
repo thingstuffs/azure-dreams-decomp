@@ -27,10 +27,6 @@ typedef struct CdCueSequenceChildBody {
     s16 line_width;
     s16 line_x;
 } CdCueSequenceChildBody;
-typedef struct CdCueSequenceChildNode {
-    ObjectNodeHeader header;
-    CdCueSequenceChildBody body;
-} CdCueSequenceChildNode;
 typedef struct CdCueSequenceBody {
     CdCueSequenceOwnerView *owner;
     s16 state;
@@ -38,10 +34,6 @@ typedef struct CdCueSequenceBody {
     s16 slot_index;
     s16 trigger;
     CdCueSequenceFrame *frame;
-    CdCueSequenceChildNode *children[16];
+    ObjectNodeHeader *children[16];
 } CdCueSequenceBody;
-typedef struct CdCueSequenceNode {
-    ObjectNodeHeader header;
-    CdCueSequenceBody body;
-} CdCueSequenceNode;
 #endif

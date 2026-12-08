@@ -1415,7 +1415,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
 
     actor = NULL;
     if (spawn_actor != 0) {
-        actor = allocate_flagged_object_node(530);
+        actor = (Actor *)allocate_flagged_object_node(530);
         if (actor != NULL) {
             actor->update = fade_warp_color_by_quarter;
             register_node(actor, project_sprite_chain);

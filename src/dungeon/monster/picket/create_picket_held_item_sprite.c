@@ -61,7 +61,7 @@ void create_picket_held_item_sprite(ObjectPosition *source, Rec_func_800AD058_ar
     ObjectPosition *transform;
 
     if (((appearance->carried_item.kind) != 0) &&
-        (object = allocate_flagged_object_node(0x12), object != NULL)) {
+        (object = (ProjectileObject *)allocate_flagged_object_node(0x12), object != NULL)) {
         init_object = object;
         transform = object->position;
         data_base_2 = source;

@@ -339,7 +339,8 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
 
 s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_render_data);
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position);
-void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameState *target);
+struct OrbitRingSpell;
+void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *target);
 
 struct ParticleCleanupEffectBody;
 void advance_timed_visual_effect(struct ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual);

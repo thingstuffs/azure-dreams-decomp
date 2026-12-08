@@ -40,7 +40,7 @@ void *create_gauge_with_selection_menu(s32 context)
     if (owner == 0) {
         return 0;
     }
-    object = allocate_flagged_object_node(0);
+    object = (S_80050BA4_s1 *)allocate_flagged_object_node(0);
     if (object != 0) {
         state = &object->body;
         state->owner = owner;

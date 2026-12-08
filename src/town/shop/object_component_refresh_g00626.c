@@ -17,17 +17,17 @@ void release_paired_entry_objects(StorageMenuObject *owner) {
 }
 
 /* Updates two object components and sets the object and global high flags. */
-void release_storage_item_menu(StorageMenuNode *object)
+void release_storage_item_menu(ObjectNodeHeader *object)
 {
     u16 object_flags;
     s32 global_flags;
 
     if (object != 0) {
-        release_paired_entry_objects(&object->menu);
-        release_null_terminated_entries(object->menu.allocations);
-        object_flags = object->header.flags | 0x8000;
+        release_paired_entry_objects((StorageMenuObject *)NODE_BODY(object));
+        release_null_terminated_entries(((StorageMenuObject *)NODE_BODY(object))->allocations);
+        object_flags = object->flags | 0x8000;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        object->header.flags = object_flags;
+        object->flags = object_flags;
         object_flag_block.flags = global_flags;
     }
 }

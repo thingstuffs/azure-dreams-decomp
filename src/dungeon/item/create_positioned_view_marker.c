@@ -348,7 +348,7 @@ void start_view_marker_transition(void) {
         index -= 1;
         state_slot -= 1;
     } while (index >= 0);
-    effect = allocate_flagged_object_node(0x12);
+    effect = (S_800F65CC_0 *)allocate_flagged_object_node(0x12);
     if (effect != 0) {
         GameState *status;
 
@@ -829,7 +829,7 @@ typedef struct S_807AFAE4_1 {
 void create_linked_particle_controller(void *sourceData) {
     S_807AFAE4_0 *linkedObject;
 
-    linkedObject = allocate_list_node(2, &NODE_HEADER(sourceData)->next);
+    linkedObject = (S_807AFAE4_0 *)allocate_list_node(2, &NODE_HEADER(sourceData)->next);
     if (linkedObject != 0) {
         linkedObject->unk_10 = (void *)advance_linked_particle_effect_state;
         linkedObject->unk_20 = sourceData;

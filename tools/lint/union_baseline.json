@@ -1,5 +1,5 @@
 {
- "count": 301,
+ "count": 295,
  "ids": [
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F4",
@@ -15,9 +15,6 @@
   "include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left",
   "include/dungeon/effect/mesh.h::LinkedEffectControllerBody.state",
   "include/dungeon/effect/mesh/star_edge_effect.h::StarEdgeEffectBody.unk_40",
-  "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_2.x",
-  "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_2.y",
-  "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_2.z",
   "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_5.unk_00",
   "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_5.unk_04",
   "include/dungeon/effect/motion/create_randomized_source_effect.h::Row_8191CD78_S_func_80024578_5.unk_08",
@@ -38,7 +35,6 @@
   "include/dungeon/effect/state.h::OppositeOffsetEffectBody.green",
   "include/dungeon/effect/state.h::OppositeOffsetEffectBody.red",
   "include/dungeon/effect/travel.h::TrackingTilePair.TrackingTilePair",
-  "include/dungeon/effect/travel/cycle_seven_color_fade.h::B28_818B6AFC_FxColorOut.rgb",
   "include/dungeon/effect/travel/linked_warp_projectile.h::LinkedWarpProjectileBody.current_tile",
   "include/dungeon/effect/travel/linked_warp_projectile.h::LinkedWarpProjectileBody.previous_tile",
   "include/dungeon/item.h::S_807B09A0_0.tick_count",
@@ -246,7 +242,6 @@
   "src/dungeon/monster/barong/update_motion_and_grow_sprite.c::S_80170D58_0.unk_08",
   "src/dungeon/monster/barong/update_tossed_item_motion.c::S_801747F0_1.unk_08",
   "src/dungeon/monster/beldo/update_actor_movement_and_height.c::DivProduct.DivProduct",
-  "src/dungeon/monster/beldo_large/advance_beldo_large_particle.c::FixedWord.FixedWord",
   "src/dungeon/monster/beldo_large/emit_multi_form_ring_geometry.c::S_8016E4E8_4.unk_08",
   "src/dungeon/monster/cyclone/update_radial_motion_or_complete.c::body_view.body_view",
   "src/dungeon/monster/ghosh/update_boss_actor_direction_state.c::S_80172610_2.unk_1C",
@@ -264,7 +259,6 @@
   "src/dungeon/monster/noise/damp_and_fade_effect_sprite.c::S_80D17000_0.unk_04",
   "src/dungeon/monster/noise/damp_and_fade_effect_sprite.c::S_80D17000_0.unk_08",
   "src/dungeon/monster/saber/update_fading_sprite_effect.c::Effect.out",
-  "src/dungeon/monster/tyrant/spawn_tyrant_with_slot_f_action.c::S_8016A898_0.unk_14",
   "src/dungeon/monster/weadog/update_flight_landing_and_fall.c::S_func_80EF1000_2.unk_00",
   "src/dungeon/monster/weadog/update_flight_landing_and_fall.c::S_func_80EF1000_2.unk_04",
   "src/dungeon/monster/weadog/update_flight_landing_and_fall.c::S_func_80EF1000_2.unk_08",
@@ -303,6 +297,6 @@
   "src/town/shop/event_fountain_chk.c::StackArg.StackArg",
   "src/town/shop/position/init_display_blocks_at_position.c::S_800B4200_arg4.S_800B4200_arg4"
  ],
- "reason": "Record the live union inventory after four unions were removed: the rectangle view and the stack data view of the town scene (their objects are SDK rectangles), and two generated views deleted with their records.",
+ "reason": "Record the live union inventory after six unions were removed with their record definitions: three coordinate views of the randomized source effect, the colour output view of the seven colour fade, the fixed word view of the large beldo particle and one generated view of the tyrant spawn routine.",
  "schema": 1
 }

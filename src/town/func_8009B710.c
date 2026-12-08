@@ -16,8 +16,8 @@
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 
-void init_twenty_one_tick_target_action(TownPlayerRecord *record, void *unused, void *handler_context) {
-    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, handler_context);
+void init_twenty_one_tick_target_action(TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, sprite);
     town_action_reset_byte[0] = 0;
     record->sub_callback = &tick_countdown_and_initialize_target;
     record->timer = 0x15;

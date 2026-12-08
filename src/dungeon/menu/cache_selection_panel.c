@@ -311,7 +311,7 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
 
 ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
 {
-    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
     if (node != 0) {
         CachedSelectionPanel *panel = NODE_BODY(node);

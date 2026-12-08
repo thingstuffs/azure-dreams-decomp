@@ -20,10 +20,6 @@
 
 #include "shared/gpu_packets.h"
 
-typedef struct S_80092E90_3 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_80092E90_3;   /* countBase in update_wake_nearby_monsters */
 
 
 
@@ -44,7 +40,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
     s16 move_frames;
     u16 frame_count;
     u8 state;
-    S_80092E90_3 *count_state;
+    DungeonGlobalStatus *count_state;
     void *node;
 
     move_frames = g_dungeon_status.movement_frames_left;
@@ -62,11 +58,11 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
     }
-    count_state = (S_80092E90_3 *)&g_dungeon_status;
-    frames_left = count_state->unk_04;
-    frame_count = count_state->unk_04;
+    count_state = (&g_dungeon_status);
+    frames_left = count_state->movement_frames_left;
+    frame_count = count_state->movement_frames_left;
     if (frames_left != 0) {
-        count_state->unk_04 = frame_count - 1;
+        count_state->movement_frames_left = frame_count - 1;
     }
 
     state = controller->action_phase;

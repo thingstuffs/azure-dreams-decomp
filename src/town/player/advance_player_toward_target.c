@@ -13,7 +13,7 @@
 /* Updates motion toward the target and advances the state when the countdown expires. */
 #include "town/player_callbacks_api.h"
 
-void advance_player_toward_target(TownPlayerRecord *state_arg, ObjectPosition *motion, void *context) {
+void advance_player_toward_target(TownPlayerRecord *state_arg, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     TownPlayerRecord *state = state_arg;
     u16 ticks_left;
     s32 target_index;
@@ -32,7 +32,7 @@ void advance_player_toward_target(TownPlayerRecord *state_arg, ObjectPosition *m
         clear_object_velocity(motion);
         state->facing = 0x400;
         state->timer = 0xA;
-        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state_arg, context);
+        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state_arg, sprite);
         state->sub_callback = forward_player_state_update;
     }
 }

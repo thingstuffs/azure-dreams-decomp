@@ -69,10 +69,6 @@ typedef struct Row_81916C1C_Prim81916C1C {
 
 
 /* Updates the target and records object counts and flags from its status. */
-typedef struct Row_81916E00_Copy24 {
-    s32 words[6];
-} Row_81916E00_Copy24;
-
 #ifndef NULL
 #define NULL 0
 extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
@@ -81,7 +77,7 @@ extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *mot
 
 typedef struct Row_81916E00_S_80024600_0 {
     u8 pad_00[0x8];
-    Row_81916E00_Copy24 * unk_08;
+    ObjectPosition * unk_08;
     void * unk_0C;
     M2C_UNK * unk_10;
     u8 pad_14[0xC];
@@ -110,21 +106,11 @@ typedef struct Row_81916F10_S_80024710_1 {
     u16 unk_14;
 } Row_81916F10_S_80024710_1;   /* temp_v1 in func_80024710 */
 
-typedef struct Row_81916F10_S_80024710_2 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} Row_81916F10_S_80024710_2;
-
 /* Advance the object counter and offset the position using its two angles. */
 #ifndef NULL
 #define NULL 0
 extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
-
-typedef struct Row_81917004_Copy24 {
-    s32 word[6];
-} Row_81917004_Copy24;
 
 typedef struct Row_81917004_S_80024804_1 {
     s32 unk_00;
@@ -146,15 +132,16 @@ typedef struct Row_81917234_S_80024A34_0 {
     u16 unk_1E;
 } Row_81917234_S_80024A34_0;   /* temp_a0 in func_80024A34 */
 
-/* Initialize the object's visual state and apply a random spherical position offset. */
-typedef struct Row_8191740C_S_80024C0C_0 {
-    void * unk_00;
-    u16 unk_04;
+/* Body of an orbiting projectile: create_orbit_projectile fills it and installs update_orbit_projectile. */
+typedef struct OrbitProjectileBody {
+    void *owner;        /* body whose counters the projectile advances */
+    u16 phase;
     u8 pad_06[0x8];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-} Row_8191740C_S_80024C0C_0;
+    s16 polar_angle;
+    s16 azimuth;
+    s16 negative_x;     /* set when the target lies below the start in x */
+    void *slots[3];     /* the three radial effects created for it */
+} OrbitProjectileBody;
 
 typedef struct Row_8191740C_S_80024C0C_1 {
     u8 pad_00[0x14];
@@ -163,36 +150,7 @@ typedef struct Row_8191740C_S_80024C0C_1 {
 } Row_8191740C_S_80024C0C_1;   /* object in func_80024C0C */
 
 /* Move the effect toward its target, then expand and fade it until completion. */
-typedef struct Row_81917680_S_80024E80_2 {
-    void *owner;
-    u16 unk_04;
-    u8 pad_06[0x8];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-} Row_81917680_S_80024E80_2;   /* work in func_80024E80 */
-
-typedef struct Row_81917680_S_80024E80_4 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_81917680_S_80024E80_4;   /* points in func_80024E80 */
-
-typedef struct Row_81917680_S_80024E80_6 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} Row_81917680_S_80024E80_6;   /* slot in func_80024E80 */
-
-typedef struct Row_81917680_SixWords {
-    s32 word[6];
-} Row_81917680_SixWords;
-
 /* Creates an oriented effect between the supplied position and its owner. */
-
-typedef struct Row_81917894_S_80025094_0_pre {
-    u16 unk_00;
-} Row_81917894_S_80025094_0_pre;   /* the 0x2 bytes before arg0 in func_80025094, addressed as arg0[-1] */
 
 
 typedef struct Row_81917894_S_80025094_1 {
@@ -283,10 +241,10 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, struct SpriteFrameState *target);
-void *create_rotating_particle_sprite(s32 *owner_data, Row_81916E00_Copy24 *initial_data);
-void *create_radial_effect_from_source(void *source, Row_81917004_Copy24 *origin, s16 size_step);
-void burst_orbit_projectile(void *object, Rec_func_80024600_arg1 *position, struct SpriteFrameState *visual);
-void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position, struct SpriteFrameState *effect);
+void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_data);
+void *create_radial_effect_from_source(void *source, ObjectPosition *origin, s16 size_step);
+void burst_orbit_projectile(void *object, ObjectPosition *position, struct SpriteFrameState *visual);
+void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *effect);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_80024E80_arg1 *start_pos);
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func_80024E80_arg1 *transform,struct SpriteFrameState *visual);
 void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);

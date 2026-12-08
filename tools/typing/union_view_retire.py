@@ -38,6 +38,21 @@ For each union row of ledger/unions.jsonl (an inline `union { ... } field;` insi
      remaining references." (a hold's own verdict goes, earlier reviewed evidence stays), retired_to_cast
      empty.  When the row's file still reaches a definition of the name the row is held `decl_not_found` with it.
 
+  6. --mode recite --since REV (ledger only, no trial): a RETIRED row whose cited casts were kept while their
+     operand was respelled (the record that held the field replaced by a declared record, a member renamed) is
+     re-cited.  Its entries at REV must each hold the cast on the row's field there; since REV the row's entries
+     may only have been renumbered (or marked `(cast gone)`) by the refresh tools or re-cited by this mode, never
+     edited.  Each REV site is
+     carried through the file's REV-to-now diff (an unchanged line; in a changed hunk the same position among
+     the lines that cast the same object, or the same line when the hunk changes line for line) onto the cast
+     with the same text on the SAME object (the operand's pointer or variable as spelled); when the member chain was respelled, the new member must sit at the field's offset (its
+     unk_XX name) with the field's width in the object's record (clang record layouts of the cited file).  The
+     entry becomes `path:N CAST value cast of <members>` (the form ledger_integrity accepts as `named`), the
+     retirement stays, and a sentence saying where the casts stand now goes before the earlier evidence.  The
+     row is refused, unchanged, when any site's cast is gone, stands on another object or member, or cannot be
+     placed without a guess; the integrity check then still reports it.
+     Without --apply it prints what it would write.
+
 --root is edited in place and restored after each trial: use a private tree.  Run one instance at a time.
 """
 from __future__ import annotations
@@ -1020,7 +1035,7 @@ def main(argv=None) -> int:
     ap.add_argument('--prior-ledger', type=Path, help='with --mode restore: the ledger to take earlier evidence from')
     ap.add_argument('--into', help="with --mode fold: the shared type, e.g. include/shared/entity.h::Fixed1616")
     ap.add_argument('--mode', choices=('unused', 'view', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove',
-                                       'amend', 'restate'),
+                                       'amend', 'restate', 'recite'),
                     default='unused',
                     help='hold: record --hold-reason/--hold-detail on the rows without a trial (e.g. claimed)')
     ap.add_argument('--hold-reason', default='claimed')
@@ -1041,6 +1056,8 @@ def main(argv=None) -> int:
                     'replacement evidence for a retired union row')
     ap.add_argument('--casts', nargs='*', default=[],
                     help='with --mode amend: the retired_to_cast sites that remain (none: no cast left)')
+    ap.add_argument('--since', help='with --mode recite: the revision where the row\'s cited casts last held '
+                    '(the batch start)')
     ap.add_argument('--resolve-objects', action='store_true',
                     help='also resolve record objects declared extern and #define NAME ((T *)address) bases')
     args = ap.parse_args(argv)
@@ -1081,6 +1098,10 @@ def main(argv=None) -> int:
         return 0
     if args.mode in ('cover', 'prove', 'amend', 'restate'):   # ledger text of rows already decided (no trial)
         return ledger_text(root, ledger_path, rows, ids, args)
+    if args.mode == 'recite':
+        if not args.since:
+            ap.error('--mode recite needs --since REV')
+        return recite(root, ledger_path, rows, ids, args)
     from layout_dependencies import include_parents
     parents = include_parents(root)
     type_index = SP.AliasTypeIndex(root, parents)
@@ -1363,6 +1384,218 @@ def value_cast_of(keep: dict, ml: dict, total: int) -> str | None:
     if '*' in keep['type'] or not canon_of(ml['type']).startswith('u') or canon_of(keep['type']).startswith('u'):
         return None
     return {1: 'u8', 2: 'u16'}.get(ml['size'])
+
+
+# --------------------------------------------------------------------------------------------- recite
+
+import subprocess  # noqa: E402
+
+sys.path.insert(0, str(TOOLS / 'lint'))
+import ledger_integrity as LI  # noqa: E402
+
+RECITE_HELD = ('field', 'alias', 'named', 'typedef')     # the row's field is on the cited line at REV
+
+
+class RecordChains:
+    """clang record layouts of a C file as {record: {member chain: (offset, type)}}: nested members by their
+    path from the record (anonymous members are transparent), offsets from the record's start."""
+
+    LINE = re.compile(r'^\s*(\d+)(?::\d+-\d+)? \| (\s*)(.*)$')
+
+    def __init__(self, root: Path):
+        self.root, self.cache = root, {}
+        self.clang = os.environ.get('LEDGER_INTEGRITY_CLANG', 'clang')
+
+    def get(self, rel: str) -> dict:
+        if rel not in self.cache:
+            result = subprocess.run([self.clang, *LI.Layouts.ARGS, '-I', 'include', '-Xclang',
+                                     '-fdump-record-layouts-complete', rel], cwd=self.root, capture_output=True)
+            self.cache[rel] = self.parse(result.stdout.decode(errors='replace'))
+        return self.cache[rel]
+
+    @classmethod
+    def parse(cls, text: str) -> dict:
+        out = {}
+        for block in text.split('*** Dumping AST Record Layout')[1:]:
+            lines = [cls.LINE.match(l) for l in block.splitlines()]
+            lines = [m for m in lines if m]
+            if not lines:
+                continue
+            record = lines[0].group(3).split()[-1]
+            if not re.fullmatch(r'[A-Za-z_]\w*', record) or record in out:
+                continue
+            chains, stack = {}, []
+            for m in lines[1:]:
+                body = m.group(3).strip()
+                level = len(m.group(2)) // 2
+                if ' ' not in body or level < 1:
+                    continue
+                kind, name = body.rsplit(' ', 1)
+                stack = stack[:level - 1] + [name if re.fullmatch(r'[A-Za-z_]\w*', name) else None]
+                chain = tuple(n for n in stack if n)
+                chains.setdefault(chain, (int(m.group(1)), kind))
+            out[record] = chains
+        return out
+
+
+def leaf_size(kind: str) -> int | None:
+    t = ' '.join(kind.replace('volatile', '').replace('const', '').split())
+    return 4 if '*' in t else SCALAR_SIZE.get(t)
+
+
+def carry_line(old: list, new: list, n: int, token: str, obj: str) -> tuple[int | None, str]:
+    """(line now, '') for REV line n through the REV-to-now diff: an unchanged line keeps its place; a changed
+    line takes the same position among its hunk's lines that cast `obj`, when the hunk holds as many before and
+    now, else (a line-for-line hunk) the same line of the hunk.  (None, why) otherwise."""
+    for tag, i1, i2, j1, j2 in LI.git_opcodes(old, new):
+        if not i1 <= n - 1 < i2:
+            continue
+        if tag == 'equal':
+            return j1 + (n - 1 - i1) + 1, ''
+        before = [k for k in range(i1, i2) if obj in LI.line_objects(old, k + 1, token)]
+        after = [k for k in range(j1, j2) if obj in LI.line_objects(new, k + 1, token)]
+        if after and len(before) == len(after):
+            return after[before.index(n - 1)] + 1, ''
+        if i2 - i1 == j2 - j1:
+            return j1 + (n - 1 - i1) + 1, ''
+        if not any(token in LI.squash(new[k]) for k in range(j1, j2)):
+            return None, 'cast_gone'
+        return None, (f'ambiguous: its changed lines cast {obj} {len(before)} times before and {len(after)} now, '
+                      'and do not change line for line')
+    return None, 'cast_gone'
+
+
+def recite_row(root: Path, row: dict, since_row: dict | None, since: str, types, chains: RecordChains) -> dict:
+    """The re-citation of one retired row (see the module text, step 6)."""
+    if row.get('status') != 'retired':
+        return dict(status='skipped', reason='not_retired')
+    current = row.get('retired_to_cast') or []
+    if not current:
+        return dict(status='skipped', reason='no_cited_casts')
+    then, now = LI.Texts(root, since), LI.Texts(root)
+    sites = [e for e in current if isinstance(e, str) and LI.parse_entry(e)['kind'] == 'site']
+    gone = [e for e in current if isinstance(e, str) and e.endswith(LI.GONE)]
+    if not gone and all(LI.check_entry(e, now) == 'ok' and LI.field_class(row, e, now) in LI.ACCEPTED
+                        for e in sites):
+        return dict(status='skipped', reason='holds')   # nothing cited stands off its field; no cast marked gone
+    if since_row is None:
+        return dict(status='refused', reason='not_in_since', detail=f'the row is not in {since}\'s ledger')
+    anchored = since_row.get('retired_to_cast') or []
+    parsed = []
+    for entry in anchored:
+        site = LI.parse_entry(entry)
+        if not isinstance(entry, str) or site['kind'] != 'site' or site['second'] or site['extra']:
+            return dict(status='refused', reason='since_entry_form', detail=str(entry))
+        if LI.check_entry(entry, then) != 'ok' or LI.field_class(since_row, entry, then) not in RECITE_HELD:
+            return dict(status='refused', reason='since_not_held',
+                        detail=f'{entry} does not hold the cast on {LI.row_field(since_row)} at {since}')
+        parsed.append(site)
+    # since REV only the refresh tools may have touched the entries: renumbered, or marked (cast gone)
+    if len(current) != len(anchored):
+        return dict(status='refused', reason='edited_since', detail='the row cites another number of casts now')
+    for site, entry in zip(parsed, current):
+        gone = ' '.join(f'{site["path"]} {site["rest"].strip()} {LI.GONE}'.split())
+        cur = LI.parse_entry(entry) if isinstance(entry, str) else dict(kind='unparsed')
+        renumbered = (cur['kind'] == 'site' and cur['path'] == site['path'] and not cur['second'] and
+                      LI.squash(cur['cast']) == LI.squash(site['cast']) and
+                      (cur['rest'].strip() == site['rest'].strip() or      # renumbered, or this mode's own form
+                       re.fullmatch(re.escape(site['cast']) + r' value cast of [A-Za-z_][\w.]*', cur['rest'].strip())))
+        if not renumbered and entry != gone:
+            return dict(status='refused', reason='edited_since', detail=f'{entry} is not a renumbering of {site}')
+    field = LI.row_field(row)
+    unk = LI.UNK.match(field)
+    widths = {type_size(m.get('type') or '', [])[0] for m in row.get('members') or []}
+    out, notes = [], []
+    for entry, site in zip(anchored, parsed):
+        path, token = site['path'], LI.squash(site['cast'])
+        old, new = then.lines(path), now.lines(path)
+        if new is None:
+            return dict(status='refused', reason='file_gone', detail=path)
+        held = [(o, c) for o, c in LI.line_operands(old, site['line'], token, field) if field in c]
+        if len(held) != 1:
+            return dict(status='refused', reason='ambiguous' if held else 'since_not_held',
+                        detail=f'{entry}: {len(held)} casts on {field} at {since}')
+        obj, chain = held[0]
+        line, why = carry_line(old, new, site['line'], token, obj)
+        if line is None:
+            return dict(status='refused', reason='cast_gone' if why == 'cast_gone' else 'ambiguous',
+                        detail=f'{entry}: ' + ('no cast with that text is left where the line went' if
+                                               why == 'cast_gone' else why))
+        found = LI.line_operands(new, line, token)
+        if not found:
+            return dict(status='refused', reason='cast_gone',
+                        detail=f'{entry}: {path}:{line} holds no {site["cast"]}')
+        same = [(o, c) for o, c in found if o == obj]
+        if not same:
+            return dict(status='refused', reason='other_object',
+                        detail=f'{path}:{line} casts {", ".join(sorted(o for o, _ in found))}, not {obj}')
+        if len(same) != 1:
+            return dict(status='refused', reason='ambiguous', detail=f'{path}:{line} casts {obj} {len(same)} times')
+        members = same[0][1]
+        if members == chain:
+            out.append(f'{path}:{line}{site["rest"]}')
+            continue
+        # the operand was respelled: the member must be the field (same offset, same width) of the object's record
+        if not unk:
+            return dict(status='refused', reason='offset_unknown',
+                        detail=f'{field} is not an unk_XX name: its offset cannot be checked')
+        text = '\n'.join(new)
+        record = types.type_of(text, len('\n'.join(new[:line - 1])) + 1, obj)
+        layout = next((c for name, c in chains.get(path).items() if record and types.same(name, record)), None)
+        if record is None or layout is None or tuple(members) not in layout:
+            return dict(status='refused', reason='layout_unknown',
+                        detail=f'{path}:{line}: no record layout of {obj} ({record}) with {".".join(members)}')
+        offset, kind = layout[tuple(members)]
+        if offset != int(unk.group(1), 16) or len(widths) != 1 or leaf_size(kind) not in widths:
+            return dict(status='refused', reason='other_member',
+                        detail=f'{path}:{line}: {".".join(members)} of {record} is {kind} at 0x{offset:X}, the field '
+                               f'{field} is {"/".join(str(w) for w in sorted(widths, key=str))} bytes at '
+                               f'0x{int(unk.group(1), 16):X}')
+        cited = f'{path}:{line} {site["cast"]} value cast of {".".join(members)}'
+        if LI.field_class(row, cited, now) not in LI.ACCEPTED:
+            return dict(status='refused', reason='form_not_accepted', detail=cited)
+        out.append(cited)
+        own = ST.CANON.get(' '.join(kind.split()), kind) == ST.CANON.get(site['cast'].strip('() '), site['cast'])
+        notes.append((record, '.'.join(members), offset, leaf_size(kind), ' '.join(kind.split()), own))
+    if out == current:
+        return dict(status='skipped', reason='cites_the_sites')
+    sentence = (f'Re-cited: the {len(out)} retained casts stand at the same reads of the same objects' if len(out) > 1
+                else 'Re-cited: the retained cast stands at the same read of the same object')
+    if notes:
+        places = sorted({f'{m} of {r} (offset 0x{o:X}, {w} bytes, declared {k})' for r, m, o, w, k, _ in notes})
+        sentence += ', now on ' + '; '.join(places)
+        if all(n[-1] for n in notes):
+            sentence += ', each a cast to the member\'s declared type'
+    return dict(status='recited', casts=out, evidence=sentence + '.')
+
+
+def recite(root: Path, ledger_path: Path, rows: list, ids: list, args) -> int:
+    since_text = subprocess.run(['git', 'show', f'{args.since}:ledger/unions.jsonl'], cwd=root,
+                                capture_output=True, text=True)
+    if since_text.returncode:
+        raise SystemExit(f'--since {args.since}: {since_text.stderr.strip()}')
+    since_rows = {r['id']: r for r in LI.read_ledger(since_text.stdout)}
+    types, chains = ST.TypeIndex(root), RecordChains(root)
+    want, counts, changed = set(ids), {}, 0
+    for row in rows:
+        if row['id'] not in want:
+            continue
+        res = recite_row(root, row, since_rows.get(row['id']), args.since, types, chains)
+        counts[res['status']] = counts.get(res['status'], 0) + 1
+        print(f"{res['status']}\t{row['id']}\t{res.get('reason', '')}\t{res.get('detail', '')}".rstrip(), flush=True)
+        if res['status'] != 'recited':
+            continue
+        for old_entry, new_entry in zip(row['retired_to_cast'], res['casts']):
+            print(f'    {old_entry}\n -> {new_entry}', flush=True)
+        print(f'    evidence: {res["evidence"]}', flush=True)
+        if args.apply:
+            row['retired_to_cast'] = res['casts']
+            row['evidence'] = with_prior(res['evidence'], row.get('evidence', ''))
+            changed += 1
+    if args.apply and changed:
+        ledger_path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
+    print('SUMMARY: ' + ' '.join(f'{k}={v}' for k, v in sorted(counts.items())), flush=True)
+    return 0
 
 
 def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> int:

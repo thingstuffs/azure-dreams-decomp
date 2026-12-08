@@ -109,7 +109,7 @@ extern M2C_UNK D_80024928;
 extern void (*const D_80024000)(FallingParticleFieldSpellBody *, void *);
 
 
-void *allocate_list_node(s32, void *);
+ObjectNodeHeader *allocate_list_node(s32, void *);
 void register_node(void *, void *);
 s16 sample_terrain_surface_height();
 s32 decrement_flagged_item_parameters(DungeonObject *object);

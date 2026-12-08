@@ -13,7 +13,7 @@ DeferredResourceTransitionTask *create_deferred_resource_transition_task(s16 mod
     TaskPayload *payload;
     DeferredResourceTransitionTask *task;
 
-    task = allocate_flagged_object_node(0);
+    task = (DeferredResourceTransitionTask *)allocate_flagged_object_node(0);
     if (task != 0) {
         task->callback = update_deferred_resource_transition_task;
         payload = &task->payload;

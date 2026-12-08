@@ -402,9 +402,13 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
         texts.append(((old or new), show(root, base, old) if old else None,
                       show(root, head, new) if new else None))
     functions = set()
+    declared = set()     # names whose declarations of any scope changed (block scope too): checked, not a closure input
     header_ids = {}
+    import decl_agreement
     for path, old_text, new_text in texts:
         functions |= changed_signatures(old_text, new_text)
+        before, after = decl_agreement.declaration_shapes(old_text), decl_agreement.declaration_shapes(new_text)
+        declared |= {shape[0] for shape in (before - after) + (after - before)}
         if path.endswith('.h'):
             ids = set()
             for line in diff_lines(old_text, new_text):
@@ -458,7 +462,8 @@ def compute_closure(root, base, head, registered, cap=DEFAULT_CAP, head_tree=Non
     total = changed_tus | header_tus | caller_tus
     return dict(changed=sorted(changed_tus), header=sorted(header_tus - changed_tus),
                 callers=sorted(caller_tus - changed_tus - header_tus), closure=sorted(total),
-                functions=sorted(functions), capped=capped, header_sizes=header_sizes, notes=notes, errors=errors,
+                functions=sorted(functions), declaration_names=sorted((declared - functions) - STOP),
+                capped=capped, header_sizes=header_sizes, notes=notes, errors=errors,
                 renames=renames, changed_files=len(rows))
 
 
@@ -634,8 +639,8 @@ def run(args, parser):
         if unlinted:
             print(f'lint closure FAIL: {len(unlinted)} changed sources under src/ that no registered TU compiles')
         code = 1 if refused or unlinted else 0
-        return code if args.no_decl_check else code | decl_check(args, root, head_tree, plan['functions'],
-                                                                   plan['renames'])
+        return code if args.no_decl_check else code | decl_check(
+            args, root, head_tree, plan['functions'] + plan.get('declaration_names', []), plan['renames'])
     base_tree = materialize(root, args.base, out / 'base_tree')
     head_tus = [tu for tu in plan['closure'] if (head_tree / tu).is_file()]
     base_tus = sorted({plan['renames'].get(tu, tu) for tu in plan['closure']})
@@ -658,13 +663,14 @@ def run(args, parser):
                   write_root=root if args.write_accepted else None, base=args.base,
                   sdk=sdk_functions(head_tree), unlinted=unlinted)
     if not args.no_decl_check:
-        code |= decl_check(args, root, head_tree, plan['functions'], plan['renames'], base_tree)
+        code |= decl_check(args, root, head_tree, plan['functions'] + plan.get('declaration_names', []),
+                           plan['renames'], base_tree)
     return code
 
 
 def decl_check(args, root, head_tree, names, renames, base_tree=None):
     import decl_agreement
-    return decl_agreement.check_change(root, args.base, head_tree, set(names), renames, base_tree=base_tree,
+    return decl_agreement.check_change(root, args.base, head_tree, names, renames, base_tree=base_tree,
                                        fail_void=getattr(args, 'fail_void', False))
 
 

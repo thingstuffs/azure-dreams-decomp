@@ -14,7 +14,7 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 #include "dungeon/data.h"
-void (*const dungeon_18b2800_entry)(B22_81893474_EffectState *, ObjectPosition *, B22_81893474_ColorPart *) = update_launched_projectile_effect;
+void (*const dungeon_18b2800_entry)(B22_81893474_EffectState *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 #include "shared/object_flags.h"
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
@@ -42,14 +42,13 @@ void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPositio
 
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, B22_818928F8_Copy24 *src_data, s16 state_value)
+void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value)
 {
     ObjectNodeHeader *obj;
     B22_818928F8_S_818928F8_0 *state;
     SpriteFrameState *sprite;
-    B22_818928F8_Copy24 *dst_data;
+    ObjectPosition *dst_data;
     s32 random_rotation;
-    B22_818928F8_Object *sprite_obj;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
@@ -65,15 +64,14 @@ void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, B
         sprite->color.c.r = 0x80;
         sprite->source = D_80025308;
         random_rotation = rand();
-        sprite_obj = obj;
         sprite->angle_z = random_rotation % 0x1000;
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;
 
-        register_node(sprite_obj, project_sprite_chain);
-        dst_data = *(B22_818928F8_Copy24 * *)&obj->position;
+        register_node(obj, project_sprite_chain);
+        dst_data = obj->position;
         *dst_data = *src_data;
-        dst_data->word[5] = (s32)0xFFFF0000;
+        dst_data->velocity_z.v = (s32)0xFFFF0000;
         return obj;
     }
     return 0;
@@ -114,8 +112,8 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
 #endif
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
-void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, B22_81892AF0_Copy24 *source_transform, s16 variant) {
-    B22_81892AF0_Copy24 *transform;
+void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, ObjectPosition *source_transform, s16 variant) {
+    ObjectPosition *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     VerticalAccelerationSpriteBody *state;
@@ -135,10 +133,10 @@ void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, B22_8
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;
         register_node(object, project_sprite_chain);
-        transform = *(B22_81892AF0_Copy24 * *)&object->position;
+        transform = object->position;
         *transform = *source_transform;
-        transform->words[5] = 0x10000;
-        transform->words[2] += 0xFD010000;
+        transform->velocity_z.v = 0x10000;
+        transform->z.v += 0xFD010000;
         return object;
     }
     return NULL;
@@ -352,12 +350,12 @@ void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPositi
  * Increment the linked counter, reduce the source value by four, and process and flag the target
  * status.
  */
-void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931B8_S_818931B8_2 *source, SpriteFrameState *target) {
+void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosition *source, SpriteFrameState *target) {
     B22_81893474_EffectState *counter_state;
 
     counter_state = entry->counter_state;
     counter_state->field_14 = (u16) (counter_state->field_14 + 1);
-    source->unk_0A = (u16) (source->unk_0A - 4);
+    source->z.w.i = (u16) (source->z.w.i - 4);
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
         NODE_HEADER(entry)->flags |= NODE_REMOVE;
@@ -373,7 +371,7 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
     AnimatedSpriteBurstBody *status;
     s32 brightness;
     s32 particle_index;
-    effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         status = NODE_BODY(effect);
         effect->update_callback = emit_animated_transform_copies;
@@ -394,7 +392,7 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
     }
     particle_index = 0;
     do {
-        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(0x212);
         status = NODE_BODY(effect);
         if (effect != NULL) {
             effect->update_callback = step_sprite_height_and_animation;
@@ -431,11 +429,11 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
 #define map_flags scratch.map_flags
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
-void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, B22_81893474_ColorPart *color_part)
+void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
 {
     B22_81893474_EffectState *state;
     ObjectPosition *motion;
-    B22_81893474_ColorPart *part;
+    SpriteFrameState *part;
     ActorRecord *owner;
     ObjectNodeHeader *owner_data;
     SpriteFrameState *owner_node;
@@ -472,7 +470,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         state->state++;
         state->direction = (owner->facing >> 9) & 7;
         state->status = 0;
-        part->color = 0x00808080;
+        part->color.word = 0x00808080;
 
     case 1:
         owner_data = NODE_HEADER(owner);

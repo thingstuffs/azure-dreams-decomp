@@ -24,7 +24,7 @@ ItemMenuObjectNode *create_item_menu_child_object(ItemMenuStateNode *owner)
     ItemMenuObjectNode *object;
     ItemMenuObject *menu;
 
-    object = allocate_flagged_object_node(0);
+    object = (ItemMenuObjectNode *)allocate_flagged_object_node(0);
     menu = &object->menu;
     if (object != 0) {
         if (load_actor_display_resource(menu, 0x28) != 0) {

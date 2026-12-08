@@ -137,7 +137,7 @@ void update_directional_actor_effect(void *object)
         if ((s16)terrain_effect_update_count == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            (*(u16 *)((u8 *)object_bytes + -2)) |= NODE_REMOVE;
+            NODE_HEADER(object_bytes)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
@@ -1560,7 +1560,7 @@ void update_rotating_fading_tile_quad(void *quad, ObjectPosition *motion, Sprite
                     brightening_effect_update_count.value = 0U;
                 }
             }
-            ((S_81960CD4_1_pre *)quad)[-1].unk_00 = (u16)(((S_81960CD4_1_pre *)quad)[-1].unk_00 | 0x8000);
+            NODE_HEADER(quad)->flags |= 0x8000;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
@@ -1656,7 +1656,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
     TempChild *height_or_child;
     TempObj *object;
 
-    object = allocate_flagged_object_node(0x202);
+    object = (TempObj *)allocate_flagged_object_node(0x202);
     saved_row = tile_y;
     if (object != NULL) {
         s32 local_x_or_height;

@@ -163,7 +163,7 @@ void update_familiar_restoration_effect(DungeonState *state, RenderSource *rende
         state->count = frames_left;
         if ((frames_left << 16) > 0)
             return;
-        *((u16 *)state - 1) |= 0x8000;
+        NODE_HEADER(state)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

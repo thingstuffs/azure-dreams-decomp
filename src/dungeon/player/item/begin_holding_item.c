@@ -14,7 +14,6 @@
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 
-struct S_80098614_0;
 
 #include "dungeon/data.h"
 extern u8 player_carry_frames[8];

@@ -13,16 +13,6 @@
 
 
 
-typedef struct S_81978428_8 {
-    u8 pad_00[0x1C];
-    u32 unk_1C;
-} S_81978428_8;   /* case3_object in update_placed_effect_animation */
-
-typedef struct S_81978428_9 {
-    u8 pad_00[0x1C];
-    u32 unk_1C;
-} S_81978428_9;   /* after_object in update_placed_effect_animation */
-
 
 
 
@@ -230,13 +220,13 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
 
     case 4:
         {
-            S_81978428_8 *tinted_object = self->object;
+            ActorRecord *tinted_object = (ActorRecord *)self->object;
 
             if (tinted_object != 0) {
                 u8 *reloaded_object;
                 s16 tint_timer;
 
-                tinted_object->unk_1C |= 0x10000000;
+                tinted_object->flags1C |= 0x10000000;
                 tint_timer = self->timer;
                 reloaded_object = *(u8 **)((u8 *)self + 0x14);
                 tint_data = *(u8 **)(reloaded_object - 0x14);
@@ -283,7 +273,7 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
                     u8 *reset_object = self->object;
                     tint_data = *(u8 **)(reset_object - 0x14);
 
-                    ((S_81978428_9 *)reset_object)->unk_1C &= clear_tint_mask;
+                    ((ActorRecord *)reset_object)->flags1C &= clear_tint_mask;
                     ((SpriteFrameState *)tint_data)->color.word = neutral_color;
                 }
             }

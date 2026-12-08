@@ -346,7 +346,7 @@ void cancel_item_selection(MenuPanelState *display)
 
 ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
 {
-    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
     if (node != 0) {
         MenuPanelState *display = NODE_BODY(node);

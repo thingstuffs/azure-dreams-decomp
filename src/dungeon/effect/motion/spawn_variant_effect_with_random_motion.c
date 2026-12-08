@@ -15,15 +15,6 @@
 
 
 
-struct S_80083178__jr {
-    /* 0x00 */ char pad0[0xB0];
-    /* 0xB0 */ s16 unkB0;                           /* inferred */
-    /* 0xB2 */ char padB2[2];
-    /* 0xB4 */ void (*callback)();
-    /* 0xB8 */ void *field_B8;
-    /* 0xBC */ char padBC[0x1C];                    /* maybe part of field_B8[8]? */
-    /* 0xD8 */ void *ptr;
-};                                                  /* size = 0xDC */
 
 extern M2C_UNK D_8006E24C;
 extern M2C_UNK D_8006E258;

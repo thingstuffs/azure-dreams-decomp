@@ -72,14 +72,6 @@ typedef struct S_81850800_5 {
     u8 unk_25;
 } S_81850800_5;
 
-typedef struct S_81850800_7 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    Fixed1616 unk_0C;
-    Fixed1616 unk_10;
-} S_81850800_7;
-
 typedef struct S_81850800_9 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -102,14 +94,14 @@ typedef struct S_81850800_11 {
     s16 unk_4E;
 } S_81850800_11;
 
-void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion, SpriteFlagsView *sprite);
-void (*const dungeon_1870800_entry)(S_81850800_0 *, S_81850800_7 *, SpriteFlagsView *) = decrement_flagged_item_parameters;
+void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *motion, SpriteFlagsView *sprite);
+void (*const dungeon_1870800_entry)(S_81850800_0 *, ObjectPosition *, SpriteFlagsView *) = decrement_flagged_item_parameters;
 
 /* Advance a directional effect, spawn its particles, and apply its target impact. */
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion, SpriteFlagsView *sprite)
+void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *motion, SpriteFlagsView *sprite)
 {
     s32 step_x;
     s32 step_y;
@@ -253,42 +245,42 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
         tile_step_x = step_y * state;
         state = pixel_step_x + 0x20;
         pix_x += state;
-        motion->unk_00.w.i = pix_x;
+        motion->x.w.i = pix_x;
         origin_y = caster_sprite->tile_y;
-        motion->unk_0C.w.i = step_x << 4;
-        motion->unk_10.w.i = step_y << 4;
+        motion->velocity_x.w.i = step_x << 4;
+        motion->velocity_y.w.i = step_y << 4;
         pix_y = (origin_y + tile_step_y) << 6;
         state = tile_step_x + 0x20;
         pix_y += state;
-        motion->unk_04.w.i = pix_y;
+        motion->y.w.i = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->unk_0A++;
         return;
 
     case 1:
-        ground_height = sample_terrain_surface_height((u16)motion->unk_00.w.i,
-                            (u16)motion->unk_04.w.i,
-                            ((S_81850800_7 *)work->source)->unk_08.w.i -
+        ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                            (u16)motion->y.w.i,
+                            ((ObjectPosition *)work->source)->z.w.i -
                                   0x30);
-        motion->unk_08.w.i = ground_height;
+        motion->z.w.i = ground_height;
         if (ground_height >= 0x200) {
-            motion->unk_08.w.i =
-                ((S_81850800_7 *)work->source)->unk_08.w.i;
+            motion->z.w.i =
+                ((ObjectPosition *)work->source)->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
-        obj = allocate_list_node(0x112, spawn_cb);
+        obj = (S_81850800_9 *)allocate_list_node(0x112, spawn_cb);
         if (obj != 0) {
             obj->unk_10 = delay_and_fade_particle;
             position = obj->unk_08;
             work = obj->unk_0C;
-            copy_value = motion->unk_00.v;
+            copy_value = motion->x.v;
             position->unk_00.unk_00_s32 = copy_value;
             position = obj->unk_08;
-            copy_value = motion->unk_04.v;
+            copy_value = motion->y.v;
             effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
             position->unk_04.unk_04_s32 = copy_value;
             position = obj->unk_08;
-            copy_value = motion->unk_08.v;
+            copy_value = motion->z.v;
             spawn_color = 0xC00000;
             position->unk_08.unk_08_s32 = copy_value;
             work->scale_y = 0x1000;
@@ -313,24 +305,24 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_50 = 4;
                 owner->unk_0A++;
                 tile_x = caster_data->unk_72;
-                motion->unk_00.w.i = (tile_x << 6) + 0x20;
+                motion->x.w.i = (tile_x << 6) + 0x20;
                 tile_y = caster_data->unk_73;
-                motion->unk_10.v = 0;
-                motion->unk_0C.v = 0;
-                motion->unk_04.w.i = (tile_y << 6) + 0x20;
-                obj = allocate_list_node(0x112, spawn_cb);
+                motion->velocity_y.v = 0;
+                motion->velocity_x.v = 0;
+                motion->y.w.i = (tile_y << 6) + 0x20;
+                obj = (S_81850800_9 *)allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
                     obj->unk_10 = delay_and_fade_particle;
                     position = obj->unk_08;
                     work = obj->unk_0C;
-                    copy_value = motion->unk_00.v;
+                    copy_value = motion->x.v;
                     position->unk_00.unk_00_s32 = copy_value;
                     position = obj->unk_08;
-                    copy_value = motion->unk_04.v;
+                    copy_value = motion->y.v;
                     effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
                     position->unk_04.unk_04_s32 = copy_value;
                     position = obj->unk_08;
-                    copy_value = motion->unk_08.v;
+                    copy_value = motion->z.v;
                     spawn_color = 0x600000;
                     position->unk_08.unk_08_s32 = copy_value;
                     work->scale_x = 0x2000;
@@ -355,16 +347,16 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 effect_flags = delay_and_fade_particle;
                 particle_anim = (S_81850800_10 *)directional_effect_entries;
                 do {
-                    obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                    obj = (S_81850800_9 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (obj != 0) {
                         work = obj->unk_0C;
                         obj->unk_10 = effect_flags;
                         ((S_81850800_5 *)obj->unk_08)->unk_00.unk_02_view_s16.unk_02_s16 =
-                            motion->unk_00.w.i + (rand() & 0x3F) - 0x20;
+                            motion->x.w.i + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_04.unk_06_view_s16.unk_06_s16 =
-                            motion->unk_04.w.i + (rand() & 0x3F) - 0x20;
+                            motion->y.w.i + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_08.unk_0A_view_s16.unk_0A_s16 =
-                            motion->unk_08.w.i - (rand() & 0x1F);
+                            motion->z.w.i - (rand() & 0x1F);
                         color = 0x800000;
                         work->scale_y = 0x800;
                         work->scale_x = 0x800;
@@ -397,8 +389,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_0A = 3;
             }
         }
-        motion->unk_00.v += motion->unk_0C.v;
-        motion->unk_04.v += motion->unk_10.v;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         return;
 
     case 2:

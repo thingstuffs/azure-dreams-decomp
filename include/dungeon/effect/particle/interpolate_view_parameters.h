@@ -42,13 +42,6 @@ typedef struct B31_818C8FD0_S_func_818C8FD0_2 {
     s8 unk_72;
     s8 unk_73;
 } B31_818C8FD0_S_func_818C8FD0_2;
-typedef struct B31_818C8FD0_S_func_818C8FD0_5 {
-    u8 pad_00[0xC];
-    u32 unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-} B31_818C8FD0_S_func_818C8FD0_5;
 typedef struct ParticleSpawningEffectBody {
     s16 phase;
     s16 ticks;
@@ -104,7 +97,7 @@ typedef struct {
 void interpolate_view_parameters(B31_818C8824_EffectState *state, struct ObjectPosition *position, SpriteFrameState *object);
 void advance_accelerating_particle(B31_818C8924_EffectState *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part);
+void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
         /* extern */

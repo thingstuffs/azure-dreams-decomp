@@ -222,14 +222,13 @@ typedef struct EightPartTexturedRibbonBody {
 #include "shared/dungeon_effect_views.h"
 struct JitteredGroupEffectBody;
 struct S_func_81856800_1;
-struct S_func_81856800_2;
 struct S_func_818DA800_1;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *state, ObjectPosition *position, SpriteFrameState *effect);
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params);
 void fade_packed_object_color_to_zero(void *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
-void run_fading_sprite_projectile(struct S_func_81856800_1 *action, struct S_func_81856800_2 *motion_arg);
+void run_fading_sprite_projectile(struct S_func_81856800_1 *action, ObjectPosition *motion_arg);
 void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);

@@ -12,10 +12,9 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-typedef struct S_800D6C18_2 S_800D6C18_2;
 
 
-extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2 *size_state);
+extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state);
 
    /* arg3 in create_radial_effect_segments */
 

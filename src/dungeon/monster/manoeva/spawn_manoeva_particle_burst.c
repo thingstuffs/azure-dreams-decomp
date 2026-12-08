@@ -34,7 +34,7 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
 
     remaining = 0x10;
     do {
-        particle = allocate_flagged_object_node(0x300);
+        particle = (S_80E3CC80_0 *)allocate_flagged_object_node(0x300);
         if (particle != NULL) {
             particle->node.update_callback = update_manoeva_particle_burst;
             register_node(&particle->node, project_sprite_chain);

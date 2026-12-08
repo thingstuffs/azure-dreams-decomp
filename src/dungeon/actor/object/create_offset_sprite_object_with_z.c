@@ -9,16 +9,11 @@
 #include "dungeon/actor/object.h"
 #include "dungeon/actor/effect.h"
 
-typedef struct S_80027368_2 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} S_80027368_2;   /* arg3 in create_offset_sprite_object_with_z */
-
 
 
 
 /* Creates a sprite object at the given position with a source-dependent Z offset. */
-void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, S_80027368_2 *source)
+void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source)
 {
     ObjectNodeHeader *object;
     ObjectPosition *part;
@@ -33,7 +28,7 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, S_8002
         part->x.w.i = pos_x;
         part->y.w.i = pos_y;
         part->z.w.i =
-            pos_z - (entity_height_offsets[source->unk_13] >> 1);
+            pos_z - (entity_height_offsets[source->species] >> 1);
         sprite = object->sprite;
         sprite->source = &offset_sprite_object_source;
         sprite->scale_y = 0x1000;

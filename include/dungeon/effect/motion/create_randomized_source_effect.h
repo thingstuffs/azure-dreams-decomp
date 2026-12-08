@@ -28,10 +28,6 @@ typedef struct Row_8191C848_S_8191C848_1 {
 #define NULL 0
 #endif
 
-typedef struct Row_8191C938_CopyBlock {
-    s32 word[6];
-} Row_8191C938_CopyBlock;
-
 typedef struct RandomizedSourceEffectBody {
     void *source_context;
     u16 unk_04;
@@ -44,13 +40,8 @@ typedef struct Row_8191C938_S_8191C938_3 {
     u8 pad_00[0x16];
     u16 unk_16;
     u8 pad_18[0x8];
-    Row_8191C938_CopyBlock * unk_20;
+    ObjectPosition * unk_20;
 } Row_8191C938_S_8191C938_3;
-
-typedef struct Row_8191C938_S_8191C938_4 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} Row_8191C938_S_8191C938_4;   /* temp_a0 in func_80024138 */
 
 /* Allocate and initialize an object with randomized state and data copied from its source. */
 typedef struct Row_8191CA88_S_8191CA88_1 {
@@ -97,40 +88,10 @@ typedef struct Row_8191CD78_S_func_80024578_1 {
     u16 saved_facing;
     s16 added_property_flag;
     void *target;
-    void *target_position;
+    ObjectPosition *target_position;
     SpriteFrameState *target_sprite;
     s32 saved_z;
 } Row_8191CD78_S_func_80024578_1;
-
-typedef struct Row_8191CD78_S_func_80024578_2 {
-    /* UNION: src/dungeon/effect/motion/create_randomized_source_effect.c:269,307,346,471 - the callback's position pointer supplies both X halfword and full-word accesses. */
-    union {
-        s32 s32;
-        struct {
-            u8 pad_00[0x2];
-            u16 unk_02;
-        } parts_02;
-    } x;
-    /* UNION: src/dungeon/effect/motion/create_randomized_source_effect.c:270,313,348,472 - the same position pointer supplies both Y halfword and full-word accesses. */
-    union {
-        s32 s32;
-        struct {
-            u8 pad_04[0x2];
-            u16 unk_06;
-        } parts_06;
-    } y;
-    /* UNION: src/dungeon/effect/motion/create_randomized_source_effect.c:272,321,351,473,605 - the same position word is read through its high half; the target position alias is saved at :300. */
-    union {
-        s32 s32;
-        struct {
-            u8 pad_08[0x2];
-            u16 unk_0A;
-        } parts_0A;
-    } z;
-    s32 velocity_x;
-    s32 velocity_y;
-    s32 velocity_z;
-} Row_8191CD78_S_func_80024578_2;
 
 typedef struct Row_8191CD78_S_func_80024578_3 {
     u8 pad_00[0x13];
@@ -226,5 +187,5 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);
 void * create_scaled_rotating_effect(void *params_input, void *transform_input);
-void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_8191CD78_S_func_80024578_2 *position, void *render_data);
+void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, ObjectPosition *position, void *render_data);
 #endif

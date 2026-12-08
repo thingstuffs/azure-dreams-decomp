@@ -13,16 +13,9 @@ typedef struct Pair {
 } Pair;
 
 
-typedef struct S_80175D7C_0 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_80175D7C_0;
-
 typedef struct S_80175D7C_2 {
-    u8 pad_00[0xA];
+    ActorRecord *parent;
+    u8 pad_04[0x6];
     u16 unk_0A;
     s16 unk_0C;
 } S_80175D7C_2;
@@ -54,7 +47,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
         visual->scale_x = 0x1000;
         visual->scale_y = 0x800;
         child_state = NODE_BODY(child);
-        ((S_80175D7C_0 *)child)->unk_20 = parent_state;
+        child_state->parent = parent_state;
         child_state->unk_0A = parent_state->facing;
         child_state->unk_0C = 0x30;
         pair.second = pair_second;

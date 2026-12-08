@@ -23,7 +23,7 @@ void advance_player_state(struct TownObjectRecord *context, ObjectPosition *posi
 void clear_script_flag_bit(s32 bit_index);
 
 /* clear_shared_flag_and_initialize_object.c */
-void clear_shared_flag_and_initialize_object(struct TownPlayerRecord *state, void *context, void *mode);
+void clear_shared_flag_and_initialize_object(struct TownPlayerRecord *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* sync_collision_motion_y.c */
 void sync_collision_motion_y(ObjectPosition *source);
@@ -53,10 +53,10 @@ void install_actor_interaction_handler(struct TownPlayerRecord *object);
 void initialize_mode_state_tables(void);
 
 /* initialize_player_slot_state.c */
-void initialize_player_slot_state(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_player_slot_state(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_record_and_clear_shared_flag.c */
-void initialize_record_and_clear_shared_flag(struct TownPlayerRecord *primary_value, ObjectPosition *secondary_value, void *context_value);
+void initialize_record_and_clear_shared_flag(struct TownPlayerRecord *primary_value, ObjectPosition *secondary_value, struct SpriteFrameState *sprite);
 
 /* initialize_state_from_terminated_entries.c */
 void initialize_state_from_terminated_entries(struct TownRectangle **entries);
@@ -65,7 +65,7 @@ void initialize_state_from_terminated_entries(struct TownRectangle **entries);
 s32 read_script_flag_range(s32 start_index, s32 count);
 
 /* reset_player_slot_state.c */
-void reset_player_slot_state(struct TownPlayerRecord *object, void *ptr, void *ptr2);
+void reset_player_slot_state(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* run_action_with_flag_fallback.c */
 
@@ -88,7 +88,7 @@ void set_state_bytes_from_flags(s32 flags, u8 *state);
 void stop_scene_player_and_defer_action_setup(void);
 
 /* update_actor_action_state.c */
-void update_actor_action_state(struct TownPlayerRecord *state, ObjectPosition *motion, s32 callback_arg);
+void update_actor_action_state(struct TownPlayerRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_actor_and_dispatch_state.c */
 void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *record, s32 context);

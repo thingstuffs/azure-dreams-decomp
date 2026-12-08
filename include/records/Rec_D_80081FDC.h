@@ -2,7 +2,7 @@
  * Provenance: global:D_80081FDC; 4 functions (slus 4); span 0x64.
  * Reached as a parameter in: func_80033C1C:arg0 (1), func_80036B10:arg1 (1), func_80036D4C:arg1 (1), func_8003719C:arg1 (1)
  * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+ * until evidence names them.  This file is a kept, named record, edited by hand. */
 #ifndef REC_D_80081FDC_H
 #define REC_D_80081FDC_H
 

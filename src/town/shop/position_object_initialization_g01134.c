@@ -27,7 +27,7 @@ void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     ObjectPosition *coords;
     ProjectileObject *object;
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = (ProjectileObject *)allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }

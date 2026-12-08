@@ -482,11 +482,8 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
         }
         if ((s16)actor->counter >= 0x1C) {
             u16 actor_bits;
-            u16 actor_bits_2;
             s32 global_flags;
-            actor_bits_2 = ((u16 *)actor)[-1];
-            actor_bits_2 |= 0x8000;
-            ((u16 *)actor)[-1] = actor_bits_2;
+            NODE_HEADER(actor)->flags |= 0x8000;
             actor_bits = actor->state;
             global_flags = object_flag_block.flags;
             actor_bits++;
@@ -520,7 +517,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
             SpriteSourceEntry *particle_data = &secondary_sprite;
             do {
                 ObjectNodeHeader *spawn;
-                spawn = (ObjectNodeHeader *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+                spawn = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (spawn != 0) {
                     s32 coord_magnitude;
                     s32 x_offset;

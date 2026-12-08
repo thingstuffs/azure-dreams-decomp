@@ -17,7 +17,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18e8800_entry)(B31_818C8FD0_S_func_818C8FD0_1 *, ObjectPosition *, B31_818C8FD0_S_func_818C8FD0_5 *) = update_attached_effect_motion;
+void (*const dungeon_18e8800_entry)(B31_818C8FD0_S_func_818C8FD0_1 *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
 const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
    /* the 0x2 bytes before arg0 in interpolate_view_parameters, addressed as arg0[-1] */
@@ -293,7 +293,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
 }
 
 /* Updates an effect through attachment, motion, and timed cleanup. */
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part)
+void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, SpriteFrameState *part)
 {
     s16 delta[3];
     s32 mode;
@@ -322,9 +322,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
 
     switch (mode) {
     case 0:
-        part->unk_0C = 0x00808080;
-        part->unk_1E = 0x1000;
-        part->unk_1C = 0x1000;
+        part->color.word = 0x00808080;
+        part->scale_y = 0x1000;
+        part->scale_x = 0x1000;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
         angle = object->unk_2A;
         moving_particle_effect_updated = one;

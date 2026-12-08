@@ -579,6 +579,67 @@ class UnionCastTests(Fixture):
         self.assert_write_then_check(base, self.TWO_CARRIED)
 
 
+class UnionCastObjectTests(Fixture):
+    """--base: a carried cast stays on its object.  The create_randomized_source_effect shape: one routine reads
+    `z.unk_0A` through two pointers; the cited cast on one of them goes and a same-text cast of the same member on
+    the other stays: the entry is not moved onto it."""
+
+    BASE = ('#include "common.h"\n\nvoid seq(Pos *position, Pos *work_base, s32 *out)\n{\n'
+            '    out[0] = (s16)work_base->z.unk_0A;\n    out[1] = (s16)position->z.unk_0A;\n'
+            '    out[2] = (s16)position->y.unk_06;\n}\n')
+    ID = 'include/town/pos.h::parts_0A.unk_0A'
+
+    def start(self, head):
+        self.write('include/town/pos.h', 'typedef struct Pos { s32 x; s32 y; s32 z; } Pos;\n')
+        self.write('src/town/walk.c', self.BASE)
+        self.write(R.UNIONS, json.dumps(dict(id=self.ID, file='include/town/pos.h', owner='parts_0A', path='unk_0A',
+                                             retired_to_cast=['src/town/walk.c:6 (s16)'], evidence='e'),
+                                        sort_keys=True) + '\n')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'batch start')
+        base = git(self.root, 'rev-parse', 'HEAD').strip()
+        self.write('src/town/walk.c', head)
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'batch')
+        return base
+
+    def casts(self, base):
+        r, _ = self.refresh('unions', write=True, base=base)
+        return self.jsonl(R.UNIONS)[0]['retired_to_cast'], r
+
+    def test_another_objects_cast_is_not_adopted(self):
+        # the other pointer's cast passes the field rule (same member name): the entry is neither moved onto it nor
+        # marked gone; it stays stale and is reported
+        base = self.start(self.BASE.replace('(s16)position->', 'position->'))
+        casts, r = self.casts(base)
+        self.assertEqual(casts, ['src/town/walk.c:6 (s16)'])
+        reasons = [reason for _, where, _, reason in r.unresolved if where == self.ID]
+        self.assertTrue(any('only on other objects' in x for x in reasons), r.unresolved)
+
+    def test_a_renamed_pointer_in_a_shifted_file_is_carried(self):
+        # a formal renamed with its retype and a line inserted above: as many (s16) casts as at BASE, paired in order
+        base = self.start(self.BASE.replace('#include "common.h"\n', '#include "common.h"\n#include "town/pos.h"\n')
+                          .replace('position', 'pos'))
+        casts, r = self.casts(base)
+        self.assertEqual(casts, ['src/town/walk.c:7 (s16)'])
+        self.assertEqual([u for u in r.unresolved if u[1] == self.ID], [])
+
+    def test_another_member_of_the_same_object_is_not_adopted(self):
+        # the object keeps one (s16) on another member: counts differ, and no cast of the cited operand is left
+        base = self.start(self.BASE.replace('(s16)position->z', 'position->z')
+                          .replace('(s16)work_base', 'work_base'))
+        casts, r = self.casts(base)
+        self.assertEqual(casts, ['src/town/walk.c (s16) (cast gone)'])
+        self.assertTrue(any(where == self.ID and 'cited operand' in reason for _, where, _, reason in r.unresolved),
+                        r.unresolved)
+
+    def test_the_objects_own_cast_follows_its_line(self):
+        base = self.start(self.BASE.replace('#include "common.h"\n', '#include "common.h"\n#include "town/pos.h"\n')
+                          .replace('(s16)work_base', 'work_base'))
+        casts, _ = self.casts(base)
+        self.assertEqual(casts, ['src/town/walk.c:7 (s16)'])
+
+
 class SharedAddressTests(unittest.TestCase):
     """Images share addresses and config/names.tsv has no image column: a cited old name follows a rename
     recorded for that name, never the other images' functions at the same address."""

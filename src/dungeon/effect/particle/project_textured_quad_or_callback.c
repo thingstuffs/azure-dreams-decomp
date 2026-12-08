@@ -889,15 +889,6 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 
 
 
-typedef struct S_800259D8_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_800259D8_1;   /* base in update_animated_effect_sprite */
-
-
-
-
 typedef struct S_800259D8_5 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
@@ -916,24 +907,10 @@ typedef struct S_800259D8_5 {
     void * unk_44;
     void * unk_48;
     void * unk_4C;
-} S_800259D8_5;   /* entry in update_animated_effect_sprite */
+} S_800259D8_5;   /* particle in update_animated_effect_sprite */
 
 
    /* work in update_animated_effect_sprite */
-
-typedef struct S_800259D8_13 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} S_800259D8_13;   /* ((S_800259D8_1 *)base)->unk_0C in update_animated_effect_sprite */
-
-
-typedef struct S_800259D8_15_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800259D8_15_pre;   /* the 0x18 bytes before ((S_800259D8_3 *)obj)->unk_60 in update_animated_effect_sprite, addressed as ((S_800259D8_3 *)obj)->unk_60[-1] */
-
 
 typedef struct DirectionOffset {
     s16 x;
@@ -961,8 +938,10 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     Vec3s delta;
     DirectionOffsetTable copy;
     ActorRecord *obj;
-    S_800259D8_1 *base;
-    S_800259D8_5 *entry;
+    ObjectNodeHeader *caster_node;
+    ObjectPosition *caster_position;
+    ObjectPosition *target_position;
+    S_800259D8_5 *particle;
     void *node;
     SpriteFrameState *work;
     ObjectPosition *dst;
@@ -977,8 +956,8 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     obj = effect->spell.caster;
     copy = textured_quad_octant_offsets;
     state = effect->spell.phase;
-    base = (S_800259D8_1 *)((u8 *)obj - 0x20);
-    entry = base->unk_08;
+    caster_node = NODE_HEADER(obj);
+    caster_position = caster_node->position;
     switch (state) {
     case 0:
     {
@@ -1002,20 +981,20 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         }
     case 1:
         result = get_sprite_attachment_vector(
-            ((S_800259D8_13 *)(base->unk_0C))->unk_08,
-            base->unk_0C, &delta, 0);
+            caster_node->sprite->source,
+            caster_node->sprite, &delta, 0);
         if (result == 0) {
-            if (!(((S_800259D8_13 *)(base->unk_0C))->unk_14 & 0x8000U)) {
+            if (!(caster_node->sprite->flags & 0x8000U)) {
                 return;
             }
         }
         {
             u16 z_value;
-            entity->x.w.i = entry->unk_00.w.i;
-            entity->y.w.i = entry->unk_04.w.i;
-            z_value = entry->unk_08.w.i;
+            entity->x.w.i = caster_position->x.w.i;
+            entity->y.w.i = caster_position->y.w.i;
+            z_value = caster_position->z.w.i;
             entity->z.w.i = z_value;
-            if (!(((S_800259D8_13 *)(base->unk_0C))->unk_14 & 0x8000U)) {
+            if (!(caster_node->sprite->flags & 0x8000U)) {
                 entity->x.w.i += delta.x;
                 entity->y.w.i += delta.y;
                 entity->z.w.i = entity->z.w.i + delta.z;
@@ -1039,14 +1018,14 @@ L0_adjust_z:
         }
         if (obj->target != 0) {
             SpriteFrameState *resident_work;
-            entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-            effect->dest_x = entry->unk_00.w.i;
-            effect->dest_y = entry->unk_04.w.i;
+            target_position = NODE_HEADER(obj->target)->position;
+            effect->dest_x = target_position->x.w.i;
+            effect->dest_y = target_position->y.w.i;
             {
                 s32 depth_bias;
                 s32 resident_value;
                 depth_bias = entity_height_offsets[obj->target->species];
-                resident_value = (u16)entry->unk_08.w.i - depth_bias - 0x60;
+                resident_value = (u16)target_position->z.w.i - depth_bias - 0x60;
                 effect->dest_z = resident_value;
             }
             resident_work = NODE_HEADER(obj)->sprite;
@@ -1054,13 +1033,13 @@ L0_adjust_z:
                 dir_step_x[effect->direction];
             effect->front_tile_y = resident_work->tile_y +
                 dir_step_y[effect->direction];
-            entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
+            target_position = NODE_HEADER(obj->target)->position;
             {
                 if (obj->target_tile_x != resident_work->tile_x) {
                     s32 resident_delta;
                     s32 resident_copy;
                     resident_delta = entity->x.w.i;
-                    resident_delta = resident_delta - entry->unk_00.w.i;
+                    resident_delta = resident_delta - target_position->x.w.i;
                     resident_copy = copy.pairs[effect->direction].x;
                     resident_delta = abs(resident_delta);
                     resident_copy = abs(resident_copy);
@@ -1071,7 +1050,7 @@ L0_adjust_z:
                     s32 resident_copy;
                     resident_delta = entity->y.w.i;
                     cidx = effect->direction;
-                    resident_delta = resident_delta - entry->unk_04.w.i;
+                    resident_delta = resident_delta - target_position->y.w.i;
                     resident_copy = copy.pairs[cidx].y;
                     resident_delta = abs(resident_delta);
                     resident_copy = (s32)((u32)resident_copy << 16) >> 16;
@@ -1105,14 +1084,14 @@ L0_adjust_z:
             ObjectNodeHeader *spawn;
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
-                entry = NODE_BODY(spawn);
+                particle = NODE_BODY(spawn);
                 {
                     void *spawn_copy = spawn;
                     u8 *tbl = project_linked_quad_record;
-                    entry->unk_38 = obj;
-                    entry->unk_44 = entity;
-                    entry->unk_48 = sprite;
-                    entry->unk_4C = effect;
+                    particle->unk_38 = obj;
+                    particle->unk_44 = entity;
+                    particle->unk_48 = sprite;
+                    particle->unk_4C = effect;
                     spawn->update_callback = (void *)update_effect_quad_and_completion;
                     register_node(spawn_copy, tbl);
                 }
@@ -1120,15 +1099,15 @@ L0_adjust_z:
                 work->flags |= 0xC;
                 work->tpage_abr = 0x20;
                 dst = spawn->position;
-                entry->unk_08.w.i = (rand() & 7) + 12;
-                entry->unk_0C = rand() & 0xFFF;
+                particle->unk_08.w.i = (rand() & 7) + 12;
+                particle->unk_0C = rand() & 0xFFF;
                 work->angle_x = (rand() & 0xFF) << 4;
                 work->angle_y = (rand() & 0xFF) << 4;
                 work->angle_z = (rand() & 0xFF) << 4;
-                value = rcos(entry->unk_0C);
-                dst->x.v = (entry->unk_08.w.i * value) << 4;
-                value = rsin(entry->unk_0C);
-                dst->y.v = (entry->unk_08.w.i * value) << 4;
+                value = rcos(particle->unk_0C);
+                dst->x.v = (particle->unk_08.w.i * value) << 4;
+                value = rsin(particle->unk_0C);
+                dst->y.v = (particle->unk_08.w.i * value) << 4;
                 dst->z.w.i = entity->z.w.i;
                 work = spawn->sprite;
                 {
@@ -1182,9 +1161,9 @@ L0_adjust_z:
             if (obj->target != 0) {
                 effect->spell.phase = 3;
                 effect->phase_timer = 0;
-                entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-                entity->x.w.i = entry->unk_00.w.i;
-                entity->y.w.i = entry->unk_04.w.i;
+                target_position = NODE_HEADER(obj->target)->position;
+                entity->x.w.i = target_position->x.w.i;
+                entity->y.w.i = target_position->y.w.i;
                 entity->z.w.i = effect->dest_z;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
@@ -1225,30 +1204,30 @@ L1_calc:
             ActorRecord *target_actor;
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
-                entry = NODE_BODY(spawn);
-                entry->unk_00.w.i = 0;
-                entry->unk_38 = obj;
-                entry->unk_3C = obj->target;
-                entry->unk_40 = effect;
-                entry->unk_08.w.i = 0x0C;
-                entry->unk_0C = 8;
-                entry->unk_0E = 0;
-                entry->unk_10 = 0;
-                entry->unk_12 = 0;
-                entry->unk_1C = 0;
-                entry->unk_1A = 0x40;
-                entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
+                particle = NODE_BODY(spawn);
+                particle->unk_00.w.i = 0;
+                particle->unk_38 = obj;
+                particle->unk_3C = obj->target;
+                particle->unk_40 = effect;
+                particle->unk_08.w.i = 0x0C;
+                particle->unk_0C = 8;
+                particle->unk_0E = 0;
+                particle->unk_10 = 0;
+                particle->unk_12 = 0;
+                particle->unk_1C = 0;
+                particle->unk_1A = 0x40;
+                target_position = NODE_HEADER(obj->target)->position;
                 spawn->update_callback = spawn_randomized_spark_burst;
                 register_node(spawn, draw_chained_object_records);
                 work = spawn->sprite;
                 work->tpage_abr = 0x20;
                 work->flags |= 0x000C;
                 dst = spawn->position;
-                dst->x.v = entry->unk_00.v;
-                dst->y.v = entry->unk_04.v;
+                dst->x.v = target_position->x.v;
+                dst->y.v = target_position->y.v;
                 target_actor = obj->target;
                 index = target_actor->species;
-                dst->z.v = entry->unk_08.v -
+                dst->z.v = target_position->z.v -
                     (entity_height_offsets[index] << 15);
                 work = spawn->sprite;
                 {

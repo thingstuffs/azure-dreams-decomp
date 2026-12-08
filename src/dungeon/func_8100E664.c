@@ -28,18 +28,6 @@ typedef struct PairAction {
     void *partner;
     s32 savedHandler;
 } PairAction;
-typedef struct CreatureState {
-    u8 pad_00[0x1C];
-    s32 flags;
-    u8 pad_20[0xA];
-    u16 facing;
-    u8 pad_2C[0x1A];
-    u16 action;
-    u8 pad_48[0x25];
-    s8 actionsLeft;
-    u8 pad_6E[0x1A];
-    s16 groundHeight;
-} CreatureState;
 typedef struct AnimationFrame {
     u8 frame;
 } AnimationFrame;
@@ -182,7 +170,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         cleared_flags &= angle;
         entity->flags1C = cleared_flags;
         actor_flags = (actor->flags);
-        angle = ((CreatureState *)entity)->facing;
+        angle = (u16)entity->facing;
         actor_flags |= 0xC;
         angle >>= 9;
         actor->flags = actor_flags;
@@ -213,7 +201,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         anim_table0 = paired_move_start_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table0;
-        launch_anim = anim_table0 + (((s32) (*angle_or_count + (s16) ((CreatureState *)entity)->facing + 0x100) >> 9) & 7);
+        launch_anim = anim_table0 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *launch_anim, 0);
         actor->phase = (u8) (actor->phase + 1);
     case 1:
@@ -242,7 +230,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         }
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
-        fall_anim = ((s32) (*angle_or_count + (s16) ((CreatureState *)entity)->facing + 0x100) >> 9) & 7;
+        fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         fall_anim = fall_anim + (u32) anim_table1;
         select_sprite_entry(sprite, ((AnimationFrame *) fall_anim)->frame, 0);
         actor->phase = actor->phase + 1;
@@ -260,7 +248,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
         }
         saved_x = partner_sprite->tile_x;
         attempts = 0x40;
-        reverse_angle = (s16) ((CreatureState *)entity)->facing;
+        reverse_angle = entity->facing;
         saved_y = partner_sprite->tile_y;
         reverse_angle = (reverse_angle + 0x800) & 0xFFF;
         direction = reverse_angle >> 9;
@@ -325,7 +313,7 @@ commit_tile_positions:
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         /* BYTES: the plain member store `sprite->frameTable = anim_table2;` changes the unit (per-site trial) */
         *(u8 **)&sprite->frameTable = anim_table2;
-        rise_anim = anim_table2 + (((s32) (*angle_or_count + (s16) ((CreatureState *)entity)->facing + 0x100) >> 9) & 7);
+        rise_anim = anim_table2 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *rise_anim, 0);
         refresh_actor_proximity_state(entity);
         refresh_actor_proximity_state(partner);
@@ -360,7 +348,7 @@ commit_tile_positions:
             s16 angle_or_duration;
             s32 return_step_offset;
 
-            angle_or_duration = ((CreatureState *)entity)->facing;
+            angle_or_duration = (u16)entity->facing;
             motion->velocity_z.v = 0;
             actor->ticks = 8;
             direction = angle_or_duration >> 8;
@@ -439,7 +427,7 @@ commit_tile_positions:
         anim_table3 = paired_move_idle_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table3;
-        idle_anim = anim_table3 + (((s32) (*angle_or_count + (s16) ((CreatureState *)entity)->facing + 0x100) >> 9) & 7);
+        idle_anim = anim_table3 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *idle_anim, 0);
         entity->pending_turn_updates = 0;
         entity->action_flags = (u16) (entity->action_flags & 0x7FFF);

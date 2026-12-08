@@ -76,7 +76,7 @@ void update_decaying_backward_slide(StateObj *motion_state, Motion *motion, Para
             }
             shared_state->activity_counts.parts.pending_action_count++;
             unlink_entity_node(entity);
-            ((u16 *)motion_state)[-1] |= NODE_REMOVE;
+            NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         return;
@@ -117,7 +117,7 @@ void update_decaying_backward_slide(StateObj *motion_state, Motion *motion, Para
             }
             shared_state->activity_counts.parts.pending_action_count++;
             unlink_entity_node(entity);
-            ((u16 *)motion_state)[-1] |= NODE_REMOVE;
+            NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         return;

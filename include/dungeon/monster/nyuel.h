@@ -42,11 +42,6 @@ typedef struct NyuelEffectBody {
     s16 corners[4][3];
 } NyuelEffectBody;
 
-typedef struct NyuelEffectNode {
-    ObjectNodeHeader header;
-    NyuelEffectBody body;
-} NyuelEffectNode;
-
 void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin);
 

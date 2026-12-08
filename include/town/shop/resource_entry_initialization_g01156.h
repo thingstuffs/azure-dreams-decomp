@@ -16,15 +16,10 @@
 #include "town/shop/item_menu_actions.h"
 #include "town/shop/group_index.h"
 
-typedef struct S_800B2BA0_1 {
-    u8 pad_00[0x20];
-    ItemMenuObjectNode *unk_20;
-} S_800B2BA0_1;
-
 typedef struct ItemMenuInputObject {
     ItemMenuObjectNode *item_menu_object;
-    StorageMenuNode *source_menu;
-    StorageMenuNode *destination_menu;
+    ObjectNodeHeader *source_menu;
+    ObjectNodeHeader *destination_menu;
     s32 preset;
     s32 input_repeat_ticks;
     s32 source_index;
@@ -45,7 +40,7 @@ s32 func_800B0718(void);
 /* extern */
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
 extern void func_800B3A80(s32);
-extern void release_storage_owner_menu(StorageMenuNode *object);
+extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "slus/gp_shared_8099c.h"
 #include "town/map.h"
 

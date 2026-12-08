@@ -8,15 +8,6 @@
 #include "dungeon/player/actor_sprite_sources.h"
 #include "m2c_compat.h"
 
-typedef struct S_80098614_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x30];
-    u8 pad_50[0x4];
-    u8 pad_54[0x32];
-    u8 unk_86;
-} S_80098614_0;
-
 extern u8 equip_bag_full_lead_text[];
 extern u8 equip_bag_full_suffix_text[];
 /* Retail sets a3 to 10 at 0x80099114 before reading it; no incoming argument. */

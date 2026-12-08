@@ -420,7 +420,7 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
     u8 random_byte_2;
 
     source_pos = position;
-    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         init_obj = node;
         effect_state = NODE_BODY(node);

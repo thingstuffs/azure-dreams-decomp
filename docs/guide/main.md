@@ -15,7 +15,7 @@ both channels and requests information for the selected one.
 | Location | What to read |
 | --- | --- |
 | `src/main/func_*.c` | Retained address filenames; functions inside have card names. [`card_boot_recheck_selected_channel`](../../src/main/func_8000D984.c) drains software events and requests channel information |
-| `src/main/modules/` | [`server_ship.c`](../../src/main/modules/server_ship.c) is an include-based server cohort marked diagnostic; its comment leaves original TU boundaries pending review |
+| `include/modules/` | [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares the server cohort of MAIN; the functions are the `src/main/func_*.c` files, each compiled as its own unit |
 | `src/frontend/card/`, `src/frontend/libcard/`, `src/frontend/settings/` | Menus and settings with MAIN lineage; read the [frontend guide](frontend.md), rather than looking for all of MAIN's behavior in this flat folder |
 
 To understand the operation state machine, start at

@@ -379,7 +379,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             if ((u16)(angle + 0x300) >= 0x1001) {
                 render->angle_z = angle - 0xD00;
             }
-            task = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+            task = allocate_flagged_object_node(0x212);
             if (task != 0) {
                 ObjectPosition *task_motion;
                 SpriteFrameState *task_render;

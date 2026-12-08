@@ -1322,5 +1322,59 @@ class SceneReadSpansTests(unittest.TestCase):
                     check()
 
 
+    def test_dispatch_file_list_follows_the_shared_record_and_checks_image_commands(self):
+        base = 0x8006C000
+        image = bytearray(0x2000)
+        reader = bytes(range(32))
+        records = reads.TOWN_DISPATCH_RECORDS
+        record, files, first, second = base + 0x1800, base + 0x1820, base + 0x1840, base + 0x1848
+
+        def put(address, *words):
+            struct.pack_into('<%dI' % len(words), image, address - base, *words)
+
+        put(base + 0x100, *struct.unpack('<8I', reader))
+        for entry in reads.DISPATCH_FILE_LIST_ENTRIES:
+            put(records + 12 * entry + 4, record)
+        put(record + 12, files)
+        put(files, first, second, 0)
+        put(first, 2 << 23, 102)
+        put(second, 1 << 23, 104)
+        executable = b'PS-X EXE' + bytes(16) + struct.pack('<II', base, len(image)) + bytes(0x7E0) + bytes(image)
+        payload = bytearray(4096)
+        struct.pack_into('<HHIhhhh', payload, 0, 5, 16, 0x40, 96, 8, 16, 32)
+        struct.pack_into('<HHIhhhh', payload, 16, 2, 16, 0x440, 0x7040, 2, 0, 0)
+        small = bytearray(2048)
+        struct.pack_into('<HHIhhhh', small, 0, 2, 16, 0x30, 0x7080, 1, 0, 0)
+        disc = {('main', 4096): bytes(payload), ('main', 8192): bytes(small)}
+        volumes = {'main': (100, 16 * 2048), 'town': (200, 4 * 2048)}
+
+        def read_slice(family, start, size):
+            return disc[family, start][:size]
+
+        readers = {'reader': (base + 0x100, 32, sha256(reader).hexdigest())}
+        transfers = reads.dispatch_file_list_transfers
+        with patch.object(reads, 'DISPATCH_FILE_READERS', readers):
+            self.assertEqual(transfers(executable, volumes, read_slice), {'main': [[4096, 8192], [8192, 10240]]})
+            relocation = bytearray(payload)
+            struct.pack_into('<HH', relocation, 16, 9, 16)
+            disc['main', 4096] = bytes(relocation)
+            with self.assertRaisesRegex(ValueError, 'invalid Dungeon graphics command'):
+                transfers(executable, volumes, read_slice)
+            struct.pack_into('<HHIhhhh', payload, 0, 5, 16, 0x40, 96, 8, 64, 64)
+            disc['main', 4096] = bytes(payload)
+            with self.assertRaisesRegex(ValueError, 'raw image lies outside its transfer'):
+                transfers(executable, volumes, read_slice)
+        with patch.object(reads, 'DISPATCH_FILE_READERS', {'reader': (base + 0x100, 32, '0' * 64)}):
+            with self.assertRaisesRegex(ValueError, 'differs from the disc witness'):
+                transfers(executable, volumes, read_slice)
+        changed = bytearray(executable)
+        struct.pack_into('<I', changed, 0x800 + first - base, (2 << 23) | 0x1000)
+        with patch.object(reads, 'DISPATCH_FILE_READERS', readers):
+            with self.assertRaisesRegex(ValueError, 'does not go to the scratch buffer'):
+                transfers(bytes(changed), volumes, read_slice)
+            struct.pack_into('<I', changed, 0x800 + records + 12 * 3 + 4 - base, files)
+            with self.assertRaisesRegex(ValueError, 'no longer share one file list record'):
+                transfers(bytes(changed), volumes, read_slice)
+
 if __name__ == '__main__':
     unittest.main()

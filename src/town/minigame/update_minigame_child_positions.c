@@ -11,7 +11,7 @@
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
 void update_minigame_child_positions(PairedIndicators *state)
 {
-    IndicatorChildNode *child_obj;
+    ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
     s32 kind;
     s32 mask_index;
@@ -55,10 +55,10 @@ void update_minigame_child_positions(PairedIndicators *state)
         do {
             child_obj = allocate_flagged_object_node(0x136);
             if (child_obj != 0) {
-                child_state = &child_obj->work;
-                child_obj->header.update_callback = D_80024334;
+                child_state = (IndicatorChild *)NODE_BODY(child_obj);
+                child_obj->update_callback = D_80024334;
                 register_node(child_obj, project_sprite_chain);
-                kind = (s32)child_obj->header.sprite;
+                kind = (s32)child_obj->sprite;
                 ((SpriteFrameState *)kind)->flags = 0xC;
                 color = 0x00808080;
                 ((SpriteFrameState *)kind)->scale_y = 0x800;
@@ -67,7 +67,7 @@ void update_minigame_child_positions(PairedIndicators *state)
                 ((SpriteFrameState *)kind)->frame_index = 0;
                 ((SpriteFrameState *)kind)->frame_ticks = 0;
                 ((SpriteFrameState *)kind)->color.word = color;
-                child_obj->work.source = state;
+                child_state->source = state;
                 child_state->use_first = child_index;
             }
             child_index--;

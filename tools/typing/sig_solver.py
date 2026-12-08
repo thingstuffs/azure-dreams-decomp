@@ -25,6 +25,13 @@ and route, arity decision, settlements, chosen/candidate spellings, callback con
 tool, or a reason text) unless --replace-reviewed names it; it prints the disagreement and keeps the row.  --output writes the
 result elsewhere (a dry run that leaves the tree's ledger alone).
 
+`floors --reword-reviewed NAME --reason-file FILE` replaces the reason text of one reviewed floor row (ruling 24: a
+reviewed row is changed only by its tool) and keeps the review mark and every other field byte-equal.  It refuses
+(the row kept, exit 2) an empty text, a row the solver alone wrote, and a text that names a src/ or include/ path
+that does not exist or is not among the row's blocking entries' paths or its definition, owner or header path.  It prints the
+old and the new text, and notes (without refusing) a word that names the innermost folder or the file of a file
+declaring the name that is not a blocking entry (`Golem` for include/dungeon/monster/golem/...).
+
 `apply` (sig_txn.py) writes one owning-header transaction from decisions.json and proves it with the
 build-graph proof (tools/build/affected.py when present, else the recipe-closure fallback).
 """
@@ -550,6 +557,104 @@ def record_floors(root, decisions_path, txn_path=None, drop_unified=False, repla
     return 0
 
 
+def declaring_files(root, name, finder):
+    """src/ and include/ files that declare `name` (any spelling), as the integrity check parses declarations."""
+    out = []
+    for top in ('src', 'include'):
+        for path in sorted((Path(root) / top).rglob('*')):
+            if path.suffix not in ('.c', '.h', '.inc') or not path.is_file():
+                continue
+            rel = path.relative_to(root).as_posix()
+            if finder.declares(rel, name):
+                out.append(rel)
+    return out
+
+
+def path_words(rel):
+    """Lower-case folder and file-stem words of a path, outermost first: include/dungeon/monster/golem/x_g00034.h
+    gives [dungeon, monster, golem, x_g00034] (the top folder and the suffix left out)."""
+    parts = rel.split('/')[1:]
+    return [w.lower() for w in parts[:-1] + [os.path.splitext(parts[-1])[0]] if w] if parts else []
+
+
+def reword_problems(root, row, text, finder):
+    """(problems, notes) of `text` as the reason of `row`.  problems (refuse): a src/ or include/ path the text names
+    that does not exist, or that is not one the row cites (its blocking entries' declaration and path cells, the
+    definition, owner and header; not partition sites, which may accept the definition).  notes (printed only): a word that names the innermost
+    folder or the file of a file declaring the name that the row's blocking entries, definition, owner and header
+    do not cite (`Golem` for include/dungeon/monster/golem/x.h): prose is not parsed, the reader decides."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lint'))
+    import ledger_integrity as I
+    name = row['name']
+    definition = row.get('definition') if isinstance(row.get('definition'), dict) else {}
+    own = {definition.get('path'), row.get('owner'), (row.get('evidence') or {}).get('header')}
+    for b in row.get('blocking') or []:
+        own |= {b.get('declaration'), b.get('path')}
+    own.discard(None)
+    cited = set(own)                    # partition sites are not cited: a site there may accept the definition
+    problems, notes = [], []
+    for rel in sorted(set(I.CITED_PATH.findall(text))):
+        if not (Path(root) / rel).is_file():
+            problems.append('%s does not exist' % rel)
+        elif rel not in cited:
+            problems.append('%s is not a declaration site the row cites (blocking entries, definition, owner)'
+                            % rel)
+    allowed = {w for c in own for w in path_words(c)}
+    foreign = {}
+    for rel in declaring_files(root, name, finder):
+        if rel not in own:
+            for w in path_words(rel)[-2:]:
+                if w not in allowed:
+                    foreign.setdefault(w, rel)
+    for word in sorted({w.lower() for w in re.findall(r'[A-Za-z][A-Za-z0-9_]{3,}', text)} & set(foreign)):
+        notes.append('"%s" may name %s, which declares %s and is not a blocking entry of the row' % (
+            word, foreign[word], name))
+    return problems, notes
+
+
+def reword_reviewed(root, name, reason_file, output=None):
+    """Replace the reason text of the reviewed floor row `name` with the text of reason_file (whitespace runs
+    become one space); every other field kept.  Returns 2 and keeps the row when reword_problems finds any."""
+    ledger = root / FLOORS
+    lines = ledger.read_text().splitlines()
+    hits = [i for i, line in enumerate(lines) if line.strip() and json.loads(line).get('name') == name]
+    if len(hits) != 1:
+        print('reword refused %s: %s' % (name, 'no recorded floor row' if not hits else 'several rows of that name'))
+        return 2
+    row = json.loads(lines[hits[0]])
+    marks = reviewed(row)
+    text = ' '.join(Path(reason_file).read_text().split())
+    problems = []
+    if not marks:
+        problems.append('the solver alone wrote this row; a reason text would mark it reviewed')
+    if not text:
+        problems.append('the new text is empty (a reason text is what marks a reviewed row)')
+    notes = []
+    if text:
+        found, notes = reword_problems(root, row, text, DeclarationFinder(root))
+        problems += found
+    print('old reason: %s' % (row.get('reason') or ''))
+    print('new reason: %s' % text)
+    for note in notes:
+        print('note %s: %s' % (name, note))
+    if problems:
+        for why in problems:
+            print('reword refused %s: %s' % (name, why))
+        print('the row is kept as it is')
+        return 2
+    if text == row.get('reason'):
+        print('reason of %s unchanged' % name)
+        return 0
+    row['reason'] = text
+    lines[hits[0]] = json.dumps(row, sort_keys=True, default=str)
+    target = Path(output) if output else ledger
+    target.parent.mkdir(parents=True, exist_ok=True)
+    atomic_io.write_text(target, ''.join(line + '\n' for line in lines))
+    print('reworded reviewed floor %s (%s): reason replaced, every other field kept; %s' % (
+        name, ', '.join(marks), target if output else FLOORS))
+    return 0
+
+
 # A K&R-call floor (audit rule R10) is a phantom-argument refusal that a later review classified with the
 # per-call arity evidence (tools/typing/floor_arity.py) and a reason.  A re-solve that refuses the name for the
 # same phantom arguments at the same sites refreshes the solver's facts and keeps that classification.
@@ -638,7 +743,7 @@ def main(argv=None):
     hp.add_argument('--sdk-owners', action='store_true')
     fp = sub.add_parser('floors', help='record refusals / applied per-site floors in the floors ledger')
     fp.add_argument('--root', type=Path, default=HERE.parents[2])
-    fp.add_argument('--decisions', type=Path, required=True)
+    fp.add_argument('--decisions', type=Path, help='decisions.json of the solve (every use but --reword-reviewed)')
     fp.add_argument('--txn', type=Path, help='txn.json of the applied transaction (partial names, applied set)')
     fp.add_argument('--drop-unified', action='store_true',
                     help='drop recorded floors whose re-solve (--only-floors) decided unified on this tree')
@@ -649,6 +754,11 @@ def main(argv=None):
                     help='names whose reviewed floor row is kept with only its blocking entries re-derived from the '
                          'decisions (reason, ABI facts and every reviewed field byte-equal); refused when the solver no '
                          'longer refuses the name, or refuses it for a kind the row does not describe')
+    fp.add_argument('--reword-reviewed', metavar='NAME',
+                    help='replace the reason text of this reviewed floor row with --reason-file\'s text (every other '
+                         'field kept); refused when the text names a declaration the row\'s blocking entries do not '
+                         'cite or that does not exist')
+    fp.add_argument('--reason-file', type=Path, help='with --reword-reviewed: the new reason text')
     fp.add_argument('--output', type=Path, help='write the floors there instead of ledger/prototype_floors.jsonl')
     ap_apply = sub.add_parser('apply', help='see tools/typing/sig_txn.py')
     ap_apply.add_argument('rest', nargs=argparse.REMAINDER)
@@ -657,6 +767,13 @@ def main(argv=None):
         import sig_txn
         return sig_txn.main(args.rest)
     if args.mode == 'floors':
+        if args.reword_reviewed:
+            if not args.reason_file or args.decisions or args.txn or args.drop_unified or args.replace_reviewed \
+                    or args.refresh_reviewed:
+                ap.error('--reword-reviewed NAME takes --reason-file FILE (and --output), nothing of a solve')
+            return reword_reviewed(args.root.resolve(), args.reword_reviewed, args.reason_file, args.output)
+        if not args.decisions:
+            ap.error('floors needs --decisions')
         both = set(args.replace_reviewed) & set(args.refresh_reviewed)
         if both:
             ap.error('a name is either replaced or refreshed: %s' % ', '.join(sorted(both)))

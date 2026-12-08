@@ -21,22 +21,13 @@ struct S_80170A98_2;
 
    /* part_b in func_80158854 */
 
-typedef struct S_80158854_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_80158854_4;   /* actor in func_80158854 */
-
 extern void func_80158A58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 extern void func_80158E5C(void *actor_in, void *context_in, void *sprite_in, void *status_in);
 extern u8 volcano_slot_c_frame_set[];
 extern u8 volcano_slot_c_sleep_direction_frames[];
 
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(void);
 
 void * func_80158854(s16 value, s16 part_b_value_a, s16 part_b_value_b, s16 part_a_value);

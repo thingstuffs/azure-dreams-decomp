@@ -10,7 +10,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-extern void *allocate_list_node(s32, void *);
+extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 extern void register_node(void *, void *);
 extern s32 get_spell_range(s16 entry_index);

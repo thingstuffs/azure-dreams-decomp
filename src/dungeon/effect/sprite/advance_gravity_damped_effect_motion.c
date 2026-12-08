@@ -24,7 +24,7 @@ void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteF
     motion->velocity_y.v = (velocity_y * 4) / 5;
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
-        (*(u16 *)((u8 *)entry + -2)) = (u16) (NODE_HEADER(entry)->flags | NODE_REMOVE);
+        NODE_HEADER(entry)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

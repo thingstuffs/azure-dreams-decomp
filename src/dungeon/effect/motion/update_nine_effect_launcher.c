@@ -97,7 +97,7 @@ void advance_image_tint_transition(void *transition_arg) {
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        ((ovl_19a332c_81982864_S_80024064_0_pre *)transition)[-1].unk_00 = (u16) (((ovl_19a332c_81982864_S_80024064_0_pre *)transition)[-1].unk_00 | 0x8000);
+        NODE_HEADER(transition)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     default:
         break;
@@ -416,7 +416,7 @@ void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spa
 
     actor = NULL;
     if (spawn_actor != 0) {
-        actor = allocate_flagged_object_node(514);
+        actor = (ovl_19a332c_8198332C_Actor *)allocate_flagged_object_node(514);
         if (actor != NULL) {
             actor->update = (void *)fade_effect_color_by_quarter;
             register_node(actor, project_sprite_chain);

@@ -38,7 +38,7 @@ void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *
 void initialize_object_resource_tables(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state);
 
 /* initialize_object_state_and_position.c */
-void initialize_object_state_and_position(struct TownPlayerRecord *object, IntVector3 *start_position, void *ptr2);
+void initialize_object_state_and_position(struct TownPlayerRecord *object, IntVector3 *start_position, struct SpriteFrameState *sprite);
 
 /* item_query_checks_g01145.c */
 s32 find_sentinel_table_value_index(s32 target_value);

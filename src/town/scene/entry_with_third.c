@@ -17,7 +17,8 @@ extern u8 D_8052E40C[0x2000];
 /* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */
 void animate_paired_threshold_indicators(PairedIndicators *hud) {
     u8 frame_pad[32];
-    IndicatorChildNode *obj;
+    ObjectNodeHeader *obj;
+    IndicatorChild *child;
     SpriteFrameState *part;
     s32 i;
     s32 value;
@@ -67,19 +68,20 @@ void animate_paired_threshold_indicators(PairedIndicators *hud) {
         }
 
         for (i = 1; i >= 0; i--) {
-            obj = func_800373DC(0x136);
+            obj = (ObjectNodeHeader *)func_800373DC(0x136);
             if (obj != NULL) {
-                obj->header.update_callback = D_8052E40C;
+                obj->update_callback = D_8052E40C;
                 func_8003BC18(obj, score_sprite_draw_callback_address);
-                part = obj->header.sprite;
+                part = obj->sprite;
                 part->scale_y = 0x800;
                 part->scale_x = 0x800;
                 part->source = paired_indicator_sprite_source;
                 part->frame_index = 0;
                 part->frame_ticks = 0;
                 part->color.word = 0x00808080;
-                obj->work.source = hud;
-                obj->work.use_first = i;
+                child = (IndicatorChild *)NODE_BODY(obj);
+                child->source = hud;
+                child->use_first = i;
             }
         }
         hud->state = 1;

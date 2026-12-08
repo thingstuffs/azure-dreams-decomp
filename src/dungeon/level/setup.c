@@ -477,7 +477,7 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
 {
     s32 tile_y;
     s32 tile_x;
-    u8 * tiles_base;
+    DungeonGenerationCell *tiles_base;
     s16 row_width;
     s32 col;
     s32 row;
@@ -486,18 +486,18 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
     u8 *tile_flags;
     u8 *flags;
     u8 *extra_flags;
-    dungeon_setup_80283BF0_S_80016BF0_2 *tile;
+    DungeonGenerationCell *tile;
     MapGrid *map;
     GameWork *state;
-    dungeon_setup_80283BF0_S_80016BF0_3 *tile_above;
-    dungeon_setup_80283BF0_S_80016BF0_4 *tile_below;
+    DungeonGenerationCell *tile_above;
+    DungeonGenerationCell *tile_below;
 
     state = &g_game_work;
     map = &state->map;
     flag_table = map->tile_kind_flags;
     if (flag_table != 0) {
         row = 0;
-        tiles_base = state->map.cells;
+        tiles_base = (DungeonGenerationCell *)state->map.cells;
         tile_flags = flag_table;
         if ((height << 0x10) > 0) {
             do {
@@ -506,45 +506,46 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                     tile_y = start_y + row;
                     row_width = width;
                     do {
-                        tile = (dungeon_setup_80283BF0_S_80016BF0_2 *)(tiles_base + (((tile_y << map->shiftX) + start_x + col) * 6));
-                        tile_id = tile->unk_00;
+                        tile = tiles_base + ((tile_y << map->shiftX) + start_x + col);
+                        tile_id = tile->kind;
                         flags = tile_flags + tile_id;
                         if (*flags & 1) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 1);
+                            tile->flags = (u16)(tile->flags | 1);
                         }
                         if (*flags & 4) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 4);
+                            tile->flags = (u16)(tile->flags | 4);
                         }
                         if (*flags & 8) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 8);
+                            tile->flags = (u16)(tile->flags | 8);
                         }
                         if (*flags & 0x20) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 0x400);
+                            tile->flags = (u16)(tile->flags | 0x400);
                         }
                         tile_x = col + start_x;
                         if (*flags & 2) {
                             if (tile_x > 0) {
-                                ((dungeon_setup_80283BF0_S_80016BF0_2_pre *)tile)[-1].unk_00 =
-                                    (u16)(((dungeon_setup_80283BF0_S_80016BF0_2_pre *)tile)[-1].unk_00 | 1);
+                                tile[-1].flags =
+                                    (u16)(tile[-1].flags | 1);
                             }
                             if (tile_x < ((1 << map->shiftX) - 1)) {
-                                tile->unk_0A = (u16)(tile->unk_0A | 1);
+                                tile[1].flags = (u16)(tile[1].flags | 1);
                             }
                             if (tile_y > 0) {
-                                tile_above = (void *)((0 - (1 << map->shiftX)) * 6 + (unsigned long)tile);
-                                tile_above->unk_04 = (u16)(tile_above->unk_04 | 1);
+                                /* BYTES: The cell above is addressed by a negative row stride in bytes; the typed pointer subtraction changes the generated code. */
+                                tile_above = (DungeonGenerationCell *)((0 - (1 << map->shiftX)) * 6 + (unsigned long)tile);
+                                tile_above->flags = (u16)(tile_above->flags | 1);
                             }
                             if (tile_y < ((1 << map->shiftY) - 1)) {
-                                tile_below = (u8 *)tile + (6 << map->shiftX);
-                                tile_below->unk_04 = (u16)(tile_below->unk_04 | 1);
+                                tile_below = tile + (1 << map->shiftX);
+                                tile_below->flags = (u16)(tile_below->flags | 1);
                             }
                         }
                         extra_flags = tile_flags + tile_id;
                         if (*extra_flags & 0x80) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 0x8000);
+                            tile->flags = (u16)(tile->flags | 0x8000);
                         }
                         if (*extra_flags & 0x40) {
-                            tile->unk_04 = (u16)(tile->unk_04 | 0x40);
+                            tile->flags = (u16)(tile->flags | 0x40);
                         }
                         col += 1;
                     } while (col < row_width);

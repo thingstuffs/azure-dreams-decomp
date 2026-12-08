@@ -68,7 +68,7 @@ u8 is_catalog_entry_available(s32 index);
 void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 s32 store_target_record_value_and_kind(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3);
 
-void advance_effect_ramp_and_spawn_pair(void *updateState, s32 unused1, s32 unused2, void *accumulatorState);
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *accumulatorState);
 void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect);
 void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg);
 void initialize_catalog_entry_packets(void);

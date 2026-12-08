@@ -34,11 +34,11 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
 {
     s32 random_value;
-    Row_8191C938_CopyBlock *object_block;
+    ObjectPosition *object_block;
     RandomizedSourceEffectBody *state;
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
-    Row_8191C938_CopyBlock *source_block;
+    ObjectPosition *source_block;
     void *result;
     register u16 word_override;
 
@@ -64,12 +64,12 @@ void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
-        object_block = *(Row_8191C938_CopyBlock * *)&object->position;
+        object_block = object->position;
         source_block = source->unk_20;
         *object_block = *source_block;
         word_override = source->unk_16;
         result = object;
-        ((Row_8191C938_S_8191C938_4 *)object_block)->unk_0A = word_override;
+        object_block->z.w.i = word_override;
         return result;
     }
     result = NULL;
@@ -217,7 +217,7 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
 }
 
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
-void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_8191CD78_S_func_80024578_2 *position, void *render_data)
+void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, ObjectPosition *position, void *render_data)
 {
     register Row_8191CD78_S_func_80024578_3 *actor;
     register Row_8191CD78_S_func_80024578_4 *render = render_data;
@@ -266,28 +266,28 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             }
         }
         origin_pos = work_base->unk_08.ptr;
-        position->x.parts_02.unk_02 = origin_pos->x;
-        position->y.parts_06.unk_06 = origin_pos->y;
+        position->x.w.i = origin_pos->x;
+        position->y.w.i = origin_pos->y;
         copied_z = origin_pos->z;
-        position->z.parts_0A.unk_0A = copied_z;
+        position->z.w.i = copied_z;
         {
             u16 next_z;
 
             if ((work_base->unk_0C->flags & 0x8000) == 0) {
-                position->x.parts_02.unk_02 = position->x.parts_02.unk_02 + scratch.movement_delta[0];
-                position->y.parts_06.unk_06 = position->y.parts_06.unk_06 + scratch.movement_delta[1];
+                position->x.w.i = position->x.w.i + scratch.movement_delta[0];
+                position->y.w.i = position->y.w.i + scratch.movement_delta[1];
                 {
                     u16 position_z;
                     s32 offset_z;
 
-                    position_z = position->z.parts_0A.unk_0A;
+                    position_z = position->z.w.i;
                     offset_z = (u16)scratch.movement_delta[2];
                     next_z = (u16)(position_z + offset_z);
                 }
-                position->z.parts_0A.unk_0A = next_z;
+                position->z.w.i = next_z;
             } else {
                 next_z = (u16)(copied_z - 64);
-                position->z.parts_0A.unk_0A = next_z;
+                position->z.w.i = next_z;
             }
         }
         if ((((Row_8191CD78_S_func_80024578_8 *)(effect->launch_flags))->flags & 0x80) == 0) {
@@ -297,20 +297,20 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         index = 1;
         if (target != 0) {
             work_base = (Row_8191CD78_S_func_80024578_5 *)NODE_HEADER(actor->target)->position;
-            effect->target_position = work_base;
+            effect->target_position = (ObjectPosition *)work_base;
             effect->target = actor->target;
             effect->target_sprite =
                 NODE_HEADER(actor->target)->sprite;
             effect->target_ground_height = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->ground_height;
             effect->saved_facing = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing;
 
-            abs_delta_x = abs(((s16)work_base->unk_00.parts_02.unk_02) - ((s16)position->x.parts_02.unk_02));
+            abs_delta_x = abs(((s16)work_base->unk_00.parts_02.unk_02) - (position->x.w.i));
             scratch.movement_delta[0] = (s16)abs_delta_x;
             {
                 s32 distance_y;
                 s32 position_y;
                 distance_y = (s16)work_base->unk_04.parts_06.unk_06;
-                position_y = (s16)position->y.parts_06.unk_06;
+                position_y = position->y.w.i;
                 distance_y -= position_y;
                 distance_y = abs(distance_y);
                 scratch.movement_delta[1] = (s16)distance_y;
@@ -318,7 +318,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             {
                 s32 distance_z;
                 s32 position_z;
-                position_z = (s16)position->z.parts_0A.unk_0A;
+                position_z = position->z.w.i;
                 distance_z = ((Row_8191CD78_S_func_80024578_3 *)(actor->target))->ground_height;
 
                 delta_cursor = (s16 *)(scratch.prefix + 2);
@@ -342,13 +342,13 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             if (travel_frames == 0) {
                 effect->unk_12 = 1;
             }
-            position->velocity_x =
-                (work_base->unk_00.s32 - position->x.s32) / effect->unk_12;
-            position->velocity_y =
-                (work_base->unk_04.s32 - position->y.s32) / effect->unk_12;
-            position->velocity_z =
+            position->velocity_x.v =
+                (work_base->unk_00.s32 - position->x.v) / effect->unk_12;
+            position->velocity_y.v =
+                (work_base->unk_04.s32 - position->y.v) / effect->unk_12;
+            position->velocity_z.v =
                 (((s32)((Row_8191CD78_S_func_80024578_3 *)(actor->target))->ground_height << 16) -
-                 position->z.s32) / effect->unk_12;
+                 position->z.v) / effect->unk_12;
             effect->phase++;
         } else {
             index = 0;
@@ -424,17 +424,17 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
 
                     work_base->unk_08.parts_0A.unk_0A = final_floor;
                     expanded_floor = (s32)final_floor << 16;
-                    abs_delta_x_2 = abs((s16)work_base->unk_00.parts_02.unk_02 - (s16)position->x.parts_02.unk_02);
+                    abs_delta_x_2 = abs((s16)work_base->unk_00.parts_02.unk_02 - position->x.w.i);
                     scratch.movement_delta[0] = (s16)abs_delta_x_2;
                     widened_y = work_base->unk_04.parts_06.unk_06;
-                    position_y = (s16)position->y.parts_06.unk_06;
+                    position_y = position->y.w.i;
                     widened_y <<= 16;
                     widened_y >>= 16;
                     widened_y -= position_y;
                     widened_y = abs(widened_y);
                     scratch.movement_delta[1] = (s16)widened_y;
                     expanded_floor >>= 16;
-                    expanded_floor -= (s16)position->z.parts_0A.unk_0A;
+                    expanded_floor -= position->z.w.i;
                     scratch.movement_delta[2] = (s16)(abs(expanded_floor));
                     effect->unk_12 = scratch.movement_delta[0];
                     do {
@@ -451,12 +451,12 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             if (travel_frames == 0) {
                 effect->unk_12 = 1;
             }
-            position->velocity_x =
-                (work_base->unk_00.s32 - position->x.s32) / effect->unk_12;
-            position->velocity_y =
-                (work_base->unk_04.s32 - position->y.s32) / effect->unk_12;
-            position->velocity_z =
-                (work_base->unk_08.s32 - position->z.s32) / effect->unk_12;
+            position->velocity_x.v =
+                (work_base->unk_00.s32 - position->x.v) / effect->unk_12;
+            position->velocity_y.v =
+                (work_base->unk_04.s32 - position->y.v) / effect->unk_12;
+            position->velocity_z.v =
+                (work_base->unk_08.s32 - position->z.v) / effect->unk_12;
 
             effect->phase = 11;
         }
@@ -466,9 +466,9 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         break;
 
     case 3:
-        position->x.s32 += position->velocity_x;
-        position->y.s32 += position->velocity_y;
-        position->z.s32 += position->velocity_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         if (effect->timer < effect->unk_12) {
             break;
         }
@@ -498,8 +498,8 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         break;
 
     case 6:
-        ((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.parts_0A.unk_0A =
-            (u16)(((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.parts_0A.unk_0A - effect->timer);
+        effect->target_position->z.w.i =
+            (u16)(effect->target_position->z.w.i - effect->timer);
         ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing =
             (u16)(((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing + 0x200);
         if (effect->timer >= 28) {
@@ -515,13 +515,13 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         break;
 
     case 7:
-        ((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.parts_0A.unk_0A =
-            (u16)(((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.parts_0A.unk_0A + effect->timer * 4);
+        effect->target_position->z.w.i =
+            (u16)(effect->target_position->z.w.i + effect->timer * 4);
         ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing =
             (u16)(((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing + 0x200);
         {
             u8 *height_base;
-            Row_8191CD78_S_func_80024578_2 *target_pos;
+            ObjectPosition *target_pos;
             Row_8191CD78_S_func_80024578_10 *height_entry;
             u16 max_height;
             Row_8191CD78_S_func_80024578_3 *owner;
@@ -532,11 +532,11 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             target_pos = effect->target_position;
             height_entry = (Row_8191CD78_S_func_80024578_10 *)(height_base + owner->species);
             effect_size = 16;
-            if ((s16)target_pos->z.parts_0A.unk_0A >=
+            if (target_pos->z.w.i >=
                 (s16)effect->target_ground_height - height_entry->unk_00) {
                 delta_x = 8;
                 max_height = effect->target_ground_height;
-                target_pos->z.parts_0A.unk_0A =
+                target_pos->z.w.i =
                     (u16)(max_height - height_entry->unk_00);
                 initialize_timed_motion_step(delta_x, effect_size);
                 index = 0;
@@ -572,7 +572,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         if (effect->timer < 4) {
             break;
         }
-        ((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.s32 = effect->saved_z;
+        effect->target_position->z.v = effect->saved_z;
         ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing = effect->saved_facing;
         if (effect->added_property_flag != 0) {
             ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->property_flags &= 0xFFEFFFFF;
@@ -600,7 +600,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             break;
         }
         {
-            s32 saved_height = ((Row_8191CD78_S_func_80024578_2 *)(effect->target_position))->z.s32;
+            s32 saved_height = effect->target_position->z.v;
 
             effect->phase++;
             effect->timer = 0;
@@ -609,9 +609,9 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         break;
 
     case 12:
-        position->x.s32 += position->velocity_x;
-        position->y.s32 += position->velocity_y;
-        position->z.s32 += position->velocity_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         if (effect->timer < effect->unk_12) {
             break;
         }

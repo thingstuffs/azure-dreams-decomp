@@ -16,7 +16,7 @@ void update_falling_actor_and_handle_ground(TownPlayerRecord *context, ObjectPos
 
     ground_height = query_capped_surface_height(actor, &position_query_scratch);
     if (actor->z.w.i >= ground_height) {
-        set_height_and_slope_velocity((actor), ground_height, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((actor), ground_height, &position_query_scratch);
         initialize_record_with_handler_table(context, (actor), sprite);
         return;
     }

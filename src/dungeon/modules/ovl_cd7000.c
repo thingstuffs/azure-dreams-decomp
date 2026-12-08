@@ -222,7 +222,7 @@ void update_block_motion_and_facing_slot_a(ActorRecord *entity, ObjectPosition *
         direction_copy = direction;
 
         if (entity->sprite_direction != direction_index) {
-            u8 *tile_map = ((CL_CD7000_80170C24_S_80170C24_0 *)sprite)->unk_2C;
+            u8 *tile_map = sprite->frameTable;
             if (tile_map != 0) {
                 select_indirect_table_entry(sprite, tile_map[direction_index], sprite->frame_index);
             }
@@ -370,7 +370,7 @@ void dispatch_block_turn_actions_slot_a(ActorRecord *state, ObjectPosition *moti
     return;
    }
    if(!(actor->action_flags & 0x8000)) {
-    if((!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(actor,((CL_CD7000_8017102C_S_8017102C_3 *)primary_actor_record)->unk_58+0x20)<<16)==0)
+    if((!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(actor,NODE_BODY(primary_actor_record->previous_actor_header))<<16)==0)
        && (check_block_action_ready_slot_a(state,motion,sprite,0)<<16)!=0) {
      flags=actor->action_flags | 0x4000;
      actor->action_flags=flags;
@@ -1215,7 +1215,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
 
         entity->flags &= 0xF7FF;
         work->action_phase++;
-        spawned = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+        spawned = allocate_flagged_object_node(0x212);
         if (spawned != 0) {
             ExpandShrinkEffectBody *transform;
             ObjectPosition *node;
@@ -1999,11 +1999,11 @@ void update_flashing_effect_segment_slot_a(RadialBandSegment *effect, ObjectPosi
 }
 
 /* Creates three rings of eight shaded effect segments with staggered brightness timing. */
-void create_segmented_effect_rings_slot_a(CL_CD7000_80174724_S_80C96F24_0 *owner, ObjectPosition *origin, SpriteFrameState *entity) {
+void create_segmented_effect_rings_slot_a(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *entity) {
     u16 band;
     register s32 shade_offset;
 
-    owner->unk_A4 = 0;
+    actor->unk_A4.halves.low = 0;
     band = 0;
 
     do {
@@ -2055,7 +2055,7 @@ void create_segmented_effect_rings_slot_a(CL_CD7000_80174724_S_80C96F24_0 *owner
                 effect_data->segment = segment;
 
                 effect_data->fade_in_delay =
-                    init_value - owner->unk_A4;
+                    init_value - actor->unk_A4.halves.low;
                 effect->update_callback = update_flashing_effect_segment_slot_a;
                 register_node(effect, draw_linked_effect_quads_slot_a);
 
@@ -2187,10 +2187,10 @@ void create_segmented_effect_rings_slot_a(CL_CD7000_80174724_S_80C96F24_0 *owner
 
                 segment++;
                 segment_step = segment;
-                effect_count = owner->unk_A4;
+                effect_count = actor->unk_A4.halves.low;
                 segment_step = segment_step < 8;
                 effect_count++;
-                owner->unk_A4 = effect_count;
+                actor->unk_A4.halves.low = effect_count;
                 if (segment_step) {
                     continue;
                 }
@@ -2305,7 +2305,7 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
-        create_segmented_effect_rings_slot_a((CL_CD7000_80174724_S_80C96F24_0 *)state, position, entity);
+        create_segmented_effect_rings_slot_a(state, position, entity);
     case 3:
         previous_ticks = state->action_timer;
         fade_ticks = previous_ticks - 1;
@@ -2333,7 +2333,7 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         s32 effect_type;
         s16 effect_index;
 
-        effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
+        effect = allocate_flagged_object_node(0x12);
         if (effect == NULL) {
             return;
         }

@@ -1,47 +1,35 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "sdk/libgte.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/town_object.h"
 #include "town/menu/effect.h"
 #include "town/menu/effect_callbacks_api.h"
 
-typedef struct S_800A70EC_0 {
-    u8 pad_00[0x50];
-    s32 unk_50;
-    u8 pad_54[0x18];
-    s16 unk_6C;
-} S_800A70EC_0;   /* arg0 in update_three_axis_scale_effect */
-
-typedef struct S_800A70EC_1 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-    s16 unk_1E;
-    s16 unk_20;
-} S_800A70EC_1;   /* arg3 in update_three_axis_scale_effect */
-
 /* Update the countdown-driven scale effect and clear it when the countdown expires. */
-void update_three_axis_scale_effect(S_800A70EC_0 *state, s32 unused_1, s32 unused_2, S_800A70EC_1 *scale) {
+void update_three_axis_scale_effect(TownObjectRecord *state, s32 unused_1, s32 unused_2, SpriteFrameState *scale) {
     s32 z_wave;
     s32 x_wave;
     s32 y_wave;
     s32 z_offset;
     u16 ticks_left;
 
-    ticks_left = state->unk_6C - 1;
-    state->unk_6C = ticks_left;
+    ticks_left = state->timer - 1;
+    state->timer = ticks_left;
     if ((s16) ticks_left <= 0) {
-        scale->unk_1E = 0x1000;
-        scale->unk_1C = 0x1000;
-        state->unk_50 = 0;
+        scale->scale_y = 0x1000;
+        scale->scale_x = 0x1000;
+        state->state_callback.as_s32 = 0;
         return;
     }
     x_wave = rsin((s16) ticks_left * 0xCC);
-    scale->unk_1C = (s16) ((x_wave / 8) + 0x1000);
-    y_wave = rsin(state->unk_6C * 0xCC);
-    scale->unk_1E = (s16) ((y_wave / 8) + 0x1000);
-    z_wave = rsin(state->unk_6C * 0xCC);
+    scale->scale_x = (s16) ((x_wave / 8) + 0x1000);
+    y_wave = rsin(state->timer * 0xCC);
+    scale->scale_y = (s16) ((y_wave / 8) + 0x1000);
+    z_wave = rsin(state->timer * 0xCC);
     z_offset = z_wave >> 3;
     if (z_wave < 0) {
         z_offset = (s32) (z_wave + 7) >> 3;
     }
-    scale->unk_20 = (s16) (0x1000 - z_offset);
+    scale->offset_x = (s16) (0x1000 - z_offset);
 }

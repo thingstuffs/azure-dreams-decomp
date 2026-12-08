@@ -144,7 +144,7 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
     resolve_collision_axis_order((object_ref));
     threshold = query_capped_surface_height(object_ref, &position_query_scratch);
     if (object_ref->z.w.i >= threshold) {
-        set_height_and_slope_velocity((object_ref), threshold, (struct TownVec **)(&position_query_scratch));
+        set_height_and_slope_velocity((object_ref), threshold, &position_query_scratch);
     } else {
         if (D_800D0000[-0x311] != 0) {
             object_ref->velocity_z.v = 0;
@@ -226,7 +226,7 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
     }
     height_limit = query_capped_surface_height(actor, &position_query_scratch);
     if (actor->z.w.i >= height_limit) {
-        set_height_and_slope_velocity((actor), height_limit, (struct TownVec **)(&position_query_scratch));
+        set_height_and_slope_velocity((actor), height_limit, &position_query_scratch);
     } else if (town_actor_control.collider.pending_flags[1] != 0) {
         actor->velocity_z.v = 0;
         copy_z_to_collision_motion((actor));
@@ -316,14 +316,14 @@ void update_actor_effect_transition(TownPlayerRecord *state, ObjectPosition *act
     s32 next_offset;
     u16 ticks_left;
     register GameWork *scene_state;
-    register s32 *effect_data;
+    register struct TownVec **effect_data;
 
     scene_state = &g_game_work;
     resolve_collision_axis_order((actor));
     effect_data = &position_query_scratch;
     threshold = query_capped_surface_height(actor, effect_data);
     if (actor->z.w.i >= threshold) {
-        set_height_and_slope_velocity((actor), threshold, (struct TownVec **)(effect_data));
+        set_height_and_slope_velocity((actor), threshold, effect_data);
     } else if (town_actor_control.collider.pending_flags[1] != 0) {
         actor->velocity_z.v = 0;
         copy_z_to_collision_motion((actor));
@@ -415,7 +415,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
 
     ground_height = query_capped_surface_height(table, &position_query_scratch);
     if (table->z.w.i >= ground_height) {
-        set_height_and_slope_velocity((table), ground_height, (struct TownVec **)(&position_query_scratch));
+        set_height_and_slope_velocity((table), ground_height, &position_query_scratch);
     } else if (town_actor_control.collider.pending_flags[1] != 0) {
         table->velocity_z.v = 0;
         copy_z_to_collision_motion((table));

@@ -86,7 +86,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         }
         count = 0;
         do {
-            object_or_height = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            object_or_height = (u8 *)allocate_list_node(0x112, &scene_object_list_anchor.next);
             effect_body = (TimedActorVisualEffectBody *)(object_or_height + 0x20);
             if (((void *)object_or_height) == 0) {
                 continue;

@@ -224,15 +224,15 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
 }
 
 /* Creates a gray animated sprite with copied motion and the owner's link for completion bookkeeping. */
-void *create_rotating_particle_sprite(s32 *owner_data, Row_81916E00_Copy24 *initial_data) {
+void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_data) {
     ObjectNodeHeader *owner_node;
     s32 owner_value;
     SpriteFrameState *render_state;
     Row_81916E00_S_80024600_0 *object;
-    Row_81916E00_Copy24 *object_data;
+    ObjectPosition *object_data;
 
     owner_node = (void *)owner_data - 0x20;
-    object = allocate_list_node(0x212, &owner_node->next);
+    object = (Row_81916E00_S_80024600_0 *)allocate_list_node(0x212, &owner_node->next);
     if (object != NULL) {
         object->unk_10 = &D_8002457C;
         owner_value = *owner_data;
@@ -274,13 +274,13 @@ void update_orbit_projectile_trail(Row_81916F10_S_80024710_0 *object, ObjectPosi
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
    set by step. */
-void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *origin, s16 size_step)
+void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin, s16 size_step)
 {
     Row_81917004_S_80024804_1 *source = source_arg;
     s16 saved_step = size_step;
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
-    Row_81917004_Copy24 *position;
+    ObjectPosition *position;
     Row_81917004_S_80024804_3 *effect_state;
     s32 scale_step;
     s32 direction_factor;
@@ -320,21 +320,21 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
         part->scale_x = part_scale;
         register_node(effect, project_sprite_chain);
 
-        position = *(Row_81917004_Copy24 * *)&effect->position;
+        position = effect->position;
         *position = *origin;
 
         effect_state->unk_0E = source->unk_0E;
         effect_state->unk_10 = source->unk_10;
 
         direction_factor = rsin(effect_state->unk_0E);
-        position->word[0] -= (scaled_factor = direction_factor >> 4) *
+        position->x.v -= (scaled_factor = direction_factor >> 4) *
             (rsin(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
 
         direction_factor_2 = rsin(effect_state->unk_0E);
-        position->word[1] -= (scaled_factor = direction_factor_2 >> 4) *
+        position->y.v -= (scaled_factor = direction_factor_2 >> 4) *
             (rcos(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
 
-        position->word[2] -=
+        position->z.v -=
             ((rcos(effect_state->unk_0E) >> 4) * ((step_word >> 16) + 2)) << 11;
         return effect;
     }
@@ -344,7 +344,7 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
 
 /* Retires three child nodes, resets the sprite, scatters its position on a sphere, and creates a new
    child. */
-void burst_orbit_projectile(void *object, Rec_func_80024600_arg1 *position, SpriteFrameState *visual) {
+void burst_orbit_projectile(void *object, ObjectPosition *position, SpriteFrameState *visual) {
     s16 azimuth;
     s16 polar_angle;
     s32 radial_x;
@@ -401,17 +401,16 @@ void burst_orbit_projectile(void *object, Rec_func_80024600_arg1 *position, Spri
     azimuth_biased = azimuth_rand;
     azimuth = (azimuth_rand % 4096);
     radial_x = rsin(polar_angle);
-    position->unk_00 = (s32) (position->unk_00 + ((radial_x >> 4) * (rsin(azimuth) >> 4) * 0x10));
+    position->x.v = (s32) (position->x.v + ((radial_x >> 4) * (rsin(azimuth) >> 4) * 0x10));
     radial_y = rsin(polar_angle);
-    position->unk_04 = (s32) (position->unk_04 + ((radial_y >> 4) * (rcos(azimuth) >> 4) * 0x10));
-    position->unk_08 = (s32) (position->unk_08 + ((rcos(polar_angle) >> 4) << 0xC));
+    position->y.v = (s32) (position->y.v + ((radial_y >> 4) * (rcos(azimuth) >> 4) * 0x10));
+    position->z.v = (s32) (position->z.v + ((rcos(polar_angle) >> 4) << 0xC));
     create_rotating_particle_sprite(object, position);
 }
 
 /* Moves a rotating sprite along its radial direction, then scatters, expands, and fades it at its
    travel limit. */
-void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_arg, SpriteFrameState *effect) {
-    Rec_func_80024600_arg1 *position = position_arg;
+void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, SpriteFrameState *effect) {
     s32 direction_scale;
     s32 sin_a;
     s32 sin_b;
@@ -427,29 +426,29 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_a
     ObjectFlagBlock *global_flags;
     s16 state;
 
-    object = motion->unk_00;
+    object = motion->owner;
     object->unk_14++;
-    state = motion->unk_04;
+    state = motion->phase;
     switch (state) {
     case 0:
         effect->angle_z += 0x200;
-        sin_a = rsin(motion->unk_0E);
-        direction_scale = (sin_a >> 4) * (rsin(motion->unk_10) >> 4);
-        position->unk_00 += direction_scale * 0x1C;
-        sin_b = rsin(motion->unk_0E);
-        direction_scale = (sin_b >> 4) * (rcos(motion->unk_10) >> 4);
-        position->unk_04 += direction_scale * 0x1C;
-        position->unk_08 += (rcos(motion->unk_0E) >> 4) * 0x1C00;
-        sin_c = rsin(motion->unk_0E);
-        direction_scale = (sin_c >> 4) * (rsin(motion->unk_10) >> 4);
-        current_x = position->unk_00;
-        state = motion->unk_12;
+        sin_a = rsin(motion->polar_angle);
+        direction_scale = (sin_a >> 4) * (rsin(motion->azimuth) >> 4);
+        position->x.v += direction_scale * 0x1C;
+        sin_b = rsin(motion->polar_angle);
+        direction_scale = (sin_b >> 4) * (rcos(motion->azimuth) >> 4);
+        position->y.v += direction_scale * 0x1C;
+        position->z.v += (rcos(motion->polar_angle) >> 4) * 0x1C00;
+        sin_c = rsin(motion->polar_angle);
+        direction_scale = (sin_c >> 4) * (rsin(motion->azimuth) >> 4);
+        current_x = position->x.v;
+        state = motion->negative_x;
         next_x = current_x + direction_scale * 0x1C;
         if (state != 0) {
-            target_x = position->unk_0C;
+            target_x = position->velocity_x.v;
             past_target = target_x < current_x;
         } else {
-            target_x = position->unk_0C;
+            target_x = position->velocity_x.v;
             past_target = current_x < target_x;
         }
         if (past_target) {
@@ -463,8 +462,8 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_a
                 return;
             }
         }
-        burst_orbit_projectile(motion, position_arg, effect);
-        motion->unk_04++;
+        burst_orbit_projectile(motion, position, effect);
+        motion->phase++;
         break;
     case 1:
         if (effect->color.c.r != 0) {
@@ -479,7 +478,7 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_a
         advance_sprite_animation_and_textures(effect);
         advance_sprite_animation_and_textures(effect);
         if (effect->flags & 0x6000) {
-            object = motion->unk_00;
+            object = motion->owner;
             object->unk_16++;
             global_flags = &object_flag_block;
             NODE_HEADER(motion)->flags |= 0x8000;
@@ -494,14 +493,13 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_a
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_80024E80_arg1 *start_pos) {
     ObjectNodeHeader *owner_node;
     ObjectNodeHeader *effect;
-    Row_81917680_S_80024E80_2 *state;
+    OrbitProjectileBody *state;
     SpriteFrameState *render;
-    Row_81917680_S_80024E80_4 *endpoints;
+    ObjectPosition *endpoints;
     s32 dx;
     s32 dy;
     s32 dz;
     s32 slot_index;
-    u8 *slot_ptr;
     s32 random_angle;
 
     owner_node = (void *)owner - 0x20;
@@ -510,7 +508,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
         effect->update_callback = D_80024C0C;
         state = NODE_BODY(effect);
         state->owner = owner->owner;
-        state->unk_04 = 0;
+        state->phase = 0;
 
         render = effect->sprite;
         render->color.c.b = 0x80;
@@ -528,31 +526,29 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
         register_node(effect, project_sprite_chain);
 
         endpoints = effect->position;
-        *(Row_81917680_SixWords *)endpoints = *(Row_81917680_SixWords *)start_pos;
-        endpoints->unk_0C = owner->target_x;
-        endpoints->unk_10 = owner->target_y;
-        endpoints->unk_14 = owner->target_z;
+        *endpoints = *(ObjectPosition *)start_pos;
+        endpoints->velocity_x.v = owner->target_x;
+        endpoints->velocity_y.v = owner->target_y;
+        endpoints->velocity_z.v = owner->target_z;
 
         dx = owner->target_x - start_pos->unk_00.v;
         dy = owner->target_y - start_pos->unk_04.v;
         dz = owner->target_z - start_pos->unk_08.v;
 
-        state->unk_0E = ratan2(
+        state->polar_angle = ratan2(
             SquareRoot12((((dx >> 12) * (dx >> 12)) +
                            ((dy >> 12) * (dy >> 12))) << 4),
             dz >> 4);
-        state->unk_10 = ratan2(dx >> 4, dy >> 4);
+        state->azimuth = ratan2(dx >> 4, dy >> 4);
 
         if (dx < 0) {
-            state->unk_12 = 1;
+            state->negative_x = 1;
         }
 
         slot_index = 0;
-        slot_ptr = state;
         do {
-            ((Row_81917680_S_80024E80_6 *)slot_ptr)->unk_14 = create_radial_effect_from_source(state, endpoints, (s16)slot_index);
+            state->slots[slot_index] = create_radial_effect_from_source(state, endpoints, (s16)slot_index);
             slot_index++;
-            slot_ptr += 4;
         } while (slot_index < 3);
 
         return effect;
@@ -607,8 +603,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         if (effect->timer >=
             effect->launch_delay) {
             create_orbit_projectile(effect, transform);
-            NODE_HEADER(effect)->flags =
-                (u16) (((Row_81917894_S_80025094_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

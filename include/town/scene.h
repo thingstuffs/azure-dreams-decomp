@@ -5,6 +5,7 @@
 #include "town/map/variant_data.h"
 
 struct TownObjectSet;
+struct TownVec;
 
 
 /* dispatch_first_failed_entry.c */
@@ -252,7 +253,7 @@ void init_scene_node_mode_4(void *record, struct ObjectPosition *position, void 
 void set_dispatch_mode_two(s32 state_input);
 s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
-s32 get_min_surface_probe_capped(ObjectPosition *source, s32 *out_detail);
+s32 get_min_surface_probe_capped(ObjectPosition *source, struct TownVec **out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
 void lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
 s32 apply_entry_and_write_flag_range(struct TownObjectSet *entry, s32 entry_index);

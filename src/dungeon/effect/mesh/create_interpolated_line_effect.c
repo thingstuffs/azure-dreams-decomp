@@ -35,7 +35,7 @@ void create_interpolated_line_effect(s32 object_arg, ObjectPosition *start_pos, 
     s32 z_value;
     s16 height;
 
-    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         motion = NODE_BODY(obj);
         motion->arg = object_arg;

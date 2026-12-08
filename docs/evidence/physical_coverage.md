@@ -10,6 +10,9 @@ python3 tools/physical_census.py \
   --slus-image build_slus/build/slus_006.14
 ```
 
+`--write-readme` regenerates the disc census row of `README.md` from the
+same totals, and `--check` refuses a README whose row differs.
+
 The census checks the size and hash of each extracted container. It uses the
 user's disc image at `bin/Azure Dreams.bin` or `AZURE_CLEAN_DISC` for the ISO
 directory and sector reads. Use `--disc-root` to locate extracted containers
@@ -22,8 +25,10 @@ the prefix of an asset crossing that boundary counts as `linked_asset`
 where it does not already have verified zero-padding evidence. The JSON
 import breakdown includes the full linker asset inputs, apportioned by
 physical class. The check establishes the executable file boundary and
-the reconstructed link input. The origin and use of the trailer contents
-remain open.
+the reconstructed link input. The trailer's content is fill: all of its
+bytes regenerate with the `generated_fill` generator from a state recovered
+from its own first sixteen bytes. The class stays `slus_executable_trailer`.
+What reads the trailer, if anything, remains open.
 
 C ownership is the physical union of registered source rows and native
 allocations. C placements are a subset of ownership. Explicit zero alignment
@@ -69,6 +74,150 @@ remain open.
 as `unclassed_bytes_in_verified_copies`. `--check` prints their combined
 count. The census merges overlapping copy evidence and intersects it with
 the unclassed partition. The result describes part of the unclassed total.
+
+## Zero fill, generated fill, compressed streams and copies of other ranges
+
+These classes come last in `CLASSES` and take only bytes that no other
+class owns. Zero fill, generated fill and compressed streams are evaluated
+before copies, so a copy's source can be one of them.
+
+**`zero_fill`.** A leftover map entry whose bytes are all zero. The rule is
+the check: the census reads every byte of the entry. In this tree the class
+holds 83,443 Town bytes in 3,078 of the 3,083 leftover entries. Runs of one value inside other data
+are not counted as fill.
+
+**`generated_fill`.** Bytes that a linear congruential generator produces
+byte for byte. The generator's state update is `state * 22695477 + 1`
+modulo 2^32, and its output byte is bits 16 to 23 of the new state. Those
+bits depend only on the low 24 bits of the state, so the census works
+modulo 2^24.
+
+`config/physical_census/generated_fill.json` lists 177 streams. Each stream
+names a container and the extents (runs) where the stream's bytes appear.
+It stores no state and no byte of the disc. For each stream the census:
+
+1. recovers the generator state from the first sixteen bytes of the first
+   run, and refuses the stream unless exactly one state fits;
+2. advances that state to every other run, regenerates the run's bytes and
+   compares each one with the disc.
+
+Runs are at least sixteen bytes long, and runs and streams may not overlap.
+Sixteen bytes fix the state: an arbitrary 16-byte window fits one of the
+2^16 candidate states with odds of about 2^-104.
+
+The class holds 15,808,505 bytes:
+
+| container | streams | runs | bytes |
+| --- | ---: | ---: | ---: |
+| Dungeon | 173 | 204 | 9,337,323 |
+| OVMOVIE | 1 | 7 | 2,873,221 |
+| MAIN | 1 | 3 | 2,068,461 |
+| Town | 2 | 5 | 1,529,500 |
+
+Within one stream the gaps between runs hold other classes. The stream runs
+on beneath them. This is consistent with fill written first and other data
+written over it.
+
+The Town stream and the first Dungeon stream have the same state at file
+offset 0. How the other streams were seeded is not known. The class shows
+that a linear congruential generator reproduces these bytes byte for byte.
+It does not show what wrote the generator's output, or that any code reads
+it.
+
+`--write-fill` derives the manifest:
+
+1. It probes the unclassed bytes every 256 bytes and tries the known
+   streams at each probe.
+2. Failing those, it recovers a new state by search.
+3. It keeps the maximal runs of at least sixteen matching bytes.
+
+A run shorter than about 272 bytes that no known stream reaches can escape
+the probe.
+
+**`compressed_stream`.** `config/physical_census/compressed_streams.json`
+lists 283 streams in the game's compression format. They hold 1,007,332
+bytes, of which the class takes 883,371 that no earlier class owns: Town
+738,000, Dungeon 144,965 and MAIN 406.
+
+Each record gives the extent, the decoded size and the SHA-256 of the
+decoded output. The census decodes the extent with the tree's decoder
+(`tools/decoded/lz.py`). It refuses a stream that is shorter than sixteen
+bytes, does not expand, stops before or after the end of its extent, or
+yields a different size or digest. Streams may not overlap one another.
+
+`--write-streams` derives the manifest from the bytes left unclassed after
+generated fill (run it after `--write-fill` and before `--write-copies`):
+
+1. It tries every byte offset of each file as a stream start with an empty
+   history. The format has no header, so the decoder's grammar is the only
+   test: every reference must stay inside the output so far and the stream
+   must reach its terminator. The parse is memoised at token boundaries,
+   so the scan is linear.
+2. Starts that end at the same place share one stream's tail; it keeps the
+   earliest start for each end, with at least 64 output bytes.
+3. It keeps a stream whose input touches unclassed bytes, is at least
+   sixteen bytes long, has references in at least 5% of its tokens and
+   expands at least 1.2 times. Where two kept streams overlap, the longer
+   input is kept.
+
+The first manifest came from an earlier whole-disc survey with the same
+rules. The tree's scan reproduces all 186 of its streams and adds 97: the
+survey's selection had compared streams with the bytes left after copies,
+and these 97 lie wholly inside copy targets. The class checks that the
+bytes are a complete stream. It does not show that code reads the stream:
+the readers are not traced. A descriptor table in Town read by
+`load_indexed_resource_record` is the first lead.
+
+**Copies.** `config/physical_census/copies.json` lists 1,904 copy records.
+Each record names a target extent, a source offset and the source's SHA-256.
+For each record the census checks:
+
+- both extents lie inside their containers;
+- the copy is at least 16 bytes long;
+- the source comes before the target, by sorted container name and then
+  offset;
+- the source does not overlap the target;
+- the source is not itself a copy target;
+- every target byte equals the corresponding source byte, and the source
+  digest matches.
+
+Because sources must come earlier and cannot be targets, every chain of
+copies ends at a range that is not a copy. The census then reads the
+source's owner and assigns the class:
+
+| class | source | what it says | bytes |
+| --- | --- | --- | ---: |
+| `copy_of_checked_content` | C or a class whose content is checked | the bytes repeat checked content | 5,272 |
+| `copy_of_checked_extent` | a read transfer or another class whose extent is checked | the bytes repeat bytes a reader transfers; their content stays uninterpreted | 449,751 |
+| `repeated_block_copy` | unclassed bytes | the bytes are a later instance of an unclassed block | 239,249 |
+
+The census refuses a source that spans owners of different kinds or has a
+declared owner. A repeated block explains none of its first instance's
+content. First instances stay unclassed, and `--check` prints their size
+(91,608 bytes) under `NOTE first_instances`. "First" refers only to the
+fixed order used here. It makes no claim about which copy was written first.
+
+By target and source container, the records cover: Town from Town 550,296
+bytes; Dungeon from Dungeon 121,433; Town from Dungeon 20,397; Town from
+MAIN 1,870; MAIN from MAIN 276. A class that later claims a target byte
+takes priority over the copy.
+
+`--write-copies` derives the manifest from the classes as they stand before
+copies. Run it after `--write-fill` and after any change to the stream list.
+
+1. It indexes 32-byte windows of all five files at a 32-byte stride, leaving
+   out windows with fewer than 12 distinct values, because fill matches
+   anywhere.
+2. It probes every unclassed offset, extends each hit in both directions and
+   keeps the longest hit whose source comes earlier.
+3. It maps each source that lies inside an earlier target to that target's
+   own source.
+4. It splits each source by owner and drops pieces under 16 bytes and
+   pieces with a declared source.
+
+Regenerate the manifests after a change to ownership, in this order:
+`--write-fill`, `--write-streams`, `--write-copies`, the summary table,
+then `--write-readme`.
 
 ## Compressed menu streams
 
@@ -130,6 +279,23 @@ address, selection rule or bound in the tool can change the derived claims.
   destinations. A controller trace confirms both completed reads. The sector
   envelopes respect earlier owners, including the reviewed data hole inside
   the building resource transfer.
+- **Dispatch file list.** Two entries of the dispatch record table share
+  one record. Its file list names three MAIN reads, and
+  `load_dispatch_entry_files` passes each one to `file_load_com`. That
+  routine reads the sectors to the GPU scratch buffer and runs the image
+  command list at their start (`run_image_load_commands`). The census
+  checks the reader routines against their disc windows, follows both
+  entries to the one record and its zero-terminated list, and requires each
+  read to go to scratch and lie in one container. It parses each command
+  list: every command must be an image upload, a raw image upload or a
+  palette row upload, and each source must lie inside the transfer (an
+  encoded image must also decode to its rectangle's size). The largest read
+  is one raw image upload with its palette rows; the payload is uploaded to
+  video memory, not executed. Every captured session read these files. The
+  first read also belongs to the Town setup class, which keeps its bytes.
+  Inside the largest read, map entries still label pieces of that image as
+  text slices and zero padding; those labels predate this class and are
+  not corrected here.
 - **Town map file list.** A Town transition builds the selected map variant's
   file list. A controller trace confirms the scene dispatcher consumed the
   three base entries, an alternate file and the optional map entry. The

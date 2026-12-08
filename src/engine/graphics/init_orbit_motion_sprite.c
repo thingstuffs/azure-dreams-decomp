@@ -1,5 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
-#include "engine/effect/sine_motion.h"
+#include "shared/object_node.h"
+#include "slus/jtbl_800517CC.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
@@ -26,28 +27,28 @@ struct SpriteFrameState;
  * followed by three shorts. */
 /* Top-level object initialized by this function. */
 /* Initializes the object's slot state, callbacks, and default rendering values. */
-void init_orbit_motion_sprite(SineMotionEffectNode *object, struct Controller *slot)
+void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
 {
     EffectState800517CC *slot_state;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;
 
-    object->header.update_callback = update_sine_motion_effect;
-    slot_state = &object->body;
-    object->body.parent = slot;
+    object->update_callback = update_sine_motion_effect;
+    slot_state = (EffectState800517CC *)NODE_BODY(object);
+    slot_state->parent = slot;
     slot_state->state = 0;
     slot_state->timer = 0;
     slot_state->wait = 0;
 
-    render_state = object->header.sprite;
+    render_state = object->sprite;
     render_state->color.word = 0x808080;
     select_record_entry_and_value(render_state, orbit_motion_sprite_source, 0);
 
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
-    register_node(&object->header, (void *)draw_linked_sprites);
+    register_node(object, (void *)draw_linked_sprites);
 
-    render_vector = object->header.position;
+    render_vector = object->position;
     render_vector->x.v = 0x01A00000;
     render_vector->y.v = 0x00600000;
     render_vector->z.v = 0x00700000;

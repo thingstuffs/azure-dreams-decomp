@@ -19,25 +19,11 @@ typedef struct Row_818FECCC_S_818FECCC_0 {
     s16 unk_32;
 } Row_818FECCC_S_818FECCC_0;   /* temp_s0 in func_800244CC */
 
-typedef struct Row_818FECCC_S_818FECCC_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} Row_818FECCC_S_818FECCC_1;   /* held_arg0 in func_800244CC */
 
 
-
-
-typedef struct Row_818FECCC_S_818FECCC_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818FECCC_S_818FECCC_6;
 
 /* Creates an effect at randomized offsets from the source object's position. */
-void *allocate_list_node(s32, void *);
+struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 
 #endif

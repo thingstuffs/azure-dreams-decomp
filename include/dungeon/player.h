@@ -71,7 +71,6 @@ void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameSt
 struct DungeonItemEntry;
 void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item);
 
-struct S_80098614_0;
 void change_equipped_item_and_notify(ActorRecord *actor, struct DungeonItemEntry *requested_item);
 
 void restore_player_control_callback(void *target, void *source);

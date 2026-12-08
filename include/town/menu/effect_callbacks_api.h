@@ -3,10 +3,10 @@
 #include "common.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct S_800A70EC_0;
-struct S_800A70EC_1;
+struct TownObjectRecord;
+struct SpriteFrameState;
 struct S_800A79F0_0;
 struct S_800A79F0_1;
-void update_three_axis_scale_effect(struct S_800A70EC_0 *state, s32 unused_1, s32 unused_2, struct S_800A70EC_1 *scale);
+void update_three_axis_scale_effect(struct TownObjectRecord *state, s32 unused_1, s32 unused_2, struct SpriteFrameState *scale);
 
 #endif

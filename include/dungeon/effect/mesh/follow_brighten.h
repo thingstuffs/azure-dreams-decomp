@@ -78,45 +78,15 @@ struct S_818B1334_1;
 struct S_818B1334_3;
 struct S_818B1484_1;
 struct S_818B1484_3;
-typedef struct ovl_18d0850_818B1664_Motion {
-    Fixed1616 x;
-    Fixed1616 y;
-    Fixed1616 z;
-    Fixed1616 dx;
-    Fixed1616 dy;
-    Fixed1616 dz;
-} ovl_18d0850_818B1664_Motion;
 typedef struct ovl_18d0850_818B1664_WorkFrame {
-    ovl_18d0850_818B1664_Motion target;
+    ObjectPosition target;
     s16 distance[3];
 } ovl_18d0850_818B1664_WorkFrame;
-typedef struct ovl_18d0850_818B1664_TargetInfo {
-    u8 pad0[8];
-    void *map;
-    u8 padC[8];
-    u16 flags;
-    u8 pad16[14];
-    u8 tileX;
-    u8 tileY;
-} ovl_18d0850_818B1664_TargetInfo;
-typedef struct ovl_18d0850_818B1664_EntityHeader {
-    u8 pad0[8];
-    ovl_18d0850_818B1664_Motion *position;
-    ovl_18d0850_818B1664_TargetInfo *info;
-} ovl_18d0850_818B1664_EntityHeader;
-typedef struct ovl_18d0850_818B1664_Entity {
-    u8 pad0[0x2A];
-    u16 flags2A;
-    u8 pad2C[0x34];
-    ActorRecord *child;
-    u8 pad64[0x24];
-    s16 height;
-} ovl_18d0850_818B1664_Entity;
 typedef struct ovl_18d0850_818B1664_Resource {
     u16 flags;
 } ovl_18d0850_818B1664_Resource;
 typedef struct ovl_18d0850_818B1664_State {
-    ovl_18d0850_818B1664_Entity *entity;
+    ActorRecord *entity;
     ovl_18d0850_818B1664_Resource *resource;
     u8 pad8;
     u8 id;
@@ -132,10 +102,6 @@ typedef struct ovl_18d0850_818B1664_State {
     s16 pad2A;
     ObjectNodeHeader *effects[10];
 } ovl_18d0850_818B1664_State;
-typedef struct ovl_18d0850_818B1664_DrawInfo {
-    u8 pad0[0xC];
-    s32 color;
-} ovl_18d0850_818B1664_DrawInfo;
 #include "dungeon/effect/screen.h"
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
@@ -151,13 +117,13 @@ extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, void *record);
 void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2);
 void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state);
-ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *source);
+ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *source);
 void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
-ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *origin, s16 motion, s16 frame);
+ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *origin, s16 motion, s16 frame);
 s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
 s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectPosition *height_ref, SpriteFrameState *context);
 s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectPosition *target, SpriteFrameState *context);
 s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, ObjectPosition *target, SpriteFrameState *context);
 s32 dispatch_effect_state_handler(void *state_ptr, ObjectPosition *second_ptr, SpriteFrameState *third_ptr);
-void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, ovl_18d0850_818B1664_Motion *motion_arg, ovl_18d0850_818B1664_DrawInfo *draw_info);
+void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info);
 #endif

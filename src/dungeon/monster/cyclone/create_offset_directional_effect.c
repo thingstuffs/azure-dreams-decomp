@@ -40,7 +40,7 @@ s32 create_offset_directional_effect(ActorRecord *body, FuncArg1 *position, Spri
     s16 angle;
     s32 biased_angle;
 
-    effect = allocate_flagged_object_node(0x312);
+    effect = (FuncTemp *)allocate_flagged_object_node(0x312);
     if (effect != NULL) {
         effect->header.update_callback = &D_80175480;
         register_node(&effect->header, project_sprite_chain);

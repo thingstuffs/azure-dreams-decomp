@@ -57,5 +57,12 @@ town_map_file_read	0	0	0	0	1529957	1529957
 town_home_cache_read	0	0	0	0	3974	3974
 town_staged_cache_read	0	0	0	0	37275	37275
 transition_resource_read	0	18103	0	0	0	18103
-unclassed	10190794	2205547	2873221	0	3387778	18657340
+dispatch_file_list_read	0	135400	0	0	0	135400
+zero_fill	0	0	0	0	83443	83443
+generated_fill	9337323	2068461	2873221	0	1529500	15808505
+compressed_stream	144965	406	0	0	738000	883371
+copy_of_checked_content	588	0	0	0	4684	5272
+copy_of_checked_extent	99969	276	0	0	349506	449751
+repeated_block_copy	20876	0	0	0	218373	239249
+unclassed	587073	1004	0	0	464272	1052349
 c_placement_bytes	5167168	4112	0	0	340808	5512088

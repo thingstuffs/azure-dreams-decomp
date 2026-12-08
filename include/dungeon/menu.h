@@ -138,7 +138,7 @@ s32 link_indexed_entry_chain(s32 entries_base, s32 use_alt_order);
 
 void *create_selection_menu_controller(s16 initialValue);
 
-void switch_selected_preview(void *object, s16 new_index);
+void switch_selected_preview(struct ObjectNodeHeader *object, s16 new_index);
 
 extern u32 has_available_object(void *);
 

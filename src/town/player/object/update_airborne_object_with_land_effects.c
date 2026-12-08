@@ -27,12 +27,12 @@ void update_airborne_object_with_land_effects(TownPlayerRecord *context, ObjectP
         play_overlay_height_sound();
         set_height_and_slope_velocity(object, table_value, (&position_query_scratch));
         spawn_person_radial_effects(object);
-        initialize_scene_action_record(context, object, update_arg);
+        initialize_scene_action_record(context, object, (SpriteFrameState *)update_arg);
     } else if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
         object->velocity_z.v = 0;
         copy_z_to_collision_motion(object);
-        initialize_scene_action_record(context, object, update_arg);
+        initialize_scene_action_record(context, object, (SpriteFrameState *)update_arg);
     } else {
         add_vertical_gravity(object);
     }

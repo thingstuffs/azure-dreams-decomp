@@ -60,17 +60,13 @@ typedef struct StorageMenuObject {
     ItemMenuPart **parts;
     u16 *allocations[8];
 } StorageMenuObject;
-typedef struct StorageMenuNode {
-    ObjectNodeHeader header;
-    StorageMenuObject menu;
-} StorageMenuNode;
 
 void arrange_storage_item_columns(StorageEntry **objects);
 void refresh_storage_page(StorageOwner *object);
 void *link_storage_item_menu_parts(void *target);
 void *link_storage_owner_menu_parts(void *parts);
-StorageMenuNode *create_storage_item_menu(ObjectNodeHeader *owner);
-StorageMenuNode *create_storage_owner_menu(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
+ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
 s32 load_storage_display_resource(StorageWork *work, s32 resource);
 
 void update_storage_display_node(ObjectNodeHeader *node);

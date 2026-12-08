@@ -26,13 +26,6 @@ typedef void (*Callback)();
 /* state in advance_actor_queued_path */
 
 /* arg3 in advance_actor_traversable_heading */
-typedef struct S_800D92C0_1 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x2C];
-    s32 unk_58;
-} S_800D92C0_1;
-
 /* *D_800814A8 in advance_actor_traversable_heading */
 
 /* arg2 in advance_actor_traversable_heading */

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/entity.h"
 #include "slus/data.h"
+#include "shared/entity.h"
 
 /* monster_native_trait_masks: word array indexed by monster id (used to seed obj+0x54). */
 
@@ -17,9 +18,9 @@ typedef struct {
 /* Detail: copies the first 0x14 bytes of the record, ORs the record's flag word into the
  * object's existing flags, tags the object with its monster id, seeds a few fixed/derived
  * byte fields and the per-id word from monster_native_trait_masks at obj+0x54, then runs apply_entity_effects. */
-void init_monster_from_stats(void *obj, s16 monsterId)
+void init_monster_from_stats(ActorRecord *obj, s16 monsterId)
 {
-    u8 *dst = obj;
+    u8 *dst = (u8 *)obj;
     EntityInitialStats *rec = &initialStatsTable[monsterId];
     s32 *d6d8 = &monster_native_trait_masks[monsterId];
     u32 oldFlags, recFlags;
@@ -27,19 +28,19 @@ void init_monster_from_stats(void *obj, s16 monsterId)
     *(S_80042640_Block16 *)(dst + 0x00) = *(S_80042640_Block16 *)rec;
     *(u32 *)(dst + 0x10) = ((u32 *)rec)[4];
 
-    oldFlags = *(u32 *)(dst + 0x14);
+    oldFlags = obj->flags14;
     recFlags = rec->flags;
-    dst[0x13] = (u8)monsterId;
-    *(u32 *)(dst + 0x14) = oldFlags | recFlags;
+    obj->species = (u8)monsterId;
+    obj->flags14 = oldFlags | recFlags;
 
-    dst[0x28] = rec->hp;
-    dst[0x25] = rec->mp;
-    dst[0x24] = 0xFF;
-    dst[0x26] = rec->attack;
-    dst[0x27] = rec->defense;
-    dst[0x45] = 6;
-    dst[0x42] = 0;
-    dst[0x41] = 0;
-    *(u32 *)(dst + 0x54) = *d6d8;
+    obj->hp = rec->hp;
+    obj->mp = rec->mp;
+    obj->mp_fraction = 0xFF;
+    obj->current_attack = rec->attack;
+    obj->current_defense = rec->defense;
+    obj->approach_direction = 6;
+    obj->pending_experience_low = 0;
+    obj->pending_experience_high = 0;
+    obj->status_flags = *d6d8;
     apply_entity_effects(obj);
 }

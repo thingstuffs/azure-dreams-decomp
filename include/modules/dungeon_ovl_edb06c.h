@@ -20,7 +20,7 @@ struct ObjectNodeHeader;
    /* elem in spawn_kraken */
 
 
-extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 #include "engine/texture.h"
 

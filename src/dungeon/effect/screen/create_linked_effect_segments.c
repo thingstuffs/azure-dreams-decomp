@@ -15,21 +15,6 @@ extern struct DungeonParameters shared_effect_ellipse_parameters;
 extern M2C_UNK linked_effect_segment_sprite_commands;
 extern M2C_UNK D_80024728;
 
-typedef struct S_80024ED4_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0x2];
-    u16 unk_12;
-    u8 pad_14[0x2];
-    u16 unk_16;
-} S_80024ED4_2;
-
 typedef struct S_80024ED4_4 {
     u8 pad_00[0x8];
     void *unk_08;
@@ -54,7 +39,7 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     u16 y;
     u16 z;
     ObjectNodeHeader **parent;
-    S_80024ED4_2 *coords;
+    ObjectPosition *coords;
     S_80024ED4_4 *segment_state;
     ObjectNodeHeader *segment;
     SpriteFrameState *render_state;
@@ -78,24 +63,24 @@ void *create_linked_effect_segments(ObjectPosition *position) {
             coords = segment->position;
             segment->update_callback = &D_80024728;
             x = (u16) position->x.w.i;
-            coords->unk_02 = x;
-            coords->unk_0E = x;
+            coords->x.w.i = x;
+            coords->velocity_x.w.i = x;
             y = (u16) position->y.w.i;
-            coords->unk_06 = y;
-            coords->unk_12 = y;
+            coords->y.w.i = y;
+            coords->velocity_y.w.i = y;
             z = position->z.w.i;
-            coords->unk_0A = z;
-            coords->unk_16 = z;
+            coords->z.w.i = z;
+            coords->velocity_z.w.i = z;
             render_state = segment->sprite;
             render_state->source = &linked_effect_segment_sprite_commands;
             render_state->scale_y = 0x800;
             render_state->scale_x = 0x800;
             segment_state->unk_30 = 0x10;
             if (segment_index == 0) {
-                segment_state->unk_14 = (s16) (coords->unk_02 + (rcos(angle) >> 5));
-                segment_state->unk_16 = (s16) (coords->unk_06 + (rsin(angle) >> 5));
-                segment_state->unk_18 = (s16) (coords->unk_0A - 0x40);
-                compute_direction_angles_between_points((s16) coords->unk_02, (s16) coords->unk_06, (s16) coords->unk_0A, segment_state->unk_14,
+                segment_state->unk_14 = (s16) (coords->x.w.i + (rcos(angle) >> 5));
+                segment_state->unk_16 = (s16) (coords->y.w.i + (rsin(angle) >> 5));
+                segment_state->unk_18 = (s16) (coords->z.w.i - 0x40);
+                compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->unk_14,
                     (s32) segment_state->unk_16, (s32) segment_state->unk_18, segment_state->direction_angles);
                 setup_params.words[0] = 0x01200340;
                 setup_params.words[1] = 0x200020;

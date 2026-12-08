@@ -263,7 +263,7 @@ extern E_80170A58_Callback volcano_callbacks[];
 extern u8 volcano_rock_spawn_suffix_text[];
 extern u8 D_801745F8[];
 #include "engine/cd.h"
-extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);

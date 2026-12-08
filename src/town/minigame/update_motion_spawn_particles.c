@@ -186,7 +186,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
     case 5:
         LoadImage(pool_palette_rect_2, pool_palette_backup);
         DrawSync(0);
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

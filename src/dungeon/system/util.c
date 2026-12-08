@@ -584,11 +584,6 @@ s32 draw_fullscreen_grayscale_quad(Input *input) {
 
 s32 register_node(void *entry, void *registration_id);           /* extern */
 
-typedef struct S_800A634C_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)();
-} S_800A634C_0;
-
 typedef struct S_800A634C_1 {
     u8 pad_00[0x8];
     s16 unk_08;
@@ -598,14 +593,14 @@ typedef struct S_800A634C_1 {
 
 /* Allocates an object and initializes its state with the supplied value. */
 void *create_fullscreen_grayscale_ramp(s16 initialValue) {
-    void *object;
+    ObjectNodeHeader *object;
     S_800A634C_1 *objectState;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        ((S_800A634C_0 *)object)->unk_10 = &advance_timed_intensity_ramp;
+        object->update_callback = &advance_timed_intensity_ramp;
         register_node(object, &draw_fullscreen_grayscale_quad);
-        objectState = object + 0x20;
+        objectState = NODE_BODY(object);
         objectState->unk_08 = 8;
         objectState->unk_0C = initialValue;
     }
@@ -1021,7 +1016,7 @@ void *create_pulsing_effect_object(void) {
     ObjectPosition *position;
     DisplayCommand *glyph_start;
 
-    object = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(0x12);
     if (object != 0) {
         position = object->position;
         transform = object->sprite;

@@ -7,7 +7,7 @@
 #include "slus.h"
 
 /* Allocates and initializes a node with the requested flags and links it at the list head. */
-void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
+ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_node;

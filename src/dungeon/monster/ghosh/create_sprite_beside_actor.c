@@ -22,7 +22,7 @@ void create_sprite_beside_actor(void) {
     SpriteFrameState *sprite;
 
     source_pos = ghosh_actor_node->position;
-    obj = allocate_flagged_object_node(0x212);
+    obj = (Object *)allocate_flagged_object_node(0x212);
     if (obj != 0) {
         obj->header.update_callback = D_8016E300;
         register_node(&obj->header, project_sprite_chain);

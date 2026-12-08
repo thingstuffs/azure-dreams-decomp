@@ -4,12 +4,13 @@
 #include "town/scene/choice_data.h"
 #include "town/scene.h"
 #include "town/scene/entry_requests.h"
+#include "town/scene/object.h"
 #include "town/player/state.h"
 
 extern u8 *scene_progress_event_entry;
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
-s32 fill_shop_slot_and_redraw(void *owner, s32 slot_index)
+s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)
 {
     s32 value;
 
@@ -20,11 +21,9 @@ s32 fill_shop_slot_and_redraw(void *owner, s32 slot_index)
 
     value = find_first_enabled_entry_id();
     if (value != 0) {
-        *(s32 *)((u8 *)*(void **)((u8 *)owner + 0x10) + slot_index * 0x10 + 8) =
-            (s32)(unsigned long)copy_indexed_entry_value(value);
+        owner->choices[slot_index].value = copy_indexed_entry_value(value);
     } else {
-        *(s32 *)((u8 *)*(void **)((u8 *)owner + 0x10) + slot_index * 0x10 + 8) =
-            (s32)&D_800170B4;
+        owner->choices[slot_index].value = &D_800170B4;
     }
 
     scene_progress_event_entry[5] = value;

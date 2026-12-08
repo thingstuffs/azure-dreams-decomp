@@ -901,26 +901,20 @@ void create_record_with_effect_callback(void) {
     node->update_callback = dispatch_action_callback_by_opcode;
 }
 
-typedef struct Func800C138CData {
-    u8 pad0[8];
-    void *context;
-    void *data;
-} Func800C138CData;
-
 /* Process each linked state with draw_sprite_parts_as_quad_grid in mode zero. */
 s32 process_linked_states_mode_zero(ActorRecord *initial_state, ObjectPosition *context, SpriteFrameState *data) {
     ActorRecord *state = initial_state;
-    Func800C138CData *next_node;
+    ObjectNodeHeader *next_node;
 
     for (;;) {
         draw_sprite_parts_as_quad_grid(state, context, data, 0);
-        next_node = *((void **)state - 2);
+        next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             return 0;
         }
         state = NODE_BODY(next_node);
-        context = next_node->context;
-        data = next_node->data;
+        context = next_node->position;
+        data = next_node->sprite;
     }
 }
 
@@ -1276,7 +1270,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
     s32 angle;
     void *callback_fn;
 
-    parent = (ObjectNodeHeader *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    parent = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (parent != NULL) {
         s16 frame;
         u16 state_limit;
@@ -1309,7 +1303,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         state->speed = speed;
         callback_fn = update_pulsing_color_fade;
         do {
-            child = (ObjectNodeHeader *)allocate_list_node(0x12, &parent->next);
+            child = allocate_list_node(0x12, &parent->next);
             if (child != NULL) {
                 ObjectNodeHeader *init_child;
                 s32 (*child_draw)(void *, ObjectPosition *, SpriteFrameState *);

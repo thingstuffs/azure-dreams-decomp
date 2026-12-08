@@ -6,6 +6,7 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgte.h"
 #include "dungeon/level.h"
+#include "dungeon/level/generation_cell.h"
 #include "dungeon/effect/mesh.h"
 #include "engine/effect.h"
 #include "engine/graphics.h"
@@ -37,12 +38,6 @@ typedef struct MapNormal {
     s16 z;
     s16 pad_06;
 } MapNormal;
-
-typedef struct {
-    u16 index;
-    s16 offset;
-    u16 flags;
-} CellRec;
 
 
 typedef union {
@@ -114,7 +109,7 @@ void render_map_cell_mesh(void) {
     s32 *ot_entry;
     s32 neighbor_index;
     MapVertex *vertices;
-    CellRec *cells;
+    DungeonGenerationCell *cells;
     MapNormal *normals;
     s32 render_flags;
     s32 row_step;
@@ -160,8 +155,8 @@ void render_map_cell_mesh(void) {
     GameWork *scene;
     CellFace *face;
     MapNormal *normal;
-    CellRec *cell;
-    CellRec *neighbor;
+    DungeonGenerationCell *cell;
+    DungeonGenerationCell *neighbor;
     void *packet_addr;
     u8 *packet_code;
     void *render_input;
@@ -175,7 +170,7 @@ void render_map_cell_mesh(void) {
     view_scratch = (RenderScratch *)0x1F800000;
     view = &scene->view;
     map = &scene->map;
-    cells = map->cells;
+    cells = (DungeonGenerationCell *)map->cells;
     vertices = map->vertices;
     normals = map->surface_planes;
     if (!(render_flags & 2)) {
@@ -474,12 +469,12 @@ next_edge_step:
                     while (scratch->max_x >= scratch->min_x.word) {
                         cell_index = scratch->row_base + scratch->column;
                         scratch->cell_index = cell_index;
-                        cell = (CellRec *)((cell_index * 6) + (unsigned long)cells);
+                        cell = (DungeonGenerationCell *)((cell_index * 6) + (unsigned long)cells);
                         packet_code = packet + 7;
-                        if (cell->index != 0) {
+                        if (cell->kind != 0) {
                             /* BYTES: Preserve the full height store before the unsigned halfword reads. */
-                            scratch->cell_height = cell->offset;
-                            face = map->cell_faces[cells[scratch->cell_index].index];
+                            scratch->cell_height = cell->value;
+                            face = map->cell_faces[cells[scratch->cell_index].kind];
 next_face:
                             {
                                 s32 vertex_value;
@@ -627,7 +622,7 @@ next_face:
                                                         neighbor_index = error_step;
                                                         scratch->neighbor_index = neighbor_index;
                                                     }
-                                                    neighbor = (CellRec *)((neighbor_index * 6) + (unsigned long)cells);
+                                                    neighbor = (DungeonGenerationCell *)((neighbor_index * 6) + (unsigned long)cells);
                                                     neighbor_flags = neighbor->flags;
                                                     if (!(neighbor_flags & 1)) {
                                                         if (neighbor_flags & 0x80) {
@@ -645,7 +640,7 @@ next_face:
                                                             }
                                                             scratch->min_height = max_height;
                                                         } else if (!(neighbor_flags & 0x40)) {
-                                                            scratch->min_height = -(s32) neighbor->offset;
+                                                            scratch->min_height = -(s32) neighbor->value;
                                                         } else {
                                                             scratch->min_height = max_height;
                                                         }

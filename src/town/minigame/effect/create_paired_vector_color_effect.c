@@ -38,7 +38,7 @@ void create_paired_vector_color_effect(void *effect_param, CollectionLineVector 
     EffectSub *sub;
     s32 pair_index;
 
-    effect = allocate_list_node(1, &scene_object_list_anchor.next);
+    effect = (Effect *)allocate_list_node(1, &scene_object_list_anchor.next);
     if (effect != NULL) {
         sub = &effect->sub;
         sub->owner = sub_param;

@@ -422,7 +422,7 @@ extern B32_818CF0E8_Vec12 chasing_star_second_sparkle_sprite_commands;
 /* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */
 void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx)
 {
-    B32_818CF0E8_S_818CF0E8_2 *star;
+    ObjectPosition *star;
     B32_818CF0E8_S_818CF0E8_7 *env;
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
@@ -463,15 +463,15 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         if (entity->unk_08 != 0) {
             u16 a2v;
             u16 a1v;
-            star = ((B32_818CF0E8_S_818CF0E8_8_pre *)(entity->unk_30))[-1].unk_00;
-            if (pos->z.v < star->unk_08.v + (s32)0xFF800000) {
+            star = NODE_HEADER(entity->unk_30)->position;
+            if (pos->z.v < star->z.v + (s32)0xFF800000) {
                 entity->unk_54 /= 2;
             }
             {
             s32 d;
             s32 aw;
             d = pos->x.w.i;
-            d -= star->unk_02;
+            d -= star->x.w.i;
             aw = d;
             aw = abs(aw);
             if (aw < 8) {
@@ -497,7 +497,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
             s32 d;
             s32 aw;
             d = pos->y.w.i;
-            d -= star->unk_06;
+            d -= star->y.w.i;
             aw = (d >= 0) ? d : (0 - d);
             if (aw < 8) {
                 s32 v;
@@ -524,8 +524,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 st;
                 a2v = pos->x.w.i;
                 d = pos->x.w.i;
-                a1v = star->unk_02;
-                st = star->unk_02;
+                a1v = star->x.w.i;
+                st = star->x.w.i;
                 d -= st;
                 aw = (d >= 0) ? d : (0 - d);
                 if (aw >= 0xC1) {
@@ -559,8 +559,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 st;
                 a2v = pos->y.w.i;
                 d = pos->y.w.i;
-                a1v = star->unk_06;
-                st = star->unk_06;
+                a1v = star->y.w.i;
+                st = star->y.w.i;
                 d -= st;
                 aw = (d >= 0) ? d : (0 - d);
                 if (aw >= 0xC1) {
@@ -594,10 +594,10 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 st;
                 if (entity->unk_4C != 0) {
                     a2v = pos->x.w.i;
-                    a1v = star->unk_02;
+                    a1v = star->x.w.i;
                 } else {
                     a2v = pos->y.w.i;
-                    a1v = star->unk_06;
+                    a1v = star->y.w.i;
                 }
                 d = (s16)a2v;
                 st = (s16)a1v;
@@ -694,12 +694,12 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 sprite->tpage_abr = 0;
                 sprite->flags = flags;
                 motion = obj->position;
-                star = ((B32_818CF0E8_S_818CF0E8_8_pre *)(entity->unk_30))[-1].unk_00;
+                star = NODE_HEADER(entity->unk_30)->position;
                 {
                     s32 r2;
                     s32 b2;
                     r2 = rand() & 0x1F;
-                    b2 = (u16)star->unk_02 - 0x10;
+                    b2 = (u16)star->x.w.i - 0x10;
                     b2 += r2;
                 motion->x.w.i = b2;
                 }
@@ -707,7 +707,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     s32 r2;
                     s32 b2;
                     r2 = rand() & 0x1F;
-                    b2 = (u16)star->unk_06 - 0x10;
+                    b2 = (u16)star->y.w.i - 0x10;
                     b2 += r2;
                 motion->y.w.i = b2;
                 }
@@ -715,7 +715,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     s32 r2;
                     s32 b2;
                     r2 = (rand() & 0x3F) + 0x20;
-                    b2 = (u16)star->unk_08.w.i;
+                    b2 = (u16)star->z.w.i;
                     b2 -= r2;
                     motion->z.w.i = b2;
                 }
@@ -896,7 +896,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
         ObjectPosition *path_position;
         s32 path_z;
 
-        spawn = (ObjectNodeHeader *)allocate_flagged_object_node(0x12);
+        spawn = allocate_flagged_object_node(0x12);
         if (spawn != 0) {
             offset_x = offsets.entry[(s16)state->variant7E].x;
             offset_x <<= 16;

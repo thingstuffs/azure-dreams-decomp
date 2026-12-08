@@ -152,7 +152,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             sprite->flags = (u16) (sprite->flags & 0xF7FF);
             play_sound_if_enabled(0x703);
             actor->action_phase = (u8) (actor->action_phase + 1);
-            new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            new_effect = (S_801728B4_6 *)allocate_list_node(0x112, &scene_object_list_anchor.next);
             ((S_801728B4_0 *)actor)->unk_A0 = new_effect;
             if (new_effect == NULL) {
                 return;

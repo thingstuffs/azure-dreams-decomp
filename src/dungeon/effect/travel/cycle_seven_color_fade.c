@@ -63,7 +63,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
 void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, B28_818B6AFC_FxEffect *ignored_context) {
     s16 offset_angle;
     SpriteFrameState *render_state;
-    s32 *object_state;
+    ObjectPosition *object_state;
     ObjectNodeHeader *object;
     ColoredOffsetSpriteBody *object_data;
 
@@ -86,16 +86,16 @@ void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition 
         render_state->scale_x = 0xC00;
         register_node(object, project_sprite_chain);
         object_state = object->position;
-        *(B28_818B6954_Copy24 *)object_state = *(B28_818B6954_Copy24 *)source_state;
+        *object_state = *source_state;
         offset_angle = rand() % 0x1000;
-        object_state[0] += (rcos(offset_angle) >> 4) * 0x1200;
-        object_state[1] += (rsin(offset_angle) >> 4) * 0x1200;
+        object_state->x.v += (rcos(offset_angle) >> 4) * 0x1200;
+        object_state->y.v += (rsin(offset_angle) >> 4) * 0x1200;
         return object;
     }
     return 0;
 }
    /* Cycle through seven colors with fade-in and fade-out, then mark the effect finished. */
-void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, B28_818B6AFC_FxColorOut *color_out) {
+void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, SpriteFrameState *color_out) {
     s32 fade_in_color;
     s16 fade_in_green;
     s32 hold_color;
@@ -125,7 +125,7 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
     s8 red;
     s8 green;
     s8 blue;
-    B28_818B6AFC_FxRgb *target_color;
+    SpriteFrameState *target_color;
     B28_818B6AFC_FxOwner *owner;
     B28_818B6AFC_FxOwner *render_owner;
 
@@ -137,9 +137,9 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
     effect->scroll_v += 0x80;
     frame = effect->frame;
     if (frame < 8) {
-        effect->target->flags |= 0x10000000;
+        effect->target->flags1C |= 0x10000000;
         fade_in_tick = effect->tick;
-        target_color = ((B28_818B6AFC_FxTargetPre *)(effect->target))[-1].color;
+        target_color = NODE_HEADER(effect->target)->sprite;
         fade_in_cycle = (s16) fade_in_tick % 7 + 1;
         packed_channel = (s32) ((u32) fade_in_cycle << 16);
         fade_in_color = packed_channel >> 16;
@@ -150,51 +150,51 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
         channel_bit = fade_in_tick >> 2;
         product_result = channel_bit * ((s16) effect->frame << 3);
         fade_in_half = (fade_in_color + (s32) ((u32) packed_channel >> 31)) >> 1;
-        target_color->r = (s8) (product_result - 0x80);
+        target_color->color.c.r = (s8) (product_result - 0x80);
         fade_in_green = (s16) fade_in_half % 2;
         packed_channel = fade_in_half;
         packed_channel *= 2;
         packed_channel = fade_in_color - packed_channel;
         packed_channel = (u32)packed_channel << 16;
         product_result = fade_in_green * ((s16) effect->frame << 3);
-        target_color->g = (s8) (product_result - 0x80);
+        target_color->color.c.g = (s8) (product_result - 0x80);
         fade_in_blue = packed_channel >> 16;
         product_result = fade_in_blue * ((s16) effect->frame << 3);
-        target_color->b = (s8) (product_result - 0x80);
+        target_color->color.c.b = (s8) (product_result - 0x80);
         product_result = channel_bit * (((s16) effect->frame * 3) << 3);
-        color_out->rgb.at00.v = (s8) product_result;
+        color_out->color.c.r = (s8) product_result;
         product_result = fade_in_green * (((s16) effect->frame * 3) << 3);
-        color_out->rgb.at01.v = (s8) product_result;
+        color_out->color.c.g = (s8) product_result;
         product_result = fade_in_blue * (((s16) effect->frame * 3) << 3);
-        color_out->rgb.at02.v = (s8) product_result;
+        color_out->color.c.b = (s8) product_result;
     } else if (frame < 0x28) {
-        effect->target->flags |= 0x10000000;
+        effect->target->flags1C |= 0x10000000;
         hold_tick = effect->tick;
-        target_color = ((B28_818B6AFC_FxTargetPre *)(effect->target))[-1].color;
+        target_color = NODE_HEADER(effect->target)->sprite;
         hold_cycle = (s16) hold_tick % 7 + 1;
         cycle_value = (s32) ((u32) hold_cycle << 16);
         hold_color = cycle_value >> 16;
         rounded_color = hold_color;
         red = (rounded_color / 4) * 0xC0;
         hold_half = (hold_color + (s32) ((u32) cycle_value >> 31)) >> 1;
-        color_out->rgb.at00.v = red;
-        target_color->r = red;
+        color_out->color.c.r = red;
+        target_color->color.c.r = red;
         green = ((s16) hold_half % 2) * 0xC0;
         hold_blue = (s16) (hold_color - (hold_half * 2));
-        color_out->rgb.at01.v = green;
-        target_color->g = green;
+        color_out->color.c.g = green;
+        target_color->color.c.g = green;
         blue = hold_blue * 0xC0;
-        color_out->rgb.at02.v = blue;
-        target_color->b = blue;
+        color_out->color.c.b = blue;
+        target_color->color.c.b = blue;
         render_owner = effect->owner;
-        create_colored_offset_sprite(render_owner, render_arg, color_out->rgb.at00u.v, effect);
+        create_colored_offset_sprite(render_owner, render_arg, color_out->color.word, effect);
     } else {
         union { s32 v; } fade_out_red = {0};
 
         if (frame < 0x30) {
-            effect->target->flags |= 0x10000000;
+            effect->target->flags1C |= 0x10000000;
             fade_out_tick = effect->tick;
-            target_color = ((B28_818B6AFC_FxTargetPre *)(effect->target))[-1].color;
+            target_color = NODE_HEADER(effect->target)->sprite;
             fade_out_cycle = (s16) fade_out_tick % 7 + 1;
             packed_color = (s32) ((u32) fade_out_cycle << 16);
             fade_out_color = packed_color >> 16;
@@ -208,28 +208,28 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
             fade_work = fade_in_color - fade_work;
             fade_out_half = (fade_out_color + (s32) ((u32) packed_color >> 31)) >> 1;
             product_result = fade_out_red.v * (fade_work << 3);
-            target_color->r = (s8) (product_result - 0x80);
+            target_color->color.c.r = (s8) (product_result - 0x80);
             fade_out_green = (s16) fade_out_half % 2;
             packed_channel = (s32) ((u32) (fade_out_color - (fade_out_half * 2)) << 16);
             product_result = fade_out_green * ((fade_in_color - (s16) effect->frame) << 3);
-            target_color->g = (s8) (product_result - 0x80);
+            target_color->color.c.g = (s8) (product_result - 0x80);
             channel_bit = packed_channel >> 16;
             product_result = channel_bit * ((fade_in_color - (s16) effect->frame) << 3);
-            target_color->b = (s8) (product_result - 0x80);
+            target_color->color.c.b = (s8) (product_result - 0x80);
             frames_left = (s16) effect->frame;
             frames_left = fade_in_color - frames_left;
             product_result = fade_out_red.v * ((frames_left * 3) << 3);
-            color_out->rgb.at00.v = (s8) product_result;
+            color_out->color.c.r = (s8) product_result;
             frames_left = (s16) effect->frame;
             frames_left = fade_in_color - frames_left;
             product_result = fade_out_green * ((frames_left * 3) << 3);
-            color_out->rgb.at01.v = (s8) product_result;
+            color_out->color.c.g = (s8) product_result;
             frames_left = (s16) effect->frame;
             frames_left = fade_in_color - frames_left;
             product_result = channel_bit * ((frames_left * 3) << 3);
-            color_out->rgb.at02.v = (s8) product_result;
+            color_out->color.c.b = (s8) product_result;
         } else {
-            effect->target->flags &= 0xEFFFFFFF;
+            effect->target->flags1C &= 0xEFFFFFFF;
             NODE_HEADER(effect)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -565,12 +565,12 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
 
 
 /* Creates an object from source data and payload, initializing two fields randomly. */
-void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28_818B77D4_Arg1818B77D4 *payload) {
+void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, ObjectPosition *payload) {
     ObjectNodeHeader *obj;
     B28_818B77D4_Inner818B77D4 *state;
     u16 source_value;
 
-    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         obj->update_callback = cycle_seven_color_fade;
         state = NODE_BODY(obj);
@@ -582,7 +582,7 @@ void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28
         state->unkC = rand() % 0x1000;
         state->unkE = rand() % 0x1000;
         state->unk10 = source->unk18;
-        *(B28_818B77D4_Arg1818B77D4 *)obj->position = *payload;
+        *obj->position = *payload;
         register_node(obj, draw_two_radial_effect_bands);
     }
 }
@@ -663,7 +663,7 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
         gfx->scale_y = fade;
         gfx->scale_x = fade;
         if ((s16) obj->field10 >= 0x10) {
-            create_randomized_radial_band_effect((void *)obj, (void *)motion);
+            create_randomized_radial_band_effect((void *)obj, motion);
             phase_value = (u16) obj->state;
             obj->field10 = 0U;
             obj->state = (s16) (phase_value + 1);
@@ -791,7 +791,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     s32 copy2;
     s32 copy3;
 
-    obj = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         sub = NODE_BODY(obj);
         obj->update_callback = advance_spinning_effect_motion;

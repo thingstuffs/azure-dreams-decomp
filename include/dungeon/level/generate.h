@@ -26,31 +26,6 @@
 #include "shared/dungeon_image_buffer.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 typedef struct {
-    u16 flags;
-    u16 value;
-    u16 extra;
-} floor_generate_isolated_8028484C_MapCell;
-typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 flags;
-} floor_generate_isolated_80284EBC_DungeonCell;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 flags;
-} floor_generate_isolated_80284F88_DungeonCell;
-typedef struct floor_generate_isolated_8028516C_DungeonCell {
-    s16 unk0;
-    s16 unk2;
-    u16 flags;
-} floor_generate_isolated_8028516C_DungeonCell;
-typedef struct floor_generate_isolated_80285464_MapCell {
-    s16 kind;
-    u16 value;
-    s16 flags;
-} floor_generate_isolated_80285464_MapCell;
-typedef struct {
     s32 seed;
     u16 flags;
     s16 field6;

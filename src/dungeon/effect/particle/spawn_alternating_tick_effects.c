@@ -79,6 +79,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, s32 init_param
         u16 *active_count = emitted_effect_counter;
         u16 remaining_count;
 
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
         (*(u16 *)((u8 *)effect + -2)) |= 0x8000;
         remaining_count = *active_count - 1;
         particle_object_flags |= 0x8000;

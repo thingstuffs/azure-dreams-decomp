@@ -239,7 +239,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
                 (node = base->slots[1]->position)->velocity_x.v != 0 ||
                 node->velocity_y.v != 0 || node->velocity_z.v != 0) {
                 {
-                    s32 *update_work;
+                    struct TownVec **update_work;
 
                     update_work = &position_query_scratch;
                     value = query_capped_surface_height(node_in, update_work);

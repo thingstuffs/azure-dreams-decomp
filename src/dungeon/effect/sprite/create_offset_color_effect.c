@@ -5,15 +5,6 @@
 #include "engine/node.h"
 #include "dungeon/effect/sprite.h"
 
-typedef struct S_818BCFB0_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    FacingTravelSpell *owner;
-} S_818BCFB0_0;   /* obj in create_offset_color_effect */
-
 
 /* Create an object, initialize its state, and copy data with a scaled component offset. */
 s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset)
@@ -33,8 +24,8 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
             s32 init_value;
 
             init_value = 0x7DCF;
-            ((S_818BCFB0_0 *)obj)->owner = source_effect->owner;
             init_state = NODE_BODY(obj);
+            init_state->owner = source_effect->owner;
             init_state->elapsed_ticks.s16 = 0;
             init_state->unk_06 = 0;
             init_state->extent = 0;

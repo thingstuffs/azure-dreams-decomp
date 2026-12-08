@@ -97,9 +97,6 @@ typedef struct {
     u8 pad14[4];
     s32 unk18;
 } B28_818B77D4_Arg0818B77D4;
-typedef struct {
-    s32 words[6];
-} B28_818B77D4_Arg1818B77D4;
 typedef struct B28_818B7264_S_80024A64_0 {
     u8 pad_00[0x6];
     s16 unk_06;
@@ -124,24 +121,6 @@ typedef struct B28_818B6AFC_FxOwner {
     u8 pad_00[0x14];
     u16 count;
 } B28_818B6AFC_FxOwner;
-typedef struct B28_818B6AFC_FxRgb {
-    u8 pad_00[0xC];
-    s8 r;
-    s8 g;
-    s8 b;
-} B28_818B6AFC_FxRgb;
-typedef struct B28_818B6AFC_FxColorOut {
-    u8 pad_00[0xC];
-    union { struct { s8 v; } at00; struct { s32 v; } at00u; struct { u8 pad[0x1]; s8 v; } at01; struct { u8 pad[0x2]; s8 v; } at02; } rgb;   /* overlapping accesses */
-} B28_818B6AFC_FxColorOut;
-typedef struct B28_818B6AFC_FxTarget {
-    u8 pad_00[0x1C];
-    s32 flags;
-} B28_818B6AFC_FxTarget;
-typedef struct B28_818B6AFC_FxTargetPre {
-    void *color;
-    u8 pad_04[0x10];
-} B28_818B6AFC_FxTargetPre;
 typedef struct B28_818B6AFC_FxEffect {
     B28_818B6AFC_FxOwner *owner;
     u8 pad_04[0x2];
@@ -150,11 +129,8 @@ typedef struct B28_818B6AFC_FxEffect {
     u8 pad_0A[0x2];
     u16 scroll_u;
     u16 scroll_v;
-    B28_818B6AFC_FxTarget *target;
+    ActorRecord *target;
 } B28_818B6AFC_FxEffect;
-typedef struct {
-    s32 w[6];
-} B28_818B6954_Copy24;
 typedef struct ColoredOffsetSpriteBody {
     B28_818B6AFC_FxOwner *owner_context;
     u16 update_count;
@@ -163,10 +139,10 @@ typedef struct ColoredOffsetSpriteBody {
 void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
 void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);
-void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, B28_818B6AFC_FxColorOut *color_out);
+void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, struct SpriteFrameState *color_out);
 s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source);
 s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPosition *center, SpriteFrameState *draw_arg);
-void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28_818B77D4_Arg1818B77D4 *payload);
+void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, ObjectPosition *payload);
 void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosition *motion, SpriteFrameState *gfx);
 s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
 void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity);

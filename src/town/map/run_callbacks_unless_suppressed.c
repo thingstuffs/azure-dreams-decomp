@@ -7,10 +7,9 @@
 
 
 /* Runs callbacks unless the object check triggers status clearing and flag updates. */
-void run_callbacks_unless_suppressed(void *object, ObjectPosition *position)
+void run_callbacks_unless_suppressed(TownObjectRecord *body, ObjectPosition *position)
 {
     CallbackEntry *entry = map_active_callbacks;
-    TownObjectRecord *body = object;
     u8 *status_byte;
 
     if (classify_object_against_bounds(body, position) != 0) {

@@ -2,7 +2,6 @@
 #define DUNGEON_OVL_18EE800_H
 #include "sdk/libc.h"
 
-struct B32_818CF0E8_S_818CF0E8_1;
 struct B32_818CF0E8_S_818CF0E8_9;
 
 #include "shared/entity.h"
@@ -119,26 +118,10 @@ typedef struct B32_818CF0E8_S_818CF0E8_0 {
     s32 unk_50;
     s32 unk_54;
 } B32_818CF0E8_S_818CF0E8_0;
-typedef struct B32_818CF0E8_S_818CF0E8_1 {
-    u8 pad_00[0x4];
-    u8 pad_04[0x4];
-    u8 pad_08[0x4];
-} B32_818CF0E8_S_818CF0E8_1;
-typedef struct B32_818CF0E8_S_818CF0E8_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    Fixed1616 unk_08;
-} B32_818CF0E8_S_818CF0E8_2;
 typedef struct B32_818CF0E8_S_818CF0E8_7 {
     u8 pad_00[0x60];
     struct ActorRecord *target; /* actor handed to the target-record effect trigger */
 } B32_818CF0E8_S_818CF0E8_7;
-typedef struct B32_818CF0E8_S_818CF0E8_8_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} B32_818CF0E8_S_818CF0E8_8_pre;
 typedef struct B32_818CF0E8_S_818CF0E8_9 {
     u8 pad_00[0x86];
     s16 unk_86;
@@ -181,7 +164,7 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx);
 void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition *position, SpriteFrameState *graphic);
-void *allocate_list_node(s32, ObjectNodeHeader **);
+ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);
 s16 sample_terrain_surface_height(s32, s32, s16);
 extern const B32_818CFB74_PackedOffsets sprite_route_direction_offsets;

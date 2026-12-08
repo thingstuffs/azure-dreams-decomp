@@ -63,13 +63,13 @@ s32 initialize_casino_minigame(void)
     initialize_minigame_display(casino_banner_glyph_buffer);
     set_resident_bit(0xA4);
 
-    node = allocate_flagged_object_node(2);
+    node = (CasinoNode *)allocate_flagged_object_node(2);
     if (node != 0) {
         display = &node->body.display;
         node->header.update_callback = update_betting_effect;
     }
 
-    node = allocate_flagged_object_node(0x136);
+    node = (CasinoNode *)allocate_flagged_object_node(0x136);
     display->main = node;
     if (node != 0) {
         main = &node->body.main;
@@ -103,7 +103,7 @@ s32 initialize_casino_minigame(void)
 
     index = 2;
     do {
-        node = allocate_flagged_object_node(0x136);
+        node = (CasinoNode *)allocate_flagged_object_node(0x136);
         display->digit[index] = node;
         if (node != 0) {
             register_node(&node->header, draw_linked_lit_meshes);

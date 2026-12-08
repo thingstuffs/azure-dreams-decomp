@@ -55,7 +55,7 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     s32 *results;
     s32 entry_index;
 
-    entity = allocate_flagged_object_node(0x12);
+    entity = (Entity *)allocate_flagged_object_node(0x12);
     if (entity == 0) {
         return;
     }

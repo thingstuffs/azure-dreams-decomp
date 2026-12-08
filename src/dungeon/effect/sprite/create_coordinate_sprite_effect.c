@@ -31,13 +31,13 @@ void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorR
  * Increments the owner counter, advances animation, randomizes the sprite angle modulo 0x1000, and
  * restarts coordinate_effect_sprite_data when flags 0x6000 are set.
  */
-void animate_randomly_rotated_sprite(Row_818A48C4_Func818A48C4Object **source_ref, ObjectPosition *unused,
+void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition *unused,
                    SpriteFrameState *target) {
-    Row_818A48C4_Func818A48C4Object *source;
+    OrbitRingSpell *source;
     s32 random_value;
 
     source = *source_ref;
-    source->flags += 1;
+    source->busy += 1;
     advance_sprite_animation_and_textures(target);
     random_value = rand();
     target->angle_z = (s16)(random_value % 0x1000);
@@ -108,7 +108,7 @@ void *create_black_animated_sprite(s32 context_value, Row_818A4A64_S_818A4A64_2 
     GrayscaleSpriteEffectNode *object;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = (GrayscaleSpriteEffectNode *)allocate_flagged_object_node(0x212);
     if (object != NULL) {
         render_state = object->header.sprite;
         object->header.update_callback = advance_counted_sprite_animation;
@@ -137,10 +137,10 @@ void cycle_sprite_height_and_position(Row_818A4B40_S_818A4B40_0 *motion, ObjectP
     s32 random_value;
     s32 biased_random;
     u16 height_offset;
-    Row_818A4B40_S_818A4B40_1 *counter;
+    OrbitRingSpell *counter;
 
     counter = motion->unk_00;
-    counter->unk_14 = (u16) (counter->unk_14 + 1);
+    counter->busy = (u16) (counter->busy + 1);
     height_offset = motion->unk_04 + motion->unk_06;
     motion->unk_04 = height_offset;
     if ((s16) height_offset < -0x80) {
@@ -212,13 +212,13 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
 }
 
 /* Increments the referenced object counter and stores a random angle modulo 0x1000 in the target. */
-void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameState *target) {
+void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *target) {
     s32 random_value;
     s32 random_quotient;
-    Row_818A4E74_S_func_818A4E74_0 *object;
+    OrbitRingSpell *object;
 
     object = *object_ref;
-    object->unk_14 = (u16)(object->unk_14 + 1);
+    object->busy = (u16)(object->busy + 1);
     random_value = rand();
     random_quotient = random_value / 0x1000;
     target->angle_z = (s16)(random_value - (random_quotient << 12));

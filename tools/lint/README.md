@@ -200,11 +200,21 @@ for the next landing. A full census takes about four minutes at four jobs.
 `--rederive` proposes current lines for stale and `wrong` entries: it follows each
 file's history from the newest commit where the entry held (cast and field), through
 the diff to the current text, or else takes the nearest line holding that cast; a
-line that fails the field rule is never chosen. When no such line is left (for
+line that fails the field rule is never chosen, and with a history anchor neither is a line whose
+cast applies to another object (the operand's pointer or variable as spelled: a same-text cast of a
+same-named member reached through another pointer is another object's cast; when only such lines pass
+the field rule the entry is `held`: left stale and reported, neither moved nor marked gone). When no such line is left (for
 example a retype removed the cast), the line number is dropped and the entry ends
 `(cast gone)`. Each proposal is labelled (`history`, `history-renamed` when the line
 passes only through a proven rename, `history+field`, `field`, `gone`) for review;
 `--write` applies them. Only `retired_to_cast` changes.
+
+A retired row whose casts were kept while their operand was respelled (the record that held the field
+replaced by a declared record) is re-cited by `tools/typing/union_view_retire.py --mode recite --since BASE`:
+each BASE site that held the cast on the row's field is carried through the diff onto the cast with the same
+text on the same object, whose member must sit at the field's offset with its width (clang layouts); the
+entry is written `path:N CAST value cast of <members>` (`named`) and the retirement stays.  A cast that is
+gone, or stands on another object or member, refuses the row.
 
 - **prototype-floor blocking spellings**: each `blocking` entry of
   `ledger/prototype_floors.jsonl` must still be declared at its file (`declaration`, else

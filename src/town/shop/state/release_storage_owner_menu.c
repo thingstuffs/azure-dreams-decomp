@@ -14,20 +14,20 @@ extern void func_800B5020(void *a0);
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
 #include "town/shop/resource_entry_initialization_g01156.h"
 
-void release_storage_owner_menu(StorageMenuNode *object)
+void release_storage_owner_menu(ObjectNodeHeader *object)
 {
     StorageMenuObject *resourceFields;
     u16 objectFlags;
     s32 globalFlags;
 
     if (object != NULL) {
-        resourceFields = &object->menu;
-        release_null_terminated_entries(object->menu.allocations);
+        resourceFields = (StorageMenuObject *)NODE_BODY(object);
+        release_null_terminated_entries(resourceFields->allocations);
         flag_object_for_removal((u16 *)resourceFields->data);
         func_800B5020(resourceFields->parts);
-        objectFlags = object->header.flags | 0x8000;
+        objectFlags = object->flags | 0x8000;
         globalFlags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        object->header.flags = objectFlags;
+        object->flags = objectFlags;
         object_flag_block.flags = globalFlags;
     }
 }

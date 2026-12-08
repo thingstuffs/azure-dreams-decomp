@@ -40,7 +40,7 @@ s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, Sprit
     s16 angle;
     s32 biased_angle;
 
-    effect = allocate_flagged_object_node(0x312);
+    effect = (FuncTemp *)allocate_flagged_object_node(0x312);
     if (effect != NULL) {
         effect->header.update_callback = &D_801751C4;
         register_node(&effect->header, project_sprite_chain);

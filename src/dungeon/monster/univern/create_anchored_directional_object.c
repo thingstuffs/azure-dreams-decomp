@@ -1659,7 +1659,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_kind);
         unlink_entity_node(entity);
-        *(u16 *)((u8 *)entity - 2) |= NODE_REMOVE;
+        NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         break;

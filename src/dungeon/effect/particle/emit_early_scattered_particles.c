@@ -91,6 +91,7 @@ void emit_early_scattered_particles(Entity *self, Position *origin, s32 spawn_pa
         u16 *active_count = emitted_effect_counter;
         u16 remaining_count;
 
+        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
         *((u16 *)self - 1) |= 0x8000;
         remaining_count = *active_count - 1;
         particle_object_flags |= 0x8000;

@@ -19,7 +19,7 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/particle/converging_fade.h"
 
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 
 /* Creates an offset object and initializes its source position and motion parameters. */
 void create_converging_fading_particle(

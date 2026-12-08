@@ -459,6 +459,172 @@ class TreeTests(unittest.TestCase):
         new, _ = D.new_problems(base_tree, self.root, {'choose'}, None, renames)   # a changed type is new
         self.assertEqual([p['file'] for p in new], ['src/m/local.c'])
 
+    def kinds_case(self, base_decl, head_decl, head_def='void *alloc(s32 flags, Rec **head)', extra=None):
+        """BASE: alloc defined as `void *alloc(s32 flags, Rec **head)`, src/m/user.c declares base_decl; HEAD
+        changes the definition to head_def and the declaration to head_decl (one line lower).  (code, output)."""
+        (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\nvoid *alloc(s32 flags, Rec **head) { return 0; }\n')
+        (self.root / 'src/m/user.c').write_text('/* allocator users */\n' + base_decl + '\nint user(void) { return 0; }\n')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'allocator')
+        base = git(self.root, 'rev-parse', 'HEAD')
+        (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\n' + head_def + ' { return 0; }\n')
+        (self.root / 'src/m/user.c').write_text('/* allocator users */\n/* moved down */\n' + head_decl +
+                                                '\nint user(void) { return 0; }\n' + (extra or ''))
+        with redirect_stdout(io.StringIO()) as out:
+            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'])
+        return code, out.getvalue()
+
+    def test_same_kinds_with_both_return_types_changed_is_already(self):
+        # the node allocator case: the definition and the declaration both return the node header now; the
+        # declaration's integer second parameter disagreed with the pointer on BASE and still does
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);',
+                                    'extern ObjectNodeHeader *alloc(s32 flags, s32 head);',
+                                    'ObjectNodeHeader *alloc(s32 flags, Rec **head)')
+        self.assertEqual(code, 0, out)
+        self.assertIn('declaration agreement PASS: 0 new disagreeing declarations (1 already disagreed', out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:3: alloc', out)
+        self.assertIn('[kinds: parameter 2; on BASE: parameter 2; on BASE `void* alloc(int, int)`]', out)
+        self.assertNotIn('STALE DECLARATION', out)
+
+    def test_a_kind_added_is_new(self):
+        # the declaration's return type is left behind: return joins parameter 2
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);',
+                                    'extern void *alloc(s32 flags, s32 head);',
+                                    'ObjectNodeHeader *alloc(s32 flags, Rec **head)')
+        self.assertEqual(code, 1, out)
+        self.assertIn('STALE DECLARATION src/m/user.c:3: alloc', out)
+        self.assertIn('[kinds: return, parameter 2] [on BASE: parameter 2]', out)
+        self.assertIn('1 new disagreeing declarations (0 already', out)
+
+    def test_another_position_going_wrong_is_new(self):
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);',
+                                    'extern void *alloc(Rec *flags, s32 head);')
+        self.assertEqual(code, 1, out)
+        self.assertIn('[kinds: parameter 1, parameter 2] [on BASE: parameter 2]', out)
+
+    def test_a_kind_removed_is_already(self):
+        code, out = self.kinds_case('extern s16 alloc(s32 flags, s32 head);',
+                                    'extern void *alloc(s32 flags, s32 head);')
+        self.assertEqual(code, 0, out)
+        self.assertIn('[kinds: parameter 2; on BASE: return, parameter 2; on BASE `short alloc(int, int)`]', out)
+
+    def test_a_new_disagreeing_site_is_new(self):
+        # a second declaration in the file where one already disagreed: the second is new, the first already
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);',
+                                    'extern ObjectNodeHeader *alloc(s32 flags, s32 head);',
+                                    'ObjectNodeHeader *alloc(s32 flags, Rec **head)',
+                                    extra='int other(void) {\n    extern ObjectNodeHeader *alloc(s32 flags, s32 head);\n'
+                                          '    return 0;\n}\n')
+        self.assertEqual(code, 1, out)
+        self.assertIn('STALE DECLARATION src/m/user.c:6: alloc', out)
+        self.assertIn('[on BASE: no such site]', out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:3: alloc', out)
+        self.assertIn('1 new disagreeing declarations (1 already', out)
+        # a disagreeing declaration in a file that had none
+        (self.root / 'src/m/fresh.c').write_text('extern ObjectNodeHeader *alloc(s32 flags);\n')
+        with redirect_stdout(io.StringIO()) as more:
+            self.assertEqual(D.main([git(self.root, 'rev-parse', 'HEAD'), '--root', str(self.root),
+                                     '--fail-new', '--no-data', '--names', 'alloc']), 1)
+        self.assertIn('STALE DECLARATION src/m/fresh.c:1: alloc', more.getvalue())
+        self.assertIn('[kinds: count] [on BASE: no such site]', more.getvalue())
+
+    def test_a_declaration_moved_in_its_file_is_the_same_site(self):
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);', '/* nothing here */',
+                                    'ObjectNodeHeader *alloc(s32 flags, Rec **head)',
+                                    extra='int other(void) {\n    extern ObjectNodeHeader *alloc(s32 flags, s32 head);\n'
+                                          '    return 0;\n}\n')
+        self.assertEqual(code, 0, out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:6: alloc', out)
+
+    def test_the_closest_reference_gives_the_kinds(self):
+        entry = lambda text: D.declarations(text, {'f'}, ALIASES)[0]
+        decl = entry('s16 f(s32 a, s32 b);')
+        self.assertEqual(D.disagreement_kinds(decl, entry('s16 f(s32 a, Rec *b) {}')), {'parameter 2'})
+        self.assertEqual(D.disagreement_kinds(decl, entry('void f(Rec *a) {}')), {'return', 'count', 'parameter 1'})
+        self.assertEqual(D.disagreement_kinds(entry('s16 f();'), entry('s16 f(Rec *a) {}')), frozenset())
+        self.assertEqual(D.disagreement_kinds(entry('s16 f(void *a);'), entry('s16 f(Rec *a) {}')), frozenset())
+        # several definitions: the kinds are those against the closest one
+        (self.root / 'src/m/f1.c').write_text('void f(Rec *a) {}\n')
+        (self.root / 'src/m/f2.c').write_text('s16 f(s32 a, Rec *b) {}\n')
+        (self.root / 'src/m/f3.c').write_text('s16 f(s32 a, s32 b);\n')
+        [problem] = D.check_tree(self.root, {'f'})
+        self.assertEqual(problem['kinds'], {'parameter 2'})
+
+    def block_case(self, base_decl, head_decl):
+        """Only a block-scope declaration inside user() changes; the definition and every top-level line stay."""
+        (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\nvoid *alloc(s32 flags, Rec **head) { return 0; }\n')
+        body = 'int user(void) {\n    %s\n    return 0;\n}\n'
+        (self.root / 'src/m/user.c').write_text(body % base_decl)
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'allocator')
+        base = git(self.root, 'rev-parse', 'HEAD')
+        (self.root / 'src/m/user.c').write_text(body % head_decl)
+        with redirect_stdout(io.StringIO()) as out:
+            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'])
+        return base, code, out.getvalue()
+
+    def test_a_block_scope_declaration_made_unprototyped_is_checked(self):
+        base, code, out = self.block_case('extern void *alloc(s32 flags, Rec **head);', 'extern void *alloc();')
+        self.assertEqual(D.changed_function_names(self.root, base, None), {'alloc'})
+        self.assertEqual(code, 1, out)
+        self.assertIn('UNPROTOTYPED DECLARATION src/m/user.c:2: alloc', out)
+        # the lint closure's plan carries the name to the same check
+        plan = D.C.compute_closure(self.root, base, None, set())
+        self.assertEqual((plan['functions'], plan['declaration_names']), ([], ['alloc']))
+
+    def test_a_block_scope_declaration_made_to_disagree_is_checked(self):
+        base, code, out = self.block_case('extern void *alloc(s32 flags, Rec **head);', 'extern void *alloc(s32 flags, s32 head);')
+        self.assertEqual(code, 1, out)
+        self.assertIn('STALE DECLARATION src/m/user.c:2: alloc', out)
+        self.assertIn('[kinds: parameter 2] [on BASE: none]', out)
+        _, code, out = self.block_case('extern void *alloc(s32 flags, s32 head);', 'extern void  *alloc(s32 flags, s32 head);')
+        self.assertEqual(code, 0, out)       # spacing only: no shape changes, nothing to check
+
+    def test_a_new_unprototyped_declaration_fails(self):
+        # a prototype replaced by `void *alloc();` hides the argument conversions at its calls
+        code, out = self.kinds_case('extern void *alloc(s32 flags, Rec **head);', 'extern void *alloc();')
+        self.assertEqual(code, 1, out)
+        self.assertIn('UNPROTOTYPED DECLARATION src/m/user.c:3: alloc declared as `void* alloc()` (empty parentheses), '
+                      'definition is `void* alloc(int, Rec**)` (src/m/alloc.c:2) [on BASE: none]', out)
+        self.assertIn('0 new disagreeing declarations (0 already disagreed on BASE, not failing); '
+                      'unprototyped 1 new (0 already on BASE, not failing)', out)
+        self.assertNotIn('STALE DECLARATION', out)
+
+    def test_an_unprototyped_declaration_already_on_base_is_counted_not_failing(self):
+        code, out = self.kinds_case('extern void *alloc();', 'extern ObjectNodeHeader *alloc();',
+                                    'ObjectNodeHeader *alloc(s32 flags, Rec **head)')
+        self.assertEqual(code, 0, out)
+        self.assertIn('unprototyped 0 new (1 already on BASE, not failing)', out)
+        self.assertNotIn('UNPROTOTYPED DECLARATION', out)
+
+    def test_an_unprototyped_declaration_that_also_disagrees_is_a_stale_declaration(self):
+        code, out = self.kinds_case('extern void *alloc(s32 flags, Rec **head);', 'extern s16 alloc();')
+        self.assertEqual(code, 1, out)
+        self.assertIn('STALE DECLARATION src/m/user.c:3: alloc', out)
+        self.assertIn('[kinds: return, unprototyped] [on BASE: none]', out)
+        self.assertIn('unprototyped 0 new', out)
+
+    def test_empty_parentheses_of_a_routine_without_parameters_and_void_are_not_unprototyped(self):
+        entry = lambda text: D.declarations(text, {'f'}, ALIASES)[0]
+        self.assertEqual(D.site_kinds(entry('s16 f();'), entry('s16 f(void) {}')), frozenset())
+        self.assertEqual(D.site_kinds(entry('s16 f(void);'), entry('s16 f(Rec *a) {}')), {'count'})
+        self.assertEqual(D.site_kinds(entry('s16 f();'), entry('s16 f(Rec *a) {}')), {'unprototyped'})
+        self.assertEqual(D.site_kinds(entry('s16 f() {}'), entry('s16 f(Rec *a) {}')), frozenset())  # a definition
+        # agreement itself is unchanged: C accepts the empty list, and it is no stale declaration
+        self.assertTrue(D.agrees(entry('s16 f();'), entry('s16 f(Rec *a) {}')))
+        (self.root / 'src/m/f1.c').write_text('s16 f(Rec *a) {}\n')
+        (self.root / 'src/m/f2.c').write_text('s16 f();\n')
+        self.assertEqual(D.check_tree(self.root, {'f'}), [])
+
+    def test_unprototyped_census_lists_every_site(self):
+        (self.root / 'src/m/f1.c').write_text('s16 f(Rec *a) {}\nvoid g(void) {}\n')
+        (self.root / 'src/m/f2.c').write_text('s16 f();\nvoid g();\nint h(void) {\n    extern s16 f();\n    return f(0);\n}\n')
+        found = D.unprototyped_census(self.root)
+        self.assertEqual([(s['file'], s['line'], s['name']) for s in found], [('src/m/f2.c', 1, 'f'), ('src/m/f2.c', 4, 'f')])
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(D.main(['--unprototyped-census', '--root', str(self.root)]), 0)
+        self.assertIn('unprototyped declarations: 2 sites of 1 names (0 also disagree otherwise)', out.getvalue())
+
     def test_edited_callback_declaration_does_not_fail(self):
         (self.root / 'include/m/api.h').write_text(
             (self.root / 'include/m/api.h').read_text() + 'void on(void (*cb)(Actor *a, s32 n), s32 k);\n')

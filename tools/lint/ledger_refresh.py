@@ -50,10 +50,15 @@ What is re-derived (each value is rewritten only when exactly one current value 
                   holds exactly as many calls as the ledger lists for it.
   cast sites      with --base, a ledger/unions.jsonl retired_to_cast entry `path:N CAST ...` that the row has
                   held unchanged since BASE, in a file edited since BASE, follows its cast within the function
-                  that held line N at BASE: the casts with the same text in that function are paired in order
-                  between BASE and now when their numbers agree, else the entry takes the free one nearest the
-                  line diff's projection; it becomes `path CAST ... (cast gone)` only when no cast with that
-                  text is left in the function.  Other entries whose line no longer holds the cast:
+                  that held line N at BASE: the casts with that text in that function are paired in order
+                  between BASE and now when their numbers agree (moved lines, respelled operands); when the number
+                  changed, only casts on the same object (the operand's pointer or variable,
+                  tools/lint/ledger_integrity.py operand_access) are paired, in order when their numbers agree,
+                  else the entry takes the free one on the same operand (object and members spelled as at BASE)
+                  nearest the line diff's projection; it becomes `path CAST ... (cast gone)` only when no cast
+                  with that text is left in the function.  When the function holds that cast text only on
+                  other objects the entry is not carried (UNRESOLVED: the cast is gone or its operand was
+                  respelled; tools/typing/union_view_retire.py --mode recite re-finds a respelled operand).  Other entries whose line no longer holds the cast:
                   tools/lint/ledger_integrity.py's re-derivation (history anchor, git hunk offsets, the
                   field rule without record layouts). Source witnesses in config/union_cast_witnesses.tsv
                   identify a retained cast by its function, member, and unique source anchor.
@@ -1228,8 +1233,9 @@ def match_carried(entries, pairs):
 
 def carry_casts(r, files):
     """--base: retired_to_cast entries the row holds unchanged since BASE follow their cast inside the function
-    that held the cited line at BASE (same cast text, paired in order); `(cast gone)` only when the function no
-    longer holds that cast text. Where each BASE entry points now is computed from the BASE row alone, and an entry
+    that held the cited line at BASE (same cast text, paired in order; on the same object when their number changed);
+    `(cast gone)` only when
+    the function no longer holds that cast text, not carried (unresolved) when it holds it only on other objects. Where each BASE entry points now is computed from the BASE row alone, and an entry
     already at its target is not moved again (match_carried)."""
     if not r.base:
         return
@@ -1275,7 +1281,11 @@ def carry_casts(r, files):
             occurrences = cast_lines(old_lines, home[1], home[2], token)
             if parsed['line'] not in occurrences:
                 continue                                # already stale at BASE: ledger_integrity's re-derivation
-            groups[(path, home[0], token)].append((entry, parsed, occurrences, home[1]))
+            # the objects the cited cast applied to at BASE; only casts of those objects are paired
+            operands = I.line_operands(old_lines, parsed['line'], token, I.row_field(base_row))
+            objects = {obj for obj, _ in operands}
+            same = [n for n in occurrences if I.line_objects(old_lines, n, token) & objects]
+            groups[(path, home[0], token)].append((entry, parsed, (occurrences, same), home[1], operands))
         pairs = []                                      # (BASE entry, where it points now, gone)
         for (path, function, token), members in groups.items():
             new_text = r.tree.cached(path)
@@ -1286,17 +1296,45 @@ def carry_casts(r, files):
             if span is None:
                 continue                                # the function left the file: path re-derivation's job
             new_lines = new_text.splitlines()
-            now = cast_lines(new_lines, span[0], span[1], token)
-            room = {n: max(1, I.squash(new_lines[n - 1]).count(token)) for n in now}
+            any_now = cast_lines(new_lines, span[0], span[1], token)
+            room = {n: max(1, I.squash(new_lines[n - 1]).count(token)) for n in any_now}
             taken = collections.Counter()
-            for entry, parsed, occurrences, old_first in members:
-                if not now:
+            for entry, parsed, (all_then, occurrences), old_first, operands in members:
+                objects = {obj for obj, _ in operands}
+                if not any_now:
                     if isinstance(entry, str):
                         pairs.append((entry, ' '.join(f"{path} {parsed['rest'].strip()} {I.GONE}".split()), True))
+                    continue
+                if len(any_now) == len(all_then):
+                    # as many casts of that text as at BASE: lines moved or operands were respelled (a renamed
+                    # formal), none came or went; they pair in order
+                    choice = any_now[all_then.index(parsed['line'])]
+                    taken[choice] += 1
+                    site = f'{path}:{choice}'
+                    target = dict(entry, site=site) if isinstance(entry, dict) else \
+                        site + (f",{parsed['extra']}" if parsed['extra'] else '') + parsed['rest']
+                    pairs.append((entry, target, False))
+                    continue
+                now = [n for n in any_now if I.line_objects(new_lines, n, token) & objects]
+                if not now:
+                    # the function still holds the cast text, but only on other objects: the cited cast is gone
+                    # or its operand was respelled; never adopt another object's cast
+                    r.fail('unions', row['id'], entry if isinstance(entry, str) else json.dumps(entry, sort_keys=True),
+                           f'{function} holds {parsed["cast"]} only on other objects than '
+                           f'{", ".join(sorted(objects)) or "the cited one"}: cast gone or operand respelled '
+                           '(union_view_retire --mode recite re-finds a respelled operand)')
                     continue
                 if len(now) == len(occurrences):
                     choice = now[occurrences.index(parsed['line'])]
                 else:
+                    # the object's casts were added or removed: only a cast of the same operand (object and
+                    # members as BASE spelled them) may be the cited one
+                    now = [n for n in now if I.line_operands(new_lines, n, token) & operands]
+                    if not now:
+                        r.fail('unions', row['id'], entry if isinstance(entry, str) else json.dumps(entry, sort_keys=True),
+                               f'{function} no longer holds {parsed["cast"]} on the cited operand and its other casts '
+                               f'of {", ".join(sorted(objects))} changed in number: cast gone or operand respelled')
+                        continue
                     projected = r.paths.map_line(path, path, parsed['line'], r.base)
                     if projected is None:
                         projected = parsed['line'] - old_first + span[0]
@@ -1360,6 +1398,11 @@ def rederive_casts(r, files):
         kwargs = json_line_format(line, old) or dict(sort_keys=True)
         out.append(json.dumps(dict(old, retired_to_cast=row['retired_to_cast']), **kwargs))
     for change in changes:
+        if change['how'] == 'held':
+            r.fail('unions', change['id'], change['old'], 'stale; the cast text passes the field rule only on another '
+                   'spelling of the cited object: neither moved nor marked gone (review, or union_view_retire '
+                   '--mode recite)')
+            continue
         r.note('unions', change['id'], change['old'], change['new'], 'cast line (' + change['how'] + ')')
     files.set(UNIONS, '\n'.join(out) + ('\n' if text.endswith('\n') else ''))
 

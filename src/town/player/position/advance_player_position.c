@@ -18,7 +18,7 @@ void advance_player_position(TownPlayerRecord *context, ObjectPosition *object, 
     object->z.v = (s32) (object->z.v + object->velocity_z.v);
     limit = query_capped_surface_height(object, &position_query_scratch);
     if (limit < object->z.w.i) {
-        set_height_and_slope_velocity((object), limit, (struct TownVec * *)(&position_query_scratch));
+        set_height_and_slope_velocity((object), limit, &position_query_scratch);
         initialize_record_with_handler_table(context, (object), sprite);
         return;
     }

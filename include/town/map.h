@@ -324,7 +324,7 @@ void restore_town_map_input_state(TownMapBody *object);
 void retry_sound_sequence_when_ready(void);
 
 /* run_callbacks_unless_suppressed.c */
-void run_callbacks_unless_suppressed(void *object, ObjectPosition *position);
+void run_callbacks_unless_suppressed(struct TownObjectRecord *body, ObjectPosition *position);
 
 /* run_dual_context_callbacks.c */
 void run_dual_context_callbacks(void);

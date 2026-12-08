@@ -1417,7 +1417,7 @@ typedef struct {
     void *part10;
 } Object;
 
-extern void *allocate_list_node(s32, void *);
+extern ObjectNodeHeader *allocate_list_node(s32, void *);
 
 s32 draw_linked_model_chain(void *, s32, void *);
 

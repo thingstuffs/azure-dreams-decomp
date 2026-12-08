@@ -1109,7 +1109,7 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
     DungeonItemPosition *tiles;
     s32 init_value;
 
-    object = (ObjectNodeHeader *)allocate_list_node(0x110, &NODE_HEADER(owner)->next);
+    object = allocate_list_node(0x110, &NODE_HEADER(owner)->next);
     if (object != NULL) {
         data = NODE_BODY(object);
         object->update_callback = update_dropped_object_motion;

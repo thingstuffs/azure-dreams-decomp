@@ -3,7 +3,7 @@
 #include "town/menu/motion.h"
 
 /* Initialize state values and install the next handler. */
-void initialize_animated_menu_ring(MenuRingAnimationState *state) {
+void initialize_animated_menu_ring(MenuRingAnimationState *state, struct ObjectPosition *unused) {
     state->delta_a = 0xC0;
     state->delta_b = 0x60;
     state->timer = 0x14;

@@ -315,12 +315,12 @@ void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner) {
  * For a nonnull object, releases the referenced handle and display resource, then sets local and
  * global removal flags.
  */
-void remove_selection_child_object(ovl_1831370_81811B94_CleanupObject *object)
+void remove_selection_child_object(ObjectNodeHeader *object)
 {
     ovl_1831370_81811B94_CleanupData *cleanup;
 
     if (object != 0) {
-        cleanup = &object->cleanup;
+        cleanup = NODE_BODY(object);
         release_menu_part_handle(cleanup->field_70);
         flag_object_for_removal(cleanup->field_74);
         object->flags |= 0x8000;

@@ -16,17 +16,17 @@
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0800_2 *motion_arg, Row_818E0800_S_818E0800_10 *actor_state)
+void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *actor_state)
 {
-    Row_818E0800_S_818E0800_1 *actor;
-    Row_818E0800_S_818E0800_3 *actor_base;
+    ActorRecord *actor;
+    ObjectNodeHeader *actor_base;
     ObjectNodeHeader *entity;
     void *target;
     SpriteFrameState *render_state;
     SpiralingSpriteEffectBody *particle;
     register void *sprite_set;
     s32 particles_left;
-    register Row_818E0800_S_818E0800_8 *actor_data;
+    register SpriteFrameState *actor_data;
     register s32 timer;
     s32 initial_state;
     s32 dispatch_state;
@@ -34,28 +34,28 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
     ActorRecord *found_target;
     s32 hit_effect;
 
-    actor = ((Row_818E0800_S_818E0800_1 *)effect_arg->x.v);
+    actor = ((ActorRecord *)effect_arg->x.v);
     timer = effect_arg->unk_50;
-    actor_data = ((Row_818E0800_S_818E0800_1_pre *)actor)[-1].unk_00;
+    actor_data = NODE_HEADER(actor)->sprite;
     timer -= 1;
     initial_state = effect_arg->z.w.i;
     effect_arg->unk_50 = timer;
-    actor_base = (Row_818E0800_S_818E0800_3 *)((u8 *)actor - 0x20);
+    actor_base = NODE_HEADER(actor);
 
     if (initial_state == 2) {
-        target = actor->unk_60;
+        target = actor->target;
         if (target == 0) {
-            motion_arg->unk_00.v =
-                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.v;
-            motion_arg->unk_04.v =
-                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.v;
-            motion_arg->unk_08.v =
-                ((Row_818E0800_S_818E0800_13 *)(actor_base->unk_08))->unk_08;
+            motion_arg->x.v =
+                actor_base->position->x.v;
+            motion_arg->y.v =
+                actor_base->position->y.v;
+            motion_arg->z.v =
+                actor_base->position->z.v;
         } else {
             entity = (u8 *)target - 0x20;
-            motion_arg->unk_00.v = (entity->position)->x.v;
-            motion_arg->unk_04.v = (entity->position)->y.v;
-            motion_arg->unk_08.v = (entity->position)->z.v;
+            motion_arg->x.v = (entity->position)->x.v;
+            motion_arg->y.v = (entity->position)->y.v;
+            motion_arg->z.v = (entity->position)->z.v;
         }
 
         particles_left = 5;
@@ -67,18 +67,18 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
                 render_state = entity->sprite;
                 entity->update_callback = shrink_spiraling_sprite_effect;
                 particle = NODE_BODY(entity);
-                particle->origin.x = motion_arg->unk_00.w.i;
-                particle->origin.y = motion_arg->unk_04.w.i;
+                particle->origin.vx = motion_arg->x.w.i;
+                particle->origin.vy = motion_arg->y.w.i;
                 {
                     s32 particle_z;
-                    particle_z = (u16)motion_arg->unk_08.w.i;
+                    particle_z = (u16)motion_arg->z.w.i;
                     particle->ticks = 0;
-                    particle->angles.y = 0;
-                    particle->angles.x = 0;
+                    particle->angles.vy = 0;
+                    particle->angles.vx = 0;
                     particle_z += 0x10;
-                    particle->origin.z = particle_z;
+                    particle->origin.vz = particle_z;
                 }
-                particle->angles.z = rand();
+                particle->angles.vz = rand();
                 render_state->scale_y = 0x1000;
                 render_state->scale_x = 0x1000;
                 render_state->tpage_abr = 0x60;
@@ -101,67 +101,67 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
             return;
         }
         found_target = scan_actor_along_heading(
-            (ActorRecord *)actor, actor_data->unk_24, actor_data->unk_25,
-            actor->unk_2A,
+            actor, actor_data->tile_x, actor_data->tile_y,
+            actor->facing,
             (s16)get_spell_range(0x23));
-        actor->unk_60 = found_target;
+        actor->target = found_target;
         if (found_target == 0) {
-            actor->unk_72 = actor_data->unk_24;
-            actor->unk_73 = actor_data->unk_25;
+            actor->target_tile_x = actor_data->tile_x;
+            actor->target_tile_y = actor_data->tile_y;
         } else {
             render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & 0x8000) {
-                if (actor_state->unk_14 & 0x8000) {
+                if (actor_state->flags & 0x8000) {
                     effect_arg->z.w.i = 0xF0;
                     return;
                 }
             }
-            actor->unk_72 = render_state->tile_x;
-            actor->unk_73 = render_state->tile_y;
+            actor->target_tile_x = render_state->tile_x;
+            actor->target_tile_y = render_state->tile_y;
         }
-        motion_arg->unk_00.w.i =
-            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.w.i;
-        motion_arg->unk_04.w.i =
-            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.w.i;
-        motion_arg->unk_08.w.i =
-            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_0A;
+        motion_arg->x.w.i =
+            actor_base->position->x.w.i;
+        motion_arg->y.w.i =
+            actor_base->position->y.w.i;
+        motion_arg->z.w.i =
+            actor_base->position->z.w.i;
         effect_arg->unk_50 = 8;
 
         {
-            s32 delta_x = actor->unk_72;
-            s32 origin_x = (u16)motion_arg->unk_00.w.i;
+            s32 delta_x = actor->target_tile_x;
+            s32 origin_x = (u16)motion_arg->x.w.i;
             delta_x <<= 6;
             origin_x -= 0x20;
             delta_x -= origin_x;
-            motion_arg->unk_0C.w.i = delta_x;
+            motion_arg->velocity_x.w.i = delta_x;
         }
-        motion_arg->unk_0C.v /= ((s16)effect_arg->unk_50);
+        motion_arg->velocity_x.v /= ((s16)effect_arg->unk_50);
         {
-            s32 delta_y = actor->unk_73;
-            s32 origin_y = (u16)motion_arg->unk_04.w.i - 0x20;
+            s32 delta_y = actor->target_tile_y;
+            s32 origin_y = (u16)motion_arg->y.w.i - 0x20;
             delta_y <<= 6;
             delta_y -= origin_y;
-            motion_arg->unk_10.w.i = delta_y;
+            motion_arg->velocity_y.w.i = delta_y;
         }
-        motion_arg->unk_10.v /= ((s16)effect_arg->unk_50);
-        ground_z = (s16)(((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_0A - 0x30);
-        ground_z = sample_terrain_surface_height((u16)motion_arg->unk_00.w.i,
-            (u16)motion_arg->unk_04.w.i, ground_z);
-        motion_arg->unk_14.w.i = ground_z - motion_arg->unk_08.w.i;
-        motion_arg->unk_14.v /= ((s16)effect_arg->unk_50);
+        motion_arg->velocity_y.v /= ((s16)effect_arg->unk_50);
+        ground_z = (s16)(actor_base->position->z.w.i - 0x30);
+        ground_z = sample_terrain_surface_height((u16)motion_arg->x.w.i,
+            (u16)motion_arg->y.w.i, ground_z);
+        motion_arg->velocity_z.w.i = ground_z - motion_arg->z.w.i;
+        motion_arg->velocity_z.v /= ((s16)effect_arg->unk_50);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_arg->z.w.i = (u16)((u16)(effect_arg->z.w.i) + (1));
         return;
     case 1:
     {
         s32 next_timer;
-        motion_arg->unk_00.v += motion_arg->unk_0C.v;
-        motion_arg->unk_04.v += motion_arg->unk_10.v;
-        motion_arg->unk_08.v += motion_arg->unk_14.v;
+        motion_arg->x.v += motion_arg->velocity_x.v;
+        motion_arg->y.v += motion_arg->velocity_y.v;
+        motion_arg->z.v += motion_arg->velocity_z.v;
         if (((s16)effect_arg->unk_50) > 0) {
             return;
         }
-        if (actor->unk_60 != 0) {
+        if (actor->target != 0) {
             next_timer = 24;
         } else {
             next_timer = 10;
@@ -177,7 +177,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
         if (((s16)effect_arg->unk_50) > 0) {
             return;
         }
-        active_target = actor->unk_60;
+        active_target = actor->target;
         sound_id = 8;
         if (active_target == 0) {
             effect_arg->unk_50 = 10;
@@ -190,13 +190,13 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
         return;
     }
     case 0xF0:
-        select_target_sprite_scale(actor->unk_60, (s16)effect_arg->unk_50);
+        select_target_sprite_scale(actor->target, (s16)effect_arg->unk_50);
         if (((s16)effect_arg->unk_50) == 2 &&
-            !try_trigger_target_record_effect((ActorRecord *)actor->unk_60, 2, actor)) {
-            if (((Row_818E0800_S_818E0800_15 *)(actor->unk_60))->unk_14 & 1) {
-                if (actor->unk_60 != 0) {
+            !try_trigger_target_record_effect(actor->target, 2, actor)) {
+            if (actor->target->flags14 & 1) {
+                if (actor->target != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                    try_apply_paralysis_effect((ActorRecord *)actor->unk_60, hit_effect, 2);
+                    try_apply_paralysis_effect(actor->target, hit_effect, 2);
                 }
             }
         }
@@ -224,7 +224,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
    lifetime ends. */
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    Row_818E0D94_CallRecord transform;
+    VertexTransformRequest transform;
     Row_818E0D94_OutputVector offset;
     EntityRec *effect_state;
     u16 size;
@@ -245,11 +245,11 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
 
         height_jitter = rand() & 0x3F;
         phase = effect->ticks * 0x32;
-        height = effect->angles.z;
+        height = effect->angles.vz;
         phase += 0xC8;
         height += 0x200;
         height += height_jitter;
-        effect->angles.z = height;
+        effect->angles.vz = height;
         offset.x = rsin(phase) / 80;
     }
     offset.y = 0;
@@ -268,12 +268,12 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     shade = (offset.x + 0x60) - effect->ticks;
     sprite->color.c.b = shade;
 
-    transform.field0 = &offset;
-    transform.field4 = &offset;
-    transform.field8 = effect->angles;
-    transform.field10 = effect->origin;
-    transform.field18 = 1;
-    transform.field1A = 0;
+    transform.source = &offset;
+    transform.destination = &offset;
+    transform.rotation = effect->angles;
+    transform.translation = effect->origin;
+    transform.count = 1;
+    transform.rotation_mode = 0;
     transform_rotated_vertices(&transform);
 
     position->x.w.i = offset.x;

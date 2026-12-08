@@ -10,8 +10,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
     s16 *state_ptr;
     u16 elapsed_ticks;
     s16 entity_slot;
-    CdCueSequenceChildNode *entity;
-    CdCueSequenceChildNode *anim_entity;
+    ObjectNodeHeader *entity;
+    ObjectNodeHeader *anim_entity;
     CdCueSequenceChildBody *anim;
     CdCueSequenceFrame *frame;
     s16 next_tick;
@@ -35,7 +35,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity_slot = (sequence->slot_index + 1) % 16;
                 sequence->slot_index = entity_slot;
                 anim_entity = sequence->children[entity_slot];
-                anim = &anim_entity->body;
+                anim = (CdCueSequenceChildBody *)NODE_BODY(anim_entity);
                 if (anim->activation_state == 0) {
                     anim->activation_state = 1;
                     anim->x = sequence->frame->x - 0x180;
@@ -65,7 +65,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity = sequence->children[entity_index];
                 cleanup_flags = D_800814A0_loop | 0x8000;
                 D_800814A0_loop = cleanup_flags;
-                entity->header.flags |= 0x8000;
+                entity->flags |= 0x8000;
             }
 
             *((u16 *) (((u8 *) sequence) - 2)) |= 0x8000;

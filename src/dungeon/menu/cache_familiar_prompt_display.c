@@ -244,7 +244,7 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
 
 ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y)
 {
-    ObjectNodeHeader *node = (ObjectNodeHeader *)allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
     if (node != 0) {
         CachedFamiliarPrompt *prompt = NODE_BODY(node);

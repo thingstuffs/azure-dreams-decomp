@@ -15,7 +15,7 @@ to rows in the `OVMOVIE.BIN` container named by the
 | --- | --- |
 | `src/engine/movie/`, `src/engine/scene/` | [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) records sector/control values; [`play_scene_movie`](../../src/engine/scene/play_scene_movie.c) refreshes dispatch state after playback |
 | `src/ovmovie/game_movie_playback_g01063.c` | [`play_selected_movie_and_restore_display`, `play_movie_frames_with_skip_fade`](../../src/ovmovie/game_movie_playback_g01063.c) and the frame/buffer helpers |
-| `src/ovmovie/modules/` | The retained [`ovmovie_game.c`](../../src/ovmovie/modules/ovmovie_game.c) is an include wrapper; use the merged implementation above for the game-side function bodies |
+| `src/ovmovie/modules/` | Only headers remain here (the game-side declarations in [`ovmovie_game.h`](../../src/ovmovie/modules/ovmovie_game.h)); the function bodies are in the merged implementation above |
 | `src/movie/playback/libpress.c` | [`set_movie_decode_mode`, `reset_decoder_and_load_tables`, `request_decoder_output_dma`](../../src/movie/playback/libpress.c): decoder initialization, tables and hardware transfers |
 
 The merged game file labels its original-file evidence **inferred-weak**;

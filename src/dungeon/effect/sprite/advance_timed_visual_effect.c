@@ -30,6 +30,7 @@ void finish_timed_visual_effect(void *object) {
     u16 *flags = (u16 *)object - 1;
 
     particle_update_flag = 1;
+    /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
     *flags |= 0x8000;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
@@ -198,7 +199,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         break;
     }
 
-    if ((u32)(((Row_818FF19C_S_818FF19C_4 *)effect->target)->unk_13 - 0x33) < 4U) {
+    if ((u32)(((ActorRecord *)effect->target)->species - 0x33) < 4U) {
         render_state->flags |= 0x80;
     }
 }
@@ -213,7 +214,7 @@ void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_po
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    node = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         body = NODE_BODY(node);
         body->actor = owner->actor;

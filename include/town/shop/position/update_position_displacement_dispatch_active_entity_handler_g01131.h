@@ -36,7 +36,6 @@ struct SceneCollider;
 struct TownObjectRecord;
 
 /* extern */
-typedef struct AllocatedObject AllocatedObject;
 
 /* extern */
 typedef struct S_8009F4C0_3 {
@@ -90,7 +89,7 @@ extern u8 D_8009EE9C[];
 /* arg1 in start_slot_entity_move_toward_view */
 extern u32 D_8009EF88;
 /* arg2 in bob_entity_and_wait_for_event */
-AllocatedObject *create_animated_menu_ring(ObjectPosition *source);
+struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
 extern void D_800935BC();
 #include "engine/node.h"
 extern void D_8009F2A8();

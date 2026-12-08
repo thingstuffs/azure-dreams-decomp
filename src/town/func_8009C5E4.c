@@ -16,8 +16,8 @@
 #include "town/player/action_initializers.h"
 #include "town/player/object.h"
 
-void start_record_action_countdown(TownPlayerRecord *object, void *unused, void *handler_context) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[3], object, handler_context);
+void start_record_action_countdown(TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(object->handler_entries[3], object, sprite);
     object_index_slots[object->slot].motion_id = 0;
     object->sub_callback = &record_action_update_address;
     object->timer = 0x15;

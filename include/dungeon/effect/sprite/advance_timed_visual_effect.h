@@ -22,11 +22,6 @@ typedef struct Row_818FF19C_S_818FF19C_3 {
     s16 unk_90;
 } Row_818FF19C_S_818FF19C_3;
 
-typedef struct Row_818FF19C_S_818FF19C_4 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} Row_818FF19C_S_818FF19C_4;
-
 typedef struct {
     s16 x;
     s16 y;

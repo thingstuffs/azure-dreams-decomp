@@ -4,16 +4,17 @@
 #include "sdk/libc.h"
 
 #include "town/scene/corrected_probe_samples_data.h"
-typedef struct { IntVector3 work; s32 unused[3]; s32 item; } WorkArea;
+struct TownVec;
+typedef struct { IntVector3 work; s32 unused[3]; struct TownVec *item; } WorkArea;
 
 extern s32 find_min_qualifying_plane_height_at(); /* Unprototyped: two or three arguments; the third register argument is ignored. */
 
 /* Selects the item with the smallest corrected probe value across the offsets. */
-s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, s32 *best_item,
-                  u16 best_value, s32 initial_item)
+s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, struct TownVec **best_item,
+                  u16 best_value, struct TownVec *initial_item)
 {
     WorkArea probe;
-    s32 seed_item;
+    struct TownVec *seed_item;
     Vec4i *offset;
     s32 trunc_bias;
     s32 item_index;
@@ -39,7 +40,7 @@ s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, s
         trunc_bias = 0xFFFF;
         offset = items;
 loop:
-        if (sign_of_q12_dot_product((s32)(items), item_index, seed_item) >= 0) {
+        if (sign_of_q12_dot_product((s32)(items), item_index, (s16 *)seed_item) >= 0) {
             probe.work.x = origin->x + offset->x;
             probe.work.y = origin->y + offset->y;
             radius = abs(offset->x);
@@ -49,7 +50,7 @@ loop:
                 radius = offset_y;
             probe.work.z = origin->z - (radius * 2);
             find_min_qualifying_plane_height_at(&probe.work, &probe.item, radius);
-            if (sign_of_q12_dot_product((s32)(items), item_index, probe.item) < 0) {
+            if (sign_of_q12_dot_product((s32)(items), item_index, (s16 *)probe.item) < 0) {
                 coeffs = (s16 *)probe.item;
                 offset_x = offset->x;
                 neg_x = -offset_x;
@@ -90,7 +91,7 @@ loop:
                 value -= adjusted_z;
             }
             if ((value << 16) < (min_value << 16)) {
-                s32 selected_item;
+                struct TownVec *selected_item;
                 selected_item = probe.item;
                 min_value = value;
                 *best_item = selected_item;

@@ -15,21 +15,21 @@
 #include "town/shop.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
-StorageMenuNode *create_storage_item_menu(ObjectNodeHeader *owner) {
-    StorageMenuNode *object;
+ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner) {
+    ObjectNodeHeader *object;
     StorageMenuObject *menu;
     object = allocate_flagged_object_node(0);
-    menu = &object->menu;
+    menu = (StorageMenuObject *)NODE_BODY(object);
     if (object != 0) {
         if (initialize_storage_window_resources(menu, 33) != 0) {
-            object->header.sprite = &object->menu.links;
+            object->sprite = &menu->links;
             menu->chain = link_storage_item_menu_parts(menu->parts);
             initialize_entity_display_owner(menu, owner);
             register_node(object, dungeon_menu_tag);
             return object;
         }
-        release_null_terminated_entries(object->menu.allocations);
-        object->header.flags |= 0x8000;
+        release_null_terminated_entries(menu->allocations);
+        object->flags |= 0x8000;
         object = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

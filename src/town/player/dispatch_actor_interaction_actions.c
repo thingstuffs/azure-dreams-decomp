@@ -33,7 +33,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     s32 action_result;
     s32 interaction_result;
     u8 *page_base;
-    s32 *height_data;
+    struct TownVec **height_data;
     GameWork *input_state = &g_game_work;
 
     resolve_collision_axis_order(record);
@@ -50,7 +50,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((record), height, (struct TownVec * *)(height_data));
+        set_height_and_slope_velocity((record), height, height_data);
     }
     if ((input_state->pressed_buttons) & 0x10) {
         initialize_actor_action_state(actor, (record), sprite);

@@ -998,7 +998,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
         if (work->timer < 39) {
             if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
-                    effect = allocate_flagged_object_node(0x212);
+                    effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 33;
                         effect->node.update_callback = (void *)expand_and_animate_sprite_effect;
@@ -1026,7 +1026,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                 }
 
                 if (work->timer < 6) {
-                    effect = allocate_flagged_object_node(0x212);
+                    effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 1;
                         effect->node.update_callback = (void *)draw_effect_and_restore_clip;
@@ -1094,7 +1094,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     }
                     spawn_timer = work->timer;
                     if (spawn_timer == 16) {
-                        effect = allocate_flagged_object_node(0x212);
+                        effect = (Effect *)allocate_flagged_object_node(0x212);
                         if (effect != 0) {
                             motion = &effect->payload.motion;
                             *(s16 *)&motion->pad0[0x2C] = 30;
@@ -1131,7 +1131,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             sprite->source = &effect->payload.state.sprite_template;
                         }
                         if (work->timer == spawn_timer) {
-                            effect = allocate_flagged_object_node(0x212);
+                            effect = (Effect *)allocate_flagged_object_node(0x212);
                             if (effect != 0) {
                                 motion = &effect->payload.motion;
                                 *(s16 *)&motion->pad0[0x2C] = 30;
@@ -1173,7 +1173,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
             }
         } else {
             if (work->timer == 16) {
-                effect = allocate_flagged_object_node(0x212);
+                effect = (Effect *)allocate_flagged_object_node(0x212);
                 if (effect != 0) {
                     motion = &effect->payload.motion;
                     *(s16 *)&motion->pad0[0x2C] = 7;
@@ -1222,7 +1222,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            ((u16 *)work)[-1] |= NODE_REMOVE;
+            NODE_HEADER(work)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

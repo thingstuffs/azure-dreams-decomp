@@ -17,19 +17,19 @@ struct TownPlayerRecord;
 struct TownObj;
 struct TownVec;
 
-extern void initialize_record_with_pointer_and_code(void *controller, void *object, s32 update_value);
+extern void initialize_record_with_pointer_and_code(void *controller, void *object, struct SpriteFrameState *sprite);
 
 
 /* Updates input-driven motion and handles object action transitions. */
-void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *object, s32 update_arg) {
-    s32 saved_arg;
+void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *object, struct SpriteFrameState *sprite) {
+    struct SpriteFrameState *saved_arg;
     GameWork *buttons;
     PositionRotationPair *position;
     s16 angle;
     s32 wave;
     s32 rise;
 
-    saved_arg = update_arg;
+    saved_arg = sprite;
     buttons = &g_game_work;
     resolve_collision_axis_order(object);
     apply_velocity_friction(object);

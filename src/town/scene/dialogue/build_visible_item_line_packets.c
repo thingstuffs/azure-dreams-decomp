@@ -60,11 +60,11 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
 
             line_pool = (u8 *)&item->first_x;
             start_depth = func_8006BC50(line_pool, &line_packet->first_xy, &screen_coords[0], screen_y);
+            line_pool = (u8 *)&item->second_x;
             pool_or_endpoint = (u8 *)&line_packet->second_xy;
             out_x = &screen_coords[0];
             out_y = screen_y;
             first_depth = start_depth;
-            line_pool = (u8 *)&item->second_x;
             end_depth = func_8006BC50(line_pool, pool_or_endpoint, out_x, out_y);
             depth_sum = (s16)first_depth + end_depth;
             depth_index = depth_sum >> 1;

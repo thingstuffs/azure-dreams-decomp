@@ -17,7 +17,7 @@ typedef struct S_800B8170_0 {
 void create_building_resource_object(void) {
     S_800B8170_0 *object;
 
-    object = allocate_flagged_object_node(0);
+    object = (S_800B8170_0 *)allocate_flagged_object_node(0);
     if (object != 0) {
         object->unk_10 = advance_building_texture_and_palette;
         object->unk_20 = 0;

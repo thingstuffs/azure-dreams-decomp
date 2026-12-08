@@ -15,7 +15,7 @@
 /* Advance a timed action, spawn its effect, and update completion flags. */
 struct SpriteAttachmentEntry;
 struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *, SpriteFrameState *, SVECTOR *, s16);
-void *allocate_list_node(s32, void *);
+ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "slus.h"
 #include "dungeon/effect/attached_sprite_burst.h"
 typedef void (*TintedSpriteActionEntry)(TintedSpriteCopySpell *action, ObjectPosition *saved_position);

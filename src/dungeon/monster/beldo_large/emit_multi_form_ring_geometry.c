@@ -81,7 +81,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     switch ((u32)state) {
     case 0:
         sprite->color.c.r =
-            (animation->unk_00 * (50 - animation->phase_timer)) / 10;
+            (animation->base_r * (50 - animation->phase_timer)) / 10;
         sprite->color.c.g =
             (animation->base_g * (50 - animation->phase_timer)) / 10;
         sprite->color.c.b =
@@ -110,7 +110,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     case 4:
         animation->phase_timer--;
         sprite->color.c.r =
-            (animation->unk_00 * animation->phase_timer) / 20;
+            (animation->base_r * animation->phase_timer) / 20;
         sprite->color.c.g =
             (animation->base_g * animation->phase_timer) / 20;
         sprite->color.c.b =

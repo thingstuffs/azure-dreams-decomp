@@ -10,10 +10,10 @@ struct TownObj;
 struct TownVec;
 
 /* Updates a town object based on its computed threshold and the global flag. */
-void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPosition *object, void *update_data)
+void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPosition *object, struct SpriteFrameState *sprite)
 {
     s16 threshold;
-    s32 *threshold_data;
+    struct TownVec **threshold_data;
 
     resolve_collision_axis_order(object);
     store_input_angle(context);
@@ -23,14 +23,14 @@ void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPositi
 
     if (object->z.w.i >= threshold) {
         set_height_and_slope_velocity(object, threshold, threshold_data);
-        initialize_scene_action_record(context, object, update_data);
+        initialize_scene_action_record(context, object, sprite);
         return;
     }
 
     if (town_actor_control.collider.pending_flags[1] != 0) {
         object->velocity_z.v = 0;
         copy_z_to_collision_motion(object);
-        initialize_scene_action_record(context, object, update_data);
+        initialize_scene_action_record(context, object, sprite);
     } else {
         add_vertical_gravity(object);
     }

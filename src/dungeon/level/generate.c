@@ -233,7 +233,7 @@ void place_random_floor_elevators(void) {
     u8 x;
     u8 y;
     MapGrid *config;
-    floor_generate_isolated_8028484C_MapCell *map;
+    DungeonGenerationCell *map;
     s32 spawn_count;
     s32 slot_index;
     u8 *meta_base;
@@ -244,7 +244,7 @@ void place_random_floor_elevators(void) {
         state = state_page->dungeon_mode_state;
     }
     config = &g_game_work.map;
-    map = *(floor_generate_isolated_8028484C_MapCell **)((u8 *)(&g_game_work.map));
+    map = *(DungeonGenerationCell **)((u8 *)(&g_game_work.map));
 
     if ((state == 2) || (current_dungeon_floor != 0x28)) {
         spawn_count = 0;
@@ -304,7 +304,7 @@ retry:
             s32 copy_row_shift;
             s32 flags_row_shift;
             s32 cell_index;
-            floor_generate_isolated_8028484C_MapCell *spawn_cell;
+            DungeonGenerationCell *spawn_cell;
             s32 update_size;
 
             spawn_x = x;
@@ -325,9 +325,9 @@ retry:
             flags_row_shift = config->shiftX;
             row_offset <<= flags_row_shift;
             cell_offset += row_offset;
-            spawn_cell = (floor_generate_isolated_8028484C_MapCell *)(cell_offset * 6 + (unsigned long)map);
+            spawn_cell = (DungeonGenerationCell *)(cell_offset * 6 + (unsigned long)map);
             update_size = 0x20;
-            spawn_cell->flags = 1;
+            spawn_cell->kind = 1;
             cycle_map_cell_flags(spawn_x, spawn_y, update_size);
         }
 
@@ -469,7 +469,7 @@ s16 count_unblocked_cells_in_generation_region(s16 entry_index) {
         DungeonRoom *entry = region;
 
         while (rows_left > 0) {
-            floor_generate_isolated_80284EBC_DungeonCell *cell = (floor_generate_isolated_80284EBC_DungeonCell *)((u8 *)((floor_generate_isolated_80284EBC_DungeonCell *)state->cells) + (((s16)y << state->shiftX) * 6)
+            DungeonGenerationCell *cell = (DungeonGenerationCell *)((u8 *)((DungeonGenerationCell *)state->cells) + (((s16)y << state->shiftX) * 6)
                 + (entry->x * 6));
             s16 cols_left = entry->w;
 
@@ -499,14 +499,14 @@ s16 find_highest_eligible_sample(s16 rect_index, s16 *out_x, s16 *out_y, s16 che
     s32 row_index;
     u16 flags;
     s32 tile_center_y;
-    floor_generate_isolated_80284F88_DungeonCell *cells;
+    DungeonGenerationCell *cells;
     MapGrid *state;
 
     best_value = -0x200;
     rows_left = dungeon_rooms[rect_index].h;
     tile_y = dungeon_rooms[rect_index].y;
     state = &g_game_work.map;
-    cells = state->cells;
+    cells = (DungeonGenerationCell *)state->cells;
     if (rows_left > 0) {
         do {
             cols_left = dungeon_rooms[rect_index].w;
@@ -558,7 +558,7 @@ s16 find_first_qualifying_cell(s16 record_id, s16 *out_x, s16 *out_y, s32 search
     s32 row;
     u16 flags;
     s32 center_y;
-    floor_generate_isolated_8028516C_DungeonCell *cell;
+    DungeonGenerationCell *cell;
     MapGrid *state;
 
     rows_left = dungeon_rooms[record_id].h;
@@ -569,7 +569,7 @@ s16 find_first_qualifying_cell(s16 record_id, s16 *out_x, s16 *out_y, s32 search
             row = (s16)y;
             x = dungeon_rooms[record_id].x;
             cols_left = dungeon_rooms[record_id].w;
-            cell = (floor_generate_isolated_8028516C_DungeonCell *)state->cells + (row << state->shiftX) + x;
+            cell = (DungeonGenerationCell *)state->cells + (row << state->shiftX) + x;
             if (cols_left > 0) {
                 center_y = (row << 6) + 0x20;
                 do {
@@ -644,7 +644,7 @@ s32 classify_directional_movement(s16 input_x, s16 input_y, s32 current_height, 
 void load_dungeon_layout(s16 layout_number)
 {
     MapGrid *cfg;
-    floor_generate_isolated_80285464_MapCell *map;
+    DungeonGenerationCell *map;
     DungeonItemPosition *placed_record;
     u8 *data;
     u8 *data_2;
@@ -662,7 +662,7 @@ void load_dungeon_layout(s16 layout_number)
     (*(u8 **)gpu_scratch_write_pointer) = data_2;
     layout_id = floor_layout_resource_descriptors[layout_index];
     cfg = &g_game_work.map;
-    map = cfg->cells;
+    map = (DungeonGenerationCell *)cfg->cells;
     Control_CD(6, layout_id, 0);
     drain_cd_command_queue();
     entry_index = 0;

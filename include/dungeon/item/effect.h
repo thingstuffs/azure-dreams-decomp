@@ -57,6 +57,23 @@ typedef struct PairedParticleEmitterState {
     ActorRecord *meta;
 } PairedParticleEmitterState;
 
+/* The body of an orbiting particle: tick_paired_particle_emitter creates two per tick and
+ * animate_orbiting_effect_particle updates it. */
+typedef struct OrbitingParticleBody {
+    s16 type;
+    u16 count;
+    u8 pad_04[8];
+    u16 source_x;
+    u16 source_y;
+    u16 phase;
+    s16 max;
+    s16 current;
+    s16 angle;
+    s16 mode;
+    u8 pad_1A[2];
+    ObjectPosition *work; /* the emitter source position (create_timed_paired_particle_emitter -> tick_paired_particle_emitter) */
+} OrbitingParticleBody;
+
 /* create_linked_actor_fade_effect.c */
 void *create_linked_actor_fade_effect(struct ObjectNodeHeader *source);
 

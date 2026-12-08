@@ -257,7 +257,6 @@ typedef struct PaletteControl {
     u8 low_r, low_g, low_b, reserved_13;
     u8 high_r, high_g, high_b;
 } PaletteControl;
-typedef struct AnimationState { u8 reserved_00[6]; s16 phase; void *resource; } AnimationState;
 #define TINT_NEUTRAL 0x808080
 #define TINT_FLASH_BRIGHT 0x80E080
 #define TINT_FLASH_DIM 0x709070
@@ -397,7 +396,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
         }
         if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
             if (state->countdown >= 7) {
-                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
                 particle_scratch = particle_body;
                 if (particle != 0) {
@@ -425,7 +424,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     particle_scratch->resource.extent.height = 0x40;
                 }
                 if (!(state->countdown & 1)) {
-                    particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                    particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                     if (particle != 0) {
                         particle_body = NODE_BODY(particle);
                         particle_body->lifetime = 1;
@@ -452,7 +451,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     }
                 }
             } else {
-                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
                 particle_scratch = particle_body;
                 if (particle != 0) {
@@ -479,7 +478,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     particle_scratch->resource.extent.width = 0;
                     particle_scratch->resource.extent.height = 0;
                 }
-                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;
@@ -511,7 +510,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 midpoint_sum_y = state->current_y + state->previous_y;
                 state->midpoint_y = (s32)(midpoint_sum_y + (midpoint_sum_y >> 31)) >> 1;
                 state->midpoint_z = (state->current_z + state->previous_z) / 2;
-                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
                 particle_scratch = particle_body;
                 if (particle != 0) {
@@ -564,7 +563,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             }
         }
         if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
-            particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+            particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
             particle_body = NODE_BODY(particle);
             particle_scratch = particle_body;
             if (particle != 0) {
@@ -597,7 +596,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 particle_scratch->resource.extent.height = 0x40;
             }
             if (!(state->countdown & 1)) {
-                particle = (ObjectNodeHeader *)allocate_flagged_object_node(PARTICLE_ALLOC_ID);
+                particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;

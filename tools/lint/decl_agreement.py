@@ -3,6 +3,7 @@
 
     decl_agreement.py BASE [HEAD] [--root DIR] [--fail-new] [--names f,g] [--no-data]
     decl_agreement.py --data-census [--root DIR]
+    decl_agreement.py --unprototyped-census [--root DIR]
 
 GCC only compares a call with the declaration that is visible at the call, so a stale
 file-scope or block-scope `extern`/prototype line that disagrees with a retyped
@@ -18,13 +19,21 @@ parameter names, `struct`/`union`/`enum` keywords, scalar typedef aliases (s32/i
 u8/unsigned char, ...), typedef names of any type (chains such as `typedef s32 Fixed;`, `typedef struct Tag Name;`,
 pointer typedefs; a name typedef'd to different types in different headers is not resolved), `unsigned int`/`unsigned`,
 array parameters/pointers.  An
-empty parameter list `()` is an unprototyped declaration and agrees with anything.
+empty parameter list `()` is an unprototyped declaration and agrees with any parameter list; when the reference
+has parameters it is listed with the kind `unprototyped` (calls through it convert no argument to the parameter
+types) and, by the rule below, fails --fail-new when its site did not have that kind on BASE.
 
 A declaration agrees if it matches any non-static definition of the name (overlays can
 define one name in several units); static definitions are checked only against the
 declarations in their own file.  With no definition in the tree, the include/sdk prototype
 is the reference for a library function (the Psy-Q prototype is the contract), and otherwise
-every prototype under include/ is.  --fail-new exits 1 when any declaration disagrees.
+every prototype under include/ is.  --fail-new exits 1 when a disagreement is new since BASE.
+
+A disagreement has kinds: `return` (return type), `count` (parameter count), `parameter N` (the type at
+position N) and `unprototyped`, taken against the closest reference (the one with the fewest kinds).  It is NEW when its site (the
+file and the name, its line followed through the BASE..HEAD diff, a renamed file or function followed) has a
+kind the same site did not have on BASE, or the site did not exist on BASE.  A changed definition or
+declaration that leaves the site's kinds equal or fewer is printed as ALREADY DISAGREED and does not fail.
 
 Function-pointer parameters compare by shape: parameter names and the pointer's own name
 are dropped, the return and inner parameter types are normalised recursively, and a
@@ -357,6 +366,36 @@ def compatible(a, b):
     return a.endswith('*') and b.endswith('*') and 'void*' in (a, b) and '(' not in a + b
 
 
+def disagreement_kinds(declaration, reference):
+    """The kinds of a declaration's disagreement with one reference: `return` (return type), `count` (parameter
+    count) and `parameter N` (1-based position, over the positions both lists have).  Empty exactly when
+    agrees() is true; an unprototyped `()` on either side has no count or parameter kinds."""
+    kinds = set()
+    if declaration[3] != reference[3]:
+        kinds.add('return')
+    params, ref_params = declaration[4], reference[4]
+    if params is not None and ref_params is not None:
+        if len(params) != len(ref_params):
+            kinds.add('count')
+        kinds.update(f'parameter {i + 1}' for i, (a, b) in enumerate(zip(params, ref_params)) if not compatible(a, b))
+    return frozenset(kinds)
+
+
+def site_kinds(entry, reference):
+    """disagreement_kinds plus `unprototyped`: a declaration with an empty parameter list `()` (not `(void)`)
+    of a routine whose reference has parameters.  C accepts it, and every call through it converts its
+    arguments by the default promotions instead of the parameter types."""
+    kinds = disagreement_kinds(entry, reference)
+    if entry[2] == 'decl' and entry[4] is None and reference[4]:
+        kinds |= {'unprototyped'}
+    return kinds
+
+
+def show_kinds(kinds):
+    order = lambda k: (k != 'return', k != 'count', int(k.split()[1]) if k.startswith('parameter ') else 0, k)
+    return ', '.join(sorted(kinds, key=order)) or 'none'
+
+
 def void_stale_params(declaration, reference):
     """Positions where the declaration says `void *` and the definition a specific data pointer."""
     params, ref_params = declaration[4], reference[4]
@@ -381,10 +420,20 @@ def check_tree(root, names, files=None):
 def scan_tree(root, names, files=None):
     """(disagreements, void candidates): the second list holds declarations that agree only because
     a data pointer converts to `void *`; each row also carries the definition's signature."""
+    problems, candidates, _ = scan_sites(root, names, files)
+    return problems, candidates
+
+
+def scan_sites(root, names, files=None):
+    """(disagreements, void candidates, sites): sites maps (file, name) to every declaration and definition of
+    the name in that file, in line order, each a dict(line, declared, kinds); kinds are the disagreement kinds
+    against the closest reference (the one with the fewest kinds), empty when the site agrees.  A disagreement
+    row carries the same `kinds`."""
     root = Path(root)
     names = set(names)
+    sites = collections.defaultdict(list)
     if not names:
-        return [], []
+        return [], [], sites
     aliases = scalar_aliases(root)
     needle = re.compile(r'\b(?:' + '|'.join(re.escape(n) for n in sorted(names)) + r')\s*\(')
     per_name = collections.defaultdict(list)       # name -> [(file, entry)]
@@ -416,6 +465,16 @@ def scan_tree(root, names, files=None):
             else:
                 reference = [e for _, e in refs]
                 where = [f'{f}:{e[1]}' for f, e in refs]
+            # the closest reference: one it agrees with first, then the fewest kinds
+            ranked = sorted(range(len(reference)), key=lambda i: (bool(disagreement_kinds(entry, reference[i])),
+                                                                  len(site_kinds(entry, reference[i])), i))
+            closest = ranked[0] if ranked else None
+            kinds = site_kinds(entry, reference[closest]) if ranked else frozenset()
+            at = None if closest is None else (
+                where[closest] if ':' in where[closest] else f'{where[closest]}:{reference[closest][1]}')
+            sites[(file, name)].append(dict(
+                name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds,
+                expected=show_signature(reference[closest]) if ranked else None, expected_at=at))
             if reference and any(agrees(entry, r) for r in reference):
                 stale = [r for r in reference if void_stale_params(entry, r)]
                 if stale and entry[2] == 'decl':
@@ -428,16 +487,45 @@ def scan_tree(root, names, files=None):
                 continue
             problems.append(dict(name=name, file=file, line=entry[1], declared=show_signature(entry),
                                  expected=show_signature(reference[0]),
-                                 expected_at=where[0] if ':' in where[0] else f'{where[0]}:{reference[0][1]}'))
-    return problems, candidates
+                                 expected_at=where[0] if ':' in where[0] else f'{where[0]}:{reference[0][1]}',
+                                 kinds=kinds))
+    for found in sites.values():
+        found.sort(key=lambda s: s['line'])
+    return problems, candidates, sites
 
 
 def changed_function_names(root, base, head):
+    """Names whose top-level declaration set changed (lint_closure.changed_signatures) plus the names whose
+    declarations of any scope changed (declaration_change_names)."""
     rows = C.changes(root, base, head)
     names = set()
     for _, old, new in rows:
         names |= C.changed_signatures(C.show(root, base, old) if old else None,
                                       C.show(root, head, new) if new else None)
+    return (names | declaration_change_names(root, base, head, rows)) - C.STOP
+
+
+NAME_PAREN = re.compile(r'\b([A-Za-z_]\w*)\s*\(')
+
+
+def declaration_shapes(text):
+    """Counter of (name, kind, return, params, static) over the declarations and definitions of any scope in a
+    file's text (block-scope `extern` lines included); line numbers are dropped, so a moved line is no change."""
+    if not text:
+        return collections.Counter()
+    names = set(NAME_PAREN.findall(C.strip_comments(text))) - C.STOP - KEYWORD_HEADS
+    return collections.Counter((name, kind, ret, None if params is None else tuple(params), static)
+                               for name, _, kind, ret, params, static in declarations(text, names, {}))
+
+
+def declaration_change_names(root, base, head, rows=None):
+    """Names whose declarations of any scope differ between BASE and HEAD in a changed file: a block-scope
+    declaration added, removed or respelled (`s16 f();` for `s16 f(s32 a);`) changes no top-level signature."""
+    names = set()
+    for _, old, new in rows if rows is not None else C.changes(root, base, head):
+        before = declaration_shapes(C.show(root, base, old) if old else None)
+        after = declaration_shapes(C.show(root, head, new) if new else None)
+        names |= {shape[0] for shape in (before - after) + (after - before)}
     return names - C.STOP
 
 
@@ -471,25 +559,117 @@ def function_renames(root, base, head_tree=None):
     return {k: v for k, v in result.items() if v}
 
 
-def new_problems(base_tree, head_tree, names, renames=None, function_renames=None):
-    """(new, existing): HEAD disagreements split by whether the same declaration disagreed on BASE.
+def line_blocks(base_text, head_text):
+    """The BASE..HEAD line diff as [(tag, BASE lines [i1, i2), HEAD lines [j1, j2))], 1-based; None when equal."""
+    if base_text == head_text:
+        return None
+    import difflib
+    matcher = difflib.SequenceMatcher(None, base_text.splitlines(), head_text.splitlines(), autojunk=False)
+    return [(tag, i1 + 1, i2 + 1, j1 + 1, j2 + 1) for tag, i1, i2, j1, j2 in matcher.get_opcodes()]
 
-    renames maps renamed files back to their BASE path; function_renames maps a function's new
-    spelling to its BASE spellings (function_renames()), so a declaration that only changed its name
-    with its definition's rename stays existing."""
-    head = check_tree(head_tree, names)
+
+def pair_sites(head_sites, base_sites, blocks):
+    """[BASE site or None] for each HEAD site of one name in one file, following the line diff: a site on an
+    unchanged line pairs with the site on the line it came from; inside a changed run the sites of both sides
+    pair in order; the sites left on both sides then pair in order when as many are left on each side (a
+    declaration moved within the file); a HEAD site left over did not exist on BASE."""
+    paired, used = [None] * len(head_sites), set()
+
+    def take(index, match):
+        paired[index] = match
+        used.add(id(match))
+
+    if blocks is None:
+        by_line = {s['line']: s for s in base_sites}
+        for index, site in enumerate(head_sites):
+            if site['line'] in by_line:
+                take(index, by_line[site['line']])
+        blocks = ()
+    for tag, i1, i2, j1, j2 in blocks:
+        heads = [i for i, s in enumerate(head_sites) if j1 <= s['line'] < j2 and paired[i] is None]
+        bases = [s for s in base_sites if i1 <= s['line'] < i2 and id(s) not in used]
+        if tag == 'equal':
+            by_line = {s['line']: s for s in bases}
+            for index in heads:
+                match = by_line.get(head_sites[index]['line'] - j1 + i1)
+                if match is not None:
+                    take(index, match)
+        elif tag == 'replace':
+            for index, match in zip(heads, bases):
+                take(index, match)
+    left_head = [i for i, p in enumerate(paired) if p is None]
+    left_base = [s for s in base_sites if id(s) not in used]
+    if left_head and len(left_head) == len(left_base):
+        for index, site in zip(left_head, left_base):
+            paired[index] = site
+    return paired
+
+
+def split_sites(base_tree, head_tree, names, renames=None, function_renames=None):
+    """(HEAD disagreements, HEAD sites): every HEAD site of the names gets `base` (its BASE site: same file,
+    following a renamed file and a renamed function, its line followed through the diff) and `base_kinds`."""
+    problems, _, head = scan_sites(head_tree, names)
     back = {new: old for new, old in (renames or {}).items()}
     spellings = function_renames or {}
     base_names = set(names) | {old for name in names for old in spellings.get(name, ())}
-    base_keys = {(p['file'], p['name'], p['declared']) for p in check_tree(base_tree, base_names)}
-    new, existing = [], []
-    for p in head:
-        file = back.get(p['file'], p['file'])
-        keys = [(file, p['name'], p['declared'])]
-        keys += [(file, old, re.sub(r'\b%s\b' % re.escape(p['name']), old, p['declared']))
-                 for old in sorted(spellings.get(p['name'], ()))]
-        (existing if any(k in base_keys for k in keys) else new).append(p)
-    return new, existing
+    _, _, base = scan_sites(base_tree, base_names)
+    texts = {}
+
+    def text(tree, rel):
+        key = (str(tree), rel)
+        if key not in texts:
+            try:
+                texts[key] = (Path(tree) / rel).read_text(errors='replace')
+            except OSError:
+                texts[key] = ''
+        return texts[key]
+
+    for (file, name), sites in head.items():
+        base_file = back.get(file, file)
+        base_sites = sorted((s for n in [name] + sorted(spellings.get(name, ())) for s in base.get((base_file, n), ())),
+                            key=lambda s: s['line'])
+        blocks = line_blocks(text(base_tree, base_file), text(head_tree, file)) if base_sites else ()
+        for site, before in zip(sites, pair_sites(sites, base_sites, blocks)):
+            site['base'] = before
+            site['base_kinds'] = before['kinds'] if before else frozenset()
+    return problems, head
+
+
+def new_problems(base_tree, head_tree, names, renames=None, function_renames=None):
+    """(new, existing): HEAD disagreements split by whether the site gained a disagreement kind.
+
+    A disagreement is NEW when its declaration site (file + name, the line followed through the diff) has a
+    kind (return, count, parameter N: disagreement_kinds) that the same site did not have on BASE, or the site
+    did not exist on BASE.  A change of the definition or the declaration that leaves the site's set of kinds
+    equal or smaller is existing (`base_kinds` and `base_declared` say what BASE had).  renames maps renamed
+    files back to their BASE path; function_renames maps a function's new spelling to its BASE spellings
+    (function_renames()), so a declaration that only changed its name with its definition's rename is the
+    same site."""
+    return split_change(base_tree, head_tree, names, renames, function_renames)[:2]
+
+
+def split_change(base_tree, head_tree, names, renames=None, function_renames=None):
+    """(new, existing, unprototyped new, unprototyped existing): new_problems' split, plus the declarations that
+    agree with their reference only because their parameter list is empty `()` while the reference has
+    parameters (kind `unprototyped`, see site_kinds), split by the same rule: new when the site did not have the
+    kind on BASE.  A disagreement that is also unprototyped is in the first two lists."""
+    problems, sites = split_sites(base_tree, head_tree, names, renames, function_renames)
+    new, existing, unproto_new, unproto_existing = [], [], [], []
+
+    def mark(row, site):
+        row['base_kinds'] = site['base_kinds']
+        row['base_declared'] = site['base']['declared'] if site['base'] else None
+        return bool(row['kinds'] - site['base_kinds'])
+
+    at = {(s['file'], s['name'], s['line']): s for found in sites.values() for s in found}
+    for p in problems:
+        (new if mark(p, at[(p['file'], p['name'], p['line'])]) else existing).append(p)
+    flagged = {(p['file'], p['name'], p['line']) for p in problems}
+    for key, site in sorted(at.items()):
+        if key not in flagged and 'unprototyped' in site['kinds']:
+            row = dict(site)
+            (unproto_new if mark(row, site) else unproto_existing).append(row)
+    return new, existing, unproto_new, unproto_existing
 
 
 def void_pointer_stale(base_tree, head_tree, names, renames=None):
@@ -533,19 +713,41 @@ def format_void(p):
 
 
 def format_problem(p):
+    kinds = f" [kinds: {show_kinds(p['kinds'])}]" if 'kinds' in p else ''
+    if 'base_kinds' in p:
+        kinds += f" [on BASE: {show_kinds(p['base_kinds']) if p.get('base_declared') else 'no such site'}]"
     return (f"STALE DECLARATION {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
-            f"definition is `{p['expected']}` ({p['expected_at']})")
+            f"definition is `{p['expected']}` ({p['expected_at']}){kinds}")
 
 
-def report(problems, existing=(), out=None, void=(), fail_void=False):
+def format_existing(p):
+    changed = '' if p.get('base_declared') == p['declared'] else f"; on BASE `{p.get('base_declared')}`"
+    return (f"ALREADY DISAGREED {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
+            f"definition is `{p['expected']}` ({p['expected_at']}) [kinds: {show_kinds(p['kinds'])}; "
+            f"on BASE: {show_kinds(p['base_kinds'])}{changed}]")
+
+
+def format_unprototyped(p):
+    return (f"UNPROTOTYPED DECLARATION {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}` "
+            f"(empty parentheses), definition is `{p['expected']}` ({p['expected_at']}) "
+            f"[on BASE: {show_kinds(p['base_kinds']) if p.get('base_declared') else 'no such site'}]")
+
+
+def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyped=(), unprototyped_existing=()):
     out = out or sys.stdout
     for p in problems:
         print(format_problem(p), file=out)
+    for p in existing:
+        if 'base_kinds' in p:
+            print(format_existing(p), file=out)
+    for p in unprototyped:
+        print(format_unprototyped(p), file=out)
     for p in void:
         print(format_void(p), file=out)
-    failing = bool(problems) or (fail_void and bool(void))
+    failing = bool(problems) or bool(unprototyped) or (fail_void and bool(void))
     print(f'declaration agreement {"FAIL" if failing else "PASS"}: {len(problems)} new disagreeing '
           f'declarations ({len(existing)} already disagreed on BASE, not failing); '
+          f'unprototyped {len(unprototyped)} new ({len(unprototyped_existing)} already on BASE, not failing); '
           f'void_pointer_stale {len(void)} ({"failing" if fail_void else "report-only"})', file=out)
     return 1 if failing else 0
 
@@ -563,15 +765,41 @@ def check_change(root, base, head_tree, names, renames=None, out=None, base_tree
                 base_tree = Path(temporary) / 'base'
                 base_tree.mkdir(exist_ok=True)
         if names:
-            new, existing = new_problems(base_tree, head_tree, names, renames,
-                                         function_renames(root, base, head_tree))
+            new, existing, unproto, unproto_existing = split_change(
+                base_tree, head_tree, names, renames, function_renames(root, base, head_tree))
             void = void_pointer_stale(base_tree, head_tree, names, renames)
         else:
-            new, existing, void = [], [], ()
-        code = report(new, existing, out, void, fail_void)
+            new, existing, unproto, unproto_existing, void = [], [], [], [], ()
+        code = report(new, existing, out, void, fail_void, unproto, unproto_existing)
         if data:
             code |= check_data(root, head_tree, base_tree, out)
     return code
+
+
+EMPTY_PARENTHESES = re.compile(r'\b([A-Za-z_]\w*)\s*\(\s*\)\s*;')
+
+
+def unprototyped_census(root):
+    """Every declaration site of the tree with the kind `unprototyped` (agreeing or not otherwise), in file order."""
+    root = Path(root)
+    names = set()
+    for rel in data_files(root):
+        text = (root / rel).read_text(errors='replace')
+        if '()' in text.replace(' ', ''):
+            names.update(EMPTY_PARENTHESES.findall(C.strip_comments(text)))
+    _, _, sites = scan_sites(root, names - C.STOP)
+    return sorted((s for found in sites.values() for s in found if 'unprototyped' in s['kinds']),
+                  key=lambda s: (s['file'], s['line']))
+
+
+def print_unprototyped_census(root):
+    found = unprototyped_census(root)
+    for s in found:
+        print(f"{s['file']}:{s['line']}\t{s['name']}\t{s['declared']}\t{s['expected']}\t{s['expected_at']}\t"
+              f"{show_kinds(s['kinds'])}")
+    print(f'unprototyped declarations: {len(found)} sites of {len({s["name"] for s in found})} names '
+          f'({sum(1 for s in found if s["kinds"] != {"unprototyped"})} also disagree otherwise)')
+    return 0
 
 
 def main(argv=None):
@@ -587,11 +815,16 @@ def main(argv=None):
     parser.add_argument('--data-census', action='store_true',
                         help='no BASE: list every data name with disagreeing declarations in --root, write '
                              'build/decl_data.tsv and print the top names')
+    parser.add_argument('--unprototyped-census', action='store_true',
+                        help='no BASE: list every declaration of the tree with empty parentheses whose reference '
+                             'has parameters (kind unprototyped) and print the count')
     parser.add_argument('--names', help='comma-separated function names instead of the BASE..HEAD diff')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.data_census:
         return print_data_census(root)
+    if args.unprototyped_census:
+        return print_unprototyped_census(root)
     if not args.base:
         parser.error('BASE is required unless --data-census')
     with tempfile.TemporaryDirectory(prefix='decl_agreement.') as temporary:

@@ -95,35 +95,14 @@ typedef struct Row_8194CD5C_S_8002455C_2 {
 } Row_8194CD5C_S_8002455C_2;
 
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Row_8194CD5C_InputVector;
-
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Row_8194CD5C_OutputVector;
-
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
 #ifndef NULL
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 w;
-} Row_8194CF00_WordQuad;
-
 typedef struct TexturedOffsetObjectBody {
     struct ThreeWayTargetSpellBody *owner;
-    Row_8194CF00_WordQuad transform;
-    Row_8194CF00_WordQuad source_offset;
+    MATRIX transform;
     u16 unk_24;
     u16 unk_26;
     u8 pad_28[0x4];
@@ -151,8 +130,7 @@ typedef struct EffectWithEndpointsBody {
     s32 step_x;
     s32 step_y;
     s32 step_z;
-    Row_8194CF00_WordQuad transform;
-    Row_8194CF00_WordQuad source_offset;
+    MATRIX transform;
     u8 pad_6C[0x8];
     s16 ticks;
     s16 phase;
@@ -206,13 +184,6 @@ typedef struct Row_8194D354_S_80024B54_1 {
 
 
 
-
-typedef struct Row_8194D354_S_80024B54_9 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} Row_8194D354_S_80024B54_9;   /* temp_a2 in func_80024B54 */
 
 /* Updates a three-way effect, selects its target, and animates the target color. */
 void register_node(void *, void *);

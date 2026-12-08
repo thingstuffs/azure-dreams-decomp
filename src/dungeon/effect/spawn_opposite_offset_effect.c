@@ -31,7 +31,7 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
     source = source_data;
     direction_bits >>= 9;
     direction = direction_bits & 7;
-    effect = (ObjectNodeHeader *)allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         motion = effect->position;
         sprite = effect->sprite;
