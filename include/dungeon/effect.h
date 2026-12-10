@@ -1,6 +1,7 @@
 #ifndef DUNGEON_EFFECT_H
 #define DUNGEON_EFFECT_H
 struct OrbitingTeleportEffectBody;
+struct TargetTrackingBody;
 
 /* Function contracts owned by src/dungeon/effect/ (decision 74; maintained by tools/headers). */
 #include "common.h"
@@ -117,7 +118,7 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg);
 void set_ground_item_value_at_tile(s16 x, s16 y, s16 value);
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_sound);
 s32 take_map_item_slot(ActorRecord *object, s16 slot);
-void update_target_tracking_and_transition(void *tracker);
+void update_target_tracking_and_transition(struct TargetTrackingBody *tracker);
 
 struct ActorValuePopupBody;
 void update_anchored_fading_effect(struct ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

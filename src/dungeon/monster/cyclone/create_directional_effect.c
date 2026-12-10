@@ -24,32 +24,27 @@ typedef struct {
 
 #include "dungeon/monster/cyclone.h"
 
-typedef struct {
-    ObjectNodeHeader header;
-    FuncTail tail;
-} FuncTemp;
-
 struct SpriteFrameState;
 
 /* Creates a directional effect and initializes its sprite and offset position. */
 s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, SpriteFrameState *render_source) {
-    FuncTemp *effect;
+    ObjectNodeHeader *effect;
     FuncTail *direction_state;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     s16 angle;
     s32 biased_angle;
 
-    effect = (FuncTemp *)allocate_flagged_object_node(0x312);
+    effect = allocate_flagged_object_node(0x312);
     if (effect != NULL) {
-        effect->header.update_callback = &D_801751C4;
-        register_node(&effect->header, project_sprite_chain);
+        effect->update_callback = &D_801751C4;
+        register_node(effect, project_sprite_chain);
         angle = body->facing;
-        direction_state = &effect->tail;
+        direction_state = NODE_BODY(effect);
         biased_angle = angle;
         direction_state->direction_index = (s16) (((angle % 4096) << 0x10) >> 0x19);
         direction_state->base_clut = body->unk_B0.halves.low;
-        sprite = effect->header.sprite;
+        sprite = effect->sprite;
         sprite->animation_resource = render_source->animation_resource;
         sprite->flags |= 0x100;
         sprite->clut = direction_state->base_clut + ((direction_state->direction_index + 6) % 8);
@@ -60,7 +55,7 @@ s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, Sprit
         sprite->flags |= 0xC;
         sprite->tpage_abr |= 0x20;
         select_sprite_entry(sprite, 0x30, 0);
-        motion = effect->header.position;
+        motion = effect->position;
         *(FuncArg1 *)motion = *initial_motion;
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;

@@ -5,7 +5,6 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "records/Rec_func_8008F074_arg0.h"
 #include "shared/vector.h"
 #include "engine/node.h"
 #include "town/scene/list_setup.h"
@@ -25,8 +24,7 @@ struct Elem;
 
 
 /* Initialize the object and create a positioned visual child linked to it. */
-void initialize_actor_with_visual_child(void *object_arg, ObjectPosition *placement, SpriteFrameState *resource_context) {
-    Rec_func_8008F074_arg0 *object = object_arg;
+void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *placement, SpriteFrameState *resource_context) {
     ObjectPosition *position = placement;
     ObjectNodeHeader *child;
     BoundedMovementObject *child_data;
@@ -34,14 +32,14 @@ void initialize_actor_with_visual_child(void *object_arg, ObjectPosition *placem
     ObjectPosition *child_position;
 
     NODE_HEADER(object)->update_callback = advance_actor_state_nearby_activation;
-    object->unk_50 = 0;
+    object->state_callback.as_s32 = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
     position->x.v = 0x0F200000;
     position->y.v = 0x02600000;
     position->z.v = 0;
     init_scene_node_mode_1(object, position, &nearby_activation_actor_bounds[0]);
     select_record_entry_and_value(resource_context, &nearby_activation_actor_sprite_sources[0], 0);
-    object->unk_48 = D_800D237C[0];
+    object->creation_argument = D_800D237C[0];
     child = allocate_flagged_object_node(0x136);
     if (child != 0) {
         child_data = NODE_BODY(child);

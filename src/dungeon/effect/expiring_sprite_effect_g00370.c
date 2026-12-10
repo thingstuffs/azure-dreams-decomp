@@ -98,7 +98,7 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPositi
 
             delta = 0xE0E0E0;
                         /*A*/
-            create_offset_sprite_effect((void *)((s8 *)effect - 0x20), delta, 0, 0, emit_offset >> 0x10, (s16) index);
+            create_offset_sprite_effect(NODE_HEADER(effect), delta, 0, 0, emit_offset >> 0x10, (s16) index);
             delta = -0x40000;
             emit_offset += delta;
             index += 1;

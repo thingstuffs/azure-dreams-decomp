@@ -29,11 +29,11 @@ void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, Obje
     remaining_ticks = effect->remaining_ticks - 1;
     effect->remaining_ticks = remaining_ticks;
     if ((remaining_ticks << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
     if (animation->flags & 0x8000) {
-        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

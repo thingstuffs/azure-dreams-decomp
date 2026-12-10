@@ -25,10 +25,6 @@ typedef struct TintedSpriteEffectBody {
 
 #include "records/Rec_D_80082E80.h"
 
-typedef struct T_801741A0_S_801741A0_0_pre {
-    u16 unk_00;
-} T_801741A0_S_801741A0_0_pre;   /* the 0x2 bytes before arg0 in func_801741A0, addressed as arg0[-1] */
-
 typedef struct AngularOffsetEffectBody {
     u8 red;
     u8 green;

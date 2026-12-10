@@ -21,7 +21,7 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         held_scale = scale;
-        effect->update_callback = (void *)&tick_colored_linear_effect;
+        effect->update_callback = tick_colored_linear_effect;
         effect->position->x.w.i =
             (s16) (source->position->x.w.i + offset_x);
         effect->position->y.w.i =

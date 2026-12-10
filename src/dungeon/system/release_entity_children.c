@@ -7,7 +7,7 @@
 #include "dungeon/menu/state.h"
 #include "engine/menu.h"
 
-extern void remove_selection_child_object();
+extern void remove_selection_child_object(ObjectNodeHeader *object);
 
 /* Processes entity fields and copies its string for selected type and state values. */
 void release_entity_children(ItemViewBody *entity) {

@@ -53,9 +53,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     SpriteSourceEntry *template_data = fading_sprite_entries;
 
     {
-        actor = effect->owner;
+        actor = effect->spell.caster;
         original_count = (u16)effect->ticks_left;
-        state = effect->state;
+        state = effect->spell.phase;
         count = original_count - 1;
     }
     actor_data = NODE_HEADER(actor)->sprite;
@@ -63,7 +63,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
 
     effect->ticks_left = count;
     if (state > 0) {
-        actor = effect->owner;
+        actor = effect->spell.caster;
         switch (state) {
         case 1:
             original_count = (s16)count;
@@ -126,14 +126,14 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     }
 
     {
-        s32 mode = effect->state;
+        s32 mode = effect->spell.phase;
         switch (mode) {
         case 0:
         {
             void *target;
             s32 delta_x;
             s32 abs_y;
-            if ((*effect->animation_flags & 0x80) != 0) {
+            if ((*effect->spell.context & 0x80) != 0) {
                 if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
                     offset.vy = 0;
                     offset.vx = 0;
@@ -149,7 +149,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     render_data = NODE_HEADER(target)->sprite;
                     if ((render_data->flags & 0x8000) != 0) {
                         if ((((SpriteFrameState *)context_arg)->flags & 0x8000) != 0) {
-                            effect->state = 240;
+                            effect->spell.phase = 240;
                             return;
                         }
                     }
@@ -206,7 +206,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 }
                 effect->frame = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                effect->state++;
+                effect->spell.phase++;
                 return;
             }
             break;
@@ -227,7 +227,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             }
             if (effect->ticks_left <= 0 && (s16)effect->frame == 7) {
                 effect->ticks_left = 8;
-                effect->state++;
+                effect->spell.phase++;
                 return;
             }
             break;
@@ -258,21 +258,21 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             }
             if (effect->ticks_left <= 0) {
                 if (actor->target != 0) {
-                    effect->state = 240;
+                    effect->spell.phase = 240;
                     return;
                 }
-                unlink_node((u8 *)effect - 32);
-                effect->state = 255;
+                unlink_node(NODE_HEADER(effect));
+                effect->spell.phase = 255;
                 return;
             }
             break;
         }
 
         case 240:
-            unlink_node((u8 *)effect - 32);
+            unlink_node(NODE_HEADER(effect));
             effect->ticks_left = 10;
             initialize_timed_motion_step(8, 16);
-            effect->state++;
+            effect->spell.phase++;
             return;
 
         case 241:
@@ -283,8 +283,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             }
             if (effect->ticks_left > 0)
                 break;
-            unlink_node((u8 *)effect - 32);
-            effect->state = 255;
+            unlink_node(NODE_HEADER(effect));
+            effect->spell.phase = 255;
             return;
 
         case 255:
@@ -296,7 +296,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 return;
             } else {
                 effect->ticks_left = 10;
-                effect->state++;
+                effect->spell.phase++;
                 return;
             }
         }

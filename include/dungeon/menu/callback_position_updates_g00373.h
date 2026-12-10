@@ -5,6 +5,7 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/object_node.h"
+#include "shared/menu_display.h"
 
 typedef struct MenuLinkEntry {
     s32 field0;
@@ -37,15 +38,8 @@ typedef struct S_800DC724_1 {
 
 typedef struct S_800DC724_2 {
     u8 pad_00[0x4];
-    void * unk_04;
+    MenuDisplayBlock * unk_04;
 } S_800DC724_2;
-
-/* holder in slide_menu_cursor_to_index */
-typedef struct S_800DC724_3 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800DC724_3;
 
 typedef struct S_800DC82C_0 {
     u8 pad_00[0x38];
@@ -56,10 +50,6 @@ typedef struct S_800DC82C_0 {
     s32 unk_5C;
 } S_800DC82C_0;
 
-typedef struct S_800DC888_0 {
-    u8 pad_00[0x38];
-    s32 * unk_38;
-} S_800DC888_0;
 
 typedef void (*FinalFunc)(void *);
 

@@ -14,7 +14,7 @@ extern char D_8001C8DC[];
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles
  * IDs 18/19 directly and 52 through 54 as milestone awards, with a default fallback.
  */
-char *select_string_selector_state_flags(s32 unused_0, s32 unused_1, s32 string_selector)
+char *select_string_selector_state_flags(struct TownObjectSet *unused_0, s32 unused_1, s32 string_selector)
 {
     s32 selector = string_selector;
 

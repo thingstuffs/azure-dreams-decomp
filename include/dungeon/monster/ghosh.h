@@ -54,11 +54,6 @@ typedef struct ConditionalSourceEffectBody {
     s32 acceleration_z;
 } ConditionalSourceEffectBody;
 
-typedef struct ConditionalSourceEffectNode {
-    ObjectNodeHeader header;
-    ConditionalSourceEffectBody body;
-} ConditionalSourceEffectNode;
-
 extern ObjectNodeHeader *ghosh_scripted_actor;
 
 extern ObjectNodeHeader *ghosh_pulunpa_node;
@@ -183,7 +178,7 @@ extern u8 D_8016EEBC[];
 extern u8 D_80171CC0[];
 extern u8 D_80171E60[];
 extern s32 D_801723D0;
-extern ActorCallback ghosh_action_handlers[];
+extern ActorActionHandler ghosh_action_handlers[];
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);

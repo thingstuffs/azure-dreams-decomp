@@ -15,7 +15,8 @@ are measured against: a lane root's first commit, or the master commit a candida
    that changes a file fails here, names the file, and the file is restored: a generated file edited by hand is
    overwritten by the landing, so a check that passed on the hand edit proves nothing;
 3. cheap gates: readability debt (refusals must be exactly rows of --accept-rises), unions, prototypes, bridge rows,
-   ledger integrity, row database, source layout, declaration agreement, evidence values, retail text, public
+   ledger integrity, row database, source layout, declaration agreement (and, report-only, the coverage of standing
+   disagreements by floor rows or --covered-disagreements rows), evidence values, retail text, public
    ledgers, the landing's own debt counter and privacy scrub, new ledger files, the publish scan of changed files
    against BASE's versions, lane-local tokens in added lines, then --extra-gates (commands kept outside the tree);
 4. unit tests: the landing's default modules plus the tests of every changed tool;
@@ -108,6 +109,18 @@ class StepSkip(Exception):
 def last_line(text):
     lines = [l for l in (text or '').splitlines() if l.strip()]
     return lines[-1].strip() if lines else ''
+
+
+def first_row_problem(log_text):
+    """The first problem of a failed row database check's log: the exception when it crashed, else its first output
+    line that is neither an OK line nor the closing count."""
+    out, _, err = log_text.partition('\n--- stderr\n')
+    if 'Traceback' in err:
+        return last_line(err)
+    for line in out.splitlines():
+        if line.strip() and not re.match(r'(decoded registry OK|row database OK|\d+ problems$)', line.strip()):
+            return line.strip()
+    return last_line(err) or last_line(out)
 
 
 def status_paths(root, paths=LANDING_PATHS):
@@ -425,7 +438,18 @@ class Preflight:
                                           '--fail-new'])
 
     def step_row_db(self):
-        return self.checked('row-db', ['tools/row_db.py', 'check'], ok=lambda out, err: 'OK' in out)
+        try:
+            return self.checked('row-db', ['tools/row_db.py', 'check'], ok=lambda out, err: 'OK' in out)
+        except StepFailure as exc:
+            # the check's last line is only a count ("2 problems") or an exception: name the first problem, and keep
+            # what the row layout read (a collision can come from a ledger another process was writing)
+            log = self.tmp/'row-db.log'
+            text = log.read_text() if log.is_file() else ''
+            first = first_row_problem(text)
+            _, out, err = self.tool('tools/lint/row_layout_state.py', '--root', str(self.root))
+            log.write_text(text + '\n--- row layout state\n' + out + (err and '\n--- stderr\n' + err))
+            reread = next((l for l in out.splitlines() if l.startswith('re-read: ')), '')
+            raise StepFailure('first: %s; %s%s' % (first, exc, ('; layout ' + reread) if reread else '')) from None
 
     def step_source_layout(self):
         return self.checked('source-layout', ['tools/source_layout.py', '--root', str(self.root), 'check'],
@@ -434,6 +458,16 @@ class Preflight:
     def step_decl_agreement(self):
         return self.checked('decl-agreement', ['tools/lint/decl_agreement.py', self.base, '--root', str(self.root),
                                                '--fail-new'])
+
+    def step_decl_coverage(self):
+        """Report-only: every declaration of the tree that disagrees with its definition and that no prototype-floor
+        row of its name and no --covered-disagreements row writes down (UNCOVERED DISAGREEMENT); the count line is
+        the step's reason, the full table build/preflight/logs/disagreement_coverage.tsv."""
+        argv = ['tools/lint/decl_agreement.py', '--disagreement-coverage', '--root', str(self.root),
+                '--out', str(self.tmp/'disagreement_coverage.tsv')]
+        for path in getattr(self.args, 'covered_disagreements', None) or ():
+            argv += ['--covered', str(Path(path).resolve())]
+        return self.checked('decl-coverage', argv)
 
     def step_evidence_values(self):
         return self.checked('evidence-values', ['tools/lint/evidence_values.py', self.base, '--root', str(self.root)])
@@ -617,7 +651,7 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('decl-agreement', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
+             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))
 
@@ -700,6 +734,9 @@ def main(argv=None):
     p.add_argument('--allow-ledger', action='append', default=[], help='prefix of a new ledger file the batch may add')
     p.add_argument('--build', choices=('auto', 'require', 'skip'), default='auto')
     p.add_argument('--extra-gates', help='JSON list of {"name","argv"[,"timeout"]} run after the cheap gates')
+    p.add_argument('--covered-disagreements', action='append', default=[], metavar='TSV',
+                   help='holds or accept TSV whose rows write down a standing declaration disagreement (the '
+                        'report-only decl-coverage step; repeatable)')
     p.add_argument('--receipt')
     p.add_argument('--keep-going', action='store_true', help='run every step and report every failure')
     p.add_argument('--regenerate', action='store_true',

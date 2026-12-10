@@ -1,52 +1,32 @@
 #include "engine/window/cursor_source.h"
 #include "common.h"
+#include "engine/message.h"
+#include "engine/window/choice_info.h"
 #include "slus/window_choice_data.h"
 #include "engine/window/cursor_init.h"
 #include "records/Rec_D_80081FDC.h"
 
-
-typedef struct S_func_8003666C_0 {
-    WindowCursorSource source;
-    u8 pad_28[0x25];
-    u8 unk_4D;
-    u8 pad_4E[0x1A];
-    void (*unk_68)(struct Object *, void *, void *);
-    u8 pad_6C[0x8];
-    void *unk_74;
-} S_func_8003666C_0;
-
-typedef struct S_func_8003666C_1 {
-    u8 pad_00[0x22];
-    s16 unk_22;
-    u8 pad_24[0x2];
-    u8 unk_26;
-    u8 unk_27;
-    u8 pad_28[0x58];
-    void *unk_80;
-} S_func_8003666C_1;
-
-
 /* Copies the marker, applies the position offset, and installs the next callback. */
-void init_menu_choice_wide(S_func_8003666C_0 *state) {
-    S_func_8003666C_1 *layout;
+void init_menu_choice_wide(WindowOverlayBody *state) {
+    MessageWindow *message;
     s32 center_offset;
     u8 marker;
     s32 position;
     s16 doubled_position;
 
-    layout = state->unk_74;
-    marker = layout->unk_27;
-    position = layout->unk_22;
-    center_offset = ((layout->unk_26 + 1) >> 1) - 1;
+    message = state->message;
+    marker = message->choice_selection;
+    position = message->row;
+    center_offset = ((message->choice_count + 1) >> 1) - 1;
     position = (s16)(position - center_offset);
     doubled_position = (s16) (position * 2);
-    state->unk_4D = marker;
+    state->cursor_index = marker;
     init_cursor_sprite_object(
         &menu_choice_cursor_storage,
         &menu_choice_display_data,
         &state->source,
         1,
         doubled_position,
-        ((S_func_8003666C_1 *) state->unk_74)->unk_80);
-    state->unk_68 = handle_two_column_menu_input;
+        state->message->controller);
+    state->handler = handle_two_column_menu_input;
 }

@@ -48,7 +48,7 @@ extern u8 hikewne_item_use_direction_frames[];
 extern u8 hikewne_motion_frame_set[];
 extern u8 hikewne_sleep_transition_direction_frames[];
 
-extern ActorCallback hikewne_behavior_handlers[];
+extern ActorActionHandler hikewne_behavior_handlers[];
 extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
 
 void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);

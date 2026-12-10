@@ -136,7 +136,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     u8 actor_kind;
     u8 current_kind;
     void *nearby_object;
-    S_812A524C_34 *nearby_tile;
+    SpriteFrameState *nearby_tile;
     ActorRecord *facing_actor;
 
     facing_map_src = &kewne_uncached_anchor_facing_remap;
@@ -211,8 +211,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     if (actor_in->unk_B8 == 0) {
                         if (!(actor_in->unk_B0.value & 0x20)) {
                             event_1 = &reference_tile_object;
-                            if ((*(u16 *)&event_1->tile_x == 0x519)
-                                || (*(u16 *)&event_1->tile_x == 0x619)) {
+                            if ((SPRITE_TILE_PAIR(event_1) == 0x519)
+                                || (SPRITE_TILE_PAIR(event_1) == 0x619)) {
                                 event_x_1 = event_1->tile_x;
                                 if (((event_x_1 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                     if (((event_1->tile_y << 6) + 0x20) == view_reference_entity.y.w.i) {
@@ -243,8 +243,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         if (actor_in->unk_B8 == 0) {
                             if (!(actor_in->unk_B0.value & 0x4000)) {
                                 event_2 = &reference_tile_object;
-                                if ((*(u16 *)&event_2->tile_x == 0x2B2D)
-                                    || (*(u16 *)&event_2->tile_x == 0x2C2D)) {
+                                if ((SPRITE_TILE_PAIR(event_2) == 0x2B2D)
+                                    || (SPRITE_TILE_PAIR(event_2) == 0x2C2D)) {
                                     event_x_2 = event_2->tile_x;
                                     if (((event_x_2 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                         if (((event_2->tile_y << 6) + 0x20)
@@ -270,7 +270,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                             if (actor_in->unk_B8 == 0) {
                                 if (!(actor_in->unk_B0.value & 0x200)
                                     && (event_3 = &reference_tile_object,
-                                        ((u32) (*(u16 *)&event_3->tile_x - 0xB36) < 2U))
+                                        ((u32) (SPRITE_TILE_PAIR(event_3) - 0xB36) < 2U))
                                     && (position_3 = &view_reference_entity,
                                         event_x_3 = event_3->tile_x,
                                         (((event_x_3 <<= 6) + 0x20) == position_3->x.w.i))
@@ -286,7 +286,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                 if (actor_in->unk_B8 == 0) {
                                     if (!(actor_in->unk_B0.value & 0x8000)
                                         && (event_4 = &reference_tile_object,
-                                            ((u32) (*(u16 *)&event_4->tile_x - 0x1236) < 2U))
+                                            ((u32) (SPRITE_TILE_PAIR(event_4) - 0x1236) < 2U))
                                         && (position_4 = &view_reference_entity,
                                             event_x_4 = event_4->tile_x,
                                             (((event_x_4 <<= 6) + 0x20) == position_4->x.w.i))
@@ -302,7 +302,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     if (actor_in->unk_B8 == 0) {
                                         if (!(actor_in->unk_B0.value & 2)) {
                                             event_5 = &reference_tile_object;
-                                            if ((u32) (*(u16 *)&event_5->tile_x - 0x1D07) < 2U) {
+                                            if ((u32) (SPRITE_TILE_PAIR(event_5) - 0x1D07) < 2U) {
                                                 event_x_5 = event_5->tile_x;
                                                 if (((event_x_5 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                                     if (((event_5->tile_y << 6) + 0x20)
@@ -329,7 +329,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                         if (actor_in->unk_B8 == 0) {
                                             if (!(actor_in->unk_B0.value & 4)) {
                                                 event_6 = &reference_tile_object;
-                                                if ((u32) (*(u16 *)&event_6->tile_x - 0x291E) < 3U) {
+                                                if ((u32) (SPRITE_TILE_PAIR(event_6) - 0x291E) < 3U) {
                                                     event_x_6 = event_6->tile_x;
                                                     if (((event_x_6 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                                         if (((event_6->tile_y << 6) + 0x20)
@@ -416,7 +416,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         if (actor_in->unk_B8 == 0) {
                                                             if (!(actor_in->unk_B0.value & 0x40)
                                                                 && (event_7 = &reference_tile_object,
-                                                                    ((u32) (*(u16 *)&event_7->tile_x
+                                                                    ((u32) (SPRITE_TILE_PAIR(event_7)
                                                                 - 0x161C) < 7U))
                                                                 && (position_7 = &view_reference_entity,
                                                                     event_x_7 =
@@ -435,7 +435,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             if (actor_in->unk_B8 == 0) {
                                                                 if (!(actor_in->unk_B0.value & 0x400)
                                                                     && (event_8 = &reference_tile_object,
-                                                                        ((u32) (*(u16 *)&event_8->tile_x
+                                                                        ((u32) (SPRITE_TILE_PAIR(event_8)
                                                                     - 0x2036) < 2U))
                                                                     && (position_8 = &view_reference_entity,
                                                                         event_x_8 =
@@ -508,7 +508,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                         if (actor_in->unk_B8 == 0) {
                                                                             if (!(actor_in->unk_B0.value & 0x2000)
                                                                                 && (event_11 = &reference_tile_object,
-                                                                                    ((u32) (*(u16 *)&event_11->tile_x
+                                                                                    ((u32) (SPRITE_TILE_PAIR(event_11)
                                                                                 - 0x121C) < 7U))
                                                                                 && (position_11 = &view_reference_entity,
                                                                                     event_x_9 =
@@ -539,17 +539,17 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                     if (((S_812A524C_5 *)(&scripted_status_target))->unk_00
                                                                                         != NULL) {
                                                                                         nearby_tile =
-                                                                                            ((S_812A524C_40 *)(((S_812A524C_5 *)(&scripted_status_target))->unk_00))->unk_0C;
+                                                                                            ((ObjectNodeHeader *)(((S_812A524C_5 *)(&scripted_status_target))->unk_00))->sprite;
                                                                                         nearby_event = &reference_tile_object;
                                                                                         event_x = nearby_event->tile_x;
                                                                                         distance_x =
-                                                                                            event_x - nearby_tile->unk_24;
+                                                                                            event_x - nearby_tile->tile_x;
                                                                                         distance_x = abs(distance_x);
                                                                                         if (distance_x < 4) {
                                                                                             event_y =
                                                                                                 nearby_event->tile_y;
                                                                                             distance_y =
-                                                                                                event_y - nearby_tile->unk_25;
+                                                                                                event_y - nearby_tile->tile_y;
                                                                                             distance_y =
                                                                                                 abs(distance_y);
                                                                                             if (distance_y < 4) {
@@ -663,7 +663,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             if (moving_flags & 0x40000) {
                 if (!(sprite->flags & 0x40)
                     && (sprite->frameTable == &kewne_uncached_frame_set_1)) {
-                    if ((*(u16 *)&sprite->frame_index) == 0x100) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                         actor_in->unk_9E = 0U;
                         actor_in->unk_A0.value = 0;
                     }
@@ -745,7 +745,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             } else {
                 if (!(sprite->flags & 0x40)
                     && (sprite->frameTable == &kewne_uncached_frame_set_1)) {
-                    if ((*(u16 *)&sprite->frame_index) == 0x100) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                         actor_in->unk_9E = 0U;
                         actor_in->unk_A0.value = 0;
                     }

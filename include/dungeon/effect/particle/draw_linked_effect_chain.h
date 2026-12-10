@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_19C088C_H
 #include "shared/vector.h"
 #include "common.h"
+#include "engine/node/registration.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "m2c_compat.h"
@@ -41,10 +42,6 @@ typedef struct Row_819A0FC0_S_func_819A0FC0_1 {
     s8 unk_0D;
     s8 unk_0E;
 } Row_819A0FC0_S_func_819A0FC0_1;
-
-typedef struct Row_819A0FC0_S_func_819A0FC0_2 {
-    u16 unk_00;
-} Row_819A0FC0_S_func_819A0FC0_2;
 
 /* Decrement the count, update the object angle and components, and flag completion. */
 typedef struct Row_819A1450_S_819A1450_4 {
@@ -147,7 +144,6 @@ typedef struct Row_819A1654_Blob24 {
 } __attribute__((packed)) Row_819A1654_Blob24;
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);

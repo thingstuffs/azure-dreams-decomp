@@ -11,16 +11,6 @@
 #include "shared/dungeon_projectile_views.h"
 #include "engine/menu.h"
 
-/* arg1 in create_item_object_at */
-typedef struct S_800A027C_3 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800A027C_3;
-
 typedef struct S_800A027C_5 {
     u8 unk_00;
     u8 unk_01;

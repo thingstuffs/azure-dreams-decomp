@@ -2,19 +2,13 @@
 #include "m2c_compat.h"
 
 #include "engine/script/vm.h"
+#include "engine/message.h"
 #include "slus.h"
 
-typedef struct S_80039A88_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    u8 pad_14[0x8];
-    s32 unk_1C;
-} S_80039A88_0;   /* arg0 in script_wait_sound_idle */
-
 /* Opcode 0x56: Wait while the sound status is nonzero. */
-void script_wait_sound_idle(S_80039A88_0 *state) {
+void script_wait_sound_idle(MessageWindow *window) {
     if (read_sound_mode_blocking_status(4) != 0) {
-        state->unk_10 = 0;
-        state->unk_1C = (s32) (state->unk_1C - 1);
+        window->message_handler = 0;
+        window->cursor = window->cursor - 1;
     }
 }

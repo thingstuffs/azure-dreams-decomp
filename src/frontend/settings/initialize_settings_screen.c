@@ -26,7 +26,6 @@ static inline void sol9_copy8(void *dst, const void *src, s32 ignored_size) {
     (void)ignored_size;
 }
 
-extern s32 volume_slider_levels[3];
 
 /* Initializes the settings screen palette, labels, panels, and sliders. */
 void initialize_settings_screen(void) {

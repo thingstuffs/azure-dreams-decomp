@@ -5,7 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 
-extern GameWork g_game_work;
 
 /* Adds a draw-mode primitive for the texture page at (448, 256) to the ordering table. */
 void queue_unwindowed_texture_draw_mode(s32 ot_index)

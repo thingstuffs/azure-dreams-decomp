@@ -442,7 +442,7 @@ void fade_and_spin_sprite_until_expired(void *effect, s32 unused, void *packet)
     *((u8 *)effect + 0x84) -= 1;
     *(u16 *)((u8 *)packet + 0x1A) += *(u16 *)((u8 *)effect + 0x44);
     if (*(s16 *)((u8 *)effect + 0x38) <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -450,7 +450,7 @@ void fade_and_spin_sprite_until_expired(void *effect, s32 unused, void *packet)
 
 
 /* Advances a timed visual update and sets completion flags when the countdown expires. */
-void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, s32 unused, SpriteFrameState *visual)
+void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
     s16 countdown;
     s32 step_index;
@@ -773,7 +773,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                         effect_data_m = NODE_BODY(effect_obj);
                         effect_data_m->ticks_left = 20;
                         effect_data_m->duration = 20;
-                        effect_obj->update_callback = (void *)pulse_timed_visual_brightness;
+                        effect_obj->update_callback = pulse_timed_visual_brightness;
                         register_node(effect_obj, project_sprite_chain);
                         sprite = effect_obj->sprite;
                         world_pos = &view_reference_entity;
@@ -885,8 +885,8 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data->colors[1].word = effect_data->initial_colors[1].word;
                     effect_data->colors[2].word = effect_data->initial_colors[2].word;
                     effect_data->colors[3].word = effect_data->initial_colors[3].word;
-                    effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, (void *)draw);
+                    effect_obj->update_callback = fade_timed_quad_vertices;
+                    register_node(effect_obj, draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
@@ -937,8 +937,8 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data->colors[1].word = effect_data->initial_colors[1].word;
                     effect_data->colors[2].word = effect_data->initial_colors[2].word;
                     effect_data->colors[3].word = effect_data->initial_colors[3].word;
-                    effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, (void *)draw);
+                    effect_obj->update_callback = fade_timed_quad_vertices;
+                    register_node(effect_obj, draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
@@ -987,8 +987,8 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data_m->colors[1].word = effect_data_m->initial_colors[1].word;
                     effect_data_m->colors[2].word = effect_data_m->initial_colors[2].word;
                     effect_data_m->colors[3].word = effect_data_m->initial_colors[3].word;
-                    effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, (void *)draw);
+                    effect_obj->update_callback = fade_timed_quad_vertices;
+                    register_node(effect_obj, draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;

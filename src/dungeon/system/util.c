@@ -351,7 +351,7 @@ void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
 /* Set the object data pointer and increment the global state counter. */
 void create_timed_status_object(void) {
 
-    ((s32 **)allocate_flagged_object_node(0))[4] = &D_800A5D5C;
+    allocate_flagged_object_node(0)->update_callback = &D_800A5D5C;
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }
 #include "shared/entity.h"

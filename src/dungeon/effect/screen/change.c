@@ -526,7 +526,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
     s32 shifted;
     s32 value;
     s32 step;
-    u8 *base;
+    ObjectNodeHeader *base;
     u16 *tableA;
 
     coord = coordArg;
@@ -535,7 +535,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         s32 f;
         u32 nc;
 
-        base = (u8 *)a - 0x20;
+        base = NODE_HEADER(a);
         if ((a->flags1c & ACTOR_CONFUSED) != 0 && ((f = a->flags14) & 0x80000000) == 0) {
             f |= 0x80000000;
             a->flags14 = f;
@@ -544,7 +544,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
             a->facing = nc;
         }
     }
-    base = (u8 *)a - 0x20;
+    base = NODE_HEADER(a);
     shifted = coord >> 8;
     tableA = direction_x_offsets;
     off = shifted & 0xE;

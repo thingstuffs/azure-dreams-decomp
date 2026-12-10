@@ -11,7 +11,6 @@
  * S_80081498: next ptr @0x0, a pointer field @0x10, a 16-bit flags field
  * @0x1E. card_boot_chooser_node is accessed via %hi/%lo (not $gp), so declare it with
  * a size well past the -G8 small-data threshold. */
-typedef CardChooser Node8002BB08;
 
 
 /* ((u8 *)&D_80082E60): shared global state struct; only the flags byte at offset 0xF
@@ -22,14 +21,14 @@ typedef CardChooser Node8002BB08;
 
 
 /* Create or reset the shared node and initialize its request and mode. */
-Node8002BB08 *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) {
-    Node8002BB08 *node = &card_boot_chooser_node;
+CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) {
+    CardChooser *node = &card_boot_chooser_node;
     void *node_data = NODE_BODY(node);
 
     if (find_active_list_node(node) == 0) {
-        node = initialize_scene_object_in_buffer(0, node, 25);
+        node = (CardChooser *)initialize_scene_object_in_buffer(0, node, 25);
     } else {
-        card_boot_destroy_card_chooser(node);
+        card_boot_destroy_card_chooser(&node->header);
         node->header.flags &= 0x7FFF;
         bzero(node_data, 0x44);
     }

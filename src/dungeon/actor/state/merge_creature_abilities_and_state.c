@@ -128,53 +128,17 @@ typedef struct S_800277F4_8 {
     s32 unk_54;
 } S_800277F4_8;
 
-typedef struct S_800277F4_9 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-} S_800277F4_9;
-
-typedef struct S_800277F4_10 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-} S_800277F4_10;
-
-typedef struct S_800277F4_11 {
-    u8 pad_00[0xA];
-    u8 unk_0A;
-} S_800277F4_11;
-
-typedef struct S_800277F4_12 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-    u8 pad_09[0x1];
-    u8 unk_0A;
-} S_800277F4_12;
-
 typedef struct S_800277F4_13 {
     u8 unk_00;
     u8 pad_01[0x1];
     u8 unk_02;
 } S_800277F4_13;
 
-typedef struct S_800277F4_14 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-    u8 pad_09[0x1];
-    u8 unk_0A;
-} S_800277F4_14;   /* fallback_source in merge_creature_abilities_and_state */
-
 typedef struct S_800277F4_15 {
     u8 unk_00;
     u8 pad_01[0x1];
     s8 unk_02;
 } S_800277F4_15;
-
-typedef struct S_800277F4_16 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-    u8 pad_09[0x1];
-    u8 unk_0A;
-} S_800277F4_16;
 
 typedef struct S_800277F4_17 {
     u8 pad_00[0xD0];
@@ -419,7 +383,7 @@ merge_donor_primary:
             }
             ability_index = scan_index >> 1;
             ability_offset = ability_index * 3;
-            if ((((S_800277F4_9 *)((source + ability_offset)))->unk_08 != 0)
+            if ((((ActorAbility *)((source + ability_offset) + 8))->id != 0)
                 && (*((source_side * 3) + ((u8 *)result_seen) + ability_index) == 0)) {
                 other = donor;
                 if (source_side != 0) {
@@ -429,7 +393,7 @@ merge_donor_primary:
                 if (source_side == 0) {
                     key_source = result;
                 }
-                merge_key = ((S_800277F4_10 *)((key_source + ability_offset)))->unk_08;
+                merge_key = ((ActorAbility *)((key_source + ability_offset) + 8))->id;
                 other_match = find_slot_by_item_group((ActorRecord *)other, merge_key);
                 if (other_match >= 0) {
                     other_data = (u8 *)result_seen;
@@ -450,19 +414,19 @@ merge_donor_primary:
                     match_offset = other_match * 3;
                 }
                 if (other_match >= 0 &&
-                    (u8) ((S_800277F4_11 *)ability_data)->unk_0A
-                        < (u8) ((S_800277F4_12 *)((other_data + match_offset)))->unk_0A) {
+                    (u8) ((ActorAbility *)((ability_data) + 8))->stored_level
+                        < (u8) ((ActorAbility *)((other_data + match_offset) + 8))->stored_level) {
                     other_data = (u8 *)donor;
                     ability_data = merge_out + ((s16)ability_count * 3);
                     if (source_side != 0) {
                         other_data = (u8 *)result;
                     }
-                    *ability_data = ((S_800277F4_12 *)((other_data + match_offset)))->unk_08;
+                    *ability_data = ((ActorAbility *)((other_data + match_offset) + 8))->id;
                     other_data = (u8 *)donor;
                     if (source_side != 0) {
                         other_data = (u8 *)result;
                     }
-                    ability_data[2] = ((S_800277F4_12 *)((other_data + match_offset)))->unk_0A;
+                    ability_data[2] = ((ActorAbility *)((other_data + match_offset) + 8))->stored_level;
                 } else {
                     fallback_output = (S_800277F4_13 *)(merge_out + ((s16)ability_count * 3));
                     clear_result_seen = (u8 *)donor;
@@ -478,15 +442,15 @@ merge_donor_primary:
 
                         fallback_source = clear_result_seen + fallback_offset;
 
-                        fallback_output->unk_00 = ((S_800277F4_14 *)fallback_source)->unk_08;
+                        fallback_output->unk_00 = ((ActorAbility *)((fallback_source) + 8))->id;
                         second_source = (u8 *)donor;
                         if (source_side == 0) {
                             second_source = (u8 *)result;
                         }
 
 
-                        fallback_output->unk_02 = ((S_800277F4_14 *)(second_source
-                            + fallback_offset))->unk_0A;
+                        fallback_output->unk_02 = ((ActorAbility *)((second_source
+                            + fallback_offset) + 8))->stored_level;
                     }
                 }
                 merged_entry = (S_800277F4_15 *)(merge_out + ((s16)ability_count * 3));
@@ -530,9 +494,9 @@ merge_donor_primary:
                     }
                 }
             }
-            ((S_800277F4_16 *)(((u8 *)result + (scan_index * 3))))->unk_08 = (u8) ability_ids[scan_index * 3];
+            ((ActorAbility *)(((u8 *)result + (scan_index * 3)) + 8))->id = (u8) ability_ids[scan_index * 3];
             ability_level = ability_ids[(scan_index * 3) + 2];
-            ((S_800277F4_16 *)(((u8 *)result + (scan_index * 3))))->unk_0A = ability_level;
+            ((ActorAbility *)(((u8 *)result + (scan_index * 3)) + 8))->stored_level = ability_level;
         }
         {
             s32 donor_kind = donor->unk_13;

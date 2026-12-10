@@ -42,7 +42,9 @@ typedef struct TownStateRecord {
     /* 0x35BC */ short unk_35BC;
     /* 0x35BE */ short unk_35BE;
     /* 0x35C0 */ short unk_35C0;
-    /* 0x35C2 */ unsigned char pad_35C2[0x7E];
+    /* 0x35C2 */ unsigned char pad_35C2[0x46];
+    /* 0x3608 */ unsigned char entry_codes[2]; /* read as two codes by set_event_flags_for_entry_codes */
+    /* 0x360A */ unsigned char pad_360A[0x36];
     /* 0x3640 */ unsigned char history[16][12]; /* sixteen groups of twelve recent entry ids; newest is prepended at index 0 */
     /* 0x3700 */ unsigned char headIndices[16]; /* per-group counters incremented and wrapped at table-selected limits */
 } TownStateRecord;

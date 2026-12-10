@@ -25,7 +25,7 @@ Snapshot at `a2a6b38c13`, from [generated status](STATUS.md), the
 | Compressed menu program | **431** functions built from C and compared with the disc's compressed streams; **2,104** bytes (text 1,964, alignment 128, data 12; no code) are still imported from your disc |
 | Readability levels, by registered bytes | **L3 87.8%, L4 12.5%, L5 12.1%**; **zero pin sites** |
 | Source census | **5,953 C files + 2 local headers**, **8,555 function definitions**; **8,533 (99.7%)** have names other than address placeholders |
-| Disc census, 50,952,192 bytes | **7,973,717** with C, **41,841,566** in checked classes, **84,560** in declared classes, **1,052,349** unclassed |
+| Disc census, 50,952,192 bytes | **7,973,717** with C, **42,537,126** in checked classes, **84,560** in declared classes, **356,789** unclassed |
 | Ownership report (report only, no gate) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
 
 These measurements have different denominators. The overlay C figure covers

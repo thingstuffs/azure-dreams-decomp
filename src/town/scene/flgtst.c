@@ -17,7 +17,7 @@ typedef struct Packet {
     s32 pad14;
     s32 data0;
     s32 data1;
-    MessageServiceHandler *service_handlers;
+    ScriptNative *service_handlers;
     void **variable_addresses;
     s32 *variables;
     s32 handler_arg0;

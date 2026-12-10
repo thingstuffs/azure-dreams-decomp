@@ -25,15 +25,6 @@ typedef struct S_81976850_0 {
 
    /* coords in func_81976850 */
 
-typedef struct S_81976850_4 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xB];
-    u16 unk_1A;
-} S_81976850_4;
-
 typedef struct S_81976850_5 {
     s32 unk_00;
     s32 unk_04;
@@ -43,24 +34,17 @@ typedef struct S_81976850_7 {
     void * unk_00;
 } S_81976850_7;   /* (void *)index in func_81976850 */
 
-typedef struct S_81976850_8 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_81976850_8;
-
 
 
 
 #include "dungeon/player/actor_sprite_sources.h"
 
 /* Follow the source, then brighten and move to the target over ten frames. */
-void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, void *visual_arg)
+void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, SpriteFrameState *visual)
 {
-    S_81976850_4 *visual = visual_arg;
     SVECTOR delta;
     SpriteFrameState *source;
-    MovingPosition *source_pos;
+    ObjectPosition *source_pos;
     S_81976850_5 *target_pos;
     ActorRecord *scene;
     void *object;
@@ -80,13 +64,13 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         /* Fall through to follow the source on the initialization frame. */
 
     case 1:
-        source = ((S_81976850_8 *)(effect->unk_00))->unk_0C;
+        source = ((ObjectNodeHeader *)(effect->unk_00))->sprite;
         if ((source->flags & 0x8000) ||
             resolve_record_orientation_or_fallback(source->source, source, &delta, 0)) {
-            source_pos = ((S_81976850_8 *)(effect->unk_00))->unk_08;
-            motion->x.w.i = source_pos->x;
-            motion->y.w.i = source_pos->y;
-            source_z = source_pos->z;
+            source_pos = ((ObjectNodeHeader *)(effect->unk_00))->position;
+            motion->x.w.i = source_pos->x.w.i;
+            motion->y.w.i = source_pos->y.w.i;
+            source_z = source_pos->z.w.i;
             motion->z.w.i = source_z;
 
             if (!(source->flags & 0x8000)) {
@@ -105,10 +89,10 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         break;
 
     case 2:
-        brightness = visual->unk_0E + 8;
-        visual->unk_0E = brightness;
-        visual->unk_0D = brightness;
-        visual->unk_0C = brightness;
+        brightness = visual->color.c.b + 8;
+        visual->color.c.b = brightness;
+        visual->color.c.g = brightness;
+        visual->color.c.r = brightness;
 
         target_pos = ((SpriteFrameState *)(effect->unk_04))->source;
         motion->velocity_x.v = target_pos->unk_00;
@@ -159,5 +143,5 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         break;
     }
     effect->unk_10++;
-    visual->unk_1A += 0x300;
+    visual->angle_z += 0x300;
 }

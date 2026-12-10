@@ -10,12 +10,12 @@
 #include "slus.h"
 #include "town/person.h"
 #include "town/data.h"
+#include "engine/node/registration.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 
 

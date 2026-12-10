@@ -3,8 +3,9 @@
 
 #include "shared/runtime_dispatch.h"
 #include "engine/script/vm.h"
+#include "engine/message.h"
 
 /* Opcode 0x38: Skip one operand byte. */
-void script_skip_byte(ScriptCounterView *script_ctx) {
-    script_ctx->unk_1C = (s32) (script_ctx->unk_1C + 1);
+void script_skip_byte(MessageWindow *window) {
+    window->cursor = window->cursor + 1;
 }

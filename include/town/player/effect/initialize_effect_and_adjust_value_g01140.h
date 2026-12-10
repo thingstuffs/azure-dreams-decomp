@@ -35,15 +35,6 @@ struct IntVector3;
 /* extern */
 
 
-/* (void *) shared_s0 in update_object_view_transition */
-typedef struct S_800A58CC_2 {
-    void * unk_00;
-    u8 pad_04[0x6];
-    s16 unk_0A;
-    u8 pad_0C[0x4];
-    s16 unk_10;
-} S_800A58CC_2;
-
 struct EntityRec;
 
 typedef struct {

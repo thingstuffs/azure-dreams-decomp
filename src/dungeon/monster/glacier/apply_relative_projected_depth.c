@@ -51,7 +51,7 @@ void apply_relative_projected_depth(void *entity_arg, ObjectPosition *position, 
     result->depth_bias = depth_delta;
     advance_sprite_animation_and_textures(result);
     if (result->flags & 0x6000) {
-        NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | 0x8000);
+        NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

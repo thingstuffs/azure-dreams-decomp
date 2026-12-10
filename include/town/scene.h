@@ -80,9 +80,8 @@ extern u8 *D_80017AA4;
 
 s32 process_entry_with_exit_flag(struct TownObjectSet *, s32);
 
-struct SceneActionEntry;
-s32 initialize_scene_action_state(struct SceneActionEntry *object, s32 value);
-s32 update_scene_and_select_action(struct SceneActionEntry *object, s32 value);
+s32 initialize_scene_action_state(struct TownObjectSet *set, s32 value);
+s32 update_scene_and_select_action(struct TownObjectSet *set, s32 value);
 
 /* Signed scene-position deltas. */
 struct S_80019DE0_0;
@@ -358,11 +357,6 @@ extern u32 item_panel_state_sprite_sources[];
 
 extern RECT D_800D43B0;
 extern RECT D_800D43B8;
-
-typedef struct SceneActionEntry {
-    u8 pad_00[0x18];
-    s16 flag_id;
-} SceneActionEntry;
 
 s32 select_next_eligible_wrapped_entry(void);
 s32 is_next_entry_zero_after_skipping_b(s32 list_index);

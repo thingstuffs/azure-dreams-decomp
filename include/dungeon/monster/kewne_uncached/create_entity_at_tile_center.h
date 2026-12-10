@@ -63,23 +63,12 @@ typedef struct S_812A524C_6 {
 
 
 
-typedef struct S_812A524C_34 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_812A524C_34;   /* temp_v1_3 in func_80170A4C */
-
 typedef struct S_812A524C_36 {
     s32 unk_00;
 } S_812A524C_36;   /* &D_800E296C in func_80170A4C */
 
 
 
-
-typedef struct S_812A524C_40 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_812A524C_40;
 
 void clear_slots_of_type();
 void func_80042B68(ActorRecord *owner, s8 match_type);                /* extern */

@@ -5,33 +5,25 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 
-typedef struct S_8016F5D8_0 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u8 pad_06[0x26];
-    s32 unk_2C;
-} S_8016F5D8_0;   /* arg2 in update_phase_driven_motion_offset */
-
-
 /* Advances the phase-driven offset and writes the adjusted output value. */
 /* Updates Beldo's vertical bob from the current sprite table, with different phase speeds and amplitudes
  * by frame. */
-void update_phase_driven_motion_offset(ActorRecord *state, ObjectPosition *output, S_8016F5D8_0 *command) {
+void update_phase_driven_motion_offset(ActorRecord *state, ObjectPosition *output, SpriteFrameState *sprite) {
     ActorRecord *owner;
-    s32 command_table;
+    void *command_table;
     s32 phase;
     s32 fast_count;
     s16 fast_wide_count;
     s32 slow_count;
     s16 signed_count;
 
-    command_table = command->unk_2C;
+    command_table = sprite->frameTable;
     if (command_table == &beldo_large_frame_set_8) {
-        if (command->unk_04 == 0x100) {
+        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
             state->unk_9E = 0U;
             state->unk_A0.value = 0;
         }
-        if ((u32) ((u8) command->unk_04 - 1) < 4U) {
+        if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
             slow_count = state->unk_9E++;
             signed_count = slow_count;
             phase = signed_count * 0xAA;
@@ -43,11 +35,11 @@ void update_phase_driven_motion_offset(ActorRecord *state, ObjectPosition *outpu
             state->unk_A0.value += rsin(phase) << 6;
         }
     } else if (command_table == &beldo_large_frame_set_14) {
-        if (command->unk_04 == 0x100) {
+        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
             state->unk_9E = 0U;
             state->unk_A0.value = 0;
         }
-        if ((u32) ((u8) command->unk_04 - 1) < 4U) {
+        if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
             fast_count = (u16)state->unk_9E;
             state->unk_9E = fast_count + 1;
             signed_count = fast_count;

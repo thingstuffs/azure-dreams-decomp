@@ -9,7 +9,7 @@
 #include "dungeon/actor/effect.h"
 struct Entry;
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
+s32 register_node(struct ObjectNodeHeader *entry, void *registration_id); /* extern */
 
 /* Create an object with the supplied position and render settings, and clear its status flag. */
 void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status) {

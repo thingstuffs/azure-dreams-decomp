@@ -59,7 +59,6 @@ typedef struct CB_80170920_S_80170920_0 {
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 
-typedef ActorActionHandler CB_80170C24_Callback;
 
 
 /* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
@@ -269,26 +268,6 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-typedef struct CB_80174D14_S_80C97514_15 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} CB_80174D14_S_80C97514_15;
-
-typedef struct CB_80174D14_S_80C97514_0_pre {
-    u16 unk_00;
-} CB_80174D14_S_80C97514_0_pre;   /* the 0x2 bytes before arg0 in func_80174D14, addressed as arg0[-1] */
-
-typedef struct CB_80174D14_S_80C97514_0 {
-    u8 pad_00[0x96];
-    u16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-    u8 pad_9C[0x8];
-    s16 unk_A4;
-    u8 pad_A6[0x6];
-    void * unk_AC;
-} CB_80174D14_S_80C97514_0;
-
 
 
 typedef struct CB_80174D14_S_80C97514_7 {
@@ -304,16 +283,6 @@ typedef struct CB_80174D14_S_80C97514_7 {
     u8 pad_20[0xC];
     u8 * unk_2C;
 } CB_80174D14_S_80C97514_7;   /* temp_s0 in func_80174D14 */
-
-typedef struct CB_80174D14_S_80C97514_9_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} CB_80174D14_S_80C97514_9_pre;   /* the 0x14 bytes before temp_v1_3 in func_80174D14, addressed as temp_v1_3[-1] */
-
-typedef struct CB_80174D14_S_80C97514_9 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} CB_80174D14_S_80C97514_9;   /* temp_v1_3 in func_80174D14 */
 
 
      /* extern */
@@ -361,7 +330,7 @@ extern s16 D_80175314;
 extern u8 block_cd_effect_resource_offsets[];
 extern u8 block_rotated_effect_sprite_source_template[12];
 extern u8 block_radial_band_sprite_source_template[12];
-extern CB_80170C24_Callback block_callbacks[];
+extern ActorActionHandler block_callbacks[];
 extern CB_80172BCC_Copy12 block_item_effect_sprite_source_template;
 extern u8 block_image_load_done;
 extern u8 block_effect_load_done;
@@ -450,10 +419,10 @@ struct RadialBandSegment;
 void project_visible_effect_quad(struct RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 project_linked_effect_quads(void *point, ObjectPosition *position, SpriteFrameState *color);
 void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
-void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, struct ObjectPosition *origin, void *entity);
+void create_radial_effect_bands(ActorRecord *owner, struct ObjectPosition *origin, SpriteFrameState *sprite);
 void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *context, struct SpriteFrameState *input);
-void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, struct ObjectPosition *position, SpriteFrameState *entity, void *actor);
+void replace_actor_with_faded_effect(ActorRecord *state, struct ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void resume_actor_after_floor_trap(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void resume_actor_after_action_flag(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 

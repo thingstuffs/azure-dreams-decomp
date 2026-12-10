@@ -14,10 +14,6 @@ struct ObjectNodeHeader;
 #include "shared/game_work.h"
 #include "sdk/libgte.h"
 
-typedef CardChooser Struct80014C90;
-
-typedef struct Node8002BB08 Node8002BB08;
-
 #include "slus/animation_tick_data.h"
 extern void configure_shared_fade_primitive(void);
 extern s32 D_800814A0;

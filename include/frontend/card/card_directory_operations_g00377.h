@@ -7,12 +7,6 @@
 #include "modules/main_server_ship.h"
 #include "sdk/libetc.h"
 
-typedef struct {
-    s8 pad0[0x18];
-    s32 field18;
-    s8 pad1[0xC]; /* 0x28 total */
-} func_8000E9B8_EntryT;
-
 extern s32 firstfile2(void *, void *);
 extern void *nextfile(void *);
 extern void format(const char *device);

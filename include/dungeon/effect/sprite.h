@@ -137,11 +137,7 @@ typedef struct OwnerTintedEffectBody {
 
 /* The moving spell controller owns the child nodes through both spiral phases. */
 typedef struct SpiralEffectController {
-    struct ActorRecord *root; /* caster stored by create_actor_spell_effect */
-    u16 *flags;
-    u8 pad_08;
-    u8 kind;
-    s16 state;
+    SpellEffectHeader spell;
     s16 pad_0C;
     u16 angle;
     s16 timer;

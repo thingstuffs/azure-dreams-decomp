@@ -8,6 +8,7 @@
 #include "town/scene.h"
 #include "town/event/state.h"
 #include "town/person/object.h"
+#include "shared/sprite_part_command.h"
 
 /* Creates an object, initializes its render data, and invokes its callback. */
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
@@ -53,7 +54,7 @@ void update_entity_relative_position(TownVariantSpriteBody *entity, ObjectPositi
     }
     out_pos->x.v = base_pos->x.v + (rsin(entity->owner->heading) * 0x140);
     out_pos->y.v = base_pos->y.v + (rcos(entity->owner->heading) * 0x140);
-    out_pos->z.v = base_pos->z.v + (((S_800CB9B8_6 *)(height_info->source))->unk_03 << 0x11) + 0x100000;
+    out_pos->z.v = base_pos->z.v + (((SpritePartCommand *)(height_info->source))->offset_y << 0x11) + 0x100000;
 }
 
 /* Invoke the object handler with the object and forwarded arguments. */

@@ -45,8 +45,8 @@ void update_threshold_object_with_interaction();
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/entity.h"
-/* Position and other record callers share this signed word at +0x14. */
-void add_vertical_gravity(void *record_arg);
+/* Adds the gravity step to the position's vertical increment. */
+void add_vertical_gravity(struct ObjectPosition *position);
 
 #include "shared/town_object.h"
 #include "records/Rec_func_8009431C_arg0.h"
@@ -75,8 +75,8 @@ void update_airborne_object_with_land_timer(struct TownPlayerRecord *state, Obje
 void update_ground_timed_action(struct TownPlayerRecord *state, ObjectPosition *entity, struct SpriteFrameState *context);
 
 #include "shared/dungeon_moving_views.h"
-struct S_80097AD0_1;
-void spawn_radial_objects(struct ObjectPosition *origin, struct S_80097AD0_1 *spread, s32 count);
+struct IntVector3;
+void spawn_radial_objects(struct ObjectPosition *origin, struct IntVector3 *spread, s32 count);
 
 
 void accelerate_toward_input_angle(ObjectPosition *context);

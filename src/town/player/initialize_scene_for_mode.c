@@ -38,7 +38,7 @@ void initialize_scene_for_mode(void)
     SpriteFrameState *render;
     MapRuntimeState *state;
     ObjectNodeHeader *object;
-    func_80092868_TownWork *work;
+    TownPlayerRecord *player;
     CollisionBounds *bounds;
     s32 neutral_color;
     u16 x_offset;
@@ -105,17 +105,17 @@ void initialize_scene_for_mode(void)
         init_probe_sample_buffers();
         sync_collision_motion_xyz(scene);
 
-        work = NODE_BODY(object);
-        work->field12 = -1;
+        player = NODE_BODY(object);
+        player->facing_sector = -1;
         frame = state->facing_angle;
-        work->frame0 = frame;
-        work->frame1 = frame;
+        player->facing = frame;
+        player->display_facing = frame;
         clear_resident_bitmap_bit(F_t_attack_enable);
 
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            work->active = 0;
+            player->sprite_mode = 0;
         } else {
-            work->active = 1;
+            player->sprite_mode = 1;
         }
 
         render->animation_resource = loaded_sprite_bundle_attributes;

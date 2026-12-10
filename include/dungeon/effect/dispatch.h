@@ -17,6 +17,22 @@
 #include "shared/slus_callbacks.h"
 #include "shared/sprite_frame_state.h"
 
+/* Camera slot data of the target tracker: the view slot's callback is called with the address of the
+ * slot's second word, and select_nearby_target_and_initialize_slot fills the same bytes. */
+typedef struct TargetTrackingBody {
+    void *output; /* points at the position words that follow */
+    u16 x; /* tracked position, X */
+    u16 y; /* tracked position, Y */
+    s16 height; /* terrain height under the tracked position, or its Z when the terrain query fails */
+    u8 pad_0A[0x2];
+    u16 *target_position; /* the tracked object's position words (x, y, z halfwords at +2, +6, +0xA) */
+    u8 pad_10[0x14];
+    s16 frames_left; /* frames left in the camera's height transition */
+    s16 offset_z; /* view offset the transition approaches */
+    u8 pad_28[0xC];
+    ObjectNodeHeader *tracked_node; /* node followed by the tracker; cleared when it is removed */
+} TargetTrackingBody;
+
 /* Lifetime and activity index for the vertical particle burst update. */
 typedef struct VerticalParticleBurstBody {
     u8 pad_00[0xC];

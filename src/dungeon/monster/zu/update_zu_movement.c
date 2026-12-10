@@ -131,12 +131,11 @@ void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_trail_views.h"
 
-typedef ActorActionHandler Callback;
 
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
-extern Callback zu_callbacks[];
+extern ActorActionHandler zu_callbacks[];
 
    /* arg1 in update_zu_movement */
 
@@ -146,8 +145,8 @@ extern Callback zu_callbacks[];
 void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg)
 {
     ActorRecord *object = entity;
-    Callback paused_callback;
-    Callback update_callback;
+    ActorActionHandler paused_callback;
+    ActorActionHandler update_callback;
     s16 state_or_facing;
     s16 ground_height;
     s32 ground_delta;
@@ -1759,7 +1758,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
             tile_mask = 0x300;
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node((struct EntityLinkNode *)object_data);
-        (*(u16 *)((u8 *)object_data + -2)) |= NODE_REMOVE;
+        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         return;
@@ -2450,7 +2449,7 @@ void create_cylindrical_effect(CylindricalEffectWork *state) {
         state->stage = (s16) ((u16) state->stage + 1);
     }
     if (state->stage == 0xF) {
-        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
+        NODE_HEADER(state)->flags |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

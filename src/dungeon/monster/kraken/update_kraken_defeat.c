@@ -115,7 +115,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
         unlink_entity_node((struct EntityLinkNode *)entity);
-        ((ObjectRetirementFlags *)entity)[-1].flags |= 0x8000;
+        NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

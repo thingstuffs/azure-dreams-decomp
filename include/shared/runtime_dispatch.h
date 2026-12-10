@@ -39,11 +39,5 @@ extern RuntimeDispatchState runtime_dispatch_state;
 extern unsigned char scene_mode_code;
 
 
-/* Exact access views shared across registered binary consumers. */
-/* Event-script counter at +0x1C; distinct from entity flags. */
-typedef struct ScriptCounterView {
-    unsigned char pad_00[0x1C];
-    int unk_1C;
-} ScriptCounterView;
 
 #endif

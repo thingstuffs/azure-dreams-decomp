@@ -1,5 +1,6 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/data.h"
 #include "slus/data.h"
 
 /* extern/typedef decls */
@@ -10,7 +11,6 @@
  * (read_sequence_byte, find_sequence_entry_marker, init_sequence_playback) -> declare size > 8 bytes. */
 
 /* D_800737A4: hi/lo access -> size must be > 8 bytes (see func_800584E4 in src/code.c) */
-extern s32 audio_sequence_active[4];
 
 /* Sets the byte table base and bound, initializes two subsystems, and marks them active. */
 void audio_initialize_resident_sequence(void)

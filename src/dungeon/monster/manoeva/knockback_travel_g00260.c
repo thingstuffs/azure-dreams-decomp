@@ -38,7 +38,7 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     s32 trial_dir;
     s32 target_y;
     s32 target_x;
-    Object *object;
+    ObjectNodeHeader *object;
     SpriteFrameState *display;
     Work *work;
     u8 *special_data;
@@ -84,14 +84,14 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
         target_y = source_arg->tile_y + (u16)dir_step_y[direction];
     }
 
-    object = (Object *)allocate_list_node(0x100, &NODE_HEADER(owner_data)->next);
+    object = allocate_list_node(0x100, &NODE_HEADER(owner_data)->next);
     if (object == 0) {
         return;
     }
 
-    display = object->node.sprite;
-    work = &object->work;
-    object->node.update_callback = &manoeva_knockback_callback_address;
+    display = object->sprite;
+    work = NODE_BODY(object);
+    object->update_callback = &manoeva_knockback_callback_address;
     work->source = source_arg;
     work->position = position_arg;
 
@@ -108,13 +108,13 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     local_offset.z = 0;
     project_vector_by_view_angle(&local_offset, &world_offset);
 
-    object->node.position->x.w.i = position_arg->x.w.i + world_offset.x;
-    object->node.position->y.w.i = position_arg->y.w.i + world_offset.y;
-    object->node.position->z.w.i = position_arg->z.w.i + world_offset.z;
+    object->position->x.w.i = position_arg->x.w.i + world_offset.x;
+    object->position->y.w.i = position_arg->y.w.i + world_offset.y;
+    object->position->z.w.i = position_arg->z.w.i + world_offset.z;
     select_sprite_entry(display, 0x41, 0);
-    register_node(&object->node, project_sprite_chain);
+    register_node(object, project_sprite_chain);
 
-    object->work.facing = &context_arg->facing;
+    work->facing = &context_arg->facing;
     work->ticks_left = 8;
     work->target_tile_x = target_x;
     work->target_tile_y = target_y;

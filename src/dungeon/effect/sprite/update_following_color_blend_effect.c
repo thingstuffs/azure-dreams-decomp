@@ -72,7 +72,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
 
     switch (phase) {
     case 0:
-        register_node((u8 *)state - 0x20, draw_linked_segment_aligned_quads);
+        register_node(NODE_HEADER(state), draw_linked_segment_aligned_quads);
         state->phase++;
     case 1:
         node = state->node;

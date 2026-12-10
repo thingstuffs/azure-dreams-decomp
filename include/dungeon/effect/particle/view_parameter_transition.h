@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 
 /* Promoted Layer-2 record names and layouts are shared without changing the bodies. */
 
@@ -43,11 +44,7 @@ extern s16 attached_particles_alive;
 /* Work at node +0x20 for the moving color effect. The two views keep
  * signed flight arithmetic and unsigned countdown updates on the same bytes. */
 typedef struct MovingColorWork {
-    u8 *owner;
-    struct { u16 flags; } *animation;
-    u8 pad_08;
-    u8 variant;
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad_0C[0x6C];
     s16 target_height;
     u8 flags;

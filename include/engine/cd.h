@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-struct S_80083968;
+struct SlusCdQueueEntry;
 
 /* cd_poll_and_get_sector.c */
 int cd_poll_and_get_sector(void);
@@ -17,7 +17,7 @@ void func_8003F320(void);
 void finish_cd_load_and_initialize_target(void *target);
 
 /* enqueue_cd_command_record.c */
-struct S_80083968 *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload);
+struct SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload);
 
 /* get_cd_command_queue_depth.c */
 s32 get_cd_command_queue_depth(void);

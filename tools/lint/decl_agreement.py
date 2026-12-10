@@ -4,6 +4,7 @@
     decl_agreement.py BASE [HEAD] [--root DIR] [--fail-new] [--names f,g] [--no-data]
     decl_agreement.py --data-census [--root DIR]
     decl_agreement.py --unprototyped-census [--root DIR]
+    decl_agreement.py --disagreement-coverage [--root DIR] [--covered TSV]... [--out TSV] [--fail-uncovered]
 
 GCC only compares a call with the declaration that is visible at the call, so a stale
 file-scope or block-scope `extern`/prototype line that disagrees with a retyped
@@ -23,9 +24,13 @@ empty parameter list `()` is an unprototyped declaration and agrees with any par
 has parameters it is listed with the kind `unprototyped` (calls through it convert no argument to the parameter
 types) and, by the rule below, fails --fail-new when its site did not have that kind on BASE.
 
-A declaration agrees if it matches any non-static definition of the name (overlays can
-define one name in several units); static definitions are checked only against the
-declarations in their own file.  With no definition in the tree, the include/sdk prototype
+A declaration agrees if it matches a non-static definition of the name.  Overlays can define one name in several
+files (placed copies, or different routines of one name in several module images); then the declaration is compared
+with the definitions of its own image only: the declaring file's own definition, the source a header mirrors, the
+definitions in the files that include the header and name the routine, or the definitions built into the same
+images as the declaring file (or as the header's includers) by the link graph and the instance ledger.  Where no
+image can be told, every definition is the reference and the row says `[reference: any definition (no image
+told)]`.  Static definitions are checked only against the declarations in their own file.  With no definition in the tree, the include/sdk prototype
 is the reference for a library function (the Psy-Q prototype is the contract), and otherwise
 every prototype under include/ is.  --fail-new exits 1 when a disagreement is new since BASE.
 
@@ -33,7 +38,11 @@ A disagreement has kinds: `return` (return type), `count` (parameter count), `pa
 position N) and `unprototyped`, taken against the closest reference (the one with the fewest kinds).  It is NEW when its site (the
 file and the name, its line followed through the BASE..HEAD diff, a renamed file or function followed) has a
 kind the same site did not have on BASE, or the site did not exist on BASE.  A changed definition or
-declaration that leaves the site's kinds equal or fewer is printed as ALREADY DISAGREED and does not fail.
+declaration that leaves the site's kinds equal or fewer is compared per position: when the declared type or the
+reference's type at a position the site disagrees in (on BASE or HEAD; `count` compares the two counts) differs
+from BASE, the site is printed as CHANGED DISAGREEMENT with both pairs, and it fails --fail-new unless every
+changed position now agrees (the declaration got better there).  Otherwise it is ALREADY DISAGREED and does not
+fail.
 
 Function-pointer parameters compare by shape: parameter names and the pointer's own name
 are dropped, the return and inner parameter types are normalised recursively, and a
@@ -391,6 +400,44 @@ def site_kinds(entry, reference):
     return kinds
 
 
+def site_types(entry, reference):
+    """{kind: (declared, reference)} for every position a kind can name, against one reference: `return`, `count`
+    (the two parameter counts) and `parameter N` over the longer list (None where a list has no such position).
+    An unprototyped `()` on either side has no count or parameter positions."""
+    types = {'return': (entry[3], reference[3])}
+    params, ref_params = entry[4], reference[4]
+    if params is not None and ref_params is not None:
+        types['count'] = (str(len(params)), str(len(ref_params)))
+        for i in range(max(len(params), len(ref_params))):
+            types[f'parameter {i + 1}'] = (params[i] if i < len(params) else None,
+                                           ref_params[i] if i < len(ref_params) else None)
+    return types
+
+
+def changed_positions(kinds, types, base_kinds, base_types):
+    """[(kind, BASE pair, HEAD pair)] for each kind the site has on BASE or HEAD whose (declared, reference) pair
+    differs between them: the same kind set can hide another wrong type at a position."""
+    out = []
+    for kind in sorted((set(kinds) | set(base_kinds)) - {'unprototyped'}, key=kind_order):
+        before, after = (base_types or {}).get(kind), (types or {}).get(kind)
+        if before != after:
+            out.append((kind, before, after))
+    return out
+
+
+def kind_order(k):
+    return (k != 'return', k != 'count', int(k.split()[1]) if k.startswith('parameter ') else 0, k)
+
+
+def show_pair(kind, pair):
+    if pair is None:
+        return 'no such position'
+    declared, reference = ('none' if t is None else t for t in pair)
+    if kind == 'count':
+        return f'{declared} parameters against {reference}'
+    return f'{declared} against {reference}'
+
+
 def show_kinds(kinds):
     order = lambda k: (k != 'return', k != 'count', int(k.split()[1]) if k.startswith('parameter ') else 0, k)
     return ', '.join(sorted(kinds, key=order)) or 'none'
@@ -417,36 +464,112 @@ def check_tree(root, names, files=None):
     return scan_tree(root, names, files)[0]
 
 
-def scan_tree(root, names, files=None):
+def scan_tree(root, names, files=None, model=None):
     """(disagreements, void candidates): the second list holds declarations that agree only because
     a data pointer converts to `void *`; each row also carries the definition's signature."""
-    problems, candidates, _ = scan_sites(root, names, files)
+    problems, candidates, _ = scan_sites(root, names, files, model)
     return problems, candidates
 
 
-def scan_sites(root, names, files=None):
+ANY_REFERENCE = 'any definition (no image told)'
+EVERY_NAME = object()           # scan_sites(names=EVERY_NAME): every routine name declared or defined in the tree
+
+
+def tree_model(root, model=None):
+    """The RegionModel that tells a file's images for the tree at root: model (the repository's, loaded once by
+    the caller) re-pointed at root, else the tree's own ledger and link graph, else one with no images (include
+    relations only)."""
+    root = Path(root)
+    if model is not None:
+        return model.at(root)
+    loaded = RegionModel.load(root) if (root / 'ledger/instance_load_regions.jsonl').is_file() else None
+    return loaded or RegionModel([], {}, root)
+
+
+def own_references(file, name, refs, model, path_map=None):
+    """(the definitions a declaration at `file` refers to, how they were told) when the name is defined in
+    several files (placed copies or several routines of one name in several images, with different formals):
+
+      own file  the declaring file defines the name itself;
+      header    the header mirrors the defining source (include/X/y.h for src/X/y.c);
+      includer  files that include the header directly and name the routine define it;
+      image     the declaring file (a header: the files that include it and name the routine) is built into
+                images (link graph and instance ledger) that hold these definitions and not the others (only
+                when one of the declaring images holds a definition: a call from an image without one goes to
+                another loaded image; a definition whose own images the link graph does not tell is never
+                ruled out);
+    else every definition, and the row says so (ANY_REFERENCE).  path_map maps the tree's paths to the paths the
+    model knows (a renamed file on BASE)."""
+    files = sorted({f for f, _ in refs})
+    if len(files) < 2:
+        return refs, None
+    def pick(chosen, how):
+        subset = [(f, e) for f, e in refs if f in chosen]
+        return (subset, how) if subset and len(subset) < len(refs) else None
+    found = pick({file}, 'own file')
+    if found:
+        return found
+    if file.startswith('include/'):
+        mirror = 'src/' + file[len('include/'):-2] + '.c' if file.endswith('.h') else None
+        found = mirror and pick({mirror}, 'header of the defining file')
+        if found:
+            return found
+        users = model.includers(file, name) if model is not None else set()
+        found = pick(users, 'defined by a file that includes the header')
+        if found:
+            return found
+        declaring = sorted(users)
+    else:
+        declaring = [file]
+    if model is not None and model.instances:
+        known = lambda rel: (path_map or {}).get(rel, rel)
+        images = {i for rel in declaring for i in model.images_of(known(rel))[0]}
+        if images:
+            # only when the declaring image holds a definition itself (a call from an image without one goes to
+            # another loaded image: the engine, the resident program); a definition whose own images the link
+            # graph does not tell (a module without placement) is never ruled out
+            hits = {f for f in files if images & model.images_of(known(f))[0]}
+            found = hits and pick(hits | {f for f in files if not model.images_of(known(f))[0]},
+                                  'image of the declaring file')
+            if found:
+                return found
+    return refs, ANY_REFERENCE
+
+
+def scan_sites(root, names, files=None, model=None, path_map=None):
     """(disagreements, void candidates, sites): sites maps (file, name) to every declaration and definition of
     the name in that file, in line order, each a dict(line, declared, kinds); kinds are the disagreement kinds
     against the closest reference (the one with the fewest kinds), empty when the site agrees.  A disagreement
-    row carries the same `kinds`."""
+    row carries the same `kinds`.  A name defined in several files is compared with the definitions of the
+    declaring file's own image (own_references; model: a RegionModel for the images, path_map: see there);
+    `reference` in the rows says how they were told, ANY_REFERENCE when no image could be."""
     root = Path(root)
-    names = set(names)
+    every = names is EVERY_NAME                   # the whole tree: each file's own names
+    names = set() if every else set(names)
     sites = collections.defaultdict(list)
-    if not names:
+    if not names and not every:
         return [], [], sites
     aliases = scalar_aliases(root)
-    needle = re.compile(r'\b(?:' + '|'.join(re.escape(n) for n in sorted(names)) + r')\s*\(')
+    needle = None if every else re.compile(r'\b(?:' + '|'.join(re.escape(n) for n in sorted(names)) + r')\s*\(')
     per_name = collections.defaultdict(list)       # name -> [(file, entry)]
     paths = files if files is not None else sorted(
         p.relative_to(root).as_posix() for top in ('src', 'include') if (root / top).is_dir()
         for p in (root / top).rglob('*') if p.suffix in C.SOURCE_SUFFIXES and p.is_file())
+    scopes = {}                                   # (file, line) -> enclosing function of a block-scope declaration
     for rel in paths:
         text = (root / rel).read_text(errors='replace')
-        if not needle.search(text):
+        if every:
+            wanted = set(NAME_PAREN.findall(C.strip_comments(text))) - C.STOP - KEYWORD_HEADS
+        elif not needle.search(text):
             continue
-        for entry in declarations(text, names, aliases):
+        found = declarations(text, wanted if every else names, aliases)
+        bodies = function_bodies(text) if any(e[2] == 'decl' for e in found) else []
+        for entry in found:
             per_name[entry[0]].append((rel, entry))
+            if entry[2] == 'decl':
+                scopes[(rel, entry[1])] = enclosing_function(bodies, entry[1])
     problems, candidates = [], []
+    tree = None
     for name, entries in sorted(per_name.items()):
         static_files = {f for f, e in entries if e[2] == 'def' and e[5]}
         global_defs = [(f, e) for f, e in entries if e[2] == 'def' and not e[5]]
@@ -457,38 +580,49 @@ def scan_sites(root, names, files=None):
             # other names without a C definition fall back to every prototype under include/
             refs = [(f, e) for f, e in entries if f.startswith('include/sdk/')] or \
                 [(f, e) for f, e in entries if f.startswith('include/')]
+        several = global_defs and len({f for f, _ in global_defs}) > 1
+        if several and tree is None:
+            tree = tree_model(root, model)
         for file, entry in entries:
+            told = None
             if file in static_files:
                 own = [e for f, e in entries if f == file and e[2] == 'def' and e[5]]
                 reference = own
                 where = [file] * len(own)
             else:
-                reference = [e for _, e in refs]
-                where = [f'{f}:{e[1]}' for f, e in refs]
+                chosen, told = own_references(file, name, refs, tree, path_map) if several else (refs, None)
+                reference = [e for _, e in chosen]
+                where = [f'{f}:{e[1]}' for f, e in chosen]
             # the closest reference: one it agrees with first, then the fewest kinds
             ranked = sorted(range(len(reference)), key=lambda i: (bool(disagreement_kinds(entry, reference[i])),
                                                                   len(site_kinds(entry, reference[i])), i))
             closest = ranked[0] if ranked else None
             kinds = site_kinds(entry, reference[closest]) if ranked else frozenset()
+            types = site_types(entry, reference[closest]) if ranked else {}
             at = None if closest is None else (
                 where[closest] if ':' in where[closest] else f'{where[closest]}:{reference[closest][1]}')
+            # with several candidate definitions, the kinds and types against each (by its file): BASE and HEAD
+            # compare per position against the same definition even when the closest one switched
+            by_reference = {where[i].split(':')[0]: (site_kinds(entry, reference[i]), site_types(entry, reference[i]))
+                            for i in range(len(reference))} if len(reference) > 1 else {}
             sites[(file, name)].append(dict(
-                name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds,
-                expected=show_signature(reference[closest]) if ranked else None, expected_at=at))
+                name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds, types=types,
+                expected=show_signature(reference[closest]) if ranked else None, expected_at=at, reference=told,
+                scope=scopes.get((file, entry[1])), by_reference=by_reference))
             if reference and any(agrees(entry, r) for r in reference):
                 stale = [r for r in reference if void_stale_params(entry, r)]
                 if stale and entry[2] == 'decl':
                     index = reference.index(stale[0])
                     candidates.append(dict(name=name, file=file, line=entry[1], declared=show_signature(entry),
                                            expected=show_signature(stale[0]), expected_at=where[index],
-                                           definition=show_signature(stale[0])))
+                                           definition=show_signature(stale[0]), reference=told))
                 continue
             if not reference:
                 continue
+            # the definition shown is the closest one, whose kinds the row carries
             problems.append(dict(name=name, file=file, line=entry[1], declared=show_signature(entry),
-                                 expected=show_signature(reference[0]),
-                                 expected_at=where[0] if ':' in where[0] else f'{where[0]}:{reference[0][1]}',
-                                 kinds=kinds))
+                                 expected=show_signature(reference[closest]), expected_at=at,
+                                 kinds=kinds, types=types, reference=told))
     for found in sites.values():
         found.sort(key=lambda s: s['line'])
     return problems, candidates, sites
@@ -509,13 +643,17 @@ NAME_PAREN = re.compile(r'\b([A-Za-z_]\w*)\s*\(')
 
 
 def declaration_shapes(text):
-    """Counter of (name, kind, return, params, static) over the declarations and definitions of any scope in a
-    file's text (block-scope `extern` lines included); line numbers are dropped, so a moved line is no change."""
+    """Counter of (name, kind, return, params, static, enclosing function) over the declarations and definitions
+    of any scope in a file's text (block-scope `extern` lines included); line numbers are dropped, so a moved line
+    is no change, but a block-scope declaration moved into another function is."""
     if not text:
         return collections.Counter()
     names = set(NAME_PAREN.findall(C.strip_comments(text))) - C.STOP - KEYWORD_HEADS
-    return collections.Counter((name, kind, ret, None if params is None else tuple(params), static)
-                               for name, _, kind, ret, params, static in declarations(text, names, {}))
+    found = declarations(text, names, {})
+    bodies = function_bodies(text) if any(e[2] == 'decl' for e in found) else []
+    return collections.Counter((name, kind, ret, None if params is None else tuple(params), static,
+                                enclosing_function(bodies, line) if kind == 'decl' else None)
+                               for name, line, kind, ret, params, static in found)
 
 
 def declaration_change_names(root, base, head, rows=None):
@@ -568,11 +706,55 @@ def line_blocks(base_text, head_text):
     return [(tag, i1 + 1, i2 + 1, j1 + 1, j2 + 1) for tag, i1, i2, j1, j2 in matcher.get_opcodes()]
 
 
-def pair_sites(head_sites, base_sites, blocks):
+def function_bodies(text):
+    """[(first line, last line, name)] of the function bodies in a file: top-level brace blocks whose head ends
+    with a parameter list (attributes and K&R parameter declarations allowed), the name the identifier before it."""
+    clean = '\n'.join(' ' * len(l) if l.lstrip().startswith('#') else l
+                      for l in C.strip_comments(text).replace('\\\n', ' \n').split('\n'))
+    bodies, depth, start = [], 0, None
+    for i, ch in enumerate(clean):
+        if ch == '{':
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == '}' and depth:
+            depth -= 1
+            if depth == 0 and start is not None:
+                head = clean[max(clean.rfind(';', 0, start), clean.rfind('}', 0, start)) + 1:start]
+                head = re.sub(r'__attribute__\s*\(\(.*?\)\)', ' ', head, flags=re.S)
+                match = re.search(r'([A-Za-z_]\w*)\s*$', head[:head.find('(')]) if '(' in head and ')' in head else None
+                if match and match[1] not in KEYWORD_HEADS and '=' not in head:
+                    bodies.append((clean.count('\n', 0, start) + 1, clean.count('\n', 0, i) + 1, match[1]))
+                start = None
+    return bodies
+
+
+def enclosing_function(bodies, line):
+    """Name of the function whose body holds the line, None at file scope."""
+    for first, last, name in bodies:
+        if first <= line <= last:
+            return name
+    return None
+
+
+def same_scope(head_site, base_site, function_renames=None):
+    """Whether a BASE site can be the same declaration as a HEAD site by where it stands: the same enclosing
+    function (or a renamed spelling of it), or a file-scope declaration moved into a function (it then reaches
+    fewer calls, never new ones).  A block-scope declaration never pairs with one in another function or with a
+    file-scope one: its calls are other calls."""
+    head, base = head_site.get('scope'), base_site.get('scope')
+    if head == base or base is None:
+        return True
+    return head is not None and base in (function_renames or {}).get(head, ())
+
+
+def pair_sites(head_sites, base_sites, blocks, function_renames=None):
     """[BASE site or None] for each HEAD site of one name in one file, following the line diff: a site on an
     unchanged line pairs with the site on the line it came from; inside a changed run the sites of both sides
     pair in order; the sites left on both sides then pair in order when as many are left on each side (a
-    declaration moved within the file); a HEAD site left over did not exist on BASE."""
+    declaration moved within the file); a HEAD site left over did not exist on BASE.  Outside unchanged lines
+    two sites pair only when they stand in the same enclosing function (same_scope): two routines of one file
+    that each declare the name are not mixed up."""
     paired, used = [None] * len(head_sites), set()
 
     def take(index, match):
@@ -595,24 +777,45 @@ def pair_sites(head_sites, base_sites, blocks):
                 if match is not None:
                     take(index, match)
         elif tag == 'replace':
-            for index, match in zip(heads, bases):
-                take(index, match)
+            for index in heads:
+                match = next((s for s in bases if id(s) not in used
+                              and same_scope(head_sites[index], s, function_renames)), None)
+                if match is not None:
+                    take(index, match)
+    groups = collections.defaultdict(lambda: ([], []))
+    for index, site in enumerate(head_sites):
+        if paired[index] is None:
+            groups[site.get('scope')][0].append(index)
+    for site in base_sites:
+        if id(site) not in used:
+            groups[site.get('scope')][1].append(site)
+    for scope, (left_head, left_base) in groups.items():
+        if left_head and len(left_head) == len(left_base):
+            for index, site in zip(left_head, left_base):
+                paired[index] = site
+                used.add(id(site))
+    # a file-scope declaration moved into a function, or a function renamed: pair what is left the same way
     left_head = [i for i, p in enumerate(paired) if p is None]
     left_base = [s for s in base_sites if id(s) not in used]
-    if left_head and len(left_head) == len(left_base):
+    if left_head and len(left_head) == len(left_base) and all(
+            same_scope(head_sites[i], s, function_renames) for i, s in zip(left_head, left_base)):
         for index, site in zip(left_head, left_base):
             paired[index] = site
     return paired
 
 
-def split_sites(base_tree, head_tree, names, renames=None, function_renames=None):
+def split_sites(base_tree, head_tree, names, renames=None, function_renames=None, model=None):
     """(HEAD disagreements, HEAD sites): every HEAD site of the names gets `base` (its BASE site: same file,
-    following a renamed file and a renamed function, its line followed through the diff) and `base_kinds`."""
-    problems, _, head = scan_sites(head_tree, names)
+    following a renamed file and a renamed function, its line followed through the diff) and `base_kinds`.
+    model: the repository's RegionModel (images of the files, HEAD paths), see own_references; without one, the
+    HEAD tree's own ledger and link graph are read once and serve both sides (a materialised BASE has none, and
+    the two sides must tell their references by the same rule)."""
+    model = model if model is not None else tree_model(head_tree)
+    problems, _, head = scan_sites(head_tree, names, model=model)
     back = {new: old for new, old in (renames or {}).items()}
     spellings = function_renames or {}
     base_names = set(names) | {old for name in names for old in spellings.get(name, ())}
-    _, _, base = scan_sites(base_tree, base_names)
+    _, _, base = scan_sites(base_tree, base_names, model=model, path_map={old: new for new, old in back.items()})
     texts = {}
 
     def text(tree, rel):
@@ -629,13 +832,13 @@ def split_sites(base_tree, head_tree, names, renames=None, function_renames=None
         base_sites = sorted((s for n in [name] + sorted(spellings.get(name, ())) for s in base.get((base_file, n), ())),
                             key=lambda s: s['line'])
         blocks = line_blocks(text(base_tree, base_file), text(head_tree, file)) if base_sites else ()
-        for site, before in zip(sites, pair_sites(sites, base_sites, blocks)):
+        for site, before in zip(sites, pair_sites(sites, base_sites, blocks, spellings)):
             site['base'] = before
             site['base_kinds'] = before['kinds'] if before else frozenset()
     return problems, head
 
 
-def new_problems(base_tree, head_tree, names, renames=None, function_renames=None):
+def new_problems(base_tree, head_tree, names, renames=None, function_renames=None, model=None):
     """(new, existing): HEAD disagreements split by whether the site gained a disagreement kind.
 
     A disagreement is NEW when its declaration site (file + name, the line followed through the diff) has a
@@ -645,25 +848,49 @@ def new_problems(base_tree, head_tree, names, renames=None, function_renames=Non
     files back to their BASE path; function_renames maps a function's new spelling to its BASE spellings
     (function_renames()), so a declaration that only changed its name with its definition's rename is the
     same site."""
-    return split_change(base_tree, head_tree, names, renames, function_renames)[:2]
+    return split_change(base_tree, head_tree, names, renames, function_renames, model)[:2]
 
 
-def split_change(base_tree, head_tree, names, renames=None, function_renames=None):
+def split_change(base_tree, head_tree, names, renames=None, function_renames=None, model=None):
     """(new, existing, unprototyped new, unprototyped existing): new_problems' split, plus the declarations that
     agree with their reference only because their parameter list is empty `()` while the reference has
     parameters (kind `unprototyped`, see site_kinds), split by the same rule: new when the site did not have the
-    kind on BASE.  A disagreement that is also unprototyped is in the first two lists."""
-    problems, sites = split_sites(base_tree, head_tree, names, renames, function_renames)
+    kind on BASE.  A disagreement that is also unprototyped is in the first two lists.
+
+    A site whose kinds are those of BASE or fewer is compared per position (site_types): when the (declared,
+    reference) pair of a kind it has on BASE or HEAD differs, the row carries `changed` [(kind, BASE pair, HEAD
+    pair)]; it goes to the first list (`changed_fails`) when a changed position still disagrees on HEAD (another
+    wrong type at the same position), and stays in the second when every changed position now agrees."""
+    problems, sites = split_sites(base_tree, head_tree, names, renames, function_renames, model)
     new, existing, unproto_new, unproto_existing = [], [], [], []
 
     def mark(row, site):
         row['base_kinds'] = site['base_kinds']
         row['base_declared'] = site['base']['declared'] if site['base'] else None
+        row['base_types'] = site['base']['types'] if site['base'] else {}
         return bool(row['kinds'] - site['base_kinds'])
 
     at = {(s['file'], s['name'], s['line']): s for found in sites.values() for s in found}
+    forward = {old: new for new, old in (renames or {}).items()}
     for p in problems:
-        (new if mark(p, at[(p['file'], p['name'], p['line'])]) else existing).append(p)
+        site = at[(p['file'], p['name'], p['line'])]
+        if mark(p, site):
+            new.append(p)
+            continue
+        # same kinds or fewer: compare the types per position; a position that still disagrees with other types
+        # than on BASE fails (CHANGED DISAGREEMENT), one that now agrees is printed and passes.  With several
+        # candidate definitions the comparison is against the definition BASE's site was compared with, when
+        # HEAD still has it among the candidates (the closest one can switch when the declaration improves).
+        kinds, types = p['kinds'], p.get('types')
+        before = (site['base'] or {}).get('expected_at')
+        same = site.get('by_reference', {}).get(forward.get(before.split(':')[0], before.split(':')[0])) if before else None
+        if same:
+            kinds, types = same
+        changed = changed_positions(kinds, types, p['base_kinds'], p['base_types'])
+        if changed:
+            p['changed'] = changed
+            p['changed_fails'] = any(kind in kinds for kind, _, _ in changed)
+        (new if p.get('changed_fails') else existing).append(p)
     flagged = {(p['file'], p['name'], p['line']) for p in problems}
     for key, site in sorted(at.items()):
         if key not in flagged and 'unprototyped' in site['kinds']:
@@ -672,14 +899,15 @@ def split_change(base_tree, head_tree, names, renames=None, function_renames=Non
     return new, existing, unproto_new, unproto_existing
 
 
-def void_pointer_stale(base_tree, head_tree, names, renames=None):
+def void_pointer_stale(base_tree, head_tree, names, renames=None, model=None):
     """HEAD declarations that say `void *` where the definition takes a record pointer, when the
     declaration is new or its definition's signature differs from BASE's."""
-    candidates = scan_tree(head_tree, names)[1]
+    model = model if model is not None else tree_model(head_tree)
+    candidates = scan_tree(head_tree, names, model=model)[1]
     if not candidates:
         return []
     back = dict(renames or {})
-    base_decls = {(p['file'], p['name'], p['declared']) for p in scan_tree(base_tree, names)[1]}
+    base_decls = {(p['file'], p['name'], p['declared']) for p in scan_tree(base_tree, names, model=model)[1]}
     base_sigs = base_signatures(base_tree, names)
     out = []
     for p in candidates:
@@ -707,9 +935,14 @@ def base_signatures(tree, names):
     return found
 
 
+def show_reference(p):
+    """The row's note on how a name defined in several files got its reference (own_references)."""
+    return f" [reference: {p['reference']}]" if p.get('reference') else ''
+
+
 def format_void(p):
     return (f"VOID POINTER STALE {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
-            f"definition takes a record pointer `{p['expected']}` ({p['expected_at']})")
+            f"definition takes a record pointer `{p['expected']}` ({p['expected_at']}){show_reference(p)}")
 
 
 def format_problem(p):
@@ -717,26 +950,40 @@ def format_problem(p):
     if 'base_kinds' in p:
         kinds += f" [on BASE: {show_kinds(p['base_kinds']) if p.get('base_declared') else 'no such site'}]"
     return (f"STALE DECLARATION {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
-            f"definition is `{p['expected']}` ({p['expected_at']}){kinds}")
+            f"definition is `{p['expected']}` ({p['expected_at']}){kinds}{show_reference(p)}")
+
+
+def format_changed(p):
+    pairs = '; '.join(f"{kind}: was {show_pair(kind, before)}, now {show_pair(kind, after)}"
+                      for kind, before, after in p['changed'])
+    verdict = ('failing: a position still disagrees with another type' if p.get('changed_fails')
+               else 'not failing: the changed positions now agree')
+    return (f"CHANGED DISAGREEMENT {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
+            f"definition is `{p['expected']}` ({p['expected_at']}) [kinds: {show_kinds(p['kinds'])}; "
+            f"on BASE: {show_kinds(p['base_kinds'])}; on BASE `{p.get('base_declared')}`] [{pairs}] [{verdict}]"
+            f"{show_reference(p)}")
 
 
 def format_existing(p):
+    if p.get('changed'):
+        return format_changed(p)
     changed = '' if p.get('base_declared') == p['declared'] else f"; on BASE `{p.get('base_declared')}`"
     return (f"ALREADY DISAGREED {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
             f"definition is `{p['expected']}` ({p['expected_at']}) [kinds: {show_kinds(p['kinds'])}; "
-            f"on BASE: {show_kinds(p['base_kinds'])}{changed}]")
+            f"on BASE: {show_kinds(p['base_kinds'])}{changed}]{show_reference(p)}")
 
 
 def format_unprototyped(p):
     return (f"UNPROTOTYPED DECLARATION {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}` "
             f"(empty parentheses), definition is `{p['expected']}` ({p['expected_at']}) "
-            f"[on BASE: {show_kinds(p['base_kinds']) if p.get('base_declared') else 'no such site'}]")
+            f"[on BASE: {show_kinds(p['base_kinds']) if p.get('base_declared') else 'no such site'}]"
+            f"{show_reference(p)}")
 
 
 def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyped=(), unprototyped_existing=()):
     out = out or sys.stdout
     for p in problems:
-        print(format_problem(p), file=out)
+        print(format_changed(p) if p.get('changed') else format_problem(p), file=out)
     for p in existing:
         if 'base_kinds' in p:
             print(format_existing(p), file=out)
@@ -745,9 +992,12 @@ def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyp
     for p in void:
         print(format_void(p), file=out)
     failing = bool(problems) or bool(unprototyped) or (fail_void and bool(void))
-    print(f'declaration agreement {"FAIL" if failing else "PASS"}: {len(problems)} new disagreeing '
-          f'declarations ({len(existing)} already disagreed on BASE, not failing); '
+    changed = [p for p in list(problems) + list(existing) if p.get('changed')]
+    print(f'declaration agreement {"FAIL" if failing else "PASS"}: '
+          f'{sum(1 for p in problems if not p.get("changed"))} new disagreeing '
+          f'declarations ({sum(1 for p in existing if not p.get("changed"))} already disagreed on BASE, not failing); '
           f'unprototyped {len(unprototyped)} new ({len(unprototyped_existing)} already on BASE, not failing); '
+          f'changed disagreements {len(changed)} ({sum(1 for p in changed if p.get("changed_fails"))} failing); '
           f'void_pointer_stale {len(void)} ({"failing" if fail_void else "report-only"})', file=out)
     return 1 if failing else 0
 
@@ -765,9 +1015,10 @@ def check_change(root, base, head_tree, names, renames=None, out=None, base_tree
                 base_tree = Path(temporary) / 'base'
                 base_tree.mkdir(exist_ok=True)
         if names:
+            model = RegionModel.load(root)
             new, existing, unproto, unproto_existing = split_change(
-                base_tree, head_tree, names, renames, function_renames(root, base, head_tree))
-            void = void_pointer_stale(base_tree, head_tree, names, renames)
+                base_tree, head_tree, names, renames, function_renames(root, base, head_tree), model)
+            void = void_pointer_stale(base_tree, head_tree, names, renames, model)
         else:
             new, existing, unproto, unproto_existing, void = [], [], [], [], ()
         code = report(new, existing, out, void, fail_void, unproto, unproto_existing)
@@ -790,6 +1041,85 @@ def unprototyped_census(root):
     _, _, sites = scan_sites(root, names - C.STOP)
     return sorted((s for found in sites.values() for s in found if 'unprototyped' in s['kinds']),
                   key=lambda s: (s['file'], s['line']))
+
+
+FLOORS = 'ledger/prototype_floors.jsonl'
+
+
+def covering_rows(paths):
+    """[(name, file or None, source)] from holds or accept TSVs: a header row names its columns (the name in
+    `name` or `function`, the site in `file` or `site`, `path:line` or a path); without one, column 1 is the name
+    and column 2 the site.  Lines starting with `#` are comments."""
+    rows = []
+    for path in paths or ():
+        lines = [l for l in Path(path).read_text(errors='replace').splitlines() if l.strip() and not l.startswith('#')]
+        if not lines:
+            continue
+        head = [c.strip().lower() for c in lines[0].split('\t')]
+        named = next((head.index(k) for k in ('name', 'function') if k in head), None)
+        if named is not None:
+            sited = next((head.index(k) for k in ('file', 'site') if k in head), None)
+            lines = lines[1:]
+        else:
+            named, sited = 0, 1
+        for line in lines:
+            cells = line.split('\t')
+            name = cells[named].strip() if named < len(cells) else ''
+            site = cells[sited].strip() if sited is not None and sited < len(cells) else ''
+            if name:
+                rows.append((name, site.split(':')[0] or None, str(path)))
+    return rows
+
+
+def disagreement_coverage(root, covered=(), model=None):
+    """Every declaration site of the tree that disagrees with its reference (check_tree over every name), each
+    with how it is written down: a prototype-floor row of the name (ledger/prototype_floors.jsonl; `floor_site`
+    says whether the row's blocking entries cite the site's file), else a holds or accept row that names the
+    routine (and, when the row gives a site, its file).  A site with neither is UNCOVERED."""
+    import json
+    root = Path(root)
+    floors = {}
+    if (root / FLOORS).is_file():
+        for line in (root / FLOORS).read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                floors[row['name']] = {b.get('declaration') or b.get('path') for b in row.get('blocking') or ()}
+    given = covering_rows(covered)
+    problems = scan_sites(root, EVERY_NAME, model=model)[0]
+    for p in problems:
+        cited = floors.get(p['name'])
+        p['floor'] = cited is not None
+        p['floor_site'] = bool(cited) and p['file'] in cited
+        held = [src for name, site, src in given if name == p['name'] and (site is None or site == p['file'])]
+        p['covered_by'] = 'floor' if p['floor'] else (held[0] if held else '')
+    return sorted(problems, key=lambda p: (p['file'], p['line']))
+
+
+def print_disagreement_coverage(root, covered=(), out_path=None, fail=False):
+    rows = disagreement_coverage(root, covered, RegionModel.load(root))
+    uncovered = [p for p in rows if not p['covered_by']]
+    for p in uncovered:
+        print(f"UNCOVERED DISAGREEMENT {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, "
+              f"definition is `{p['expected']}` ({p['expected_at']}) [kinds: {show_kinds(p['kinds'])}]"
+              f"{show_reference(p)}")
+    if out_path:
+        out_path = Path(out_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open('w') as stream:
+            stream.write('site\tname\tdeclared\tdefinition\tdefinition_at\tkinds\treference\tfloor_row\t'
+                         'floor_cites_site\tcovered_by\tstatus\n')
+            for p in rows:
+                stream.write('\t'.join([f"{p['file']}:{p['line']}", p['name'], p['declared'], p['expected'],
+                                        p['expected_at'], show_kinds(p['kinds']), p.get('reference') or '',
+                                        'yes' if p['floor'] else 'no', 'yes' if p['floor_site'] else 'no',
+                                        p['covered_by'], 'covered' if p['covered_by'] else 'UNCOVERED']) + '\n')
+    floor = [p for p in rows if p['floor']]
+    print(f"disagreement coverage {'FAIL' if fail and uncovered else 'PASS'}: {len(rows)} disagreeing declaration "
+          f"sites of {len({p['name'] for p in rows})} names; floor rows (by name) {len(floor)} "
+          f"({sum(1 for p in floor if p['floor_site'])} citing the site's file); holds or accept rows "
+          f"{sum(1 for p in rows if p['covered_by'] and not p['floor'])}; UNCOVERED {len(uncovered)} sites of "
+          f"{len({p['name'] for p in uncovered})} names ({'failing' if fail else 'report-only'})")
+    return 1 if fail and uncovered else 0
 
 
 def print_unprototyped_census(root):
@@ -818,11 +1148,23 @@ def main(argv=None):
     parser.add_argument('--unprototyped-census', action='store_true',
                         help='no BASE: list every declaration of the tree with empty parentheses whose reference '
                              'has parameters (kind unprototyped) and print the count')
+    parser.add_argument('--disagreement-coverage', action='store_true',
+                        help='no BASE: list every declaration of the tree that disagrees with its reference and is '
+                             'covered by no prototype-floor row of its name and no --covered row (UNCOVERED '
+                             'DISAGREEMENT), and print the count line (report-only unless --fail-uncovered)')
+    parser.add_argument('--covered', action='append', default=[], metavar='TSV',
+                        help='with --disagreement-coverage: a holds or accept TSV whose rows cover a routine '
+                             '(column name or function; file or site optional); repeatable')
+    parser.add_argument('--out', type=Path, help='with --disagreement-coverage: write every disagreeing site here (TSV)')
+    parser.add_argument('--fail-uncovered', action='store_true',
+                        help='with --disagreement-coverage: exit 1 when a site is UNCOVERED')
     parser.add_argument('--names', help='comma-separated function names instead of the BASE..HEAD diff')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.data_census:
         return print_data_census(root)
+    if args.disagreement_coverage:
+        return print_disagreement_coverage(root, args.covered, args.out, args.fail_uncovered)
     if args.unprototyped_census:
         return print_unprototyped_census(root)
     if not args.base:

@@ -2,6 +2,7 @@
 #define ENGINE_WINDOW_CURSOR_BODY_H
 #include "common.h"
 #include "records/Rec_D_80081FDC.h"
+#include "engine/object/runtime_linked_node.h"
 struct WindowCursorSource;
 struct ScriptController;
 
@@ -41,7 +42,9 @@ typedef struct WindowObjectBody {
     u8 state2;
     u8 pad_4E[2];
     u16 finished_flags; /* two flag bytes (+0x50, +0x51), each set when a linked object finishes; wait_both_window_flags tests both together */
-    u8 pad_52[0x16];
+    u8 pad_52[2];
+    RuntimeLinkedNode owner_link; /* prepend_embedded_object_node links the body into its controller's object list here */
+    u8 pad_60[8];
     void (*handler)();
     u8 pad_6C[8];
     struct ScriptController *controller;

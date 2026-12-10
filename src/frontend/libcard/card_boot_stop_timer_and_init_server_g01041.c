@@ -15,16 +15,16 @@ void card_boot_stop_timer_and_init_server(void) {
     card_boot_init_server();
 }
 
-/* Process the entry's values and set its local and global status flags. */
-void card_boot_destroy_card_chooser(Struct80014C90 *entry) {
-    CardChooserBody *entry_data = (CardChooserBody *)(&entry->header + 1);
+/* Release the chooser's backdrop and choice panel and flag its node and the object list for removal. */
+void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
+    CardChooserBody *chooser = NODE_BODY(node);
 
-    set_object_cleanup_flag(entry_data->backdrop);
-    card_boot_mark_object_complete(entry_data->choices);
-    if (entry->mode == 2) {
+    set_object_cleanup_flag(chooser->backdrop);
+    card_boot_mark_object_complete(chooser->choices);
+    if (chooser->mode == 2) {
         configure_shared_fade_primitive();
     }
-    entry->header.flags |= 0x8000;
+    node->flags |= 0x8000;
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }
 

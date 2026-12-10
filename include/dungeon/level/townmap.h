@@ -135,5 +135,4 @@ void raise_town_map_value_to_input(town_map_7FFEE3F0_Actor *actor);
 void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object);
 void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, SpriteFrameState *update_context);
 void restore_town_map_input_state(town_map_7FFEE778_S_8008BED8_0 *state);
-void release_town_map_record(TownMapBody *body);
 #endif

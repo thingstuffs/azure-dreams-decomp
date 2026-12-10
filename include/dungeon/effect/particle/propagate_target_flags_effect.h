@@ -189,7 +189,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
 void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg);
 void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
-void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive);
+void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *primitive);
 void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
 void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
 #include "dungeon/effect/particle.h"

@@ -3,7 +3,6 @@
 #include "town/scene/collision.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082D58.h"
 #include "shared/object_links.h"
 #include "shared/vector.h"
 #include "town/scene/paired_value_dispatch_g00647.h"
@@ -28,8 +27,7 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownRecord *record, s8 record_
 /* Move toward the target and finalize the object when its countdown expires. */
 #include "town/shop_callbacks_api.h"
 
-void move_item_to_shop_target_and_store(void *object_arg, struct MovingCollider *context, ObjectPosition *motion) {
-    Rec_D_80082D58 *object = object_arg;
+void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingCollider *context, ObjectPosition *motion) {
     s32 *global_flags;
     u16 ticks_or_flags;
 
@@ -39,11 +37,11 @@ void move_item_to_shop_target_and_store(void *object_arg, struct MovingCollider 
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(context, motion);
     resolve_collider_overlaps(context, motion);
-    ticks_or_flags = object->unk_6C - 1;
-    object->unk_6C = ticks_or_flags;
+    ticks_or_flags = object->timer - 1;
+    object->timer = ticks_or_flags;
     if ((ticks_or_flags << 0x10) <= 0) {
-        itm_mon_koyaw_set(shop_target_entry_index, object_arg + 0x4C, &town_slot_snapshot, 0);
-        unlink_scene_list_node(object_arg);
+        itm_mon_koyaw_set(shop_target_entry_index, &object->item_subtype, &town_slot_snapshot, 0);
+        unlink_scene_list_node(object);
         unlink_node_if_registered(object);
         ticks_or_flags = ((ObjectRetirementFlags *)object)[-1].flags;
         global_flags = ((s32 *)(&object_flag_block));

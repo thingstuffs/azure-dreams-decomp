@@ -33,36 +33,11 @@ typedef struct MapCellVertex {
     u16 pad;
 } MapCellVertex;
 
-typedef struct CdCueMotionOwner {
-    u8 pad_00[6];
-    u16 count;
-    u8 pad_08[4];
-    s32 status;
-} CdCueMotionOwner;
-
-typedef struct CdCueFadeOwner {
-    u8 pad_00[6];
-    u16 flags;
-    u8 pad_08[0xC];
-    u32 value_14;
-} CdCueFadeOwner;
-
-typedef struct CdCueColorOwner {
-    u8 pad_00[6];
-    u16 count;
-    u8 pad_08[0x10];
-    s32 status;
-} CdCueColorOwner;
-
-/* Shared 16-byte body prefix used by the staged-motion and two fade children. */
+/* Shared 16-byte body prefix of the staged-motion and two fade children; owner is the controller
+ * create_cd_cue_effect passes to each child's initialiser. */
 struct Controller;
 typedef struct CdCueEffectBody {
-    union {
-        struct Controller *controller;
-        CdCueMotionOwner *motion;
-        CdCueFadeOwner *fade;
-        CdCueColorOwner *color;
-    } owner;
+    struct Controller *owner;
     s16 state;
     s16 timer;
     u8 pad_08[2];
@@ -75,6 +50,21 @@ typedef struct CdCueEffectNode {
     ObjectNodeHeader header;
     CdCueEffectBody body;
 } CdCueEffectNode;
+
+/* Controller body of the cd cue effect (create_cd_cue_effect) and the children it creates; a child
+ * that ends clears its slot and counts itself in finished. */
+typedef struct Controller {
+    s16 state;
+    s16 timer;
+    s16 attached;
+    s16 finished;
+    s16 *script;
+    CdCueEffectNode *child0; /* staged motion, init_arc_motion_sprite */
+    ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
+    CdCueEffectNode *child2; /* fade in and out, init_fade_in_out_effect */
+    CdCueEffectNode *child3; /* colour fade, init_color_fade_effect */
+    void *group;
+} Controller;
 
 
 /* Sprite sources the fade-in-out effect cycles through (seven retail pointers), indexed by its entry index. */

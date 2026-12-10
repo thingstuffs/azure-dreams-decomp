@@ -219,7 +219,7 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
 void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, ObjectPosition *position, void *render_data)
 {
-    register Row_8191CD78_S_func_80024578_3 *actor;
+    register ActorRecord *actor;
     register Row_8191CD78_S_func_80024578_4 *render = render_data;
     register Row_8191CD78_S_func_80024578_5 *work_base;
     SpriteFrameState *motion_data;
@@ -248,13 +248,13 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
     SpriteFrameState *finished_render;
 
     frame = effect->timer;
-    state = (s16)effect->phase;
-    actor = effect->caster;
+    state = (s16)effect->spell.phase;
+    actor = effect->spell.caster;
     effect->timer = frame + 1;
     switch (state) {
     case 0:
         effect->timer = 0;
-        effect->phase++;
+        effect->spell.phase++;
         effect->direction = (u16)((actor->facing >> 9) & 7);
         render->color = 0x808080;
     case 1:
@@ -290,7 +290,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
                 position->z.w.i = next_z;
             }
         }
-        if ((((Row_8191CD78_S_func_80024578_8 *)(effect->launch_flags))->flags & 0x80) == 0) {
+        if ((*effect->spell.context & 0x80) == 0) {
             break;
         }
         target = actor->target;
@@ -301,8 +301,8 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             effect->target = actor->target;
             effect->target_sprite =
                 NODE_HEADER(actor->target)->sprite;
-            effect->target_ground_height = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->ground_height;
-            effect->saved_facing = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing;
+            effect->target_ground_height = effect->target->ground_height;
+            effect->saved_facing = effect->target->facing;
 
             abs_delta_x = abs(((s16)work_base->unk_00.parts_02.unk_02) - (position->x.w.i));
             scratch.movement_delta[0] = (s16)abs_delta_x;
@@ -319,7 +319,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
                 s32 distance_z;
                 s32 position_z;
                 position_z = position->z.w.i;
-                distance_z = ((Row_8191CD78_S_func_80024578_3 *)(actor->target))->ground_height;
+                distance_z = actor->target->ground_height;
 
                 delta_cursor = (s16 *)(scratch.prefix + 2);
                 distance_z -= position_z;
@@ -347,9 +347,9 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             position->velocity_y.v =
                 (work_base->unk_04.s32 - position->y.v) / effect->unk_12;
             position->velocity_z.v =
-                (((s32)((Row_8191CD78_S_func_80024578_3 *)(actor->target))->ground_height << 16) -
+                (((s32)actor->target->ground_height << 16) -
                  position->z.v) / effect->unk_12;
-            effect->phase++;
+            effect->spell.phase++;
         } else {
             index = 0;
             map_data = work_base->unk_0C;
@@ -458,7 +458,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             position->velocity_z.v =
                 (work_base->unk_08.s32 - position->z.v) / effect->unk_12;
 
-            effect->phase = 11;
+            effect->spell.phase = 11;
         }
         effect->timer = 0;
 
@@ -475,23 +475,23 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
         {
-            Row_8191CD78_S_func_80024578_3 *owner = effect->target;
+            ActorRecord *owner = effect->target;
             s32 flags;
 
             effect->added_property_flag = 0;
-            flags = owner->property_flags;
+            flags = owner->flags14;
             if ((flags & 0x100000) == 0) {
-                owner->property_flags = flags | 0x100000;
+                owner->flags14 = flags | 0x100000;
                 effect->added_property_flag = 1;
             }
         }
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
     case 4:
         if (read_sound_mode_blocking_status(4) == 1) {
-            effect->phase++;
+            effect->spell.phase++;
             effect->timer = 0;
             break;
         }
@@ -500,15 +500,15 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
     case 6:
         effect->target_position->z.w.i =
             (u16)(effect->target_position->z.w.i - effect->timer);
-        ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing =
-            (u16)(((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing + 0x200);
+        effect->target->facing =
+            (u16)(effect->target->facing + 0x200);
         if (effect->timer >= 28) {
             finished_render = effect->target_sprite;
 
             state = finished_render->angle_z;
             state += 0x800;
             finished_render->angle_z = state;
-            effect->phase++;
+            effect->spell.phase++;
             effect->timer = 0;
             break;
         }
@@ -517,14 +517,14 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
     case 7:
         effect->target_position->z.w.i =
             (u16)(effect->target_position->z.w.i + effect->timer * 4);
-        ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing =
-            (u16)(((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing + 0x200);
+        effect->target->facing =
+            (u16)(effect->target->facing + 0x200);
         {
             u8 *height_base;
             ObjectPosition *target_pos;
             Row_8191CD78_S_func_80024578_10 *height_entry;
             u16 max_height;
-            Row_8191CD78_S_func_80024578_3 *owner;
+            ActorRecord *owner;
             s32 effect_size;
 
             height_base = entity_height_offsets;
@@ -544,7 +544,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
                     create_randomized_source_effect(effect);
                     index++;
                 } while (index < 8);
-                effect->phase++;
+                effect->spell.phase++;
                 effect->timer = 0;
                 break;
             }
@@ -552,8 +552,8 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         break;
 
     case 8:
-        ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing =
-            (u16)(((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing + 0x200);
+        effect->target->facing =
+            (u16)(effect->target->facing + 0x200);
         index = 0;
         if (effect->timer == 2) {
             do {
@@ -564,7 +564,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         if (effect->timer < 12) {
             break;
         }
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
@@ -573,14 +573,14 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             break;
         }
         effect->target_position->z.v = effect->saved_z;
-        ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing = effect->saved_facing;
+        effect->target->facing = effect->saved_facing;
         if (effect->added_property_flag != 0) {
-            ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->property_flags &= 0xFFEFFFFF;
+            effect->target->flags14 &= 0xFFEFFFFF;
         }
         effect->target_sprite->angle_z -= 0x800;
-        apply_attack_power_and_element_effects(actor->target, 24, effect->variant, 4,
+        apply_attack_power_and_element_effects(actor->target, 24, effect->spell.variant, 4,
                       (s16)(effect->direction << 9), actor, 1);
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
@@ -589,7 +589,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             break;
         }
         g_dungeon_status.active_actor = 0;
-        ((Row_8191CD78_S_func_80024578_12 *)((u8 *)(effect) - 2))->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
 
@@ -602,7 +602,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         {
             s32 saved_height = effect->target_position->z.v;
 
-            effect->phase++;
+            effect->spell.phase++;
             effect->timer = 0;
             effect->saved_z = saved_height;
         }
@@ -617,7 +617,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
@@ -625,7 +625,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         if (read_sound_mode_blocking_status(4) != 1) {
             break;
         }
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
@@ -635,14 +635,14 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             break;
         }
 
-        effect->phase++;
+        effect->spell.phase++;
         effect->timer = 0;
         break;
 
     case 15:
         if (effect->timer >= 28) {
             play_sound_if_enabled(116);
-            effect->phase = 10;
+            effect->spell.phase = 10;
             effect->timer = 0;
         }
         break;

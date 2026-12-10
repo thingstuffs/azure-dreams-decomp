@@ -41,7 +41,7 @@ void init_arc_motion_sprite(CdCueEffectNode *object, struct Controller *sub_obje
     CdCueEffectBody *sub_fields = (&object->body);
 
     object->header.update_callback = update_staged_motion_effect;
-    object->body.owner.controller = sub_object;
+    object->body.owner = sub_object;
     sub_fields->state = 0;
     sub_fields->timer = 0;
 

@@ -17,7 +17,6 @@ struct SpriteFrameState;
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_80024600_arg1.h"
-#include "records/Rec_func_80024E80_arg1.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
@@ -237,7 +236,7 @@ struct TrackedCameraWork;
 void interpolate_view_parameters(struct TrackedCameraWork *tracker);
 s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param);
 void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context);
-void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source);
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, ActorRecord *source);
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, struct SpriteFrameState *target);
@@ -245,8 +244,8 @@ void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_d
 void *create_radial_effect_from_source(void *source, ObjectPosition *origin, s16 size_step);
 void burst_orbit_projectile(void *object, ObjectPosition *position, struct SpriteFrameState *visual);
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *effect);
-void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_80024E80_arg1 *start_pos);
-void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func_80024E80_arg1 *transform,struct SpriteFrameState *visual);
+void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);
+void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
 void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);
 void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);

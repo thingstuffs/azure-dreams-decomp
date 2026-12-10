@@ -24,12 +24,6 @@ typedef struct S_800243C4_4 {
     u32 unk_0C;
 } S_800243C4_4;
 
-typedef struct S_800243C4_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_800243C4_5;   /* advance_linked_segment_flash reads the owner's position and sprite through effect->owner. */
-
 /* Updates the effect's position, then brightens and fades its color. */
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, S_800243C4_4 *color)
 {
@@ -43,7 +37,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
     phase_value = effect->phase;
 
     if (phase == 0) {
-        source = ((S_800243C4_5 *)(effect->owner))->unk_0C;
+        source = ((ObjectNodeHeader *)(effect->owner))->sprite;
         if (effect->offset_ready == 0) {
             if (resolve_record_orientation_or_fallback(source->source, source,
                               (u8 *)effect + 0x24, 0) != 0) {
@@ -57,7 +51,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             }
         }
 
-        base_position = ((S_800243C4_5 *)(effect->owner))->unk_08;
+        base_position = ((ObjectNodeHeader *)(effect->owner))->position;
         position->x.w.i =
             base_position->x.w.i + effect->unk_24;
         position->y.w.i =
@@ -65,7 +59,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
         position->z.w.i =
             base_position->z.w.i + effect->unk_28;
         if (create_linked_effect_segments(position) != 0) {
-            register_node((u8 *)effect - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase = effect->phase + 1;
             return;
         }

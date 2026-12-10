@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_MOTION_SHUFFLED_SPRITE_CLEAR_H
 
 #include "common.h"
+#include "shared/entity.h"
 
 /* Body of a child effect that clears captured sprite columns in shuffled order. */
 typedef struct ShuffledSpriteClearBody {
@@ -12,7 +13,7 @@ typedef struct ShuffledSpriteClearBody {
     u16 unk_0C;
     u8 pad_0E[0x1E];
     void *owner;
-    u8 *target;
+    ActorRecord *target;
     void * parent;
 } ShuffledSpriteClearBody;
 

@@ -36,40 +36,16 @@ struct ObjectPosition;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-typedef ActorActionHandler E_80170854_ActorAction;
 
 typedef struct { ObjectNodeHeader header; } E_80170854_SpawnObject;
 
 extern u8 volcano_frame_set_6[8],volcano_frame_set_2[8];
 /* Allocate an actor, initialize its action and sprite views, then apply spawn flags. */
 
-typedef ActorActionHandler E_80170A58_Callback;
-
-typedef struct E_80170A58_S_80170A58_0 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} E_80170A58_S_80170A58_0;   /* monster in func_80170A58 */
 
 /* Updates monster facing, runs actor callbacks, and applies motion and floor contact. */
 
 
-
-typedef struct E_80170E5C_S_80170E5C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u16 unk_24;
-    u8 unk_26;
-    u8 pad_27[0x5];
-    void * unk_2C;
-} E_80170E5C_S_80170E5C_2;
 
 /* Update actor actions, facing, and animation according to dungeon state. */
 
@@ -133,18 +109,6 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
                      /* extern */
        /* extern */
                       /* extern */
-
-typedef struct E_80172A58_S_80172A58_5 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} E_80172A58_S_80172A58_5;
 
 
 
@@ -259,7 +223,7 @@ extern u8 volcano_hurt_direction_frames[];
 extern u8 volcano_frame_set_8[];
 extern u8 volcano_frame_set_9[];
 extern u8 volcano_spell_direction_frames[];
-extern E_80170A58_Callback volcano_callbacks[];
+extern ActorActionHandler volcano_callbacks[];
 extern u8 volcano_rock_spawn_suffix_text[];
 extern u8 D_801745F8[];
 #include "engine/cd.h"
@@ -324,7 +288,7 @@ void move_volcano_to_tile_and_check_trap(ActorRecord *state, ObjectPosition *mot
 void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, struct SpriteFrameState *actor, ActorRecord *actor_state);
 void update_linked_actor_motion_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, struct E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor);
+void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
 void remove_defeated_volcano(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void shrink_hopping_volcano(ActorRecord *state,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor);

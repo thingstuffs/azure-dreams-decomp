@@ -153,4 +153,7 @@ struct SettingsOwnerLinkedBody;
 void remove_record_with_marked_owner(struct SettingsOwnerLinkedBody *body);
 void remove_effect_with_marked_owner(ColorEffect *body);
 
+/* Volume slider positions: music, effects and voice. */
+extern s32 volume_slider_levels[3];
+
 #endif

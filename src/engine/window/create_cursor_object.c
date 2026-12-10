@@ -5,6 +5,7 @@
 #include "common.h"
 
 #include "records/Rec_D_80081FDC.h"
+#include "engine/message.h"
 #include "engine/window/choice_info.h"
 #include "engine/node.h"
 #include "slus.h"
@@ -16,16 +17,12 @@
 
 
 
-typedef struct S_80036B10_8 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_80036B10_8;   /* ((S_80036B10_7 *)(((Rec_func_80036210_arg0 *)arg2)->unk_74.as_pm))->unk_80 in create_cursor_object */
 
 
 /* Initializes and links a task, then sets up its source record, state, and rendering data. */
-void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80036210_arg0 *source, s16 state_value, void *setup_arg) {
-    WindowCursorSource *cursor_source = (WindowCursorSource *)source;
-    CursorInfo *message;
+void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, WindowOverlayBody *window, s16 state_value, void *setup_arg) {
+    WindowCursorSource *cursor_source = &window->source;
+    MessageWindow *message;
     WindowCursorBody *state;
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
@@ -44,9 +41,9 @@ void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80
     record->unk_60 = 6;
     state->render.model->unk_10 = 0x10C;
     variant_table = (s16 *)&cursor_variant_values;
-    message = source->unk_74;
+    message = window->message;
     state->render.model->unk_14 =
-        variant_table[((S_80036B10_8 *)(message->list_head))->unk_02];
+        variant_table[message->controller->mode];
     state->render.field_04 = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(setup_arg, state);

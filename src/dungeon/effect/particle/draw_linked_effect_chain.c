@@ -262,8 +262,7 @@ void fade_gray_sprite_by_remaining_life(Row_819A0FC0_S_func_819A0FC0_0 *fadeStat
     primitive->unk_0D = (s8)brightness;
     primitive->unk_0C = (s8)brightness;
     if ((s16)fadeState->unk_3A <= 0) {
-        *(u16 *)((u8 *)fadeState - 2) =
-            (u16)(((Row_819A0FC0_S_func_819A0FC0_2 *)((u8 *)fadeState - 2))->unk_00 | NODE_REMOVE);
+        NODE_HEADER(fadeState)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

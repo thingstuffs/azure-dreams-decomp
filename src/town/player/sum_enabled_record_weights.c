@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
+#include "shared/town_root.h"
 #include "town/player.h"
 
 typedef struct {
@@ -19,11 +20,11 @@ s32 sum_enabled_record_weights(void) {
     u8 *record;
 
     total_weight = 0;
-    type_table = **(u8 ***)((u8 *)town_scene_root + 0x30);
+    type_table = *(u8 **)town_scene_root->unk_30;
     weights = enabled_record_type_weights;
     record_index = total_weight;
     do {
-        record_data = *(u8 **)((u8 *)town_scene_root + 0x38);
+        record_data = (u8 *)town_scene_root->town_state;
         record = record_data + (record_index * 2);
         flags = type_table[(record[0x33A4] << 5) + 2];
         if (flags & 1) {

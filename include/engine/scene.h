@@ -137,7 +137,8 @@ struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct Spri
 void restore_actor_stats_from_snapshot(struct S_80041E28_Dst *dst, struct S_80041E28_Src *src);
 
 /* run_deferred_callbacks.c */
-void run_deferred_callbacks(void *head);
+struct MovieListNode;
+void run_deferred_callbacks(struct MovieListNode *head);
 
 /* runtime_load_packed_resource_chunks.c */
 void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);

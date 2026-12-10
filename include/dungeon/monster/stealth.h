@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "dungeon/actor/callback.h"
+#include "shared/entity.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 stealth_behavior_entry[];
@@ -13,7 +14,7 @@ extern u8 stealth_fade_out_direction_frames[9];
 void update_entity_callbacks_and_floor(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern u8 stealth_sleep_direction_frames[];
 
-extern ActorCallback stealth_callbacks[];
+extern ActorActionHandler stealth_callbacks[];
 
 void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

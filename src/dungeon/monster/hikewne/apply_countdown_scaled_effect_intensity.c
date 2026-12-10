@@ -13,17 +13,16 @@ void apply_countdown_scaled_effect_intensity(void *record_data, void *unused, Sp
     s16 remaining_ticks;
     s32 intensity;
 
-    intensity = (s32) (((S_809750E8_0 *)((u8 *)record_data - 0x2))->unk_98
-        << 7) / (s16) ((S_809750E8_0 *)((u8 *)record_data - 0x2))->unk_AC;
+    intensity = (s32) (((S_809750E8_0 *)record_data)->unk_96
+        << 7) / (s16) ((S_809750E8_0 *)record_data)->unk_AA;
     color_target->color.c.b = (s8) intensity;
     color_target->color.c.g = (s8) intensity;
     color_target->color.c.r = (s8) intensity;
     advance_sprite_animation_and_textures(color_target);
-    remaining_ticks = (u16) ((S_809750E8_0 *)((u8 *)record_data - 0x2))->unk_98 - 1;
-    ((S_809750E8_0 *)((u8 *)record_data - 0x2))->unk_98 = remaining_ticks;
+    remaining_ticks = (u16) ((S_809750E8_0 *)record_data)->unk_96 - 1;
+    ((S_809750E8_0 *)record_data)->unk_96 = remaining_ticks;
     if ((remaining_ticks << 0x10) <= 0) {
-        ((S_809750E8_0 *)((u8 *)record_data - 0x2))->unk_00 = (u16) (((S_809750E8_0 *)((u8 *)record_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
@@ -55,7 +54,7 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect_arg, ObjectP
     advance_sprite_animation_and_textures(render_state);
 
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | 0x8000);
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

@@ -67,8 +67,8 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_1,
         color->color.c.r = 0;
         break;
     }
-    effect->owner.color->status = 0;
-    effect->owner.color->count += 1;
+    effect->owner->child3 = 0;
+    effect->owner->finished += 1;
     *((u16 *)effect - 1) |= 0x8000;
     D_800814A0_abs |= 0x8000;
 }

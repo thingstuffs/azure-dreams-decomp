@@ -7,7 +7,6 @@
 #include "engine/texture.h"
 #include "dungeon/item.h"
 
-typedef ActorActionHandler Callback;
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -30,17 +29,17 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
     s16 direction_copy;
     s32 direction_value;
     s16 old_direction;
-    Callback callback;
+    ActorActionHandler callback;
     u16 monster_flags;
     s16 floor_height;
     s16 actor_height;
     s16 direction_index;
 
     if (g_dungeon_status.flags & 0x2000) {
-        Callback early_callback;
+        ActorActionHandler early_callback;
 
         early_callback = body->unk_8C.handler;
-        if (early_callback == (Callback)&saber_behavior_entry) {
+        if (early_callback == (ActorActionHandler)&saber_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;

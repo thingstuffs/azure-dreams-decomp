@@ -39,17 +39,6 @@ typedef s32 R07_80170854_M2C_UNK;
 
 
 
-typedef struct R07_80170A28_S_80170A28_0 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} R07_80170A28_S_80170A28_0;
 typedef struct R07_80170E54_S_80170E54_2 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -64,12 +53,6 @@ typedef struct R07_80170E54_S_80170E54_2 {
     u8 pad_30[0x8B];
     u8 unk_BB;
 } R07_80170E54_S_80170E54_2;
-typedef struct R07_80171570_S_80171570_3 {
-    u8 pad_00[0x74];
-    u8 unk_74;
-    u8 pad_75[0x7];
-    u8 unk_7C;
-} R07_80171570_S_80171570_3;
 
 
 

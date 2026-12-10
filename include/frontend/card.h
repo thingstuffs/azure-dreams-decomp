@@ -165,7 +165,7 @@ void card_dev_clear_ten_values(CardDevMenu10 *window);
 void card_dev_close_events(void);
 
 /* install_pending_completion_callback.c */
-void install_pending_completion_callback(void *record_data);
+void install_pending_completion_callback(CardSaveOperationBody *operation);
 
 /* card_dev_count_cached_slots.c */
 s32 card_dev_count_cached_slots(void);

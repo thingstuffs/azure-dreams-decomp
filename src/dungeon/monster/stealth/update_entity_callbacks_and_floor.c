@@ -9,7 +9,6 @@
 #include "dungeon/level.h"
 #include "engine/node.h"
 
-typedef void (*EntityCallback)(void *, void *, void *, void *);
 
 #include "dungeon/monster/stealth.h"
 #include "dungeon/item.h"
@@ -37,10 +36,10 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     s32 state_flags;
 
     if (g_dungeon_status.flags & 0x2000) {
-        EntityCallback early_callback;
+        ActorActionHandler early_callback;
 
-        early_callback = body->unk_8C.run;
-        if (early_callback == (EntityCallback)stealth_behavior_entry) {
+        early_callback = body->unk_8C.handler;
+        if (early_callback == (ActorActionHandler)stealth_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;
@@ -49,7 +48,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     }
 
     {
-        EntityCallback callback;
+        ActorActionHandler callback;
         s16 old_mode;
         s16 direction;
         u8 direction_enabled;
@@ -70,7 +69,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             }
         }
 
-        callback = body->unk_8C.run;
+        callback = body->unk_8C.handler;
         if (callback != 0) {
             callback(body, motion, sprite, body);
         }

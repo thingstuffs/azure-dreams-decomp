@@ -16,9 +16,10 @@ typedef struct {
     s32 ready;
 } MovieBuffer;
 
-/* Playback work block. */
+/* Playback work block (movie_work_buffer): play_movie_frames_with_skip_fade converts the start sector into
+ * its first word (CdIntToPos), and the stream start reads that position back (CdPosToInt). */
 typedef struct {
-    s32 tag;
+    s32 cd_position;
     MovieBuffer buffers;
     s32 done;
     s32 width, height;
@@ -68,5 +69,5 @@ extern s32 register_mode_one_callback(void (*)(void));
 extern s32 func_80177E6C(s32, void *);
 
 void play_selected_movie_and_restore_display(void);
-void initialize_movie_decoder_and_start_stream(void *, void (*)(void));
+void initialize_movie_decoder_and_start_stream(MovieState *, void (*)(void));
 #endif

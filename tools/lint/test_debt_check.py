@@ -430,6 +430,18 @@ class UnionInventory(unittest.TestCase):
         retired = dict(self.row, status='retired')
         self.assertEqual(D.check_union_inventory([], [retired], self.base), [])
 
+    def test_an_orphan_row_names_the_tool_that_retires_it(self):
+        problems = D.check_union_inventory([], [self.row], self.base)
+        self.assertIn('orphan non-retired ledger row: src/test.c::V.x (its union definition is gone: python3 '
+                      'tools/typing/union_census.py --out ledger/unions.jsonl --retire-absent-field ID', problems[0])
+        line = D.orphan_summary(problems)
+        self.assertTrue(line.startswith('1 orphan union ledger row(s) whose union definition is gone: retire each with '
+                                        '`python3 tools/typing/union_census.py --out ledger/unions.jsonl '
+                                        "--retire-absent-field ID 'what replaced it'`"), line)
+        self.assertTrue(line.endswith('first ID: src/test.c::V.x'))
+        self.assertLess(line.index('--retire-absent-field'), 300 - len('first ID: src/test.c::V.x'))
+        self.assertIsNone(D.orphan_summary(D.check_union_inventory([self.row], [self.row], self.base)))
+
     def test_live_candidate_and_missing_candidate(self):
         candidate = dict(self.row, status='retire_candidate')
         self.assertEqual(D.check_union_inventory([self.row], [candidate], self.base), [])

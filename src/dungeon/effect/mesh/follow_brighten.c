@@ -92,7 +92,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State 
     ObjectNodeHeader *result;
 
     if (obj != 0) {
-        obj->update_callback = (void *)advance_owner_effect_counter;
+        obj->update_callback = advance_owner_effect_counter;
         sub = obj->sprite;
         effect = (OwnerCounterSpriteBody *)NODE_BODY(obj);
         effect->owner = owner;

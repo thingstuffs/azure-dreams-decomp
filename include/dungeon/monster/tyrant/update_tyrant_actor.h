@@ -12,7 +12,6 @@
 #include "dungeon/level.h"
 
 
-typedef void (*T_80170AA4_EntityCallback)(void *, void *, void *, void *);
 
 
 
@@ -26,7 +25,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern T_80170AA4_EntityCallback tyrant_callbacks[];
+extern ActorActionHandler tyrant_callbacks[];
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
 #endif

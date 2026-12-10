@@ -21,7 +21,7 @@ void scroll_window_x(WindowObjectBody *state) {
         clamp_data->rotation_x = 0;
     }
     if (state->render.model->rotation_x < 0x100) {
-        create_window_overlay_object(&scrolling_window_node_storage, &scrolling_window_display_storage, &message_window_object_template, (s32 *)state, 1, (u8 *)state->controller);
+        create_window_overlay_object(&scrolling_window_node_storage, &scrolling_window_display_storage, &message_window_object_template, (s32 *)state, 1, state->controller);
         state->state2 = 0;
         state->handler = &scroll_window_x_down_to_zero;
     }

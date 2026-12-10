@@ -26,5 +26,5 @@ void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
 
 void set_shared_buffer_pointers(s32 unused0, s32 unused1) {
     D_800174D8 = D_80017404;
-    ((State *)town_scene_root)->child->value = D_8001770A;
+    town_scene_root->position->default_script = D_8001770A;
 }

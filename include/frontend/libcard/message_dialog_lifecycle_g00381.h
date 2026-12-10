@@ -6,7 +6,6 @@
 #include "common.h"
 #include "frontend/libcard.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_8002290C_arg0.h"
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard/message_dialog.h"
 

@@ -285,7 +285,7 @@ void update_shrinking_fading_death_effect(void *effect_arg, ObjectPosition *posi
     ticks_left = effect->unk_1A - 1;
     effect->unk_1A = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        ((ObjectRetirementFlags *)effect)[-1].flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

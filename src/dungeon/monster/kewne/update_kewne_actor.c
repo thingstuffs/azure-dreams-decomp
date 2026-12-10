@@ -11,12 +11,11 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-typedef s32 (*ActorCallback)(void *, void *, void *, void *);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern ActorCallback kewne_callbacks[16];
+extern ActorActionHandler kewne_callbacks[16];
 /* Update actor callbacks, movement, facing, animation, and ground height. */
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -106,7 +105,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         if (physics_flags) {
             if ((!((sprite->flags) & 0x40))
                 && ((sprite->frameTable) == kewne_direction_frames)) {
-                if ((*(u16 *)&sprite->frame_index) == 0x100) {
+                if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                     actor->unk_9E = 0;
                     actor->unk_A0.value = 0;
                 }
@@ -163,7 +162,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         }
         else {
             if ((!((sprite->flags) & 0x40)) && ((sprite->frameTable) == kewne_direction_frames)) {
-                if ((*(u16 *)&sprite->frame_index) == 0x100) {
+                if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                     actor->unk_9E = 0;
                     actor->unk_A0.value = 0;
                 }

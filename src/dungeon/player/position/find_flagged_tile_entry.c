@@ -10,8 +10,8 @@ s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFra
     s32 failed;
 
     entry_index = find_entry_at_tile_coordinates(
-        *((u8 *)sprite + 0x24),
-        *((u8 *)sprite + 0x25),
+        sprite->tile_x,
+        sprite->tile_y,
         lookup_context->ground_height);
     *(s16 *)((u8 *)body + 0x100) = entry_index;
 

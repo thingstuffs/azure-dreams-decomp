@@ -40,6 +40,7 @@ struct ObjectPosition;
 #include "dungeon/player/object.h"
 #include "dungeon/player/camera_pitch_presets_data.h"
 #include "dungeon/player/camera_pitch_index_data.h"
+#include "engine/node/registration.h"
 
 typedef struct S_800C55F4_1 {
     u8 pad_00[0x20];
@@ -344,7 +345,6 @@ void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *
 struct Dst;
 struct Elem;
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Spawn a burst of randomized particles and return the first particle. */
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 sprite_id, s16 play_sound) {
@@ -432,7 +432,6 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
 }
 
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Spawn twelve effects at the given position, optionally playing a sound. */
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_sound) {
@@ -1251,7 +1250,6 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     render_globals->draw_buffer->packetCursor = packet_next;
 }
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
 
@@ -1342,7 +1340,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
 
 
 /* Update target tracking and smoothly approach its position and transition value. */
-void update_target_tracking_and_transition(void *tracker) {
+void update_target_tracking_and_transition(TargetTrackingBody *tracker) {
     GameView *state = &g_game_work.view;
     s16 frames_left;
     s16 next_frames;
@@ -1350,41 +1348,41 @@ void update_target_tracking_and_transition(void *tracker) {
     u16 *target_pos;
     ObjectNodeHeader *tracked_object;
 
-    tracked_object = *(ObjectNodeHeader **)((char *)tracker + 0x34);
+    tracked_object = tracker->tracked_node;
     if ((tracked_object != 0) && (tracked_object->flags & NODE_REMOVE)) {
         u16 *saved_pos = effect_saved_position;
-        *(void **)((char *)tracker + 0x34) = 0;
-        saved_pos[1] = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 2);
-        saved_pos[3] = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 6);
-        saved_pos[5] = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 0xA);
-        *(void **)((char *)tracker + 0xC) = saved_pos;
+        tracker->tracked_node = 0;
+        saved_pos[1] = tracker->target_position[1];
+        saved_pos[3] = tracker->target_position[3];
+        saved_pos[5] = tracker->target_position[5];
+        tracker->target_position = saved_pos;
     }
-    frames_left = *(s16 *)((char *)tracker + 0x24);
+    frames_left = tracker->frames_left;
     if (frames_left > 0) {
         state->view_offset.parts.view_offset_z = (u16)state->view_offset.parts.view_offset_z +
-            (*(s16 *)((char *)tracker + 0x26) - state->view_offset.parts.view_offset_z) / frames_left;
+            (tracker->offset_z - state->view_offset.parts.view_offset_z) / frames_left;
     } else {
         camera_transition_timer = 0;
     }
-    next_frames = *(s16 *)((char *)tracker + 0x24) - 1;
-    *(s16 *)((char *)tracker + 0x24) = next_frames;
+    next_frames = tracker->frames_left - 1;
+    tracker->frames_left = next_frames;
     if (next_frames < -0x80) {
-        *(s16 *)((char *)tracker + 0x24) = -0x80;
+        tracker->frames_left = -0x80;
     }
-    *(u16 *)((char *)tracker + 4) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 2);
-    *(u16 *)((char *)tracker + 6) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 6);
-    target_pos = *(u16 **)((char *)tracker + 0xC);
+    tracker->x = tracker->target_position[1];
+    tracker->y = tracker->target_position[3];
+    target_pos = tracker->target_position;
     target_height = sample_terrain_surface_height(target_pos[1], target_pos[3], target_pos[5] - 0x20);
-    *(s16 *)((char *)tracker + 8) = target_height;
+    tracker->height = target_height;
     if (target_height >= 0x201) {
-        *(s16 *)((char *)tracker + 8) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 0xA);
+        tracker->height = tracker->target_position[5];
     }
-    state->camera_position.camera_position_x = (u16)state->camera_position.camera_position_x + ((s32)((s16)*(u16 *)((char *)tracker + 4) - state->camera_position.camera_position_x) >> 2);
-    state->camera_position.camera_position_y = (u16)state->camera_position.camera_position_y + ((s32)((s16)*(u16 *)((char *)tracker + 6) - state->camera_position.camera_position_y) >> 2);
+    state->camera_position.camera_position_x = (u16)state->camera_position.camera_position_x + ((s32)((s16)tracker->x - state->camera_position.camera_position_x) >> 2);
+    state->camera_position.camera_position_y = (u16)state->camera_position.camera_position_y + ((s32)((s16)tracker->y - state->camera_position.camera_position_y) >> 2);
     if (camera_height_tracking[0] != 0) {
-        state->camera_position.camera_position_z = (u16)state->camera_position.camera_position_z + ((s32)(*(s16 *)((char *)tracker + 8) - state->camera_position.camera_position_z) >> 2);
+        state->camera_position.camera_position_z = (u16)state->camera_position.camera_position_z + ((s32)(tracker->height - state->camera_position.camera_position_z) >> 2);
     }
-    camera_height_tracking[0] = (s8)(state->camera_position.camera_position_z != *(s16 *)((char *)tracker + 8));
+    camera_height_tracking[0] = (s8)(state->camera_position.camera_position_z != tracker->height);
     state->view_offset.parts.view_offset_x = (s32)(((u16)state->view_offset.parts.view_offset_x) << 0x10) >> 0x12;
     state->view_offset.parts.view_offset_y = (s32)(((u16)state->view_offset.parts.view_offset_y) << 0x10) >> 0x12;
 }
@@ -1503,7 +1501,7 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
             delta = -delta;
         }
         if (delta < 0xC1) {
-            work = (u8 *)object + 0x20;
+            work = NODE_BODY(object);
             destination = (ObjectPosition *)effect_saved_position;
             x_offsets = (u8 *)direction_x_offsets;
             x_offset_index = (work->facing >> 8) & 0xE;

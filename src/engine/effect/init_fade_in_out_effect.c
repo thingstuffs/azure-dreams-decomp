@@ -27,7 +27,7 @@ void init_fade_in_out_effect(CdCueEffectNode *object, struct Controller *owner)
 
     object->header.update_callback = update_fade_in_out_effect;
     sub_state = &object->body;
-    sub_state->owner.controller = owner;
+    sub_state->owner = owner;
     sub_state->state = 0;
     sub_state->timer = 0;
     sub_state->index = 0;

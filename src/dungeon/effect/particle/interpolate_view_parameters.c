@@ -109,7 +109,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
     ObjectPosition *target_position;
     ObjectPosition *particle_pos;
     B31_818C8A70_S_818C8A70_1 *particle_state;   /* retained from the base: holds the repeated particle-state role */
-    B31_818C8FD0_S_func_818C8FD0_2 *source;
+    ActorRecord *source;
     ObjectNodeHeader *particle;
 
     moving_particle_effect_updated = 1;
@@ -265,7 +265,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         if (effect->ticks >= 0x29) {
             effect->phase = 2;
             effect->ticks = 0;
-            if (try_trigger_target_record_effect((ActorRecord *)source->target, 1, source) == 0) {
+            if (try_trigger_target_record_effect(source->target, 1, source) == 0) {
                 s16 random_bonus;
                 u32 effect_scale;
                 random_bonus = generate_random_value();
@@ -300,7 +300,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
     u16 angle;
     u16 frame_count;
     B31_818C8FD0_OffsetTable offsets;
-    B31_818C8FD0_S_func_818C8FD0_2 *object;
+    ActorRecord *object;
     ObjectNodeHeader *owner_node;
     ObjectPosition *owner_pos;
     ObjectNodeHeader *effect_node;
@@ -309,12 +309,12 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
     s32 one;
     B31_818C8FD0_OffsetTable *offset_source = &interpolation_direction_offsets;
 
-    object = state->unk_00;
+    object = state->spell.caster;
     offsets = *offset_source;
     offset_table = &offsets;
     one = 1;
     frame_count = state->unk_82;
-    mode = (s16)state->unk_0A;
+    mode = state->spell.phase;
     owner_node = NODE_HEADER(object);
     owner_pos = owner_node->position;
     frame_count++;
@@ -326,10 +326,10 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
         part->scale_y = 0x1000;
         part->scale_x = 0x1000;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
-        angle = object->unk_2A;
+        angle = object->facing;
         moving_particle_effect_updated = one;
         state->unk_7E = (angle >> 9) & 7;
-        state->unk_0A++;
+        state->spell.phase++;
     case 1:
         {
             SpriteFrameState *owner_part;
@@ -358,9 +358,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                     output_pos->z.w.i = final_z;
                 }
 
-                if (((B31_818C8FD0_S_func_818C8FD0_10 *)state->unk_04)->unk_00 & 0x80) {
+                if (state->spell.context[0] & 0x80) {
                     state->unk_84 = 0;
-                    state->unk_0A++;
+                    state->spell.phase++;
                     return;
                 }
             }
@@ -395,7 +395,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                 effect->source = object;
                 effect->target = object->target;
                 effect->chain_index = ((s16)state->unk_84 - 1) / 2;
-                effect->variant = state->unk_09;
+                effect->variant = state->spell.variant;
                 effect->direction = state->unk_7E;
 
                 {
@@ -418,12 +418,12 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                     u32 tile_coord;
 
                     effect->has_target = one;
-                    tile_distance = object->unk_72;
+                    tile_distance = object->target_tile_x;
                     tile_coord = tile->tile_x;
                     if (tile_distance != tile_coord) {
                         tile_distance -= tile_coord;
                     } else {
-                        tile_distance = object->unk_73;
+                        tile_distance = object->target_tile_y;
                         tile_coord = tile->tile_y;
                         tile_distance -= tile_coord;
                     }
@@ -471,7 +471,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                     state->unk_88 = 0x63;
                 }
             }
-            state->unk_0A++;
+            state->spell.phase++;
             return;
         }
     case 3:
@@ -503,7 +503,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
             state->unk_84 = old_timer;
             if (active_flag == 0) {
                 g_dungeon_status.active_actor = 0;
-                ((B31_818C8FD0_S_func_818C8FD0_10 *)((u8 *)state - 2))->unk_00 |= 0x8000;
+                NODE_HEADER(state)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 return;
             } else {

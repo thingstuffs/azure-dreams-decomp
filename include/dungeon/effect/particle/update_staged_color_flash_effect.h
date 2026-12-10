@@ -17,20 +17,9 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-/* Spell state for a fading projectile and its target particles. */
-typedef struct FadingProjectileSpellBody {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    u16 unk_50;
-    u16 unk_52;
-} FadingProjectileSpellBody;
-
-
-
-
 /* Owner and staged fade counters for particles spawned by a fading projectile. */
 typedef struct FadingProjectileEffectBody {
-    void *owner;
+    FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
     u16 timer;
     union { u16 u; s16 s; u8 byte; } brightness_step;

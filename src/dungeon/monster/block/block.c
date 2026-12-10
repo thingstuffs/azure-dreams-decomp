@@ -109,7 +109,7 @@ void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteF
 
     visual->angle_z += 0x190;
     if (effect->unk_24 <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -376,7 +376,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
     update_actor_status_and_mp(actor);
     return;
    }
-   if((*(u16 *)&sprite->tile_x)==reference_tile_position_alias) {
+   if(SPRITE_TILE_PAIR(sprite)==reference_tile_position_alias) {
     choose_and_step_actor_path(state,motion,sprite,actor);
     return;
    }
@@ -2044,11 +2044,11 @@ void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *positi
 }
 
 /* Creates three bands of eight colored radial segments around the supplied position. */
-void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition *origin, void *entity) {
+void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *sprite) {
     u16 band;
     register s32 shade_offset;
 
-    owner->unk_A4 = 0;
+    owner->unk_A4.halves.low = 0;
     band = 0;
 
     do {
@@ -2100,7 +2100,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
                 body->segment = segment;
 
                 body->fade_in_delay =
-                    init_value - owner->unk_A4;
+                    init_value - owner->unk_A4.halves.low;
                 effect->update_callback = update_radial_effect_band;
                 register_node(effect, project_linked_effect_quads);
 
@@ -2232,10 +2232,10 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
 
                 segment++;
                 segment_step = segment;
-                effect_count = owner->unk_A4;
+                effect_count = owner->unk_A4.halves.low;
                 segment_step = segment_step < 8;
                 effect_count++;
-                owner->unk_A4 = effect_count;
+                owner->unk_A4.halves.low = effect_count;
                 if (segment_step) {
                     continue;
                 }
@@ -2305,7 +2305,7 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
 }
 
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
-void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosition *position, SpriteFrameState *entity, void *actor) {
+void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s16 direction;
     u16 fade_ticks;
     u16 finish_ticks;
@@ -2318,32 +2318,27 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
     ObjectNodeHeader *effect;
     void *render_storage;
     void *new_model;
-    void *model;
+    ActorRecord *model;
 
-    status = state->phase;
+    status = state->action_phase;
     switch (status) {
     case 0:
-        next_state = state->phase + 1;
-        state->phase = next_state;
+        next_state = state->action_phase + 1;
+        state->action_phase = next_state;
         return;
     case 1:
-    {
-        Rec_D_80082E80 *actor_view = actor;
         run_cd_image_commands(&block_image_commands, &block_image_load_done, 0);
-        state->unk_A4 = 0;
-        state->phase = (u8) (state->phase + 1);
-        actor_view->unk_8A = (u16) actor_view->unk_2A;
-    }
+        state->unk_A4.halves.low = 0;
+        state->action_phase = (u8) (state->action_phase + 1);
+        actor->unk_8A = (u16) actor->facing;
     case 2:
-    {
-        Rec_D_80082E80 *actor_view = actor;
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) actor_view->unk_2A + 0x100)
+        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7;
         if ((*&block_image_load_done) == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            actor_view->unk_2A = (u16) (actor_view->unk_2A + 0x200);
+            actor->facing = actor->facing + 0x200;
             return;
         }
 
@@ -2352,32 +2347,31 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         block_effect_load_done = 0;
         Control_CD(0xFF, &resource_completion_callback_address, &block_effect_load_done);
-        select_nearby_target_and_initialize_slot(actor - 0x20, position, 8, 0x300);
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
         create_radial_effect_bands(state, position, entity);
-    }
     case 3:
-        previous_ticks = state->timer;
+        previous_ticks = state->action_timer;
         fade_ticks = previous_ticks - 1;
-        state->timer = fade_ticks;
+        state->action_timer = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
             status = block_effect_load_done;
-            state->timer = previous_ticks;
+            state->action_timer = previous_ticks;
             if (status == 0) {
                 return;
             }
-            state->phase = (u8) (state->phase + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
         scene_color->view.tint.parts.tint_r = (u8) (scene_color->view.tint.parts.tint_r + ((s32) (target_color->r
-            - scene_color->view.tint.parts.tint_r) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_r) / (s16) state->action_timer));
         scene_color->view.tint.parts.tint_g = (u8) (scene_color->view.tint.parts.tint_g + ((s32) (target_color->g
-            - scene_color->view.tint.parts.tint_g) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_g) / (s16) state->action_timer));
         scene_color->view.tint.parts.tint_b = (u8) (scene_color->view.tint.parts.tint_b + ((s32) (target_color->b
-            - scene_color->view.tint.parts.tint_b) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_b) / (s16) state->action_timer));
         return;
     case 4:
     {
@@ -2390,7 +2384,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         }
         effect->update_callback = finish_sprite_and_restore_tint;
         register_node(effect, project_sprite_chain);
-        state->unk_AC = effect;
+        state->unk_AC.address = effect;
         effect->position->x.v = (s32) position->x.v;
         effect->position->y.v = (s32) position->y.v;
         effect->position->z.v = (s32) position->z.v;
@@ -2407,68 +2401,59 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         effect_data = (*((s32 *)&block_cd_effect_resource_offsets + (s16) effect_index) + dungeon_resource_buffer);
         select_record_entry_and_value(render_obj, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
-        state->timer = 0U;
-        next_state = state->phase + 1;
-        state->phase = next_state;
+        state->action_timer = 0U;
+        next_state = state->action_phase + 1;
+        state->action_phase = next_state;
         return;
     }
     case 5:
-        render_obj = state->unk_AC;
+        render_obj = state->unk_AC.address;
         render_obj = render_obj->unk_0C.u;
         if (render_obj->unk_14 & 0xE000) {
-            state->phase = (u8) (state->phase + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
         }
     case 6:
-    {
-        Rec_D_80082E80 *actor_view = actor;
-        if (state->phase != 6) {
+        if (state->action_phase != 6) {
             return;
         }
         if (create_status_linked_render_effect(position, block_transition_sprite_source, D_80175314, &staged_spawn_count) == 0) {
             return;
         }
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
-        decrement_monster_entry_count(actor_view->unk_12.at01_u8.v, 3);
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
+        decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-        unlink_entity_node(actor);
-        render_obj = actor - 0x20;
+        unlink_entity_node((struct EntityLinkNode *)actor);
+        render_obj = (CB_80174D14_S_80C97514_7 *)NODE_HEADER(actor);
         render_obj->unk_10 = (s32) (render_obj->unk_10 | 0x80000000);
         return;
-    }
     case 7:
-    {
-        Rec_D_80082E80 *actor_view = actor;
         new_model = advance_staged_entity_load(entity, actor);
-        actor_view->unk_60.as_pv = new_model;
+        actor->target = (ActorRecord *)new_model;
         if (new_model == NULL) {
             return;
         }
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
-        ((CB_80174D14_S_80C97514_15 *)actor_view->unk_60.as_pv)->unk_2A =
-            (u16) actor_view->unk_2A;
-        model = actor_view->unk_60.as_pv;
-        render_obj = ((CB_80174D14_S_80C97514_9_pre *)model)[-1].unk_00;
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
+        actor->target->facing =
+            (u16) actor->facing;
+        model = actor->target;
+        render_obj = (CB_80174D14_S_80C97514_7 *)NODE_HEADER(model)->sprite;
         select_indirect_table_entry(render_obj, render_obj->unk_2C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((CB_80174D14_S_80C97514_9 *)model)->unk_2A + 0x100) >> 9) & 7], render_obj->unk_04);
+            + model->facing + 0x100) >> 9) & 7], render_obj->unk_04);
         render_obj->unk_14 = (u16) (render_obj->unk_14 & 0xFFFE);
-    }
     case 8:
-    {
-        Rec_D_80082E80 *actor_view = actor;
-        finish_ticks = state->timer - 1;
-        state->timer = finish_ticks;
+        finish_ticks = state->action_timer - 1;
+        state->action_timer = finish_ticks;
         if ((finish_ticks << 0x10) > 0) {
             return;
         }
-        ((CB_80174D14_S_80C97514_15 *)actor_view->unk_60.as_pv)->unk_2A = (u16) actor_view->unk_8A;
-        ((CB_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 = (u16) (((CB_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 | 0x8000);
+        actor->target->facing = (u16) actor->unk_8A;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        actor_view->unk_6D = 0;
+        actor->pending_turn_updates = 0;
         return;
-    }
     }
 }
 

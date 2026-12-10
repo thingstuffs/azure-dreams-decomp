@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "engine/message.h"
 #include "engine/node.h"
 #include "engine/script/vm.h"
 #include "engine/window/message.h"
@@ -32,18 +33,8 @@ typedef struct S_func_80035E58_1 {
     u8 pad_4C[0x1C];
     Callback unk_68;
     u8 pad_6C[0x8];
-    void *unk_74;
+    MessageWindow *message;
 } S_func_80035E58_1;
-
-typedef struct S_func_80035E58_3 {
-    u8 pad_00[0x80];
-    u8 *unk_80;
-} S_func_80035E58_3;
-
-typedef struct S_func_80035E58_4 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_func_80035E58_4;
 
 typedef struct S_func_80035E58_5 {
     u8 pad_00[0x34];
@@ -52,11 +43,11 @@ typedef struct S_func_80035E58_5 {
 
 /* Initializes an actor-linked display node, clears its image region, and sets callbacks and rendering data. */
 void create_window_overlay_object(void *node_addr, void *display, MessageWindowImage *image, s32 *state_ref,
-                   s32 option, u8 *owner) {
+                   s32 option, ScriptController *owner) {
     ObjectNodeHeader *node;
     S_func_80035E58_1 *node_data;
     SpriteFrameState *render_data;
-    S_func_80035E58_3 *actor;
+    MessageWindow *message;
 
     node = initialize_runtime_node_storage(0x11, node_addr, 0x49, &window_node_list_storage);
     node->update_callback = update_window_state;
@@ -77,19 +68,19 @@ void create_window_overlay_object(void *node_addr, void *display, MessageWindowI
     prepend_embedded_object_node(owner, node_data);
 
     node_data->unk_68 = scroll_window_y;
-    actor = (S_func_80035E58_3 *)(owner + 0x8C);
+    message = &owner->window;
     render_data->color.word = 0x808080;
     render_data->source = window_overlay_default_render_data;
     render_data->frame_entry = 0;
     render_data->frame_index = 0;
     render_data->frame_ticks = 0;
-    node_data->unk_74 = actor;
+    node_data->message = message;
 
-    node_data->unk_12 = window_overlay_field_12_values[((S_func_80035E58_4 *)actor->unk_80)->unk_02];
-    node_data->unk_2E = window_overlay_field_2e_values[((S_func_80035E58_4 *)actor->unk_80)->unk_02];
-    node_data->unk_36 = window_overlay_field_36_values[((S_func_80035E58_4 *)actor->unk_80)->unk_02];
-    copy_window_offset_rectangle((u8 *)node + 0x2C, node_data->unk_74);
-    render_data->source = window_overlay_render_variants[((S_func_80035E58_4 *)actor->unk_80)->unk_02];
+    node_data->unk_12 = window_overlay_field_12_values[message->controller->mode];
+    node_data->unk_2E = window_overlay_field_2e_values[message->controller->mode];
+    node_data->unk_36 = window_overlay_field_36_values[message->controller->mode];
+    copy_window_offset_rectangle((u8 *)node + 0x2C, node_data->message);
+    render_data->source = window_overlay_render_variants[message->controller->mode];
     ((S_func_80035E58_5 *)node_data->unk_00)->unk_34 =
-        window_overlay_model_values[((S_func_80035E58_4 *)actor->unk_80)->unk_02];
+        window_overlay_model_values[message->controller->mode];
 }

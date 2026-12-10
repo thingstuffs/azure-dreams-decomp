@@ -22,7 +22,7 @@ void update_scene_effect_controller(Controller *controller)
 
     if (controller->state < 4 && (events->flags10 & 0x40)) {
         if (controller->child0 != 0) {
-            controller->child0->flags |= 0x8000;
+            controller->child0->header.flags |= 0x8000;
             controller->child0 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -40,7 +40,7 @@ void update_scene_effect_controller(Controller *controller)
             controller->finished++;
         }
         if (controller->child3 != 0) {
-            controller->child3->flags |= 0x8000;
+            controller->child3->header.flags |= 0x8000;
             controller->child3 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -110,7 +110,7 @@ void update_scene_effect_controller(Controller *controller)
         return;
     default:
         if (controller->child0 != 0) {
-            controller->child0->flags |= 0x8000;
+            controller->child0->header.flags |= 0x8000;
             controller->child0 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -128,7 +128,7 @@ void update_scene_effect_controller(Controller *controller)
             controller->finished++;
         }
         if (controller->child3 != 0) {
-            controller->child3->flags |= 0x8000;
+            controller->child3->header.flags |= 0x8000;
             controller->child3 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;

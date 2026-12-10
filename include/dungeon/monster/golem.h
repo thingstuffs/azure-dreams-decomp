@@ -80,6 +80,6 @@ extern u8 golem_particle_update_address[];
 
 extern u8 D_80175018;
 
-extern ActorCallback golem_behavior_handlers[];
+extern ActorActionHandler golem_behavior_handlers[];
 
 #endif

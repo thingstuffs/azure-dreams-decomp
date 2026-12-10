@@ -106,7 +106,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
             sprite->tile_y += dir_step_y[direction_index];
             break;
         }
-        if (scan_result == 0 && *(u16 *)&map_state->tile_x != *(u16 *)&sprite->tile_x) {
+        if (scan_result == 0 && SPRITE_TILE_PAIR(map_state) != SPRITE_TILE_PAIR(sprite)) {
             if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
                 return;
             }

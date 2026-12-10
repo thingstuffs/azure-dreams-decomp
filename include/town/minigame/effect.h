@@ -6,19 +6,22 @@
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
 
-/* State carried by the casino betting effect callback. */
+/* Body of the casino display root: initialize_casino_minigame allocates it, links the spinning
+ * model node and the three payout digit nodes and installs update_betting_effect; the model's
+ * spin callback (SpinPhaseWork.owner) and the digits' callback (MinigameTransitionObject.owner)
+ * read it back. */
 typedef struct TownEffect {
-    /* 0x00 */ u8 *child;
-    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x00 */ struct ObjectNodeHeader *child; /* the spinning model node (SpinPhaseWork body) */
+    /* 0x04 */ struct ObjectNodeHeader *digit_nodes[3]; /* the payout digit nodes */
     /* 0x10 */ s32 payout_scale;
     /* 0x14 */ s32 amount;
     /* 0x18 */ s16 state;
-    /* 0x1A */ s16 timer;
+    /* 0x1A */ s16 timer; /* countdown of the betting states; the spin callback accumulates the wheel angle in it */
     /* 0x1C */ s16 count;
     /* 0x1E */ s16 ticks;
     /* 0x20 */ u16 flags;
-    /* 0x22 */ s16 phase;
-    /* 0x24 */ s16 phase2;
+    /* 0x22 */ s16 phase; /* 3 while no digit is chosen; a digit sets its index here */
+    /* 0x24 */ s16 phase2; /* the sector the spin stopped in */
 } TownEffect;
 
 typedef struct CopyRecord {

@@ -66,16 +66,16 @@ void initialize_shop_window_layout(ShopWindow *ui) {
 /* Stores the supplied shop subrecord values, enables it, and installs its update callback. */
 void initialize_shop_window_state(void *record_data, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10,
                    s32 value_14, DungeonItemEntry *items, s32 value_18) {
-    S_800B1390_1 *r = record_data;
-    r->unk_04 = 1;
-    r->unk_08 = value_08;
-    r->unk_0C = value_0c;
+    ShopWindow *r = (ShopWindow *)record_data;
+    r->active = 1;
+    r->selected_entry = value_08;
+    r->entry_count = value_0c;
     r->owner = owner;
-    ((S_800B1390_0 *)r)[-1].unk_m10 = increase_shop_subrecord_value;
-    r->unk_10 = value_10;
-    r->unk_14 = value_14;
+    NODE_HEADER(r)->update_callback = increase_shop_subrecord_value;
+    r->page = value_10;
+    r->page_limit = value_14;
     r->items = items;
-    r->unk_18 = value_18;
+    r->price_mode = value_18;
 }
 
 /* Configure the object, update its embedded records, and finalize it. */

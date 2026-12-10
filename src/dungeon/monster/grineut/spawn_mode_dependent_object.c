@@ -153,9 +153,9 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         direction_index = state_or_direction;
         direction_copy = state_or_direction;
         if (entity->sprite_direction != direction_copy) {
-            if (((R07_80170A28_S_80170A28_0 *)part)->unk_2C != 0) {
+            if (part->frameTable != 0) {
                 select_indirect_table_entry(part,
-                              ((R07_80170A28_S_80170A28_0 *)part)->unk_2C[direction_copy],
+                              ((u8 *)part->frameTable)[direction_copy],
                               part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
@@ -530,15 +530,15 @@ void advance_grineut_stored_path(ActorRecord *action, ObjectPosition *action_id,
     }
     update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
-    direction = ((s16)get_rounded_facing_and_rounding_flag((s16)(x),(s16)(y),(s16)(((R07_80171570_S_80171570_3 *)((u8 *)state + state->unk_8A))->unk_74),(s16)(((R07_80171570_S_80171570_3 *)((u8 *)state + state->unk_8A))->unk_7C),
+    direction = ((s16)get_rounded_facing_and_rounding_flag((s16)(x),(s16)(y),(s16)(state->path_x[state->unk_8A]),(s16)(state->path_y[state->unk_8A]),
         &action->action_state_flags));
     move_result = ((s16)check_movement_clearance_and_height((s16)(direction), entity, state, 0x20));
 
     entity->tile_x =
-        ((R07_80171570_S_80171570_3 *)((u8 *)state + state->unk_8A))->unk_74;
+        state->path_x[state->unk_8A];
     tile_mask = 0x3000;
     entity->tile_y =
-        ((R07_80171570_S_80171570_3 *)((u8 *)state + state->unk_8A))->unk_7C;
+        state->path_y[state->unk_8A];
     state->unk_8A = (u16)state->unk_8A + 1;
 
     new_x = entity->tile_x;

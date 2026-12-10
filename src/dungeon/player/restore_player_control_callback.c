@@ -28,9 +28,9 @@ void restore_player_control_callback(void *target_data, void *source) {
                 } else {
 
                     {
-                        u8 *default_dispatch;
-                        default_dispatch = (u8 *)handle_player_input;
-                        target->unk_8C.address = default_dispatch;
+                        ActorActionHandler default_dispatch;
+                        default_dispatch = handle_player_input;
+                        target->unk_8C.handler = default_dispatch;
                     }
                 }
             }

@@ -9,8 +9,6 @@
 #include "slus/animation_tick_data.h"
 #include "slus/saved_volume_scales_data.h"
 
-extern short camera_shoulder_hold_ticks;
-extern short camera_shoulder_repeat_latch;
 extern u8 runtime_state_restore_requested;
 extern u8 D_80080AA0;
 

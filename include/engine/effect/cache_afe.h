@@ -7,7 +7,6 @@
 extern s32 drain_audio_commands_and_service_channels(void);
 
 /* Cached upper bits of VSync(1), separate from the slot selector at AFC. */
-extern u16 cached_vsync_frame_id;
 
 /* Updates the cached upper bits and calls func_800542BC when they change. */
 

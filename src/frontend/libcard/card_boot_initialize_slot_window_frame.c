@@ -2,8 +2,8 @@
 #include "frontend/libcard/message.h"
 
 /* Initialize and link two template blocks, applying defaults and a slot-based offset. */
-void card_boot_initialize_slot_window_frame(CardDisplayNode *entity, CardDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index) {
-    CardDisplayBlock *primary_template = &display_block_defaults;
+void card_boot_initialize_slot_window_frame(MenuDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index) {
+    MenuDisplayBlock *primary_template = &display_block_defaults;
     DisplayPositionWords *secondary_template = &display_vector_defaults;
     s32 *secondary_head;
 
@@ -17,12 +17,12 @@ void card_boot_initialize_slot_window_frame(CardDisplayNode *entity, CardDisplay
     secondary->unk4 = secondary_template->unk4;
     secondary->unk8 = secondary_template->unk8;
 
-    entity->block = primary;
-    entity->vector = secondary;
-    entity->draw_commands = 0;
+    node->block = primary;
+    node->vector = secondary;
+    node->draw_commands = 0;
 
-    entity->block->fields.x = -0xA0;
-    entity->block->fields.y = (slot_index * 0x18) - 0x78;
-    entity->block->fields.depth = 0x200;
-    entity->block->fields.mode = 4;
+    node->block->fields.x = -0xA0;
+    node->block->fields.y = (slot_index * 0x18) - 0x78;
+    node->block->fields.depth = 0x200;
+    node->block->fields.mode = 4;
 }

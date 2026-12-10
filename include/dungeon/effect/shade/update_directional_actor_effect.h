@@ -35,64 +35,12 @@ typedef struct EffectAndInitializeSpriteBody {
     u16 unk_12;
 } EffectAndInitializeSpriteBody;
 
-typedef struct Row_8194C8F0_S_800240F0_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} Row_8194C8F0_S_800240F0_1;   /* source in func_800240F0 */
-
-typedef struct Row_8194C8F0_S_800240F0_2 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8194C8F0_S_800240F0_2;
-
-typedef struct Row_8194C8F0_S_800240F0_3 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_8194C8F0_S_800240F0_3;   /* position in func_800240F0 */
-
-typedef struct Row_8194C8F0_S_800240F0_4 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xD];
-    u16 unk_1C;
-    u16 unk_1E;
-} Row_8194C8F0_S_800240F0_4;
-
-typedef struct Row_8194C8F0_S_800240F0_6 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} Row_8194C8F0_S_800240F0_6;
-
 typedef struct Row_8194C8F0_S_800240F0_7 {
     u16 unk_00;
 } Row_8194C8F0_S_800240F0_7;
 
-typedef struct Row_8194C8F0_S_800240F0_8 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} Row_8194C8F0_S_800240F0_8;
-
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
 /* Allocate an effect and initialize its state and sprite. */
-typedef struct Row_8194CD5C_S_8002455C_2 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8194CD5C_S_8002455C_2;
 
 
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
@@ -161,26 +109,11 @@ typedef struct ThreeWayTargetSpellBody {
     u16 launch_facing;
     u16 elapsed_ticks;
     u8 pad_12[0x2];
-    void * target;
+    ActorRecord *target;
     u16 ticks_left;
     s16 active_children;
 } ThreeWayTargetSpellBody;
 
-typedef struct Row_8194D354_S_80024B54_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x5C];
-    s16 unk_88;
-    u8 pad_8A[0x1C];
-    u16 unk_A6;
-    u8 unk_A8;
-    u8 pad_A9[0x4B];
-    s32 unk_F4;
-    u8 pad_F8[0x13B0];
-    void * unk_14A8;
-} Row_8194D354_S_80024B54_1;   /* temp_v1_2 in func_80024B54 */
 
 
 
@@ -191,7 +124,7 @@ s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 
 #include "slus.h"
 #include "dungeon/item/actor_target.h"
-s16 get_surface_height_at_record();
+s16 get_surface_height_at_record(ObjectPosition *record);
 
 extern M2C_UNK D_800240F0;
 extern M2C_UNK D_8002455C[];
@@ -201,9 +134,9 @@ extern M2C_UNK three_way_target_effect_sprite_source;
 
 void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
                    s16 end_z, s16 *angles);
-void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, Row_8194C8F0_S_800240F0_2 *motion, void *sprite);
+void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param);
-void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *position,struct SpriteFrameState *sprite);
+void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *object);
 void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,

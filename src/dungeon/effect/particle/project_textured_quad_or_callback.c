@@ -1008,7 +1008,7 @@ L0_adjust_z:
             return;
         }
         if (!(effect->render_flags & 4U)) {
-            register_node((u8 *)effect - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = 0x20;
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
@@ -1092,7 +1092,7 @@ L0_adjust_z:
                     particle->unk_44 = entity;
                     particle->unk_48 = sprite;
                     particle->unk_4C = effect;
-                    spawn->update_callback = (void *)update_effect_quad_and_completion;
+                    spawn->update_callback = update_effect_quad_and_completion;
                     register_node(spawn_copy, tbl);
                 }
                 work = spawn->sprite;

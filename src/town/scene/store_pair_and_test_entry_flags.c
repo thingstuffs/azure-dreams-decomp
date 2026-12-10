@@ -7,11 +7,11 @@
 #include "town/data.h"
 
 /* Processes an entry and applies updates based on its status and the global status. */
-s32 store_pair_and_test_entry_flags(SceneActionEntry *entry, s32 value) {
+s32 store_pair_and_test_entry_flags(TownObjectSet *set, s32 value) {
     s32 status;
 
-    store_scene_value_pair(entry, value);
-    if (get_script_flag_mask(entry->flag_id) != 0) {
+    store_scene_value_pair(set, value);
+    if (get_script_flag_mask(set->entry_flag) != 0) {
         status = get_script_flag_mask(theater_action_flag_id[0]);
     } else {
         status = 0;

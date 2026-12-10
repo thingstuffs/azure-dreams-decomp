@@ -45,7 +45,7 @@ s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_inpu
         status = value;
     }
     clear_player_linked_action_flags();
-    (*(s32 **)((u8 *)pointer_data + 0x2C)) = familiar_summon_frames;
+    pointer_data->frameTable = familiar_summon_frames;
     set_sprite_animation_frame(pointer_input, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
         + familiar_summon_frames), 0, 1);
     selected_item_record_alias.item = item;

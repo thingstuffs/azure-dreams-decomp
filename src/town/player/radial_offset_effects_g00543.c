@@ -46,7 +46,7 @@ void *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle) {
 }
 
 /* Spawn objects at randomized positions around an origin with evenly spaced angles. */
-void spawn_radial_objects(ObjectPosition *origin, S_80097AD0_1 *spread, s32 count) {
+void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count) {
     ReverseMotionSource record;
     s32 angle;
     s32 angle_step;
@@ -65,14 +65,14 @@ void spawn_radial_objects(ObjectPosition *origin, S_80097AD0_1 *spread, s32 coun
         record.y = initial_y;
         for (object_index = 0; object_index < count; object_index++) {
             record.x = (origin->x.w.i +
-                        scale_random_by_limit((u16) spread->unk_00)) -
-                       (spread->unk_00 / 2);
+                        scale_random_by_limit((u16)spread->x)) -
+                       (spread->x / 2);
             record.z = (origin->y.w.i +
-                        scale_random_by_limit((u16) spread->unk_04)) -
-                       (spread->unk_04 / 2);
+                        scale_random_by_limit((u16)spread->y)) -
+                       (spread->y / 2);
             y = ((u16)origin->z.w.i -
-                 scale_random_by_limit((u16) spread->unk_08)) -
-                (spread->unk_08 / 2);
+                 scale_random_by_limit((u16)spread->z)) -
+                (spread->z / 2);
             record.y = y;
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);

@@ -10,12 +10,12 @@ void fade_completed_race_track_color(KeimaFadeState *effect) {
     KeimaState *owner;
 
     owner = effect->owner;
-    phase = effect->phase.s;
-    phase_value = effect->phase.u;
+    phase = effect->phase;
+    phase_value = effect->phase;
     switch (phase) {
     case 0:
         if (owner->flags & NODE_REMOVE) {
-            effect->phase.u = phase_value + 1;
+            effect->phase = phase_value + 1;
         }
         break;
     case 1:

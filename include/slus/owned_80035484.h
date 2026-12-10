@@ -23,6 +23,5 @@ extern s32 draw_linked_sprite_nodes(struct WindowRenderPrefix *first_node, struc
 extern s16 window_variant_model_values[];
 extern void *window_variant_render_data[];
 extern u8 window_default_render_data[];
-extern void *current_window_object;
 
 #endif

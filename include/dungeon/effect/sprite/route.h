@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18EE800_H
 #define DUNGEON_OVL_18EE800_H
+#include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
 
 struct B32_818CF0E8_S_818CF0E8_9;
@@ -69,11 +70,7 @@ typedef struct {
     s32 dx54;
 } B32_818CFB74_SpawnData;
 typedef struct {
-    void *entity0;
-    u16 *flags4;
-    u8 unk8;
-    u8 index9;
-    s16 stateA;
+    SpellEffectHeader spell;
     u8 padC[0x72];
     u16 variant7E;
     u8 pad80[4];
@@ -87,15 +84,6 @@ typedef struct {
     ObjectNodeHeader *spawnA8;
     ObjectPosition *savedPositionAC;
 } B32_818CFB74_State;
-typedef struct {
-    u8 pad0[0x2A];
-    u16 flags2A;
-    u8 pad2C[0x34];
-    void *path60;
-    u8 pad64[0xE];
-    u8 startX72;
-    u8 startY73;
-} B32_818CFB74_Entity;
 typedef struct B32_818CF0E8_S_818CF0E8_0 {
     s16 unk_00;
     s16 unk_02;

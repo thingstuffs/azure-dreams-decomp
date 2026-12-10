@@ -9,6 +9,7 @@ struct ObjectNodeHeader;
 #include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte.h"
 typedef struct S_81940800_2 {
     u8 pad_00[0x46];
@@ -75,11 +76,7 @@ void *create_packed_sprite_effect(void *source, ObjectPosition *unused_1, Sprite
  * coordinates are returned by get_sprite_attachment_vector; the previous and
  * midpoint copies seed the particles between successive attachment positions. */
 typedef struct TintParticleSequence {
-    u8 pad_00[4];
-    struct { u16 flags; } *animation;
-    u8 variant;
-    u8 pad_09;
-    u16 state;
+    SpellEffectHeader spell;
     u16 attachment_x;
     u16 attachment_y;
     u16 attachment_z;

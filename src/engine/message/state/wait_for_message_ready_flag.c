@@ -2,22 +2,15 @@
 
 #include "engine/message/state.h"
 #include "engine/message/callbacks.h"
+#include "engine/message.h"
 
-typedef struct S_80038630_0 {
-    u8 pad_00[0x10];
-    MessageReadyHandler message_handler; /* 0x10 */
-    u8 pad_14[0x13];
-    s8 unk_27;
-    u8 pad_28[0x5C];
-    s8 advance_requested; /* 0x84 */
-} S_80038630_0;   /* arg0 in wait_for_message_ready_flag */
 
 
 
 
 /* Clears two state fields and sets the next handler to advance_message_on_ready_flag. */
-void wait_for_message_ready_flag(S_80038630_0 *state) {
-    state->unk_27 = 0;
-    state->advance_requested = 0;
-    state->message_handler = &advance_message_on_ready_flag;
+void wait_for_message_ready_flag(MessageWindow *window) {
+    window->choice_selection = 0;
+    window->advance_requested = 0;
+    window->message_handler = &advance_message_on_ready_flag;
 }

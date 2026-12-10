@@ -12,12 +12,11 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_ovl_19a332c_entry)(void *transition) = advance_image_tint_transition;
+void (*const dungeon_ovl_19a332c_entry)(ovl_19a332c_81982864_S_80024064_0 *transition) = advance_image_tint_transition;
 
 /* Loads effect graphics, starts a paired object effect, dims and restores the scene tint, and waits
    for cleanup. */
-void advance_image_tint_transition(void *transition_arg) {
-    ovl_19a332c_81982864_S_80024064_0 *transition = transition_arg;
+void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition) {
     ovl_19a332c_81982864_StackPair setup_args;
     s16 restore_frames;
     s16 restore_left;
@@ -31,7 +30,7 @@ void advance_image_tint_transition(void *transition_arg) {
     ActorRecord *source_data;
 
     levels = &g_game_work;
-    state_or_frames = (s16)transition->unk_0A;
+    state_or_frames = (s16)transition->spell.phase;
     switch (state_or_frames) {
     case 0:
         setup_args.first = 0x010003A0;
@@ -39,23 +38,23 @@ void advance_image_tint_transition(void *transition_arg) {
         decode_and_upload_image(&tint_transition_image, &setup_args);
         upload_vram_row_and_cache(&tint_transition_vram_row, 0x7AC0, 1, 2);
         tint_transition_image_pending = 1;
-        transition_kind = transition->unk_09;
+        transition_kind = transition->spell.variant;
         active_state = (*(void **)&((EntityRec *)((int *)(&primary_actor_record)))->x);
         D_800269D0 = 0;
         tint_transition_kind = transition_kind;
         source_data = (*(void **)((u8 *)transition + 0));
         active_state->unk_F4 = 0;
         tint_transition_source = source_data;
-        active_state->unk_A8 = (u8) transition->unk_08;
+        active_state->unk_A8 = (u8) transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(active_state);
         ((ActorRecord *)((*(void **)((u8 *)((int *)(&primary_actor_record)) + 0))))->action_timer = 0x14;
         ((ovl_19a332c_81982864_S_80024064_7 *)((*(void **)&((EntityRec *)((int *)(&primary_actor_record)))->x)))->unk_102 = 1;
-        transition->unk_0A = (s16) ((u16) transition->unk_0A + 1);
+        transition->spell.phase = (s16) ((u16) transition->spell.phase + 1);
     case 1:
-        if (!(*transition->unk_04 & 0x80)) {
+        if (!(*transition->spell.context & 0x80)) {
             break;
         }
-        transition_data = transition->unk_00;
+        transition_data = transition->spell.caster;
         result_or_state = create_double_ellipse_sprite_effect(NODE_HEADER(transition_data)->position, transition_data);
         transition->unk_0C = result_or_state;
         if (result_or_state == 0) {
@@ -64,8 +63,8 @@ void advance_image_tint_transition(void *transition_arg) {
         transition->unk_20 = -1;
         transition->unk_22 = 0x20;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        result_or_state = transition->unk_0A;
-        transition->unk_0A = result_or_state + 1;
+        result_or_state = (u16)transition->spell.phase;
+        transition->spell.phase = result_or_state + 1;
         break;
     case 2:
         state_or_frames = 0x10;
@@ -73,8 +72,8 @@ void advance_image_tint_transition(void *transition_arg) {
             break;
         }
         transition->unk_1A = (s16) state_or_frames;
-        result_or_state = transition->unk_0A;
-        transition->unk_0A = result_or_state + 1;
+        result_or_state = (u16)transition->spell.phase;
+        transition->spell.phase = result_or_state + 1;
         break;
     case 3:
         levels->view.tint.parts.tint_g = (u8) (levels->view.tint.parts.tint_g + ((s32) (0x80
@@ -88,8 +87,8 @@ void advance_image_tint_transition(void *transition_arg) {
         }
         levels->view.tint.parts.tint_g = 0x80U;
         levels->view.tint.parts.tint_r = 0x80U;
-        result_or_state = transition->unk_0A;
-        transition->unk_0A = result_or_state + 1;
+        result_or_state = (u16)transition->spell.phase;
+        transition->spell.phase = result_or_state + 1;
         break;
     case 4:
         if (*(s16 *)&image_tint_update_count != 0) {
@@ -347,7 +346,7 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
     do {
         particle = allocate_flagged_object_node(0x202);
         if (particle != NULL) {
-            particle->update_callback = (void *)advance_effect_motion_and_color_fade;
+            particle->update_callback = advance_effect_motion_and_color_fade;
             register_node(particle, project_sprite_chain);
             motion = particle->position;
             motion->x.w.i = x;
@@ -418,7 +417,7 @@ void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spa
     if (spawn_actor != 0) {
         actor = (ovl_19a332c_8198332C_Actor *)allocate_flagged_object_node(514);
         if (actor != NULL) {
-            actor->update = (void *)fade_effect_color_by_quarter;
+            actor->update = fade_effect_color_by_quarter;
             register_node(actor, project_sprite_chain);
             coord = actor->pos;
             coord->x.w.i = x;
@@ -800,7 +799,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         case 3:
         case 4:
             state34_base = &reference_tile_object;
-            if (resolve_record_orientation_or_fallback(*(s32 *)&state34_base->source, state34_base, &emit_offset, 0) != 0) {
+            if (resolve_record_orientation_or_fallback(*(s32 *)&state34_base->source, state34_base, (u16 *)&emit_offset, 0) != 0) {
                 if (effect->phase == 3) {
                     state34_move = &view_reference_entity;
                     spawn_blinking_sprite_flash(state34_move->x.w.i + emit_offset.x, state34_move->y.w.i + emit_offset.y,
@@ -1493,7 +1492,7 @@ s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key,
     substate->mode = 0xD;
     substate->unk_18 = 0;
     substate->target_view_offset_z = secondary_value;
-    state->slot[0].callback = (void *)ease_launcher_camera;
+    state->slot[0].callback = ease_launcher_camera;
     if (change_flags & 1) {
         camera_transition_timer = saved_value;
     }

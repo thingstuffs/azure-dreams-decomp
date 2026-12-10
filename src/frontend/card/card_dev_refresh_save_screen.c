@@ -32,6 +32,6 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
         object_flags |= 0x8000;
         global_flags |= 0x8000;
         node->flags = object_flags;
-        D_8008DAB4_2[0] = global_flags;
+        card_ui_dirty_flags = global_flags;
     }
 }

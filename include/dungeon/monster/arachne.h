@@ -49,20 +49,6 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef struct {
-    u8 pad0[4];
-    s8 type;
-    u8 pad5[7];
-    s32 value;
-    u16 field10;
-    u16 field12;
-    u16 flags;
-    u8 pad16[0xE];
-    u8 x;
-    u8 y;
-    u8 pad26[6];
-    u8 *table;
-} R12_801732EC_Entity;
 
 
 
@@ -114,23 +100,20 @@ typedef struct ArachneActionEffectBody {
     u16 facing;
     s16 ground_delta;
 } ArachneActionEffectBody;
-typedef struct R12_80174618_S_80174618_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} R12_80174618_S_80174618_1;
-typedef struct R12_80174618_S_80174618_4 {
-    u8 pad_00[0x64];
+/* Body of a line-segment node of the wireframe sphere: its creator sets the two countdown halfwords and the
+ * segment endpoints, the node update counts the first halfword down, and the draw callback reads the endpoints. */
+typedef struct ArachneLineSegmentBody {
+    u8 pad_00[0x1A];
+    u16 ticks;
+    s16 unk_1C;
+    u8 pad_1E[0x46];
     u16 unk_64;
     u16 unk_66;
     u16 unk_68;
     u16 unk_6A;
     u16 unk_6C;
     u16 unk_6E;
-} R12_80174618_S_80174618_4;
+} ArachneLineSegmentBody;
 typedef struct R12_80174618_S_80174618_5 {
     u8 pad_00[0x3]; s8 unk_03;
     union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   
@@ -141,16 +124,6 @@ typedef struct {
     u32 addr : 24;
     u32 len : 8;
 } R12_80174618_P_TAG;
-typedef struct R12_80174954_Func800C138CData {
-    u8 pad0[8];
-    void *context;
-    void *data;
-} R12_80174954_Func800C138CData;
-typedef struct R12_801749A8_S_801748F0_0 {
-    u16 unk_00;
-    u8 pad_02[0x1A];
-    u16 unk_1C;
-} R12_801749A8_S_801748F0_0;
 /* The sphere creator initializes the countdown and opening angle before installing the wireframe update. */
 typedef struct WireframeSphereBody {
     u8 pad_00[6];
@@ -171,60 +144,18 @@ typedef struct R12_801749EC_S_801749EC_4 {
     u16 unk_02;
 } R12_801749EC_S_801749EC_4;
 
-typedef struct R12_801749EC_S_801749EC_12 {
+/* One vertex of the sphere builder's s16 vertex array, read by byte offset from the array base. */
+typedef struct ArachneVertexView {
     u16 unk_00;
     u16 unk_02;
     u16 unk_04;
-} R12_801749EC_S_801749EC_12;
-typedef struct R12_801749EC_S_801749EC_13 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} R12_801749EC_S_801749EC_13;
-typedef struct R12_801749EC_S_801749EC_14 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-    s16 unk_1C;
-    u8 pad_1E[0x46];
-    u16 unk_64;
-    u16 unk_66;
-    u16 unk_68;
-    u16 unk_6A;
-    u16 unk_6C;
-    u16 unk_6E;
-} R12_801749EC_S_801749EC_14;
-typedef struct R12_801749EC_S_801749EC_19 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} R12_801749EC_S_801749EC_19;
-typedef struct R12_801749EC_S_801749EC_20 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} R12_801749EC_S_801749EC_20;
-typedef struct R12_801749EC_S_801749EC_21 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} R12_801749EC_S_801749EC_21;
+} ArachneVertexView;
 
-typedef struct R12_80175470_S_80175470_0_pre {
-    u16 unk_00;
-} R12_80175470_S_80175470_0_pre;
 typedef struct R12_80175470_S_80175470_0 {
     u8 pad_00[0xA8];
     void * unk_A8;
     s16 unk_AC;
 } R12_80175470_S_80175470_0;
-typedef struct R12_80175470_S_80175470_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    union { void * p; u32 i; } unk_10;   
-    u8 pad_14[0x16];
-    s16 unk_2A;
-} R12_80175470_S_80175470_2;
 s32 Control_CD();
 s32 generate_random_value(void);
 void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
@@ -315,7 +246,7 @@ void finish_arachne_linked_motion(ActorRecord *state, ObjectPosition *entity, Sp
 void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source);
-void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, ActorRecord *object);
+void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object);
 void advance_arachne_hop_and_shrink(void *state, void *motion, void *position, void *actor);
 void advance_arachne_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
@@ -329,13 +260,13 @@ void finish_arachne_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFr
 void dim_effect_after_delay(ArachneActionEffectBody *effect);
 s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosition *position, SpriteFrameState *unused_sprite);
 s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
-void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_80174618_S_80174618_1 *position, SpriteFrameState *render_params, s16 depth_bias);
-s32 queue_line_packets_for_node_chain(void *initial_state, void *context, SpriteFrameState *data);
+void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias);
+s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *data);
 void count_down_lifetime_and_flag_removal(void *record_data);
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *tint);
 void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_context);
 void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *other);
-void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, void *source_data);
+void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source);
 void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosition *position, SpriteFrameState *record, ActorRecord *actor);
 void finish_arachne_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

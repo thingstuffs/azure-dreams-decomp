@@ -40,7 +40,7 @@ void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, Objec
     ticks_left = state->ticks_remaining - 1;
     state->ticks_remaining = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
+        NODE_HEADER(state)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

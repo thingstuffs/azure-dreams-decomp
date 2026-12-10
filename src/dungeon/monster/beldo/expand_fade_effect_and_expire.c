@@ -41,7 +41,7 @@ void expand_fade_effect_and_expire(void *effect_arg, ObjectPosition *position, S
     advance_sprite_animation_and_textures(primitive);
 
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | 0x8000);
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

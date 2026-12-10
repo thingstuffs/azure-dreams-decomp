@@ -7,13 +7,13 @@
 #include "dungeon/effect/particle/create_two_row_object_group.h"
 #include "shared/object_node.h"
 #include "common.h"
+#include "engine/node/registration.h"
 #include "engine/node/allocation.h"
 #include "slus.h"
 #include "dungeon/level.h"
 #include "sdk/libgpu.h"
 #include "engine/graphics.h"
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Creates up to sixteen objects in two rows with a shared payload. */
 void create_two_row_object_group(void *payload, s16 value_scale) {
@@ -315,7 +315,6 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
 }
 #include "shared/slus_callbacks.h"
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Spawns up to 13 scattered objects and marks the owner finished when its timer expires. */
 void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosition *position)

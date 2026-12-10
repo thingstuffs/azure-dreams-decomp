@@ -66,11 +66,9 @@ void release_save_heading_text(struct CardSaveHeadingDisplayPrefix *object);
 void card_boot_update_save_slot_menu_input(struct CardSaveMenuBody *menu);
 
 /* Panel display records.  A panel copies the resident templates
- * display_block_defaults (one CardDisplayBlock, copied as four words) and
+ * display_block_defaults (one MenuDisplayBlock, copied as four words) and
  * display_vector_defaults (one DisplayPositionWords) into its own storage,
  * links them from a node, and then places the block on screen. */
-typedef MenuDisplayBlock CardDisplayBlock;
-typedef MenuDisplayNode CardDisplayNode;
 
 /* The file-list window stores a 12-byte setup command, four 24-byte
  * shaded commands and a 12-byte end command in its 0x78-byte buffer. */
@@ -117,24 +115,24 @@ typedef struct CardFileListPanel {
     /* 0x07C */ s32 selected_slot;
     /* 0x080 */ s32 mode;
     /* 0x084 */ u8 text_buffers[7][0x180];
-    /* 0xB04 */ CardDisplayBlock heading_block;
+    /* 0xB04 */ MenuDisplayBlock heading_block;
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
-    /* 0xB2C */ CardDisplayNode list_heading;
+    /* 0xB2C */ MenuDisplayNode list_heading;
     /* 0xB3C */ CardFileListEntry *pointers[21];
     /* 0xB90 */ CardFileListEntry nodes[21];
-    /* 0xCE0 */ CardDisplayBlock blocks[21];
+    /* 0xCE0 */ MenuDisplayBlock blocks[21];
 } CardFileListPanel;
 
 struct CardChoiceOwner;
 struct CardContinueNodes;
 struct CardSlotWindow;
-void card_boot_initialize_slot_window_frame(CardDisplayNode *entity, CardDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
-void init_card_choice_templates(CardDisplayNode *entry, CardDisplayBlock *block, DisplayPositionWords *vector);
+void card_boot_initialize_slot_window_frame(MenuDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
+void init_card_choice_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
 void init_card_continue_nodes(struct CardContinueNodes *owner, s32 count);
 void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
-void init_card_continue_templates(CardDisplayNode *entry, CardDisplayBlock *block, DisplayPositionWords *vector);
+void init_card_continue_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct CardContinueNodes;

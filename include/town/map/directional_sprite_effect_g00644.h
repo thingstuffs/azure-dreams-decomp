@@ -30,21 +30,6 @@ struct Dst;
 
 struct Elem;
 
-typedef struct S_800BC764_0 {
-    u8 pad_00[0x68];
-    s16 unk_68;
-    u8 pad_6A[0x2];
-    u16 unk_6C;
-} S_800BC764_0;
-
-typedef struct S_800BC840_0 {
-    s32 * unk_00;
-    u8 pad_04[0x54];
-    s32 unk_58;
-    u8 pad_5C[0x4];
-    s32 unk_60;
-} S_800BC840_0;
-
 /* extern */
 struct Rec_func_8008F074_arg0;
 

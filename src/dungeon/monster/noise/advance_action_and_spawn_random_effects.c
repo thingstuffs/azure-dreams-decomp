@@ -32,7 +32,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     u16 spawn_tick;
     u8 animation;
     s32 state;
-    T_80172FFC_S_80172FFC_9 *owner_sprite;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *effect_motion;
     SpriteFrameState *effect_sprite;
     T_80172FFC_S_80172FFC_4 *effect_data;
@@ -117,8 +117,8 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 effect_motion->x.w.i = (u16) motion->x.w.i;
                 effect_motion->y.w.i = (u16) motion->y.w.i;
                 effect_motion->z.w.i = (u16) motion->z.w.i;
-                owner_sprite = ((T_80172FFC_S_80172FFC_8 *)owner)->unk_0C;
-                if (resolve_record_orientation_or_fallback(owner_sprite->unk_08, owner_sprite, spawn_offset, 0) != 0) {
+                owner_sprite = owner->sprite;
+                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, spawn_offset, 0) != 0) {
                     effect_motion->x.w.i = (u16) (((u16)(effect_motion->x.w.i))
                         + spawn_offset[0]);
                     effect_motion->y.w.i = (u16) (((u16)(effect_motion->y.w.i))

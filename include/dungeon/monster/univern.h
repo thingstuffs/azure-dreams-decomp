@@ -43,49 +43,7 @@ typedef unsigned long R17_8017089C_uptr;
 
 
 
-typedef struct {
-    u8 pad00[4];
-    u16 flags4;
-} R17_80172C18_SubActor;
-typedef struct {
-    u8 pad00[0x2C];
-    void (*f2C)(void);
-} R17_80172C18_ActorBase;
-typedef struct {
-    u8 pad00[0x8C];
-    void (*f8C)(void);
-    struct { u16 half90; u16 half92; } u90;
-    u8 pad94[2];
-    u16 f96;
-    u16 flags98;
-    u8 pad9A;
-    u8 state9B;
-    u8 pad9C[8];
-    u8 *fA4;
-    s16 fA8;
-} R17_80172C18_State;
 
-typedef struct {
-    u8 pad00[8];
-    u8 slots[9];
-    u8 pad11[11];
-    u32 flags1C;
-    u8 pad20[10];
-    s16 f2A;
-    u8 pad2C[26];
-    u16 f46;
-    u8 pad48[24];
-    void *f60;
-    u8 pad64[9];
-    s8 f6D;
-    u8 pad6E[4];
-    s8 f72;
-    s8 f73;
-} R17_80172C18_Entity;
-typedef struct {
-    u8 pad00[0xA6];
-    u16 fA6;
-} R17_80172C18_MainObj;
 typedef struct R17_80173614_S_func_80C17E14_0 {
     u8 pad_00[0x96];
     union {
@@ -193,7 +151,7 @@ s32 relink_univern_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
 void finish_univern_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_univern_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void update_staged_movement_and_direction(struct ActorRecord *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);
-void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos, struct SpriteFrameState *actor, R17_80172C18_Entity *ent);
+void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, struct SpriteFrameState *actor, ActorRecord *ent);
 void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, MotionDeltaView *motion, R17_80173614_S_func_80C17E14_2 *sprite,
     ActorRecord *entity);

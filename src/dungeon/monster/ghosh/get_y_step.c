@@ -266,7 +266,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                 cycle_map_cell_flags(next_x, tile_y, new_tile_mask);
                 break;
             }
-            if ((turn_index == 0) && (reference_tile_position_alias != *(u16 *)&position->tile_x)
+            if ((turn_index == 0) && (reference_tile_position_alias != SPRITE_TILE_PAIR(position))
                 && ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0)) {
                 return;
             }

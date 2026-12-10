@@ -6,10 +6,6 @@
 
 /* Town map control bodies created by town_map_set (pool flags 0x11).
  * The node header supplies the separate position and sprite pointers. */
-typedef union TownMapHalf {
-    s16 as_s16;
-    u16 as_u16;
-} TownMapHalf;
 
 struct TownMapBody;
 struct ObjectPosition;
@@ -41,7 +37,7 @@ typedef struct TownMapBody {
     /* 0x44 */ u8 pad_44[0x1C];
     /* 0x60 */ u16 unk_60;
     /* 0x62 */ u8 pad_62[2];
-    /* 0x64 */ TownMapHalf timer;
+    /* 0x64 */ s16 timer;
     /* 0x66 */ s16 type_id;
     /* 0x68 */ void *update;
     /* 0x6C */ void *next_update;

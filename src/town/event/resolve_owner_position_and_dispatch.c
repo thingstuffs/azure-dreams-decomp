@@ -37,7 +37,7 @@ typedef struct S_8009B9BC_4 {
     s32 unk_0C;
     void * unk_10;
     s32 unk_14;
-} S_8009B9BC_4;   /* ((Rec_D_80082D58 *)arg0)->unk_58 in resolve_owner_position_and_dispatch */
+} S_8009B9BC_4;   /* the object's state_handlers table in resolve_owner_position_and_dispatch */
 
 
 
@@ -55,7 +55,7 @@ typedef struct S_8009B9BC_4 {
 
 
 /* Resolve the owner position and dispatch its handler for the current town state. */
-void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
+void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
 {
     TownPlayerRecord *state = &scene_object_payload_alias;
     void *previous_owner = state->carried_object;
@@ -81,14 +81,14 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider 
     dispatched = 1;
 
     if (current_state == update_actor_interaction_actions || current_state == update_airborne_object_until_ground) {
-        ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_08)(object, owner, resolved_pos,
+        ((DispatchFn)((S_8009B9BC_4 *)(object->state_handlers))->unk_08)(object, owner, resolved_pos,
             dispatch_param);
     } else if (current_state == update_input_motion_and_action) {
-        ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_14)(object, owner, resolved_pos,
+        ((DispatchFn)((S_8009B9BC_4 *)(object->state_handlers))->unk_14)(object, owner, resolved_pos,
             dispatch_param);
     } else if (current_state == update_entity_and_dispatch_timed_state) {
                 /* MATCH: preserve the fourth argument register allocation. */
-        ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_0C)(object, owner, resolved_pos,
+        ((DispatchFn)((S_8009B9BC_4 *)(object->state_handlers))->unk_0C)(object, owner, resolved_pos,
             dispatch_param);
     } else if (current_state == dispatch_fallback_request) {
         unlink_and_remove_scene_object(object, owner, resolved_pos, dispatch_param);
@@ -99,7 +99,7 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider 
               current_state == update_actor_movement_with_radial_effects || current_state == dispatch_deferred_callback ||
               current_state == no_op_scene_callback_b || service_script_controller() != 0) ||
             previous_owner != owner) {
-            ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_10)(object, owner, resolved_pos,
+            ((DispatchFn)((S_8009B9BC_4 *)(object->state_handlers))->unk_10)(object, owner, resolved_pos,
                 dispatch_param);
         } else {
             dispatched = 0;

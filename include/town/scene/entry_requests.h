@@ -47,8 +47,7 @@ void process_entry_when_table_has_seven(struct TownObjectSet *target, s32 value)
 void store_scene_value_pair(s32 first_value, s32 second_value);
 s32 store_pair_and_process_entry(struct TownObjectSet *row, s32 entry_index);
 
-struct SceneActionEntry;
-s32 store_pair_and_test_entry_flags(struct SceneActionEntry *entry, s32 value);
+s32 store_pair_and_test_entry_flags(struct TownObjectSet *set, s32 value);
 
 void *lookup_race_track_entry(struct TownObjectSet *context, s32 unused, s32 code);
 

@@ -38,7 +38,7 @@ extern u8 card_panel_chain_indices[];
 struct FrameNode;
 extern struct FrameNode card_choice_cursor_data;
 
-typedef struct Node8002BB08 {
+typedef struct CardChooser {
     ObjectNodeHeader header;
     s32 mode;
     s32 unk24;
@@ -47,8 +47,7 @@ typedef struct Node8002BB08 {
     s32 unk44;
 } CardChooser;
 
-void card_boot_destroy_card_chooser(CardChooser *entry);
-#include "records/Rec_func_8002290C_arg0.h"
+void card_boot_destroy_card_chooser(ObjectNodeHeader *node);
 /* Slot-menu payload: the request returns to its owning card chooser. */
 #include "frontend/libcard/slot_menu.h"
 
@@ -58,7 +57,7 @@ void card_boot_destroy_card_chooser(CardChooser *entry);
 
 void card_boot_refresh_slot_details(struct CardFileListPanel *object);
 
-struct Node8002BB08;
+struct CardChooser;
 struct Object_800128C8;
 typedef struct Object_800128C8 {
     /* 0x00 */ u8 pad00[0x4];
@@ -379,7 +378,7 @@ void card_boot_clear_slot_words(struct CardFileListPanel *object);
 void card_boot_init_channel_record(CardChooserBody *record, ObjectNodeHeader *request, s32 value_00);
 
 /* init_card_boot_request_object.c */
-struct Node8002BB08 *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode);
+struct CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode);
 
 /* libcard_init.c */
 void libcard_init(s32 slot);

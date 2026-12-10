@@ -9,6 +9,17 @@
 #include "dungeon/effect/travel.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_effect_state.h"
+
+/* Reads of advance_target_travel_effect's source local, which holds the source node's position and, later, a
+ * pointer into the x step table read as one halfword. */
+typedef struct ovl_18ca83c_818AAE60_S_80024660_6 {
+    u8 pad_00[0x2];
+    u16 unk_02;
+    u8 pad_04[0x2];
+    u16 unk_06;
+    u8 pad_08[0x2];
+    u16 unk_0A;
+} ovl_18ca83c_818AAE60_S_80024660_6;
 void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = advance_target_travel_effect;
 
 /* Adds a random actor value delta with an optional eighth bonus, clamps it, displays a popup, and
@@ -58,7 +69,7 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
         effect->elapsed_ticks = 0;
         state++;
         effect->phase = state;
-        register_node(((u8 *) effect) - 0x20, project_sprite_chain);
+        register_node(NODE_HEADER(effect), project_sprite_chain);
         return;
 
     case 1:
@@ -141,7 +152,7 @@ void *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosi
     obj = allocate_flagged_object_node(0x212);
     if (obj != NULL) {
         data = NODE_BODY(obj);
-        obj->update_callback = (void *)update_rotating_fading_effect;
+        obj->update_callback = update_rotating_fading_effect;
         data->owner = source;
         data->phase = 0;
         data->elapsed_ticks = 0;
@@ -236,7 +247,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     void *tile_x;
     u16 source_z;
     SpriteFrameState *source_info;
-    ovl_18ca83c_818AAE60_S_80024660_3 *source_record;
+    ObjectNodeHeader *source_record;
     ActorRecord *source;
     ActorRecord *target;
     ovl_18ca83c_818AAE60_S_80024660_6 *source_pos;
@@ -253,20 +264,20 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->direction = (u16) (((u16) source->facing >> 9) & 7);
         appearance->color.word = 0x808080;
     case 1:
-        source_record = ((ovl_18ca83c_818AAE60_S_80024660_3 *)NODE_HEADER(source));
-        source_info = source_record->unk_0C;
+        source_record = NODE_HEADER(source);
+        source_info = source_record->sprite;
         if (resolve_record_orientation_or_fallback(source_info->source, source_info, &scratch.offset.orientation, 0) == 0) {
-            if (!(((SpriteFrameState *)(source_record->unk_0C))->flags & 0x8000)) {
+            if (!(source_record->sprite->flags & 0x8000)) {
                 effect->active_children = 0;
                 return;
             }
         }
-        source_pos = source_record->unk_08;
+        source_pos = (ovl_18ca83c_818AAE60_S_80024660_6 *)source_record->position;
         motion->x.w.i = (u16) source_pos->unk_02;
         motion->y.w.i = (u16) source_pos->unk_06;
         source_z = source_pos->unk_0A;
         motion->z.w.i = source_z;
-        if (!(((SpriteFrameState *)(source_record->unk_0C))->flags & 0x8000)) {
+        if (!(source_record->sprite->flags & 0x8000)) {
             motion->x.w.i = (u16) (motion->x.w.i + scratch.offset.distance[0]);
             motion->y.w.i = (u16) (motion->y.w.i + scratch.offset.distance[1]);
             motion->z.w.i = (u16) (motion->z.w.i + scratch.offset.distance[2]);
@@ -334,8 +345,8 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             s32 dest_y;
 
             index = 0;
-            path_y = ((SpriteFrameState *)source_record->unk_0C)->tile_y;
-            path_x = ((SpriteFrameState *)source_record->unk_0C)->tile_x;
+            path_y = source_record->sprite->tile_y;
+            path_x = source_record->sprite->tile_x;
             saved_y = path_y;
             last_x = path_x;
             while (index < 8) {

@@ -1,3 +1,4 @@
+#include "dungeon/effect/spell_effect.h"
 #include "shared/dungeon_effect_status.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -25,11 +26,7 @@ typedef struct {
 } Rect;
 
 typedef struct {
-    void *caster;
-    u16 *trigger_flags;
-    u8 spell_id;
-    u8 spell_variant;
-    s16 state;
+    SpellEffectHeader spell;
     void *child;
     u8 pad_10[0xA];
     s16 timer_1A;
@@ -52,7 +49,7 @@ void advance_screen_transition(State *ctx)
     ActorRecord *object;
     void *child;
     s16 previous_state;
-    switch (ctx->state) {
+    switch (ctx->spell.phase) {
     case 0:
 
     rect_words[0] = 0x010003A0;
@@ -60,22 +57,22 @@ void advance_screen_transition(State *ctx)
     decode_and_upload_image(screen_transition_compressed_image, (Rect *)rect_words);
     upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
     linked_effect_chain_updated[0] = 1;
-    linked_effect_chain_attack_option = ctx->spell_variant;
-    linked_effect_chain_attack_event[0] = ctx->caster;
+    linked_effect_chain_attack_option = ctx->spell.variant;
+    linked_effect_chain_attack_event[0] = ctx->spell.caster;
 
     object = primary_actor_record;
     ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;
     object->action_timer = 0x14;
-    (*(u8 *)&object->unk_A8) = ctx->spell_id;
+    (*(u8 *)&object->unk_A8) = ctx->spell.spell_id;
     ((PlayerRecord *)primary_actor_record)->special_attack = 1;
 
-    ctx->state++;
+    ctx->spell.phase++;
 case 1:
-    if ((*ctx->trigger_flags & 0x80) == 0) {
+    if ((*ctx->spell.context & 0x80) == 0) {
         break;
     }
 
-    parent = ctx->caster;
+    parent = ctx->spell.caster;
     child = create_screen_ellipse_effect(NODE_HEADER(parent)->position, (s32)parent);
     ctx->child = child;
     if (child == 0) {
@@ -84,13 +81,13 @@ case 1:
 
     fade_duration = 0x20;
     {
-        previous_state = ctx->state;
+        previous_state = ctx->spell.phase;
     }
     phase = -1;
     ctx->timer_1A = fade_duration;
     ctx->phase_20 = phase;
     ctx->timer_22 = fade_duration;
-    ctx->state = previous_state + 1;
+    ctx->spell.phase = previous_state + 1;
     break;
 
     case 2:
@@ -98,7 +95,7 @@ case 1:
             break;
         }
         ctx->timer_1C = 0x18;
-        ctx->state++;
+        ctx->spell.phase++;
     case 3:
         ctx->timer_1C--;
         if (ctx->timer_1C >= 0xB) {
@@ -106,7 +103,7 @@ case 1:
         }
         (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2))--;
         play_sound_if_enabled(read_sound_mode_blocking_status(4) != 2 ? 0x300 : 0x4300);
-        ctx->state++;
+        ctx->spell.phase++;
         break;
 
     case 4:
@@ -115,7 +112,7 @@ case 1:
         }
         ctx->timer_1A = 0x20;
         ctx->phase_20 = 0;
-        ctx->state++;
+        ctx->spell.phase++;
         break;
 
     case 5:
@@ -127,7 +124,7 @@ case 1:
         }
         screen->view.tint.parts.tint_g = 0x80;
         screen->view.tint.parts.tint_b = 0x80;
-        ctx->state++;
+        ctx->spell.phase++;
         break;
 
     case 6:

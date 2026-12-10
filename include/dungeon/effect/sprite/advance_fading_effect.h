@@ -9,6 +9,7 @@
 
 struct SpriteFrameState;
 #include "common.h"
+#include "engine/node/registration.h"
 
 #include "dungeon/effect/sprite.h"
 #include "m2c_compat.h"
@@ -34,7 +35,6 @@ extern u32 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord
 extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern s16 get_surface_height_at_record(void *);
 extern u8 countdown_sprite_entries[];
 static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);

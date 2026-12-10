@@ -56,10 +56,4 @@ typedef struct EffectPhaseTimer16 {
     short timer;
 } EffectPhaseTimer16;
 
-/* Effect object payload pointer at +0x08; extent 0x0C. */
-typedef struct EffectObjectPayloadView {
-    unsigned char pad_00[0x8];
-    void * source;
-} EffectObjectPayloadView;
-
 #endif

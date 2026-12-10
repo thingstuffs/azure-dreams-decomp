@@ -200,8 +200,8 @@ void update_sine_motion_effect(
         color->color.c.r = 0;
     }
 
-    ((ParentState800517CC *)effect->parent)->child10 = 0;
-    ((ParentState800517CC *)effect->parent)->timer++;
+    effect->parent->child1 = 0;
+    effect->parent->finished++;
     *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }

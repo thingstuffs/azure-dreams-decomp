@@ -5,20 +5,7 @@
 #include "common.h"
 #include "engine/message.h"
 
-struct S_800389B4_0;
-
-/* Voice-wait handlers share the action, byte cursor, linked data and signed
- * gate at these offsets. This is an access prefix, not an allocation extent. */
-typedef struct MessageVoiceState {
-    u8 pad_00[0x10];
-    void (*action)(struct S_800389B4_0 *);
-    u8 pad_14[0x8];
-    u8 *cursor;
-    u8 pad_20[0x60];
-    u8 *data;
-    u8 pad_84[0x3];
-    s8 gate;
-} MessageVoiceState;
+struct MessageWindow;
 
 /* Event-script opcodes: the slot of each handler in script_opcode_handlers,
  * the resident table that interpret_script_opcodes
@@ -128,15 +115,7 @@ extern ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT];
 /* The result occupies the final word of the resident script value queue. */
 extern int script_status[];
 
-struct Func800395B0State;
-struct Func80039730State;
 struct MessageWindow;
-struct Func80039BE4State;
-struct Func80039C44State;
-struct Func80039D10State;
-struct Func8003A060State;
-struct Func8003A858State;
-struct S_80039568_0;
 struct S_80039B84_0;
 
 /* call_script.c */
@@ -157,7 +136,7 @@ void is_script_list_nonempty(void);
 void script_end_message(struct MessageWindow *window);
 
 /* opcode_06_wait_status.c */
-void script_wait_voice_then_advance(MessageVoiceState *state);
+void script_wait_voice_then_advance(struct MessageWindow *window);
 
 /* opcode_10_next_text_row.c */
 void script_new_line(struct MessageWindow *window);
@@ -166,22 +145,22 @@ void script_new_line(struct MessageWindow *window);
 void script_set_actor_motion(struct MessageWindow *window);
 
 /* opcode_17_install_action.c */
-void script_wait_button(struct S_80039568_0 *script_ctx);
+void script_wait_button(struct MessageWindow *window);
 
 /* opcode_18_wait_ticks.c */
 void script_wait_frames(struct MessageWindow *window);
 
 /* opcode_19_wait_resident_bit.c */
-void script_wait_flag_set(struct Func800395B0State *state);
+void script_wait_flag_set(struct MessageWindow *window);
 
 /* opcode_25_set_state_bytes.c */
-void script_choice_menu(struct Func80039730State *state);
+void script_choice_menu(struct MessageWindow *window);
 
 /* opcode_29_dispatch_command.c */
-void script_play_voice_cue(MessageVoiceState *owner);
+void script_play_voice_cue(struct MessageWindow *window);
 
 /* opcode_35_install_action.c */
-void script_park(struct S_80039B84_0 *script);
+void script_park(struct MessageWindow *window);
 
 /* opcode_36_read_entry_byte.c */
 void script_wait_actor_ready(struct MessageWindow *window);
@@ -190,16 +169,16 @@ void script_wait_actor_ready(struct MessageWindow *window);
 void script_poll_service(struct MessageWindow *window);
 
 /* opcode_38_select_indexed_handler.c */
-void script_call_indexed_handler(struct Func80039BE4State *state);
+void script_call_indexed_handler(struct MessageWindow *window);
 
 /* opcode_39_read_handler_pair.c */
 void script_poll_group_handler(struct MessageWindow *window);
 
 /* opcode_42_set_state_bytes_clear_b.c */
-void script_timed_choice_menu(struct Func80039C44State *state);
+void script_timed_choice_menu(struct MessageWindow *window);
 
 /* opcode_44_set_state_bytes_set_handler.c */
-void script_wide_choice_menu(struct Func80039D10State *state);
+void script_wide_choice_menu(struct MessageWindow *window);
 
 /* opcode_51_copy_value.c */
 void script_copy_variable_a(struct MessageWindow *window);
@@ -208,7 +187,7 @@ void script_copy_variable_a(struct MessageWindow *window);
 void script_set_variable_a(struct MessageWindow *window);
 
 /* opcode_54_load_indexed_word.c */
-void script_load_table_word_a(struct Func8003A060State *state);
+void script_load_table_word_a(struct MessageWindow *window);
 
 /* opcode_68_copy_value.c */
 void script_copy_variable_b(struct MessageWindow *window);
@@ -217,7 +196,7 @@ void script_copy_variable_b(struct MessageWindow *window);
 void script_set_variable_b(struct MessageWindow *window);
 
 /* opcode_70_load_indexed_word.c */
-void script_load_table_word_b(struct Func8003A858State *state);
+void script_load_table_word_b(struct MessageWindow *window);
 
 /* opcode_78_store_word_indirect_immediate.c */
 void script_store_indirect(MessageWindow *state);

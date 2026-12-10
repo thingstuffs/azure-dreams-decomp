@@ -471,13 +471,61 @@ def refresh_reviewed_row(prev, d, evidence, finder):
     return row, None
 
 
+def static_unified_proof(root, name):
+    """(proof text, None) when the declaration check (tools/lint/decl_agreement.py) finds exactly one definition of
+    `name` under src/ and include/, every other declaration of it equal to that definition's prototype after the
+    check's normalisation, and no disagreeing and no unprototyped site; else (None, the reason).  For a name the
+    probe could compile at no site (no_probed_site): the floor's disagreement is then gone by the text alone."""
+    lint = str(TOOLS / 'lint')
+    if lint not in sys.path:
+        sys.path.insert(0, lint)
+    import decl_agreement as D
+    root = Path(root)
+    aliases = D.scalar_aliases(root)
+    needle = re.compile(r'\b' + re.escape(name) + r'\s*\(')
+    entries = []
+    for top in ('src', 'include'):
+        if not (root / top).is_dir():
+            continue
+        for p in sorted((root / top).rglob('*')):
+            if p.suffix not in ('.c', '.h') or not p.is_file():
+                continue
+            text = p.read_text(errors='replace')
+            if needle.search(text):
+                rel = p.relative_to(root).as_posix()
+                entries += [(rel, e) for e in D.declarations(text, {name}, aliases) if e[0] == name]
+    defs = [(f, e) for f, e in entries if e[2] == 'def']
+    decls = sorted(((f, e) for f, e in entries if e[2] == 'decl'), key=lambda fe: (fe[0], fe[1][1]))
+    if len(defs) != 1:
+        return None, '%d definitions (%s): a static proof needs exactly one' % (
+            len(defs), ', '.join(sorted({D.show_signature(e) for _, e in defs})) or 'none')
+    def_file, definition = defs[0]
+    text = D.show_signature(definition)
+    for f, e in decls:
+        kinds = D.site_kinds(e, definition)
+        if kinds:
+            return None, '%s:%d declares %s (%s) against the definition %s' % (
+                f, e[1], D.show_signature(e), ', '.join(sorted(kinds)), text)
+        if D.show_signature(e) != text:
+            return None, "%s:%d declares %s, not the definition's text %s" % (f, e[1], D.show_signature(e), text)
+    problems, _, sites = D.scan_sites(root, {name})
+    unproto = [s for found in sites.values() for s in found if 'unprototyped' in s['kinds']]
+    if problems or unproto:
+        return None, 'the declaration check finds %d disagreeing and %d unprototyped sites' % (
+            len(problems), len(unproto))
+    return ("%d declaration sites (%s) equal the one definition %s (%s:%d) after the declaration check's "
+            "normalisation; 0 disagreeing, 0 unprototyped; the probe compiled no site (no_probed_site)"
+            % (len(decls), ', '.join('%s:%d' % (f, e[1]) for f, e in decls), text, def_file, definition[1])), None
+
+
 def record_floors(root, decisions_path, txn_path=None, drop_unified=False, replace_reviewed=(), output=None,
                   refresh_reviewed=()):
     """Upsert ledger/prototype_floors.jsonl: refused names not applied, and the per-site floors of names
     applied partially (one record per name; a later solve replaces it).  With drop_unified, a recorded
     floor whose re-solve on the current tree is `unified` (no declaration disagrees any more, e.g. a
     transaction outside the solver removed the blocking spelling) is dropped instead of left citing a
-    declaration that no longer exists.  A row with reviewed evidence (reviewed()) is never dropped or
+    declaration that no longer exists; a name the probe could compile at no site (name_hold, no_probed_site) is
+    dropped only by static_unified_proof, which the drop prints with the removed row.  A row with reviewed evidence (reviewed()) is never dropped or
     replaced unless its name is in replace_reviewed: the disagreement is printed and the row kept.  A name in
     refresh_reviewed keeps its reviewed row with only the blocking entries re-derived (refresh_reviewed_row), or is
     refused and kept as it is.  Every blocking entry written carries the declaration cell the integrity check reads.
@@ -522,6 +570,18 @@ def record_floors(root, decisions_path, txn_path=None, drop_unified=False, repla
                 continue
             if old.pop(name, None) is not None:
                 print('dropped floor %s: unified on the current tree' % name)
+            continue
+        if drop_unified and name in old and name not in applied and d.get('status') == 'refused' \
+                and d.get('floor_class') == 'name_hold' and d.get('reason') == 'no_probed_site':
+            # the probe could compile no site (sources no recipe builds for it): a static proof instead
+            proof, why = static_unified_proof(root, name)
+            if why:
+                print('static drop refused %s: %s; the row is kept as it is' % (name, why))
+                continue
+            if guarded(name, 'unified by static proof (%s)' % proof):
+                continue
+            print('dropped floor %s: unified on the current tree by static proof: %s; the row removed: %s'
+                  % (name, proof, json.dumps(old.pop(name), sort_keys=True, default=str)))
             continue
         if name in applied:
             if applied[name]['status'] != 'partial':
@@ -746,7 +806,10 @@ def main(argv=None):
     fp.add_argument('--decisions', type=Path, help='decisions.json of the solve (every use but --reword-reviewed)')
     fp.add_argument('--txn', type=Path, help='txn.json of the applied transaction (partial names, applied set)')
     fp.add_argument('--drop-unified', action='store_true',
-                    help='drop recorded floors whose re-solve (--only-floors) decided unified on this tree')
+                    help='drop recorded floors whose re-solve (--only-floors) decided unified on this tree; for a '
+                         'name the probe could compile at no site (name_hold, no_probed_site) only by a static proof: '
+                         'one definition, every declaration its text after the declaration check\'s normalisation, '
+                         'no disagreeing and no unprototyped site (else refused, with the reason)')
     fp.add_argument('--replace-reviewed', nargs='*', default=[], metavar='NAME',
                     help='names whose reviewed floor row (arity evidence, settlements, another tool\'s evidence) '
                          'the solver may drop or replace; without it such a row is kept and the disagreement printed')

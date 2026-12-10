@@ -12,7 +12,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/glacier.h"
 
-typedef ActorActionHandler Callback;
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -46,10 +45,10 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
     s16 actor_height;
 
     if (g_dungeon_status.flags & 0x2000) {
-        Callback first_callback;
+        ActorActionHandler first_callback;
 
         first_callback = body->unk_8C.handler;
-        if (first_callback == (Callback)&glacier_action_resume_address) {
+        if (first_callback == (ActorActionHandler)&glacier_action_resume_address) {
             first_callback(body, motion_arg, sprite, body);
             return;
         } else {
@@ -69,7 +68,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
     }
 
     {
-        Callback callback;
+        ActorActionHandler callback;
 
         callback = body->unk_8C.handler;
         if (callback != 0) {

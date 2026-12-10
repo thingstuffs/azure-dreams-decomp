@@ -56,8 +56,8 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
         flags->color.c.r = 0;
         break;
     }
-    obj->owner.motion->status = 0;
-    obj->owner.motion->count = obj->owner.motion->count + 1;
+    obj->owner->child0 = 0;
+    obj->owner->finished = obj->owner->finished + 1;
     status_word = (u16 *) obj - 1;
     *status_word |= 0x8000;
     D_800814A0_abs |= 0x8000;

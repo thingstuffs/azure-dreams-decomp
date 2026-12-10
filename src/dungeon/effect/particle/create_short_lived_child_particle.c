@@ -26,7 +26,7 @@ void create_short_lived_child_particle(ObjectNodeHeader *source, s16 effect_para
 
     effect = allocate_list_node(0x211, &source->next);
     if (effect != NULL) {
-        effect->update_callback = (void *)tick_colored_linear_effect;
+        effect->update_callback = tick_colored_linear_effect;
         (effect->position)->x.w.i = (s16)
         ((u16)source->position->x.w.i + offset_x);
         (effect->position)->y.w.i = (s16)

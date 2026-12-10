@@ -114,7 +114,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             child_work->fade_step = 7;
             child_work->slot_index = slot;
             child_work->owner = owner;
-            child->update_callback = (void *)fade_linked_display_sprite;
+            child->update_callback = fade_linked_display_sprite;
             register_node(child, project_sprite_chain);
 
             display = child->sprite;
@@ -193,25 +193,25 @@ void create_display_spawner_effect(void *parent, ObjectPosition *unused_context,
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
  */
-void fade_primitive_effect(void *effect, ObjectPosition *unused, u8 *primitive) {
+void fade_primitive_effect(void *effect, ObjectPosition *unused, SpriteFrameState *primitive) {
     u16 ticks_left = *(u16 *)((u8 *)effect + 0x2A);
 
     parent_effect_update_flag = 1;
     ticks_left -= 1;
     *(u16 *)((u8 *)effect + 0x2A) = ticks_left;
 
-    if (primitive[12] >= 65) {
-        primitive[14] = 64;
-        primitive[13] = 64;
-        primitive[12] = 64;
+    if (primitive->color.c.r >= 65) {
+        primitive->color.c.b = 64;
+        primitive->color.c.g = 64;
+        primitive->color.c.r = 64;
     }
 
-    if (primitive[12] != 0) {
-        s32 brightness = primitive[14] - 5;
+    if (primitive->color.c.r != 0) {
+        s32 brightness = primitive->color.c.b - 5;
 
-        primitive[14] = brightness;
-        primitive[13] = brightness;
-        primitive[12] = brightness;
+        primitive->color.c.b = brightness;
+        primitive->color.c.g = brightness;
+        primitive->color.c.r = brightness;
     }
 
     if (*(s16 *)((u8 *)effect + 0x2A) <= 0) {
@@ -221,13 +221,11 @@ void fade_primitive_effect(void *effect, ObjectPosition *unused, u8 *primitive) 
 }
 #include "shared/entity_objects.h"
 #include "shared/dungeon_status.h"
+#include "dungeon/effect/spell_effect.h"
 
 /* Recovered action payload; byte/halfword members follow retail access widths. */
 typedef struct TransitionState {
-    s32 reserved_00;
-    u16 *flags;
-    u8 event_id, reserved_09;
-    s16 phase;
+    SpellEffectHeader spell;
     s16 current_x, current_y, current_z;
     s16 previous_x, previous_y, previous_z;
     s16 midpoint_x, midpoint_y, midpoint_z;
@@ -314,7 +312,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
     SpriteFrameState *tint_part;
 
     state->ticks++;
-    switch (state->phase) {
+    switch (state->spell.phase) {
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
         reference_tile_object.depth_bias = 6;
@@ -328,16 +326,16 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
         upload_rect.words[1] = 0x400040;
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
         parent_effect_update_flag = 1;
-        state->phase++;
+        state->spell.phase++;
         /* fallthrough */
     case PHASE_WAIT_CONFIRM: /* wait for the trigger bit, then snapshot facing and start the effect */
-        if (*state->flags & 0x80) {
+        if (*state->spell.context & 0x80) {
             actor = primary_actor_record;
             state->countdown = 0x14;
             actor->unk_A4.halves.high -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
-            (*(u8 *)&actor->unk_A8) = state->event_id;
+            (*(u8 *)&actor->unk_A8) = state->spell.spell_id;
             actor_facing = primary_actor_record->facing;
-            state->phase++;
+            state->spell.phase++;
             state->ticks = 0;
             state->facing = actor_facing;
             create_display_spawner_effect(state, context, parameters);
@@ -384,7 +382,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
         state->countdown = count_after_tick;
         if (count_after_tick <= 0) {
             state->countdown = 0x10;
-            state->phase++;
+            state->spell.phase++;
         }
         if (state->countdown == 0x11) {
             particle_scratch = (TransitionParticlePayload *)(read_sound_mode_blocking_status(4));
@@ -401,7 +399,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 1;
-                    particle->update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -428,7 +426,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                     if (particle != 0) {
                         particle_body = NODE_BODY(particle);
                         particle_body->lifetime = 1;
-                        particle->update_callback = (void *)fade_primitive_effect;
+                        particle->update_callback = fade_primitive_effect;
                         register_node(particle, project_sprite_chain);
                         render_part = particle->sprite;
                         render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -456,7 +454,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 0xC;
-                    particle->update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -482,7 +480,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 if (particle != 0) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;
-                    particle->update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -515,7 +513,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 particle_scratch = particle_body;
                 if (particle != 0) {
                     particle_scratch->lifetime = 0xC;
-                    particle->update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -571,7 +569,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 if (state->countdown != 0xD) {
                     particle_scratch->lifetime = 1;
                 }
-                particle->update_callback = (void *)fade_primitive_effect;
+                particle->update_callback = fade_primitive_effect;
                 register_node(particle, project_sprite_chain);
                 render_part = particle->sprite;
                 render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -600,7 +598,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
                 if (particle != 0) {
                     particle_body = NODE_BODY(particle);
                     particle_body->lifetime = 1;
-                    particle->update_callback = (void *)fade_primitive_effect;
+                    particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
@@ -634,7 +632,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             tint_part->color.word = target_tint;
         }
         if ((D_80082E94 & 0x8000) || (remaining = state->countdown - 1, state->countdown = remaining, (remaining < 0))) {
-            state->phase = PHASE_FINISH;
+            state->spell.phase = PHASE_FINISH;
         }
         break;
     case PHASE_FINISH: /* restore tints and release the transition */
@@ -659,7 +657,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
         break;
     }
     /* Alternate palette uploads once the transition is active. */
-    if ((state->phase >= 2) && (state->ticks >= 0xC)) {
+    if ((state->spell.phase >= 2) && (state->ticks >= 0xC)) {
         if (!(state->countdown & 1)) {
             first_palette = &ellipse_palette_channel_limits;
             upload_value = 0;

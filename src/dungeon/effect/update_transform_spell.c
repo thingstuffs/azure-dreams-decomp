@@ -50,15 +50,15 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     ActorRecord *created_actor;
     ObjectPosition *source_position;
 
-    source_actor = spell->source;
+    source_actor = spell->spell.caster;
     spell->ticks = (u16)spell->ticks + 1;
-    switch (spell->phase) {
+    switch (spell->spell.phase) {
     case 0:
         source_sprite = NODE_HEADER(source_actor)->sprite;
         direction_byte_offset = (primary_actor_record->facing >> 8) & 0xE;
         source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, D_80082E80.tile_x + dir_step_x[direction_byte_offset / 2], D_80082E80.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
         spell->ticks = 0;
-        spell->phase++;
+        spell->spell.phase++;
         spell->direction = (source_actor->facing >> 9) & 7;
         spell->kind = 0;
         spell->visual = 0;
@@ -80,7 +80,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
-            if (*spell->request_flags & 0x80) {
+            if (*spell->spell.context & 0x80) {
                 target = &travel.target;
                 if ((source_node->flags | 0x2000) != 0) {
                     spell->tile_x = D_80082E80.tile_x + dir_step_x[(primary_actor_record->facing >> 9) & 7];
@@ -102,25 +102,25 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 get_offset_map_cell_value_and_flags(spell->tile_x - 1, spell->tile_y, 0, &result_flags[1]);
                 if (result_flags[1] & 0x3300) {
                     target->z.v = primary_actor_record->ground_height << 0x10;
-                    spell->phase = 5;
+                    spell->spell.phase = 5;
                 } else {
                     terrain_height = target->z.w.i;
                     if (terrain_height >= 0x201) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->phase = 5;
+                        spell->spell.phase = 5;
                     } else if ((check_left_tile_and_center_height((u16)target->x.w.i, (u16)target->y.w.i, terrain_height) << 0x10) != 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->phase = 5;
+                        spell->spell.phase = 5;
                     } else if ((increment_bounded_counter() << 0x10) == 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
-                        spell->phase = 5;
+                        spell->spell.phase = 5;
                     } else {
                         if ((source_node->flags | 0x2000) != 0) {
                             spell->kind = 1;
                         } else {
                             spell->kind = 2;
                         }
-                        spell->phase++;
+                        spell->spell.phase++;
                     }
                 }
                 axis_count = 1;
@@ -163,7 +163,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             play_sound_if_enabled(0x300);
             spell->visual = create_randomized_transform_effect(spell, motion);
             spell->ticks = 0;
-            spell->phase++;
+            spell->spell.phase++;
         }
         break;
     case 3:
@@ -171,7 +171,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             if (spell->kind != 0) {
                 init_monster_from_stats(created_actor = create_actor_graphics_at_tile(spell->kind, spell->tile_x, spell->tile_y, spell->height), 0x35);
                 random_value = generate_random_value();
-                power = spell->power;
+                power = spell->spell.variant;
                 hit_points = (power >> 1) + (power * 2) + (random_value & 3) + 0x10;
                 stored_hp = hit_points;
                 if (hit_points >= 0x100) {
@@ -187,7 +187,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 D_800814A0 |= 0x8000;
             }
             spell->ticks = 0;
-            spell->phase++;
+            spell->spell.phase++;
         }
         break;
     case 4:
@@ -203,7 +203,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (spell->ticks >= spell->duration) {
-            spell->phase = 4;
+            spell->spell.phase = 4;
             spell->ticks = 0;
         }
         break;

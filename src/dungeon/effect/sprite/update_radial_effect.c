@@ -36,21 +36,6 @@ typedef struct {
 } DungeonTemplate;
 
 typedef struct {
-    DungeonTemplate *unk0;
-    u8 unk4;
-    u8 unk5;
-    u8 pad6[2];
-    s32 unk8;
-    s32 unkC;
-    s16 unk10;
-    u8 pad12[2];
-    u16 unk14;
-    u8 pad16[6];
-    s16 unk1C;
-    s16 unk1E;
-} DungeonInner;
-
-typedef struct {
     u8 pad0[0x18];
     s16 position;
     s32 radius;
@@ -99,7 +84,7 @@ void update_radial_effect(RadialEffectState *effect) {
                     DungeonObjectTail *object_tail = NODE_BODY(object);
                     u16 saved_flags;
 
-                    *(s32 *)((u8 *)*(DungeonInner * *)&object->position + 0x14) = 0xFFFC0000;
+                    object->position->velocity_z.v = 0xFFFC0000;
                     saved_flags = object_inner->flags;
                     object_inner->scale_y = 0x600;
                     object_inner->scale_x = 0x600;
@@ -111,7 +96,7 @@ void update_radial_effect(RadialEffectState *effect) {
                     object_inner->frame_ticks = 0;
                     object_inner->color.word = effect->color;
                     ((ObjectPositionView *)object)->position = ((StatePositionView *)effect)->position;
-                    *(u16 *)((u8 *)*(DungeonInner * *)&object->position + 0xA) = effect->z;
+                    object->position->z.w.i = effect->z;
                     object_tail->position = (s16)((spawn_index << 9) + ((s16)effect->timer * 0x28));
                     object_tail->radius = 0x180000 - ((0x3C - (s16)effect->timer) << 0xD);
                     object_tail->radius_velocity_int = 6;
@@ -137,8 +122,8 @@ void update_radial_effect(RadialEffectState *effect) {
         effect->timer = ticks_left;
         if ((s16)ticks_left <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
-            *(u16 *)((u8 *)effect - 2) |= 0x8000;
-            *(u32 *)((u8 *)(&object_flag_block)) |= 0x8000;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
         return;

@@ -20,9 +20,9 @@ typedef struct CardChoiceOwner {
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords vector;
-    CardDisplayNode display;
+    MenuDisplayNode display;
     CardChoiceDisplayNode *pointers[4];
     CardChoiceDisplayNode nodes[4];
-    CardDisplayBlock blocks[4];
+    MenuDisplayBlock blocks[4];
 } CardChoiceOwner;
 #endif

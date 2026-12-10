@@ -27,13 +27,13 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
 
     state = object->type_id;
     if (state == 0) {
-        u16 timer = object->timer.as_u16 - 1;
+        u16 timer = object->timer - 1;
 
-        object->timer.as_u16 = timer;
+        object->timer = timer;
         if ((timer << 16) <= 0) {
             s32 buttons;
 
-            object->timer.as_u16 = 0;
+            object->timer = 0;
             if ((input->pressed_buttons) & 0x10000000) {
                 transform->z.w.i += 0x10;
             }

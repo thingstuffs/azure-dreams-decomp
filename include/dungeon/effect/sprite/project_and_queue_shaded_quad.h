@@ -20,24 +20,7 @@
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
 
-typedef struct Row_81922998_S_80024198_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} Row_81922998_S_80024198_1;
 
-typedef struct Row_81922998_S_80024198_2 {
-    u8 pad_00[0xF];
-    u8 unk_0F;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-} Row_81922998_S_80024198_2;
 
 typedef struct Row_81922998_S_80024198_6 {
     u32 unk_00;
@@ -60,7 +43,7 @@ typedef struct Row_81922998_S_80024198_6 {
 } Row_81922998_S_80024198_6;
 
 /* Projects a shaded quad and adds it to the ordering table when visible. */
-typedef struct Row_81922E70_GapNode { u8 pad[8]; void *position; void *appearance; } Row_81922E70_GapNode;
+typedef struct Row_81922E70_GapNode { u8 pad[8]; ObjectPosition *position; SpriteFrameState *appearance; } Row_81922E70_GapNode;
 
 /* Apply the renderer to each node in the linked object chain. */
 typedef struct {
@@ -223,8 +206,8 @@ extern M2C_UNK positioned_effect_sprite_commands_template;
 extern u8 D_80024C0C[16];
 #include "dungeon/data.h"
 #include "shared/entity.h"
-void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *position, void *render_state, s16 depth_bias);
-s32 draw_linked_shaded_quads(void *state, void *position, void *appearance);
+void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance);
 void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
 void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect);

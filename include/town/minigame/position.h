@@ -7,25 +7,21 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-struct SpinContext;
+struct TownEffect;
 
-/* The casino creator stores this node in the betting display and installs the spin callback. */
+/* Body of the casino's spinning model node: initialize_casino_minigame allocates it, stores it in
+ * the display root (TownEffect.child), copies the node position into target and installs
+ * update_effect_position_spin_phases, which moves target and steps the spin phases. */
 typedef struct SpinPhaseWork {
-    struct SpinContext *context;
-    s32 previous_x;
-    s32 previous_y;
-    u8 pad_0C[0x4C];
-    s32 target_x;
-    s32 target_y;
-    union {
-        Fixed1616 fixed;
-        struct { u16 frac, i; } bits;
-    } target_height;
-    u8 pad_64[8];
-    s32 unk_6C;
-    s16 phase;
-    u16 phase_value;
-    u16 stop_ticks;
+    /* 0x00 */ struct TownEffect *owner; /* the display root */
+    /* 0x04 */ s32 previous_x;
+    /* 0x08 */ s32 previous_y;
+    /* 0x0C */ u8 mode_record[0x48]; /* scene node record of init_scene_node_mode_3 */
+    /* 0x54 */ void *callback_data;
+    /* 0x58 */ ObjectPosition target; /* the position handed to init_scene_node_mode_3 */
+    /* 0x70 */ s16 phase;
+    /* 0x72 */ u16 phase_value;
+    /* 0x74 */ u16 stop_ticks;
 } SpinPhaseWork;
 
 /* Body of a minigame scene-tile object (the payload after its ObjectNodeHeader).  Creators allocate the node

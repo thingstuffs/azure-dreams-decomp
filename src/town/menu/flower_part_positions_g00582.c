@@ -16,7 +16,7 @@
  */
 void present_flower_set(s32 initial_value) {
     ObjectPosition *position;
-    S_800A7FD8_1 *state;
+    TownObjectRecord *state;
     SpriteFrameState *callback_data;
     ObjectNodeHeader *object;
 
@@ -25,7 +25,7 @@ void present_flower_set(s32 initial_value) {
         position = object->position;
         callback_data = object->sprite;
         state = NODE_BODY(object);
-        state->unk_60 = initial_value;
+        state->slot = initial_value;
         callback_data->source = lookup_item_category_mapped_value(0xB, 2);
         register_node_if_unregistered(state, project_sprite_chain);
         update_linked_part_position((u16 *)state, position, callback_data);

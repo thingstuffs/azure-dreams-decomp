@@ -26,23 +26,7 @@ typedef struct S_800A3B80_2 {
     u8 unk_01;
 } S_800A3B80_2;
 
-/* arg2_data in emit_bidirectional_angular_segments */
-typedef struct S_800A3B80_3 {
-    s16 unk_00;
-    u8 pad_02[0x4];
-    u8 unk_06;
-    u8 pad_07[0x5];
-    s16 unk_0C;
-} S_800A3B80_3;
-
 /* global_base in emit_bidirectional_angular_segments */
-
-/* end_town in emit_bidirectional_angular_segments */
-typedef struct TownGlobals {
-    void *root;
-    u8 pad04[0xC4];
-    u16 angle;
-} TownGlobals;
 
 
 /* Scratchpad shared by the angular-segment emitter and strip projector.
@@ -142,8 +126,6 @@ typedef struct S_800A41D8_7 {
 /* texture_entry in project_visible_textured_strips */
 extern s32 func_80065610();
 extern void AddPrim();
-extern void SetPolyFT4();
-extern void SetDrawMode();
 
 
 extern s32 D_800A3B1C[];

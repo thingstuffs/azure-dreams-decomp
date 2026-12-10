@@ -166,7 +166,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
     /* the parent's next slot is the list head the new node links behind */
     spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
-        spawned->update_callback = (void *)count_down_effect_by_eight;
+        spawned->update_callback = count_down_effect_by_eight;
         /* Retail uses unsigned high-half arithmetic; the u16 store also
          * preserves CDK combine/scheduling before the next rand call. */
         jitter = rand();
@@ -321,25 +321,25 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
 }
 
 /* Dim the effect's color and flag completion when its countdown expires. */
-void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive) {
+void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *primitive) {
     u16 ticks_left = effect->ticks_left;
 
     particle_activity = 1;
     ticks_left -= 1;
     effect->ticks_left = ticks_left;
 
-    if (primitive[12] >= 65) {
-        primitive[14] = 64;
-        primitive[13] = 64;
-        primitive[12] = 64;
+    if (primitive->color.c.r >= 65) {
+        primitive->color.c.b = 64;
+        primitive->color.c.g = 64;
+        primitive->color.c.r = 64;
     }
 
-    if (primitive[12] != 0) {
-        s32 shade = primitive[14] - 5;
+    if (primitive->color.c.r != 0) {
+        s32 shade = primitive->color.c.b - 5;
 
-        primitive[14] = shade;
-        primitive[13] = shade;
-        primitive[12] = shade;
+        primitive->color.c.b = shade;
+        primitive->color.c.g = shade;
+        primitive->color.c.r = shade;
     }
 
     if ((s16)effect->ticks_left <= 0) {
@@ -1001,7 +1001,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 33;
-                        effect->node.update_callback = (void *)expand_and_animate_sprite_effect;
+                        effect->node.update_callback = expand_and_animate_sprite_effect;
                         register_node(&effect->node, project_sprite_chain);
                         sprite = effect->node.sprite;
                         sprite->tpage_abr = 32;
@@ -1029,7 +1029,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 1;
-                        effect->node.update_callback = (void *)draw_effect_and_restore_clip;
+                        effect->node.update_callback = draw_effect_and_restore_clip;
                         register_node(&effect->node, project_sprite_chain);
                         sprite = effect->node.sprite;
                         sprite->tpage_abr = 32;
@@ -1099,7 +1099,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             motion = &effect->payload.motion;
                             *(s16 *)&motion->pad0[0x2C] = 30;
                             *(s16 *)&motion->pad0[0x2E] = 30;
-                            effect->node.update_callback = (void *)advance_particle_emitting_projectile;
+                            effect->node.update_callback = advance_particle_emitting_projectile;
                             register_node(&effect->node, project_sprite_chain);
                             sprite = effect->node.sprite;
                             sprite->tpage_abr = 32;
@@ -1136,7 +1136,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                                 motion = &effect->payload.motion;
                                 *(s16 *)&motion->pad0[0x2C] = 30;
                                 *(s16 *)&motion->pad0[0x2E] = 30;
-                                effect->node.update_callback = (void *)shrink_particle_emitting_projectile;
+                                effect->node.update_callback = shrink_particle_emitting_projectile;
                                 register_node(&effect->node, project_sprite_chain);
                                 sprite = effect->node.sprite;
                                 sprite->tpage_abr = 32;
@@ -1178,7 +1178,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     motion = &effect->payload.motion;
                     *(s16 *)&motion->pad0[0x2C] = 7;
                     *(s16 *)&motion->pad0[0x2E] = 7;
-                    effect->node.update_callback = (void *)shrink_effect_and_step_texture;
+                    effect->node.update_callback = shrink_effect_and_step_texture;
                     register_node(&effect->node, project_sprite_chain);
                     sprite = effect->node.sprite;
                     sprite->tpage_abr = 32;

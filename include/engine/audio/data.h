@@ -20,4 +20,8 @@ extern s32 audio_bank_owner_payloads[];
 /* Resident flag that keeps the current music during scene transitions. */
 extern s8 scene_music_hold;
 
+/* Per-slot active flags and per-slot sequence format words (sized: addressed through the full-size path). */
+extern s32 audio_sequence_active[4];
+extern s32 audio_sequence_format[4];
+
 #endif

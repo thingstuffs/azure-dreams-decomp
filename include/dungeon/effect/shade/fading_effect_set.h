@@ -4,6 +4,7 @@
 #ifndef DUNGEON_OVL_188898C_H
 #define DUNGEON_OVL_188898C_H
 #include "common.h"
+#include "engine/node/registration.h"
 
 typedef struct LinkedPathEffectBody LinkedPathEffectBody;
 #include "m2c_compat.h"
@@ -63,7 +64,6 @@ struct LinkedPathEffectBody {
 extern u32 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
 extern s32 generate_random_value(void);
 #include "engine/graphics/sprite_animation.h"
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 #include "shared/sprite_source.h"
 struct ObjectNodeHeader;
 #include "dungeon/effect/sprite/rising_entries.h"

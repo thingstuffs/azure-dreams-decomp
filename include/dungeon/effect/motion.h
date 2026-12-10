@@ -80,7 +80,7 @@ extern s16 particle_effect_active;
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 draw_concentric_effect_layers(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
 s32 draw_static_cylinder_pair(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
-void update_spiral_spawner(void *state);
+void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
 
 /* Both flight sprites keep the parent spell in their node body. */
 struct OrbitBurstSpell;

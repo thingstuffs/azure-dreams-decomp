@@ -23,7 +23,7 @@ void spawn_ghosh_item_sometimes(void) {
     ConditionalSourceEffectBody *effect_state;
     ObjectPosition *source_pos;
     ActorRecord *source_state;
-    ConditionalSourceEffectNode *effect;
+    ObjectNodeHeader *effect;
     ObjectPosition *effect_pos;
     void *source;
 
@@ -36,16 +36,16 @@ void spawn_ghosh_item_sometimes(void) {
     source_pos = ghosh_actor_node->position;
     source_state = NODE_BODY(source);
     if (((count & 3) == 1) && !(rand() & 1)) {
-        effect = (ConditionalSourceEffectNode *)allocate_flagged_object_node(0x12);
+        effect = allocate_flagged_object_node(0x12);
         if (effect != NULL) {
-            effect_state = &effect->body;
+            effect_state = NODE_BODY(effect);
             effect_state->phase = 3;
-            effect->header.update_callback = update_object_motion_and_landing;
-            register_node(&effect->header, project_sprite_chain);
-            sprite = effect->header.sprite;
+            effect->update_callback = update_object_motion_and_landing;
+            register_node(effect, project_sprite_chain);
+            sprite = effect->sprite;
             sprite->flags = (u16) (sprite->flags & 0xFFF3);
             effect_state->owner = source_state;
-            effect_pos = effect->header.position;
+            effect_pos = effect->position;
             effect_pos->x.w.i = (u16) source_pos->x.w.i;
             effect_pos->y.w.i = (u16) source_pos->y.w.i;
             effect_pos->z.w.i = (s16) (source_pos->z.w.i - 0x80);
@@ -54,7 +54,7 @@ void spawn_ghosh_item_sometimes(void) {
             effect_state->velocity_z = 0;
             effect_state->acceleration_z = 0;
             effect_state->direction = (s16) ((source_state->facing >> 9) & 7);
-            sprite = effect->header.sprite;
+            sprite = effect->sprite;
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->depth_bias = (s16) (ghosh_effect_direction_offsets[(source_state->facing >> 9) & 7].y * 6);

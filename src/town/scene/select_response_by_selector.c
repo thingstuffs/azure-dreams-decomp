@@ -10,7 +10,7 @@
 
 
 /* Selects a response table for four selectors, choosing alternate data for statuses -0x30 and -0x38. */
-s32 *select_response_by_selector(s32 value, s32 unused, s32 selector) {
+s32 *select_response_by_selector(struct TownObjectSet *unused_0, s32 unused_1, s32 selector) {
     s32 *result;
     s32 status;
 

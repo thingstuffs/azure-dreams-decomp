@@ -459,19 +459,20 @@ class TreeTests(unittest.TestCase):
         new, _ = D.new_problems(base_tree, self.root, {'choose'}, None, renames)   # a changed type is new
         self.assertEqual([p['file'] for p in new], ['src/m/local.c'])
 
-    def kinds_case(self, base_decl, head_decl, head_def='void *alloc(s32 flags, Rec **head)', extra=None):
+    def kinds_case(self, base_decl, head_decl, head_def='void *alloc(s32 flags, Rec **head)', extra=None, names=None):
         """BASE: alloc defined as `void *alloc(s32 flags, Rec **head)`, src/m/user.c declares base_decl; HEAD
-        changes the definition to head_def and the declaration to head_decl (one line lower).  (code, output)."""
+        changes the definition to head_def and the declaration to head_decl (one line lower).  (code, output);
+        self.case_base is the BASE commit.  names: check these names instead of the changed ones."""
         (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\nvoid *alloc(s32 flags, Rec **head) { return 0; }\n')
         (self.root / 'src/m/user.c').write_text('/* allocator users */\n' + base_decl + '\nint user(void) { return 0; }\n')
         git(self.root, 'add', '-A')
         git(self.root, 'commit', '-qm', 'allocator')
-        base = git(self.root, 'rev-parse', 'HEAD')
+        base = self.case_base = git(self.root, 'rev-parse', 'HEAD')
         (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\n' + head_def + ' { return 0; }\n')
         (self.root / 'src/m/user.c').write_text('/* allocator users */\n/* moved down */\n' + head_decl +
                                                 '\nint user(void) { return 0; }\n' + (extra or ''))
         with redirect_stdout(io.StringIO()) as out:
-            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'])
+            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'] + (['--names', names] if names else []))
         return code, out.getvalue()
 
     def test_same_kinds_with_both_return_types_changed_is_already(self):
@@ -507,6 +508,65 @@ class TreeTests(unittest.TestCase):
                                     'extern void *alloc(s32 flags, s32 head);')
         self.assertEqual(code, 0, out)
         self.assertIn('[kinds: parameter 2; on BASE: return, parameter 2; on BASE `short alloc(int, int)`]', out)
+
+    def test_same_kind_with_another_wrong_type_is_a_failing_changed_disagreement(self):
+        # the declaration's wrong integer at parameter 2 becomes another wrong integer: still `parameter 2`
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);', 'extern void *alloc(s32 flags, s16 head);')
+        self.assertEqual(code, 1, out)
+        self.assertIn('CHANGED DISAGREEMENT src/m/user.c:3: alloc', out)
+        self.assertIn('[kinds: parameter 2; on BASE: parameter 2; on BASE `void* alloc(int, int)`] '
+                      '[parameter 2: was int against Rec**, now short against Rec**] '
+                      '[failing: a position still disagrees with another type]', out)
+        self.assertIn('0 new disagreeing declarations (0 already disagreed on BASE, not failing); '
+                      'unprototyped 0 new (0 already on BASE, not failing); changed disagreements 1 (1 failing)', out)
+        self.assertNotIn('STALE DECLARATION', out)
+        # the review's case: the declaration keeps its integer, the definition's pointer at that position is retyped
+        (self.root / 'src/m/user.c').write_text('/* allocator users */\nextern void *alloc(s32 flags, s32 head);\n'
+                                                'int user(void) { return 0; }\n')
+        (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\nvoid *alloc(s32 flags, Actor **head) { return 0; }\n')
+        with redirect_stdout(io.StringIO()) as more:
+            self.assertEqual(D.main([self.case_base, '--root', str(self.root), '--fail-new', '--no-data']), 1)
+        self.assertIn('[parameter 2: was int against Rec**, now int against Actor**] [failing', more.getvalue())
+
+    def test_a_position_put_right_while_another_stays_wrong_is_printed_and_passes(self):
+        code, out = self.kinds_case('extern void *alloc(Rec *flags, s32 head);', 'extern void *alloc(s32 flags, s32 head);')
+        self.assertEqual(code, 0, out)
+        self.assertIn('CHANGED DISAGREEMENT src/m/user.c:3: alloc', out)
+        self.assertIn('[kinds: parameter 2; on BASE: parameter 1, parameter 2; on BASE `void* alloc(Rec*, int)`] '
+                      '[parameter 1: was Rec* against int, now int against int] '
+                      '[not failing: the changed positions now agree]', out)
+        self.assertIn('declaration agreement PASS', out)
+        self.assertIn('changed disagreements 1 (0 failing)', out)
+
+    def test_an_unchanged_disagreement_is_already_not_changed(self):
+        code, out = self.kinds_case('extern void *alloc(s32 flags, s32 head);', 'extern void *alloc(s32 flags, s32 head);',
+                                    names='alloc')
+        self.assertEqual(code, 0, out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:3: alloc', out)
+        self.assertIn('changed disagreements 0 (0 failing)', out)
+        self.assertNotIn('CHANGED DISAGREEMENT', out)
+
+    def test_several_definitions_compare_against_the_definition_base_used(self):
+        # two definitions of one name, no image told: the declaration improves at parameters 2 and 3, so the
+        # closest definition switches; against the one BASE was compared with nothing changed at its kinds
+        (self.root / 'src/m/f1.c').write_text('#include "m/api.h"\nvoid twin(Rec *a) {}\n')
+        (self.root / 'src/m/f2.c').write_text('#include "m/api.h"\ntypedef struct Other Other;\n'
+                                              'void twin(Other *a, Rec *b, Rec *c) {}\n')
+        (self.root / 'src/m/user.c').write_text('extern void twin(Actor *a, s16 b, s16 c);\n')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'twins')
+        base = git(self.root, 'rev-parse', 'HEAD')
+        (self.root / 'src/m/user.c').write_text('extern void twin(Actor *a, Rec *b, Rec *c);\n')
+        with redirect_stdout(io.StringIO()) as out:
+            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn('ALREADY DISAGREED src/m/user.c:1: twin', out.getvalue())
+        self.assertIn('[reference: any definition (no image told)]', out.getvalue())
+        # a wrong type changed at a position against that same definition still fails
+        (self.root / 'src/m/user.c').write_text('extern void twin(Rec **a, s16 b, s16 c);\n')
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(D.main([base, '--root', str(self.root), '--fail-new', '--no-data']), 1)
+        self.assertIn('[parameter 1: was Actor* against Rec*, now Rec** against Rec*] [failing', out.getvalue())
 
     def test_a_new_disagreeing_site_is_new(self):
         # a second declaration in the file where one already disagreed: the second is new, the first already
@@ -580,6 +640,62 @@ class TreeTests(unittest.TestCase):
         _, code, out = self.block_case('extern void *alloc(s32 flags, s32 head);', 'extern void  *alloc(s32 flags, s32 head);')
         self.assertEqual(code, 0, out)       # spacing only: no shape changes, nothing to check
 
+    def two_routines_case(self, base_text, head_text, names_rows=None, names=None):
+        """src/m/user.c holds two routines; BASE and HEAD texts given; alloc's definition does not change.
+        names_rows: config/names.tsv on BASE and HEAD; names: check these names, not the changed ones."""
+        (self.root / 'src/m/alloc.c').write_text('#include "m/api.h"\nvoid *alloc(s32 flags, Rec **head) { return 0; }\n')
+        (self.root / 'src/m/user.c').write_text(base_text)
+        if names_rows:
+            (self.root / 'config').mkdir(exist_ok=True)
+            (self.root / 'config/names.tsv').write_text(names_rows[0])
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'two routines', '--allow-empty')
+        base = git(self.root, 'rev-parse', 'HEAD')
+        (self.root / 'src/m/user.c').write_text(head_text)
+        if names_rows:
+            (self.root / 'config/names.tsv').write_text(names_rows[1])
+        with redirect_stdout(io.StringIO()) as out:
+            code = D.main([base, '--root', str(self.root), '--fail-new', '--no-data'] + (['--names', names] if names else []))
+        return code, out.getvalue()
+
+    BAD = 'extern void *alloc(s32 flags, s32 head);'
+
+    def test_a_block_scope_declaration_moved_into_another_routine_is_a_new_site(self):
+        # the review's rewrite: a disagreeing block-scope extern deleted in one routine and the same text added in
+        # another (with new calls through it) is another declaration, not the old one moved
+        base = f'int first(void) {{\n    {self.BAD}\n    return 0;\n}}\nint second(void) {{\n    return 0;\n}}\n'
+        head = f'int first(void) {{\n    return 0;\n}}\nint second(void) {{\n    {self.BAD}\n    return alloc(0, 0) != 0;\n}}\n'
+        code, out = self.two_routines_case(base, head)
+        self.assertEqual(code, 1, out)
+        self.assertIn('STALE DECLARATION src/m/user.c:5: alloc', out)
+        self.assertIn('[kinds: parameter 2] [on BASE: no such site]', out)
+        # the same declaration taken out to file scope reaches every routine of the file: new as well
+        code, out = self.two_routines_case(base, f'{self.BAD}\nint first(void) {{\n    return 0;\n}}\n'
+                                                 'int second(void) {\n    return alloc(0, 0) != 0;\n}\n')
+        self.assertEqual(code, 1, out)
+        self.assertIn('[on BASE: no such site]', out)
+
+    def test_block_scope_declarations_of_two_routines_pair_by_routine(self):
+        # both routines declare alloc, the first one wrongly; HEAD puts the second routine first: in file order
+        # the first routine's disagreeing declaration would take the second's agreeing BASE site and read as new
+        good = 'extern void *alloc(s32 flags, Rec **head);'
+        first = f'int first(void) {{\n    {self.BAD}\n    return 0;\n}}\n'
+        second = f'int second(void) {{\n    {good}\n    return 1;\n}}\n'
+        code, out = self.two_routines_case(first + second, second + first, names='alloc')
+        self.assertEqual(code, 0, out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:6: alloc', out)
+
+    def test_a_renamed_enclosing_routine_keeps_its_block_scope_declaration(self):
+        base = f'int first(void) {{\n    {self.BAD}\n    return 0;\n}}\n'
+        head = 'int opening(void) {\n    extern void *alloc(s32 flag, s32 head);\n    return 0;\n}\n'
+        rows = ('0x80010000\tfunc_80010000\tfirst\tthe routine\n',
+                '0x80010000\tfunc_80010000\tfirst\tthe routine\n0x80010000\tfunc_80010000\topening\tits new name\n')
+        code, out = self.two_routines_case(base, head, rows)
+        self.assertEqual(code, 0, out)
+        self.assertIn('ALREADY DISAGREED src/m/user.c:2: alloc', out)
+        code, out = self.two_routines_case(base, head)            # the rename unknown: another routine's declaration
+        self.assertEqual(code, 1, out)
+
     def test_a_new_unprototyped_declaration_fails(self):
         # a prototype replaced by `void *alloc();` hides the argument conversions at its calls
         code, out = self.kinds_case('extern void *alloc(s32 flags, Rec **head);', 'extern void *alloc();')
@@ -624,6 +740,38 @@ class TreeTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as out:
             self.assertEqual(D.main(['--unprototyped-census', '--root', str(self.root)]), 0)
         self.assertIn('unprototyped declarations: 2 sites of 1 names (0 also disagree otherwise)', out.getvalue())
+
+    def test_disagreement_coverage_lists_sites_no_floor_or_hold_row_writes_down(self):
+        import json
+        self.retype()                                   # local.c and block.c now disagree with pick's definition
+        (self.root / 'src/m/f1.c').write_text('s16 lone(Rec *a) {}\n')
+        (self.root / 'src/m/f2.c').write_text('s16 lone(s32 a);\nint keep(Rec *a, s32 b) { return b; }\n')
+        (self.root / 'src/m/f3.c').write_text('int keep(Rec *a, s16 b);\n')
+        (self.root / 'ledger').mkdir()
+        (self.root / 'ledger/prototype_floors.jsonl').write_text(json.dumps(dict(
+            name='pick', blocking=[dict(declaration='src/m/local.c', spelling='s32 pick(Actor *, s32)')])) + '\n')
+        holds = self.root / 'holds.tsv'
+        holds.write_text('key\tfile\tfunction\tlink_address\toffset\treason_class\trelease\trt_checked\n'
+                         'h1\tsrc/m/f3.c\tkeep\t\t\tother\t\tno evidence\n'
+                         'h2\tsrc/m/elsewhere.c\tlone\t\t\tother\t\tno evidence\n')
+        rows = D.disagreement_coverage(self.root, [holds])
+        self.assertEqual([(p['file'], p['name'], p['floor'], p['floor_site'], bool(p['covered_by'])) for p in rows],
+                         [('src/m/block.c', 'pick', True, False, True), ('src/m/f2.c', 'lone', False, False, False),
+                          ('src/m/f3.c', 'keep', False, False, True), ('src/m/local.c', 'pick', True, True, True)])
+        out_tsv = self.root / 'out/coverage.tsv'
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(D.main(['--disagreement-coverage', '--root', str(self.root), '--covered', str(holds),
+                                     '--out', str(out_tsv)]), 0)
+            self.assertEqual(D.main(['--disagreement-coverage', '--root', str(self.root), '--covered', str(holds),
+                                     '--fail-uncovered']), 1)
+        text = out.getvalue()
+        self.assertIn('UNCOVERED DISAGREEMENT src/m/f2.c:1: lone declared as `short lone(int)`', text)
+        self.assertIn('disagreement coverage PASS: 4 disagreeing declaration sites of 3 names; floor rows (by name) 2 '
+                      "(1 citing the site's file); holds or accept rows 1; UNCOVERED 1 sites of 1 names (report-only)", text)
+        self.assertIn('disagreement coverage FAIL', text)
+        table = out_tsv.read_text().splitlines()
+        self.assertEqual(table[0].split('\t')[-3:], ['floor_cites_site', 'covered_by', 'status'])
+        self.assertEqual(sum(1 for line in table if line.endswith('\tUNCOVERED')), 1)
 
     def test_edited_callback_declaration_does_not_fail(self):
         (self.root / 'include/m/api.h').write_text(

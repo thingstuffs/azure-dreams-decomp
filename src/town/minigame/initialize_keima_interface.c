@@ -223,7 +223,7 @@ s32 initialize_race_track_interface(void) {
                 sprite->scale_x = 0x1000;
                 sprite_state = &reference_tile_object;
                 sprite->animation_resource = sprite_state->animation_resource;
-                child_data->facing.s = 0x800;
+                child_data->facing = 0x800;
                 select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
                 sprite->color.word = 0x808080;
                 sprite->clut = (index + 1) * 4;
@@ -247,7 +247,7 @@ s32 initialize_race_track_interface(void) {
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->animation_resource = reference_tile_object.animation_resource;
-        child_data->facing.s = 0x800;
+        child_data->facing = 0x800;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
         sprite->color.word = 0x808080;
         child_data->owner = owner;

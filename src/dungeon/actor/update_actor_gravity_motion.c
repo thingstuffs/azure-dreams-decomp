@@ -4,9 +4,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
-typedef void (*DungeonCallback)(void *, void *, void *, void *);
 
-extern DungeonCallback gravity_motion_callbacks[];
+extern ActorActionHandler gravity_motion_callbacks[];
 
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 

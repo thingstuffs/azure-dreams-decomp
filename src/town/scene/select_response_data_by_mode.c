@@ -5,7 +5,7 @@
 
 
 /* Select data by mode, initializing the data for mode 0. */
-u8 *select_response_data_by_mode(s32 unused_0, s32 unused_1, s32 mode) {
+u8 *select_response_data_by_mode(struct TownObjectSet *unused_0, s32 unused_1, s32 mode) {
     u8 *data;
 
     if (mode == 4) {

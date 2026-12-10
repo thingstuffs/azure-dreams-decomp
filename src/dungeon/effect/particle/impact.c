@@ -64,11 +64,6 @@ typedef struct S_func_80024064_2 {
     u16 unk_02;
 } S_func_80024064_2;   /* map_entry in func_80024064 */
 
-typedef struct S_func_80024064_3 {
-    u8 pad_00[0x10];
-    u16 unk_10;
-} S_func_80024064_3;   /* best in func_80024064 */
-
 typedef struct S_func_80024064_4 {
     u16 unk_00;
     u16 unk_02;
@@ -79,7 +74,7 @@ typedef struct S_func_80024064_4 {
     u8 pad_12[0x4];
     u8 unk_16;
     u8 unk_17;
-} S_func_80024064_4;   /* current in func_80024064 */
+} S_func_80024064_4;   /* map face in find_impact_surface_polygon */
 
 typedef struct S_func_80024064_5 {
     u32 unk_00;
@@ -112,10 +107,10 @@ extern s32 is_point_in_quad(void *);
 /* Finds a map polygon at the query position using containment and plane height. */
 void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
     S_func_80024064_0 *scratch;
-    u8 *polygon;
+    S_func_80024064_4 *polygon;
     u8 *vertices;
     u8 *planes;
-    u8 *best_polygon;
+    S_func_80024064_4 *best_polygon;
     S_func_80024064_2 *map_entry;
     S_func_80024064_5 *vertex;
     S_func_80024064_7 *plane_vertex;
@@ -144,17 +139,17 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
     best_polygon = 0;
     if (map_entry->unk_00 != 0) {
         scratch->query.face_offset = -map_entry->unk_02;
-        best_polygon = map_data->cell_faces[map_entry->unk_00];
+        best_polygon = (S_func_80024064_4 *)map_data->cell_faces[map_entry->unk_00];
         polygon = best_polygon;
-        if (((S_func_80024064_8 *)(planes + ((S_func_80024064_3 *)best_polygon)->unk_10 * 8))->unk_04
+        if (((S_func_80024064_8 *)(planes + best_polygon->unk_10 * 8))->unk_04
             < -0x7FF) {
             do {
-                if ((((S_func_80024064_4 *)polygon)->unk_17 & 1) == 0) {
+                if ((polygon->unk_17 & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
                     vertex =
-                        (S_func_80024064_5 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_00 * 8 +
+                        (S_func_80024064_5 *)((unsigned long)polygon->unk_00 * 8 +
                                (unsigned long)vertices);
                     scratch->unk_154.at00.v =
                         vertex->unk_00;
@@ -164,7 +159,7 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
                         scratch->unk_154.at02u.v - cell_y;
 
                     vertex =
-                        (S_func_80024064_5 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_02 * 8 +
+                        (S_func_80024064_5 *)((unsigned long)polygon->unk_02 * 8 +
                                (unsigned long)vertices);
                     scratch->unk_158.at00.v =
                         vertex->unk_00;
@@ -174,7 +169,7 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
                         scratch->unk_158.at02u.v - cell_y;
 
                     vertex =
-                        (S_func_80024064_5 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_06 * 8 +
+                        (S_func_80024064_5 *)((unsigned long)polygon->unk_06 * 8 +
                                (unsigned long)vertices);
                     scratch->unk_15C.at00.v =
                         vertex->unk_00;
@@ -184,7 +179,7 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
                         scratch->unk_15C.at02u.v - cell_y;
 
                     vertex =
-                        (S_func_80024064_5 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_04 * 8 +
+                        (S_func_80024064_5 *)((unsigned long)polygon->unk_04 * 8 +
                                (unsigned long)vertices);
                     scratch->unk_160.at00.v =
                         vertex->unk_00;
@@ -195,11 +190,11 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
 
                     if (is_point_in_quad(scratch) != 0) {
                         plane =
-                            (S_func_80024064_6 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_10 *
+                            (S_func_80024064_6 *)((unsigned long)polygon->unk_10 *
                                    8 +
                                    (unsigned long)planes);
                         plane_vertex =
-                            (S_func_80024064_7 *)((unsigned long)((S_func_80024064_4 *)polygon)->unk_00 * 8 +
+                            (S_func_80024064_7 *)((unsigned long)polygon->unk_00 * 8 +
                                    (unsigned long)vertices);
                         height =
                             (plane->unk_00 *
@@ -222,18 +217,18 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
                     }
                 }
 
-                if ((((S_func_80024064_4 *)polygon)->unk_16 & 0xF) == 1) {
-                    if ((s8)((S_func_80024064_4 *)polygon)->unk_17 < 0) {
+                if ((polygon->unk_16 & 0xF) == 1) {
+                    if ((s8)polygon->unk_17 < 0) {
                         break;
                     }
-                    if ((((S_func_80024064_4 *)polygon)->unk_16 & 0xF0) != 0) {
-                        polygon +=
-                            ((((S_func_80024064_4 *)polygon)->unk_16 >> 4) * 3) * 8 + 0x18;
+                    if ((polygon->unk_16 & 0xF0) != 0) {
+                        polygon = (S_func_80024064_4 *)((u8 *)polygon +
+                            (((polygon->unk_16 >> 4) * 3) * 8 + 0x18));
                         continue;
                     }
                 }
-                polygon += 0x18;
-            } while (((S_func_80024064_9 *)(planes + ((S_func_80024064_4 *)polygon)->unk_10 * 8))->unk_04 <
+                polygon++;
+            } while (((S_func_80024064_9 *)(planes + polygon->unk_10 * 8))->unk_04 <
                      -0x7FF);
         }
     }
@@ -348,7 +343,7 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *
         state->ticks_left = 0x27;
         state->unk_2A = 0x27;
         state->scale_target = scale_target;
-        object->update_callback = (void *)scale_effect_by_phase;
+        object->update_callback = scale_effect_by_phase;
         register_node(object, project_sprite_chain);
         position = object->position;
         position->x.v = source_pos->unk_00;
@@ -440,7 +435,7 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
     frames_left = effect->ticks_left - 1;
     effect->ticks_left = frames_left;
     if ((frames_left << 0x10) <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -875,7 +870,7 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, O
     if ((end_flag != 0) || (ticks_left = state->ticks_left - 1,
                             state->ticks_left = ticks_left,
                             ((ticks_left << 16) <= 0))) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -975,7 +970,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
         if (particle != 0) {
             particle_work->unk_28 = 0x78;
             particle_work->unk_2C = rand() & 1;
-            particle->update_callback = (void *)advance_rotating_ballistic_particle_and_expire;
+            particle->update_callback = advance_rotating_ballistic_particle_and_expire;
             register_node(particle, draw_linked_meshes);
 
             transform = particle->sprite;
@@ -1494,7 +1489,7 @@ u16 angle;
         *slot = new_object;
         if (new_object != 0) {
             color = 0x800000;
-            new_object->update_callback = (void *)update_owner_following_effect;
+            new_object->update_callback = update_owner_following_effect;
             color |= 0x8080;
             data_entry_2 = (S_80025CE8_0 *)((u8 *)&direction_offsets + ((angle >> 7) & 0x1C));
             x_offset = data_entry_2->unk_00;
@@ -1520,7 +1515,7 @@ u16 angle;
             register_node(*slot, draw_linked_model_chain);
 
             current_object = *slot;
-            data_entry = (S_80025CE8_0 *)((u8 *)current_object + 0x20);
+            data_entry = NODE_BODY(current_object);
             if ((s16)object_index != 0) {
                 data_entry->unk_20 = objects[0];
             } else {
@@ -1663,7 +1658,7 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
     ticks_left = effect->ticks_left - 1;
     effect->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -1695,7 +1690,7 @@ void create_impact_particle_at_offset(
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
         effect_state->unk_28 = 0x14;
-        effect->update_callback = (void *)update_impact_particle_fast_shrink;
+        effect->update_callback = update_impact_particle_fast_shrink;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = 0x40;
@@ -1960,7 +1955,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         }
         reference_tile_object.depth_bias = 0;
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

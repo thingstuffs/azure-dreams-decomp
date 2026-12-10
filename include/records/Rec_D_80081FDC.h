@@ -1,8 +1,6 @@
-/* Rec_D_80081FDC: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80081FDC; 4 functions (slus 4); span 0x64.
- * Reached as a parameter in: func_80033C1C:arg0 (1), func_80036B10:arg1 (1), func_80036D4C:arg1 (1), func_8003719C:arg1 (1)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  This file is a kept, named record, edited by hand. */
+/* Rec_D_80081FDC: the model record of a window or cursor object (default_window_model_storage is one).
+ * init_unit_scale_record fills it; the window, cursor and overlay creators take it as their model.
+ * Members without a name are known only by their offset. */
 #ifndef REC_D_80081FDC_H
 #define REC_D_80081FDC_H
 

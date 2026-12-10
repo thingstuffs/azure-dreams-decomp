@@ -140,7 +140,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
 
             if (!(part_arg->flags & 0x40) &&
                 part_arg->frameTable == baloon_default_frames) {
-                if (*(u16 *)&part_arg->frame_index == 0x400) {
+                if (SPRITE_FRAME_PAIR(part_arg) == 0x400) {
                     object_arg->unk_9E = 0;
                 }
                 {
@@ -196,7 +196,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         } else {
             if (!(part_arg->flags & 0x40) &&
                 part_arg->frameTable == baloon_default_frames) {
-                if (*(u16 *)&part_arg->frame_index == 0x400) {
+                if (SPRITE_FRAME_PAIR(part_arg) == 0x400) {
                     object_arg->unk_9E = 0;
                 }
                 {

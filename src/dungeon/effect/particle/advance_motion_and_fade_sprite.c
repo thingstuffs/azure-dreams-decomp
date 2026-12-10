@@ -25,16 +25,6 @@
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
 
-typedef struct S_func_81856800_1 {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x1];
-    u8 unk_09;
-    u16 unk_0A;
-    u8 pad_0C[0x44];
-    u16 unk_50;
-    u16 unk_52;
-} S_func_81856800_1;
 
 
 typedef struct S_func_81856800_4 {
@@ -124,19 +114,19 @@ extern void animate_jittering_five_point_effect();
 /* Native module entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_1876800_entry)(S_func_81856800_1 *, ObjectPosition *) = run_fading_sprite_projectile;
+void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = run_fading_sprite_projectile;
 
 /* Updates a staged movement effect, spawning particles and applying its final action. */
-void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *motion_arg)
+void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
 {
     ObjectPosition *motion;
     ActorRecord *object;
     SpriteFrameState *owner;
-    S_func_81856800_4 *object_base;
+    ObjectNodeHeader *object_base;
     S_func_81856800_4 *effect;
     S_func_81856800_6 *part;
     S_func_81856800_7 *particle_data;
-    EffectObjectPayloadView *model;
+    SpriteFrameState *model;
     S_func_81856800_11 *src_point;
     s16 coord_offset[3];
     s32 state;
@@ -156,10 +146,10 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
     s32 t7_reserve;
     s32 t8_reserve;
     s32 t9_reserve;
-    object = action->unk_00;
-    state = (s16)action->unk_0A;
-    owner = ((S_func_81856800_4 *)NODE_HEADER(object))->unk_0C;
-    object_base = (S_func_81856800_4 *)((u8 *)object - 32);
+    object = action->spell.caster;
+    state = action->spell.phase;
+    owner = NODE_HEADER(object)->sprite;
+    object_base = NODE_HEADER(object);
 
     if (state != 0 && state != 5) {
         {
@@ -237,14 +227,14 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
                 index--;
             } while (index >= 0);
         }
-        state = (s16)action->unk_0A;
+        state = action->spell.phase;
     }
     switch (state) {
     case 0:
     {
         u16 *control;
 
-        control = action->unk_04;
+        control = action->spell.context;
         if ((control[0] & 0x80) == 0) {
             return;
         }
@@ -258,19 +248,19 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
             object->target_tile_x = ((SpriteFrameState *)part)->tile_x;
             object->target_tile_y = ((SpriteFrameState *)part)->tile_y;
         }
-        model = object_base->unk_0C;
+        model = object_base->sprite;
         if (resolve_record_orientation_or_fallback(model->source, model, coord_offset, 0) == 0) {
             coord_offset[2] = 0;
             coord_offset[1] = 0;
             coord_offset[0] = 0;
         }
-        motion_arg->x.w.i = ((ObjectPosition *)object_base->unk_08)->x.w.i
+        motion_arg->x.w.i = object_base->position->x.w.i
             + coord_offset[0];
-        motion_arg->y.w.i = ((ObjectPosition *)object_base->unk_08)->y.w.i
+        motion_arg->y.w.i = object_base->position->y.w.i
             + coord_offset[1];
-        motion_arg->z.w.i = ((ObjectPosition *)object_base->unk_08)->z.w.i
+        motion_arg->z.w.i = object_base->position->z.w.i
             + coord_offset[2];
-        action->unk_50 = 8;
+        action->wait_ticks = 8;
         {
             s32 velocity;
             s32 position;
@@ -285,7 +275,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
         {
             s32 quotient;
 
-            quotient = motion_arg->velocity_x.v / (s16)action->unk_50;
+            quotient = motion_arg->velocity_x.v / (s16)action->wait_ticks;
             motion_arg->velocity_x.v = quotient;
         }
         {
@@ -301,17 +291,17 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
         {
             s32 quotient;
 
-            quotient = motion_arg->velocity_y.v / (s16)action->unk_50;
+            quotient = motion_arg->velocity_y.v / (s16)action->wait_ticks;
             motion_arg->velocity_y.v = quotient;
         }
-        height_limit = (s16)(((ObjectPosition *)object_base->unk_08)->z.w.i - 48);
+        height_limit = (s16)(object_base->position->z.w.i - 48);
         target_height = sample_terrain_surface_height((u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i, height_limit);
         motion_arg->velocity_z.w.i = target_height - motion_arg->z.w.i;
-        motion_arg->velocity_z.v /= (s16)action->unk_50;
+        motion_arg->velocity_z.v /= (s16)action->wait_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        next_state = action->unk_0A;
+        next_state = (u16)action->spell.phase;
         next_state++;
-        action->unk_0A = next_state;
+        action->spell.phase = next_state;
         return;
 
     case 1:
@@ -319,16 +309,16 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
         motion_arg->x.v += motion_arg->velocity_x.v;
         motion_arg->y.v += motion_arg->velocity_y.v;
         motion_arg->z.v += motion_arg->velocity_z.v;
-        timer = action->unk_50 - 1;
-        action->unk_50 = timer;
+        timer = action->wait_ticks - 1;
+        action->wait_ticks = timer;
         next_timer = 10;
         if ((s16)timer > 0) {
             return;
         }
-        next_state = action->unk_0A;
-        action->unk_50 = next_timer;
+        next_state = (u16)action->spell.phase;
+        action->wait_ticks = next_timer;
         next_state++;
-        action->unk_0A = next_state;
+        action->spell.phase = next_state;
         return;
     }
 
@@ -336,13 +326,13 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, ObjectPosition *mot
     {
         void *spawn_type;
         u8 *spawn_page;
-        timer = action->unk_50 - 1;
-        action->unk_50 = timer;
+        timer = action->wait_ticks - 1;
+        action->wait_ticks = timer;
         if ((s16)timer > 0) {
             return;
         }
         if (object->target == 0) {
-            action->unk_0A = 5;
+            action->spell.phase = 5;
             return;
         }
         index = 8;
@@ -367,11 +357,11 @@ case2_spawn_loop:
         if (index >= 0) {
             goto case2_spawn_loop;
         }
-        next_state = action->unk_0A;
+        next_state = (u16)action->spell.phase;
         next_timer = 8;
-        action->unk_50 = next_timer;
+        action->wait_ticks = next_timer;
         next_state++;
-        action->unk_0A = next_state;
+        action->spell.phase = next_state;
         return;
     }
 
@@ -380,7 +370,7 @@ case2_spawn_loop:
         s32 point_offset;
         S_func_81856800_11 *dst_point;
 
-        if ((s16)action->unk_50 < 6) {
+        if ((s16)action->wait_ticks < 6) {
             effect = (S_func_81856800_4 *)allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
                 part = (S_func_81856800_6 *)((u8 *)effect + 32);
@@ -393,7 +383,7 @@ case2_spawn_loop:
                 part->unk_08.u16_08 = motion_arg->z.w.i;
                 part->unk_40 = GetTPage(0, 3, 0x2C0, 0x100);
                 part->unk_34 = 0x00707070;
-                if (action->unk_50 & 1) {
+                if (action->wait_ticks & 1) {
                     part->unk_38 = 0xA0;
                     part->unk_3A = 0;
                 } else {
@@ -454,21 +444,21 @@ case2_spawn_loop:
             }
         }
     }
-        timer = action->unk_50 - 1;
-        action->unk_50 = timer;
+        timer = action->wait_ticks - 1;
+        action->wait_ticks = timer;
         if ((s16)timer > 0) {
             return;
         }
         if (object->target != 0) {
             apply_attack_power_and_element_effects(object->target, 10,
-                          action->unk_09, 4,
+                          action->spell.variant, 4,
                           object->facing, object, 2);
         }
-        next_state = action->unk_0A;
+        next_state = (u16)action->spell.phase;
         next_timer = 10;
-        action->unk_50 = next_timer;
+        action->wait_ticks = next_timer;
         next_state++;
-        action->unk_0A = next_state;
+        action->spell.phase = next_state;
         return;
 
     case 4:
@@ -507,14 +497,14 @@ case2_spawn_loop:
             particle_data->unk_48 = rand() & 3;
             particle_data->unk_4C = 0;
         }
-        timer = action->unk_50 - 1;
-        action->unk_50 = timer;
+        timer = action->wait_ticks - 1;
+        action->wait_ticks = timer;
         if ((s16)timer > 0) {
             return;
         }
-        next_state = action->unk_0A;
+        next_state = (u16)action->spell.phase;
         next_state++;
-        action->unk_0A = next_state;
+        action->spell.phase = next_state;
         return;
     }
 
@@ -522,9 +512,9 @@ case2_spawn_loop:
     {
         s32 finish_flags;
 
-        finish_flags = (s16)action->unk_52;
+        finish_flags = (s16)action->flags;
         if (finish_flags & 0x8000) {
-            action->unk_52 &= 0x7FFF;
+            action->flags &= 0x7FFF;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -538,7 +528,7 @@ case2_spawn_loop:
 /* Updates the effect's motion, waits for its timer, then fades its sprite to
  * black and marks the effect (header and global flags) finished. */
 void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    EffectOwner *owner = effect->owner;
+    FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
     s16 state;
     u16 timer;
@@ -773,8 +763,8 @@ void animate_jittering_five_point_effect(Entity *entity)
             return;
         }
         {
-            void *entity_base;
-            entity_base = (u8 *)entity - 0x20;
+            ObjectNodeHeader *entity_base;
+            entity_base = NODE_HEADER(entity);
             register_node(entity_base, project_linked_shape_quads);
         }
         entity->value34 = 0x00C0C0C0;

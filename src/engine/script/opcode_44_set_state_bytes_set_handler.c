@@ -1,27 +1,16 @@
 #include "common.h"
 #include "engine/message/state.h"
 #include "engine/script.h"
-
-struct S_80038630_0;
-
-typedef struct Func80039D10State {
-    u8 pad_00[0x10];
-    void (*func_10)(struct S_80038630_0 *);
-    u8 pad_14[0x08];
-    u8 *read_ptr;
-    u8 pad_20[0x06];
-    u8 byte_26;
-    u8 byte_27;
-} Func80039D10State;
+#include "engine/message.h"
 
 /* Opcode 0x2C: Wide choice menu with u8 options. */
-void script_wide_choice_menu(Func80039D10State *state) {
-    u32 operand = (u32)state->read_ptr;
+void script_wide_choice_menu(MessageWindow *window) {
+    u32 operand = (u32)window->cursor;
     u32 read_addr = operand;
 
     operand = *(u8 *)operand;
-    state->read_ptr = (u8 *)(read_addr + 1);
-    state->byte_27 = 0;
-    state->func_10 = wait_for_message_ready_flag;
-    state->byte_26 = (u8)operand;
+    window->cursor = (u8 *)(read_addr + 1);
+    window->choice_selection = 0;
+    window->message_handler = wait_for_message_ready_flag;
+    window->choice_count = (u8)operand;
 }

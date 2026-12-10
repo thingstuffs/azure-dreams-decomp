@@ -11,12 +11,11 @@
 #include "engine/node/allocation.h"
 
 typedef struct S_809750E8_0 {
-    u16 unk_00;
-    u8 pad_02[0x96];
-    s16 unk_98;
-    u8 pad_9A[0x12];
-    s16 unk_AC;
-} S_809750E8_0;   /* arg0 in func_801708E8; pointer addresses record offset 0x2 */
+    u8 pad_00[0x96];
+    s16 unk_96;
+    u8 pad_98[0x12];
+    s16 unk_AA;
+} S_809750E8_0;   /* arg0 in func_801708E8 */
 
 #define M2C_BREAK() ((void)0)
 #define M2C_SYNC() ((void)0)

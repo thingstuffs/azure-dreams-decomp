@@ -27,16 +27,6 @@
 #include "dungeon/monster/pulunpa.h"
 
 
-typedef struct S_80173B98_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u16 unk_24;
-    s8 unk_26;
-    u8 pad_27[0x5];
-    void * unk_2C;
-} S_80173B98_2;   /* arg2 in update_pulunpa_behavior */
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void func_80174924(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
 
@@ -118,7 +108,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
             update_actor_status_and_mp(creature);
             return;
         }
-        if (((S_80173B98_2 *)sprite)->unk_24 == reference_tile_position_alias) {
+        if (SPRITE_TILE_PAIR(sprite) == reference_tile_position_alias) {
             choose_heading_and_advance_actor(actor, context, sprite, creature);
             return;
         }

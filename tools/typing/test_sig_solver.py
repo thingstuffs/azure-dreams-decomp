@@ -860,5 +860,93 @@ class FloorRecordTests(unittest.TestCase):
         self.assertIs(V.keep_classified(None, new), new)
 
 
+
+class StaticUnifiedDropTests(unittest.TestCase):
+    """--drop-unified for a name the probe could compile at no site (name_hold, no_probed_site): the row goes only
+    on the static proof (one definition, every declaration its text, no disagreeing or unprototyped site)."""
+    ROW = dict(name='pick', owner='include/w.h', status='partial', floor_class='pointer_kind',
+               definition=dict(path='src/w/pick.c', proto='void pick(Body *b, void *x)'),
+               blocking=[dict(declaration='src/w/user.c', is_def=False, path='src/w/user.c', reason='pointer_kind',
+                              spelling='void pick(Object *, void *)')],
+               evidence=dict(tool='tools/typing/sig_solver.py', header='include/w.h', tree=None))
+
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = self.root = Path(holder.name)
+        for d in ('include/w', 'src/w', 'ledger'):
+            (root / d).mkdir(parents=True)
+        (root / 'include/w.h').write_text('typedef struct Body { int a; } Body;\nvoid pick(struct Body *b, void *x);\n')
+        (root / 'src/w/pick.c').write_text('#include "w.h"\nvoid pick(Body *b, void *x) { b->a = 0; }\n')
+        (root / 'src/w/user.c').write_text('#include "w.h"\nextern void pick(Body *, void *);\n'
+                                           'void use(Body *b) { pick(b, 0); }\n')
+        (root / 'ledger/prototype_floors.jsonl').write_text(json.dumps(self.ROW, sort_keys=True) + '\n')
+
+    def hold(self, **kw):
+        d = dict(name='pick', owner='include/w.h', status='refused', floor_class='name_hold', reason='no_probed_site',
+                 blocking=[], partitions=[], definition=dict(path='src/w/pick.c', proto='void pick(Body *b, void *x)'))
+        d.update(kw)
+        return d
+
+    def run_floors(self, decisions, **kw):
+        import contextlib
+        import io
+        dec = self.root / 'decisions.json'
+        dec.write_text(json.dumps(dict(header='include/w.h', tree=None, decisions=decisions)))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            V.record_floors(self.root, dec, None, **kw)
+        rows = [json.loads(l) for l in (self.root / 'ledger/prototype_floors.jsonl').read_text().splitlines()]
+        return {r['name']: r for r in rows}, out.getvalue()
+
+    def test_every_site_agrees_the_row_is_dropped_with_its_proof(self):
+        rows, out = self.run_floors([self.hold()], drop_unified=True)
+        self.assertNotIn('pick', rows)
+        self.assertIn('dropped floor pick: unified on the current tree by static proof: 2 declaration sites '
+                      '(include/w.h:2, src/w/user.c:2) equal the one definition void pick(Body*, void*) '
+                      '(src/w/pick.c:2)', out)
+        self.assertIn('0 disagreeing, 0 unprototyped', out)
+        self.assertIn('the row removed: {', out)
+
+    def test_without_the_flag_nothing_is_dropped(self):
+        rows, out = self.run_floors([self.hold()])
+        self.assertEqual(rows['pick'], self.ROW)
+
+    def test_one_disagreeing_site_is_refused(self):
+        (self.root / 'src/w/user.c').write_text('#include "w.h"\nextern void pick(int, void *);\n')
+        rows, out = self.run_floors([self.hold()], drop_unified=True)
+        self.assertEqual(rows['pick'], self.ROW)
+        self.assertIn('static drop refused pick: src/w/user.c:2 declares void pick(int, void*) (parameter 1)', out)
+
+    def test_a_bare_declaration_is_refused(self):
+        (self.root / 'src/w/user.c').write_text('#include "w.h"\nextern void pick();\n')
+        rows, out = self.run_floors([self.hold()], drop_unified=True)
+        self.assertEqual(rows['pick'], self.ROW)
+        self.assertIn('static drop refused pick: src/w/user.c:2 declares void pick() (unprototyped)', out)
+
+    def test_two_definitions_with_other_formals_are_refused(self):
+        (self.root / 'src/w/copy.c').write_text('#include "w.h"\nvoid pick(int b, void *x) { }\n')
+        rows, out = self.run_floors([self.hold()], drop_unified=True)
+        self.assertEqual(rows['pick'], self.ROW)
+        self.assertIn('static drop refused pick: 2 definitions', out)
+
+    def test_another_hold_or_a_probed_name_does_not_take_the_static_path(self):
+        rows, out = self.run_floors([self.hold(reason='no_owner')], drop_unified=True)
+        self.assertEqual(rows['pick'], self.ROW)
+        self.assertNotIn('static', out)
+        rows, out = self.run_floors([self.hold(status='unified', floor_class=None, reason=None)], drop_unified=True)
+        self.assertNotIn('pick', rows)                              # the probed verdict, as before
+        self.assertIn('dropped floor pick: unified on the current tree\n', out)
+        self.assertNotIn('static', out)
+
+    def test_a_reviewed_row_needs_its_name_named(self):
+        (self.root / 'ledger/prototype_floors.jsonl').write_text(
+            json.dumps(dict(self.ROW, reason='reviewed text'), sort_keys=True) + '\n')
+        rows, out = self.run_floors([self.hold()], drop_unified=True)
+        self.assertIn('pick', rows)
+        self.assertIn('kept reviewed floor pick (reason): the solver says unified by static proof', out)
+        rows, out = self.run_floors([self.hold()], drop_unified=True, replace_reviewed={'pick'})
+        self.assertNotIn('pick', rows)
+
 if __name__ == '__main__':
     unittest.main()

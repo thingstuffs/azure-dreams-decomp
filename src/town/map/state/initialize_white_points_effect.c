@@ -10,8 +10,7 @@
    /* arg1 in initialize_white_points_effect */
 
 /* Initializes an object's header and state, including its associated state value. */
-void initialize_white_points_effect(void *body, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
-    TownObjectRecord *objectState = (TownObjectRecord *)body;
+void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
     ObjectPosition *associatedState = placement;
 
     ObjectNodeHeader *objectHeader;

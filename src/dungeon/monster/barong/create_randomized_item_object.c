@@ -23,11 +23,6 @@ typedef struct {
 
 
 typedef struct {
-    ObjectNodeHeader header;
-    TossedItemMotionBody work;
-} Entity;
-
-typedef struct {
     u8 pad0[2];
     s16 height;
 } DungeonEntry;
@@ -46,7 +41,7 @@ extern DungeonGroup item_category_groups[];
 void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused,
                    DungeonObjectArg *object)
 {
-    Entity *entity;
+    ObjectNodeHeader *entity;
     TossedItemMotionBody *work;
     SpriteFrameState *render;
     ObjectPosition *position;
@@ -55,24 +50,24 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     s32 *results;
     s32 entry_index;
 
-    entity = (Entity *)allocate_flagged_object_node(0x12);
+    entity = allocate_flagged_object_node(0x12);
     if (entity == 0) {
         return;
     }
 
-    entity->header.update_callback = update_tossed_item_motion;
-    register_node(&entity->header, project_sprite_chain);
+    entity->update_callback = update_tossed_item_motion;
+    register_node(entity, project_sprite_chain);
 
-    render = entity->header.sprite;
+    render = entity->sprite;
     render->flags &= 0xFFF3;
-    work = &entity->work;
+    work = NODE_BODY(entity);
     work->owner = owner;
     work->arg = object->arg;
     select_random_replacement_item(&work->arg, object);
     object->arg.index = 0;
     object->arg.group = 0;
 
-    position = entity->header.position;
+    position = entity->position;
     position->x.w.i = source_pos->x.w.i;
     position->y.w.i = source_pos->y.w.i;
     position->z.w.i = source_pos->z.w.i - 0x20;
@@ -83,7 +78,7 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     work->acceleration_z = 0x14900;
     work->direction = (object->mode >> 9) & 7;
 
-    render = entity->header.sprite;
+    render = entity->sprite;
     render->scale_y = 0x1000;
     render->scale_x = 0x1000;
     render->depth_bias = barong_direction_vectors[(object->mode >> 9) & 7].y * 6;

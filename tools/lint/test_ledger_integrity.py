@@ -155,6 +155,29 @@ class RepoTests(unittest.TestCase):
         self.assertIn('stale already', out)
         self.assertEqual(self.run_main()[0], 0)          # report-only by default
 
+    def test_a_failing_citation_names_the_tools_that_make_it_true(self):
+        # an own-type cast dropped on a cited line: the gate names the refresh and the amend paths, so the cast is
+        # not put back by hand to satisfy the citation
+        self.source.write_text('void f(S *p)\n{\n    x = p->f;\n    y = (u16)p->g;\n}\n')
+        code, out = self.run_main('--fail-new')
+        self.assertEqual(code, 1)
+        self.assertIn('NEW STALE r1: src/a.c:3 (s16)', out)
+        self.assertIn('FIX: a cast that moved or was removed: `python3 tools/lint/ledger_integrity.py HEAD --rederive '
+                      '--write`', out)
+        self.assertIn('`python3 tools/typing/union_view_retire.py --mode recite --since HEAD --id ID --apply`', out)
+        self.assertIn("`python3 tools/typing/union_view_retire.py --mode amend --id ID --casts [SITE ...] --note 'why' "
+                      "--apply`", out)
+        last = out.rstrip().splitlines()[-1]
+        self.assertTrue(last.startswith('ledger integrity FAIL (1 union cast citation(s): `python3 '
+                                        'tools/lint/ledger_integrity.py HEAD --rederive --write`'), last)
+        self.assertLess(len(last), 300)
+        # the rederive path the message names makes the ledger true: the entry is marked (cast gone)
+        self.run_main('--rederive', '--write')
+        code, out = self.run_main('--fail-new')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('FIX:', out)
+        self.assertTrue(out.rstrip().endswith('ledger integrity PASS'))
+
     def floors(self, rows):
         (self.root / I.FLOOR_LEDGER).write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
 

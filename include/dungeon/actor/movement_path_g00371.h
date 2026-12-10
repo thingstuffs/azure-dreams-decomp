@@ -20,7 +20,6 @@
 #include "shared/sprite_frame_state.h"
 #include "sdk/rand.h"
 
-typedef void (*Callback)();
 
 
 /* state in advance_actor_queued_path */
@@ -41,7 +40,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern u8 actor_action_resume_address;
-extern Callback actor_contact_callbacks[];
+extern ActorActionHandler actor_contact_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 

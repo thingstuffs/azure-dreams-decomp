@@ -5,7 +5,6 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 
-extern GameWork g_game_work;
 
 /* Queue a draw mode primitive with a 64-by-32 texture window at the given ordering table index. */
 void queue_window_texture_draw_mode(s32 ot_index)

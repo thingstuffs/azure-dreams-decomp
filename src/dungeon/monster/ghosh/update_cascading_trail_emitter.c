@@ -15,7 +15,7 @@ void update_cascading_trail_emitter(GhoshTrailEmitterBody *record_data) {
     remaining = record_data->remaining_ticks - 1;
     record_data->remaining_ticks = remaining;
     if ((remaining << 0x10) <= 0) {
-        NODE_HEADER(record_data)->flags = (u16) (NODE_HEADER(record_data)->flags | 0x8000);
+        NODE_HEADER(record_data)->flags |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

@@ -233,7 +233,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
         if ((step_index == 0) &&
             /* BYTES: Packed halfword comparison across adjacent tile_x/tile_y bytes. */
-            (reference_tile_position_alias != *(u16 *)&position->tile_x) &&
+            (reference_tile_position_alias != SPRITE_TILE_PAIR(position)) &&
             ((check_entity_relation(
                   actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0)) {
             return;

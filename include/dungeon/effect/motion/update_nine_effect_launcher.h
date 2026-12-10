@@ -17,12 +17,9 @@
 #include "shared/entity_objects.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "dungeon/effect/spell_effect.h"
 typedef struct ovl_19a332c_81982864_S_80024064_0 {
-    void * unk_00;
-    u16 * unk_04;
-    u8 unk_08;
-    u8 unk_09;
-    u16 unk_0A;
+    SpellEffectHeader spell;
     s32 unk_0C;
     u8 pad_10[0xA];
     s16 unk_1A;
@@ -183,7 +180,7 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
-void advance_image_tint_transition(void *transition);
+void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, void *owner_body);
 void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);

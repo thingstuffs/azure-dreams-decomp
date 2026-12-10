@@ -31,7 +31,7 @@ typedef struct MapRuntimeState {
     u16 y_offset;
     s16 scene_selector;
     s16 map_index;
-    MessageServiceHandler *service_handlers;
+    ScriptNative *service_handlers;
     void **variable_addresses;
     MapChangeCallback callback;
     u16 previous_scene_selector;

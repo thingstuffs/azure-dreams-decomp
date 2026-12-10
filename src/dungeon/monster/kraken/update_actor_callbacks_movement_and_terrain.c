@@ -113,7 +113,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->unk_AC.value = 0;
                     } else if (animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
-                        if (*(u16 *)&sprite_arg->frame_index == 0x100) {
+                        if (SPRITE_FRAME_PAIR(sprite_arg) == 0x100) {
                             body->unk_A0.parts.low = 0;
                             body->unk_AC.value = 0;
                         }
@@ -189,7 +189,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->unk_AC.value = 0;
                     } else if (static_animation_table == kraken_hop_direction_frames) {
                         body->unk_A0.parts.low++;
-                        if (*(u16 *)&sprite_arg->frame_index == 0x100) {
+                        if (SPRITE_FRAME_PAIR(sprite_arg) == 0x100) {
                             body->unk_A0.parts.low = 0;
                             body->unk_AC.value = 0;
                         }

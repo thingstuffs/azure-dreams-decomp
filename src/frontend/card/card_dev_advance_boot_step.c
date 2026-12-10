@@ -16,11 +16,11 @@ s32 card_dev_advance_boot_step(void) {
     if (card_ui_operation_state == 2) {
         card_dev_drain_hw_events();
         if (_card_load_80408674(card_selected_channel) == 0) {
-            D_804094E8_2[0] = 0;
+            card_ui_operation_state = 0;
             result = 5;
         } else {
             card_ui_event_mode = 0;
-            D_804094E8_3[0] = D_804094E8_4[0] + 1;
+            card_ui_operation_state = card_ui_operation_state + 1;
         }
     }
     return result;

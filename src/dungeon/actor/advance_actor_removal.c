@@ -29,10 +29,6 @@ typedef struct S_800AB778_23 {
 } S_800AB778_23;   /* ((S_800AB778_20 *)page16)->unk_3D7C in advance_actor_removal */
 
 
-typedef struct S_800AB778_25 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_800AB778_25;   /* ((S_800AB778_23 *)(((S_800AB778_20 *)page16)->unk_3D7C))->unk_110 in advance_actor_removal */
 
 
 
@@ -309,7 +305,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         globals_page16 = (void *)0x800E0000;
         object_id16 =
-            ((S_800AB778_25 *)(((S_800AB778_23 *)globals_page16->unk_3D7C)->unk_110))->unk_03 & 0x1F;
+            ((DungeonItemEntry *)(((S_800AB778_23 *)globals_page16->unk_3D7C)->unk_110))->flags & 0x1F;
         object_slot16 = &familiar_record_slots[object_id16];
         ((ActorRecord *)(*object_slot16))->species = 0;
         familiar_record_storage[object_id16].field13 = 0;

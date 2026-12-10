@@ -8,7 +8,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/menu.h"
 
-struct S_800A0C30_0;
 
 #include "common.h"
 #include "m2c_compat.h"
@@ -20,28 +19,6 @@ struct S_800A0C30_0;
 #include "shared/town_object.h"
 #include "shared/entity.h"
 struct InputRecord;
-
-typedef struct S_800A0668_1 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_800A0668_1;
-
-typedef struct S_800A06A4_0 {
-    s32 * unk_00;
-    u8 pad_04[0x14];
-    void *position;
-    s32 * unk_1C;
-    u8 pad_20[0x40];
-    s32 * unk_60;
-    u8 pad_64[0x14];
-    s16 unk_78;
-    u8 pad_7A[0x4];
-    s16 unk_7E;
-    u8 pad_80[0x20];
-    s16 unk_A0;
-    u8 pad_A2[0x2];
-    u8 unk_A4;
-} S_800A06A4_0;
 
 typedef struct Node {
     struct Node *next;
@@ -55,25 +32,6 @@ typedef struct {
     Node *head;
     s32 pad[2];
 } ListHead;
-
-typedef struct S_800A0A54_0 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} S_800A0A54_0;
-
-typedef struct S_800A0C30_0 {
-    u8 pad_00[0x50];
-    s32 * unk_50;
-    u8 pad_54[0x1E];
-    s16 unk_72;
-    u8 pad_74[0x1C];
-    s16 unk_90;
-} S_800A0C30_0;
-
-typedef struct S_800A0CC0_0 {
-    u8 pad_00[0x50];
-    void (*unk_50)(struct S_800A0C30_0 *, TownObjectRecord *, ObjectPosition *);
-} S_800A0CC0_0;
 
 
 s32 check_door_status_inverted(TownObjectRecord *door);
@@ -90,7 +48,7 @@ extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);
 
-extern s32 town_door_collision_bounds;
+extern CollisionBounds town_door_collision_bounds;
 extern ListHead active_node_list_head;
 extern s32 dungeon_entrance_door_key;
 extern DoorTransitionEffect door_transition_state;

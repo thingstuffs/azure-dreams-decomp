@@ -40,18 +40,18 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     SpriteFrameState *child;
 
     state->elapsed++;
-    phase = state->phase;
+    phase = state->spell.phase;
     effect_flags = &g_game_work;
     switch (phase) {
     case 0:
         /* BYTES: primary_actor_record is typed ActorRecord *; player tail lives past 0xBC. */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
-        create_linked_effect_controller(NODE_HEADER(state->owner), state->animation);
-        result = (u16)state->phase;
+        create_linked_effect_controller(NODE_HEADER(state->spell.caster), state->spell.context);
+        result = (u16)state->spell.phase;
         result++;
-        state->phase = result;
+        state->spell.phase = result;
     case 1:
-        if ((state->animation->flags & 0x80) == 0) {
+        if ((*state->spell.context & 0x80) == 0) {
             break;
         }
         {
@@ -69,9 +69,9 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
         /* BYTES: Low-byte store into halfword scratch unk_A8. */
-        *(u8 *)&primary_actor_record->unk_A8 = state->variant;
+        *(u8 *)&primary_actor_record->unk_A8 = state->spell.spell_id;
         state->facing = primary_actor_record->facing;
-        state->phase++;
+        state->spell.phase++;
         break;
 
     case 2:
@@ -80,7 +80,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             break;
         }
         state->timer = 0x10;
-        state->phase++;
+        state->spell.phase++;
         break;
 
     case 3:
@@ -113,7 +113,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             entry->flags1C = entry_flags;
             child->color.word = tint;
         }
-        state->phase++;
+        state->spell.phase++;
         break;
 
     case 4:
@@ -127,7 +127,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
-    if (state->phase >= 2) {
+    if (state->spell.phase >= 2) {
         u8 *draw_data = (u8 *)&child_effects_alive_count[2];
         GpuRectBuffer draw_params;
 

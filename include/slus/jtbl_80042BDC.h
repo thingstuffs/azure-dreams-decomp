@@ -48,10 +48,8 @@ extern void begin_actor_move_to_target_facing(ActorRecord *obj,void *a1, void *a
 extern s32 update_actor_transform_from_parent(ActorRecord *obj, void *a1, void *a2,void *a3);
 extern void           unlink_entity_node(void *ent);
 extern void           cycle_map_cell_flags(int a0, int a1, int a2);
-extern void apply_entity_effects(void *entity);
 
 /* Dispatch entity actions, update flags, and create a replacement entity when requested. */
 
-void end_status_effect_message(ActorRecord *ent, s16 action);
 
 #endif

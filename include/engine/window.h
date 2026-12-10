@@ -5,7 +5,6 @@
 #include "common.h"
 #include "engine/window/cursor_body.h"
 #include "records/Rec_D_80081FDC.h"
-#include "records/Rec_func_80036210_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -46,7 +45,6 @@ typedef struct {
 
 struct MessageWindowImage;
 struct Container;
-struct CursorState;
 struct AttachedMessageWindowBody;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -55,41 +53,30 @@ struct Func80035BE0State;
 struct Func80035C80Object;
 struct Func80037C7CState;
 struct MenuChoiceCursorStorage;
-struct Object;
 struct RuntimeObject;
-struct S_800355EC_0;
 struct S_80035760_0;
-struct Rec_func_80036210_arg0;
 struct S_80036110_0;
-struct S_8003626C_0;
-struct S_800362A0_0;
-struct S_80036484_0;
-struct S_800364BC_0;
-struct S_8003661C_0;
-struct S_80036880_0;
 struct S_80036900;
 struct AnimatedMenuPanelBody;
 struct AnimatedMenuPanelNode;
 struct ScriptController;
-struct S_func_800362D0_0;
-struct S_func_8003666C_0;
-struct S_func_800368D0_0;
+struct WindowOverlayBody;
 struct Source;
 
 /* advance_cursor_extent.c */
 void advance_cursor_extent(struct S_80036900 *state);
 
 /* cleanup_window_object.c */
-void cleanup_window_object(void *record);
+void cleanup_window_object(WindowObjectBody *window);
 
 /* confirm_list_menu_choice.c */
-void confirm_list_menu_choice(struct S_80036880_0 *object, void *unused_arg1, void *unused_arg2);
+void confirm_list_menu_choice(struct WindowOverlayBody *object, void *unused_arg1, void *unused_arg2);
 
 /* confirm_menu_choice.c */
-void confirm_menu_choice(struct CursorState *object, s32 unused_arg1, s32 unused_arg2);
+void confirm_menu_choice(struct WindowOverlayBody *object, s32 unused_arg1, s32 unused_arg2);
 
 /* confirm_timed_menu_choice.c */
-void confirm_timed_menu_choice(struct S_8003661C_0 *object);
+void confirm_timed_menu_choice(struct WindowOverlayBody *object);
 
 /* copy_window_params.c */
 #include "engine/window/params.h"
@@ -99,7 +86,7 @@ void func_800375C0(struct Container *container, struct Source *source);
 void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_80081FDC *record, struct WindowCursorSource *config, s16 initial_mode, s32 initial_value, void *setup_id);
 
 /* create_cursor_object.c */
-void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80036210_arg0 *source, s16 state_value, void *setup_arg);
+void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, struct WindowOverlayBody *window, s16 state_value, void *setup_arg);
 
 
 /* create_runtime_task.c */
@@ -109,19 +96,19 @@ void initialize_message_window_runtime_task(void);
 void create_window_object(void *object_addr, Rec_D_80081FDC *model, struct ScriptController *config);
 
 /* create_window_overlay_object.c */
-void create_window_overlay_object(void *node_addr, void *display, struct MessageWindowImage *image, s32 *state_ref, s32 option, u8 *owner);
+void create_window_overlay_object(void *node_addr, void *display, struct MessageWindowImage *image, s32 *state_ref, s32 option, struct ScriptController *owner);
 
 /* draw_window_rects.c */
 void draw_window_rects(DRAW_DESC *desc);
 
 /* entry_copy_window_offset_rectangle.c */
-void select_menu_initializer_from_message_handler(Rec_func_80036210_arg0 *object);
+void select_menu_initializer_from_message_handler(struct WindowOverlayBody *object);
 
 /* entry_runtime_reset_state_on_trigger_bits.c */
-void create_window_cursor_and_install_reset(Rec_func_80036210_arg0 *object);
+void create_window_cursor_and_install_reset(struct WindowOverlayBody *object);
 
 /* entry_sd_call.c */
-void handle_wrapping_menu_cursor_input(struct CursorState *cursor, s32 unused_1, s32 unused_2);
+void handle_wrapping_menu_cursor_input(struct WindowOverlayBody *window, s32 unused_1, s32 unused_2);
 
 /* grow_window_extent.c */
 void display_speaker_name_plate(struct Func80035AF8State *state);
@@ -133,13 +120,13 @@ void init_cursor_color_object(struct MenuChoiceCursorStorage *object, Rec_D_8008
 #include "engine/window/cursor_init.h"
 
 /* init_menu_choice_object.c */
-void init_menu_choice_object(struct S_func_800362D0_0 *object);
+void init_menu_choice_object(struct WindowOverlayBody *object);
 
 /* init_menu_choice_timed.c */
-void init_menu_choice_timed(struct Object *object);
+void init_menu_choice_timed(struct WindowOverlayBody *object);
 
 /* init_menu_choice_wide.c */
-void init_menu_choice_wide(struct S_func_8003666C_0 *state);
+void init_menu_choice_wide(struct WindowOverlayBody *state);
 
 /* init_menu_panel.c */
 void init_menu_panel(struct AnimatedMenuPanelBody *state, s32 config_id, s32 resource_id, s16 x, s16 y, s32 size);
@@ -148,16 +135,16 @@ void init_menu_panel(struct AnimatedMenuPanelBody *state, s32 config_id, s32 res
 void init_window_object(WindowObjectBody *object);
 
 /* invoke_window_object_callback.c */
-void invoke_window_object_callback(struct S_800355EC_0 *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void invoke_window_object_callback(WindowObjectBody *window, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* mark_menu_slot_used.c */
-void mark_menu_slot_used(struct S_func_800368D0_0 *state);
+void mark_menu_slot_used(struct WindowOverlayBody *state);
 
 /* mark_state_when_flag_50_set.c */
-void advance_message_after_window_shrinks(struct S_800362A0_0 *state);
+void advance_message_after_window_shrinks(struct WindowOverlayBody *state);
 
 /* mark_state_when_flag_51_set.c */
-void request_message_advance_on_second_flag(struct S_800364BC_0 *state);
+void request_message_advance_on_second_flag(struct WindowOverlayBody *state);
 
 /* queue_unwindowed_texture_draw_mode.c */
 void queue_unwindowed_texture_draw_mode(s32 ot_index);
@@ -172,13 +159,13 @@ void wait_both_window_flags(WindowObjectBody *object);
 void scroll_window_x_down_to_zero(WindowObjectBody *object);
 
 /* wait_menu_confirm_countdown.c */
-void wait_menu_confirm_countdown(struct S_80036484_0 *state);
+void wait_menu_confirm_countdown(struct WindowOverlayBody *state);
 
 /* await_window_signal.c */
 void await_window_signal(struct S_80035760_0 *state);
 
 /* reset_state_on_button_press.c */
-void reset_state_on_button_press(struct S_8003626C_0 *state);
+void reset_state_on_button_press(struct WindowOverlayBody *state);
 
 /* scale_random_by_limit.c */
 u32 scale_random_by_limit(s32 limit);
@@ -193,8 +180,8 @@ void scroll_window_y(struct S_80036110_0 *object);
 void set_user_name_win(s32 window_value);
 
 /* install_speaker_name_plate_handler.c */
-void install_speaker_name_plate_handler(struct Rec_func_80036210_arg0 *object);
-void install_speaker_name_plate_handler(Rec_func_80036210_arg0 *object);
+void install_speaker_name_plate_handler(struct AttachedMessageWindowBody *window);
+void install_speaker_name_plate_handler(struct AttachedMessageWindowBody *window);
 
 /* shrink_window_and_signal_linked_record.c */
 void dispatch_window_fade_and_update_extents(struct AttachedMessageWindowBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -214,7 +201,7 @@ void update_cursor_blink_colors(WindowCursorBody *state, ObjectPosition *positio
 void update_cursor_callback(WindowCursorBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_menu_choice_timed.c */
-void update_menu_choice_timed(struct Object *object);
+void update_menu_choice_timed(struct WindowOverlayBody *object);
 
 /* update_window_extents.c */
 void update_window_extents(struct Func80037C7CState *state, s32 offset);

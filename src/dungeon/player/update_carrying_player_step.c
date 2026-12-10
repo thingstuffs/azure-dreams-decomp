@@ -24,7 +24,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
     s32 start_y;
     s16 frames_left;
     u8 *anim_table;
-    u8 *next_handler;
+    ActorActionHandler next_handler;
 
     phase = entity->actor.action_phase;
     switch (phase) {
@@ -87,16 +87,16 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
                 return;
             }
-            next_handler = (u8 *)handle_carrying_player_input;
-            entity->actor.unk_8C.byte_ptr = next_handler;
+            next_handler = handle_carrying_player_input;
+            entity->actor.unk_8C.handler = next_handler;
             return;
         }
         if ((u8) entity->actor.action_phase < 0xAU) {
         if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
             return;
         }
-        next_handler = (u8 *)handle_player_input;
-        entity->actor.unk_8C.byte_ptr = next_handler;
+        next_handler = handle_player_input;
+        entity->actor.unk_8C.handler = next_handler;
         return;
         }
         sprite->frameTable = player_landing_frame_set;
@@ -114,9 +114,9 @@ block_22:
         if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
             return;
         }
-        next_handler = (u8 *)handle_player_input;
+        next_handler = handle_player_input;
 block_24:
-        entity->actor.unk_8C.byte_ptr = next_handler;
+        entity->actor.unk_8C.handler = next_handler;
         return;
     }
 }

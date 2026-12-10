@@ -1963,7 +1963,7 @@ s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data
 }
 
 /* Projects linked effects and queues brightness-scaled point and drawing-mode packets by depth. */
-s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
+s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *vertex_arg)
 {
     GameWork *state_page;
     LinkedPointScratch *scratch;
@@ -1974,7 +1974,7 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
     register PointPacket *packet;
     PointPacket *mode_packet;
     ObjectPosition *vertex;
-    R06_80173E94_S_80173E94_5 *previous;
+    ObjectNodeHeader *previous;
     u32 depth_index;
     u16 vertex_x;
 
@@ -2000,27 +2000,26 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
-            R06_80173E94_S_80173E94_4 *node_view = (R06_80173E94_S_80173E94_4 *)node;
             s32 shade_or_page;
             s32 pixel_mode;
             s32 blend_mode;
             s32 page_x;
             s32 tile_code;
 
-            *(u32 *)&packet->r = node_view->unk_08;
-            shade_or_page = packet->r * node_view->unk_32;
+            *(u32 *)&packet->r = point->color;
+            shade_or_page = packet->r * point->brightness;
             if (shade_or_page < 0) {
                 shade_or_page += 0xFF;
             }
             packet->r = shade_or_page >> 8;
 
-            shade_or_page = packet->g * node_view->unk_32;
+            shade_or_page = packet->g * point->brightness;
             if (shade_or_page < 0) {
                 shade_or_page += 0xFF;
             }
             packet->g = shade_or_page >> 8;
 
-            shade_or_page = packet->b * node_view->unk_32;
+            shade_or_page = packet->b * point->brightness;
             if (shade_or_page < 0) {
                 shade_or_page += 0xFF;
                 pixel_mode = 0;
@@ -2062,12 +2061,12 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
                 (u32)mode_packet;
         }
 
-        previous = ((R06_80173E94_S_80173E94_4_pre *)node)[-1].unk_00;
-        node = (u8 *)previous + 0x20;
+        previous = NODE_HEADER(point)->chain_next;
+        point = NODE_BODY(previous);
         if (previous == 0) {
             break;
         }
-        vertex = (ObjectPosition *)previous->unk_08;
+        vertex = previous->position;
     } while (1);
 
     final_state = state_page->draw_buffer;
@@ -2091,8 +2090,7 @@ void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosi
     next_speed = (u16) object_data->brightness - 8;
     object_data->brightness = next_speed;
     if (((next_speed << 0x10) <= 0) || (state->flags & 0x8000)) {
-        ((R06_801740E4_S_801740E4_1 *)((u8 *)object_data - 0x2))->unk_00 = (u16) (((R06_801740E4_S_801740E4_1 *)((u8 *)object_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
@@ -2113,7 +2111,7 @@ void spawn_jittered_shaded_point(
     u32 saved_value_28 = value_28;
     s16 saved_value_52 = value_52;
     ObjectNodeHeader *object_fields;
-    R06_80174214_S_80174214_0 *fields;
+    PointRecord *fields;
     s32 x_jitter;
     s32 y_jitter;
     s32 z_jitter;
@@ -2157,10 +2155,10 @@ void spawn_jittered_shaded_point(
         z_bias = z_offset - 0x10;
         z_pos += z_bias;
         z_dest->z.w.i = (s16)z_pos;
-        fields->unk_14 = saved_value_34;
-        fields->unk_32 = saved_value_52;
+        fields->direction = saved_value_34;
+        fields->brightness = saved_value_52;
         register_node(object_fields, init_data);
-        fields->unk_08 = saved_value_28;
+        fields->color = saved_value_28;
     }
 }
 

@@ -1099,7 +1099,7 @@ s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 sl
         effect_counts = &g_dungeon_status;
         x_offsets = dir_step_x;
         for (; effect_index < 4; x_offsets += 2) {
-            (effect = allocate_flagged_object_node(2))->update_callback = (void *)update_callback;
+            (effect = allocate_flagged_object_node(2))->update_callback = update_callback;
             register_node(effect, draw_linked_sprites_clipped);
             color = 0x808080;
             y_offset = effect_index << 2;

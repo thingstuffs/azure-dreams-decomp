@@ -169,5 +169,92 @@ class RegionTests(unittest.TestCase):
             self.assertTrue(header[1].endswith('\tresident'))
 
 
+class ImageReferenceTests(unittest.TestCase):
+    """A routine name defined in two scene images with different formals: a declaration is compared with the
+    definition of its own image, not with whichever definition it happens to match."""
+
+    def tree(self, files, placements):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        root = Path(td.name)
+        (root / 'config/link_graph').mkdir(parents=True)
+        (root / 'ledger').mkdir()
+        (root / 'ledger/instance_load_regions.jsonl').write_text(
+            ''.join(json.dumps(dict(schema='x', **i)) + '\n' for i in INSTANCES))
+        tus = [dict(id=f'town/{source.replace("/", "_")}_{n}', source=source,
+                    allocations=[dict(foff=offset, vma=0, size=4, section='.text')])
+               for source, offsets in placements.items() for n, offset in enumerate(offsets)]
+        (root / 'config/link_graph/tus.000.jsonl').write_text(''.join(json.dumps(t) + '\n' for t in tus))
+        for path, text in files.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+        return root
+
+    FILES = {
+        'include/town/types.h': 'typedef struct Rec Rec;\ntypedef struct Actor Actor;\n',
+        'src/town/scene_a/tick.c': 'void tick(Rec *rec) {}\n',
+        'src/town/scene_b/tick.c': 'void tick(Actor *actor, s32 n) {}\n',
+        # a caller in scene b declares scene a's formals: it agrees with SOME definition, not with its own
+        'src/town/scene_b/caller.c': 'extern void tick(Rec *rec);\nvoid caller(void) { tick(0); }\n',
+        'src/town/scene_a/caller.c': 'extern void tick(Rec *rec);\nvoid caller_a(void) { tick(0); }\n',
+    }
+    PLACED = {'src/town/scene_a/tick.c': [IMAGE_A], 'src/town/scene_a/caller.c': [IMAGE_A + 8],
+              'src/town/scene_b/tick.c': [IMAGE_B], 'src/town/scene_b/caller.c': [IMAGE_B + 8]}
+
+    def test_a_declaration_is_compared_with_its_own_image_definition(self):
+        root = self.tree(self.FILES, self.PLACED)
+        problems = D.check_tree(root, {'tick'})
+        self.assertEqual([(p['file'], p['reference']) for p in problems],
+                         [('src/town/scene_b/caller.c', 'image of the declaring file')])
+        self.assertEqual(problems[0]['expected'], 'void tick(Actor*, int)')
+        self.assertEqual(problems[0]['kinds'], {'count', 'parameter 1'})
+
+    def test_without_an_image_every_definition_is_the_reference_and_the_row_says_so(self):
+        placed = dict(self.PLACED)
+        del placed['src/town/scene_b/caller.c']          # the caller is in no image the link graph knows
+        root = self.tree(dict(self.FILES, **{'src/town/scene_b/caller.c': 'extern void tick(Rec *rec, s32 n);\n'}),
+                         placed)
+        problems = D.check_tree(root, {'tick'})
+        self.assertEqual([(p['file'], p['reference']) for p in problems], [('src/town/scene_b/caller.c', D.ANY_REFERENCE)])
+        self.assertIn('[reference: any definition (no image told)]', D.format_problem(problems[0]))
+        # agreeing with any one definition still agrees when no image can be told
+        (root / 'src/town/scene_b/caller.c').write_text('extern void tick(Actor *actor, s32 n);\n')
+        self.assertEqual(D.check_tree(root, {'tick'}), [])
+
+    def test_an_image_without_a_definition_or_a_definition_of_unknown_image_rules_nothing_out(self):
+        # the caller's image holds no definition (its calls go to another loaded image): no image is told
+        placed = dict(self.PLACED)
+        placed['src/town/scene_b/caller.c'] = [0x30100]          # the dungeon effect slot
+        root = self.tree(dict(self.FILES, **{'src/town/scene_b/caller.c': 'extern void tick(Rec *rec, s32 n);\n'}),
+                         placed)
+        self.assertEqual([p['reference'] for p in D.check_tree(root, {'tick'})], [D.ANY_REFERENCE])
+        # a third definition whose image the link graph does not tell stays a candidate beside the image's own
+        files = dict(self.FILES, **{'src/town/scene_c/tick.c': 'void tick(Rec *rec) {}\n'})
+        root = self.tree(files, self.PLACED)
+        self.assertEqual([(p['file'], p['reference'], p['expected_at']) for p in D.check_tree(root, {'tick'})], [])
+
+    def test_base_and_head_tell_the_reference_by_the_same_images_without_a_model(self):
+        # a caller (rename_decl_followup) passes no model: HEAD has the ledger, a materialised BASE does not; an
+        # unchanged tree must not read as a new disagreement because only HEAD could tell the image
+        root = self.tree(self.FILES, self.PLACED)
+        base = root / 'base_tree'
+        for rel in self.FILES:
+            (base / rel).parent.mkdir(parents=True, exist_ok=True)
+            (base / rel).write_text((root / rel).read_text())
+        new, existing = D.new_problems(base, root, {'tick'})
+        self.assertEqual((new, [p['file'] for p in existing]), ([], ['src/town/scene_b/caller.c']))
+        self.assertEqual(D.void_pointer_stale(base, root, {'tick'}), [])
+
+    def test_a_header_takes_the_definition_of_the_files_that_include_it(self):
+        files = dict(self.FILES)
+        files['include/town/scene_b.h'] = '#include "town/types.h"\nvoid tick(Rec *rec);\n'
+        files['src/town/scene_b/tick.c'] = '#include "town/scene_b.h"\nvoid tick(Actor *actor, s32 n) {}\n'
+        files['src/town/scene_b/caller.c'] = 'extern void tick(Actor *actor, s32 n);\n'
+        root = self.tree(files, self.PLACED)
+        problems = D.check_tree(root, {'tick'})
+        self.assertEqual([(p['file'], p['reference']) for p in problems],
+                         [('include/town/scene_b.h', 'defined by a file that includes the header')])
+
+
 if __name__ == '__main__':
     unittest.main()

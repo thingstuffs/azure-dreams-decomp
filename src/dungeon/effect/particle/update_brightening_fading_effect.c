@@ -1156,10 +1156,10 @@ void restore_saved_map_tile_region(void)
    /* Select a cell surface at the given position using plane height and containment tests. */
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     S_81960530_0 *scratch;
-    u8 *polygon;
+    S_81960530_4 *polygon;
     u8 *vertices;
     u8 *planes;
-    u8 *best_polygon;
+    S_81960530_4 *best_polygon;
     S_81960530_2 *map_entry;
     S_81960530_5 *vertex;
     S_81960530_7 *plane_vertex;
@@ -1187,37 +1187,37 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     best_polygon = 0;
     if (map_entry->unk_00 != 0) {
         scratch->query.face_offset = -map_entry->unk_02;
-        best_polygon = map_data->cell_faces[map_entry->unk_00];
+        best_polygon = (S_81960530_4 *)map_data->cell_faces[map_entry->unk_00];
         polygon = best_polygon;
-        if (((S_81960530_8 *)(planes + ((S_81960530_3 *)best_polygon)->unk_10 * 8))->unk_04 < -0x7FF) {
+        if (((S_81960530_8 *)(planes + best_polygon->unk_10 * 8))->unk_04 < -0x7FF) {
             do {
-                if ((((S_81960530_4 *)polygon)->unk_17 & 1) == 0) {
+                if ((polygon->unk_17 & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)((S_81960530_4 *)polygon)->unk_00 * 8 + (unsigned long)vertices);
+                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_00 * 8 + (unsigned long)vertices);
                     scratch->unk_154.at00.v = vertex->unk_00;
                     scratch->unk_154.at00u.v = scratch->unk_154.at00p.v - cell_x;
                     scratch->unk_154.at02.v = scratch->unk_154.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)((S_81960530_4 *)polygon)->unk_02 * 8 + (unsigned long)vertices);
+                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_02 * 8 + (unsigned long)vertices);
                     scratch->unk_158.at00.v = vertex->unk_00;
                     scratch->unk_158.at00u.v = scratch->unk_158.at00p.v - cell_x;
                     scratch->unk_158.at02.v = scratch->unk_158.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)((S_81960530_4 *)polygon)->unk_06 * 8 + (unsigned long)vertices);
+                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_06 * 8 + (unsigned long)vertices);
                     scratch->unk_15C.at00.v = vertex->unk_00;
                     scratch->unk_15C.at00u.v = scratch->unk_15C.at00p.v - cell_x;
                     scratch->unk_15C.at02.v = scratch->unk_15C.at02u.v - cell_y;
 
-                    vertex = (S_81960530_5 *)((unsigned long)((S_81960530_4 *)polygon)->unk_04 * 8 + (unsigned long)vertices);
+                    vertex = (S_81960530_5 *)((unsigned long)polygon->unk_04 * 8 + (unsigned long)vertices);
                     scratch->unk_160.at00.v = vertex->unk_00;
                     scratch->unk_160.at00u.v = scratch->unk_160.at00p.v - cell_x;
                     scratch->unk_160.at02.v = scratch->unk_160.at02u.v - cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
-                        plane = (S_81960530_6 *)((unsigned long)((S_81960530_4 *)polygon)->unk_10 * 8 + (unsigned long)planes);
-                        plane_vertex = (S_81960530_7 *)((unsigned long)((S_81960530_4 *)polygon)->unk_00 * 8
+                        plane = (S_81960530_6 *)((unsigned long)polygon->unk_10 * 8 + (unsigned long)planes);
+                        plane_vertex = (S_81960530_7 *)((unsigned long)polygon->unk_00 * 8
                             + (unsigned long)vertices);
                         height = (plane->unk_00 * (plane_vertex->unk_00
                             - (s16)scratch->query.query_x) +
@@ -1236,17 +1236,17 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
                     }
                 }
 
-                if ((((S_81960530_4 *)polygon)->unk_16 & 0xF) == 1) {
-                    if (((S_81960530_4 *)polygon)->unk_17 < 0) {
+                if ((polygon->unk_16 & 0xF) == 1) {
+                    if (polygon->unk_17 < 0) {
                         break;
                     }
-                    if ((((S_81960530_4 *)polygon)->unk_16 & 0xF0) != 0) {
-                        polygon += ((((S_81960530_4 *)polygon)->unk_16 >> 4) * 3) * 8 + 0x18;
+                    if ((polygon->unk_16 & 0xF0) != 0) {
+                        polygon = (S_81960530_4 *)((u8 *)polygon + (((polygon->unk_16 >> 4) * 3) * 8 + 0x18));
                         continue;
                     }
                 }
-                polygon += 0x18;
-            } while (((S_81960530_9 *)(planes + ((S_81960530_4 *)polygon)->unk_10 * 8))->unk_04 < -0x7FF);
+                polygon++;
+            } while (((S_81960530_9 *)(planes + polygon->unk_10 * 8))->unk_04 < -0x7FF);
         }
     }
 

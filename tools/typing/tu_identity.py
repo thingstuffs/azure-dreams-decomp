@@ -3,6 +3,8 @@
 
     snapshot  --edit FILE... [--header H...] --receipt R.jsonl   before the rewrite
     compare   --receipt R.jsonl [--results OUT.jsonl]               after the rewrite
+    roundtrip --base REV --receipt R.jsonl [--results OUT.jsonl]    after the rewrite, for every src/ and include/
+                                                                    file that differs from REV (see below)
 
 The proof set is every registered physical TU whose preprocessor dependency closure contains an edited file:
 the union of tools/layout_dependencies.consumer_paths (quoted includes) and a `clang -MM` closure over every
@@ -22,11 +24,23 @@ at its production args, compares raw objects and relocations with the root's pre
 relinks every image with a changed object.  The snapshot records the pre-edit sha of each --edit file
 (<receipt>.base.json) so the baseline objects are checked against the text they were built from.
 --proof tu keeps the standalone-capture proof only.
+
+roundtrip (for a batch already written, with no snapshot taken before it): the working tree's src/ and include/
+changes against REV are reverse-applied (git apply -R of the diff, kept beside the receipt as R.jsonl.patch), the
+snapshot is taken over the changed files, the diff is applied again, and then the compare runs.  git apply writes
+the files it touches with the process umask, which differs from the modes the tree was checked out with, so a
+hash over (mode, path, content) such as the remote proof's tree hash would name another tree afterwards: every
+touched file gets its mode bits and times back, and the roundtrip fails loudly if any touched file's content or
+mode is not what it was before.  Untracked files under src/ or include/ are refused (the snapshot would see them).
+Only src/ and include/ go back to REV: ledger/layout_inline.jsonl (merged units' member extents) stays as it is.  If
+the run is killed between the two applies, the tree stays at REV: `git apply --binary R.jsonl.patch` restores it.
 """
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+import contextlib
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -148,9 +162,92 @@ def build_graph_proof(root, edited, known, workers):
     return report, report['verdict'] == 'PASS'
 
 
+def _git(root, *argv, data=None):
+    return subprocess.run(['git', *argv], cwd=root, input=data, capture_output=True, check=True).stdout
+
+
+def _file_state(path):
+    """(mode bits, atime_ns, mtime_ns, sha1 of the content) of an existing file."""
+    st = os.lstat(path)
+    return st.st_mode & 0o7777, st.st_atime_ns, st.st_mtime_ns, hashlib.sha1(Path(path).read_bytes()).hexdigest()
+
+
+@contextlib.contextmanager
+def at_revision(root, rev, patch_path, paths=('src', 'include')):
+    """The working tree's files under paths as they are at rev, for the duration of the block (yields the changed
+    paths); afterwards the change is applied again and every touched file has its content, mode bits and times
+    back.  Raises before touching anything when an untracked file stands under paths, and after restoring when a
+    touched file differs from what it was (content, mode, presence)."""
+    root = Path(root)
+    untracked = [l[3:] for l in _git(root, 'status', '--porcelain', '--untracked-files=all', '--', *paths)
+                 .decode().splitlines() if l.startswith('??')]
+    if untracked:
+        raise SystemExit('roundtrip: untracked files under %s (first %s): commit or remove them first'
+                         % ('/'.join(paths), untracked[0]))
+    changed = [l for l in _git(root, 'diff', '--name-only', '--no-renames', rev, '--', *paths).decode().splitlines() if l]
+    patch = _git(root, 'diff', '--full-index', '--binary', '--no-renames', rev, '--', *paths)
+    patch_path = Path(patch_path)
+    patch_path.write_bytes(patch)
+    before = {rel: _file_state(root / rel) for rel in changed if (root / rel).is_file()}
+    if patch:
+        _git(root, 'apply', '-R', '--binary', str(patch_path.resolve()))
+    try:
+        yield changed
+    finally:
+        if patch:
+            try:
+                _git(root, 'apply', '--binary', str(patch_path.resolve()))
+            except subprocess.CalledProcessError as exc:
+                raise SystemExit('roundtrip: re-applying %s failed (%s): the tree stays at %s for src/ and include/; '
+                                 'restore it with `git apply --binary %s`'
+                                 % (patch_path, exc.stderr.decode(errors='replace').strip()[-300:], rev,
+                                    patch_path.resolve())) from None
+        wrong = []
+        for rel in changed:
+            path = root / rel
+            if rel not in before:
+                if path.exists():
+                    wrong.append(rel + ' (was absent)')
+                continue
+            mode, atime, mtime, digest = before[rel]
+            if not path.is_file():
+                wrong.append(rel + ' (missing)')
+                continue
+            os.chmod(path, mode)
+            os.utime(path, ns=(atime, mtime))
+            if _file_state(path)[3] != digest:
+                wrong.append(rel + ' (content)')
+        if wrong:
+            raise SystemExit('roundtrip: the tree is not what it was after re-applying %s: %s'
+                             % (patch_path, ', '.join(wrong[:10])))
+
+
+def roundtrip(args, root):
+    """snapshot at --base over the files that differ from it, the tree restored, then compare (see the doc)."""
+    import signal
+
+    def _term(signum, frame):              # unwind through at_revision's restore
+        raise SystemExit(128 + signum)
+    signal.signal(signal.SIGTERM, _term)
+    if args.receipt.exists():
+        raise SystemExit('receipt exists: %s' % args.receipt)
+    args.receipt.parent.mkdir(parents=True, exist_ok=True)
+    common = ['--root', str(root), '--receipt', str(args.receipt), '--workers', str(args.workers),
+              '--proof', args.proof]
+    with at_revision(root, args.base, args.receipt.with_name(args.receipt.name + '.patch')) as changed:
+        if not changed:
+            raise SystemExit('roundtrip: no src/ or include/ file differs from %s' % args.base)
+        code = main(['snapshot', *common, '--edit', *changed])
+    if code:
+        return code
+    return main(['compare', *common] + (['--results', str(args.results)] if args.results else []) +
+                (['--ignore-local-labels'] if args.ignore_local_labels else []))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=('snapshot', 'compare'))
+    ap.add_argument('mode', choices=('snapshot', 'compare', 'roundtrip'))
+    ap.add_argument('--base', help='roundtrip: the revision the working tree\'s src/ and include/ changes are against')
     ap.add_argument('--root', type=Path, default=TOOLS.parent)
     ap.add_argument('--edit', nargs='*', default=[])
     ap.add_argument('--tu', nargs='*', default=[], help='explicit physical TUs (skip closure discovery)')
@@ -163,6 +260,10 @@ def main(argv=None):
                     help='compare: accept TUs whose objects are equal and whose assembly differs only in $L<n> numbering')
     args = ap.parse_args(argv)
     root = args.root.resolve()
+    if args.mode == 'roundtrip':
+        if not args.base:
+            ap.error('roundtrip needs --base REV')
+        return roundtrip(args, root)
     import layout_compile_identity as L
     physical, _members = L.recipes(root)
     if args.mode == 'snapshot':

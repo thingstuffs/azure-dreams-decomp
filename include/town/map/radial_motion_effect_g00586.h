@@ -15,13 +15,6 @@
 
 /* arg0 in create_reverse_motion_effect */
 
-/* arg0 in spawn_radial_effect_objects */
-typedef struct S_800A895C_1 {
-    union { u16 u16; s32 s32; } unk_00;   /* accessed as both */
-    union { u16 u16; s32 s32; } unk_04;   /* accessed as both */
-    union { u16 u16; s32 s32; } unk_08;   /* accessed as both */
-} S_800A895C_1;
-
 /* arg1 in spawn_radial_effect_objects */
 /* object in spawn_radial_effect_objects */
 

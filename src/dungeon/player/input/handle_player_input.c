@@ -434,13 +434,13 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
             turn_flags = actor->unk_A0.parts.high;
             if (turn_flags & 1) {
                 actor->unk_A0.parts.high = turn_flags & 0xFFFE;
-                (*(u8 **)((u8 *)sprite + 0x2C)) = player_landing_frame_set;
+                sprite->frameTable = player_landing_frame_set;
                 set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                     + (stats->facing) + 0x100) >> 9) & 7], 0, 1);
             }
         }
         if (sprite->flags & 0xE000) {
-            (*(u8 **)((u8 *)sprite + 0x2C)) = player_wait_frames;
+            sprite->frameTable = player_wait_frames;
             set_sprite_animation_frame(sprite, player_wait_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + (stats->facing) + 0x100) >> 9) & 7], 0, 1);
         }

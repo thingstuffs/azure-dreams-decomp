@@ -1,3 +1,4 @@
+#include "dungeon/effect/spell_effect.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/screen.h"
 #include "common.h"
@@ -17,11 +18,7 @@
 
 
 typedef struct {
-    void *part0;
-    void *part4;
-    u8 kind;
-    u8 effect;
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad0C[2];
     u16 angle;
     u16 counter;
@@ -70,7 +67,7 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
     s32 tile_step_4;
 
     timer = self->counter;
-    state_index = self->state;
+    state_index = self->spell.phase;
     timer++;
     self->counter = timer;
     switch (state_index) {
@@ -79,30 +76,30 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
             ActorRecord *init_page;
             u16 next_state;
 
-            next_state = self->state;
+            next_state = self->spell.phase;
             init_page = primary_actor_record;
             self->counter = 0;
             next_state++;
-            self->state = next_state;
+            self->spell.phase = next_state;
             ((PlayerRecord *)init_page)->trail_sprite_source = 0;
-            func_800243C0((u8 *)self->part0 - 0x20, self->part4);
+            func_800243C0((u8 *)self->spell.caster - 0x20, self->spell.context);
         }
     case 1:
         {
             ActorRecord *player_state;
             ActorRecord *facing_player;
 
-            if ((((ObjectPosition *)(self->part4))->x.w.frac & 0x80) == 0) {
+            if ((*self->spell.context & 0x80) == 0) {
                 break;
             }
             player_state = primary_actor_record;
             self->timer = 10;
             player_state->action_timer = 8;
             player_state->unk_A4.halves.high--;
-            (*(u8 *)&player_state->unk_A8) = self->kind;
+            (*(u8 *)&player_state->unk_A8) = self->spell.spell_id;
             facing_player = primary_actor_record;
             self->angle = facing_player->facing;
-            self->state++;
+            self->spell.phase++;
             if (read_sound_mode_blocking_status(4) != 2) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
@@ -188,11 +185,11 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
 
         create_interpolated_line_effect(self, position, target_pos);
         {
-            u16 next_state = self->state;
+            u16 next_state = self->spell.phase;
             u16 wait_frames;
             wait_frames = 0x10;
             self->timer = wait_frames;
-            self->state = next_state + 1;
+            self->spell.phase = next_state + 1;
         }
         break;
 
@@ -208,10 +205,10 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
             void *child_object;
 
             self->timer = next_state;
-            next_state = self->state;
+            next_state = self->spell.phase;
             child_object = self->object;
             next_state++;
-            self->state = next_state;
+            self->spell.phase = next_state;
             if (child_object != 0) {
                 func_80025508(self, *(void **)((u8 *)child_object - 0x18));
             }
@@ -265,8 +262,8 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
                 s32 effect_size = 10;
                 s32 effect_scale;
                 effect_scale = effect_size;
-                apply_attack_power_and_element_effects(self->object, effect_size, self->effect, effect_scale,
-                              (s16)((self->angle << 9) + 0x800), self->part0, 1);
+                apply_attack_power_and_element_effects(self->object, effect_size, self->spell.variant, effect_scale,
+                              (s16)((self->angle << 9) + 0x800), self->spell.caster, 1);
                 {
                     u32 clear_tint_mask = 0xEFFFFFFF;
                     u32 neutral_color = 0x00808080;
@@ -279,7 +276,7 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
             }
         }
         if (self->flag != 0) {
-            self->state++;
+            self->spell.phase++;
             break;
         }
         g_dungeon_status.active_actor = 0;

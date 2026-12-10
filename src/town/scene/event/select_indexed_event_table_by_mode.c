@@ -7,7 +7,7 @@
 
 
 /* Return the indexed value from the mode-selected table, signaling mode 1. */
-s32 select_indexed_event_table_by_mode(s32 unused_0, s32 unused_1, s32 mode)
+s32 select_indexed_event_table_by_mode(struct TownObjectSet *unused_0, s32 unused_1, s32 mode)
 {
     if (mode == 1) {
         set_script_flag_bit(F_sbs01_pad11);

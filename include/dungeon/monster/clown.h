@@ -54,10 +54,6 @@ struct ObjectPosition;
 
 
 
-typedef struct R16_80173738_S_80173738_0_pre {
-    u16 unk_00;
-} R16_80173738_S_80173738_0_pre;
-
 /* Lifetime, angle, center and radius shared by the angled-source updater. */
 typedef struct AngledSourceEffectBody {
     u8 base_red;

@@ -104,12 +104,12 @@ void update_motion_and_grow_sprite(void *motion_arg, void *position_arg, SpriteF
     life_ticks = motion->unk_26 - 1;
     motion->unk_26 = life_ticks;
     if ((s16)life_ticks <= 0) {
-        (*(u16 *)((u8 *)motion + -2)) |= NODE_REMOVE;
+        NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
     if (sprite->flags & 0x8000) {
-        (*(u16 *)((u8 *)motion + -2)) |= NODE_REMOVE;
+        NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

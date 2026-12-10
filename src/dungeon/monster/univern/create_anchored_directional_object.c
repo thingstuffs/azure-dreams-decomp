@@ -1206,45 +1206,45 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
 #include "dungeon/monster/univern.h"
 
 /* Targets and starts a spell effect, waits for loading and animation, then restores movement and status. */
-void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos, SpriteFrameState *actor, R17_80172C18_Entity *ent)
+void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, SpriteFrameState *actor, ActorRecord *ent)
 {
-    u8 *item_slot;
+    ActorAbility *item_slot;
     s32 state_index;
     s16 use_main_link;
     u8 *actor_parts;
-    R17_80172C18_SubActor *sub_actor;
+    BlockSpriteBody *sub_actor;
     SpriteFrameState *actor_base;
 
     use_main_link = 0;
-    state_index = state->state9B;
-    actor_parts = state->fA4;
-    sub_actor = (R17_80172C18_SubActor *)(actor_parts + 0x20);
-    actor_base = (R17_80172C18_ActorBase *)(actor_parts + 0x28);
+    state_index = state->action_phase;
+    actor_parts = state->unk_A4.byte_address;
+    sub_actor = (BlockSpriteBody *)(actor_parts + 0x20);
+    actor_base = &sub_actor->entries[0];
 
     switch (state_index) {
     case 0:
         if (ent->flags1C & ACTOR_PLAYER_SIDE) {
             s32 slot_index;
 
-            slot_index = (ent->f46 & 0x3FFF) - 1;
+            slot_index = (ent->action_flags & 0x3FFF) - 1;
             switch (slot_index) {
             case 6:
                 use_main_link = 1;
                 /* fall through */
             case 2:
-                item_slot = &ent->slots[6];
+                item_slot = &ent->abilities[2];
                 break;
             case 5:
                 use_main_link = 1;
                 /* fall through */
             case 1:
-                item_slot = &ent->slots[3];
+                item_slot = &ent->abilities[1];
                 break;
             case 4:
                 use_main_link = 1;
                 /* fall through */
             case 0:
-                item_slot = &ent->slots[0];
+                item_slot = &ent->abilities[0];
                 break;
             default:
                 item_slot = 0;
@@ -1253,16 +1253,16 @@ void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos
         } else {
             s32 slot_type;
 
-            slot_type = ent->f46 & 0x3FFF;
+            slot_type = ent->action_flags & 0x3FFF;
             switch (slot_type) {
             case 3:
-                item_slot = &ent->slots[6];
+                item_slot = &ent->abilities[2];
                 break;
             case 2:
-                item_slot = &ent->slots[3];
+                item_slot = &ent->abilities[1];
                 break;
             case 1:
-                item_slot = &ent->slots[0];
+                item_slot = &ent->abilities[0];
                 break;
             default:
                 item_slot = 0;
@@ -1270,55 +1270,53 @@ void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos
             }
         }
 
-        if (*item_slot != 0) {
+        if (item_slot->id != 0) {
             s32 main_link_test;
             u16 state_flags;
-            u8 *link_base;
-            u8 *linked_actor;
+            ActorRecord *target_actor;
+            SpriteFrameState *target_entity;
 
-            state_flags = state->flags98;
+            state_flags = state->action_state_flags;
             state_flags &= 0xFF7F;
-            state->flags98 = state_flags;
+            state->action_state_flags = state_flags;
             main_link_test = use_main_link;
             if (main_link_test) {
-                link_base = (u8 *)((R17_80172C18_MainObj *)primary_actor_record);
-                ent->f60 = link_base;
-                linked_actor = *(u8 * *)&((ObjectNodeHeader *)(link_base - 0x20))->sprite;
-                ent->f72 = linked_actor[0x24];
-                ent->f73 = linked_actor[0x25];
-            } else if (item_action_definitions[*item_slot].kind == 2) {
-                link_base = ent->f60;
-                if (link_base != 0) {
-                    linked_actor = *(u8 * *)&((ObjectNodeHeader *)(link_base - 0x20))->sprite;
-                    ent->f72 = linked_actor[0x24];
-                    ent->f73 = linked_actor[0x25];
+                ent->target = target_actor = primary_actor_record;
+                target_entity = NODE_HEADER(target_actor)->sprite;
+                ent->target_tile_x = target_entity->tile_x;
+                ent->target_tile_y = target_entity->tile_y;
+            } else if (item_action_definitions[item_slot->id].kind == 2) {
+                if ((target_actor = ent->target) != 0) {
+                    target_entity = NODE_HEADER(target_actor)->sprite;
+                    ent->target_tile_x = target_entity->tile_x;
+                    ent->target_tile_y = target_entity->tile_y;
                 }
             } else {
                 s32 offset_y;
                 s32 offset_x;
 
-                ent->f60 = scan_actor_along_heading(
-                    ent,(u8)(actor->tile_x),(u8)(actor->tile_y),(s16)(ent->f2A), 0x10);
-                offset_x = __builtin_abs(ent->f72);
-                offset_y = __builtin_abs(ent->f73);
-                ent->f72 = offset_x;
-                ent->f73 = offset_y;
+                ent->target = scan_actor_along_heading(
+                    ent,(u8)(actor->tile_x),(u8)(actor->tile_y),(s16)(ent->facing), 0x10);
+                offset_x = __builtin_abs(ent->target_tile_x);
+                offset_y = __builtin_abs(ent->target_tile_y);
+                ent->target_tile_x = offset_x;
+                ent->target_tile_y = offset_y;
             }
 
-            sub_actor->flags4 &= 0x7FFF;
+            sub_actor->flags &= 0x7FFF;
             actor_base->frameTable = (void (*)(void))univern_frame_set;
             select_sprite_entry(
                 actor_base,
-                univern_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + ent->f2A + 0x100) >> 9) & 7],
+                univern_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + ent->facing + 0x100) >> 9) & 7],
                 0);
-            if (!create_actor_spell_effect(ent, item_slot, use_main_link, &state->flags98)) {
+            if (!create_actor_spell_effect(ent, item_slot, use_main_link, &state->action_state_flags)) {
                 return;
             }
             actor->flags &= 0xF7FF;
             create_source_positioned_object(pos, 5);
             play_sound_if_enabled(0x703);
-            state->state9B++;
-            state->flags98 |= 8;
+            state->action_phase++;
+            state->action_state_flags |= 8;
             ent->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             ent->flags1C &= 0xFFFBFFFF;
             return;
@@ -1328,31 +1326,26 @@ void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos
         pos->velocity_y.v = 0;
         pos->velocity_x.v = 0;
         set_record_integer_tile_center(pos,(u8)(actor->tile_x),(u8)(actor->tile_y));
-        {
-            R17_80172C18_MainObj *main_obj;
-
-            main_obj = ((R17_80172C18_MainObj *)primary_actor_record);
-            g_dungeon_status.active_actor = 0;
-            main_obj->fA6--;
-        }
+        g_dungeon_status.active_actor = 0;
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(ent);
-        ent->f6D--;
-        state->f8C = (void (*)(void))((u8 *)dispatch_univern_actions);
-        ent->f73 = 0;
-        ent->f72 = 0;
-        ent->f46 &= 0x7FFF;
+        ent->pending_turn_updates--;
+        state->unk_8C.handler = dispatch_univern_actions;
+        ent->target_tile_y = 0;
+        ent->target_tile_x = 0;
+        ent->action_flags &= 0x7FFF;
         return;
 
     case 1:
-        state->u90.half92 += (-0x60 - (s16)state->u90.half92) >> 3;
+        state->height_offset.parts.high += (-0x60 - state->height_offset.parts.high) >> 3;
         if (actor->flags & 0xE000) {
             actor->frameTable = (void (*)(void))univern_spell_cast_direction_frames;
             select_sprite_entry(
                 actor,
-                univern_spell_cast_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->f2A + 0x100) >> 9) & 7],
+                univern_spell_cast_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->facing + 0x100) >> 9) & 7],
                 0);
-            state->f96 = state_index;
-            state->state9B++;
+            state->action_timer = state_index;
+            state->action_phase++;
         }
         return;
 
@@ -1362,60 +1355,60 @@ void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos
             return;
         }
         actor->flags &= 0xF7FF;
-        state->state9B++;
+        state->action_phase++;
 
     case 3:
-        state->u90.half92 +=
-            (-0x30 - (s16)state->u90.half92) >> 3;
-        state->f96--;
-        if ((s16)state->f96 <= 0 || (actor->flags & 0xE000)) {
-            state->flags98 |= 0x80;
+        state->height_offset.parts.high +=
+            (-0x30 - state->height_offset.parts.high) >> 3;
+        state->action_timer--;
+        if (state->action_timer <= 0 || (actor->flags & 0xE000)) {
+            state->action_state_flags |= 0x80;
         }
-        if ((!(state->flags98 & 0x4000) && state->fA8 == 2) || (actor->flags & 0x8000)) {
-            state->flags98 |= 0x4000;
+        if ((!(state->action_state_flags & 0x4000) && state->unk_A8 == 2) || (actor->flags & 0x8000)) {
+            state->action_state_flags |= 0x4000;
         }
         if (!(actor->flags & 0xE000)) {
             return;
         }
 
-        sub_actor->flags4 |= 0x8000;
+        sub_actor->flags |= 0x8000;
         pos->velocity_z.v = 0;
         pos->velocity_y.v = 0;
         pos->velocity_x.v = 0;
         set_record_integer_tile_center(pos,(u8)(actor->tile_x),(u8)(actor->tile_y));
-        state->flags98 &= 0xFFF7;
+        state->action_state_flags &= 0xFFF7;
         ent->flags1C |= ACTOR_GROUNDED;
         ent->flags1C |= 0x00040000;
 
         if (*(void (**)(void))&actor->frameTable != (void (*)(void))univern_direction_frames &&
             *(void (**)(void))&actor->frameTable != (void (*)(void))univern_alt_direction_frames) {
-            state->fA8 = 0;
-            state->flags98 &= 0xBFFF;
+            state->unk_A8 = 0;
+            state->action_state_flags &= 0xBFFF;
             actor->frameTable = (void (*)(void))univern_direction_frames;
             select_sprite_entry(
                 actor,
-                univern_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->f2A + 0x100) >> 9) & 7],
-                state->fA8);
+                univern_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->facing + 0x100) >> 9) & 7],
+                state->unk_A8);
         }
         {
 
             if ((g_dungeon_status.active_actor) != 0) {
                 return;
             }
-            if (!(state->flags98 & 0x4000)) {
+            if (!(state->action_state_flags & 0x4000)) {
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         actor->flags &= 0xF7FF;
-        state->f8C = (void (*)(void))((u8 *)dispatch_univern_actions);
+        state->unk_8C.handler = dispatch_univern_actions;
         advance_status_timers(ent);
-        if (ent->f6D > 0) {
-            ent->f6D--;
+        if (ent->pending_turn_updates > 0) {
+            ent->pending_turn_updates--;
         }
-        ent->f73 = 0;
-        ent->f72 = 0;
-        ent->f46 &= 0x7FFF;
+        ent->target_tile_y = 0;
+        ent->target_tile_x = 0;
+        ent->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

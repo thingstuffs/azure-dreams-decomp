@@ -102,7 +102,7 @@ static __inline__ ScriptDirection *script_direction_at(ScriptDirection *base, u1
 #include "slus.h"
 s32 ground_items_lack_special_pair();                      /* extern */
 void create_rotating_clipped_sprite(u32 *, s16);             /* extern */
-struct S_8016F5D8_0; struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, struct S_8016F5D8_0 *);      /* extern */
+struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, SpriteFrameState *);      /* extern */
 extern Table32 beldo_direction_steps;
 extern Table32 beldo_script_velocity_steps;
 

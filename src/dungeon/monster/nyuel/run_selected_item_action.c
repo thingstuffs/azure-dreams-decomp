@@ -23,12 +23,6 @@
 
 
 
-typedef struct S_8017293C_5 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_8017293C_5;   /* global in run_selected_item_action */
-
 /* Runs the actor's selected item action and handles its wait and completion phases. */
 /* Starts a targeted Nyuel spell and linked effect, waits for loading and casting animation, then restores
  * idle and status. */
@@ -199,7 +193,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             if (scratch_pointer->active_actor != 0) {
                 return;
             }
-            ((S_8017293C_5 *)scratch_pointer)->unk_0A--;
+            scratch_pointer->activity_counts.parts.pending_action_count--;
             body->unk_8C.address = nyuel_action_resume_address;
             advance_status_timers(actor);
             actor->target_tile_y = 0;

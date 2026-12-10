@@ -1,16 +1,10 @@
 #include "common.h"
 
 #include "engine/script.h"
-
-typedef struct Func8003A858State {
-    u8 pad_00[0x1C];
-    u8 *read_ptr;
-    u8 pad_20[0x60];
-    u32 *values;
-} Func8003A858State;
+#include "engine/message.h"
 
 /* Opcode 0x46: Load word: v[var] = LE32(addr32 + 4 * u8) (same as opcode 0x36). */
-void script_load_table_word_b(Func8003A858State *state) {
+void script_load_table_word_b(MessageWindow *window) {
     u8 *cursor;
     u8 *address_bytes;
     u8 dst_index;
@@ -18,26 +12,26 @@ void script_load_table_word_b(Func8003A858State *state) {
     u32 src_offset;
     u32 base_address;
 
-    cursor = state->read_ptr;
+    cursor = window->cursor;
     dst_index = cursor[0];
     cursor = cursor + 1;
-    state->read_ptr = cursor;
+    window->cursor = cursor;
     src_index = cursor[0];
     address_bytes = cursor + 1;
-    state->read_ptr = address_bytes;
+    window->cursor = address_bytes;
     src_offset = (u32)src_index << 2;
 
     base_address = (u32)cursor[1] + ((u32)address_bytes[1] << 8)
     + ((u32)address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
-    state->read_ptr = cursor + 5;
+    window->cursor = cursor + 5;
     {
-        u32 *values = state->values;
+        ScriptController *controller = window->controller;
         u8 *src_bytes;
 
-        values[dst_index + 18] = *(u8 *)(base_address + src_offset);
+        controller->variables[dst_index] = *(u8 *)(base_address + src_offset);
         src_bytes = (u8 *)(base_address + src_offset);
-        values[dst_index + 18] += (u32)src_bytes[1] << 8;
-        values[dst_index + 18] += (u32)src_bytes[2] << 16;
-        values[dst_index + 18] += (u32)src_bytes[3] << 24;
+        controller->variables[dst_index] += (u32)src_bytes[1] << 8;
+        controller->variables[dst_index] += (u32)src_bytes[2] << 16;
+        controller->variables[dst_index] += (u32)src_bytes[3] << 24;
     }
 }

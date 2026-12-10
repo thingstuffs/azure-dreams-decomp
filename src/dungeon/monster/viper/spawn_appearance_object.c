@@ -32,7 +32,7 @@ extern M2C_UNK item_effect_descriptor;
 void func_80173770(void *actor, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
-void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, struct SpriteFrameState *render, ActorRecord *actor_data)
+void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *render, ActorRecord *actor_data)
 {
     s32 pos_z;
     s32 pos_x;

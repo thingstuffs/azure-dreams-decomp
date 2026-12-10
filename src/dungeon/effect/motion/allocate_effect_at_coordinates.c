@@ -7,8 +7,8 @@
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 #include "shared/sprite_source.h"
+#include "engine/node/registration.h"
 
 /* Create the positioned sprite that advances the controller's counter. */
 ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, ObjectPosition *source_coords) {

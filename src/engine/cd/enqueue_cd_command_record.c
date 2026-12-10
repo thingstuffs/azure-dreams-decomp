@@ -9,13 +9,13 @@ typedef struct
 }
 S_8003E39C_blk16;
 /* Waits for queue space, fills an entry, and advances the write index. */
-S_80083968 *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload)
+SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload)
 {
     u8 write_index;
     s32 sentinel;
     u8 *queue_index;
     u8 *wait_index;
-    S_80083968 *entries;
+    SlusCdQueueEntry *entries;
     queue_index = (&cd_command_write_index);
     if (((cd_command_write_index + 1) & 0x1F) == queue_index[-1]) {
         wait_index = queue_index;

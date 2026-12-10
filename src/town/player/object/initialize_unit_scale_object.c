@@ -9,7 +9,7 @@
 #include "town/scene.h"
 
 
-extern void start_effect_when_bookshelf_fell();
+extern void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);
 extern M2C_UNK bookshelf_effect_object_bounds;
 
 /* Initializes object callbacks and state, then sets unit scale. */

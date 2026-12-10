@@ -13,11 +13,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_80E3CC80_0 {
-    ObjectNodeHeader node;
-    ManoevaParticleBurstBody body;
-} S_80E3CC80_0;   /* object in spawn_manoeva_particle_burst */
-
    /* arg0 in spawn_manoeva_particle_burst */
 
 
@@ -28,17 +23,18 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
     s32 image;
     u16 sprite_flags;
     u16 source_y;
-    S_80E3CC80_0 *particle;
+    ObjectNodeHeader *particle;
+    ManoevaParticleBurstBody *body;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
 
     remaining = 0x10;
     do {
-        particle = (S_80E3CC80_0 *)allocate_flagged_object_node(0x300);
+        particle = allocate_flagged_object_node(0x300);
         if (particle != NULL) {
-            particle->node.update_callback = update_manoeva_particle_burst;
-            register_node(&particle->node, project_sprite_chain);
-            sprite = particle->node.sprite;
+            particle->update_callback = update_manoeva_particle_burst;
+            register_node(particle, project_sprite_chain);
+            sprite = particle->sprite;
             sprite->scale_y = 0x800;
             sprite->scale_x = 0x800;
             sprite->color.word = 0x808080;
@@ -50,14 +46,15 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             sprite->flags = sprite_flags | 0xC;
             sprite->clut = source_y - 0x80;
             select_sprite_entry(sprite, 0x41, 0);
-            motion = particle->node.position;
+            motion = particle->position;
             motion->x.w.i = origin->x.w.i;
             motion->y.w.i = origin->y.w.i;
             motion->z.w.i = origin->z.w.i - (rand() & 0x1F);
             motion->velocity_z.w.i = ((0 - (rand() & 0xF)) - 8) * 2;
             motion->velocity_x.v = ((rand() & 3) - 2) << 0x10;
             motion->velocity_y.v = ((rand() & 3) - 2) << 0x10;
-            particle->body.lifetime = 0x10;
+            body = NODE_BODY(particle);
+            body->lifetime = 0x10;
         }
         remaining -= 1;
     } while (remaining > 0);

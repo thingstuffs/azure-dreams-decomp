@@ -1,9 +1,9 @@
 #include "frontend/libcard/message.h"
 
 /* Copy the two default templates, link them, and place the choice panel at (-160, -120). */
-void init_card_choice_templates(CardDisplayNode *entry, CardDisplayBlock *block, DisplayPositionWords *vector)
+void init_card_choice_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector)
 {
-    CardDisplayBlock *block_template = &display_block_defaults;
+    MenuDisplayBlock *block_template = &display_block_defaults;
     DisplayPositionWords *vector_template = &display_vector_defaults;
     s32 *vector_head;
 

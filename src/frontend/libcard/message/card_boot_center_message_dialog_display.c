@@ -2,7 +2,7 @@
 #include "frontend/libcard/display_node.h"
 #include "common.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_8002290C_arg0.h"
+
 #include "frontend/libcard/message.h"
 
 /* Set the linked coordinates to (160, 120) and bind the object's data. */

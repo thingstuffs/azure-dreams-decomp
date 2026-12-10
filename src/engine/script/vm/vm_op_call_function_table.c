@@ -6,7 +6,7 @@ void script_call_service(MessageWindow *window) {
     u8 *cursor = window->cursor;
     ScriptController *controller = window->controller;
     u8 index = *cursor;
-    MessageServiceHandler *handlers = controller->service_handlers;
+    ScriptNative *handlers = controller->service_handlers;
 
     window->cursor = cursor + 1;
     controller->variables[15] = handlers[index](

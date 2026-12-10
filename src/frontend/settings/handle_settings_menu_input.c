@@ -11,7 +11,6 @@
 #include "slus/animation_tick_data.h"
 #include "slus/saved_volume_scales_data.h"
 
-extern s32 volume_slider_levels[3];
 /* Handles the options menu, adjusting audio levels and applying display settings. */
 void handle_settings_menu_input(SettingsScreenBody *menu)
 {

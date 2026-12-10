@@ -138,7 +138,7 @@ void update_race_track_minigame(KeimaState *game) {
             game->rec[object_index + 1] = init_object->position;
             init_object_base = game->node[object_index];
             object_motion = NODE_BODY(init_object_base);
-            object_motion->state.s = motion_mode;
+            object_motion->state = motion_mode;
             object_motion->speed = 0;
             object_motion->progress.checkpoint_index = 0;
             object_motion->progress.lap_count = 0;
@@ -187,7 +187,7 @@ loop_3:
             do {
                 fall_object = game->node[object_index];
                 object_index -= 1;
-                ((KeimaPathActor *)(fall_object + 1))->state.s = phase_value;
+                ((KeimaPathActor *)(fall_object + 1))->state = phase_value;
             } while (object_index >= 0);
         }
         if ((s16) game->timer < 0x10) {
@@ -245,7 +245,7 @@ loop_3:
                 object_motion = NODE_BODY(game->node[object_index]);
                 object_motion->path_index = object_index;
                 object_index -= 1;
-                object_motion->state.s = shuffle_value;
+                object_motion->state = shuffle_value;
                 object_motion->waypoint_index = 0;
                 object_motion->speed = (s32) shuffle_object;
             } while (object_index >= 0);

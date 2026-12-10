@@ -3,6 +3,7 @@
 #include "town/player/record.h"
 #include "shared/object_flags.h"
 #include "town/map/door.h"
+#include "town/scene/collision.h"
 #include "town/menu/animation.h"
 #include "town.h"
 #include "town/map.h"
@@ -13,7 +14,7 @@
 
 /* Test the object status, reversing the result when the linked record has bit 3 set. */
 s32 check_door_status_inverted(TownObjectRecord *door) {
-    if ((((S_800A0668_1 *)door->spawn_active)->unk_01 & 8) != 0) {
+    if ((((TownSpawnEntry *)door->spawn_active)->flags & 8) != 0) {
         return door->item_slot == 0;
     }
     return door->item_slot != 0;
@@ -41,8 +42,8 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
         }
         record_data->state_callback.as_pm = handler.callback;
     }
-    ((S_800A06A4_0 *)((u8 *)record_data - 0x10))->position = position;
-    ((S_800A06A4_0 *)((u8 *)record_data - 0x10))->unk_1C = &town_door_collision_bounds;
+    ((SceneCollider *)record_data)->position = position;
+    ((SceneCollider *)record_data)->bounds = &town_door_collision_bounds;
     record_data->phase = 0;
 }
 
@@ -204,11 +205,13 @@ void door_open_demo_set(s32 script_context) {
 
 /* door_atari_on_off: Set the collision flag for the selected door. */
 void door_atari_on_off(s32 door_id, s16 collision_enabled) {
-    S_800A0A54_0 *door;
+    void *door_object;
+    TownObjectRecord *door;
 
-    door = find_door_keyed_node(door_id);
-    if (door != NULL) {
-        door->unk_88 = collision_enabled;
+    door_object = find_door_keyed_node(door_id);
+    if (door_object != NULL) {
+        door = NODE_BODY(door_object);
+        door->phase = collision_enabled;
     }
 }
 

@@ -6,29 +6,23 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-typedef struct {
-    ObjectNodeHeader header;
-    AnchoredDirectionalObjectBody work;
-} BaloonTemplateNode;
-
-
 /* Copy a directional sprite as a translucent four-frame copy and anchor it above the source. */
 void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
     SpriteFrameState *object_template, ActorRecord *facing_source)
 {
-    BaloonTemplateNode *object;
+    ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     AnchoredDirectionalObjectBody *work;
     ObjectPosition *position;
 
-    object = (BaloonTemplateNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
-        work = &object->work;
+        work = NODE_BODY(object);
         work->remaining = 4;
         work->duration = 4;
-        object->header.update_callback = D_800D6FEC;
+        object->update_callback = D_800D6FEC;
         work->source_position = anchor;
-        sprite = object->header.sprite;
+        sprite = object->sprite;
         *sprite = *object_template;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
@@ -39,14 +33,14 @@ void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
         sprite->clut = 0xFF80;
         sprite->depth_bias = -6;
         sprite->flags |= 0xC;
-        register_node(&object->header, project_sprite_chain);
+        register_node(object, project_sprite_chain);
         {
             u8 *frames = baloon_translucent_effect_direction_frames;
             sprite->frameTable = frames;
             select_sprite_entry(sprite,
                 frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7], 0);
         }
-        position = object->header.position;
+        position = object->position;
         position->x.w.i = anchor->x;
         position->y.w.i = anchor->y;
         position->z.w.i = anchor->z + anchor->height;

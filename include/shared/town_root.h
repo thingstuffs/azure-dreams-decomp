@@ -23,7 +23,7 @@ typedef struct Rec_D_80016000 {
     /* 0x08 */ int entry_index; /* selected scene-entry index, scaled by the table-specific stride by readers */
     /* 0x0C */ unsigned char pad_0C[8];
     /* 0x14 */ int unk_14;
-    /* 0x18 */ unsigned char pad_18[4];
+    /* 0x18 */ s32 *object_bitmap; /* bit words that set_object_bitmap_bit sets by index (32 bits per word) */
     /* 0x1C */ TownPositionState *position; /* town position/auxiliary context, viewed as TownPositionState by scene callbacks */
     /* 0x20 */ TownServiceTable *services; /* town service callback table */
     /* 0x24 */ TownResourceLinks *unk_24;

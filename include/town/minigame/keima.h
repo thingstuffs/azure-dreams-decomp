@@ -10,7 +10,6 @@
 
 #include "town/minigame/entry_state.h"
 
-typedef union KeimaHalf { s16 s; u16 u; } KeimaHalf;
 
 /* The table cursor advances eight bytes. The former +0E flag access is
  * the following waypoint's +6, not a sixteen-byte waypoint. */
@@ -38,7 +37,7 @@ typedef struct KeimaPathActor {
     s32 impulse_x;
     s32 impulse_y;
     MinigameProgressPair16 progress; /* completed laps and current course rectangle */
-    KeimaHalf state;
+    s16 state;
     u16 path_ticks;
     s16 waypoint_index;
     u16 turn_bias;
@@ -46,7 +45,7 @@ typedef struct KeimaPathActor {
     s16 path_index;
     s16 lane;
     u8 pad_26[4];
-    KeimaHalf facing;
+    s16 facing;
 } KeimaPathActor;
 
 extern KeimaPath town_minigame_path_records[];
@@ -57,7 +56,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
 
 /* Fade records watch their owning minigame controller's completion bit. */
 typedef struct KeimaFadeState {
-    KeimaHalf phase;
+    s16 phase;
     u16 pad_02;
     KeimaState *owner;
     s32 color;

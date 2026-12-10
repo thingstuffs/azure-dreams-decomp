@@ -18,8 +18,7 @@ void update_growing_sprite_effect(void *object_ref, ObjectPosition *unused, Spri
     state->scale_x = next_value;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
-        *(u16 *)((u8 *)object_ref - 2) =
-            (u16)(*(u16 *)((u8 *)object_ref - 2) | NODE_REMOVE);
+        NODE_HEADER(object_ref)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

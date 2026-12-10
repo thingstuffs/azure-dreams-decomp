@@ -37,7 +37,8 @@ typedef struct ShopWindowWidgets {
 /* Shop window state passed by the setup routine to its positioning and row
  * population helpers. Only fields used by those helpers are described here. */
 typedef struct ShopWindow {
-    /* 0x00 */ u8 pad_00[8];
+    /* 0x00 */ u8 pad_00[4];
+    /* 0x04 */ s32 active; /* set to 1 by initialize_shop_window_state */
     /* 0x08 */ s32 selected_entry;
     /* 0x0C */ s32 entry_count;
     /* 0x10 */ s32 page;
@@ -50,24 +51,6 @@ typedef struct ShopWindow {
     /* 0x34 */ u8 header_record[0x98];
     /* 0xCC */ ShopWindowWidgets *widgets;
 } ShopWindow;
-
-typedef struct S_800B1390_0 {
-    s32 *unk_m10;
-    u8 pad_m0C[0xC];
-} S_800B1390_0;
-
-typedef struct S_800B1390_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    u8 pad_1C[0x4];
-    ObjectNodeHeader *owner;
-    DungeonItemEntry *items;
-} S_800B1390_1;
 
 extern M2C_UNK shop_window_sprite_commands;
 extern FrameNode shop_cursor_template;

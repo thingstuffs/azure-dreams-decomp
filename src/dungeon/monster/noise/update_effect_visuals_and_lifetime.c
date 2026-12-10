@@ -89,7 +89,7 @@ void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *positio
     next_ticks = state->ticks_remaining - 1;
     state->ticks_remaining = next_ticks;
     if ((next_ticks << 16) <= 0) {
-        (*(u16 *)((u8 *)state + -2)) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

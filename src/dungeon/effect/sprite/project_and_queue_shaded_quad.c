@@ -18,10 +18,8 @@
 #include "dungeon/effect/shade.h"
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
-void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *position_arg, void *render_state_arg, s16 depth_bias)
+void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
-    Row_81922998_S_80024198_2 *render_state = render_state_arg;
-    Row_81922998_S_80024198_1 *position = position_arg;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
     POLY_G4 *packet;
@@ -33,19 +31,19 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *positi
     MATRIX current_matrix;
 
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->local_matrix.t[0] = position->unk_02;
-    scratch->local_matrix.t[1] = position->unk_06;
-    scratch->local_matrix.t[2] = position->unk_0A;
-    render_state->unk_14 |= 0x8000;
+    scratch->local_matrix.t[0] = position->x.w.i;
+    scratch->local_matrix.t[1] = position->y.w.i;
+    scratch->local_matrix.t[2] = position->z.w.i;
+    render_state->flags |= 0x8000;
 
     PushMatrix();
 
     scratch->scale.vz = 0x2000;
     scratch->scale.vy = 0x2000;
     scratch->scale.vx = 0x2000;
-    scratch->angles.vx = render_state->unk_16;
-    scratch->angles.vz = render_state->unk_1A;
-    scratch->angles.vy = render_state->unk_18;
+    scratch->angles.vx = render_state->angle_x;
+    scratch->angles.vz = render_state->angle_z;
+    scratch->angles.vy = render_state->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&current_matrix);
     CompMatrix(&current_matrix, &scratch->local_matrix, &scratch->composed_matrix);
@@ -53,8 +51,8 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *positi
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = (*(u8 **)((u8 *)render_state + 8));
-    scratch->render_flags = render_state->unk_14;
+    texture = render_state->source;
+    scratch->render_flags = render_state->flags;
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
@@ -102,12 +100,12 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *positi
              ((u16)(packet->y2 + 0x20) < 0x121)) |
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
-            render_state->unk_14 &= 0x7FFF;
+            render_state->flags &= 0x7FFF;
             texture_flags = texture[1];
-            render_state->unk_0F = texture_flags;
+            render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
             if (render_flags & 8) {
-                render_state->unk_0F = (render_flags & 4) ?
+                render_state->color.c.code = (render_flags & 4) ?
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
@@ -143,7 +141,7 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *positi
 }
 
 /* Draws a shaded quad for each linked effect node using that node's position and appearance. */
-s32 draw_linked_shaded_quads(void *state, void *position, void *appearance) {
+s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance) {
     Row_81922E70_GapNode *node;
     for (;;) {
         project_and_queue_shaded_quad(state, position, appearance, 0);
@@ -173,7 +171,7 @@ void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work)
     }
 
     if (work->remaining <= 0) {
-        *(u16 *)((u8 *)work - 2) |= NODE_REMOVE;
+        NODE_HEADER(work)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -38,13 +38,13 @@ void finish_timed_visual_effect(void *object) {
 /* Bobs and pulses a substitute sprite while hiding the linked sprite, restoring the linked sprite when
    time expires. */
 void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual) {
-    void *object;
+    ActorRecord *object;
     SpriteFrameState *linked_visual;
     s16 ticks_left;
 
     object = state->target;
     particle_update_flag = 1;
-    if ((u32)(((ActorRecord *)object)->species - 0x33) < 4U) {
+    if ((u32)(object->species - 0x33) < 4U) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -199,7 +199,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         break;
     }
 
-    if ((u32)(((ActorRecord *)effect->target)->species - 0x33) < 4U) {
+    if ((u32)(effect->target->species - 0x33) < 4U) {
         render_state->flags |= 0x80;
     }
 }

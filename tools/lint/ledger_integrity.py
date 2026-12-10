@@ -1471,6 +1471,9 @@ def main(argv=None):
         print(f"  {'NEW ' if r['new'] and r in flagged else ''}{label} {r['id']}: {r['entry']}")
     if not (args.list or args.fail_all or args.fail_new) and len(flagged) > 10:
         print(f'  ... {len(flagged) - 10} more (--list)')
+    if any(r in flagged for r in listed):
+        for line in citation_fixes(args.base):
+            print('  ' + line)
     if args.list:
         for row in head_rows:
             if row.get('status') == 'retired' and 0 < mapped_loads(row) < 5:
@@ -1547,8 +1550,27 @@ def main(argv=None):
               or (args.fail_new and floor_missing_new) or (args.fail_all and floor_missing)
               or ((args.fail_new or args.fail_all) and (lane_local > 0 or bool(developer)))
               or ((args.fail_new or args.fail_all) and (copy_problems or clone_problems or residue_problems or bank_problems or text_problems or text_lint or table_problems)))
-    print('ledger integrity ' + ('FAIL' if failed else 'PASS'))
+    citations_fail = (args.fail_all and flagged) or (args.fail_new and new_bad)
+    print('ledger integrity ' + ('FAIL' if failed else 'PASS') + (
+        f' ({len(flagged if args.fail_all else new_bad)} union cast citation(s): '
+        f'`python3 tools/lint/ledger_integrity.py {args.base} --rederive --write`, then union_view_retire.py '
+        '--mode recite or --mode amend for what it leaves; FIX lines above)' if failed and citations_fail else ''))
     return 1 if failed else 0
+
+
+def citation_fixes(base):
+    """The tools that make a stale or `wrong` retired_to_cast citation true again (never a hand edit, never a cast
+    put back only to satisfy the citation)."""
+    return [
+        f'FIX: a cast that moved or was removed: `python3 tools/lint/ledger_integrity.py {base} --rederive --write` '
+        're-cites it on its new line or marks the entry `(cast gone)`; it leaves an entry `held` when a cast of the '
+        'same text still stands on another object.',
+        f'FIX: a cast kept while its member was respelled (record replaced, member renamed): `python3 '
+        f'tools/typing/union_view_retire.py --mode recite --since {base} --id ID --apply`.',
+        'FIX: a cast dropped on purpose (an own-type cast, a held entry) or the remaining sites restated: `python3 '
+        "tools/typing/union_view_retire.py --mode amend --id ID --casts [SITE ...] --note 'why' --apply` "
+        '(no SITE: no cast remains).',
+    ]
 
 
 if __name__ == '__main__':

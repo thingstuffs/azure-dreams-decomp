@@ -120,7 +120,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         direction_copy = direction;
 
         if (entity->sprite_direction != direction_index) {
-            u8 *tile_map = ((E_80170A58_S_80170A58_0 *)monster)->unk_2C;
+            u8 *tile_map = monster->frameTable;
             if (tile_map != 0) {
                 select_indirect_table_entry(monster, tile_map[direction_index], monster->frame_index);
             }
@@ -307,7 +307,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             update_actor_status_and_mp(status);
             return;
         }
-        if (((E_80170E5C_S_80170E5C_2 *)sprite_in)->unk_24 == reference_tile_position_alias) {
+        if (SPRITE_TILE_PAIR(sprite_in) == reference_tile_position_alias) {
             update_actor_targeting_and_movement(actor_in, context_in, sprite_in, status);
             return;
         }
@@ -623,7 +623,7 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                 break;
             }
             if (turn_index == 0) {
-                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
+                if (SPRITE_TILE_PAIR(&reference_tile_object) != SPRITE_TILE_PAIR(tile)) {
                     {
                         ObjectNodeHeader *previous_node;
                         void *previous_body;
@@ -1166,7 +1166,7 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
 
 /* Starts a targeted spell and linked effect, then restores movement and status after loading and
  * animation. */
-void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor) {
+void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
     s32 next_ticks;
     s16 use_player_target;
@@ -1216,7 +1216,7 @@ void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_8
                     actor->target_tile_y = target_position->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->unk_24, sprite->unk_25, actor->facing, 0x10);
+                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, 0x10);
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
@@ -1230,7 +1230,7 @@ void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_8
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        set_record_integer_tile_center(position, sprite->unk_24, sprite->unk_25);
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
         advance_status_timers(actor);
@@ -1242,14 +1242,14 @@ void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_8
         return;
     case 1:                                         /* switch 1 */
         if (get_cd_command_queue_depth() != 0) {
-            sprite->unk_14 = (u16) (sprite->unk_14 | 0x800);
+            sprite->flags = (u16) (sprite->flags | 0x800);
             return;
         }
-        sprite->unk_14 = (u16) (sprite->unk_14 & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & 0xF7FF);
         state->action_phase = (u8) (state->action_phase + 1);
     case 2:                                         /* switch 1 */
-        if (((sprite->unk_04 == 3) && (sprite->unk_14 & 0x1000)) || (sprite->unk_14 & 0xE000)) {
-            sprite->unk_14 = (u16) (sprite->unk_14 | 0x800);
+        if (((sprite->frame_index == 3) && (sprite->flags & 0x1000)) || (sprite->flags & 0xE000)) {
+            sprite->flags = (u16) (sprite->flags | 0x800);
             state->action_timer = 1U;
             state->action_state_flags = (u16) (state->action_state_flags | 0x80);
         }
@@ -1257,15 +1257,15 @@ void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, E_8
         state->action_timer = remaining_ticks;
         if ((remaining_ticks << 0x10) <= 0) {
             state->action_timer = 0U;
-            sprite->unk_14 = (u16) (sprite->unk_14 & 0xF7FF);
+            sprite->flags = (u16) (sprite->flags & 0xF7FF);
         }
-        if (sprite->unk_14 & 0xE000) {
+        if (sprite->flags & 0xE000) {
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
             position->velocity_x.v = 0;
-            set_record_integer_tile_center(position, sprite->unk_24, sprite->unk_25);
-            if (sprite->unk_2C != volcano_frame_set_1) {
-                sprite->unk_2C = volcano_frame_set_1;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            if (sprite->frameTable != volcano_frame_set_1) {
+                sprite->frameTable = volcano_frame_set_1;
                 select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + volcano_frame_set_1), 0);
             }
             if (g_dungeon_status.active_actor == 0) {

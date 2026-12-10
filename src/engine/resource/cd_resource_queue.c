@@ -15,7 +15,6 @@ void *allocate_node_body(int value)
 
 
 /* Fixed input buffers and the shared texture-result pointer. */
-extern u8 resource_queue_input_buffer[0x10];
 extern u8 resource_queue_image_buffer[0x10];
 
 

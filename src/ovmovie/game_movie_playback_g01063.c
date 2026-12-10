@@ -115,13 +115,13 @@ void set_movie_strip_offsets(s16 value_d8, s16 value_dc) {
 }
 
 /* Reset movie state and apply the requested playback settings. */
-void initialize_movie_decoder_and_start_stream(void *playback_state, void (*playback_option)(void)) {
+void initialize_movie_decoder_and_start_stream(MovieState *movie, void (*playback_option)(void)) {
     set_movie_decode_mode(0);
     active_movie->done = 0;
     register_mode_one_callback(playback_option);
     func_80060B04((u8 *)active_movie + 0x40, 0x20);
     func_800636AC(movie_rgb24_mode & 1, 1, -1, 0, 0);
-    start_movie_cd_stream_and_wait_ready(playback_state);
+    start_movie_cd_stream_and_wait_ready(movie);
 }
 
 /* Initializes movie buffer pointers and frame rectangles for the current mode. */
@@ -288,8 +288,8 @@ void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
 }
 
 /* Start operation 0x15 and wait for the 0x1C0 completion check. */
-void start_movie_cd_stream_and_wait_ready(void *playback_state) {
-    Control_CD(0x15, func_80061350(playback_state), 0);
+void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
+    Control_CD(0x15, func_80061350(&movie->cd_position), 0);
     drain_cd_command_queue();
     do {
 

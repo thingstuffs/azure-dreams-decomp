@@ -81,6 +81,6 @@ extern u8 u_boat_item_action_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];
 extern u8 D_80170CEC[];
 
-extern ActorCallback uboat_callbacks[];
+extern ActorActionHandler uboat_callbacks[];
 
 #endif

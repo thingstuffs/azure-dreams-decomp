@@ -228,6 +228,39 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(P.StepSkip):
             pf.step_extra_gates()
 
+    def test_declaration_coverage_is_a_report_only_step_after_the_agreement_gate(self):
+        names = [name for name, _ in P.Preflight.STEPS]
+        self.assertEqual(names.index('decl-coverage'), names.index('decl-agreement') + 1)
+        s = Scratch()
+        pf = s.preflight(covered_disagreements=['holds.tsv'])
+        seen = []
+        pf.checked = lambda name, argv, **kw: seen.append((name, argv)) or 'line'
+        self.assertEqual(pf.step_decl_coverage(), 'line')
+        name, argv = seen[0]
+        self.assertEqual((name, argv[:4]), ('decl-coverage', ['tools/lint/decl_agreement.py', '--disagreement-coverage',
+                                                              '--root', str(s.root)]))
+        self.assertEqual(argv[-2:], ['--covered', str(Path('holds.tsv').resolve())])
+        self.assertNotIn('--fail-uncovered', argv)
+
+    def test_a_failing_row_database_names_its_first_problem_and_the_layout_read(self):
+        # a failed check's last line was only "2 problems": the step now names the first and keeps the layout state
+        s = Scratch()
+        pf = s.preflight()
+
+        def failing(name, argv, **kw):
+            (pf.tmp/'row-db.log').write_text('decoded registry OK: 4 functions\ntown: src/town/a.c missing\n'
+                                             'town: frozen baseline for town/a.c missing\n2 problems')
+            raise P.StepFailure('2 problems (exit 1; log %s)' % (pf.tmp/'row-db.log'))
+        pf.checked = failing
+        pf.tool = lambda *argv, **kw: (0, 'ledgers: ledger/layout_inline.jsonl absent\nre-read: passes\n', '')
+        with self.assertRaises(P.StepFailure) as caught:
+            pf.step_row_db()
+        self.assertTrue(str(caught.exception).startswith('first: town: src/town/a.c missing; 2 problems (exit 1;'))
+        self.assertTrue(str(caught.exception).endswith('; layout re-read: passes'))
+        self.assertIn('--- row layout state\nledgers: ledger/layout_inline.jsonl absent', (pf.tmp/'row-db.log').read_text())
+        crash = 'decoded registry OK: 4\n--- stderr\nTraceback (most recent call last):\n  x\nValueError: two rows share a source path: p'
+        self.assertEqual(P.first_row_problem(crash), 'ValueError: two rows share a source path: p')
+
     def test_first_failure_stops(self):
         s = Scratch()
         (s.root/'src/new.c').write_text('int n;\n')

@@ -29,48 +29,13 @@ struct S_800814A0 {
     s32 pad[2];
 };
 
-typedef struct S_8009C46C_0 {
-    u8 pad_00[0x50];
-    s32 (*unk_50)(struct S_8009C46C_0 *, void *, void *);
-} S_8009C46C_0;
-
-typedef struct {
-    s32 frame_entry;
-    s8 frame_index;
-    s8 frame_ticks;
-} Struct8009ED34Arg2;
-
-typedef struct {
-    s8 pad00[0x50];
-    void *callback;
-    s8 pad54[0x6C - 0x54];
-    s16 timer;
-} Struct8009ED34Arg0;
-
 /* the 0x2 bytes before arg0 in update_timed_object_to_height_limit, addressed as arg0[-1] */
-
-/* arg0 in update_timed_object_to_height_limit */
-typedef struct S_8009C4E8_2 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-} S_8009C4E8_2;
 
 typedef struct S_8009C648_0 {
     s32 unk_00;
     s32 unk_04;
 } S_8009C648_0;
 
-/* held_arg0 in spawn_randomized_effect_parts */
-typedef struct S_8009C648_3 {
-    u8 pad_00[0x60];
-    s32 unk_60;
-} S_8009C648_3;
 extern u8 D_8009C4E8[];
 extern u8 D_8009C5D8[];
 extern u8 randomized_effect_part_source_indices[8];
@@ -80,6 +45,6 @@ extern M2C_UNK randomized_effect_part_callbacks[3];
 extern void unlink_node_if_registered(void *block_data);
 extern u8 D_800814A0[];
 
-void initialize_timed_fade_object(Struct8009ED34Arg0 *context, ObjectPosition *unused, Struct8009ED34Arg2 *state);
+void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *sprite);
 
 #endif

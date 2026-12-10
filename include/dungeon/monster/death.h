@@ -112,12 +112,12 @@ extern u8 death_slot_f_leap_recover_direction_frames[8];
 extern u8 D_80171080[];
 extern u8 D_801713A8[];
 
-extern ActorCallback death_callbacks[];
-extern ActorCallback death_slot_a_callbacks[];
-extern ActorCallback death_slot_b_callbacks[];
-extern ActorCallback death_slot_c_callbacks[];
-extern ActorCallback death_slot_d_callbacks[];
-extern ActorCallback death_slot_e_callbacks[];
-extern ActorCallback death_slot_f_callbacks[];
+extern ActorActionHandler death_callbacks[];
+extern ActorActionHandler death_slot_a_callbacks[];
+extern ActorActionHandler death_slot_b_callbacks[];
+extern ActorActionHandler death_slot_c_callbacks[];
+extern ActorActionHandler death_slot_d_callbacks[];
+extern ActorActionHandler death_slot_e_callbacks[];
+extern ActorActionHandler death_slot_f_callbacks[];
 
 #endif

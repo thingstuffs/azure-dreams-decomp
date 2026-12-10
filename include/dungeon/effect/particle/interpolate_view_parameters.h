@@ -12,13 +12,10 @@ struct ActorRecord;
 #include "sdk/libc.h"
 #include "dungeon/actor/state.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 struct ObjectPosition;
 typedef struct B31_818C8FD0_S_func_818C8FD0_1 {
-    void *unk_00;
-    void *unk_04;
-    u8 pad_08[1];
-    u8 unk_09;
-    u16 unk_0A;
+    SpellEffectHeader spell;
     u8 pad_0C[0x72];
     s16 unk_7E;
     u8 pad_80[2];
@@ -33,15 +30,6 @@ typedef struct B31_818C8FD0_S_func_818C8FD0_1 {
     void *unk_A8;
     void *unk_AC;
 } B31_818C8FD0_S_func_818C8FD0_1;
-typedef struct B31_818C8FD0_S_func_818C8FD0_2 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void *target;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-} B31_818C8FD0_S_func_818C8FD0_2;
 typedef struct ParticleSpawningEffectBody {
     s16 phase;
     s16 ticks;
@@ -52,16 +40,13 @@ typedef struct ParticleSpawningEffectBody {
     u8 variant;
     u16 direction;
     u8 pad_18[0x14];
-    B31_818C8FD0_S_func_818C8FD0_2 *source;
+    ActorRecord *source;
     void *target;
     u8 pad_34[0x24];
     s32 step_x;
     s32 step_y;
     s32 step_z;
 } ParticleSpawningEffectBody;
-typedef struct B31_818C8FD0_S_func_818C8FD0_10 {
-    u16 unk_00;
-} B31_818C8FD0_S_func_818C8FD0_10;
 typedef union B31_818C8FD0_OffsetTable {
     struct { s16 x; u16 y; } pairs[8];
     u8 value[32];

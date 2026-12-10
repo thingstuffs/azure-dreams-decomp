@@ -17,7 +17,7 @@
 
 
 
-void unlink_entity_node();                      /* extern */
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_frames.h"
@@ -81,7 +81,7 @@ void create_scripted_encounter_object(void) {
             cell_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(cell_x, cell_y, cell_mask);
-        unlink_entity_node(st);
+        unlink_entity_node((struct EntityLinkNode *)st);
         beldo_script_node = object;
         object->update_callback = (s32 *) ((s32) *(s32 * *)&object->update_callback | 0x80000000);
     }

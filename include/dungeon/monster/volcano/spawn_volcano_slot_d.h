@@ -19,15 +19,6 @@ typedef s32 M2C_UNK;
 
    /* part_b in func_8015E854 */
 
-typedef struct S_8015E854_4 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_8015E854_4;   /* actor in func_8015E854 */
-
 extern void func_8015EA58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 extern void func_8015EE5C(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 volcano_frame_set_4[];

@@ -15,7 +15,7 @@
 
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/effect.h"
-extern ActorCallback actor_render_callbacks[];
+extern ActorActionHandler actor_render_callbacks[];
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 /* Functions defined in this translation unit. */

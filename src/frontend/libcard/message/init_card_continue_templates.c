@@ -3,9 +3,9 @@
 /* Sibling message files declare these templates through their own local views. */
 
 /* Copy the display templates and place the Continue panel at (-152, -98). */
-void init_card_continue_templates(CardDisplayNode *entry, CardDisplayBlock *block, DisplayPositionWords *vector)
+void init_card_continue_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector)
 {
-    CardDisplayBlock *block_template = &display_block_defaults;
+    MenuDisplayBlock *block_template = &display_block_defaults;
     DisplayPositionWords *vector_template = &display_vector_defaults;
     s32 *vector_head;
 

@@ -440,7 +440,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
     u32 mode_c = 0;
 
     effect->tick = (u16)(effect->tick + 1);
-    state = (s16)effect->state;
+    state = effect->spell.phase;
     effect_context = effect_data;
     switch (state) {
     case 0:
@@ -452,12 +452,12 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                                                      enabled, 0x1000, 0x1000, initial_color);
         effect->display_b = create_packed_sprite_effect(effect, position, effect_context, tint_particle_display_b_source,
                                                      2, 0xE00, 0xE00, 0x00E0E0E0);
-        old_state = effect->state;
+        old_state = effect->spell.phase;
         tint_particle_effect_updated = (u16)enabled;
-        effect->state = old_state + 1;
+        effect->spell.phase = old_state + 1;
 
     case 1:
-        if ((effect->animation->flags & 0x80) == 0) {
+        if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
         init_object = effect;
@@ -465,10 +465,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             ActorRecord *actor = primary_actor_record;
             effect->timer = (u32)(0x14);
             actor->unk_A4.halves.high = actor->unk_A4.halves.high - 1;
-            (*(u8 *)&actor->unk_A8) = effect->variant;
+            (*(u8 *)&actor->unk_A8) = effect->spell.spell_id;
         }
         component = (u16)primary_actor_record->facing;
-        effect->state++;
+        effect->spell.phase++;
         effect->facing = component;
         create_free_slot_display_spawner(init_object, position, (SpriteFrameState *)effect_context);
         if (effect->display_b != 0) {
@@ -499,7 +499,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         effect->timer = (u16)timer;
         if (timer <= 0) {
             effect->timer = 0x10;
-            effect->state++;
+            effect->spell.phase++;
         }
         if (effect->timer == 0x13) {
             if (read_sound_mode_blocking_status(4) != 2) {
@@ -842,7 +842,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 return;
             }
         }
-        effect->state = 4;
+        effect->spell.phase = 4;
         return;
 
     case 4:

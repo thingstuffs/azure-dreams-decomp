@@ -32,12 +32,6 @@ typedef struct TownVariantSpriteBody {
 
 /* arg1 in update_entity_relative_position */
 
-/* ((Rec_D_80082D58 *)arg0)->unk_9C in update_entity_relative_position */
-typedef struct S_800CB9B8_6 {
-    u8 pad_00[0x3];
-    s8 unk_03;
-} S_800CB9B8_6;
-
 typedef struct S_800CBAAC_0 {
     u8 pad_00[0x50];
     void (*unk_50)(void *, void *, ObjectPosition *, SpriteFrameState *);

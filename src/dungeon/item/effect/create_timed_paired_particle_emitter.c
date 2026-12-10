@@ -51,7 +51,7 @@ void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_par
 
     state = NODE_BODY(object);
     state->count = 0x40;
-    object->update_callback = (void *)tick_paired_particle_emitter;
+    object->update_callback = tick_paired_particle_emitter;
     components = object->position;
     component_x = (u16)source->x.w.i;
     components->x.w.i = component_x;

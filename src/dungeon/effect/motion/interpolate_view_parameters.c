@@ -112,7 +112,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
 
 /* Creates a blue-tinted sprite with copied motion, two eight-step counters, and facing copied from the
    source. */
-void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source)
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, ActorRecord *source)
 {
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
@@ -231,7 +231,7 @@ void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_d
     Row_81916E00_S_80024600_0 *object;
     ObjectPosition *object_data;
 
-    owner_node = (void *)owner_data - 0x20;
+    owner_node = NODE_HEADER(owner_data);
     object = (Row_81916E00_S_80024600_0 *)allocate_list_node(0x212, &owner_node->next);
     if (object != NULL) {
         object->unk_10 = &D_8002457C;
@@ -293,7 +293,7 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
     s32 step_word;
 
     alloc_kind = 0x212;
-    alloc_source = (u8 *)source - 0x20;
+    alloc_source = NODE_HEADER(source);
     effect = allocate_list_node(alloc_kind, alloc_source);
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
@@ -490,7 +490,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
 
 /* Creates a sprite aimed from the supplied position toward the owner's saved coordinates and adds
    three trail sprites. */
-void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_80024E80_arg1 *start_pos) {
+void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos) {
     ObjectNodeHeader *owner_node;
     ObjectNodeHeader *effect;
     OrbitProjectileBody *state;
@@ -502,7 +502,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
     s32 slot_index;
     s32 random_angle;
 
-    owner_node = (void *)owner - 0x20;
+    owner_node = NODE_HEADER(owner);
     effect = allocate_list_node(0x212, &owner_node->next);
     if (effect != 0) {
         effect->update_callback = D_80024C0C;
@@ -526,14 +526,14 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
         register_node(effect, project_sprite_chain);
 
         endpoints = effect->position;
-        *endpoints = *(ObjectPosition *)start_pos;
+        *endpoints = *start_pos;
         endpoints->velocity_x.v = owner->target_x;
         endpoints->velocity_y.v = owner->target_y;
         endpoints->velocity_z.v = owner->target_z;
 
-        dx = owner->target_x - start_pos->unk_00.v;
-        dy = owner->target_y - start_pos->unk_04.v;
-        dz = owner->target_z - start_pos->unk_08.v;
+        dx = owner->target_x - start_pos->x.v;
+        dy = owner->target_y - start_pos->y.v;
+        dz = owner->target_z - start_pos->z.v;
 
         state->polar_angle = ratan2(
             SquareRoot12((((dx >> 12) * (dx >> 12)) +
@@ -558,7 +558,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
 
 /* Grows and brightens an orbiting sprite, waits for its indexed delay, then replaces it with a
    directed effect. */
-void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func_80024E80_arg1 *transform, SpriteFrameState *visual) {
+void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     s32 scale;
     s16 phase;
     u8 brightness;
@@ -590,8 +590,8 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         scale = effect->timer << 5;
         visual->scale_y = scale;
         visual->scale_x = scale;
-        transform->unk_08.w.i =
-            (u16) (transform->unk_08.w.i - 2);
+        transform->z.w.i =
+            (u16) (transform->z.w.i - 2);
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
@@ -610,10 +610,10 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         break;
     }
 
-    transform->unk_00.w.i = (s16) (transform->unk_0E
+    transform->x.w.i = (s16) (transform->velocity_x.w.i
         + ((s32) ((rcos(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
-    transform->unk_04.w.i = (s16) (transform->unk_12
+    transform->y.w.i = (s16) (transform->velocity_y.w.i
         + ((s32) ((rsin(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
 }
@@ -630,7 +630,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
     s16 saved_index;
-    owner_node = object - 0x20;
+    owner_node = NODE_HEADER(object);
     effect = allocate_list_node(0x212, &owner_node->next);
     if (effect != NULL) {
         saved_index = effect_index;
@@ -646,22 +646,22 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         state->target_y = src_transform->velocity_y.v;
         state->target_z = src_transform->velocity_z.v;
         object = effect->sprite;
-        ((Rec_D_80082E80 *)object)->unk_0C.at02_s8.v = 0x20;
-        ((Rec_D_80082E80 *)object)->unk_0C.at01_s8.v = 0x20;
-        ((Rec_D_80082E80 *)object)->unk_0C.at00_s8.v = 0x20;
-        ((Rec_D_80082E80 *)object)->unk_12.at00_s16.v = 0x7DCF;
-        ((Rec_D_80082E80 *)object)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)object)->unk_14.at00_u16.v | 0xC);
-        ((Rec_D_80082E80 *)object)->unk_10 = ((Rec_D_80082E80 *)object)->unk_10 | 0x20;
-        ((Rec_D_80082E80 *)object)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)object)->unk_14.at00_u16.v | 0x100);
+        ((SpriteFrameState *)object)->color.c.b = 0x20;
+        ((SpriteFrameState *)object)->color.c.g = 0x20;
+        ((SpriteFrameState *)object)->color.c.r = 0x20;
+        ((SpriteFrameState *)object)->clut = 0x7DCF;
+        ((SpriteFrameState *)object)->flags = (u16) (((SpriteFrameState *)object)->flags | 0xC);
+        ((SpriteFrameState *)object)->tpage_abr = ((SpriteFrameState *)object)->tpage_abr | 0x20;
+        ((SpriteFrameState *)object)->flags = (u16) (((SpriteFrameState *)object)->flags | 0x100);
         select_record_entry_and_value(object, &D_800DEB70, 0);
         adjusted_random = rand();
         random_value = adjusted_random;
         if (random_value < 0) {
             adjusted_random = random_value + 0xFFF;
         }
-        ((Rec_D_80082E80 *)object)->unk_1A = (s16) (random_value % 4096);
-        ((Rec_D_80082E80 *)object)->unk_1C.at02_s16.v = 0x400;
-        ((Rec_D_80082E80 *)object)->unk_1C.at00_s16.v = 0x400;
+        ((SpriteFrameState *)object)->angle_z = (s16) (random_value % 4096);
+        ((SpriteFrameState *)object)->scale_y = 0x400;
+        ((SpriteFrameState *)object)->scale_x = 0x400;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         *transform = *src_transform;
@@ -678,8 +678,8 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
    completion. */
 void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
 {
-    EntityRec *actor;
-    EntityRec *target;
+    ActorRecord *actor;
+    ActorRecord *target;
     ObjectNodeHeader *node;
     ObjectPosition *target_motion;
     ObjectPosition *actor_motion;
@@ -694,7 +694,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     s16 dest_tile_x;
 
     action->ticks++;
-    actor = (EntityRec *)action->spell.caster;
+    actor = action->spell.caster;
     switch (action->spell.phase) {
     case 0:
         action->ticks = 0;
@@ -731,7 +731,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             target_motion = NODE_HEADER(target)->position;
             motion->velocity_x.v = target_motion->x.v;
             motion->velocity_y.v = target_motion->y.v;
-            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[((u8 *)actor->target)[0x13]] << 15);
+            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[actor->target->species] << 15);
         } else {
             scan_visual = node->sprite;
             tile_x = scan_visual->tile_x;
@@ -741,12 +741,12 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             do {
                 /* BYTES: The casts keep the tile sign extensions and masks, the facing shift pair and the result shift before the branch. */
                 if ((s16)check_layer_offset_height((u16)((s16)tile_x * 0x40),
-                                 (u16)((s16)tile_y * 0x40), actor->unk_88, (s16)(action->direction << 9)))
+                                 (u16)((s16)tile_y * 0x40), actor->ground_height, (s16)(action->direction << 9)))
                     break;
                 height = sample_terrain_surface_height(((s16)tile_x + dir_step_x[action->direction]) * 0x40 + 0x20,
                                      ((s16)tile_y + dir_step_y[action->direction]) * 0x40 + 0x20,
-                                     actor->unk_88 - 0x20);
-                if ((s16)height > 0x200 || (s16)(height - actor->unk_88) < -0x3F)
+                                     actor->ground_height - 0x20);
+                if ((s16)height > 0x200 || (s16)(height - actor->ground_height) < -0x3F)
                     break;
                 steps++;
                 tile_x += dir_step_x[action->direction];
@@ -794,7 +794,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             motion->velocity_x.v = (target_motion->x.v - motion->x.v) / 32;
             motion->velocity_y.v = (target_motion->y.v - motion->y.v) / 32;
             motion->velocity_z.v = (target_motion->z.v -
-                (entity_height_offsets[((u8 *)actor->target)[0x13]] << 15) - motion->z.v) / 32;
+                (entity_height_offsets[actor->target->species] << 15) - motion->z.v) / 32;
         } else {
             motion->velocity_x.v = (motion->velocity_x.v - motion->x.v) / 32;
             motion->velocity_y.v = (motion->velocity_y.v - motion->y.v) / 32;

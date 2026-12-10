@@ -17,11 +17,6 @@ struct IntVector3;
 
 /* extern */
 
-typedef struct S_800A7FD8_1 {
-    u8 pad_00[0x60];
-    s32 unk_60;
-} S_800A7FD8_1;
-
 typedef struct {
     u8 pad_00[0x72];
     s16 angle;

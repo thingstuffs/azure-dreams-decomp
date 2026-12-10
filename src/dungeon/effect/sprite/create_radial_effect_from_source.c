@@ -1,3 +1,4 @@
+#include "dungeon/effect/spell_effect.h"
 #include "dungeon/data.h"
 #include "shared/object_node_flags.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -23,11 +24,7 @@
 #include "slus.h"
 
 struct S_func_81886800_1 {
-    ActorRecord *owner;
-    void *unk_04;
-    u8 pad_08[0x1];
-    u8 unk_09;
-    u16 unk_0A;
+    SpellEffectHeader spell;
     u16 unk_0C;
     u16 unk_0E;
     s16 unk_10;
@@ -62,9 +59,6 @@ typedef struct S_func_81886800_9 {
 
 
 
-typedef struct S_func_81886800_12 {
-    u16 unk_00;
-} S_func_81886800_12;
 
 
 typedef struct S_func_81886800_15 {
@@ -97,8 +91,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     s16 surface_pos[3];
     GpuRectBuffer texture_rect;
 
-    owner = effect->owner;
-    state = (s16)effect->unk_0A;
+    owner = effect->spell.caster;
+    state = effect->spell.phase;
     owner_base = NODE_HEADER(owner);
     owner_motion = owner_base->position;
     switch (state) {
@@ -118,7 +112,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     owner_flags = owner->facing;
     ((S_func_81886800_9 *)(D_80026474))->unk_00 = 0;
     effect->unk_16 = (owner_flags >> 9) & 7;
-    effect->unk_0A++;
+    effect->spell.phase++;
 
     case 1:
     if (get_sprite_attachment_vector(
@@ -140,12 +134,12 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     {
-        S_func_81886800_12 *effect_flags = effect->unk_04;
-        if ((effect_flags->unk_00 & 0x80) == 0) {
+        u16 *effect_flags = effect->spell.context;
+        if ((*effect_flags & 0x80) == 0) {
             break;
         }
         if ((effect->unk_12 & 4) == 0) {
-            register_node((u8 *)effect - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = 0x20;
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
@@ -224,7 +218,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 dir_step_y[y_direction] * 8;
         }
     }
-    effect->unk_0A++;
+    effect->spell.phase++;
     break;
 
     case 2:
@@ -306,12 +300,12 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
             motion->z.w.i = effect->unk_10;
             create_mesh_fade_effect(snapped_motion, sprite);
             {
-                u16 next_state = effect->unk_0A;
+                u16 next_state = effect->spell.phase;
                 u16 target_id;
                 target_actor = owner->target;
                 target_id = target_actor->ground_height;
                 next_state++;
-                effect->unk_0A = next_state;
+                effect->spell.phase = next_state;
                 ((S_func_81886800_15 *)(radial_emitter_target_height))->unk_00 = target_id;
             }
             break;
@@ -334,7 +328,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 break;
             }
         }
-        effect->unk_0A = 16;
+        effect->spell.phase = 16;
         break;
     }
 
@@ -346,7 +340,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     if (effect->unk_28 == 0) {
         break;
     }
-    effect->unk_0A++;
+    effect->spell.phase++;
     case 4:
     {
         sprite->color.c.r -= sprite->color.c.r >> 2;
@@ -357,9 +351,9 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         }
         if (owner->target != 0) {
             apply_timed_status_to_target(owner->target,
-                          effect->unk_09, owner);
+                          effect->spell.variant, owner);
         }
-        effect->unk_0A = 17;
+        effect->spell.phase = 17;
         break;
     }
 
@@ -378,7 +372,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         sprite->color.c.b -= sprite->color.c.b >> 1;
         create_mesh_fade_effect(motion, sprite);
         if (sprite->color.c.r < 2) {
-            effect->unk_0A++;
+            effect->spell.phase++;
         }
         break;
     }

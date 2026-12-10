@@ -104,7 +104,7 @@ extern u8 D_80171030[];
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 extern u8 barong_action_resume_address[];
 
-extern ActorCallback barong_callbacks[];
+extern ActorActionHandler barong_callbacks[];
 
 s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context);
 #endif

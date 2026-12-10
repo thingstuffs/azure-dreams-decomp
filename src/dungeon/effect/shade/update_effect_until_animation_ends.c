@@ -13,7 +13,7 @@ void update_effect_until_animation_ends(void *dataAfterFlags, ObjectPosition *un
     retainedFlags = object->flags & 0x6000;
     object->flags = retainedFlags;
     if (retainedFlags != 0) {
-        *(u16 *)((u8 *)dataAfterFlags - 2) |= NODE_REMOVE;
+        NODE_HEADER(dataAfterFlags)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

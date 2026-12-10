@@ -22,7 +22,7 @@ void *create_fading_particle_ring(void *owner_body, void *source, s32 unused, s3
     ObjectNodeHeader *object;
 
     stored_value = object_value;
-    owner = owner_body - 0x20;
+    owner = NODE_HEADER(owner_body);
     object = allocate_list_node(2, &owner->next);
     if (object != 0) {
         object->update_callback = advance_object_and_global_counters;

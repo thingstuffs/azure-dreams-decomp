@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/resident_resources.h"
 #include "frontend/libcard/interfaces.h"
-#include "records/Rec_func_800233D0_arg0.h"
 #include "frontend/libcard.h"
 #include "slus.h"
 

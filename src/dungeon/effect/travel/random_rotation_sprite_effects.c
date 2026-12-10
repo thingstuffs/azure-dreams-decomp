@@ -264,8 +264,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     s32 target_z;
 
     state->timer++;
-    state_id = state->state;
-    owner = state->owner;
+    state_id = state->spell.phase;
+    owner = state->spell.caster;
 
     switch (state_id) {
     case 0:
@@ -278,7 +278,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &ovl_18b8824_81898EBC_result);
         }
         state->timer = 0;
-        state->state++;
+        state->spell.phase++;
         state->direction = ((u16)owner->facing >> 9) & 7;
         state->status = 0;
         part->color.word = 0x00808080;
@@ -304,7 +304,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->context_flags & 0x80)) {
+        if (!(*state->spell.context & 0x80)) {
             break;
         }
 
@@ -340,7 +340,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                state->state = 6;
+                state->spell.phase = 6;
             } else {
                 target_z = target_pos->z.w.i;
 
@@ -350,28 +350,28 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                     fallback_value =
                         primary_actor_record->ground_height << 16;
                     target_pos->z.v = fallback_value;
-                    state->state = 6;
+                    state->spell.phase = 6;
                 } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
                     s32 fallback_value;
 
                     fallback_value =
                         primary_actor_record->ground_height << 16;
                     target_pos->z.v = fallback_value;
-                    state->state = 6;
+                    state->spell.phase = 6;
                 } else if ((increment_bounded_counter() << 16) == 0) {
                     s32 fallback_value;
 
                     fallback_value =
                         primary_actor_record->ground_height << 16;
                     target_pos->z.v = fallback_value;
-                    state->state = 6;
+                    state->spell.phase = 6;
                 } else {
                     if ((owner_header->flags | 0x2000) != 0) {
                         state->status = 1;
                     } else {
                         state->status = 2;
                     }
-                    state->state++;
+                    state->spell.phase++;
                 }
             }
 
@@ -447,7 +447,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         create_counted_sprite_effect(state, motion);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state->timer = 0;
-        state->state++;
+        state->spell.phase++;
         break;
 
     case 3:
@@ -456,7 +456,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         }
         create_sprite_effect_with_data(state, motion);
         state->timer = 0;
-        state->state++;
+        state->spell.phase++;
         break;
 
     case 4:
@@ -473,7 +473,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
 
             func_80042640(effect, 52);
             random_bits = generate_random_value();
-            effect_id = state->id;
+            effect_id = state->spell.variant;
             intensity = effect_id >> 1;
             intensity += effect_id << 1;
             intensity += random_bits & 3;
@@ -486,7 +486,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             effect->max_hp = clamped_intensity;
         }
         state->timer = 0;
-        state->state++;
+        state->spell.phase++;
         break;
 
     case 5:
@@ -502,7 +502,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (state->timer >= state->duration) {
-            state->state = 5;
+            state->spell.phase = 5;
             state->timer = 0;
         }
 

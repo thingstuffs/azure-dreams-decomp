@@ -7,18 +7,7 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 #include "town/minigame/position.h"
-
-/* Context reached through the callback work's first word. Only the fields
- * read or written by this spin controller are described here. */
-typedef struct SpinContext {
-    u8 pad_00[0x14];
-    s32 amount;
-    s16 state;
-    u16 angle;
-    u8 pad_1C[6];
-    s16 kind;
-    s16 sector;
-} SpinContext;
+#include "town/minigame/effect.h"
 
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
@@ -28,7 +17,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     ObjectPosition *close_pos;
     s32 dx = (world_pos->x.v + (s32)0xFCA00000) >> 16;
     s32 dy = (world_pos->y.v + (s32)0xFCA00000) >> 16;
-    SpinContext *spin_data;
+    TownEffect *display;
     s32 prev_angle;
     RECT point;
     s32 distance;
@@ -50,13 +39,13 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     s32 value_wrap;
     u32 phase;
 
-    spin_data = state_arg->context;
+    display = state_arg->owner;
     prev_angle = effect_arg->angle_z;
     point = *(RECT *)spin_phase_icon_upload_rect;
     dx_squared = dx * dx;
     dy_squared = dy * dy;
     distance = SquareRoot0(dx_squared + dy_squared);
-    state_arg->target_height.fixed.v = target_arg->z.v;
+    state_arg->target.z.v = target_arg->z.v;
 
     if (world_pos->y.v > 0x035FFFFF ? distance < 185 : distance < 193) {
         close_pos = &view_reference_entity;
@@ -64,11 +53,11 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             close_pos->x.v = state_arg->previous_x;
             close_pos->y.v = state_arg->previous_y;
         }
-        state_arg->target_x = close_pos->x.v;
-        state_arg->target_y = close_pos->y.v;
+        state_arg->target.x.v = close_pos->x.v;
+        state_arg->target.y.v = close_pos->y.v;
         if (distance < 128) {
             value_close = (128 - distance) >> 1;
-            state_arg->target_height.bits.i = state_arg->target_height.bits.i - value_close;
+            state_arg->target.z.w.i = state_arg->target.z.w.i - value_close;
         }
     } else if (distance < 209) {
         ObjectPosition *mid_pos;
@@ -83,32 +72,32 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         abs_dy = dy;
         abs_dy = abs(abs_dy);
         if (abs_dx > abs_dy || mid_pos->y.v <= 0x033FFFFF) {
-            state_arg->target_y = mid_pos->y.v;
+            state_arg->target.y.v = mid_pos->y.v;
             if (dx > 0) {
-                state_arg->target_x = mid_pos->x.v - 0x00280000;
+                state_arg->target.x.v = mid_pos->x.v - 0x00280000;
             } else {
-                state_arg->target_x = mid_pos->x.v + 0x00280000;
+                state_arg->target.x.v = mid_pos->x.v + 0x00280000;
             }
         } else {
-            state_arg->target_x = mid_pos->x.v;
+            state_arg->target.x.v = mid_pos->x.v;
             if (dy > 0) {
-                state_arg->target_y = mid_pos->y.v - 0x00280000;
+                state_arg->target.y.v = mid_pos->y.v - 0x00280000;
             } else {
-                state_arg->target_y = mid_pos->y.v + 0x00280000;
+                state_arg->target.y.v = mid_pos->y.v + 0x00280000;
             }
         }
     } else {
-        state_arg->target_x = 0x03600000;
-        state_arg->target_y = 0x03600000;
+        state_arg->target.x.v = 0x03600000;
+        state_arg->target.y.v = 0x03600000;
     }
 
     state_arg->previous_x = view_reference_entity.x.v;
     state_arg->previous_y = view_reference_entity.y.v;
 
     {
-        s32 scaled_speed = spin_data->amount / ((spin_data->kind << 8) + 0x300);
+        s32 scaled_speed = display->amount / ((display->phase << 8) + 0x300);
         s32 base_speed = scaled_speed + 0x40;
-        speed_limit = ((3 - spin_data->kind) << 5) + base_speed;
+        speed_limit = ((3 - display->phase) << 5) + base_speed;
     }
 
     phase = state_arg->phase;
@@ -120,7 +109,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         effect_arg->color.c.b = value_idle;
         effect_arg->color.c.g = value_idle;
         effect_arg->color.c.r = value_idle;
-        state_arg->unk_6C = 0x00080000;
+        state_arg->target.velocity_z.v = 0x00080000;
         break;
 
     case 1:
@@ -136,7 +125,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     case 2:
         effect_arg->angle_z += speed_limit;
-        if (distance >= 161 && view_reference_entity.y.v > 0x03600000 && spin_data->state == 5) {
+        if (distance >= 161 && view_reference_entity.y.v > 0x03600000 && display->state == 5) {
             state_arg->phase_value = speed_limit;
             state_arg->phase = 3;
         }
@@ -145,7 +134,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     case 3:
         dx = effect_arg->angle_z & 0x7FF;
         if (dx >= 0x6AB) {
-            spin_data->sector = 0;
+            display->phase2 = 0;
         } else {
             dy = 0x155;
             distance = 4;
@@ -157,15 +146,15 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             }
             value_sector = distance & 1;
             if (value_sector) {
-                spin_data->sector = 1;
+                display->phase2 = 1;
             } else {
-                spin_data->sector = 2;
+                display->phase2 = 2;
             }
         }
-        spin_data->angle = 0;
+        display->timer = 0;
 
     case 4:
-        if (spin_data->kind == 2) {
+        if (display->phase == 2) {
             dx = 6;
         } else {
             dx = 5;
@@ -174,7 +163,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         reduced_speed = state_arg->phase_value - value_decel;
         state_arg->phase_value = reduced_speed;
         effect_arg->angle_z += state_arg->phase_value;
-        spin_data->angle += state_arg->phase_value;
+        display->timer += state_arg->phase_value;
         if (((s16)state_arg->phase_value) < (1 << dx)) {
             state_arg->stop_ticks = 0;
             state_arg->phase = 5;
@@ -183,7 +172,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     case 5:
         effect_arg->angle_z += state_arg->phase_value;
-        spin_data->angle += state_arg->phase_value;
+        display->timer += state_arg->phase_value;
         value_stop = state_arg->stop_ticks + 1;
         state_arg->stop_ticks = value_stop;
         if ((value_stop & 3) == 0) {

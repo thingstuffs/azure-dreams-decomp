@@ -135,7 +135,6 @@ typedef struct {
 extern M2C_UNK D_800789B8;
 extern char *name_entry_character_pages[];
 char *copy_indexed_menu_string(char *resource, s32 index, s32 unused_data, s32 unused_size);
-void * allocate_node_body(int value);
 extern void strncpy();
 extern u8 name_entry_preset_names[];
 char * func_80069E88();

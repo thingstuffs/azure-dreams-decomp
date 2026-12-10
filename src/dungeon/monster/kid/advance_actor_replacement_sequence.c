@@ -231,7 +231,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         }
         globals_base = (void *)0x80080000;
         actor->target->facing = actor->unk_8A;
-        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
+        NODE_HEADER(state)->flags |= 0x8000;
         global_flags = globals_base->unk_14A0;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         globals_base->unk_14A0 = global_flags | 0x8000;

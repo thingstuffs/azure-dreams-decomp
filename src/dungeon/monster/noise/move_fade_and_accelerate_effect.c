@@ -37,7 +37,7 @@ void move_fade_and_accelerate_effect(T_80170F0C_S_func_80D1170C_1 *effect, IntVe
     effect->unk_08 = effect->unk_04.unk_04;
 
     if ((life_left << 16) <= 0) {
-        ((ObjectRetirementFlags *)((u8 *)effect - 2))->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flag_page = (s32 *)0x80080000;
         flag_page[0x14A0 / sizeof(s32)] =
             flag_page[0x14A0 / sizeof(s32)] | 0x8000;

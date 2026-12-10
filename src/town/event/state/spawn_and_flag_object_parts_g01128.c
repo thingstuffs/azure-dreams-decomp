@@ -72,18 +72,18 @@ void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, 
 }
 
 /* Invoke the object's callback. */
-void run_object_secondary_callback(S_8009C46C_0 *object, ObjectPosition *motion, SpriteFrameState *context) {
-    object->unk_50(object, motion, context);
+void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context) {
+    ((void (*)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *))object->state_callback.as_pm)(object, motion, context);
 }
 
 /* Clear state, initialize the context resource, and set a 30-tick countdown and handler. */
-void initialize_timed_fade_object(Struct8009ED34Arg0 *context, ObjectPosition *unused, Struct8009ED34Arg2 *state) {
-    state->frame_entry = 0;
-    state->frame_index = 0;
-    state->frame_ticks = 0;
-    register_node((void *)((s8 *)context - 0x20), project_sprite_chain);
-    context->timer = 30;
-    context->callback = D_8009C4E8;
+void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *sprite) {
+    sprite->frame_entry = 0;
+    sprite->frame_index = 0;
+    sprite->frame_ticks = 0;
+    register_node(NODE_HEADER(object), project_sprite_chain);
+    object->timer = 30;
+    object->state_callback.as_pv = D_8009C4E8;
 }
 
 /* Updates a timed object, expiring it or stopping its motion at the height limit. */
@@ -144,7 +144,7 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
     s32 *part_params;
     s32 part_index;
     ObjectPosition *velocity;
-    S_8009C648_3 *part_data;
+    TownObjectRecord *part_data;
     ObjectNodeHeader *part_object;
     ObjectNodeHeader *source_node;
     s32 random_z;
@@ -165,7 +165,7 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
         part_data = NODE_BODY(part_object);
         part_object->sprite->source =
             ((TownObjectRecord *)source_data)->descriptor->entries[part_indices[part_index]];
-        part_data->unk_60 = part_index;
+        part_data->slot = part_index;
         velocity->velocity_x.v = ((rand() * 0x10) + velocity_bias);
         velocity->velocity_y.v = ((rand() * 0x10) + velocity_bias);
         random_z = rand();

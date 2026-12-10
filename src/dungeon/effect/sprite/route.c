@@ -14,7 +14,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18ee800_entry)(void *, void *, void *) = follow_entity_effect_and_cleanup;
+void (*const dungeon_18ee800_entry)(B32_818CFB74_State *, ObjectPosition *, SpriteFrameState *) = follow_entity_effect_and_cleanup;
 const B32_818CFB74_PackedOffsets sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 #include "shared/gpu_packets.h"
 /* Project each
@@ -131,7 +131,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
-        node = (JitteredTerrainSeekingPointBody *)((u8 *)prev_entry + 0x20);
+        node = NODE_BODY(prev_entry);
         if (prev_entry == 0) {
             break;
         }
@@ -825,7 +825,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
 {
     B32_818CFB74_ShortVec delta;
     B32_818CFB74_PackedOffsets offsets;
-    B32_818CFB74_Entity *entity;
+    ActorRecord *entity;
     ObjectNodeHeader *header;
     ObjectPosition *source;
     ObjectNodeHeader *spawn;
@@ -838,9 +838,9 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
     ObjectPosition *spawn_position;
     u32 flags_or_result;
 
-    entity = state->entity0;
+    entity = state->spell.caster;
     offsets = sprite_route_direction_offsets;
-    state_index = state->stateA;
+    state_index = state->spell.phase;
     header = NODE_HEADER(entity);
     source = header->position;
     switch (state_index) {
@@ -849,13 +849,13 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
         graphic->scale_y = 0x1000;
         graphic->scale_x = 0x1000;
         select_record_entry_and_value(graphic, directional_sprite_entries, 0);
-        flags = entity->flags2A;
+        flags = (u16)entity->facing;
         linked_point_effect_updated[0] = 1;
-        next_state = ((u16)(state->stateA));
+        next_state = ((u16)(state->spell.phase));
         variant_bits = (flags >> 9) & 7;
         next_state++;
         state->variant7E = variant_bits;
-        state->stateA = next_state;
+        state->spell.phase = next_state;
 
     case 1:
         flags_or_result = get_sprite_attachment_vector(header->sprite->source,
@@ -878,10 +878,10 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
             position->z.w.i = source_z - 64;
         }
 
-        advance = *state->flags4 & 0x80;
+        advance = *state->spell.context & 0x80;
         if (advance != 0) {
             state->counter84 = 0;
-            state->stateA++;
+            state->spell.phase++;
         }
         break;
 
@@ -905,9 +905,9 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
             offset_y = offsets.entry[(s16)state->variant7E].y;
             data->owner2C = entity;
             data->y50 = offset_y << 16;
-            data->path30 = entity->path60;
+            data->path30 = entity->target;
             data->state34 = state;
-            data->ownerIndex15 = state->index9;
+            data->ownerIndex15 = state->spell.variant;
             data->variant16 = state->variant7E;
 
             room = NODE_HEADER(entity)->sprite;
@@ -915,20 +915,20 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
             coord_or_variant = (s16)state->variant7E;
             state->valueA1 = room->tile_y + (u8)dir_step_y[coord_or_variant];
 
-            if (entity->path60 != 0) {
+            if (entity->target != 0) {
                 s32 target_coord;
-                data->startX38 = (s8)entity->startX72;
-                data->startY3A = (s8)entity->startY73;
+                data->startX38 = (s8)entity->target_tile_x;
+                data->startY3A = (s8)entity->target_tile_y;
                 data->targetX3C = room->tile_x;
                 data->targetY3E = room->tile_y;
                 data->active8 = 1;
 
-                flags_or_result = (u32)((s8)entity->startX72);
+                flags_or_result = (u32)((s8)entity->target_tile_x);
                 target_coord = room->tile_x;
                 if ((s32)flags_or_result != target_coord) {
                     flags_or_result = (u32)(((s32)flags_or_result) - (target_coord));
                 } else {
-                    flags_or_result = (u32)((s8)entity->startY73);
+                    flags_or_result = (u32)((s8)entity->target_tile_y);
                     target_coord = room->tile_y;
                     flags_or_result = (u32)(((s32)flags_or_result) - (target_coord));
                 }
@@ -938,7 +938,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
                     data->step2 = (s32)flags_or_result * 2;
                 }
 
-                path_position = NODE_HEADER(entity->path60)->position;
+                path_position = NODE_HEADER(entity->target)->position;
                 steps = data->step2;
                 if (steps != 0) {
                     path_z = path_position->z.v;
@@ -974,7 +974,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
             state->savedPositionAC = spawn_position;
             state->sentinel88 = 99;
         }
-        state->stateA++;
+        state->spell.phase++;
         break;
     }
 
@@ -997,7 +997,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition 
 
         if (advance != 0) {
             state->counter84 = 0;
-            state->stateA++;
+            state->spell.phase++;
         }
         break;
 

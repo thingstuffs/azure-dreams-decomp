@@ -12,14 +12,11 @@
 
 #include "common.h"
 #include "m2c_compat.h"
+#include "shared/record_ptrs.h"
+#include "shared/town_root.h"
 
-typedef struct { u8 pad[0x2D5C]; u32 counter; } Counter;
-
-typedef struct { u8 pad[0x38]; Counter *work; } State;
-
-extern State *town_scene_root;
 extern u32 scene_item_price_threshold;
 
-s32 check_counter_threshold(void) { return town_scene_root->work->counter >= scene_item_price_threshold; }
+s32 check_counter_threshold(void) { return town_scene_root->town_state->money >= scene_item_price_threshold; }
 
-void subtract_threshold_from_counter(void) { town_scene_root->work->counter -= scene_item_price_threshold; }
+void subtract_threshold_from_counter(void) { town_scene_root->town_state->money -= scene_item_price_threshold; }

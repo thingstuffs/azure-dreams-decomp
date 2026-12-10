@@ -53,9 +53,7 @@ void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPos
 void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
 struct T_80170874_S_80DB9000_1;
-struct T_80170874_S_80DB9000_2;
-struct T_80170874_S_80DB9000_3;
-void project_sprite_entries_to_quads(struct T_80170874_S_80DB9000_1 *sprite_size, struct T_80170874_S_80DB9000_2 *position, struct T_80170874_S_80DB9000_3 *sprite, s16 depth_bias);
+void project_sprite_entries_to_quads(struct T_80170874_S_80DB9000_1 *sprite_size, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
 void begin_actor_directional_target_action(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);

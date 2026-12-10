@@ -10,7 +10,7 @@
  * Projects flipped sprite quads with depth and screen checks, dispatches custom drawing entries,
  * and queues packets.
  */
-void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_80170874_S_80DB9000_2 *position, T_80170874_S_80DB9000_3 *sprite, s16 depth_bias) {
+void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s32 screen_y3;
     register s32 view_rot_z;
     register s32 view_rot_x;
@@ -61,13 +61,13 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
     scratch_page->vertices[1].vz = 0;
     scratch_page->vertices[0].vz = 0;
     scratch_page->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch_page->position.vx = position->unk_02;
-    scratch_page->position.vy = position->unk_06;
-    scratch_page->position.vz = position->unk_0A;
+    scratch_page->position.vx = position->x.w.i;
+    scratch_page->position.vy = position->y.w.i;
+    scratch_page->position.vz = position->z.w.i;
     packet = state->packetCursor;
     render_state = &g_game_work;
     scratch_page->ot_index = RotTransPers(&scratch_page->position, (s32 *)&scratch_page->screen_origin, &scratch_page->depth_cue, &scratch_page->gte_flag);
-    sprite->unk_14 = (u16)(sprite->unk_14 | 0x8000);
+    sprite->flags = (u16)(sprite->flags | 0x8000);
     depth = scratch_page->ot_index;
     depth_scaled = depth * 4;
     depth -= 0xA;
@@ -89,37 +89,37 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
         scratch_page->scale.vx = view_rot_x;
         scratch_page->scale.vy = view_rot_y;
         scratch_page->scale.vz = view_rot_z;
-        field_value = sprite->unk_16;
+        field_value = sprite->angle_x;
         view_y_angle = (u16)scratch_page->scale.vy;
         scratch_page->angles.vx = field_value;
-        coord_offset = sprite->unk_1A;
+        coord_offset = sprite->angle_z;
         coord_value = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z);
         coord_offset -= view_y_angle;
         coord_value += coord_offset;
         scratch_page->angles.vz = coord_value;
-        coord_offset = sprite->unk_18;
+        coord_offset = sprite->angle_y;
         coord_value = (u16)scratch_page->scale.vz;
         coord_offset -= 0x100;
         coord_value = (coord_value + 0x100) & 0x1FF;
         coord_offset += coord_value;
         scratch_page->angles.vy = coord_offset;
-        tex_word = sprite->unk_20;
+        tex_word = sprite->offset_x;
         scratch_page->local_matrix.t[0] = tex_word;
         scratch_page->sprite_offset_x = tex_word;
-        coord_value = sprite->unk_22;
+        coord_value = sprite->offset_y;
         scratch_page->local_matrix.t[1] = coord_value;
         scratch_page->sprite_offset_y = coord_value;
         RotMatrix(&scratch_page->angles, &scratch_page->local_matrix, view_y_angle, view_rot_z);
-        scratch_page->scale.vx = sprite->unk_1C;
-        scale_y = sprite->unk_1E;
+        scratch_page->scale.vx = sprite->scale_x;
+        scale_y = sprite->scale_y;
         scratch_page->scale.vz = 0x1000;
         scratch_page->scale.vy = scale_y;
         ScaleMatrix(&scratch_page->local_matrix, &scratch_page->scale);
         CompMatrix(render_data, &scratch_page->local_matrix, &scratch_page->composed_matrix);
         SetTransMatrix(&scratch_page->composed_matrix);
         SetRotMatrix(&scratch_page->composed_matrix);
-        render_data = sprite->unk_08;
-        scratch_page->render_flags = sprite->unk_14;
+        render_data = sprite->source;
+        scratch_page->render_flags = sprite->flags;
         for (;;) {
         if (!(render_data->unk_00 & 0x20)) {
             scratch_page->uv_u_start = render_data->unk_08.u8.unk_00;
@@ -198,7 +198,7 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
             }
             if ((first_three_visible | corner3_visible) != 0) {
                 packet->unk_03 = 9;
-                sprite->unk_14 = (u16)(sprite->unk_14 & 0x7FFF);
+                sprite->flags = (u16)(sprite->flags & 0x7FFF);
                 {
                     u32 texel_count = scratch_page->uv_u_extent;
                     u32 texel_base = scratch_page->uv_u_start;
@@ -224,14 +224,14 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
                 scratch_page->uv_v_extent <<= 8;
                 scratch_page->uv_v_start <<= 8;
                 if (scratch_page->render_flags & 0x100) {
-                    packet->unk_0E = sprite->unk_12;
+                    packet->unk_0E = sprite->clut;
                 } else {
-                    packet->unk_0E = (s16)(sprite->unk_12 + render_data->unk_06);
+                    packet->unk_0E = (s16)(sprite->clut + render_data->unk_06);
                 }
                 packet->unk_0C = (s16)((u16)scratch_page->uv_v_start + (u16)scratch_page->uv_u_start);
                 packet->unk_14.s16 = (s16)((u16)scratch_page->uv_v_start + (u16)scratch_page->uv_u_extent);
-                if (sprite->unk_10 != 0) {
-                    field_value = (render_data->unk_04 & 0xFF9F) + sprite->unk_10;
+                if (sprite->tpage_abr != 0) {
+                    field_value = (render_data->unk_04 & 0xFF9F) + sprite->tpage_abr;
                 } else {
                     field_value = render_data->unk_04;
                 }
@@ -249,7 +249,7 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
                     packet->unk_1C.u8.unk_1D = bottom_v;
                 }
                 packet_code = render_data->unk_01;
-                sprite->unk_0C.u8.unk_0F = packet_code;
+                sprite->color.c.code = packet_code;
                 uv_right = scratch_page->render_flags;
                 if (uv_right & 8) {
                     blend_code = uv_right & 4;
@@ -258,10 +258,10 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
                     } else {
                         blend_code = packet_code & 0xFD;
                     }
-                    sprite->unk_0C.u8.unk_0F = blend_code;
+                    sprite->color.c.code = blend_code;
                 }
                 packet_addr = (unsigned long)packet & 0xFFFFFF;
-                packet->unk_04 = (s32)sprite->unk_0C.s32;
+                packet->unk_04 = (s32)sprite->color.word;
                 /* BYTES: Preserve the depth scale before each bucket address. */
                 {
                     u32 *ot = (u32 *)((scratch_page->ot_index * sizeof(*scratch_page->ordering_table)) +

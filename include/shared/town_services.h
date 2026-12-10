@@ -65,7 +65,7 @@ typedef struct TownServiceTable {
     /* 0x248 */ int (*callback_248)();
     /* 0x24C */ unsigned char pad_24C[8];
     /* 0x254 */ void (*anyone_now_ang_get)(int);
-    /* 0x258 */ int (*callback_258)();
+    /* 0x258 */ void (*callback_258)(int); /* anyone_now_pos_get */
     /* 0x25C */ unsigned char pad_25C[0x8];
     /* 0x264 */ int (*callback_264)();
     /* 0x268 */ unsigned char pad_268[4];

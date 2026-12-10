@@ -151,7 +151,7 @@ void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, ObjectNo
     state->update = advance_town_map_countdown_callback;
     value_table_base = D_800CFC44;
     value_table = value_table_base;
-    state->timer.as_s16 = (s16) ((s8) town_map_countdown_ticks[type_id]);
+    state->timer = (s16) ((s8) town_map_countdown_ticks[type_id]);
     state->next_update = value_table[type_id];
     if (type_id == 9) {
         unlink_node_if_registered(state);

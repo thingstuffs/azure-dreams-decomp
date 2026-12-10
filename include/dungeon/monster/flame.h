@@ -65,36 +65,6 @@ typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 
 
 
-typedef struct R06_80173E94_S_80173E94_4_pre {
-    void * unk_00;
-    u8 pad_04[0x4];
-} R06_80173E94_S_80173E94_4_pre;
-typedef struct R06_80173E94_S_80173E94_4 {
-    u8 pad_00[0x8];
-    u32 unk_08;
-    u8 pad_0C[0x26];
-    s16 unk_32;
-} R06_80173E94_S_80173E94_4;
-typedef struct R06_80173E94_S_80173E94_5 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-} R06_80173E94_S_80173E94_5;
-typedef struct R06_801740E4_S_801740E4_1 {
-    u16 unk_00;
-    u8 pad_02[0x14];
-    s16 unk_16;
-    u8 pad_18[0x1C];
-    s16 unk_34;
-} R06_801740E4_S_801740E4_1;
-typedef struct R06_80174214_S_80174214_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 unk_32;
-} R06_80174214_S_80174214_0;
 
 
 typedef struct R06_80174334_S_80174334_5 {
@@ -238,7 +208,7 @@ void finish_flame_terrain_move(ActorRecord *state, ObjectPosition *motion, Sprit
 void finish_flame_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_flame_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
-s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg);
+s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *vertex_arg);
 void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosition *position, SpriteFrameState *state);
 void spawn_jittered_shaded_point(
     void *source,

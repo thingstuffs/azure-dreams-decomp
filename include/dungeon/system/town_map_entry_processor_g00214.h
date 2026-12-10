@@ -11,11 +11,9 @@
 #define NULL 0
 #endif
 
-extern void pack_map_row_into_table(s32);
 
 extern void *town_map_processor;
 
 /* Functions defined in this translation unit. */
-void create_town_map_entry_processor(void);
 
 #endif

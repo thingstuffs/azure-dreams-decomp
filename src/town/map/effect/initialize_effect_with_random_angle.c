@@ -20,7 +20,6 @@
 #endif
 
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 
 

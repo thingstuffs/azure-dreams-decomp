@@ -7,6 +7,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/effect/mesh.h"
 #include "slus.h"
+#include "engine/node/registration.h"
 
 #ifndef NULL
 #define NULL 0
@@ -18,7 +19,6 @@ typedef struct S_81977D08_4 {
 } S_81977D08_4;   /* arg0 in create_owner_offset_sprite_effect */
 
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 extern s32 D_800DEB70;
 

@@ -30,19 +30,6 @@ typedef struct TargetTravelStatusBody {
     s16 active_children;
 } TargetTravelStatusBody;
 
-typedef struct ovl_18ca83c_818AAE60_S_80024660_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} ovl_18ca83c_818AAE60_S_80024660_3;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_18ca83c_818AAE60_S_80024660_6;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_10 {
     u8 pad_00[0x18];
     s32 unk_18;

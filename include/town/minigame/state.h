@@ -80,7 +80,8 @@ typedef struct TakoLabelBody {
 } TakoLabelBody;
 
 /* advance_actor_state_nearby_activation.c */
-void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position, s32 check_param, s32 check_mode);
+struct TownObjectRecord;
+void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, s32 *position, s32 check_param, s32 check_mode);
 
 /* advance_interaction_state_animating_cursor.c */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);

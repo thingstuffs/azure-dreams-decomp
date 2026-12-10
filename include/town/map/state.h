@@ -23,7 +23,7 @@ void cycle_prop_animation_until_done(struct TownPropAnimationActor *self, struct
 void flag_nodes_by_id(s32 id);
 
 /* initialize_white_points_effect.c */
-void initialize_white_points_effect(void *body, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
+void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
 
 /* initialize_town_camera_states.c */
 void initialize_town_camera_states(void);
@@ -59,19 +59,5 @@ void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state);
 
 extern const u16 wrapped_map_tile_pairs[8];
-
-typedef struct {
-    u8 pad0[8];
-    s16 unk8;
-} Func8008E3F0Inner;
-
-typedef struct {
-    Func8008E3F0Inner* inner;
-    u8 pad4[0x60];
-    s16 timer;
-    s16 index;
-    void* update;
-    void* next_update;
-} Func8008E3F0Arg;
 
 #endif

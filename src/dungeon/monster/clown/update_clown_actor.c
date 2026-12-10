@@ -1631,7 +1631,7 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect_arg, ObjectPo
     next_life = (u16) effect->lifetime - 1;
     effect->lifetime = next_life;
     if ((next_life << 0x10) <= 0) {
-        ((R16_80173738_S_80173738_0_pre *)effect)[-1].unk_00 = (u16) (((R16_80173738_S_80173738_0_pre *)effect)[-1].unk_00 | 0x8000);
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags =
             (s32) (object_flag_block.flags | 0x8000);
     }

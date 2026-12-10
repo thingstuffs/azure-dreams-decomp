@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 #include "frontend/settings.h"
 
-extern s32 volume_slider_levels[];
 
 /* Load a table value divided by four and propagate the source flag. */
 void update_volume_slider_entry(MainTitleValueEntry *entry)

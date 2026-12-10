@@ -726,7 +726,7 @@ void *create_resource_transition_card(struct ObjectNodeHeader *object) {
 }
 
 /* Create an object task with mode two and return it. */
-void *create_resource_transition_task(void *owner)
+void *create_resource_transition_task(struct ObjectNodeHeader *owner)
 {
     return scene_create_resource_transition(owner, 2);
 }
@@ -849,17 +849,10 @@ void load_direct_resource_descriptor(void)
     file_load_com(&direct_load_resource_descriptor);
 }
 
-typedef struct {
-    unsigned char pad0[0x10];
-    void (*func)(void);
-    unsigned char pad1[0x2C - 0x14];
-    short field2C;
-} Struct_80051528;
-
 /* Mark the object when its callback is update_staged_motion_effect. */
-void mark_staged_motion_effect_complete(Struct_80051528 *object) {
-    if (object->func == update_staged_motion_effect) {
-        object->field2C = 1;
+void mark_staged_motion_effect_complete(CdCueEffectNode *object) {
+    if (object->header.update_callback == update_staged_motion_effect) {
+        object->body.completion = 1;
     }
 }
 
@@ -887,18 +880,11 @@ void mark_fade_in_out_effect_complete(CdCueEffectNode *object) {
     }
 }
 
-typedef struct {
-    char pad0[0x10];
-    void (*update_func)(void);
-    char pad1[0x2C - 0x14];
-    short flag_2C;
-} Obj80051F38;
-
 /* Mark the object when its callback is update_color_fade_effect. */
-void mark_color_fade_effect_complete(Obj80051F38 *object)
+void mark_color_fade_effect_complete(CdCueEffectNode *object)
 {
-    if (object->update_func == update_color_fade_effect) {
-        object->flag_2C = 1;
+    if (object->header.update_callback == update_color_fade_effect) {
+        object->body.completion = 1;
     }
 }
 

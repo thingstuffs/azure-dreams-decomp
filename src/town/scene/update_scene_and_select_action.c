@@ -8,11 +8,11 @@
 #include "town/data.h"
 
 /* Update the object and select the action for 0x5BC from the combined status checks. */
-s32 update_scene_and_select_action(SceneActionEntry *object, s32 value) {
+s32 update_scene_and_select_action(TownObjectSet *set, s32 value) {
     s32 status;
 
-    store_scene_value_pair(object, value);
-    if (get_script_flag_mask(object->flag_id) != 0) {
+    store_scene_value_pair(set, value);
+    if (get_script_flag_mask(set->entry_flag) != 0) {
         status = get_script_flag_mask(theater_action_flag_id[0]);
     } else {
         status = 0;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/data.h"
 #include "slus/data.h"
 
 /*
@@ -8,7 +9,6 @@
  */
  /* size 0xC (12) */
 
-extern s32 audio_sequence_active[4];  /* forced hi/lo access via size > 8 */
 
 /* Activates an occupied slot with the requested sub-id and mode. */
 void sound_activate_loaded_sequence_slot(s16 slot_index, u8 mode, s16 sub_id)

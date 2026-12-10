@@ -5,13 +5,11 @@
 #include "common.h"
 #include "engine/object/runtime_linked_node.h"
 #include "sdk/libgpu_types.h"
-#include "records/Rec_func_800384A8_arg0.h"
+#include "engine/script/vm.h"
 
 typedef struct ScriptController ScriptController;
 typedef struct MessageWindow MessageWindow;
-typedef s32 (*MessageServiceHandler)(s32, s32, s32, s32);
-struct MessageVoiceState;
-s32 check_state_or_global_flags(struct MessageVoiceState *state);
+s32 check_state_or_global_flags(MessageWindow *window);
 
 typedef void (*MessageWindowHandler)(MessageWindow *);
 
@@ -35,25 +33,26 @@ struct MessageWindow {
     s16 row;
     u8 column_count;
     u8 row_count;
-    u8 pad26[2];
+    u8 choice_count; /* number of choices the window overlay's menu handlers cycle through */
+    u8 choice_selection; /* the choice a menu handler confirmed */
     s8 text_speed;
     u8 pad29;
     u8 spacing;
     u8 pad2B[3];
     u8 text_advance_mode;
     u8 entry_index;
-    u8 pad30[2];
+    s16 wait_flag; /* the event flag opcode 0x13 waits for */
     s8 service_index;
     s8 service_entry;
     u32 service_value;
     u8 pad38[4];
     ScriptReturnStack returns;
     ScriptController *controller;
-    u8 pad84;
+    s8 advance_requested; /* set by the window overlay's menu handlers when the menu has finished */
     s8 active;
     u8 field86;
     s8 skip_disabled;
-    u8 pad88;
+    u8 loop_counter; /* opcode 0x54 sets it, opcode 0x55 counts it down */
     s8 motion_timer;
 };
 
@@ -72,7 +71,7 @@ struct ScriptController {
     u8 cd_cue_param;
     u8 field3D;
     u8 pad3E[2];
-    MessageServiceHandler *service_handlers;
+    ScriptNative *service_handlers;
     void **variable_addresses;
     s32 variables[16];
     u8 *default_script;
@@ -84,29 +83,22 @@ typedef struct MessageWindowLinks {
     ScriptController *controller;
 } MessageWindowLinks;
 
-struct S_80038394_0;
-struct S_80038478_0;
-struct S_80038588_0;
-struct S_800385E8_0;
-struct S_80038648_0;
-struct S_80038708_0;
-struct S_800389B4_0;
 struct S_80042BDC;
 
 /* advance_message_on_confirm_flag.c */
-void advance_message_on_confirm_flag(struct S_80038588_0 *object);
+void advance_message_on_confirm_flag(MessageWindow *window);
 
 /* advance_message_on_flag.c */
-void advance_message_on_flag(struct S_80038478_0 *object);
+void advance_message_on_flag(MessageWindow *window);
 
 /* advance_message_on_input_flag.c */
-void advance_message_on_input_flag(struct S_800385E8_0 *object);
+void advance_message_on_input_flag(MessageWindow *window);
 
 /* advance_message_on_ready_flag.c */
-void advance_message_on_ready_flag(struct S_80038648_0 *object);
+void advance_message_on_ready_flag(MessageWindow *window);
 
 /* advance_message_when_voice_idle.c */
-void advance_message_when_voice_idle(struct S_800389B4_0 *context);
+void advance_message_when_voice_idle(MessageWindow *window);
 
 /* choose_message_wait_handler.c */
 void choose_message_wait_handler(MessageWindow *window);
@@ -143,7 +135,7 @@ void mes_skip_disable_set(s8 skip_disabled);
 void *ms_mot_accpt_ow(u8 object_index);
 
 /* play_message_advance_sound.c */
-void play_message_advance_sound(Rec_func_800384A8_arg0 *state);
+void play_message_advance_sound(MessageWindow *window);
 
 /* process_message_control_bytes.c */
 void process_message_control_bytes(MessageWindow *window);
@@ -158,7 +150,7 @@ void run_message_opcode_handler(MessageWindow *window);
 void run_message_table_handler(MessageWindow *window);
 
 /* run_indexed_handler_and_set_next.c */
-void run_indexed_handler_and_set_next(struct S_80038708_0 *record);
+void run_indexed_handler_and_set_next(MessageWindow *window);
 
 /* scroll_message_rows.c */
 void scroll_message_rows(MessageWindow *window);
@@ -188,13 +180,13 @@ void wait_message_entry_ready(MessageWindow *window);
 void wait_message_motion_accept(MessageWindow *window);
 
 /* wait_message_resident_bit.c */
-void wait_message_resident_bit(struct S_80038394_0 *object);
+void wait_message_resident_bit(MessageWindow *window);
 
 /* wait_message_voice_busy.c */
-void wait_message_voice_busy(Rec_func_800384A8_arg0 *state);
+void wait_message_voice_busy(MessageWindow *window);
 
 /* wait_message_voice_idle.c */
-void wait_message_voice_idle(Rec_func_800384A8_arg0 *object);
+void wait_message_voice_idle(MessageWindow *window);
 
 /* Data declarations. */
 extern MessageWindow *current_message_window_state;

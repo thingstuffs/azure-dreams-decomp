@@ -12,6 +12,7 @@
 #include "shared/object_flags.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
@@ -232,11 +233,7 @@ typedef struct AlignedOffsetPair {
 } AlignedOffsetPair;
 
 typedef struct Actor33 {
-    EntityRec *entity;
-    void *trigger_flags;
-    u8 pad08;
-    u8 spell_variant;
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad0C[0x6C];
     s16 target_y;
     u8 flags7A;
@@ -262,7 +259,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
 {
     SVECTOR position_delta;
     PackedOffsets offsets;
-    EntityRec *entity;
+    ActorRecord *entity;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_motion;
     s32 state;
@@ -270,10 +267,10 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
     u16 timer;
     ObjectPosition *linked_pos;
 
-    entity = actor->entity;
+    entity = actor->spell.caster;
     offsets = dungeon_18f4800_offsets;
     timer = actor->timer82;
-    state = actor->state;
+    state = actor->spell.phase;
     owner = NODE_HEADER(entity);
     owner_motion = owner->position;
     timer++;
@@ -290,7 +287,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             direction_bits = (u16)entity->facing;
             actor_effect_particle_update_flag[0] = 1;
             actor->direction = (direction_bits >> 9) & 7;
-            actor->state++;
+            actor->spell.phase++;
         }
     case 1:
         if (get_sprite_attachment_vector(owner->sprite->source, owner->sprite, &position_delta, 0) == 0 &&
@@ -309,12 +306,12 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
                 motion->z.w.i -= 0x40;
             }
         }
-        if (!(*(u16 *)actor->trigger_flags & 0x80)) {
+        if (!(*actor->spell.context & 0x80)) {
             return;
         }
         {
-            void *callback_owner;
-            callback_owner = (u8 *)actor - 0x20;
+            ObjectNodeHeader *callback_owner;
+            callback_owner = NODE_HEADER(actor);
             if (!(actor->flags7A & 4)) {
                 register_node(callback_owner, project_sprite_chain);
                 render->tpage_abr = 0x40;
@@ -331,7 +328,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             linked_pos = NODE_HEADER(entity->target)->position;
             actor->target_y = linked_pos->z.w.i - 0x40;
         } else {
-            actor->target_y = (u16)entity->unk_88 - 0x50;
+            actor->target_y = (u16)entity->ground_height - 0x50;
         }
         {
             SpriteFrameState *aux;
@@ -342,10 +339,10 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             actor->target_z = aux->tile_y + dir_step_y[actor->direction];
             {
                 s32 aux_coord;
-                distance = entity->unk_72;
+                distance = entity->target_tile_x;
                 aux_coord = aux->tile_x;
                 if (distance == aux_coord) {
-                    distance = entity->unk_73;
+                    distance = entity->target_tile_y;
                     aux_coord = aux->tile_y;
                 }
                 distance -= aux_coord;
@@ -362,7 +359,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         }
         motion->velocity_z.v = ((actor->target_y << 16) - motion->z.v) / actor->countdown;
         actor->timer82 = 0;
-        actor->state++;
+        actor->spell.phase++;
         return;
 
     case 2:
@@ -385,7 +382,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
                 SpriteFrameState *task_render;
                 task_body = NODE_BODY(task);
                 task_body->ticks_left = 0x10;
-                task->update_callback = (void *)fade_and_rotate_timed_effect;
+                task->update_callback = fade_and_rotate_timed_effect;
                 register_node(task, project_sprite_chain);
                 task_render = task->sprite;
                 task_render->tpage_abr = 0x40;
@@ -424,14 +421,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
                     actor->color_step = 2;
                     actor->accel = 400;
                     actor->timer84 = 0;
-                    actor->state++;
+                    actor->spell.phase++;
                     render->depth_bias = 100;
                     play_sound_if_enabled(sound_id);
                     return;
                 }
 state1_cleanup:
                 unlink_node(NODE_HEADER(actor));
-                actor->state = 6;
+                actor->spell.phase = 6;
                 actor->timer84 = 0;
                 actor->timer82 = 0;
                 return;
@@ -491,7 +488,7 @@ state1_cleanup:
             if (actor->timer84 >= 81) {
                 actor->timer84 = 0;
                 actor->timer82 = 0;
-                actor->state++;
+                actor->spell.phase++;
             }
             do {
                 particle_count++;
@@ -530,13 +527,13 @@ state1_cleanup:
             s32 effect_type;
             s32 room_id;
             actor->timer84 = 40;
-            actor->state++;
-            if (try_trigger_target_record_effect((ActorRecord *)entity->target, 4, entity) == 0) {
+            actor->spell.phase++;
+            if (try_trigger_target_record_effect(entity->target, 4, entity) == 0) {
                 s32 effect_kind;
                 effect_kind = (generate_random_value() & 3) + 4;
-                effect_type = (actor->spell_variant >> 2) + effect_kind;
+                effect_type = (actor->spell.variant >> 2) + effect_kind;
                 room_id = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                try_apply_blind_effect((ActorRecord *)entity->target, room_id, effect_type);
+                try_apply_blind_effect(entity->target, room_id, effect_type);
                 return;
             }
         }
@@ -557,7 +554,7 @@ state1_cleanup:
         if (actor->timer84 <= 0) {
             actor->timer84 = 0;
             actor->timer82 = 0;
-            actor->state++;
+            actor->spell.phase++;
             return;
         }
         return;

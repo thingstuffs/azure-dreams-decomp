@@ -39,13 +39,13 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     u32 elapsed;
 
     elapsed = (u16)ctrl->timer;
-    state = ctrl->state;
-    root = ctrl->root;
+    state = ctrl->spell.phase;
+    root = ctrl->spell.caster;
     ctrl->timer = elapsed + 1;
     switch (state) {
     case 0:
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         ctrl->angle = ((u16)root->facing >> 9) & 7;
         index = 7;
         do {
@@ -74,7 +74,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         } else {
             motion->z.w.i = origin_z - 64;
         }
-        if (!(*ctrl->flags & 0x80)) {
+        if (!(*ctrl->spell.context & 0x80)) {
             break;
         }
 
@@ -181,7 +181,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             ctrl->cell_y = target_cell_y[0];
         }
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         break;
 
     case 2:
@@ -193,7 +193,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             break;
         }
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         {
             index = 7;
             do {
@@ -211,7 +211,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         }
         child_update = advance_expanding_spiral;
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         {
             do {
                 if (ctrl->children[index] != 0) {
@@ -226,9 +226,9 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         if (ctrl->timer < 17) {
             break;
         }
-        func_80024060(ctrl->cell_x, ctrl->cell_y, root, ctrl->kind);
+        func_80024060(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         {
             u32 displaced_child_address;
             u8 *global_page;

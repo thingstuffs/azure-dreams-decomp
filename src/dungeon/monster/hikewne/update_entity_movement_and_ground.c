@@ -134,14 +134,14 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             } else {
                 if (!(sprite->flags & 0x40)) {
                     if (sprite->frameTable == hikewne_direction_frames) {
-                        if (*(u16 *)&sprite->frame_index == 0x100) {
+                        if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                             entity->unk_9E = 0;
                         }
                         bob_tick = entity->unk_9E++;
                         signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                         bob_angle = signed_tick * 0xE3;
                         entity->unk_A0.value = rsin(bob_angle) << 7;
-                        if (*(u16 *)&sprite->frame_index == 0x103) {
+                        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                             (sprite->frameTable) = hikewne_alt_direction_frames;
                             select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                                 + entity_state->facing + 0x100) >> 9) & 7], 0);
@@ -151,7 +151,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                         signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                         bob_angle = signed_tick * 0xE3;
                         entity->unk_A0.value = rsin(bob_angle) << 7;
-                        if (*(u16 *)&sprite->frame_index == 0x103) {
+                        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                             (sprite->frameTable) = hikewne_direction_frames;
                             select_sprite_entry(sprite, hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                                 + entity_state->facing + 0x100) >> 9) & 7], 0);
@@ -201,14 +201,14 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         } else {
             if (!(sprite->flags & 0x40)) {
                 if (sprite->frameTable == hikewne_direction_frames) {
-                    if (*(u16 *)&sprite->frame_index == 0x100) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
                         entity->unk_9E = 0;
                     }
                     bob_tick = entity->unk_9E++;
                     signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                     bob_angle = signed_tick * 0xE3;
                     entity->unk_A0.value = rsin(bob_angle) << 7;
-                    if (*(u16 *)&sprite->frame_index == 0x103) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_alt_direction_frames;
                         select_sprite_entry(sprite, hikewne_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                             + entity_state->facing + 0x100) >> 9) & 7], 0);
@@ -218,7 +218,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     signed_tick = (s32)((u32)bob_tick << 16) >> 16;
                     bob_angle = signed_tick * 0xE3;
                     entity->unk_A0.value = rsin(bob_angle) << 7;
-                    if (*(u16 *)&sprite->frame_index == 0x103) {
+                    if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_direction_frames;
                         select_sprite_entry(sprite, hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle
                             + entity_state->facing + 0x100) >> 9) & 7], 0);

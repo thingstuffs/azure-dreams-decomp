@@ -8,7 +8,7 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
 
-s32 create_random_rotation_effect();
+void *create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction);
 s32 create_dimmed_copy_effect();
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */

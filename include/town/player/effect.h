@@ -8,8 +8,9 @@ struct SpriteFrameState;
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
+#include "shared/vector.h"
 
-struct S_800A58CC_2;
+
 
 /* create_colored_scaled_effect.c */
 void create_colored_scaled_effect(s32 object_id);
@@ -23,7 +24,7 @@ void fade_and_grow_effect(void *record, s32 unused, struct SpriteFrameState *eff
 /* initialize_effect_and_adjust_value_g01140.c */
 void initialize_effect_and_adjust_value(struct TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite);
 s32 compute_height_based_offset(ObjectPosition *state);
-void update_object_view_transition(struct S_800A58CC_2 *state_arg, ObjectPosition *object);
+void update_object_view_transition(struct TownPlayerRecord *state_arg, ObjectPosition *object);
 void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
 
@@ -32,15 +33,11 @@ void turn_entity_toward_target(struct TownPlayerRecord *entity, struct ObjectPos
 
 void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition *record, struct SpriteFrameState *sprite);
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} UnkStackData;
+typedef struct RadialSpreadPair {
+    IntVector3 first;
+    IntVector3 second;
+} RadialSpreadPair;
 
-extern UnkStackData radial_spawn_spread_extents;
+extern RadialSpreadPair radial_spawn_spread_extents;
 
 #endif

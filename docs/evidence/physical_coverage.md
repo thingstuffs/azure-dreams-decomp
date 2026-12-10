@@ -75,11 +75,12 @@ as `unclassed_bytes_in_verified_copies`. `--check` prints their combined
 count. The census merges overlapping copy evidence and intersects it with
 the unclassed partition. The result describes part of the unclassed total.
 
-## Zero fill, generated fill, compressed streams and copies of other ranges
+## Zero fill, generated fill, image lists, compressed streams and ranges equal to other ranges
 
 These classes come last in `CLASSES` and take only bytes that no other
-class owns. Zero fill, generated fill and compressed streams are evaluated
-before copies, so a copy's source can be one of them.
+class owns. Zero fill, generated fill, image command lists and compressed
+streams are evaluated before the equal-range (copy) classes, so the source range of a copy record can be one of
+them.
 
 **`zero_fill`.** A leftover map entry whose bytes are all zero. The rule is
 the check: the census reads every byte of the entry. In this tree the class
@@ -134,10 +135,47 @@ it.
 A run shorter than about 272 bytes that no known stream reaches can escape
 the probe.
 
+**`image_command_list`.** At 213 sector starts of the program files a list
+of 16-byte image commands, ended by a zero command, is kept (`image_lists`):
+191 lists name at least one encoded image that decodes as a complete stream
+filling the size the command gives (the same lists name the listed streams
+below), and 22 lists have no encoded image and name only raw images
+(command 5) and palette rows (commands 2, 7 and 8), every one within the
+bounds below, at least one of them a raw image. A list with an encoded image
+that does not decode is not kept. The class holds the command bytes, from
+the sector start to the end of the zero command's first word: 8,332 bytes
+that no earlier class owns (Town 5,620, Dungeon 2,712). The census parses the
+lists again on every run; nothing is stored. It checks the shape the image
+loader reads (`run_image_load_commands`) and the images it names, not that
+code reads that sector.
+
+**`image_list_source`.** The raw images and palette rows that a kept list
+names (`image_list_source`), with the extent its command gives: a raw image
+is width times height halfwords and its rectangle lies inside video memory;
+palette rows are 32 bytes per row at an even source, with a valid palette
+slot (the arithmetic `check_dungeon_graphics_payload` states for
+`run_image_load_commands`). The source lies after the list and the extent
+inside the file. The class takes 298,652 bytes that no earlier class owns
+(Dungeon 296,410, Town 2,242); it comes after the compressed streams, so an
+encoded image or a stream inside an extent keeps its own class. The extent
+is checked, the content is not interpreted, and no reader of these sectors
+is traced.
+
+Of the 22 lists without an encoded image, 18 lie at Dungeon +0x4E000 to
++0x9A800, one every nine sectors: each names one raw image of 16,384 bytes
+right after the list and 16 palette rows (512 bytes) right after the image;
+the remaining 1,500 bytes before the next list are named by no command and
+keep their classes. Two controls have the same shape: MAIN +0x226800, the
+list of the traced dispatch read (`dispatch_file_list_read`), names one raw
+image and palette rows; and the list at Dungeon +0xF800 names two raw images
+of 16,384 bytes whose extents start exactly where the two older menu streams
+start (the first stream's input is the whole extent). The other two lie in
+the Dungeon startup read.
+
 **`compressed_stream`.** `config/physical_census/compressed_streams.json`
-lists 283 streams in the game's compression format. They hold 1,007,332
-bytes, of which the class takes 883,371 that no earlier class owns: Town
-738,000, Dungeon 144,965 and MAIN 406.
+lists 262 streams in the game's compression format. They hold 1,602,325
+bytes, of which the class takes 1,500,949 that no earlier class owns: Town
+1,351,310, Dungeon 149,271 and MAIN 368.
 
 Each record gives the extent, the decoded size and the SHA-256 of the
 decoded output. The census decodes the extent with the tree's decoder
@@ -146,7 +184,8 @@ bytes, does not expand, stops before or after the end of its extent, or
 yields a different size or digest. Streams may not overlap one another.
 
 `--write-streams` derives the manifest from the bytes left unclassed after
-generated fill (run it after `--write-fill` and before `--write-copies`):
+generated fill and the image lists (run it after `--write-fill` and before
+`--write-copies`):
 
 1. It tries every byte offset of each file as a stream start with an empty
    history. The format has no header, so the decoder's grammar is the only
@@ -155,52 +194,104 @@ generated fill (run it after `--write-fill` and before `--write-copies`):
    so the scan is linear.
 2. Starts that end at the same place share one stream's tail; it keeps the
    earliest start for each end, with at least 64 output bytes.
-3. It keeps a stream whose input touches unclassed bytes, is at least
-   sixteen bytes long, has references in at least 5% of its tokens and
-   expands at least 1.2 times. Where two kept streams overlap, the longer
-   input is kept.
+3. Image command lists name further starts (`listed_streams`): at each
+   sector start, a list of 16-byte commands ended by a zero command, as
+   `run_image_load_commands` reads it. A command 1 source (an encoded
+   image) is a candidate when the decoder, given the image's size in bytes
+   (width times height times two, or width times height), consumes a
+   complete stream that fills it.
+4. It keeps a candidate whose input touches unclassed bytes and is at least
+   sixteen bytes long. A scanned stream (`scanned_stream_ok`) must also have
+   references in at least 5% of its tokens and expand at least 1.2 times,
+   or expand and be at least 1,024 bytes long, and its input must be at
+   least 128 bytes (`SCANNED_STREAM_MIN_SIZE`). A listed stream has no such
+   floor. Where two candidates overlap, a listed stream is kept before a
+   scanned one, then the longer input.
 
-The first manifest came from an earlier whole-disc survey with the same
-rules. The tree's scan reproduces all 186 of its streams and adds 97: the
-survey's selection had compared streams with the bytes left after copies,
-and these 97 lie wholly inside copy targets. The class checks that the
-bytes are a complete stream. It does not show that code reads the stream:
-the readers are not traced. A descriptor table in Town read by
-`load_indexed_resource_record` is the first lead.
+The 128-byte floor rests on a negative control that `--check` runs again on
+every check (`strict_parse_control`): the same scan, with the same
+acceptance but no floor, over the bytes with C of each file. Parses there
+are not streams. In this tree it accepts 860 parses inside bytes with C; the
+longest is 117 input bytes. `--check` prints both numbers as `NOTE
+stream_floor` and refuses a floor that does not exceed the longest parse. It
+also refuses a manifest stream under 128 bytes that no image command list
+names. The floor removed 68 scanned streams under 128 bytes (2,639 bytes);
+the census then took 2,582 fewer bytes as compressed streams, and with the
+copies derived again the unclassed total rose by 1,215 bytes. When the
+lists without an encoded image joined the list class, one scanned stream
+(16,415 bytes at Dungeon +0xF805) went: it began 31 bytes inside the list
+at +0xF800 and ended where the first older menu stream ends, so it touched
+no unclassed byte any more.
 
-**Copies.** `config/physical_census/copies.json` lists 1,904 copy records.
-Each record names a target extent, a source offset and the source's SHA-256.
-For each record the census checks:
+The 1,024-byte floor for streams that expand less than 1.2 times is part of
+the acceptance the control applies, so the control does not measure parses
+below it; what it re-derives is that no parse it accepts inside bytes with
+C reaches either floor. 65 streams (597,706 bytes) expand less than 1.2 times: 61
+are named by a list (6,911 bytes and longer) and four scanned ones (7,155 to
+13,789 bytes, decoding to 8,192, 8,194 or 16,384 bytes) rest on that floor.
+
+The earliest start of an end can take in bytes before the real start (a
+zero byte parses as a flag of eight literals). A list names the real start:
+32 streams of the earlier manifest ended where a listed stream ends but began
+1 to 2,110 bytes before it (27 of them 41 bytes or fewer), and one overlapped
+a listed stream; the listed streams replace them. 213 of the 262 streams
+are named by a list. A scanned stream that no list names can still hold
+such head bytes.
+
+25 short parses, 18 to 108 bytes long, lay inside image command lists and
+went when the list class took those bytes.
+
+The first manifest came from an earlier whole-disc survey with the 1.2
+rule. The class checks that the bytes are a complete stream. It does not
+show that code reads the stream: a list at a sector start is the shape the
+image loader reads, not a traced read of that sector.
+
+**Ranges equal to other ranges (copy records).** `config/physical_census/copies.json`
+lists 1,596 copy records. Each record names a target extent, a source offset
+and the source's SHA-256. What the census checks is equality of the two
+ranges; "source" and "target" name the two sides of a record, and a record
+makes no claim about which of the two was written first. For each record the
+census checks:
 
 - both extents lie inside their containers;
 - the copy is at least 16 bytes long;
-- the source comes before the target, by sorted container name and then
-  offset;
+- a source in the target's own container comes before the target;
+- a source that does not come before the target, by sorted container name
+  and then offset, lies in a checked class (C, or a class whose content or
+  extent is checked), never in unclassed bytes;
 - the source does not overlap the target;
 - the source is not itself a copy target;
 - every target byte equals the corresponding source byte, and the source
   digest matches.
 
-Because sources must come earlier and cannot be targets, every chain of
-copies ends at a range that is not a copy. The census then reads the
-source's owner and assigns the class:
+Because sources cannot be targets, every chain of copy records ends at a range
+that is not a copy. The census then reads the source's owner and assigns
+the class:
 
 | class | source | what it says | bytes |
 | --- | --- | --- | ---: |
-| `copy_of_checked_content` | C or a class whose content is checked | the bytes repeat checked content | 5,272 |
-| `copy_of_checked_extent` | a read transfer or another class whose extent is checked | the bytes repeat bytes a reader transfers; their content stays uninterpreted | 449,751 |
-| `repeated_block_copy` | unclassed bytes | the bytes are a later instance of an unclassed block | 239,249 |
+| `copy_of_checked_content` | C or a class whose content is checked | the bytes are equal to a checked range elsewhere on the disc (content checked) | 4,949 |
+| `copy_of_checked_extent` | a read transfer or another class whose extent is checked | the bytes are equal to a checked range elsewhere on the disc (its transfer or bounds checked); their content stays uninterpreted | 347,598 |
+| `repeated_block_copy` | unclassed bytes | the bytes are equal to an unclassed range earlier in the census order | 112,723 |
+
+The class names keep the word "copy" from the first manifest; the check
+behind them is equality, and the source of the first two classes may lie
+before or after the target on the disc.
 
 The census refuses a source that spans owners of different kinds or has a
 declared owner. A repeated block explains none of its first instance's
 content. First instances stay unclassed, and `--check` prints their size
-(91,608 bytes) under `NOTE first_instances`. "First" refers only to the
+(30,680 bytes) under `NOTE first_instances`. "First" refers only to the
 fixed order used here. It makes no claim about which copy was written first.
 
-By target and source container, the records cover: Town from Town 550,296
-bytes; Dungeon from Dungeon 121,433; Town from Dungeon 20,397; Town from
-MAIN 1,870; MAIN from MAIN 276. A class that later claims a target byte
-takes priority over the copy.
+By target and source container, the records cover: Town equal to Town
+192,819 bytes; Dungeon equal to Town 132,979; Dungeon equal to Dungeon
+106,872; Town equal to MAIN 12,380; Dungeon equal to MAIN 10,510; Town equal
+to Dungeon 9,434; MAIN equal to MAIN 276. Of the Dungeon bytes equal to Town, 13,598 lie in Dungeon
++0x4E000..+0x9C000; 13,510 of them equal Town at the same offsets, as the
+stale Town copy before that block does. In that block the 18 lists and their
+raw images and palette rows hold 286,858 bytes; 706 bytes stay unclassed. A class that later claims a target byte
+takes priority over the copy record.
 
 `--write-copies` derives the manifest from the classes as they stand before
 copies. Run it after `--write-fill` and after any change to the stream list.
@@ -208,11 +299,14 @@ copies. Run it after `--write-fill` and after any change to the stream list.
 1. It indexes 32-byte windows of all five files at a 32-byte stride, leaving
    out windows with fewer than 12 distinct values, because fill matches
    anywhere.
-2. It probes every unclassed offset, extends each hit in both directions and
-   keeps the longest hit whose source comes earlier.
-3. It maps each source that lies inside an earlier target to that target's
-   own source.
-4. It splits each source by owner and drops pieces under 16 bytes and
+2. It first probes every unclassed offset for sources in a later container,
+   extends each hit in both directions, keeps the longest and of it only the
+   pieces whose source is checked.
+3. It then probes the unclassed offsets those pieces leave and keeps the
+   longest hit whose source comes earlier.
+4. It maps each source that lies inside a target of either step to that
+   target's own source.
+5. It splits each source by owner and drops pieces under 16 bytes and
    pieces with a declared source.
 
 Regenerate the manifests after a change to ownership, in this order:

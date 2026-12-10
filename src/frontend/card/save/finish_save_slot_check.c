@@ -6,25 +6,24 @@
 #include "frontend/card/save.h"
 #include "frontend/card/server_aliases.h"
 
-// Selects the next callback based on the operation result and clears the context's state field.
-void finish_save_slot_check(void *context_arg)
+// Selects the next callback based on the operation result and clears the operation's state field.
+void finish_save_slot_check(CardSaveOperationBody *operation)
 {
-    CardSaveOperationBody *context = context_arg;
     void (*next_callback)();
     ObjectNodeHeader *object_base;
     s32 operation_result;
 
-    operation_result = read_and_update_indexed_record(context->entry_index, 0x80010000);
-    object_base = NODE_HEADER(context);
+    operation_result = read_and_update_indexed_record(operation->entry_index, 0x80010000);
+    object_base = NODE_HEADER(operation);
     if (operation_result == 0) {
-        context->completion_callback = handle_object_menu_input;
+        operation->completion_callback = handle_object_menu_input;
         card_dev_show_load_failure_notice(object_base);
         next_callback = install_pending_completion_callback;
     } else {
         card_dev_no_op_save(0x80010000);
         next_callback = set_object_state_and_select_action;
     }
-    (NODE_HEADER(context))->update_callback = next_callback;
+    (NODE_HEADER(operation))->update_callback = next_callback;
     reset_card_selection_state();
-    context->state = 0;
+    operation->state = 0;
 }

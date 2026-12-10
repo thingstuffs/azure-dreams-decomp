@@ -17,7 +17,7 @@
 #define NULL 0
 #endif
 
-extern void * create_offset_sprite_object_with_z();
+extern void * create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source);
 
 
 /* Creates six linked effects at an offset from the origin and initializes their points. */

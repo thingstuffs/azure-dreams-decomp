@@ -91,7 +91,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-extern ActorCallback actor_brightness_callbacks[];
-extern ActorCallback actor_facing_callbacks[];
+extern ActorActionHandler actor_brightness_callbacks[];
+extern ActorActionHandler actor_facing_callbacks[];
 
 #endif

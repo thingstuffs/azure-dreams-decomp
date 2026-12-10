@@ -5,8 +5,6 @@
 #include "engine/entity.h"
 #include "engine/util.h"
 
-typedef struct S_800422DC_Self S_800422DC_Self;
-
 /* "other" object read/prepped by this function (source of the field copy). */
 typedef struct S_800422DC_Other {
     u8  pad0[0x13];
@@ -22,7 +20,7 @@ typedef struct S_800422DC_Other {
 } S_800422DC_Other;
 
 /* Prepare source slot state and copy it into a snapshot with resolved slot indices. */
-void build_entity_slot_snapshot(S_800422DC_Self *snapshot, S_800422DC_Other *source)
+void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, S_800422DC_Other *source)
 {
     clear_slots_of_type(source, 0x1A);
     take_status_slot_value(source, 0x1B);

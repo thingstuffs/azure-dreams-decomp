@@ -308,13 +308,12 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *targe
 }
 
 /* Processes both modes and sets completion flags on countdown expiry or an override. */
-void update_spiral_spawner(void *state)
+void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
 {
-    SpiralingEffectObjectBody *effect_state = state;
-    u8 * object_addr;
+    ObjectNodeHeader *object_addr;
     u16 countdown;
     u16 *counter_base = spiral_effect_active_count;
-    object_addr = (u8 *)state - 0x20;
+    object_addr = NODE_HEADER(effect_state);
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
         primary_actor_record->target, (counter_base[0]++, 0));
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
@@ -322,7 +321,7 @@ void update_spiral_spawner(void *state)
     countdown = effect_state->frames_left - 1;
     effect_state->frames_left = countdown;
     if ((((s16) countdown) < 0) || (spiral_effect_stop_flag != 0)) {
-        *((u16 *) (((u8 *) state) - 2)) = (*((u16 *) (((u8 *) state) - 2))) | NODE_REMOVE;
+        NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

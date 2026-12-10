@@ -167,7 +167,7 @@ check_falling:
             - 0x20);
         position->unk_08.at00u.v = 0;
 mark_removed:
-        NODE_HEADER(motion)->flags = (u16) (NODE_HEADER(motion)->flags | 0x8000);
+        NODE_HEADER(motion)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     } while (object->flags & 0x8000);

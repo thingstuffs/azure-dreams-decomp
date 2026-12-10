@@ -22,8 +22,8 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     u16 angle;
     u16 flags;
 
-    angle = (orientation->facing.u + 0x2000) & 0xFFF;
-    orientation->facing.u = angle;
+    angle = (orientation->facing + 0x2000) & 0xFFF;
+    orientation->facing = angle;
     angle_sector = (s32)(g_game_work.view.camera_rotation.parts.viewAngle + angle + 0x100) >> 9;
     direction = angle_sector & 7;
     if (record->flags & 0x6000) {

@@ -16,12 +16,10 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
+#include "dungeon/effect/spell_effect.h"
 
 typedef struct S_func_818DA800_1 {
-    void *unk_00;
-    void *unk_04;
-    u8 pad_08[2];
-    u16 unk_0A;
+    SpellEffectHeader spell;
     u8 pad_0C[0x44];
     s16 unk_50;
     u16 unk_52;
@@ -48,10 +46,6 @@ typedef struct S_func_818DA800_9 {
     void *unk_04;
 } S_func_818DA800_9;
 
-typedef struct S_func_818DA800_11 {
-    u8 pad_00[2];
-    u16 unk_02;
-} S_func_818DA800_11;
 
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
@@ -74,17 +68,17 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     s32 phase;
     s32 tile_coord;
 
-    actor = effect_state->unk_00;
+    actor = effect_state->spell.caster;
     timer = effect_state->unk_50;
     timer -= 1;
-    phase = (s16)effect_state->unk_0A;
+    phase = effect_state->spell.phase;
     actor_data = NODE_HEADER(actor)->sprite;
     effect_state->unk_50 = timer;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
     case 0:
-    if ((((u16 *)effect_state->unk_04)[0] & 0x80) == 0) {
+    if ((effect_state->spell.context[0] & 0x80) == 0) {
         break;
     }
     {
@@ -127,7 +121,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     motion->velocity_z.v = motion->velocity_z.v /
         effect_state->unk_50;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    effect_state->unk_0A++;
+    effect_state->spell.phase++;
     break;
 
     case 1:
@@ -224,7 +218,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
         }
     }
     effect_state->unk_50 = 10;
-    effect_state->unk_0A++;
+    effect_state->spell.phase++;
     break;
 
     case 2:
@@ -233,11 +227,11 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     }
     if (actor->target == 0) {
         effect_state->unk_50 = 8;
-        effect_state->unk_0A = 5;
+        effect_state->spell.phase = 5;
         break;
     }
     effect_state->unk_50 = 20;
-    effect_state->unk_0A++;
+    effect_state->spell.phase++;
     break;
 
     case 3:
@@ -253,7 +247,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
             2);
     }
     effect_state->unk_50 = 10;
-    effect_state->unk_0A++;
+    effect_state->spell.phase++;
     break;
 
     case 4:
@@ -261,7 +255,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
         break;
     }
     effect_state->unk_50 = 4;
-    effect_state->unk_0A++;
+    effect_state->spell.phase++;
     break;
 
     case 5:
@@ -270,7 +264,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     } else {
         if (effect_state->unk_50 <= 0) {
             g_dungeon_status.active_actor = 0;
-            ((S_func_818DA800_11 *)((u8 *)effect_state - 4))->unk_02 |= 0x8000;
+            NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             break;
         }

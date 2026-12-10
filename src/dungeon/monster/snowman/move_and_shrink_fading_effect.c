@@ -2032,7 +2032,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                     ActorRecord *current = actor;
                     if ((u32)(current->species - 0x33) < 4U) {
                         u16 angle;
-                        R10_8017442C_OffsetPair *offset;
+                        Resource10DirectionOffset *offset;
 
                         current->hp = 0;
                         current->hp_delta = -1;
@@ -2044,7 +2044,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                         play_sound_if_enabled(target_y);
 
                         angle = owner->facing;
-                        offset = (R10_8017442C_OffsetPair *)((u8 *)&offsets +
+                        offset = (Resource10DirectionOffset *)((u8 *)&offsets +
                             (((s16)angle >> 7) & 0x1C));
                         spawn_radial_particle_burst((s16)((s16)(position->x.w.i + (offset->x * 32))),(s16)((s16)(position->y.w.i +
                                   ((s32)(offset->y << 16) >> 11))),(s16)((s16)(position->z.w.i - 0x20)),(s16)(owner->flags14),
@@ -2376,7 +2376,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
     s32 jitter;
     s32 coordinate;
     s32 x_offset;
-    R10_80174F24_S_func_80AF3724_2 *direction_entry;
+    Resource10DirectionOffset *direction_entry;
     ObjectNodeHeader *object;
     RandomizedOscillatingEffectBody *state;
     ObjectPosition *transform;
@@ -2416,12 +2416,12 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         coordinate += jitter;
         transform->z.w.i = coordinate;
 
-        direction_entry = (R10_80174F24_S_func_80AF3724_2 *)&directions;
-        direction.x = ((R10_80174F24_S_func_80AF3724_2 *)((u8 *)direction_entry +
-            (((state->heading - 0x400) >> 7) & 0x1C)))->unk_00;
-        direction_entry = (R10_80174F24_S_func_80AF3724_2 *)((u8 *)direction_entry +
+        direction_entry = (Resource10DirectionOffset *)&directions;
+        direction.x = ((Resource10DirectionOffset *)((u8 *)direction_entry +
+            (((state->heading - 0x400) >> 7) & 0x1C)))->x;
+        direction_entry = (Resource10DirectionOffset *)((u8 *)direction_entry +
             (((state->heading - 0x400) >> 7) & 0x1C));
-        direction.y = direction_entry->unk_02;
+        direction.y = direction_entry->y;
         x_offset = direction.x << 19;
         transform->velocity_x.v = x_offset;
         transform->velocity_y.v = direction.y << 19;

@@ -29,7 +29,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         actor->unk_AC &= ~1;
     }
 
-    state = ((Rec_D_80082D58 *)actor)->unk_68;
+    state = actor->phase;
     glide_state = 0x31;
     glide_state = 0x31;
     switch (state) {

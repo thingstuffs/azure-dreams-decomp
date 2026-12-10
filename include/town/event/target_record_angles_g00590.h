@@ -11,19 +11,10 @@ struct ObjectPosition;
 #include "shared/vector.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
+#include "town/event/mesh_quad_transform_g00591.h"
 
-typedef struct {
-    u8 pad0[8];
-    s16 field8;
-    s16 fieldA;
-    u8 padC[4];
-    s32 field10;
-    s32 field14;
-    s32 field18;
-} TownRecord;
-
-extern TownRecord town_event_half_scale_mesh;
-extern TownRecord town_event_full_scale_mesh;
+extern MeshQuadRecord town_event_half_scale_mesh;
+extern MeshQuadRecord town_event_full_scale_mesh;
 
 
 extern Fixed1616 town_motion_offset_position[3];

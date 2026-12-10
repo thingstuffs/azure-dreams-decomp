@@ -13,7 +13,6 @@ struct TownObjectRecord;
 #include "shared/dungeon_delay_views.h"
 #include "shared/entity.h"
 
-struct S_800CC070_1;
 
 /* advance_bounded_motion.c */
 void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *context, s32 check_param);
@@ -60,10 +59,10 @@ void approach_person_sample(TownObjectRecord *state, struct S_800AB5C0_1 *coords
 void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *position);
 
 /* set_initial_jump_velocity.c */
-void set_initial_jump_velocity(TownObjectRecord *jump_state, struct S_800CC070_1 *body, struct SpriteFrameState *sprite);
+void set_initial_jump_velocity(TownObjectRecord *jump_state, struct ObjectPosition *body, struct SpriteFrameState *sprite);
 
 /* update_jump_motion.c */
-void update_jump_motion(TownObjectRecord *actor, struct S_800CC070_1 *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
+void update_jump_motion(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
 /* update_spin_vertical_motion_and_bounces.c */
 void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *context);

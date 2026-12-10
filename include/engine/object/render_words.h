@@ -1,5 +1,3 @@
-#include "records/Rec_func_80036210_arg0.h"
-
 #ifndef SLUS_RENDER_WORDS_H
 #define SLUS_RENDER_WORDS_H
 
@@ -26,17 +24,13 @@ typedef struct S_80035888_6 {
 } S_80035888_6;
 
 
-extern void prepend_embedded_object_node(void *, void *);
 
 struct WindowRenderPrefix;
-extern s32 draw_linked_sprite_nodes(struct WindowRenderPrefix *first_node, struct ObjectPosition *first_transform, struct SpriteFrameState *first_context);
 extern void func_80037714(void);
 
 extern u8 attached_node_default_parameters[12];
 extern s16 attached_node_variant_data[];
 extern u8 attached_node_default_render_data[12];
-extern s32 attached_node_initial_word_14;
-extern s32 attached_node_initial_word_18;
 
 /* Initializes a list node with callbacks, attached objects, and rendering state. */
 

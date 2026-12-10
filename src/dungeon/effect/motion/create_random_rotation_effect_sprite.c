@@ -8,8 +8,8 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/spell_effect.h"
 #include "slus.h"
+#include "engine/node/registration.h"
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Creates an object with the given owner, position, and a randomized rotation. */
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position)

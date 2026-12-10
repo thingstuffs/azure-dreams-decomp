@@ -14,7 +14,7 @@ struct Func80035C80Object {
     u8 pad4C[4];
     u8 field50;
     u8 pad51[0x17];
-    void (*field68)(struct Rec_func_80036210_arg0 *, WindowExtentEntry *);
+    void (*field68)(struct AttachedMessageWindowBody *, WindowExtentEntry *);
     u8 pad6C[8];
     u8 *owner;
     u8 watched_value;

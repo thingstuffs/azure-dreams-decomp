@@ -7,20 +7,20 @@
 struct S_80035ABC_0;
 typedef struct S_80035ABC_0 WindowExtentEntry;
 struct S_80035C44_0;
-struct Rec_func_80036210_arg0;
+struct AttachedMessageWindowBody;
 struct S_80036988_0;
-struct S_80036988_1;
+struct MessageWindow;
 
 /* copy_window_offset_rectangle.c */
-void copy_window_offset_rectangle(struct S_80036988_0 *destination, struct S_80036988_1 *source);
+void copy_window_offset_rectangle(struct S_80036988_0 *destination, struct MessageWindow *source);
 
 /* grow_window_extent_to_limit.c */
-void grow_window_extent_to_limit(struct Rec_func_80036210_arg0 *state, struct S_80035C44_0 *progress);
+void grow_window_extent_to_limit(struct AttachedMessageWindowBody *window, struct S_80035C44_0 *progress);
 
 /* queue_window_texture_draw_mode.c */
 void queue_window_texture_draw_mode(s32 ot_index);
 
 /* shrink_window_extent_to_minimum.c */
-void shrink_window_extent_to_minimum(struct Rec_func_80036210_arg0 *state, struct S_80035ABC_0 *entry);
+void shrink_window_extent_to_minimum(struct AttachedMessageWindowBody *window, struct S_80035ABC_0 *entry);
 
 #endif

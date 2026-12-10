@@ -68,8 +68,8 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
                 return;
             }
         }
-        state->owner.fade->value_14 = 0;
-        state->owner.fade->flags = state->owner.fade->flags + 1;
+        state->owner->child2 = 0;
+        state->owner->finished = state->owner->finished + 1;
         NODE_HEADER(state)->flags |= 0x8000;
         flags = ((u32)object_flag_block.flags);
         flags |= 0x8000;
@@ -81,8 +81,8 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
         visual->color.c.b = 0;
         visual->color.c.g = 0;
         visual->color.c.r = 0;
-        state->owner.fade->value_14 = 0;
-        state->owner.fade->flags = state->owner.fade->flags + 1;
+        state->owner->child2 = 0;
+        state->owner->finished = state->owner->finished + 1;
         NODE_HEADER(state)->flags |= 0x8000;
         flags = ((u32)object_flag_block.flags);
         flags |= 0x8000;

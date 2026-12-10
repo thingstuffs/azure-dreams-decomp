@@ -4,7 +4,7 @@
 /* func_80024BB4 is a second placed copy of init_card_choice_templates (same
  * bytes, entry, block, vector); that name binds to the copy at its home, so the
  * call keeps the address.  func_80024ACC is an unregistered code region. */
-extern void func_80024BB4(CardDisplayNode *entry, CardDisplayBlock *block, DisplayPositionWords *vector);
+extern void func_80024BB4(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 /* Store the selection, link the panel's heading templates, and lay out its display. */
 void init_card_file_list_panel(CardFileListPanel *panel, ObjectNodeHeader *parent)

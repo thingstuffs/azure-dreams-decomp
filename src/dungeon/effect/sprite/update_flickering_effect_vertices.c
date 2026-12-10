@@ -78,7 +78,7 @@ void run_ground_trail_projectile(void *state, ObjectPosition *motion, void *sour
         search_mode = start_y << 0x10;
         tile_data = actor_data;
         end_x = tile_data->tile_x;
-        target = (ActorRecord *)scan_actor_along_heading(actor, end_x, tile_data->tile_y,
+        target = scan_actor_along_heading(actor, end_x, tile_data->tile_y,
                                                     actor->facing, search_mode >> 0x10);
     }
     actor->target = target;

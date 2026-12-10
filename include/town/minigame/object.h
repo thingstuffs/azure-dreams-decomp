@@ -30,13 +30,17 @@ typedef struct ObjectStatePositionObject {
     /* 0x6C */ s16 countdown;
 } ObjectStatePositionObject;
 
-/* Body that tracks a minigame transition's controller, linked object, and mode. */
+struct TownEffect;
+
+/* Body of a casino payout digit node: initialize_casino_minigame allocates three, stores each in
+ * the display root (TownEffect.digit_nodes) and installs update_minigame_transition. */
 typedef struct MinigameTransitionObject {
     /* 0x00 */ s16 state;
     /* 0x02 */ u8 pad_02[2];
-    /* 0x04 */ void *object;
-    /* 0x08 */ u8 pad_08[0x4C];
-    /* 0x54 */ s16 mode;
+    /* 0x04 */ struct TownEffect *owner; /* the display root */
+    /* 0x08 */ u8 mode_record[0x48]; /* scene node record of init_scene_node_mode_3 */
+    /* 0x50 */ void *callback_data;
+    /* 0x54 */ s16 index; /* selects the digit's mesh and screen column */
 } MinigameTransitionObject;
 
 /* Body for the minigame text value and its initialized display fields. */
@@ -149,7 +153,8 @@ void retire_node_when_value_clears(GymSpriteObject *record);
 void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion);
 
 /* update_object_movement_proximity_reactions.c */
-void update_object_movement_proximity_reactions(void *state_data, void *position_data, void *sprite_data);
+struct TakoProjectileBody;
+void update_object_movement_proximity_reactions(struct TakoProjectileBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 D_800200B4[];
 extern u8 proximity_reaction_negative_y_sprite_source[];

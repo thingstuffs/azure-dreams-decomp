@@ -14,7 +14,7 @@
 #include "dungeon/monster/golem.h"
 #include "sdk/libgte.h"
 
-extern void golem_action_continuation_address();
+extern void golem_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Advance the actor's hop to its tile and finish the motion when its timer expires. */
 void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)

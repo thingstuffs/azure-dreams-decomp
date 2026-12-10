@@ -5,6 +5,6 @@
 #include "frontend/libcard/message.h"
 
 /* Draw callback of the card menu nodes: forward the node body and sprite to draw_tinted_node_sprites_scratch. */
-s16 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, CardDisplayNode *node) {
+s16 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, MenuDisplayNode *node) {
     return draw_tinted_node_sprites_scratch(body, unused_arg, node);
 }

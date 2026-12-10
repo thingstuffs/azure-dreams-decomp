@@ -28,7 +28,7 @@ void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed) {
 }
 
 /* Transform and queue mesh quads with randomized vertex colors. */
-void transform_and_queue_mesh_quads(S_func_800AC9AC_0 *mesh, Fixed1616 origin[3])
+void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
 {
     SpriteLinkedScratch *scratch;
     GpuContext *initial_state;
@@ -48,11 +48,11 @@ void transform_and_queue_mesh_quads(S_func_800AC9AC_0 *mesh, Fixed1616 origin[3]
     u32 address_mask;
     u32 length_mask;
 
-    quad_indices = mesh->unk_04;
+    quad_indices = mesh->quad_indices;
     vertices = mesh->vertices;
     render_state_ptr = &g_game_work;
     initial_state = render_state_ptr->draw_buffer;
-    color_masks = mesh->unk_20;
+    color_masks = mesh->color_masks;
     scratch = LINKED_SPRITE_SCRATCH;
     scratch->ordering_table = &initial_state->orderTag[GPU_ORDER_DEPTH_BASE];
 

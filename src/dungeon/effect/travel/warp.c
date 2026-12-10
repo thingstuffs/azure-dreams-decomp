@@ -159,21 +159,6 @@ void run_warp_effect_sequence(EventState *event) {
 #include "dungeon/effect/travel/warp_phase_effect.h"
 
 
-typedef struct S_819ACB28_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} S_819ACB28_1;   /* data_ptr in advance_effect_phases */
-
-   /* offsets in advance_effect_phases */
-
-typedef struct S_819ACB28_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_819ACB28_5;   /* source_node in advance_effect_phases */
-
 /* Follows the source sprite's offset and spawns the nine warp trail sprites, then brightens and fades
    the effect. */
 void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite)
@@ -181,25 +166,25 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
     s16 mode;
     u16 mode_value;
     ObjectPosition *offsets;
-    S_819ACB28_1 *data_ptr;
+    SpriteFrameState *data_ptr;
 
     warp_effect_counters[0] = warp_effect_counters[0] + 1;
     mode = object->phase;
     mode_value = (u16)object->phase;
 
     if (mode == 0) {
-        data_ptr = ((S_819ACB28_5 *)object->source_node_address)->unk_0C;
+        data_ptr = ((ObjectNodeHeader *)object->source_node_address)->sprite;
         if (object->initialized == 0) {
-            if (resolve_record_orientation_or_fallback(data_ptr->unk_08, data_ptr,
+            if (resolve_record_orientation_or_fallback(data_ptr->source, data_ptr,
                               &object->offset_x, 0) == 0) {
-                if (data_ptr->unk_14 & 0x8000) {
+                if (data_ptr->flags & 0x8000) {
                     object->offset_z = -0x40;
                 }
             }
             object->initialized = 1;
         }
 
-        offsets = ((S_819ACB28_5 *)object->source_node_address)->unk_08;
+        offsets = ((ObjectNodeHeader *)object->source_node_address)->position;
         record->x.w.i =
             offsets->x.w.i + object->offset_x;
         record->y.w.i =
@@ -684,19 +669,6 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 #include "m2c_compat.h"
 
 
-typedef struct S_819AD81C_3 {
-    u8 pad_00[0x34];
-    s16 unk_34;
-    u8 pad_36[0x26];
-    void *unk_5C;
-    u8 pad_60[0x28];
-    s16 unk_88;
-} S_819AD81C_3;   /* node in func_819AD81C */
-
-   /* info in func_819AD81C */
-
-   /* link in func_819AD81C */
-
 s32 rsin();
 s32 rcos();
 void PushMatrix();
@@ -741,6 +713,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
     u16 saved_x;
     u16 saved_y;
     ActorRecord *node;
+    LinkedWarpProjectileBody *linked_body;
     ObjectNodeHeader *attached;
     ObjectPosition *attached_position;
     SpriteFrameState *info;
@@ -880,7 +853,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         sprite->offset_x = info->offset_x;
         sprite->color.word = info->color.word;
         want_kind = warp_piece_attachment_kinds[entity->piece_index];
-        node = NODE_BODY(attached);
+        linked_body = NODE_BODY(attached);
         if ((want_kind >= 0) && (info->frame_index == want_kind)) {
             PushMatrix(attached);
             set_effect_gte_matrix(&entity->animation_state, motion, sprite);
@@ -892,10 +865,10 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             warp_params.unk2 = (u16) motion->velocity_x.v;
             warp_params.unk6 = (u16) motion->velocity_y.v;
             warp_params.unkA = (u16) motion->velocity_z.v;
-            warp_params.unkC = rcos(((S_819AD81C_3 *)node)->unk_34) * 0x10;
-            warp_params.unk10 = rsin(((S_819AD81C_3 *)node)->unk_34) * 0x10;
+            warp_params.unkC = rcos(linked_body->heading) * 0x10;
+            warp_params.unk10 = rsin(linked_body->heading) * 0x10;
             warp_params.unk14 = 0;
-            spawn_opposite_offset_effect(&warp_params, ((S_819AD81C_3 *)node)->unk_34);
+            spawn_opposite_offset_effect(&warp_params, linked_body->heading);
         }
         set_animation_entry_address(sprite, info->frame_index);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
@@ -1371,29 +1344,11 @@ typedef struct Coord {
     s16 z;
 } Coord;
 
-typedef struct Prim {
-    s32 unk0;
-    s32 unk4;
-    void *unk8;
-    u32 color;
-    s16 unk10;
-    s16 unk12;
-    u16 unk14;
-    s16 unk16;
-    s32 unk18;
-    s16 unk1C;
-    s16 unk1E;
-} Prim;
-
-typedef struct Actor {
-    s32 unk0;
-    s32 unk4;
-    Coord *pos;
-    Prim *prim;
-    void *update;
-    u8 pad14[0x50 - 0x14];
-    s16 unk50;
-} Actor;
+/* Body of the trail sprite node: only the word at +0x30 is written. */
+typedef struct WarpTrailSpriteBody {
+    u8 pad_00[0x30];
+    s16 unk_30;
+} WarpTrailSpriteBody;
 
 extern Coord warp_motion_target;
 
@@ -1402,7 +1357,8 @@ extern s32 rcos(s32);
 
 /* Spawns an effect actor or builds a curved trail toward the saved position. */
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
-    Actor *actor;
+    ObjectNodeHeader *actor;
+    WarpTrailSpriteBody *trail_body;
     ObjectPosition *coord;
     SpriteFrameState *prim;
     s16 step_x;
@@ -1415,22 +1371,23 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
 
     actor = NULL;
     if (spawn_actor != 0) {
-        actor = (Actor *)allocate_flagged_object_node(530);
+        actor = allocate_flagged_object_node(530);
         if (actor != NULL) {
-            actor->update = fade_warp_color_by_quarter;
+            actor->update_callback = fade_warp_color_by_quarter;
             register_node(actor, project_sprite_chain);
-            coord = actor->pos;
+            coord = actor->position;
             coord->x.w.i = x;
             coord->y.w.i = y;
             coord->z.w.i = z;
-            prim = actor->prim;
+            prim = actor->sprite;
             prim->scale_y = 1024;
             prim->scale_x = 1024;
             prim->source = warp_sprite_entries;
             prim->color.word = 0x808080;
             prim->tpage_abr = 32;
             prim->flags |= 0xC;
-            actor->unk50 = 16;
+            trail_body = NODE_BODY(actor);
+            trail_body->unk_30 = 16;
         }
     } else {
         if (warp_trail_spawn_counter == 3) {

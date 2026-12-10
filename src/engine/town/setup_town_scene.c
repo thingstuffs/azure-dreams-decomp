@@ -11,7 +11,6 @@
 #include "slus.h"
 #include "slus/data.h"
 
-void reserve_tw_mon_load(s32 reservation_value);
 #include "town/player/initialize_scene_for_mode.h"
 #include "town/scene/resource.h"
 extern u32 town_scene_resource_descriptor[2];

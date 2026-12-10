@@ -20,13 +20,10 @@
 #include "slus.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite/moving_entries.h"
+#include "dungeon/effect/spell_effect.h"
 
 typedef struct AttackSequenceController {
-    void *unk_00;
-    void *unk_04;
-    u8 spell_id;
-    u8 spell_variant;
-    s16 phase;
+    SpellEffectHeader spell;
     u8 pad_0C[0x44];
     s16 phase_timer;
     u16 child_activity; /* every child update sets bit 0x8000; the last phase clears it and
@@ -34,30 +31,9 @@ typedef struct AttackSequenceController {
 } AttackSequenceController;
 
 
-typedef struct S_func_819A6800_3 {
-    u8 pad_00[0x60];
-    void *unk_60;
-    u8 pad_64[0x0E];
-    u8 unk_72;
-    u8 unk_73;
-} S_func_819A6800_3;
-
-typedef struct S_func_819A6800_4 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x7A];
-    u16 unk_A6;
-    u8 unk_A8;
-    u8 pad_A9[0x4B];
-    u32 unk_F4;
-    u8 pad_F8[0x0A];
-    u8 unk_102;
-} S_func_819A6800_4;
 
 
-typedef struct S_func_819A6800_6 {
-    u16 unk_00;
-} S_func_819A6800_6;
+
 
 extern u32 D_800814A0[];
 
@@ -66,37 +42,37 @@ extern u32 D_800814A0[];
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
 
-void (*const dungeon_19c6800_entry)(void *, void *) = run_jittered_point_sequence;
+void (*const dungeon_19c6800_entry)(AttackSequenceController *, void *) = run_jittered_point_sequence;
 
 
 /* Runs a timed object creation sequence with visual effects and final cleanup. */
 void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_position_arg)
 {
     ObjectPosition *out_position = out_position_arg;
-    S_func_819A6800_3 *owner = sequence->unk_00;
+    ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
     ObjectNodeHeader *record;
     ObjectNodeHeader *owner_object = NODE_HEADER(owner);
     u16 timer;
     s32 state;
     ObjectNodeHeader *new_object;
-    void *target_body;
-    S_func_819A6800_4 *counter_object;
+    ActorRecord *target_body;
+    ActorRecord *counter_object;
     s16 position_offset[3];
     JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
     u8 *global_slot;
-    S_func_819A6800_4 *global_object;
+    PlayerRecord *global_object;
     PlayerRecord *reloaded_object;
 
     timer = sequence->phase_timer - 1;
-    state = sequence->phase;
+    state = sequence->spell.phase;
     sequence->phase_timer = timer;
     switch (state) {
     case 0:
         global_slot = (u8 *)&D_800814A0[2];
-        global_object = *(void **)global_slot;
-        global_object->unk_102 = 1;
+        global_object = (PlayerRecord *)*(void **)global_slot;
+        global_object->special_attack = 1;
         reloaded_object = *(void **)global_slot;
         reloaded_object->trail_sprite_source = 0;
 
@@ -109,26 +85,26 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
                                    reference_tile_object.tile_y,
                                    reloaded_object->actor.facing,
                                    7);
-        owner->unk_60 = target_body;
+        owner->target = target_body;
         if (target_body == 0) {
-            owner->unk_72 = owner_sprite->tile_x;
-            owner->unk_73 = owner_sprite->tile_y;
+            owner->target_tile_x = owner_sprite->tile_x;
+            owner->target_tile_y = owner_sprite->tile_y;
         } else {
             sprite = NODE_HEADER(target_body)->sprite;
-            owner->unk_72 = sprite->tile_x;
-            owner->unk_73 = sprite->tile_y;
+            owner->target_tile_x = sprite->tile_x;
+            owner->target_tile_y = sprite->tile_y;
         }
 
-        sequence->phase++;
+        sequence->spell.phase++;
     case 1:
-        if ((((S_func_819A6800_6 *)(sequence->unk_04))->unk_00 & 0x80) == 0) {
+        if ((*sequence->spell.context & 0x80) == 0) {
             return;
         }
 
-        counter_object = (S_func_819A6800_4 *)primary_actor_record;
+        counter_object = primary_actor_record;
         sequence->phase_timer = 10;
-        counter_object->unk_A6--;
-        counter_object->unk_A8 = sequence->spell_id;
+        counter_object->unk_A4.halves.high--;
+        *(u8 *)&counter_object->unk_A8 = sequence->spell.spell_id;
         new_object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         record = new_object;
         if (record != 0) {
@@ -166,7 +142,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             effect_data->owner = sequence;
             effect_data->stage = 0;
         }
-        sequence->phase++;
+        sequence->spell.phase++;
         return;
 
     case 2:
@@ -183,11 +159,11 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             play_sound_if_enabled(mode);
         }
         {
-            u16 next_state = sequence->phase;
+            u16 next_state = sequence->spell.phase;
             u16 ticks;
             ticks = 10;
             sequence->phase_timer = ticks;
-            sequence->phase = next_state + 1;
+            sequence->spell.phase = next_state + 1;
         }
         return;
 
@@ -195,14 +171,14 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     {
         s16 timer_left = sequence->phase_timer;
         if (timer_left == 7) {
-            if (owner->unk_60 != 0) {
+            if (owner->target != 0) {
                 record = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 if (record != 0) {
                     SpriteTrailBody *child_data = NODE_BODY(record);
-                    void *target_object;
+                    ActorRecord *target_object;
                     record->update_callback = update_jittered_effect_points;
                     register_node(record, draw_chained_trail_quads);
-                    target_object = owner->unk_60;
+                    target_object = owner->target;
                     child_data->phase = 0;
                     child_data->anim_frame = 0;
                     child_data->tex_height = 0x1F;
@@ -217,9 +193,9 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         }
     }
         if (sequence->phase_timer == 4) {
-            apply_attack_power_and_element_effects(owner->unk_60,
+            apply_attack_power_and_element_effects(owner->target,
                           10,
-                          sequence->spell_variant,
+                          sequence->spell.variant,
                           12,
                           primary_actor_record->facing,
                           owner,
@@ -230,11 +206,11 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             return;
         }
         {
-            u16 next_state5 = sequence->phase;
+            u16 next_state5 = sequence->spell.phase;
             u16 cleanup_delay;
             cleanup_delay = 20;
             sequence->phase_timer = cleanup_delay;
-            sequence->phase = next_state5 + 1;
+            sequence->spell.phase = next_state5 + 1;
         }
         return;
 
@@ -242,7 +218,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         if (sequence->phase_timer > 0) {
             return;
         }
-        sequence->phase++;
+        sequence->spell.phase++;
         return;
 
     case 5:

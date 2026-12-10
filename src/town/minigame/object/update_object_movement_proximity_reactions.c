@@ -16,11 +16,8 @@
 
 
 /* Updates object movement, proximity reactions, and particle effects through each phase. */
-void update_object_movement_proximity_reactions(void *state_data, void *position_data, void *sprite_data)
+void update_object_movement_proximity_reactions(TakoProjectileBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    TakoProjectileBody *state = state_data;
-    s32 *position = position_data;
-    SpriteFrameState *sprite = sprite_data;
     TakoChildBody *object;
     TakoMinigameState *owner;
     s32 remaining;
@@ -42,7 +39,7 @@ void update_object_movement_proximity_reactions(void *state_data, void *position
     object->flags |= 1;
     owner = object->parent;
 
-    if (object->deflect_count == 9 && state->phase == 1 && *position <= 0x4DFFFFF) {
+    if (object->deflect_count == 9 && state->phase == 1 && position->x.v <= 0x4DFFFFF) {
         switch (object->column_index) {
         case 0:
             sprite->color.c.r = 0xFF;
@@ -89,8 +86,8 @@ loop_0:
 
     case 1:
         state->velocity_x += state->acceleration_x;
-        next_x = *position + state->velocity_x;
-        *position = next_x;
+        next_x = position->x.v + state->velocity_x;
+        position->x.v = next_x;
         if (next_x <= 0x427FFFF) {
             state->timer = 6;
             color_state = &reference_tile_object;
@@ -102,7 +99,7 @@ loop_0:
             state->phase = 2;
             break;
         }
-        y_distance = view_reference_entity.y.v - position[1];
+        y_distance = view_reference_entity.y.v - position->y.v;
         y_distance = abs(y_distance);
         if (y_distance > 0x200000 || next_x > 0x43FFFFF || (state->flags & 4)) {
             break;
@@ -136,9 +133,9 @@ loop_0:
                 register_node(effect, project_sprite_chain);
                 effect_position = effect->position;
                 effect_sprite = effect->sprite;
-                effect_position->x.v = position[0];
-                effect_position->y.v = position[1];
-                effect_position->z.v = position[2];
+                effect_position->x.v = position->x.v;
+                effect_position->y.v = position->y.v;
+                effect_position->z.v = position->z.v;
                 effect_state->drift_x = state->velocity_x;
                 effect_state->target = object;
                 effect_sprite->scale_y = 0x1000;
@@ -163,8 +160,8 @@ loop_0:
         remaining = 7;
         do {
             x_jitter = (rand() & 0xFF) - 0x80;
-            particle_x = *position + (x_jitter << 14);
-            create_tinted_animated_particle(0, particle_x, position[1] + 0x80000,
+            particle_x = position->x.v + (x_jitter << 14);
+            create_tinted_animated_particle(0, particle_x, position->y.v + 0x80000,
                 ((rand() % 80) << 16) + 0xFFB00000);
             remaining--;
         } while (remaining >= 0);
@@ -172,8 +169,8 @@ loop_0:
 
     case 3:
         object->flags |= 2;
-        rebound_x = *position + state->velocity_x;
-        *position = rebound_x;
+        rebound_x = position->x.v + state->velocity_x;
+        position->x.v = rebound_x;
         if (rebound_x > 0x55FFFFF) {
             state->timer = 5;
             SD_Call(0x50C);
@@ -187,7 +184,7 @@ loop_0:
         do {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
             burst_velocity = ((rand() & 0x3F) << 16) | 0xFFC00000;
-            create_tinted_animated_particle(0, burst_x, position[1] + 0x80000, burst_velocity);
+            create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_velocity);
             remaining--;
         } while (remaining >= 0);
 common_countdown:

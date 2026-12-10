@@ -19,6 +19,7 @@
 #include "engine/texture.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/kraken_frames.h"
+#include "dungeon/actor/animation.h"
 
    /* obj in update_actor_action_controller */
 
@@ -27,7 +28,6 @@
 
 
 
-extern void initialize_actor_sprite_and_animation();
 
 
 /* Creates a Kraken actor with a linked display object and initializes its status and tile placement. */

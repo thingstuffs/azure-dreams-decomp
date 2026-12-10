@@ -1433,7 +1433,7 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 }
 
 /* Fades and flashes the defeated actor, awards experience, clears tile occupancy, and unlinks it. */
-void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, ActorRecord *object) {
+void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object) {
     s32 state;
     s32 object_status;
     s32 status_mask;
@@ -1462,56 +1462,56 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
             }
         }
         play_sound_if_enabled(0x805);
-        entity->field10 = 0x20;
-        entity->flags |= 0xC;
-        entity->field12 -= 0x80;
+        sprite->tpage_abr = 0x20;
+        sprite->flags |= 0xC;
+        sprite->clut -= 0x80;
         object->flags1C |= 0x10000000;
-        entity->value = 0x808080;
+        sprite->color.word = 0x808080;
         body->action_phase++;
         return;
     case 2:
-        entity->value += 0xFFF7F7F8;
-        if (!(entity->flags & 0x6000)) {
+        sprite->color.word += 0xFFF7F7F8;
+        if (!(sprite->flags & 0x6000)) {
             return;
         }
         object->flags1C |= 0x10000000;
-        entity->table = arachne_wake_and_fade_direction_frames;
+        sprite->frameTable = arachne_wake_and_fade_direction_frames;
         body->unk_A4.halves.low = 0x80;
         body->action_timer = 0;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(entity,(u8)(entity->table[direction_index]), 0);
+        select_sprite_entry(sprite,(u8)(((u8 *)sprite->frameTable)[direction_index]), 0);
         body->action_phase++;
         return;
     case 3:
         fade_delta = 0xFFF7F7F8;
         object->flags1C |= 0x10000000;
-        entity->value += fade_delta;
-        if ((entity->field10 == 0x20) && ((u8)entity->value < 0x40)) {
-            entity->field10 = 0x60;
-            entity->value = 0xF0F0F0;
+        sprite->color.word += fade_delta;
+        if ((sprite->tpage_abr == 0x20) && ((u8)sprite->color.word < 0x40)) {
+            sprite->tpage_abr = 0x60;
+            sprite->color.word = 0xF0F0F0;
         }
         countdown = body->action_timer - 1;
         body->action_timer = countdown;
         if (countdown >= 0) {
-            entity->flags |= 0x800;
+            sprite->flags |= 0x800;
         } else {
-            entity->flags &= 0xF7FF;
+            sprite->flags &= 0xF7FF;
             timer = body->unk_A4.halves.low + 0x60;
             body->unk_A4.halves.low = timer;
             body->action_timer = (timer << 16) >> 24;
         }
-        if ((entity->type == 2) && (entity->flags & 0x1000)) {
+        if ((sprite->frame_index == 2) && (sprite->flags & 0x1000)) {
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-            select_sprite_entry(entity,(u8)(entity->table[direction_index]), 0);
+            select_sprite_entry(sprite,(u8)(((u8 *)sprite->frameTable)[direction_index]), 0);
         }
-        if ((u8)entity->value < 0x11) {
+        if ((u8)sprite->color.word < 0x11) {
             if ((g_dungeon_status.pending_display_owner) == (u8 *)object - 0x20) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
             }
             distribute_experience_and_report_gains(object);
             detach_record_and_update_slot_state(object);
-            x = entity->x;
-            y = entity->y;
+            x = sprite->tile_x;
+            y = sprite->tile_y;
             strength = 0x3000;
             if (object->flags1C & 0x2000) {
                 strength = 0x300;
@@ -2124,7 +2124,7 @@ s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_da
 }
 
 /* Transforms line endpoints and queues colored line and drawing-mode packets at the adjusted depth. */
-void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_80174618_S_80174618_1 *position, SpriteFrameState *render_params, s16 depth_bias)
+void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias)
 {
     R12_80174618_S_80174618_5 *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
@@ -2146,9 +2146,9 @@ void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_
 
     work_base = &g_game_work;
     scratch->ordering_table = &work_base->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->local_matrix.t[0] = position->unk_02;
-    scratch->local_matrix.t[1] = position->unk_06;
-    scratch->local_matrix.t[2] = position->unk_0A;
+    scratch->local_matrix.t[0] = position->x.w.i;
+    scratch->local_matrix.t[1] = position->y.w.i;
+    scratch->local_matrix.t[2] = position->z.w.i;
     render_params->flags |= 0x8000;
 
     PushMatrix();
@@ -2250,19 +2250,19 @@ void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_
 }
 
 /* Traverses linked effect nodes and projects each node's line endpoints into render packets. */
-s32 queue_line_packets_for_node_chain(void *initial_state, void *context, SpriteFrameState *data) {
-    void *state = initial_state;
-    R12_80174954_Func800C138CData *next_node;
+s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *data) {
+    ArachneLineSegmentBody *state = initial_state;
+    ObjectNodeHeader *next_node;
 
     for (;;) {
-        transform_and_queue_line_packets(state, context, data,(s16)(0));
-        next_node = *((void **)state - 2);
+        transform_and_queue_line_packets(state, position, data,(s16)(0));
+        next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             return 0;
         }
-        state = (u8 *)next_node + 0x20;
-        context = next_node->context;
-        data = next_node->data;
+        state = NODE_BODY(next_node);
+        position = next_node->position;
+        data = next_node->sprite;
     }
 }
 
@@ -2273,11 +2273,10 @@ s32 queue_line_packets_for_node_chain(void *initial_state, void *context, Sprite
 void count_down_lifetime_and_flag_removal(void *record_data) {
     u16 remaining_count;
 
-    remaining_count = ((R12_801749A8_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_1C - 1;
-    ((R12_801749A8_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_1C = remaining_count;
+    remaining_count = ((ArachneLineSegmentBody *)record_data)->ticks - 1;
+    ((ArachneLineSegmentBody *)record_data)->ticks = remaining_count;
     if ((remaining_count << 0x10) <= 0) {
-        ((R12_801749A8_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_00 = (u16) (((R12_801749A8_S_801748F0_0 *)((u8 *)record_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -2326,17 +2325,17 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     u16 opening_progress;
     u16 old_phase;
     SpriteFrameState *meridian_render;
-    R12_801749EC_S_801749EC_13 *segment_start;
+    ArachneVertexView *segment_start;
     SpriteFrameState *ring_render;
-    R12_801749EC_S_801749EC_14 *meridian_line;
+    ArachneLineSegmentBody *meridian_line;
     void *opening_vertex;
     void *closing_vertex;
-    R12_801749EC_S_801749EC_20 *sector_or_ring_start;
+    ArachneVertexView *sector_or_ring_start;
     ObjectNodeHeader *meridian_object;
-    R12_801749EC_S_801749EC_12 *segment_end;
+    ArachneVertexView *segment_end;
     ObjectNodeHeader *ring_object;
-    R12_801749EC_S_801749EC_19 *next_vertex;
-    R12_801749EC_S_801749EC_21 *current_vertex;
+    ArachneVertexView *next_vertex;
+    ArachneVertexView *current_vertex;
     void *opening_angle_slot;
     R12_801749EC_S_801749EC_4 *closing_angle_slot;
     ObjectPosition *meridian_origin;
@@ -2438,7 +2437,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         meridian_object = allocate_flagged_object_node(0x212);
         if (meridian_object != NULL) {
             meridian_line = NODE_BODY(meridian_object);
-            meridian_line->unk_1A = 1;
+            meridian_line->ticks = 1;
             meridian_line->unk_1C = 1;
             meridian_object->update_callback = count_down_lifetime_and_flag_removal;
             register_node(meridian_object, &queue_line_packets_for_node_chain);
@@ -2458,11 +2457,11 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             segment_index = sector << 0x10;
             segment_index >>= 0x10;
             sector_offset = meridian * 6;
-            segment_end = (R12_801749EC_S_801749EC_12 *)((s8 *)vertices + (sector_offset + ((segment_index + 1) * 0x24)));
+            segment_end = (ArachneVertexView *)((s8 *)vertices + (sector_offset + ((segment_index + 1) * 0x24)));
             meridian_line->unk_64 = (u16) segment_end->unk_00;
             meridian_line->unk_66 = (u16) segment_end->unk_02;
             meridian_line->unk_68 = (u16) segment_end->unk_04;
-            segment_start = (R12_801749EC_S_801749EC_13 *)((s8 *)vertices + (sector_offset + (segment_index * 0x24)));
+            segment_start = (ArachneVertexView *)((s8 *)vertices + (sector_offset + (segment_index * 0x24)));
             meridian_line->unk_6A = (u16) segment_start->unk_00;
             meridian_line->unk_6C = (u16) segment_start->unk_02;
             meridian_line->unk_6E = (u16) segment_start->unk_04;
@@ -2482,7 +2481,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             ring_object = allocate_flagged_object_node(0x212);
             if (ring_object != NULL) {
                 meridian_line = NODE_BODY(ring_object);
-                meridian_line->unk_1A = 1;
+                meridian_line->ticks = 1;
                 meridian_line->unk_1C = 1;
                 ring_object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(ring_object, &queue_line_packets_for_node_chain);
@@ -2507,17 +2506,17 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 ring_render->color.c.g = (u8) tint->color.c.g;
                 ring_render->color.c.b = (u8) tint->color.c.b;
                 if (meridian != 5) {
-                    next_vertex = (R12_801749EC_S_801749EC_19 *)((s8 *)vertices + (((meridian + 1) * 6) + vertex_base_or_offset));
+                    next_vertex = (ArachneVertexView *)((s8 *)vertices + (((meridian + 1) * 6) + vertex_base_or_offset));
                     meridian_line->unk_64 = (u16) next_vertex->unk_00;
                     meridian_line->unk_66 = (u16) next_vertex->unk_02;
                     meridian_line->unk_68 = (u16) next_vertex->unk_04;
                 } else {
-                    sector_or_ring_start = (R12_801749EC_S_801749EC_20 *)((s8 *)vertices + vertex_base_or_offset);
+                    sector_or_ring_start = (ArachneVertexView *)((s8 *)vertices + vertex_base_or_offset);
                     meridian_line->unk_64 = (u16) sector_or_ring_start->unk_00;
                     meridian_line->unk_66 = (u16) sector_or_ring_start->unk_02;
                     meridian_line->unk_68 = (u16) sector_or_ring_start->unk_04;
                 }
-                current_vertex = (R12_801749EC_S_801749EC_21 *)((s8 *)vertices + ((meridian * 6) + vertex_base_or_offset));
+                current_vertex = (ArachneVertexView *)((s8 *)vertices + ((meridian * 6) + vertex_base_or_offset));
                 meridian_line->unk_6A = (u16) current_vertex->unk_00;
                 meridian_line->unk_6C = (u16) current_vertex->unk_02;
                 meridian_line->unk_6E = (u16) current_vertex->unk_04;
@@ -2596,18 +2595,17 @@ void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, void *source_data)
+void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source)
 {
-    u8 *source = source_data;
     GameWork *colors = &g_game_work;
     u16 elapsed_ticks;
     u16 fade_ticks;
 
     if (entity->phase == 0) {
-        ((s32 *)arachne_transition_sprite_source)[0] = *(s32 *)(source + 8);
+        ((void **)arachne_transition_sprite_source)[0] = source->source;
         advance_sprite_animation_and_textures(source);
 
-        if (*(u16 *)(source + 0x14) & 0xE000) {
+        if (source->flags & 0xE000) {
             unlink_node(NODE_HEADER(entity));
             entity->ticks = 0x10;
             entity->phase++;
@@ -2636,9 +2634,8 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
 void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosition *position, SpriteFrameState *record, ActorRecord *actor) {
     GameWork *scene_color = &g_game_work;
-    R12_80175470_S_80175470_2 *node;
+    ObjectNodeHeader *node;
     ObjectNodeHeader *effect_node;
-    void *node_storage;
     SpriteFrameState *model;
     void *child;
     ActorEffectColor *target_color;
@@ -2714,20 +2711,19 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
 
     case 4:
         effect_node = allocate_flagged_object_node(0x12);
-        node_storage = effect_node;
-        node = node_storage;
+        node = effect_node;
         if (node == 0) {
             return;
         }
-        node->unk_10.p = ((u8 *)fade_effect_to_neutral);
+        node->update_callback = ((u8 *)fade_effect_to_neutral);
         register_node(effect_node, ((u8 *)project_arachne_sprite_chain));
         ((R12_80175470_S_80175470_0 *)sequence)->unk_A8 = node;
         model_color = 0x00808080;
-        *(s32 *)node->unk_08 = position->x.v;
-        ((s32 *)node->unk_08)[1] = position->y.v;
-        ((s32 *)node->unk_08)[2] = position->z.v;
+        node->position->x.v = position->x.v;
+        node->position->y.v = position->y.v;
+        node->position->z.v = position->z.v;
         (*(s16 *)arachne_sprite_vertex_y_offset) = -12;
-        model = node->unk_0C;
+        model = node->sprite;
         model->scale_y = 0x1000;
         model->scale_x = 0x1000;
         model->color.word = model_color;
@@ -2745,16 +2741,16 @@ store_next_state:
         return;
 
     case 5:
-        node = ((R12_80175470_S_80175470_0 *)sequence)->unk_A8;
-        model = node->unk_0C;
+        node = (ObjectNodeHeader *)((R12_80175470_S_80175470_0 *)sequence)->unk_A8;
+        model = node->sprite;
         if (model->flags & 0xE000) {
             sequence->action_timer = 0x10;
             sequence->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
             unlink_entity_node(actor);
-            node = (u8 *)actor - 0x20;
-            node->unk_10.i |= 0x80000000;
+            node = NODE_HEADER(actor);
+            *(u32 *)&node->update_callback |= 0x80000000;
         }
 
     case 6:
@@ -2769,8 +2765,8 @@ store_next_state:
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
         unlink_entity_node(actor);
-        node = (u8 *)actor - 0x20;
-        node->unk_10.i |= 0x80000000;
+        node = NODE_HEADER(actor);
+        *(u32 *)&node->update_callback |= 0x80000000;
         return;
 
     case 7:
@@ -2794,7 +2790,7 @@ store_next_state:
             return;
         }
         actor->target->facing = actor->unk_8A;
-        ((R12_80175470_S_80175470_0_pre *)sequence)[-1].unk_00 |= 0x8000;
+        NODE_HEADER(sequence)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->pending_turn_updates = 0;

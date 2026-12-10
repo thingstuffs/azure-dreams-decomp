@@ -252,7 +252,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                               (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
                 break;
             }
-            if (move_index == 0 && reference_tile_position_alias != *(u16 *)&sprite->tile_x) {
+            if (move_index == 0 && reference_tile_position_alias != SPRITE_TILE_PAIR(sprite)) {
                 if (check_entity_relation(movement, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }

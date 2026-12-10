@@ -23,13 +23,6 @@ struct Dst;
 
 struct Elem;
 
-/* arg0 in spawn_radial_objects */
-typedef struct S_80097AD0_1 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80097AD0_1;
-
 /* arg1 in spawn_radial_objects */
 /* object in spawn_radial_objects */
 

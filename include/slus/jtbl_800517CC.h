@@ -6,8 +6,9 @@
 #include "shared/sprite_frame_state.h"
 extern int D_800814A0;
 
+struct Controller;
 typedef struct EffectState800517CC {
-    void *parent;
+    struct Controller *parent;
     s16 state;
     u16 timer;
     s16 wait;
@@ -29,13 +30,6 @@ typedef struct ColorState800517CC {
     u8 g;
     u8 b;
 } ColorState800517CC;
-
-typedef struct ParentState800517CC {
-    u8 pad0[6];
-    u16 timer;
-    u8 pad8[8];
-    void *child10;
-} ParentState800517CC;
 
 /* Update the effect motion state and detach it from its parent when finished. */
 

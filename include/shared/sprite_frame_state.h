@@ -52,6 +52,11 @@ typedef struct SpriteFrameState {
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;
 
+/* The record declares the tile pair (tile_x, tile_y) and the frame pair (frame_index, frame_ticks) as two bytes each.
+ * These accessors read a pair as one halfword, for a typed sprite pointer. */
+#define SPRITE_TILE_PAIR(sprite) (*(u16 *)&(sprite)->tile_x)
+#define SPRITE_FRAME_PAIR(sprite) (*(u16 *)&(sprite)->frame_index)
+
 /* The linked lit-mesh renderer indexes the map face table with mesh_index.
  * Its creators set the tint, rotation and scale in this same node slot. */
 typedef struct LitMeshSprite {

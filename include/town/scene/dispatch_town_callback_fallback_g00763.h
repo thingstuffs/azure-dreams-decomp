@@ -14,10 +14,6 @@ typedef struct CallbackEntry {
     void *data;
 } CallbackEntry;
 
-typedef struct { u8 pad[0x40]; void *value; } Child;
-
-typedef struct { u8 pad[0x1C]; Child *child; } State;
-
 extern void *D_800174D8;
 extern u8 D_80017404[], D_8001770A[];
 

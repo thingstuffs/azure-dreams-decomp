@@ -157,9 +157,9 @@ void set_current_and_previous_menu_selection(void *object, s32 value) {
 
 /* extern data: force %hi/%lo addressing (not $gp-relative) by giving it size > 8 bytes */
 
-/* Sets D_800847F6 to -1 and returns -1. */
+/* Sets the playback state's pending selection to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
-    short *flag = &D_800847F6[0];
+    short *flag = &sound_playback_state.pending_selection;
     int disabled;
     disabled = -1;
     *flag = disabled;

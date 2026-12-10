@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/minigame.h"
+#include "town/minigame/position.h"
 #include "town/scene.h"
 #include "engine/node.h"
 #include "engine/runtime.h"
@@ -11,36 +12,13 @@
 
 typedef struct CasinoNode CasinoNode;
 
-/* Display root: the betting model and the three payout digits it owns. */
-typedef struct CasinoDisplay {
-    CasinoNode *main;
-    CasinoNode *digit[3];
-} CasinoDisplay;
-
-/* Betting model body; its mode-three record ends with the callback data word. */
-typedef struct CasinoMainBody {
-    CasinoDisplay *owner;
-    u8 pad_04[8];
-    u8 mode_record[0x48];
-    void *callback_data;
-    ObjectPosition home_position;
-} CasinoMainBody;
-
-/* Payout digit body; index selects the digit's mesh and screen column. */
-typedef struct CasinoDigitBody {
-    u8 pad_00[4];
-    CasinoDisplay *owner;
-    u8 mode_record[0x48];
-    void *callback_data;
-    s16 index;
-} CasinoDigitBody;
-
+/* The casino nodes: the display root, the spinning model and the payout digits. */
 struct CasinoNode {
     ObjectNodeHeader header;
     union {
-        CasinoDisplay display;
-        CasinoMainBody main;
-        CasinoDigitBody digit;
+        TownEffect display;
+        SpinPhaseWork main;
+        MinigameTransitionObject digit;
     } body;
 };
 
@@ -48,12 +26,12 @@ struct CasinoNode {
  * one display root, then saves the palette row the digits recolour. */
 s32 initialize_casino_minigame(void)
 {
-    CasinoDisplay *display = 0;
+    TownEffect *display = 0;
     RECT rect = casino_palette_rect_init;
     void *callback_data = D_80020014;
     CasinoNode *node;
-    CasinoMainBody *main;
-    CasinoDigitBody *digit;
+    SpinPhaseWork *main;
+    MinigameTransitionObject *digit;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     s32 index;
@@ -70,7 +48,7 @@ s32 initialize_casino_minigame(void)
     }
 
     node = (CasinoNode *)allocate_flagged_object_node(0x136);
-    display->main = node;
+    display->child = &node->header;
     if (node != 0) {
         main = &node->body.main;
         register_node(&node->header, draw_linked_lit_meshes);
@@ -96,15 +74,15 @@ s32 initialize_casino_minigame(void)
         position->x.v = 0x03600000;
         position->y.v = 0x03600000;
         position->z.v = 0;
-        main->home_position = *position;
+        main->target = *position;
         main->callback_data = callback_data;
-        init_scene_node_mode_3(main->mode_record, &main->home_position, casino_main_model_bounds);
+        init_scene_node_mode_3(main->mode_record, &main->target, casino_main_model_bounds);
     }
 
     index = 2;
     do {
         node = (CasinoNode *)allocate_flagged_object_node(0x136);
-        display->digit[index] = node;
+        display->digit_nodes[index] = &node->header;
         if (node != 0) {
             register_node(&node->header, draw_linked_lit_meshes);
             digit = &node->body.digit;

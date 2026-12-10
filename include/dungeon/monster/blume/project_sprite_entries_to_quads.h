@@ -19,37 +19,6 @@ typedef struct T_80170874_S_80DB9000_1 {
     u16 unk_50;
 } T_80170874_S_80DB9000_1;
 
-typedef struct T_80170874_S_80DB9000_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} T_80170874_S_80DB9000_2;
-
-typedef struct T_80170874_S_80DB9000_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_0C[0x3];
-            u8 unk_0F;
-        } u8;
-    } unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u16 unk_22;
-} T_80170874_S_80DB9000_3;
-
 typedef struct T_80170874_S_80DB9000_7 {
     u8 unk_00;
     u8 unk_01;

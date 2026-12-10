@@ -16,7 +16,7 @@
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *actor_state)
+void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
     ObjectNodeHeader *actor_base;
@@ -34,12 +34,12 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
     ActorRecord *found_target;
     s32 hit_effect;
 
-    actor = ((ActorRecord *)effect_arg->x.v);
-    timer = effect_arg->unk_50;
+    actor = effect_arg->effect.caster;
+    timer = effect_arg->ticks_left;
     actor_data = NODE_HEADER(actor)->sprite;
     timer -= 1;
-    initial_state = effect_arg->z.w.i;
-    effect_arg->unk_50 = timer;
+    initial_state = effect_arg->effect.phase;
+    effect_arg->ticks_left = timer;
     actor_base = NODE_HEADER(actor);
 
     if (initial_state == 2) {
@@ -52,7 +52,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
             motion_arg->z.v =
                 actor_base->position->z.v;
         } else {
-            entity = (u8 *)target - 0x20;
+            entity = NODE_HEADER(target);
             motion_arg->x.v = (entity->position)->x.v;
             motion_arg->y.v = (entity->position)->y.v;
             motion_arg->z.v = (entity->position)->z.v;
@@ -94,10 +94,10 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
         } while (particles_left >= 0);
     }
 
-    dispatch_state = effect_arg->z.w.i;
+    dispatch_state = effect_arg->effect.phase;
     switch (dispatch_state) {
     case 0:
-        if (!(((Row_818E0800_S_818E0800_14 *)(((void *)effect_arg->y.v)))->unk_00 & 0x80)) {
+        if (!(*effect_arg->effect.context & 0x80)) {
             return;
         }
         found_target = scan_actor_along_heading(
@@ -111,8 +111,8 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
         } else {
             render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & 0x8000) {
-                if (actor_state->flags & 0x8000) {
-                    effect_arg->z.w.i = 0xF0;
+                if (effect_sprite->flags & 0x8000) {
+                    effect_arg->effect.phase = 0xF0;
                     return;
                 }
             }
@@ -125,7 +125,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
             actor_base->position->y.w.i;
         motion_arg->z.w.i =
             actor_base->position->z.w.i;
-        effect_arg->unk_50 = 8;
+        effect_arg->ticks_left = 8;
 
         {
             s32 delta_x = actor->target_tile_x;
@@ -135,7 +135,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
             delta_x -= origin_x;
             motion_arg->velocity_x.w.i = delta_x;
         }
-        motion_arg->velocity_x.v /= ((s16)effect_arg->unk_50);
+        motion_arg->velocity_x.v /= ((s16)effect_arg->ticks_left);
         {
             s32 delta_y = actor->target_tile_y;
             s32 origin_y = (u16)motion_arg->y.w.i - 0x20;
@@ -143,14 +143,14 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
             delta_y -= origin_y;
             motion_arg->velocity_y.w.i = delta_y;
         }
-        motion_arg->velocity_y.v /= ((s16)effect_arg->unk_50);
+        motion_arg->velocity_y.v /= ((s16)effect_arg->ticks_left);
         ground_z = (s16)(actor_base->position->z.w.i - 0x30);
         ground_z = sample_terrain_surface_height((u16)motion_arg->x.w.i,
             (u16)motion_arg->y.w.i, ground_z);
         motion_arg->velocity_z.w.i = ground_z - motion_arg->z.w.i;
-        motion_arg->velocity_z.v /= ((s16)effect_arg->unk_50);
+        motion_arg->velocity_z.v /= ((s16)effect_arg->ticks_left);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect_arg->z.w.i = (u16)((u16)(effect_arg->z.w.i) + (1));
+        effect_arg->effect.phase = (u16)((u16)(effect_arg->effect.phase) + (1));
         return;
     case 1:
     {
@@ -158,7 +158,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
         motion_arg->x.v += motion_arg->velocity_x.v;
         motion_arg->y.v += motion_arg->velocity_y.v;
         motion_arg->z.v += motion_arg->velocity_z.v;
-        if (((s16)effect_arg->unk_50) > 0) {
+        if (((s16)effect_arg->ticks_left) > 0) {
             return;
         }
         if (actor->target != 0) {
@@ -166,32 +166,32 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
         } else {
             next_timer = 10;
         }
-        effect_arg->unk_50 = next_timer;
-        effect_arg->z.w.i = (u16)((u16)(effect_arg->z.w.i) + (1));
+        effect_arg->ticks_left = next_timer;
+        effect_arg->effect.phase = (u16)((u16)(effect_arg->effect.phase) + (1));
         return;
     }
     case 2:
     {
         s32 sound_id;
         void *active_target;
-        if (((s16)effect_arg->unk_50) > 0) {
+        if (((s16)effect_arg->ticks_left) > 0) {
             return;
         }
         active_target = actor->target;
         sound_id = 8;
         if (active_target == 0) {
-            effect_arg->unk_50 = 10;
-            effect_arg->z.w.i = 0xFF;
+            effect_arg->ticks_left = 10;
+            effect_arg->effect.phase = 0xFF;
             return;
         }
         initialize_timed_motion_step(sound_id, 0x10);
-        effect_arg->unk_50 = 6;
-        effect_arg->z.w.i = 0xF0;
+        effect_arg->ticks_left = 6;
+        effect_arg->effect.phase = 0xF0;
         return;
     }
     case 0xF0:
-        select_target_sprite_scale(actor->target, (s16)effect_arg->unk_50);
-        if (((s16)effect_arg->unk_50) == 2 &&
+        select_target_sprite_scale(actor->target, (s16)effect_arg->ticks_left);
+        if (((s16)effect_arg->ticks_left) == 2 &&
             !try_trigger_target_record_effect(actor->target, 2, actor)) {
             if (actor->target->flags14 & 1) {
                 if (actor->target != 0) {
@@ -200,17 +200,17 @@ void update_directional_actor_effect(EntityRec *effect_arg, ObjectPosition *moti
                 }
             }
         }
-        if (((s16)effect_arg->unk_50) > 0) {
+        if (((s16)effect_arg->ticks_left) > 0) {
             return;
         }
-        effect_arg->z.w.i = 0xFF;
+        effect_arg->effect.phase = 0xFF;
         return;
     case 0xFF:
-        if (((s16)effect_arg->unk_52) & 0x8000) {
-            effect_arg->unk_52 &= 0x7FFF;
+        if (((s16)effect_arg->particle_flags) & 0x8000) {
+            effect_arg->particle_flags &= 0x7FFF;
             return;
         }
-        if (((s16)effect_arg->unk_50) > 0) {
+        if (((s16)effect_arg->ticks_left) > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -226,12 +226,12 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
 {
     VertexTransformRequest transform;
     Row_818E0D94_OutputVector offset;
-    EntityRec *effect_state;
+    TimedSpellBody *effect_state;
     u16 size;
     s8 shade;
 
     effect_state = effect->parent;
-    effect_state->unk_52 |= 0x8000;
+    effect_state->particle_flags |= 0x8000;
     effect->ticks++;
 
     size = sprite->scale_y - 0x50;

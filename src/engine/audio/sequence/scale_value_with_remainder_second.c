@@ -1,10 +1,10 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/data.h"
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
 
-extern s32 audio_sequence_format[4];
 
 
 /* Initialize playback slot offsets, timing, and state for the input format. */

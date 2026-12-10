@@ -5,8 +5,8 @@
 #include "common.h"
 #include "town/data.h"
 #include "town/minigame.h"
+#include "engine/node/registration.h"
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Creates object 0x136 with the supplied initial state and Y position. */
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg)

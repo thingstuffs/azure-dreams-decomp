@@ -22,7 +22,7 @@ void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *st
     ticks_left = body->remaining_ticks - 1;
     body->remaining_ticks = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | 0x8000);
+        NODE_HEADER(body)->flags |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

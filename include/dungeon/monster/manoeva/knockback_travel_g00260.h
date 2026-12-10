@@ -65,11 +65,6 @@ typedef struct KnockbackTravelObjectBody {
 
 typedef KnockbackTravelObjectBody Work;
 
-typedef struct {
-    ObjectNodeHeader node;
-    Work work;
-} Object;
-
 extern s32 *manoeva_knockback_callback_address;
 extern s8 manoeva_knockback_spawn_xy_offsets[];
 

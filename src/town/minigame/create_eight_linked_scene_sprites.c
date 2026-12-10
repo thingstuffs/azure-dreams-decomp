@@ -9,11 +9,11 @@
 #include "engine/node/allocation.h"
 #include "slus.h"
 #include "town/minigame.h"
+#include "engine/node/registration.h"
 
    /* (u8 *)arg0 + count * 4 in create_eight_linked_scene_sprites */
 
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 
 

@@ -17,11 +17,7 @@ typedef union TrackingTilePair {
 } TrackingTilePair;
 
 typedef struct TrackingEffect {
-    ActorRecord *owner;
-    struct { u16 flags; } *animation;
-    u8 pad_08;
-    u8 variant;
-    u16 state;
+    SpellEffectHeader spell;
     void *child;
     u16 target_x;
     u16 target_y;

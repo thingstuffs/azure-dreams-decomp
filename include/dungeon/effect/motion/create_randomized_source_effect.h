@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_193C848_H
 #define DUNGEON_OVL_193C848_H
+#include "dungeon/effect/spell_effect.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/effect/screen.h"
 #include "common.h"
@@ -74,11 +75,7 @@ typedef struct { s32 w0, w1, w2, w3, w4, w5; } Blk24;
 /* Creates an effect with randomized appearance and a depth-adjusted copy of the source transform. */
 
 typedef struct Row_8191CD78_S_func_80024578_1 {
-    void *caster;
-    void *launch_flags;
-    u8 pad_08[0x1];
-    u8 variant;
-    u16 phase;
+    SpellEffectHeader spell;
     u8 pad_0C[0x2];
     u16 direction;
     s16 timer;
@@ -87,23 +84,11 @@ typedef struct Row_8191CD78_S_func_80024578_1 {
     u16 target_ground_height;
     u16 saved_facing;
     s16 added_property_flag;
-    void *target;
+    ActorRecord *target;
     ObjectPosition *target_position;
     SpriteFrameState *target_sprite;
     s32 saved_z;
 } Row_8191CD78_S_func_80024578_1;
-
-typedef struct Row_8191CD78_S_func_80024578_3 {
-    u8 pad_00[0x13];
-    u8 species;
-    s32 property_flags;
-    u8 pad_18[0x12];
-    u16 facing;
-    u8 pad_2C[0x34];
-    void *target;
-    u8 pad_64[0x24];
-    s16 ground_height;
-} Row_8191CD78_S_func_80024578_3;
 
 typedef struct Row_8191CD78_S_func_80024578_4 {
     u8 pad_00[0xC];
@@ -148,9 +133,6 @@ typedef struct Row_8191CD78_S_func_80024578_7 {
     u16 z;
 } Row_8191CD78_S_func_80024578_7;
 
-typedef struct Row_8191CD78_S_func_80024578_8 {
-    u16 flags;
-} Row_8191CD78_S_func_80024578_8;
 
 typedef struct Row_8191CD78_S_func_80024578_9 {
     u8 pad_00[0x18];
@@ -160,10 +142,6 @@ typedef struct Row_8191CD78_S_func_80024578_9 {
 typedef struct Row_8191CD78_S_func_80024578_10 {
     u8 unk_00;
 } Row_8191CD78_S_func_80024578_10;
-
-typedef struct Row_8191CD78_S_func_80024578_12 {
-    u16 flags;
-} Row_8191CD78_S_func_80024578_12;
 
 /* Scratch storage for the orientation result and its movement deltas. */
 typedef struct RandomSourceMotionScratch {

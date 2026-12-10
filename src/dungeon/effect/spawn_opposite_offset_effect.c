@@ -9,13 +9,13 @@
 #include "sdk/libc.h"
 #include "slus.h"
 #include "dungeon/effect.h"
+#include "engine/node/registration.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
 
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Spawn an offset effect with randomized motion opposite to the source. */
 void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {

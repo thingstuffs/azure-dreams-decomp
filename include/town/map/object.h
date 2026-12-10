@@ -9,8 +9,8 @@ struct LitMeshSprite;
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 
-struct S_8008BA44_0;
 struct MapSecondaryCallbackState;
+struct TownMapBody;
 struct S_800BB798_0;
 struct TownCameraState;
 struct TownPlayerRecord;
@@ -54,7 +54,7 @@ void *create_positioned_visual_object(struct TownPropPosition *source_pos, void 
 void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *rotation);
 
 /* decrease_town_map_object_field_and_transition.c */
-void lower_town_map_object_value_to_input(struct S_8008BA44_0 *obj);
+void lower_town_map_object_value_to_input(struct TownMapBody *body);
 
 /* init_minigame_player_actor.c */
 void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data);

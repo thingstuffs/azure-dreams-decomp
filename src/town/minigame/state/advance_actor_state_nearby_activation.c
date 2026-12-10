@@ -15,13 +15,13 @@ static __inline__ s16 distance_exceeds(s32 limit, s32 distance) {
 s32 service_script_controller(s32, s32 *, s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */ /* extern */
 
 /* Advance the actor state on nearby activation or release, playing the activation sound. */
-void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position, s32 check_param, s32 check_mode) {
+void advance_actor_state_nearby_activation(TownObjectRecord *actor, s32 *position, s32 check_param, s32 check_mode) {
     s16 state;
     s32 check_value;
     s32 next_state;
 
     check_value = (s32)actor;
-    state = actor->unk_68;
+    state = actor->phase;
 
     switch (state) {
     case 0:
@@ -39,9 +39,9 @@ void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position,
             if ((threshold == 0) && (service_script_controller(check_value, position, check_param, check_mode) != 0)
                 && (check_town_target_and_callback(actor) != 0)) {
                 SD_Call(0x50B);
-                distance = (u16)actor->unk_68;
+                distance = (u16)actor->phase;
                 threshold = 0x20;
-                actor->unk_6C = threshold;
+                actor->timer = threshold;
                 distance++;
                 next_state = distance;
             } else {
@@ -52,7 +52,7 @@ void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position,
     case 1:
     case 3:
         if ((service_script_controller(check_value, position, check_param, check_mode) == 0) || (check_town_target_and_callback(actor) == 0)) {
-            next_state = ((u16) actor->unk_68 + 1) & 3;
+            next_state = ((u16) actor->phase + 1) & 3;
         } else {
             return;
         }
@@ -61,6 +61,6 @@ void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position,
         return;
     }
 
-    actor->unk_68 = next_state;
+    actor->phase = next_state;
     return;
 }

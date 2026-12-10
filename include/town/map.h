@@ -37,15 +37,9 @@ typedef struct WhitePointScratch {
 #define WHITE_POINT_SCRATCH ((WhitePointScratch *)0x1F800000)
 
 struct TownRingProjection;
-struct Func800BFE50Object;
 struct GameWork;
 struct S_8008BA00_0;
-struct S_800A0C30_0;
-struct S_800A0CC0_0;
-struct S_800A3B80_3;
 struct S_800A878C_2;
-struct S_800A895C_1;
-struct S_800BC764_0;
 struct YorozuMeshProp;
 struct ScratchQuad;
 struct SpriteFrameState;
@@ -138,7 +132,7 @@ void lower_town_map_record_value(TownMapBody *body);
 /* directional_sprite_effect_g00644.c */
 s32 create_directional_sprite_effect(void *position, s16 angle);
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *status);
-void update_directional_sprite_loop(struct S_800BC764_0 *context, void *unused, SpriteFrameState *record);
+void update_directional_sprite_loop(TownObjectRecord *object, void *unused, SpriteFrameState *sprite);
 void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init_context, SpriteFrameState *resource_target);
 
 /* display_fade_g00643.c */
@@ -294,7 +288,7 @@ s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *posi
 void queue_adjacent_shaded_quads(struct TownRingProjection *strip);
 
 /* radial_motion_effect_g00586.c */
-void spawn_radial_effect_objects(ObjectPosition *center, struct S_800A895C_1 *spread, s32 count);
+void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32 count);
 
 /* randomized_position_effect_g00585.c */
 void *create_randomized_position_effect(ObjectPosition *source_position);

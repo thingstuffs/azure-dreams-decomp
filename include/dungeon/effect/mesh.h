@@ -44,11 +44,7 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
 /* Projectile callback work at node +0x20. The +0x98 sprite template is
  * installed in sprite->source and its +8 byte is alternated during impact. */
 typedef struct ProjectileEffect {
-    ActorRecord *owner;
-    struct { u16 flags; } *animation;
-    u8 pad_08;
-    u8 variant;
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad_0C[0x68];
     s16 target_x;
     s16 target_y;
@@ -121,18 +117,14 @@ typedef struct LinkedEffectControllerBody {
 
 
 struct S_81976850_0;
-void follow_source_then_seek_target(struct S_81976850_0 *effect, ObjectPosition *motion, void *visual);
+void follow_source_then_seek_target(struct S_81976850_0 *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Work passed to the target-tint sequence. The elapsed counter advances on
  * entry, phase selects the callback state and timer controls its two waits.
  * create_linked_effect_controller receives the same owner and animation. */
 typedef struct TargetTintWork {
-    void *owner;
-    struct { u16 flags; } *animation;
-    u8 variant;
-    u8 pad_09;
-    s16 phase;
+    SpellEffectHeader spell;
     u8 pad_0C[8];
     u16 facing;
     u16 elapsed;

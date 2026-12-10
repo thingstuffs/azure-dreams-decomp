@@ -73,7 +73,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     u16 global_flags = g_dungeon_status.flags;
     ActorRecord *actor_alias = actor;
     s16 old_state;
-    ActorCallback callback;
+    ActorActionHandler callback;
     s16 ground_height;
     u16 old_height;
 
@@ -91,7 +91,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
 
     update_pending_entity_action(actor, motion, render, actor);
 
-    callback = actor->unk_8C.address;
+    callback = actor->unk_8C.handler;
     if (callback != 0) {
         callback(actor, motion, render, actor);
     }

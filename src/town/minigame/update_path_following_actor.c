@@ -91,30 +91,30 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         + actor->impulse_y);
     offset_x = actor->impulse_x;
     offset_y = actor->impulse_y;
-    old_state = actor->state.u;
+    old_state = actor->state;
     actor->impulse_x = offset_x >> 1;
     actor->impulse_y = offset_y >> 1;
-    state = actor->state.s;
+    state = actor->state;
     idle_state = 2;
     switch (state) {
     case 0:
-        actor->state.u = old_state + 1;
+        actor->state = old_state + 1;
         return;
     case 1:
-        actor->facing.s = 0x800;
+        actor->facing = 0x800;
         sprite_config = loaded_town_resource_attributes[0];
         directions = path_actor_direction_frames;
         sprite->frameTable = directions;
         sprite->animation_resource = sprite_config;
-        select_sprite_entry(sprite, path_actor_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing.s + 0x100) >> 9) & 7],
+        select_sprite_entry(sprite, path_actor_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        actor->state.u = (u16) (actor->state.u + 1);
+        actor->state = (u16) (actor->state + 1);
         break;
     case 3:
         sprite->frameTable = path_actor_direction_frames - 8;
-        select_sprite_entry(sprite, (path_actor_direction_frames - 8)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing.s + 0x100)
+        select_sprite_entry(sprite, (path_actor_direction_frames - 8)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7], 0);
-        actor->state.u = idle_state;
+        actor->state = idle_state;
         break;
     case 0x100:
         path_ticks = actor->path_ticks + 1;
@@ -129,7 +129,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         if ((path_speed <= 0xFFFFF) && (waypoint->flags & 1)) {
             actor->speed = (s32) (path_speed + 0x20000);
         }
-        heading = actor_ref->facing.s;
+        heading = actor_ref->facing;
         path_heading = waypoint->heading;
         angle_delta = heading - path_heading;
         turn_step = 0;
@@ -207,7 +207,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             motion->velocity_z.v = -0x140000;
         }
         bias_step = turn_step >> 4;
-        actor_ref->facing.s = (s16) ((u16) actor_ref->facing.s + turn_step);
+        actor_ref->facing = (s16) ((u16) actor_ref->facing + turn_step);
         actor->turn_bias = (u16) (actor->turn_bias + bias_step);
         actor->waypoint_index = (s16) ((u16) actor->waypoint_index + reached_point);
         if ((reached_point != 0) && (waypoint->flags & 0x20)) {
@@ -258,9 +258,9 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         }
         ground_height = query_lowered_transform_position(&ground_probe);
         motion->velocity_x.v =
-            (rcos(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
+            (rcos(actor_ref->facing) * ((s32) actor->speed >> 0xC));
         motion->velocity_y.v =
-            (rsin(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
+            (rsin(actor_ref->facing) * ((s32) actor->speed >> 0xC));
         if (ground_height < motion->z.w.i) {
             motion->z.w.i = ground_height;
             if (motion->velocity_z.v >= 0) {
@@ -282,7 +282,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             actor->speed = 0;
         }
         motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
-        final_state = actor->state.s;
+        final_state = actor->state;
         if (final_state != 0) {
             update_directional_record(actor_ref, actor, sprite);
         }

@@ -5,9 +5,9 @@ typedef struct CardContinueNodes {
     /* 0x000 */ u8 pad_000[0x184];
     /* 0x184 */ DisplayPositionWords vector;
     /* 0x190 */ u8 pad_190[0x10];
-    /* 0x1A0 */ CardDisplayNode *pointers[18];
-    /* 0x1E8 */ CardDisplayNode nodes[18];
-    /* 0x308 */ CardDisplayBlock blocks[18];
+    /* 0x1A0 */ MenuDisplayNode *pointers[18];
+    /* 0x1E8 */ MenuDisplayNode nodes[18];
+    /* 0x308 */ MenuDisplayBlock blocks[18];
 } CardContinueNodes;
 
 /* Sibling message files declare these templates through their own local views. */

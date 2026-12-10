@@ -161,12 +161,12 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
     ticks_left = effect->unk_18 - 1;
     effect->unk_18 = ticks_left;
     if ((s16)ticks_left <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
     if (sprite->flags & 0x8000) {
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

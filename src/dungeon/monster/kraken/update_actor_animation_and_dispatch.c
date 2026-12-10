@@ -124,7 +124,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(status);
             return;
         }
-        if (*(u16 *)&sprite->tile_x != reference_tile_position_alias) {
+        if (SPRITE_TILE_PAIR(sprite) != reference_tile_position_alias) {
             if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(status, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {

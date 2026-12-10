@@ -28,7 +28,6 @@ typedef struct S_80E3C98C_4 {
 
 
 
-extern MonsterFactory load_monster_code_module();
 
 /* Create an entity from spawn data and update its tracked reference. */
 void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, Rec_D_80082E80 *spawn_data) {

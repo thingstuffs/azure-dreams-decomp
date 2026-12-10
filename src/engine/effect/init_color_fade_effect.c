@@ -19,7 +19,7 @@ void init_color_fade_effect(CdCueEffectNode *object, struct Controller *context)
 
     object->header.update_callback = update_color_fade_effect;
     state = &object->body;
-    state->owner.controller = context;
+    state->owner = context;
     state->state = 0;
     state->timer = 0;
     state->index = 0;

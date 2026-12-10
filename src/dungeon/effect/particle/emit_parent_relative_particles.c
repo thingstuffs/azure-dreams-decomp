@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/effect/emission_data.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/shade.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
@@ -11,25 +12,8 @@ typedef s32 M2C_UNK;
 #define NULL 0
 #endif
 
-typedef struct S_7FFE89B0_0 {
-    void * unk_00;
-    u8 pad_04[0x12];
-    u16 unk_16;
-    u8 pad_18[0x6];
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    void * unk_24;
-    u8 pad_28[0x14];
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
-} S_7FFE89B0_0;   /* arg0 in emit_parent_relative_particles */
 
 
-typedef struct S_7FFE89B0_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_7FFE89B0_2;
 
 typedef struct S_7FFE89B0_3 {
     u8 pad_00[0x8];
@@ -54,29 +38,28 @@ typedef struct S_7FFE89B0_4 {
 typedef struct S_7FFE89B0_6 {
     u8 pad_00[0x13];
     u8 unk_13;
-} S_7FFE89B0_6;   /* ((S_7FFE89B0_0 *)arg0)->unk_00 in emit_parent_relative_particles */
+} S_7FFE89B0_6;   /* emitter source in emit_parent_relative_particles */
 
 extern M2C_UNK D_8010B4EC;
 
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
-void emit_parent_relative_particles(void *emitter_arg, ObjectPosition *position, M2C_UNK spawn_context) {
-    S_7FFE89B0_0 *emitter = emitter_arg;
+void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, M2C_UNK spawn_context) {
     s32 spawn_index;
     u16 age;
     u16 lifetime;
-    S_7FFE89B0_2 *parent;
+    ColorEffectSource *parent;
     S_7FFE89B0_4 *particle_state;
     S_7FFE89B0_3 *particle;
 
-    parent = emitter->unk_24;
-    position->x.w.i = (s16) (((MovingPosition *)(parent->unk_08))->x
-        + emitter->unk_3C);
-    position->y.w.i = (s16) (((MovingPosition *)(parent->unk_08))->y
-        + emitter->unk_3E);
-    position->z.w.i = (s16) (((MovingPosition *)(parent->unk_08))->z
-        + emitter->unk_40);
-    age = emitter->unk_16 + 1;
-    emitter->unk_16 = age;
+    parent = emitter->anchor;
+    position->x.w.i = (s16) ((u16)parent->position->x.w.i
+        + emitter->offset_x);
+    position->y.w.i = (s16) ((u16)parent->position->y.w.i
+        + emitter->offset_y);
+    position->z.w.i = (s16) ((u16)parent->position->z.w.i
+        + emitter->offset_z);
+    age = emitter->age + 1;
+    emitter->age = age;
     if ((s16) age < 0x14) {
         spawn_index = 0;
         do {
@@ -92,12 +75,12 @@ void emit_parent_relative_particles(void *emitter_arg, ObjectPosition *position,
                 particle_state->unk_10 = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->unk_14 = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->unk_0A = (u16) (particle_state->unk_0A
-                    - (emitter_height_offsets[((S_7FFE89B0_6 *)(emitter->unk_00))->unk_13] >> 1));
+                    - (emitter_height_offsets[((S_7FFE89B0_6 *)(emitter->source))->unk_13] >> 1));
             }
         } while (spawn_index < 4);
     }
-    lifetime = emitter->unk_1E - 1;
-    emitter->unk_1E = lifetime;
+    lifetime = emitter->lifetime - 1;
+    emitter->lifetime = lifetime;
     if ((lifetime << 0x10) <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 next_active_count;

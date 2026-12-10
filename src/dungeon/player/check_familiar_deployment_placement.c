@@ -44,7 +44,7 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
     x_coord = out_x;
     if (item != NULL) {
         blocked_result = 3;
-        if (familiar_record_slots[(*((u8 *)item + 3)) & 0x1F]->flags & 0x04000000) {
+        if (familiar_record_slots[item->flags & 0x1F]->flags & 0x04000000) {
             return blocked_result;
         }
         direction_offset = ((u16) actor->actor.facing >> 8) & 0xE;

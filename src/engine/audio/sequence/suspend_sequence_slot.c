@@ -1,9 +1,9 @@
 #include "common.h"
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/data.h"
 #include "engine/audio/spu.h"
 #include "slus/data.h"
-extern s32 audio_sequence_active[4];
 
 /* Process eligible entries and set the selected slot state to 4. */
 void suspend_sequence_slot(s16 slot_index)

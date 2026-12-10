@@ -12,8 +12,8 @@
 #include "dungeon/actor.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/animation.h"
 
-void initialize_actor_sprite_and_animation();
 s32 func_80173C30(void);
 
 /* Create a dungeon entity and initialize its state and placement. */

@@ -1,9 +1,6 @@
 #include "common.h"
 #include "shared/widget_views.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800233D0_arg0.h"
-
-   /* ((S_80023600_3 *)(((Rec_func_800233D0_arg0 *)arg0)->unk_1A0))->unk_04 in card_boot_layout_command_panel */
 
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"

@@ -2,6 +2,7 @@
 #include "dungeon/menu/callback_position_updates_g00373.h"
 #include "dungeon/menu.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Moves the current value toward its selected target and updates the object state. */
 void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y) {
@@ -68,7 +69,7 @@ void slide_menu_cursor_to_index(S_800DC724_0 *state)
     s32 target_x;
     u8 *positions;
     S_800DC724_2 *holder;
-    S_800DC724_3 *position;
+    MenuDisplayBlock *position;
     S_800DC724_1 *target;
 
     positions = menu_cursor_target_positions;
@@ -79,19 +80,19 @@ void slide_menu_cursor_to_index(S_800DC724_0 *state)
     target_y = target->unk_02;
     position = holder->unk_04;
     state->unk_58 = 0;
-    delta_x = (s16)target_x - position->unk_08;
+    delta_x = (s16)target_x - position->fields.x;
     if (delta_x != 0) {
         state->unk_58 = 1;
-        coord = position->unk_08;
+        coord = position->fields.x;
         biased_dx = delta_x > 0 ? delta_x + 3 : delta_x - 3;
-        position->unk_08 = coord + (biased_dx >> 2);
+        position->fields.x = coord + (biased_dx >> 2);
     }
-    delta_y = (s16)target_y - position->unk_0A;
+    delta_y = (s16)target_y - position->fields.y;
     if (delta_y != 0) {
         state->unk_58 = 1;
-        coord = position->unk_0A;
+        coord = position->fields.y;
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
-        position->unk_0A = coord + (biased_dy >> 2);
+        position->fields.y = coord + (biased_dy >> 2);
     }
     move_value_toward_target(state, coord, target_y);
     if (state->unk_58 != 0) {
@@ -140,12 +141,12 @@ void advance_wrapped_cycle_index(void) {
     s32 *cycleIndexToWrap;
     s32 *cycleIndexToIncrement;
     s32 incrementedIndex;
-    S_800DC888_0 *cycleState;
+    DungeonMenuSetupBody *cycleState;
 
     cycleState = NODE_BODY(dungeon_menu_object);
-    cycleIndexToIncrement = cycleState->unk_38;
+    cycleIndexToIncrement = cycleState->cycle_index_ptr;
     *cycleIndexToIncrement += 1;
-    cycleIndexToWrap = cycleState->unk_38;
+    cycleIndexToWrap = cycleState->cycle_index_ptr;
     incrementedIndex = *cycleIndexToWrap;
     *cycleIndexToWrap = incrementedIndex % 3;
     update_state_activity_flags(cycleState);

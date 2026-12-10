@@ -1109,7 +1109,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     ActorRecord *owner;
     ObjectNodeHeader *object;
     void *object_data;
-    void *effect_object;
+    ObjectNodeHeader *effect_object;
     SpriteFrameState *owner_sprite;
     SpriteFrameState *origin_sprite;
     SpriteFrameState *target_data;
@@ -1133,9 +1133,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     s32 effect_z;
     s32 tile_distance;
 
-    owner = effect->owner;
+    owner = effect->spell.caster;
     direction_steps = projectile_direction_steps;
-    state_index = effect->state;
+    state_index = effect->spell.phase;
     object = NODE_HEADER(owner);
     object_data = object->position;
 
@@ -1152,7 +1152,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             point_cloud_update_flag[0] = 1;
             effect->direction = (facing >> 9) & 7;
         }
-        effect->state += 1;
+        effect->spell.phase += 1;
 
     case 1:
         origin_sprite = object->sprite;
@@ -1178,12 +1178,12 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             motion->z.w.i = owner_z - 0x40;
         }
 
-        if (!(effect->animation->flags & 0x80)) {
+        if (!(*effect->spell.context & 0x80)) {
             return;
         }
 
         if (!(effect->flags & 4)) {
-            effect_object = (u8 *)effect - 0x20;
+            effect_object = NODE_HEADER(effect);
             register_node(effect_object, project_sprite_chain);
             sprite->tpage_abr = 0x20;
             sprite->color.c.g = 0x80;
@@ -1247,7 +1247,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         motion->velocity_y.v = direction_steps.p[effect->direction].y << 16;
         motion->velocity_z.v = ((effect->target_z << 16) - motion->z.v) / effect->travel_ticks;
         effect->timer = 0;
-        effect->state += 1;
+        effect->spell.phase += 1;
         return;
 
     case 2:
@@ -1288,7 +1288,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             if ((s16)check_adjacent_tile_height_clearance((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i,
                                    owner->target) != 0) {
                 {
-                    effect->state = 7;
+                    effect->spell.phase = 7;
                     effect->timer = 0;
                     render_flags = sprite->flags;
                     render_flags |= 0x80;
@@ -1301,7 +1301,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             if (effect->travel_ticks <= 0) {
                 if (owner->target != 0) {
                     {
-                        effect->state = 3;
+                        effect->spell.phase = 3;
                         effect->timer = 0;
                         /* BYTES: Reusing object for the target position pointer preserves allocation. */
                         object = (void *)NODE_HEADER(owner->target)->position;
@@ -1316,7 +1316,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                         return;
                     }
                 }
-                effect->state = 7;
+                effect->spell.phase = 7;
                 effect->timer = 0;
                 render_flags = sprite->flags;
                 sprite->color.c.b = 0;
@@ -1370,7 +1370,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->blue = 0;
         effect->green = 0;
         effect->red = 0;
-        effect->state = 4;
+        effect->spell.phase = 4;
         effect->timer = 0;
         return;
 
@@ -1414,7 +1414,7 @@ loop_0:
         }
 
         effect->timer = 0;
-        effect->state += 1;
+        effect->spell.phase += 1;
         return;
 
     case 5:
@@ -1442,7 +1442,7 @@ loop_0:
         }
         if (effect->timer >= 0x28) {
             effect->timer = 0;
-            effect->state += 1;
+            effect->spell.phase += 1;
             return;
         }
         return;
@@ -1499,9 +1499,9 @@ loop_0:
         target_data->color.c.b = 0x80;
         target_data->color.c.g = 0x80;
         target_data->color.c.r = 0x80;
-        try_apply_wind_protection(owner->target, effect->variant, owner);
+        try_apply_wind_protection(owner->target, effect->spell.variant, owner);
         effect->timer = 0x14;
-        effect->state += 1;
+        effect->spell.phase += 1;
         return;
 
     case 7:

@@ -74,7 +74,7 @@ void update_picket_item_drop_effect(S_80174978_0 *actor, ObjectPosition *motion,
                       actor->unk_AA,
                       (s16)(((u16) motion->z.w.i) - 0x20),
                       (s32)visual->source, &actor->drop_item_descriptor);
-        (*(u16 *)((u8 *)actor + -2)) |= NODE_REMOVE;
+        NODE_HEADER(actor)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

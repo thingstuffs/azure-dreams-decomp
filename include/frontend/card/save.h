@@ -26,7 +26,7 @@ void card_devkit_refresh_save_slot_pair_highlights(struct CardSaveOperationBody 
 void card_devkit_refresh_save_slot_selection(struct CardSaveOperationBody *menu);
 
 /* finish_save_slot_check.c */
-void finish_save_slot_check(void *context);
+void finish_save_slot_check(struct CardSaveOperationBody *operation);
 
 struct S_8001EC4C_0;
 /* MAIN card server callback at 0x80405C4C. Selects the next action from the save body. */

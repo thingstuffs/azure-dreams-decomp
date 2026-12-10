@@ -12,11 +12,6 @@
 
 /* extern */
 
-typedef struct S_800B2BA0_1 {
-    u8 pad_00[0x20];
-    s32 unk_20;
-} S_800B2BA0_1;
-
 s32 func_800B0718();
 /* extern */
 /* extern */

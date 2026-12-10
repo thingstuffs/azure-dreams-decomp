@@ -50,7 +50,7 @@ const s16 transition_direction_offsets[8][2] = {{32,0},{32,32},{0,32},{-32,32},{
 
 /* Applies effect 0x12 to an eligible entity and handles messages for flagged entities. */
 extern s32 draw_linked_brightness_points(PointRecord *, ObjectPosition *);
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector();
+extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *, SpriteFrameState *, SVECTOR *, s16);
 #include "dungeon/effect/particle.h"
 
 /* Attempts status slot 0x12 with a randomized value and displays the result when the target's message
@@ -387,10 +387,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     void **jump_table;
     s32 state;
 
-    owner = (ActorRecord *)effect_data->owner;
+    owner = effect_data->spell.caster;
     copy_page = (u8 *)0x80020000;
     *(AggU32 *)direction_offsets = *(AggU32 *)&transition_direction_offsets;
-    state = effect_data->state;
+    state = effect_data->spell.phase;
     entity = NODE_HEADER(owner);
     source_position = ((ObjectNodeHeader *)entity)->position;
     switch (state) {
@@ -407,7 +407,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             attached_particles_alive = 1;
             effect_data->direction = (owner_bits >> 9) & 7;
-            effect_data->state++;
+            effect_data->spell.phase++;
         }
 
     case 1:
@@ -416,7 +416,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         SpriteFrameState *record = owner_hdr->sprite;
         void *has_origin;
 
-        has_origin = get_sprite_attachment_vector(record->source, record, origin_offset, 0);
+        has_origin = get_sprite_attachment_vector((struct SpriteAttachmentEntry *)record->source, record, (SVECTOR *)origin_offset, 0);
         if (has_origin == 0 && !(owner_hdr->sprite->flags & 0x8000)) {
             break;
         }
@@ -431,7 +431,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             effect_pos->y.w.i += (u16)origin_offset[1];
             effect_pos->z.w.i += (u16)origin_offset[2];
             {
-                u8 *task = (u8 *)effect_data - 0x20;
+                ObjectNodeHeader *task = NODE_HEADER(effect_data);
 
                 if (!(effect_data->flags & 4)) {
                     register_node(task, project_sprite_chain);
@@ -446,7 +446,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         } else {
             effect_pos->z.w.i = (u16)(state - 0x40);
             {
-                u8 *task = (u8 *)effect_data - 0x20;
+                ObjectNodeHeader *task = NODE_HEADER(effect_data);
 
                 if (!(effect_data->flags & 4)) {
                     register_node(task, project_sprite_chain);
@@ -460,7 +460,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             }
         }
 
-        if (!(effect_data->animation->flags & 0x80)) {
+        if (!(*effect_data->spell.context & 0x80)) {
             break;
         }
 
@@ -537,7 +537,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             timer_copy = timer;
             duration_squared = timer * timer_copy;
             effect_data->timer = 0;
-            effect_data->state++;
+            effect_data->spell.phase++;
             effect_data->initial_ticks = effect_data->flight_ticks;
             effect_data->ticks_squared = duration_squared;
         }
@@ -549,11 +549,11 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
             {
                 s32 random = rand();
-                u8 *task;
+                ObjectNodeHeader *task;
                 s32 particle_color;
                 s32 particle_param;
 
-                task = (u8 *)effect_data - 0x20;
+                task = NODE_HEADER(effect_data);
                 particle_color = 0x002020E0;
                 random &= 0xFF;
                 particle_param = random | 0x80;
@@ -593,7 +593,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         if ((check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
                 effect_pos->z.w.i, owner->target) << 16) != 0) {
-            effect_data->state = 8;
+            effect_data->spell.phase = 8;
             effect_data->timer = 0;
             display->color.c.b = 0;
             display->color.c.g = 0;
@@ -606,7 +606,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             if (owner->target != 0) {
                 ObjectPosition *target_pos;
 
-                effect_data->state = 3;
+                effect_data->spell.phase = 3;
                 effect_data->timer = 0;
                 copy_source = NODE_HEADER(owner->target)->position;
                 target_pos = copy_source;
@@ -617,7 +617,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 break;
             }
 
-            effect_data->state = 8;
+            effect_data->spell.phase = 8;
             effect_data->timer = 0;
             display->color.c.b = 0;
             display->color.c.g = 0;
@@ -698,7 +698,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         effect_data->timer++;
         if (effect_data->timer == 8) {
-            effect_data->state = 4;
+            effect_data->spell.phase = 4;
             effect_data->timer = 0;
         }
         break;
@@ -727,11 +727,11 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
                 {
                     s32 random = rand();
-                    u8 *task;
+                    ObjectNodeHeader *task;
                     s32 particle_color;
                     s32 particle_param;
 
-                    task = (u8 *)effect_data - 0x20;
+                    task = NODE_HEADER(effect_data);
                     particle_color = 0x002020E0;
                     random &= 0xFF;
                     particle_param = random | 0x80;
@@ -764,8 +764,8 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             target_display->color.c.b = 0x80;
             target_display->color.c.g = 0x80;
             target_display->color.c.r = 0x80;
-            try_apply_fire_protect_status(owner->target, effect_data->variant, owner);
-            effect_data->state = 8;
+            try_apply_fire_protect_status(owner->target, effect_data->spell.variant, owner);
+            effect_data->spell.phase = 8;
             effect_data->timer = 0x1E;
         }
         break;

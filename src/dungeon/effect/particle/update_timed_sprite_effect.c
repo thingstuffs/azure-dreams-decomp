@@ -262,7 +262,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         return;
 
     case 4:
-        unlink_node((u8 *)effect - 0x20);
+        unlink_node(NODE_HEADER(effect));
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -358,7 +358,7 @@ next_record:
 
     position = *(void **)((u8 *)render_record - 8);
     if (position != 0) {
-        render_record = (RenderRecord *)((u8 *)position + 0x20);
+        render_record = NODE_BODY(position);
         position = *(void **)((u8 *)position + 8);
         goto next_record;
     }

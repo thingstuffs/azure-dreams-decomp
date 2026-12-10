@@ -84,7 +84,7 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     next_life = (u16) effect->remaining_ticks - 1;
     effect->remaining_ticks = next_life;
     if ((next_life << 0x10) <= 0) {
-        ((T_801741A0_S_801741A0_0_pre *)effect)[-1].unk_00 = (u16) (((T_801741A0_S_801741A0_0_pre *)effect)[-1].unk_00 | 0x8000);
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

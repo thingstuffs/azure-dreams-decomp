@@ -180,7 +180,7 @@ void update_block_motion_and_facing_slot_a(ActorRecord *entity, ObjectPosition *
     s16 direction_copy;
     s32 direction_value;
     s16 old_direction;
-    CL_CD7000_80170C24_Callback callback;
+    ActorActionHandler callback;
     u16 sprite_flags;
     s16 floor_height;
     s16 actor_height;
@@ -203,7 +203,7 @@ void update_block_motion_and_facing_slot_a(ActorRecord *entity, ObjectPosition *
         return;
     }
 
-    callback = entity->unk_8C.run;
+    callback = entity->unk_8C.handler;
     if (callback != 0) {
         callback(entity, motion, sprite, entity);
     }
@@ -365,7 +365,7 @@ void dispatch_block_turn_actions_slot_a(ActorRecord *state, ObjectPosition *moti
     return;
    }
    /* BYTES: Compare the adjacent sprite tile coordinates as one packed value. */
-   if(*(u16 *)&sprite->tile_x==reference_tile_position_alias) {
+   if(SPRITE_TILE_PAIR(sprite)==reference_tile_position_alias) {
     choose_block_move_slot_a(state,motion,sprite,actor);
     return;
    }
@@ -705,7 +705,7 @@ void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, S
         }
 
         if (turn_index == 0 &&
-            reference_tile_position_alias != *(u16 *)&position_data->tile_x) {
+            reference_tile_position_alias != SPRITE_TILE_PAIR(position_data)) {
             if ((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;

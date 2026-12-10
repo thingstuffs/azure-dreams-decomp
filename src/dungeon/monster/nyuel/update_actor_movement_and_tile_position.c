@@ -209,7 +209,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                 break;
             }
             if (turn_index == 0) {
-                if ((*((u16 *) (((u8 *) (((s8 *)&reference_tile_object.tile_x))) + 0))) != (*(u16 *)(((u8 *)tile + 0x24)))) {
+                if (SPRITE_TILE_PAIR(&reference_tile_object) != SPRITE_TILE_PAIR(tile)) {
                     if ((check_entity_relation(actor, (*((s32 *) (((u8 *) primary_actor_record) + 0x58))) + 0x20) << 16) != 0) {
                         return;
                     }

@@ -25,20 +25,6 @@ struct SpriteFrameState;
 #include "sdk/rand.h"
 
 
-typedef struct Func800BFE50Object {
-    u8 pad00[0x48];
-    s32 field48;
-    u8 pad4C[4];
-    s32 field50;
-    u8 pad54[0x68 - 0x54];
-    s16 field68;
-    u8 pad6A[0x95 - 0x6A];
-    u8 field95;
-    u8 pad96[0xA0 - 0x96];
-    s32 fieldA0;
-    s32 fieldA4;
-} Func800BFE50Object;
-
 /* Each of the two child nodes stores the origin's integer coordinates and
  * advances its animation on the eighth tick. */
 typedef struct EventToriChildBody {

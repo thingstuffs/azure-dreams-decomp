@@ -33,18 +33,18 @@ s32 count_entries_matching_search_path(void)
 
 /* Returns the blocks remaining after summing the entry sizes in 8192-byte units. */
 s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
-    func_8000E9B8_EntryT *entry;
+    MainCardDirectoryEntry *entry;
     s32 total_size;
     s32 entry_index;
     s32 size_value;
 
     entry_index = 0;
     total_size = entry_index;
-    size_value = (s32)&(*(func_8000E9B8_EntryT (*)[])(&boot_card_directory))[0];
+    size_value = (s32)&boot_card_directory[0];
     if (entry_count > 0) {
-        entry = (func_8000E9B8_EntryT *)size_value;
+        entry = (MainCardDirectoryEntry *)size_value;
         do {
-            size_value = entry->field18;
+            size_value = entry->size;
             entry_index += 1;
             total_size += size_value;
             entry += 1;

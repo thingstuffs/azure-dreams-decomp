@@ -4,11 +4,8 @@
 #include "shared/object_flags.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
+#include "shared/object_node.h"
 #include "dungeon/monster/naplass.h"
-
-typedef struct S_80F606C0_0_pre {
-    u16 unk_00;
-} S_80F606C0_0_pre;   /* the 0x2 bytes before arg0 in update_shrinking_homing_effect, addressed as arg0[-1] */
 
 typedef struct S_80F606C0_0 {
     u8 pad_00[0xC];
@@ -56,7 +53,7 @@ void update_shrinking_homing_effect(void *effect_arg, S_80F606C0_1 *position, Sp
         }
         return;
     case 1:
-        ((S_80F606C0_0_pre *)effect)[-1].unk_00 = (u16) (((S_80F606C0_0_pre *)effect)[-1].unk_00 | 0x8000);
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

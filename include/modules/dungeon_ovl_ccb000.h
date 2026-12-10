@@ -61,7 +61,6 @@ typedef struct ExpandShrinkEffectBody {
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 
-typedef void (*CL_CCB000_80170C24_Callback)(void *, void *, void *, void *);
 
 
 /* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
@@ -333,7 +332,7 @@ extern s16 block_slot_c_linked_effect_initial_state;
 extern u8 block_slot_c_replacement_effect_offsets[];
 extern u8 block_slot_c_gray_sprite_source[12];
 extern u8 block_slot_c_ring_segment_source[12];
-extern CL_CCB000_80170C24_Callback block_slot_c_callbacks[];
+extern ActorActionHandler block_slot_c_callbacks[];
 extern CL_CCB000_80172BCC_Copy12 block_slot_c_spell_sprite_source;
 extern u8 block_slot_c_image_load_done;
 extern u8 block_slot_c_effect_load_done;

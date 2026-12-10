@@ -42,7 +42,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
             ObjectNodeHeader *object;
 
             SD_Call(AUDIO_CANCEL);
-            card_boot_destroy_card_chooser((CardChooser *)NODE_HEADER(menu));
+            card_boot_destroy_card_chooser(NODE_HEADER(menu));
             card_boot_close_events_and_resume_timer();
             if (scene_mode_code == 3) {
                 request_scene_dispatch_state(3);

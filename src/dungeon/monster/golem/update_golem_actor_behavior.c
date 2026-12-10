@@ -28,8 +28,8 @@ extern u8 golem_direction_frames[];
 extern u8 golem_frame_set_2[];
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void advance_grineut_stored_path();
-extern void update_actor_movement_and_tile_position();
+#include "dungeon/monster/grineut/path_motion.h"
+#include "dungeon/monster/nyuel.h"
 extern s32 func_801727D8(); /* Slot contract: loading images do not establish one callee contract. */
 extern s32 func_80174698();
 

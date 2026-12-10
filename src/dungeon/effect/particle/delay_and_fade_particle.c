@@ -20,26 +20,7 @@
 #include "engine/node.h"
 
 
-typedef struct S_81850800_0 {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x1];
-    u8 unk_09;
-    u16 unk_0A;
-    u8 pad_0C[0x44];
-    u16 unk_50;
-    u16 unk_52;
-} S_81850800_0;
 
-typedef struct S_81850800_1 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-} S_81850800_1;
 
 
 typedef struct S_81850800_5 {
@@ -94,14 +75,14 @@ typedef struct S_81850800_11 {
     s16 unk_4E;
 } S_81850800_11;
 
-void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *motion, SpriteFlagsView *sprite);
-void (*const dungeon_1870800_entry)(S_81850800_0 *, ObjectPosition *, SpriteFlagsView *) = decrement_flagged_item_parameters;
+void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFlagsView *sprite);
+void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFlagsView *) = decrement_flagged_item_parameters;
 
 /* Advance a directional effect, spawn its particles, and apply its target impact. */
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *motion, SpriteFlagsView *sprite)
+void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFlagsView *sprite)
 {
     s32 step_x;
     s32 step_y;
@@ -126,11 +107,11 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
     u16 flags;
     u32 base_y;
     s16 ground_height;
-    S_81850800_1 *caster_data;
+    ActorRecord *caster_data;
     SpriteFrameState *caster_sprite;
     SpriteFrameState *work;
     S_81850800_9 *obj;
-    S_81850800_1 *target;
+    ActorRecord *target;
     union { S_81850800_11 * pointer; s32 value; } effect_data;
     S_81850800_5 *position;
     ObjectNodeHeader *spawn_cb;
@@ -141,9 +122,9 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
     s32 origin_y;
     u8 origin_x;
     s32 pix_y;
-    caster_data = owner->unk_00;
+    caster_data = owner->effect.caster;
     step_x_table = (u8 *)dir_step_x;
-    magnitude = (u16)caster_data->unk_2A;
+    magnitude = (u16)caster_data->facing;
     facing_shift = magnitude >> 8;
     caster_sprite = NODE_HEADER(caster_data)->sprite;
     base_y = facing_shift & 0xE;
@@ -151,21 +132,21 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
     step_x = *(s16 *)step_x_table;
     step_y_table = (u8 *)dir_step_y;
     base_y = (s32)step_y_table + base_y;
-    timer = owner->unk_50 - 1;
+    timer = owner->ticks_left - 1;
     base_y = *(s16 *)base_y;
     step_y = base_y;
     /* The caster's node header: work->source below is the header's position slot (+0x08). The same local
        later holds sprite parts; a separate ObjectNodeHeader local changes register allocation. */
     work = (SpriteFrameState *)NODE_HEADER(caster_data);
-    mode = (s16)owner->unk_0A;
-    owner->unk_50 = timer;
+    mode = (s16)owner->effect.phase;
+    owner->ticks_left = timer;
 
     switch (mode) {
     case 0:
-        if ((((u16 *)owner->unk_04)[0] & 0x80) == 0) {
+        if ((owner->effect.context[0] & 0x80) == 0) {
             return;
         }
-        target = caster_data->unk_60;
+        target = caster_data->target;
         tiles_ahead = 0;
         if (target == 0) {
             s32 min_height;
@@ -180,8 +161,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
                 obj = (S_81850800_9 *)((u16)dx);
                 probe_y = (u16)facing_shift;
                 ground_height = sample_terrain_surface_height((s32)obj, probe_y, min_height);
-                if ((s16)check_enabled_neighbor_height((s32)obj, probe_y, ground_height, caster_data->unk_2A,
-                                       caster_data->unk_60) != 0) {
+                if ((s16)check_enabled_neighbor_height((s32)obj, probe_y, ground_height, caster_data->facing,
+                                       caster_data->target) != 0) {
                     break;
                 }
                 tiles_ahead++;
@@ -203,8 +184,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
             facing_shift -= base_y;
             if (((u16)position->unk_14 & 0x8000) &&
                 (sprite->flags & 0x8000)) {
-                owner->unk_0A = 2;
-                owner->unk_50 = 0;
+                owner->effect.phase = 2;
+                owner->ticks_left = 0;
                 return;
             }
         }
@@ -214,26 +195,26 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
             effect_data.value = state;
         }
         magnitude = effect_data.value * 4;
-        owner->unk_50 = magnitude;
+        owner->ticks_left = magnitude;
         switch (effect_data.value) {
         case 0:
             dx = 0;
             facing_shift = 2;
-            owner->unk_50 = 0;
+            owner->ticks_left = 0;
             break;
         case 1:
             dx = 0;
             facing_shift = 3;
             state = facing_shift;
-            if (caster_data->unk_60 != 0) {
+            if (caster_data->target != 0) {
                 state = 1;
             }
-            owner->unk_50 = state;
+            owner->ticks_left = state;
             break;
         default:
             dx = 1;
             facing_shift = 0;
-            owner->unk_50 -= 2;
+            owner->ticks_left -= 2;
             break;
         }
         tile_step_x = step_x * dx;
@@ -254,7 +235,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
         pix_y += state;
         motion->y.w.i = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        owner->unk_0A++;
+        owner->effect.phase++;
         return;
 
     case 1:
@@ -277,7 +258,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
             position->unk_00.unk_00_s32 = copy_value;
             position = obj->unk_08;
             copy_value = motion->y.v;
-            effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
+            effect_data.pointer = NODE_BODY(obj);
             position->unk_04.unk_04_s32 = copy_value;
             position = obj->unk_08;
             copy_value = motion->z.v;
@@ -300,13 +281,13 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
             effect_data.pointer->unk_4A = (rand() & 7) + 0xC;
             effect_data.pointer->unk_4C = 0;
         }
-        if ((s16)owner->unk_50 <= 0) {
-            if (caster_data->unk_60 != 0) {
-                owner->unk_50 = 4;
-                owner->unk_0A++;
-                tile_x = caster_data->unk_72;
+        if ((s16)owner->ticks_left <= 0) {
+            if (caster_data->target != 0) {
+                owner->ticks_left = 4;
+                owner->effect.phase++;
+                tile_x = caster_data->target_tile_x;
                 motion->x.w.i = (tile_x << 6) + 0x20;
-                tile_y = caster_data->unk_73;
+                tile_y = caster_data->target_tile_y;
                 motion->velocity_y.v = 0;
                 motion->velocity_x.v = 0;
                 motion->y.w.i = (tile_y << 6) + 0x20;
@@ -319,7 +300,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
                     position->unk_00.unk_00_s32 = copy_value;
                     position = obj->unk_08;
                     copy_value = motion->y.v;
-                    effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
+                    effect_data.pointer = NODE_BODY(obj);
                     position->unk_04.unk_04_s32 = copy_value;
                     position = obj->unk_08;
                     copy_value = motion->z.v;
@@ -337,7 +318,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
                     work->color.word = spawn_color;
                     work->source = copy_value;
                     obj->unk_20 = owner;
-                    timer = owner->unk_50;
+                    timer = owner->ticks_left;
                     effect_data.pointer->unk_4E = 8;
                     effect_data.pointer->unk_4A = 8;
                     effect_data.pointer->unk_4C = 0;
@@ -371,7 +352,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
                         work->source = copy_value;
                         ((S_81850800_5 *)obj->unk_08)->unk_0C =
                             step_x * (rand() << 3);
-                        effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
+                        effect_data.pointer = NODE_BODY(obj);
                         ((S_81850800_5 *)obj->unk_08)->unk_10 =
                             step_y * (rand() << 3);
                         ((S_81850800_5 *)obj->unk_08)->unk_14 =
@@ -385,8 +366,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
                     dx--;
                 } while (dx >= 0);
             } else {
-                owner->unk_50 = 4;
-                owner->unk_0A = 3;
+                owner->ticks_left = 4;
+                owner->effect.phase = 3;
             }
         }
         motion->x.v += motion->velocity_x.v;
@@ -397,26 +378,26 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, ObjectPosition *moti
         if ((s16)timer > 0) {
             return;
         }
-        if (caster_data->unk_60 != 0) {
-            apply_attack_power_and_element_effects(caster_data->unk_60, 0x13,
-                          owner->unk_09, 2,
-                          caster_data->unk_2A, caster_data, mode);
+        if (caster_data->target != 0) {
+            apply_attack_power_and_element_effects(caster_data->target, 0x13,
+                          owner->effect.variant, 2,
+                          caster_data->facing, caster_data, mode);
         }
-        owner->unk_50 = 0x10;
-        owner->unk_0A++;
+        owner->ticks_left = 0x10;
+        owner->effect.phase++;
         return;
 
     case 3:
-        flags = owner->unk_52;
-        if ((s16)owner->unk_52 & 0x8000) {
-            owner->unk_52 = flags & 0x7FFF;
+        flags = owner->particle_flags;
+        if ((s16)owner->particle_flags & 0x8000) {
+            owner->particle_flags = flags & 0x7FFF;
             return;
         }
         if ((s16)timer > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;
-        (*(u16 *)((u8 *)owner - 2)) |= NODE_REMOVE;
+        NODE_HEADER(owner)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     default:
         return;

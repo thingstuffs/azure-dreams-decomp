@@ -77,28 +77,28 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
 }
 
 /* Waits 60 updates, then processes the record until a reset flag is set. */
-void update_directional_sprite_loop(S_800BC764_0 *context, void *unused, SpriteFrameState *record) {
+void update_directional_sprite_loop(TownObjectRecord *object, void *unused, SpriteFrameState *sprite) {
     s16 state;
     u16 ticks_left;
 
-    state = context->unk_68;
+    state = object->phase;
     switch (state) {
     case 0:
-        context->unk_6C = 0x3CU;
-        context->unk_68 = (s16) ((u16) context->unk_68 + 1);
+        object->timer = 0x3CU;
+        object->phase = (s16) ((u16) object->phase + 1);
     case 1:
-        ticks_left = context->unk_6C - 1;
-        context->unk_6C = ticks_left;
+        ticks_left = object->timer - 1;
+        object->timer = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
-            context->unk_68 = (s16) ((u16) context->unk_68 + 1);
+            object->phase = (s16) ((u16) object->phase + 1);
             return;
         }
         return;
     case 2:
-        advance_sprite_animation_and_textures(record);
-        if (record->flags & 0x6000) {
-            select_record_entry_and_value(record, &town_directional_sprite_entries, 0);
-            context->unk_68 = 0;
+        advance_sprite_animation_and_textures(sprite);
+        if (sprite->flags & 0x6000) {
+            select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);
+            object->phase = 0;
         }
         break;
     }
@@ -106,7 +106,7 @@ void update_directional_sprite_loop(S_800BC764_0 *context, void *unused, SpriteF
 
 /* Initializes the record and its associated resources. */
 void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init_context, SpriteFrameState *resource_target) {
-    ((S_800BC840_0 *)((u8 *)record - 0x10))->unk_00 = &D_800BC764;
+    NODE_HEADER(record)->update_callback = &D_800BC764;
     record->state_callback.as_s32 = 0;
     register_node(NODE_HEADER(record), project_sprite_chain);
     record->creation_argument = (s32) D_800D20E4;

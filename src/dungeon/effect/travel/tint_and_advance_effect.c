@@ -61,8 +61,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     s16 attach_offset[3];
     GpuRectBuffer texture_init;
 
-    owner = self->owner;
-    state = (s16)self->state;
+    owner = self->spell.caster;
+    state = self->spell.phase;
     owner_base = NODE_HEADER(owner);
     owner_motion = owner_base->position;
     switch (state) {
@@ -78,7 +78,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         texture_init.words[0] = texture_flags;
         texture_init.words[1] = texture_size;
         draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init.rect, 1, 0);
-        self->state++;
+        self->spell.phase++;
 
     case 1:
         if (get_sprite_attachment_vector(owner_base->sprite->source,
@@ -96,11 +96,11 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             motion->z.w.i = (u16)owner_motion->z.w.i + attach_offset[2];
         }
 
-        if ((self->animation->flags & 0x80) == 0) {
+        if ((*self->spell.context & 0x80) == 0) {
             break;
         }
         if ((self->flags & 4) == 0) {
-            register_node((u8 *)self - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(self), project_sprite_chain);
             part->tpage_abr = 0x20;
             part->color.c.b = 0x80;
             part->color.c.g = 0x80;
@@ -169,9 +169,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         motion->velocity_x.w.i = direction_step << 3;
         direction_step = dir_step_y[self->direction];
         motion->velocity_y.w.i = direction_step << 3;
-        state_step = self->state;
+        state_step = (u16)self->spell.phase;
         self->unk_1C = 0;
-        self->state = state_step + 1;
+        self->spell.phase = state_step + 1;
         break;
 
     case 2:
@@ -255,7 +255,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             motion->x.w.i = self->target_x;
             motion->y.w.i = self->target_y;
             motion->z.w.i = self->target_z;
-            self->state++;
+            self->spell.phase++;
             break;
         }
 
@@ -277,7 +277,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
                 break;
             }
         }
-        self->state = 0x10;
+        self->spell.phase = 0x10;
         break;
 
     case 3:
@@ -288,9 +288,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             break;
         }
         part->flags |= 0x80;
-        state_step = self->state;
+        state_step = (u16)self->spell.phase;
         state_step++;
-        self->state = state_step;
+        self->spell.phase = state_step;
 
     case 4:
         state_step = (long)self->child;
@@ -299,9 +299,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         }
         target = owner->target;
         if (target != 0) {
-            apply_indexed_effect_condition(target, self->variant, owner);
+            apply_indexed_effect_condition(target, self->spell.variant, owner);
         }
-        self->state = 0x11;
+        self->spell.phase = 0x11;
         break;
 
     case 16:
@@ -323,7 +323,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         if (part->color.c.r >= 2) {
             break;
         }
-        self->state++;
+        self->spell.phase++;
         break;
 
     case 17:

@@ -10,17 +10,15 @@ struct FadeManagerBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct MessageWindow;
-struct Func80039D48Reader;
-struct Func80039E1CReader;
-struct Func80039EF4State;
-struct RuntimeState;
 struct S_80039760_0;
-struct S_80039A88_0;
-struct S_80039ED0_0;
 typedef struct MessageWindowImage {
     u8 pad00[4];
     RECT rect;
 } MessageWindowImage;
+
+/* A routine the script bytes install (opcode 0x4C by address, the service tables of opcodes 0x2E and
+ * 0x2F): called with script variables 0-3, its result goes to variable 15. */
+typedef s32 (*ScriptNative)(s32, s32, s32, s32);
 
 /* Script addresses occupy one unsigned 32-bit word in the bytecode and variable bank. */
 static inline u8 *script_address_from_word(u32 address) {
@@ -49,13 +47,13 @@ void script_add(struct MessageWindow *window);
 void script_call(struct MessageWindow *window);
 
 /* vm_op_call_absolute_function.c */
-void script_call_native(struct Func80039D48Reader *reader);
+void script_call_native(struct MessageWindow *window);
 
 /* vm_op_call_function_table.c */
 void script_call_service(struct MessageWindow *window);
 
 /* vm_op_call_referenced_function_table.c */
-void script_call_service_from_table(struct Func80039E1CReader *reader);
+void script_call_service_from_table(struct MessageWindow *window);
 
 /* vm_op_call_sound_command.c */
 void script_sound_command(struct MessageWindow *state);
@@ -64,7 +62,7 @@ void script_sound_command(struct MessageWindow *state);
 void script_call_variable(struct MessageWindow *window);
 
 /* vm_op_clear_action.c */
-void script_yield(struct S_80039ED0_0 *script);
+void script_yield(struct MessageWindow *window);
 
 /* vm_op_clear_flag_bit.c */
 void script_clear_flag(struct MessageWindow *state);
@@ -141,7 +139,7 @@ void noop_after_window_shrink(void);
 void noop_after_menu_slot_release(void);
 void noop_after_cursor_extent_completion(void);
 void noop_runtime_record_idle(struct MessageWindow *window);
-void noop_installed_script_action(void);
+void noop_installed_script_action(struct MessageWindow *window);
 void script_nop_02(void);
 void script_nop_03(void);
 void script_nop_04(void);
@@ -164,10 +162,10 @@ void func_8003C064(void);
 void noop_after_fade_ramp_completion(struct FadeManagerBody *manager, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* vm_op_repeat_while_counter_nonnegative.c */
-void script_wait_loop_counter(struct Func80039EF4State *vm);
+void script_wait_loop_counter(struct MessageWindow *window);
 
 /* vm_op_retry_while_status_nonzero.c */
-void script_wait_sound_idle(struct S_80039A88_0 *state);
+void script_wait_sound_idle(struct MessageWindow *window);
 
 /* vm_op_return.c */
 void script_return(struct MessageWindow *window);
@@ -188,7 +186,7 @@ void script_set_sound_entry_bytes(struct MessageWindow *parser);
 s32 script_set_flag(struct MessageWindow *state);
 
 /* vm_op_set_loop_counter.c */
-void script_set_loop_counter(struct RuntimeState *state);
+void script_set_loop_counter(struct MessageWindow *window);
 
 /* vm_op_set_owner_byte.c */
 void script_store_block_byte(struct MessageWindow *window);
@@ -197,7 +195,7 @@ void script_store_block_byte(struct MessageWindow *window);
 void script_instant_text(struct MessageWindow *window);
 
 /* vm_op_skip_byte.c */
-void script_skip_byte(ScriptCounterView *script_ctx);
+void script_skip_byte(struct MessageWindow *window);
 
 /* vm_op_store_immediate_indexed_word.c */
 void script_store_table_word(struct MessageWindow *state);

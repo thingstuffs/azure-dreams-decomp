@@ -10,10 +10,6 @@
 extern void bzero(void *dst, s32 len);
 #include "slus.h"
 
-extern s32 camera_default_rotation_xy;
-extern s32 camera_default_rotation_tail;
-extern s32 camera_default_origin_xy;
-extern s32 camera_default_origin_tail;
 
 /* Initialize state fields from globals and clear associated state. */
 

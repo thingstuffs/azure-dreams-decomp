@@ -141,7 +141,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     owner_start->position->y.w.i + delta.y;
                 motion->z.w.i =
                     owner_start->position->z.w.i + delta.z;
-                effect->unk_50 = 8;
+                effect->wait_ticks = 8;
                 {
                     target_x = owner->target_tile_x;
                     {
@@ -149,7 +149,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                             delta_axis(target_x, motion->x.w.i);
                     }
                 }
-                motion->velocity_x.v /= (s16)effect->unk_50;
+                motion->velocity_x.v /= (s16)effect->wait_ticks;
                 {
                     target_x = owner->target_tile_y;
                     {
@@ -157,14 +157,14 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                             delta_axis(target_x, motion->y.w.i);
                     }
                 }
-                motion->velocity_y.v /= (s16)effect->unk_50;
+                motion->velocity_y.v /= (s16)effect->wait_ticks;
                 motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
                     (u16)motion->x.w.i,
                     (u16)motion->y.w.i,
                     owner_start->position->z.w.i - 48) -
                     ((u16)motion->z.w.i + 176);
             }
-            motion->velocity_z.v /= (s16)effect->unk_50;
+            motion->velocity_z.v /= (s16)effect->wait_ticks;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
             return;
@@ -175,40 +175,40 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        state = effect->unk_50 - 1;
-        effect->unk_50 = state;
+        state = effect->wait_ticks - 1;
+        effect->wait_ticks = state;
         if ((state << 16) > 0) {
             return;
         }
         {
             target_timer = 12;
             state = effect->spell.phase;
-            effect->unk_50 = target_timer;
+            effect->wait_ticks = target_timer;
             effect->spell.phase = state + 1;
             return;
         }
 
     case 2:
     {
-        state = effect->unk_50 - 1;
-        effect->unk_50 = state;
+        state = effect->wait_ticks - 1;
+        effect->wait_ticks = state;
         if ((state << 16) > 0) {
             return;
         }
         if (owner->target == 0) {
-            effect->unk_50 = 8;
+            effect->wait_ticks = 8;
             effect->spell.phase = 5;
             return;
         }
         target_timer = 10;
         state = effect->spell.phase;
-        effect->unk_50 = target_timer;
+        effect->wait_ticks = target_timer;
         effect->spell.phase = state + 1;
         return;
     }
 
     case 3:
-        if ((effect->unk_52 & 0x7FFF) == 0) {
+        if ((effect->flags & 0x7FFF) == 0) {
             spawned = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (spawned != 0) {
                 S_81844800_12 *burst_data = NODE_BODY(spawned);
@@ -219,11 +219,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 burst_data->unk_04 = motion->x.w.i;
                 burst_data->unk_06 = motion->y.w.i;
                 burst_data->unk_08 = motion->z.w.i;
-                effect->unk_52++;
+                effect->flags++;
                 burst_data->unk_2C = 0;
             }
         }
-        if ((s16)effect->unk_50 == 7 &&
+        if ((s16)effect->wait_ticks == 7 &&
             owner->target != 0) {
             apply_attack_power_and_element_effects(
                 owner->target,
@@ -273,22 +273,22 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             }
             particles_left--;
         } while (particles_left >= 0);
-        state = effect->unk_50 - 1;
-        effect->unk_50 = state;
+        state = effect->wait_ticks - 1;
+        effect->wait_ticks = state;
         if ((state << 16) > 0) {
             return;
         }
         {
             u16 timer_reset = 8;
             state_2 = effect->spell.phase;
-            effect->unk_50 = timer_reset;
+            effect->wait_ticks = timer_reset;
             effect->spell.phase = state_2 + 1;
             return;
         }
 
     case 4:
-        state = effect->unk_50 - 1;
-        effect->unk_50 = state;
+        state = effect->wait_ticks - 1;
+        effect->wait_ticks = state;
         if ((state << 16) > 0) {
             return;
         }
@@ -298,9 +298,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     case 5:
     {
         u16 effect_count;
-        if (((s16)effect->unk_52 & 0x8000) != 0) {
-            effect_count = effect->unk_52 & 0x7FFF;
-            effect->unk_52 = effect_count;
+        if (((s16)effect->flags & 0x8000) != 0) {
+            effect_count = effect->flags & 0x7FFF;
+            effect->flags = effect_count;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -548,12 +548,12 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
 
 /* Updates effect motion, waits for its timer, then fades its sprite to black. */
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    B22_81893474_EffectState *owner = effect->owner;
+    FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
     s16 state;
     u16 timer;
 
-    owner->unk_52 |= 0x8000;
+    owner->flags |= 0x8000;
 
     z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {
@@ -570,7 +570,7 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
         timer = effect->timer - 1;
         effect->timer = timer;
         if ((s16)timer <= 0) {
-            register_node((u8 *)effect - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->state++;
         }
         break;

@@ -9,8 +9,6 @@
 extern void *g_game_work[3];
 extern u16 scene_sprite_mode_word[5];
 #include "engine/scene/sprite_slot_state.h"
-extern u16 scene_sprite_cached_mode;
-extern u8 scene_sprite_last_field;
 extern s16 scene_sprite_x_history[64];
 extern s16 scene_sprite_y_history[64];
 #include "engine/graphics.h"

@@ -13,6 +13,7 @@
 #include "town/scene/list_setup.h"
 #include "town/minigame/state.h"
 #include "town/data.h"
+#include "engine/node/registration.h"
 
 #ifndef NULL
 #define NULL 0
@@ -26,7 +27,6 @@ extern u8 D_80020224[];
 
 extern u8 slot_machine_trigger_bounds[];
 
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 /* Creates parent and child display objects and uploads their graphics data. */
 void create_minigame_display_objects(void)

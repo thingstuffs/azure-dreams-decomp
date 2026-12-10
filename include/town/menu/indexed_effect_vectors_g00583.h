@@ -11,21 +11,15 @@
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
 
-/* Body storing the indexed effect record and category selected by its creator. */
-typedef struct IndexedEffectObject {
-    /* 0x00 */ u8 pad_00[0x4C];
-    /* 0x4C */ u8 record_index;
-    /* 0x4D */ u8 category;
-} IndexedEffectObject;
-
+struct TownObjectRecord;
 
 /* extern */
 /* extern */
 extern s32 item_effect_descriptor;
-extern void D_800A8248(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused);
+extern void D_800A8248(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused);
 extern s32 town_target_height_offset;
 #include "engine/node.h"
 
-void follow_view_reference_or_retire(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused);
+void follow_view_reference_or_retire(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused);
 
 #endif

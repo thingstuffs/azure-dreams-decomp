@@ -135,7 +135,7 @@ typedef struct S_80089AA0_27 {
 } S_80089AA0_27;   /* root_page in update_player_and_actor_turns */
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
-void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void *in_sprite) {
+void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_motion, void *in_sprite) {
     void *sprite_or_root;
     void *root;
     ObjectPosition *motion_or_count;
@@ -412,7 +412,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     if (update_callback != 0) {
         update_callback(linked_actor, in_motion, sprite_or_root, actor);
     }
-    player_action_handlers[linked_actor->action_id](linked_actor, in_motion, sprite_or_root, actor);
+    player_action_handlers[linked_actor->action_id](linked_actor, in_motion, (SpriteFrameState *)sprite_or_root, actor);
     facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
     /*
      * BUG: egg heating clears the mirror bit while updating the cached direction. After canceling, walking in

@@ -791,15 +791,8 @@ void advance_grayscale_fade(ParticleState *state, s32 unused, SpriteFrameState *
 }
 
 
-struct ParentView;
-struct SelfChildView;
-
 typedef struct ProjectileSelf {
-    struct ParentView *parent;
-    struct SelfChildView *owner_data;
-    u8 pad_08[0x1];
-    u8 variant;
-    u16 state;
+    SpellEffectHeader effect;
     u8 pad_0C[0x6C];
     s16 target_y;
     u8 flags;
@@ -948,18 +941,6 @@ extern Copy12 wave_projectile_ellipse_parameters;
 #include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);
 
-typedef struct ParentView {
-    u8 pad_00[0x2A];
-    u16 facing;
-    u8 pad_2C[0x34];
-    union { u8 * p; void * p2; } target;   /* accessed as both */
-    u8 pad_64[0xE];
-    u8 target_tile_x;
-    u8 target_tile_y;
-    u8 pad_74[0x14];
-    u16 ground_height;
-} ParentView;
-
 typedef struct ColorsView {
     u8 pad_00[0x10];
     u8 center_r;
@@ -971,16 +952,12 @@ typedef struct ColorsView {
     u8 outer_b;
 } ColorsView;
 
-typedef struct SelfChildView {
-    u16 flags;
-} SelfChildView;
-
 
 
 /* Update a projectile effect, spawn impact particles, and advance its cleanup state. */
 void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *render_data)
 {
-    ParentView *parent;
+    ActorRecord *parent;
     ObjectNodeHeader *parent_base;
     ObjectPosition *target_pos;
     ObjectPosition *origin;
@@ -990,10 +967,10 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
     Copy24 *velocity_table;
     ObjectNodeHeader *impact;
-    parent = self->parent;
+    parent = self->effect.caster;
     velocities = wave_direction_steps;
     parent_base = NODE_HEADER(parent);
-    state = (s16)self->state;
+    state = self->effect.phase;
     origin = parent_base->position;
     switch (state) {
         s32 index;
@@ -1025,14 +1002,14 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         out_pair.pair.words[0] = packed_pos;
         out_pair.pair.words[1] = packed_size;
         draw_textured_ellipse(colors, &out_pair.pair.rect, 1, 0);
-        phase = self->state;
+        phase = (u16)self->effect.phase;
         wave_effect_update_flag = 1;
-        self->state = phase + 1;
+        self->effect.phase = phase + 1;
     }
 
     case 1:
     {
-        u8 *target;
+        ActorRecord *target;
         SpriteFrameState *parent_data;
         u32 step_result;
         s32 height;
@@ -1059,11 +1036,11 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         } else {
             position->z.w.i = origin_z - 0x40;
         }
-        if (!(self->owner_data->flags & 0x80)) {
+        if (!(*self->effect.context & 0x80)) {
             return;
         }
         if (!(self->flags & 4)) {
-            register_node((u8 *)self - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(self), project_sprite_chain);
             render_data->tpage_abr = 0x20;
             render_data->color.c.b = 0x20;
             render_data->color.c.r = 0x20;
@@ -1073,25 +1050,25 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             render_data->scale_x = 2000;
             render_data->flags &= 0xFFFC;
             self->flags |= 4;
-            target = parent->target.p;
+            target = parent->target;
         } else {
-            target = parent->target.p;
+            target = parent->target;
         }
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
-            target_height = entity_height_offsets[((ActorRecord *)target)->species];
+            target_height = entity_height_offsets[target->species];
             self->target_y = target_pos->z.w.i - (target_height >> 1);
             parent_data = NODE_HEADER(parent)->sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
             self->tile_y = parent_data->tile_y
             + dir_step_y[self->direction];
-            flags = (s8)parent->target_tile_x;
+            flags = parent->target_tile_x;
             tile = parent_data->tile_x;
             if (flags != tile) {
                 flags = flags - tile;
             } else {
-                flags = (s8)parent->target_tile_y;
+                flags = parent->target_tile_y;
                 tile = parent_data->tile_y;
                 flags = flags - tile;
             }
@@ -1111,7 +1088,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         self->pulse_ticks = 0;
         self->pulse_period = 5;
         self->pulse_step = 200;
-        self->state++;
+        self->effect.phase++;
         self->frames_copy = (s8)self->frames_left;
         step_result = self->frames_left << 24;
         frames = step_result >> 24;
@@ -1136,12 +1113,12 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
         index = 0;
         do {
-            u8 *emitter;
+            ObjectNodeHeader *emitter;
             s32 direction;
             s32 color;
             s32 intensity;
             random_bits = rand();
-            emitter = (u8 *)self - 0x20;
+            emitter = NODE_HEADER(self);
             color = 0x40E020;
             intensity = (random_bits & 0xFF) | 0x80;
             direction = self->direction;
@@ -1149,9 +1126,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             index++;
         } while (index < 8);
         hit_result = check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i,
-            position->z.w.i, parent->target.p2);
+            position->z.w.i, parent->target);
         if (hit_result << 16) {
-            (self->state) = 8;
+            self->effect.phase = 8;
             (self->timer) = 0;
             render_data->color.c.b = 0;
             render_data->color.c.g = 0;
@@ -1183,14 +1160,14 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         }
         self->frames_left--;
         if ((s8)self->frames_left <= 0) {
-            if (parent->target.p != 0) {
-                self->state = 3;
+            if (parent->target != 0) {
+                self->effect.phase = 3;
                 self->timer = 0;
-                target_pos = NODE_HEADER(parent->target.p)->position;
+                target_pos = NODE_HEADER(parent->target)->position;
                 position->x.w.i = target_pos->x.w.i;
                 position->y.w.i = target_pos->y.w.i;
                 position->z.w.i = target_pos->z.w.i
-                - entity_height_offsets[((ActorRecord *)(parent->target.p))->species];
+                - entity_height_offsets[parent->target->species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 flash = allocate_flagged_object_node(0x212);
                 if (flash != 0) {
@@ -1202,7 +1179,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash_data->tpage_abr = 0;
                     flash_data->depth_bias = 0;
                     flash_data->flags |= 0x80;
-                    target_pos = NODE_HEADER(parent->target.p)->position;
+                    target_pos = NODE_HEADER(parent->target)->position;
                     flash_pos = flash->position;
                     flash_pos->x.v = target_pos->x.v;
                     flash_pos->y.v = target_pos->y.v;
@@ -1225,7 +1202,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     particle_state->peak_frame = 0x14;
                     particle_state->frame = 0;
                     particle_state->parent = parent;
-                    particle_state->target = parent->target.p2;
+                    particle_state->target = parent->target;
                     particle_state->source = self;
                     flash_state = NODE_BODY(flash);
                     particle_state->flash_state = flash_state;
@@ -1257,7 +1234,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     impact_data->source = animation;
                 }
             } else {
-                self->state = 8;
+                self->effect.phase = 8;
                 self->timer = 0;
             }
             render_data->color.c.b = 0;
@@ -1290,7 +1267,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             particle_state = NODE_BODY(impact);
             index = 95;
             particle_state->parent = parent;
-            particle_state->target = parent->target.p2;
+            particle_state->target = parent->target;
             particle_state->source = self;
             clear_cursor = (u8 *)particle_state + 95;
             for (; index >= 0; index--) {
@@ -1305,7 +1282,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             flash_data->flags = render_flags;
             flash_data->tpage_abr = 0x20;
             flash_data->flags = render_flags | 0x80;
-            target_pos = NODE_HEADER(parent->target.p)->position;
+            target_pos = NODE_HEADER(parent->target)->position;
             flash_pos = impact->position;
             flash_pos->x.v = target_pos->x.v;
             flash_pos->y.v = target_pos->y.v;
@@ -1322,7 +1299,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if ((s16)self->timer != 4) {
             return;
         }
-        self->state = 4;
+        self->effect.phase = 4;
         self->timer = 0;
         self->timed_wave_done = 0;
         return;
@@ -1355,7 +1332,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 particle_data = impact->sprite;
                 particle_data->tpage_abr = 0x20;
                 particle_data->flags |= 0x0C;
-                target_pos = NODE_HEADER(parent->target.p)->position;
+                target_pos = NODE_HEADER(parent->target)->position;
                 flash_pos = impact->position;
                 offset_radius = rand();
                 offset_sign = choose_random_sign();
@@ -1373,10 +1350,10 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 flash_pos->y.v = target_pos->y.v + angle;
                 height_random = rand();
                 flash_pos->z.v = target_pos->z.v
-                - (entity_height_offsets[parent->target.p[0x13]] << 15)
+                - (entity_height_offsets[parent->target->species] << 15)
                 - ((height_random & 0x1F) << 16);
                 particle_data = impact->sprite;
-                target_data = NODE_HEADER(parent->target.p)->sprite;
+                target_data = NODE_HEADER(parent->target)->sprite;
                 particle_data->scale_x = target_data->scale_x >> 1;
                 particle_data->scale_y = target_data->scale_y >> 1;
                 particle_data->color.c.b = 0;
@@ -1387,9 +1364,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             }
         }
         if ((s16)self->timer == 80) {
-            if (try_trigger_target_record_effect((ActorRecord *)parent->target.p2, 4, parent) == 0) {
+            if (try_trigger_target_record_effect(parent->target, 4, parent) == 0) {
                 random_bonus = generate_random_value();
-                power_bonus = self->variant >> 2;
+                power_bonus = self->effect.variant >> 2;
                 random_bonus = (random_bonus & 3) + 4;
                 amount = power_bonus + random_bonus;
                 if (current_spell_effect_variant == 0xFF) {
@@ -1397,13 +1374,13 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 } else {
                     effect_kind = 16;
                 }
-                try_apply_action_by_chance(parent->target.p2, effect_kind, amount);
+                try_apply_action_by_chance(parent->target, effect_kind, amount);
             }
         }
         if ((s16)self->timer < 120) {
             return;
         }
-        self->state++;
+        self->effect.phase++;
         self->timer = 0;
         return;
     }
@@ -1415,7 +1392,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         }
     }
 
-        self->state++;
+        self->effect.phase++;
         self->timer = 0;
         return;
 
@@ -1427,7 +1404,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if ((s16)ticks < 11) {
             return;
         }
-        self->state = 8;
+        self->effect.phase = 8;
         self->timer = 30;
         return;
     }

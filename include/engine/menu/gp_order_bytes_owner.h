@@ -6,7 +6,6 @@
 #include "shared/menu_display.h"
 #include "engine/menu/animated_panel.h"
 
-extern u8 menu_element_order[4];
 
 /* Initialize element defaults and link elements in the configured order. */
 

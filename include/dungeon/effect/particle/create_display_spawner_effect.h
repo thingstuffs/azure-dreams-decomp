@@ -11,7 +11,7 @@ struct DisplaySpawnerEffectBody;
 struct SpriteFrameState;
 void spawn_free_slot_display_effect(struct DisplaySpawnerEffectBody *);
 void create_display_spawner_effect(void *, ObjectPosition *, SpriteFrameState *);
-void fade_primitive_effect(void *, ObjectPosition *, u8 *);
+void fade_primitive_effect(void *, ObjectPosition *, SpriteFrameState *);
 void update_palette_particle_transition(struct TransitionState *, void *, void *);
 extern const RectTable linked_particle_texture_rects;
 extern PackedVec3 D_8002533C;

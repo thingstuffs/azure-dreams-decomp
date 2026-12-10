@@ -51,15 +51,6 @@ typedef struct func_80092868_TownObject {
     void *callback;
 } func_80092868_TownObject;
 
-typedef struct func_80092868_TownWork {
-    u8 pad0[0x10];
-    u16 frame0;
-    s16 field12;
-    u8 pad14[2];
-    s16 active;
-    u16 frame1;
-} func_80092868_TownWork;
-
 
 typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 

@@ -3,12 +3,13 @@
 
 #include "common.h"
 
-/* The list node view formerly local to append_town_movie_list_node.c.
- * append_list_tail follows and clears the link at +0x14; the callback runner
- * consumes the first five words. Keep those words opaque in this link view. */
-typedef struct S_8003AF58_1 {
-    u8 pad_00[0x14];
-    struct S_8003AF58_1 *next; /* 0x14 */
+/* Deferred callback node of the town movie and transition lists (the list heads and the queued descriptors).
+ * append_list_tail links a node at the tail; run_deferred_callbacks clears each link and calls the node's
+ * callback with its four argument words. */
+typedef struct MovieListNode {
+    s32 (*callback)(s32, s32, s32, s32); /* 0x00: called by run_deferred_callbacks when not null */
+    s32 args[4]; /* 0x04: the callback's four arguments, in order */
+    struct MovieListNode *next; /* 0x14 */
 } MovieListNode;
 
 #endif

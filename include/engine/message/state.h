@@ -4,21 +4,18 @@
 
 #include "common.h"
 
-struct S_80038464_0;
-struct S_80038570_0;
-struct S_800385D0_0;
-struct S_80038630_0;
+struct MessageWindow;
 
 /* wait_for_message_flag.c */
-void wait_for_message_flag(struct S_80038464_0 *object);
+void wait_for_message_flag(struct MessageWindow *window);
 
 /* wait_for_message_confirm_flag.c */
-void wait_for_message_confirm_flag(struct S_80038570_0 *state);
+void wait_for_message_confirm_flag(struct MessageWindow *window);
 
 /* wait_for_message_ready_flag.c */
-void wait_for_message_ready_flag(struct S_80038630_0 *state);
+void wait_for_message_ready_flag(struct MessageWindow *window);
 
 /* wait_for_message_input_flag.c */
-void wait_for_message_input_flag(struct S_800385D0_0 *state);
+void wait_for_message_input_flag(struct MessageWindow *window);
 
 #endif

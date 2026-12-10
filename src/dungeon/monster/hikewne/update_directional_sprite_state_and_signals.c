@@ -23,7 +23,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, void *
 
     direction_table = sprite->frameTable;
     if (direction_table == hikewne_direction_frames) {
-        if (*(u16 *)&sprite->frame_index == 0x103) {
+        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
             (sprite->frameTable) = hikewne_alt_direction_frames;
             select_sprite_entry(
                 sprite,
@@ -32,7 +32,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, void *
                 0);
         }
     } else if (direction_table == hikewne_alt_direction_frames) {
-        if (*(u16 *)&sprite->frame_index == 0x103) {
+        if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
             (sprite->frameTable) = hikewne_direction_frames;
             select_sprite_entry(
                 sprite,

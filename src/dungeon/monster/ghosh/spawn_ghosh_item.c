@@ -18,7 +18,7 @@ void spawn_ghosh_item(void)
     ObjectPosition *source_pos;
     ActorRecord *owner_state;
     ConditionalSourceEffectBody *object_state;
-    ConditionalSourceEffectNode *spawned_object;
+    ObjectNodeHeader *spawned_object;
     SpriteFrameState *render_part;
     ObjectPosition *spawn_pos;
     u8 *direction_table;
@@ -27,15 +27,15 @@ void spawn_ghosh_item(void)
     owner_data = ghosh_actor_node;
     source_pos = ghosh_actor_node->position;
     owner_state = NODE_BODY(owner_data);
-    spawned_object = (ConditionalSourceEffectNode *)allocate_flagged_object_node(0x12);
+    spawned_object = allocate_flagged_object_node(0x12);
     if (spawned_object != 0) {
-        spawned_object->header.update_callback = update_object_motion_and_landing;
-        object_state = &spawned_object->body;
-        register_node(&spawned_object->header, project_sprite_chain);
-        render_part = spawned_object->header.sprite;
+        spawned_object->update_callback = update_object_motion_and_landing;
+        object_state = NODE_BODY(spawned_object);
+        register_node(spawned_object, project_sprite_chain);
+        render_part = spawned_object->sprite;
         render_part->flags &= 0xFFF3;
         object_state->owner = owner_state;
-        spawn_pos = spawned_object->header.position;
+        spawn_pos = spawned_object->position;
         spawn_pos->x.w.i = source_pos->x.w.i;
         spawn_pos->y.w.i = source_pos->y.w.i;
         spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
@@ -50,7 +50,7 @@ void spawn_ghosh_item(void)
         object_state->velocity_y = direction_y << 18;
 
         object_state->direction = (owner_state->facing >> 9) & 7;
-        render_part = spawned_object->header.sprite;
+        render_part = spawned_object->sprite;
         render_part->scale_y = 0x1000;
         render_part->scale_x = 0x1000;
         direction_entry = (u8 *)(((owner_state->facing >> 7) & 0x1C) + (u32)direction_table);

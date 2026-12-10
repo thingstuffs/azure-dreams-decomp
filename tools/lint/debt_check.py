@@ -157,8 +157,24 @@ def check_union_inventory(current, tracked, baseline):
         if status not in {'proven', 'unproven', 'retire_candidate', 'retired'}:
             problems.append(f'bad union status: {row["id"]}')
         if row['id'] not in live and status != 'retired':
-            problems.append(f'orphan non-retired ledger row: {row["id"]}')
+            problems.append(f'orphan non-retired ledger row: {row["id"]} (its union definition is gone: '
+                            f'{RETIRE_ABSENT_FIELD})')
     return problems
+
+
+# the ledger tool that retires the row of a union whose definition is gone (never a hand edit of the ledger)
+RETIRE_ABSENT_FIELD = ("python3 tools/typing/union_census.py --out ledger/unions.jsonl --retire-absent-field ID "
+                       "'what replaced it'")
+
+
+def orphan_summary(problems):
+    """One closing line for the orphan rows of check_union_inventory: the command first (the preflight shows only
+    a failing step's last line, cut at 300 characters), then the first row's id; None without orphans."""
+    orphans = [p.split(': ', 1)[1].split(' (', 1)[0] for p in problems if p.startswith('orphan non-retired')]
+    if not orphans:
+        return None
+    return (f'{len(orphans)} orphan union ledger row(s) whose union definition is gone: retire each with '
+            f'`{RETIRE_ABSENT_FIELD}`; first ID: {orphans[0]}')
 
 
 def union_sites(rel, text, tokens=None, pairs=None):
@@ -1536,6 +1552,8 @@ def main(argv=None):
         problems = check_union_inventory(current, tracked, baseline)
         for problem in problems:
             print(problem, file=sys.stderr)
+        if orphan_summary(problems):
+            print(orphan_summary(problems), file=sys.stderr)
         print(f'{len(current)} unions; baseline {baseline["count"]}; {len(tracked)} ledger rows')
         if not problems:
             print('Union ledger check passed')

@@ -33,7 +33,7 @@ struct ObjectPosition;
 
 
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
-extern void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void *create_status_linked_render_effect();
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
@@ -213,7 +213,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node(actor);
+            unlink_entity_node((struct EntityLinkNode *)actor);
             object = (u8 *)actor - 0x20;
             ((S_80174704_3 *)object)->unk_10 |= 0x80000000;
         }
@@ -229,7 +229,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         action->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-        unlink_entity_node(actor);
+        unlink_entity_node((struct EntityLinkNode *)actor);
         object = (u8 *)actor - 0x20;
         ((S_80174704_3 *)object)->unk_10 |= 0x80000000;
         return;

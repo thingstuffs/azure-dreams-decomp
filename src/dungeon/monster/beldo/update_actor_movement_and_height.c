@@ -16,7 +16,6 @@
 
 typedef s32 M2C_UNK;
 
-typedef ActorActionHandler Callback;
 
 typedef union {
     long long value;
@@ -56,8 +55,8 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     s32 saved_state;
     s32 current_state;
     s32 view_angle;
-    Callback callback;
-    Callback active_callback;
+    ActorActionHandler callback;
+    ActorActionHandler active_callback;
     s16 floor_height;
     s32 target_height;
     s32 height;
@@ -98,7 +97,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
 
     if (g_dungeon_status.flags & 0x2000) {
         callback = body->unk_8C.handler;
-        if (callback == (Callback)&update_beldo_turn_action) {
+        if (callback == (ActorActionHandler)&update_beldo_turn_action) {
             callback(body, position, sprite, actor);
             return;
         }

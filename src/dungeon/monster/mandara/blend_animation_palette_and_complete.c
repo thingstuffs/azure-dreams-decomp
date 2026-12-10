@@ -47,7 +47,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     effect->frame = next_frame;
     if (effect->duration < (s16)next_frame) {
         flags_page = (s32 *)(u32)0x80080000;
-        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         flags_page[0x14A0 / 4] |= 0x8000;
         return;
     }

@@ -8,8 +8,8 @@
 #include "sdk/libgte.h"
 #include "engine/node/allocation.h"
 #include "dungeon/effect/mesh.h"
+#include "engine/node/registration.h"
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern void expand_fade(void *effect, void *position, void *sprite);
 typedef struct Row_819A1654_Blob12 {
     u8 pad_00[12];

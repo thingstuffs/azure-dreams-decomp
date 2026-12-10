@@ -1,9 +1,9 @@
 #include "common.h"
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/data.h"
 #include "engine/audio/spu.h"
 #include "slus/data.h"
-extern s32 audio_sequence_active[4];
 
 /* Dispatches type-3 requests for active channels and marks the selected slot active. */
 void activate_sequence_slot(s16 slot_index)

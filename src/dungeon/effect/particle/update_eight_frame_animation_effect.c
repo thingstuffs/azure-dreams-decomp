@@ -15,17 +15,10 @@ typedef struct S_818FEDEC_0 {
     u8 unk_29;
 } S_818FEDEC_0;   /* arg0 in update_eight_frame_animation_effect */
 
-typedef struct S_818FEDEC_1 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_818FEDEC_1;   /* arg2 in update_eight_frame_animation_effect */
-
 
 
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
-void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *unused_arg, void *render_state_arg) {
-    S_818FEDEC_1 *render_state = render_state_arg;
+void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *unused_arg, SpriteFrameState *render_state) {
     S_818FEDEC_0 *anim_state = anim_state_arg;
     u16 ticks_left;
     s32 frame;
@@ -34,8 +27,8 @@ void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *u
     ticks_left = anim_state->unk_02;
     particle_update_flag = 1;
     anim_state->unk_02 = (u16) (ticks_left - 1);
-    render_state->unk_1C = 0x2000;
-    render_state->unk_1E = 0x2000;
+    render_state->scale_x = 0x2000;
+    render_state->scale_y = 0x2000;
     if (anim_state->unk_1C == 0) {
         frame = anim_state->unk_1E;
         anim_state->unk_1C = 0;

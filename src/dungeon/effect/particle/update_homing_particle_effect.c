@@ -8,6 +8,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/spell_effect.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -24,18 +25,14 @@
 #include "dungeon/level.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item.h"
+#include "engine/node/registration.h"
 
 
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */                /* extern */
 s32 rand();                /* extern */
 
 typedef struct S_func_81832800_1 {
-    void *unk_00;
-    u16 *unk_04;
-    u8 pad_08[1];
-    u8 unk_09;
-    u16 unk_0A;
+    SpellEffectHeader spell;
     u8 pad_0C[0x44];
     u16 unk_50;
     u16 unk_52;
@@ -110,12 +107,12 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
     void *particle_callback;
     S_func_81832800_7 *particle_texture;
 
-    source = effect->unk_00;
+    source = effect->spell.caster;
     source_sprite = NODE_HEADER(source)->sprite;
     count = (source->facing >> 9) & 7;
     step_x = dir_step_x[count];
     step_y = dir_step_y[count];
-    spawn_state = effect->unk_0A;
+    spawn_state = effect->spell.phase;
     effect->unk_50 = (u16) (effect->unk_50 - 1);
     source_object = NODE_HEADER(source);
     if ((u32) (spawn_state - 1) < 3U) {
@@ -190,10 +187,10 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             count -= 1;
         }
     }
-    state = (s16) effect->unk_0A;
+    state = effect->spell.phase;
     switch (state) {
     case 0:
-        if (*effect->unk_04 & 0x80) {
+        if (*effect->spell.context & 0x80) {
             found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->facing,
                 (s32)(s16) get_spell_range(6));
             source->target = found_target;
@@ -206,7 +203,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                     source->target_tile_x = sprite->tile_x;
                     source->target_tile_y = sprite->tile_y;
                 } else {
-                    effect->unk_0A = 0xF0;
+                    effect->spell.phase = 0xF0;
                     return;
                 }
             }
@@ -222,7 +219,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             position->velocity_x.v = (s32) (step_x << 0x14);
             position->velocity_y.v = (s32) (step_y << 0x14);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            effect->unk_0A += 1;
+            effect->spell.phase += 1;
             return;
         }
         break;
@@ -234,7 +231,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             return;
         }
         effect->unk_50 = 6;
-        effect->unk_0A += 1;
+        effect->spell.phase += 1;
         return;
 
     case 2:
@@ -242,12 +239,12 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             sprite_flags = 0x100000;
             target = source->target;
             if (target == NULL) {
-                effect->unk_0A = 0xFF;
+                effect->spell.phase = 0xFF;
                 return;
             }
             target->flags14 |= sprite_flags;
             effect->unk_50 = 0x14U;
-            effect->unk_0A += 1;
+            effect->spell.phase += 1;
             return;
         }
         return;
@@ -334,12 +331,12 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             return;
         }
         if (source->target == NULL) {
-            effect->unk_0A = 0xFF;
+            effect->spell.phase = 0xFF;
             return;
         }
-        apply_attack_power_and_element_effects(source->target, 8, effect->unk_09, 4, (s32) source->facing, source, 2);
+        apply_attack_power_and_element_effects(source->target, 8, effect->spell.variant, 4, (s32) source->facing, source, 2);
         effect->unk_50 = 6U;
-        effect->unk_0A = 0xF0;
+        effect->spell.phase = 0xF0;
         return;
 
     case 0xF0:
@@ -351,7 +348,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
         if ((s16) effect->unk_50 <= 0) {
             sprite->scale_y = 0x1000U;
             sprite->scale_x = 0x1000U;
-            effect->unk_0A = 0xFFU;
+            effect->spell.phase = 0xFFU;
             source->target->flags14 &= ~0x100000;
             return;
         }

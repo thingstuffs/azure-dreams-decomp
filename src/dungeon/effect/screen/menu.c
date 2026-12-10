@@ -30,8 +30,8 @@ struct ObjectPosition;
 #include "dungeon/item/position.h"
 #include "dungeon/data.h"
 #include "dungeon/globals.h"
+#include "engine/node/registration.h"
 
-extern s32 register_node(); /* K&R: argument 1 includes allocator results held in generated body views; the typed node-header prototype warns at those calls. */
 
 
 extern void SetDrawArea(void *, void *);

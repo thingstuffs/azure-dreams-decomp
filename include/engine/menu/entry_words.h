@@ -19,8 +19,6 @@ typedef struct PrimitivePairEntry {
     /* 0xB */ u8 fieldB;
 } PrimitivePairEntry; /* size 0xC */
 
-extern s32 primitive_pair_primary_color;
-extern s32 primitive_pair_secondary_color;
 
 /* Fills two entries from a template with distinct handler words and returns the next entry. */
 

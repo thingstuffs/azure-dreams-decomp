@@ -3,9 +3,8 @@
 #include "shared/dungeon_status.h"
 
 
-typedef void (*DungeonCallback)(void *, void *, void *, void *);
 
-extern DungeonCallback actor_gravity_callbacks[];
+extern ActorActionHandler actor_gravity_callbacks[];
 
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 

@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_7E765800_H
 
 struct SpriteFrameState;
+#include "dungeon/effect/spell_effect.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -64,11 +65,7 @@ ObjectNodeHeader *create_randomized_transform_effect(void *owner_id, ObjectPosit
 typedef s16 TransformHalf;
 
 typedef struct TransformSpellState {
-    ActorRecord *source;
-    u16 *request_flags;
-    u8 spell_id;
-    u8 power;
-    s16 phase;
+    SpellEffectHeader spell;
     u16 pad_0c;
     TransformHalf direction;
     TransformHalf ticks;

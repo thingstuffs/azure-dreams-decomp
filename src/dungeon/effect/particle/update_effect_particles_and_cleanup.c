@@ -4,6 +4,7 @@
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
@@ -40,7 +41,7 @@ typedef union {
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite_callbacks_api.h"
 #include "dungeon/actor/value_adjustment.h"
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
+#include "engine/node/registration.h"
 void draw_transformed_sprite_with_clip_rect(); /* extern */
 extern Packed8 D_80024028;
 extern Packed32 particle_cleanup_direction_steps;
@@ -53,17 +54,6 @@ extern Packed12 particle_cleanup_animated_child_command;
 extern Packed12 particle_cleanup_main_sprite_command;
 
 
-typedef struct S_818FF710_2 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-    u8 pad_74[0x14];
-    u16 unk_88;
-} S_818FF710_2;
 
    /* &D_80025E80 in update_effect_particles_and_cleanup */
 
@@ -87,11 +77,7 @@ typedef struct S_818FF710_33 {
 /* Callback work at node +0x20. Flight duration controls the color ramp;
  * the source bytes at +0x96 are copied as an unaligned 12-byte block. */
 typedef struct ParticleCleanupWork {
-    void *owner;
-    struct { u16 flags; } *animation;
-    u8 pad_08;
-    u8 variant;
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad_0C[0x6C];
     s16 target_height;
     u8 flags;
@@ -122,7 +108,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     s32 state;
     u32 render_value;
     s32 effect_active;
-    void *follow_target;
+    ActorRecord *follow_target;
     s16 fade_tick;
     s32 red_tick;
     s32 green_tick;
@@ -149,8 +135,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     u16 sprite_flags;
     s32 source_id;
     SpriteFrameState *origin;
-    ObjectPosition *hit_target;
-    ObjectPosition *released_target;
+    ActorRecord *hit_target;
+    ActorRecord *released_target;
     SpriteFrameState *parent_sprite;
     ObjectPosition *target_pos_or_step;
     void *sprite_resource;
@@ -159,7 +145,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     SpriteFrameState *second_sprite;
     ParticleCleanupEffectBody *child_effect;
     ObjectPosition *parent_position;
-    S_818FF710_2 *parent;
+    ActorRecord *parent;
     ObjectNodeHeader *third_object;
     ObjectNodeHeader *fourth_object;
     ObjectNodeHeader *first_object;
@@ -173,10 +159,10 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ActorRecord *flight_target;
     ActorRecord *impact_target;
 
-    parent = effect->owner;
+    parent = effect->spell.caster;
     texture_rect.packed = D_80024028;
     direction_steps.packed = particle_cleanup_direction_steps;
-    state = effect->state;
+    state = effect->spell.phase;
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;
     switch ((u32)(state)) {
@@ -184,10 +170,10 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         sprite->color.word = 0x808080;
         effect->sprite_data = particle_cleanup_main_sprite_command;
         sprite->source = &effect->sprite_data;
-        parent_flags = parent->unk_2A;
+        parent_flags = parent->facing;
         particle_update_flag = 1;
         effect->direction = (s16) ((parent_flags >> 9) & 7);
-        effect->state = (s16) ((u16) effect->state + 1);
+        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
     case 1:
         parent_sprite = parent_object->sprite;
         if (resolve_record_orientation_or_fallback(parent_sprite->source, parent_sprite, &offset, 0) == 0
@@ -216,10 +202,10 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             sprite->flags = (u16) (sprite->flags | 0xC);
             effect->flags = (u8) (effect->flags | 4);
         }
-        if (!(effect->animation->flags & 0x80)) {
+        if (!(*effect->spell.context & 0x80)) {
             return;
         }
-        flight_target = parent->unk_60;
+        flight_target = parent->target;
         if (flight_target != NULL) {
             target_pos_or_step = NODE_HEADER(flight_target)->position;
             effect->target_height = (s16) (target_pos_or_step->z.w.i
@@ -227,13 +213,13 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             origin = NODE_HEADER(parent)->sprite;
             effect->next_tile_x = (s8) (origin->tile_x + dir_step_x[effect->direction]);
             effect->next_tile_y = (s8) (origin->tile_y + dir_step_y[effect->direction]);
-            parent_tile = parent->unk_72;
+            parent_tile = parent->target_tile_x;
             tile_distance = parent_tile;
             origin_tile = origin->tile_x;
             if (tile_distance != origin_tile) {
                 tile_distance = tile_distance - origin_tile;
             } else {
-                parent_tile = parent->unk_73;
+                parent_tile = parent->target_tile_y;
                 tile_distance = parent_tile;
                 origin_tile = origin->tile_y;
                 tile_distance = tile_distance - origin_tile;
@@ -243,7 +229,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             }
             effect->flight_ticks = (s8) ((tile_distance * 2) - 1);
         } else {
-            effect->target_height = (s16) (parent->unk_88 - 0x50);
+            effect->target_height = (s16) (parent->ground_height - 0x50);
             effect->flight_ticks = 0x20;
         }
         motion->velocity_x.v = (direction_steps.pair[effect->direction].first << 0x10);
@@ -253,7 +239,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             - motion->z.v) / effect->flight_ticks);
         flight_ticks = (u8) effect->flight_ticks;
         effect->timer = 0U;
-        effect->state = (s16) ((u16) effect->state + 1);
+        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
         effect->initial_ticks = (s16) (s8) (u8) effect->flight_ticks;
         effect->ticks_squared = (s16) ((s8) flight_ticks * (s8) flight_ticks);
         create_owner_linked_mirrored_sprite(effect, motion, sprite);
@@ -288,8 +274,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         sprite->color.c.b =
             (s8) (((s32) (blue_tick * blue_tick * 0x6C) / effect->ticks_squared) + 0x14);
         if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, parent->unk_60) << 0x10) != 0) {
-            effect->state = 8;
+            motion->z.w.i, parent->target) << 0x10) != 0) {
+            effect->spell.phase = 8;
             effect->timer = 0U;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -299,25 +285,25 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         remaining_ticks = (u8) effect->flight_ticks - 1;
         effect->flight_ticks = remaining_ticks;
         if ((remaining_ticks << 0x18) <= 0) {
-            if (parent->unk_60 != NULL) {
-                effect->state = 3;
+            if (parent->target != NULL) {
+                effect->spell.phase = 3;
                 effect->timer = 0U;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                impact_target = parent->unk_60;
+                impact_target = parent->target;
                 target_hit_flags = NODE_HEADER(impact_target)->sprite;
                 if ((u32) (impact_target->species - 0x33) >= 4U) {
                     target_hit_flags->flags = (u16) (target_hit_flags->flags | 0x800);
-                    hit_target = parent->unk_60;
-                    hit_target->velocity_z.v = (hit_target->velocity_z.v | 0x100000);
+                    hit_target = parent->target;
+                    hit_target->flags14 = (hit_target->flags14 | 0x100000);
                 }
-                target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
+                target_pos_or_step = NODE_HEADER(parent->target)->position;
                 motion->x.w.i = (u16) target_pos_or_step->x.w.i;
                 motion->y.w.i = (u16) target_pos_or_step->y.w.i;
                 motion->z.w.i = (u16) effect->target_height;
                 create_owner_linked_mirrored_sprite(effect, motion, sprite);
                 return;
             }
-            effect->state = 8;
+            effect->spell.phase = 8;
             effect->timer = 0U;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -366,7 +352,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             texture_rect.half[3] = (s16) rect_height;
             texture_rect.half[4] = (s16) rect_right;
             texture_rect.half[5] = (s16) 0x19A;
-            draw_transformed_sprite_with_clip_rect(parent->unk_60, texture_start, texture_end, 1, (s32) (s16) hit_tick);
+            draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
             texture_start = rect_start;
             texture_end = rect_end;
             texture_rect.half[0] = (s16) rect_left;
@@ -378,7 +364,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             texture_rect.half[4] = (s16) rect_right;
             rect_bottom = 0x1EF;
             texture_rect.half[5] = (s16) rect_bottom;
-            draw_transformed_sprite_with_clip_rect(parent->unk_60, texture_start, texture_end, 1, (s32) (s16) hit_tick);
+            draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
         }
         impact_tick = (s16) effect->timer;
         if (impact_tick != 4) {
@@ -402,7 +388,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_position = first_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
+            target_pos_or_step = NODE_HEADER(parent->target)->position;
             first_position->x.v = (s32) target_pos_or_step->x.v;
             first_position->y.v = (s32) target_pos_or_step->y.v;
             first_position->z.v = (s32) target_pos_or_step->z.v;
@@ -410,7 +396,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->scale_x = 0x1004;
             first_sprite->scale_y = 0x1004;
             first_sprite->offset_y = (s16) ((s32) (0
-                - entity_height_offsets[((ActorRecord *)(parent->unk_60))->species]) / 2);
+                - entity_height_offsets[parent->target->species]) / 2);
             first_sprite->color.c.b = 0x80;
             first_sprite->color.c.g = 0x80;
             first_sprite->color.c.r = 0x80;
@@ -429,14 +415,14 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->tpage_abr = 0x20;
             second_sprite->flags |= 0x80;
             child_effect->owner = parent;
-            follow_target = parent->unk_60;
+            follow_target = parent->target;
             child_effect->spawner = effect;
             child_effect->target = follow_target;
             second_sprite->depth_bias = 0;
             second_position = second_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
+            target_pos_or_step = NODE_HEADER(parent->target)->position;
             second_position->x.v = (s32) target_pos_or_step->x.v;
             second_position->y.v = (s32) target_pos_or_step->y.v;
             second_position->z.v = (s32) target_pos_or_step->z.v;
@@ -468,7 +454,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             third_position = third_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
+            target_pos_or_step = NODE_HEADER(parent->target)->position;
             third_position->x.v = (s32) target_pos_or_step->x.v;
             third_position->y.v = (s32) target_pos_or_step->y.v;
             third_position->z.v = (s32) target_pos_or_step->z.v;
@@ -487,14 +473,13 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             particle_owner = fourth_object;
             sprite_resource = (void *) project_sprite_chain;
             child_effect->owner = parent;
-            fourth_position = parent->unk_60;
-            child_effect->target =  fourth_position;
+            child_effect->target = parent->target;
             child_effect->spawner = effect;
             child_effect->still_child = NODE_BODY(first_object);
             child_effect->animated_child = NODE_BODY(third_object);
             child_effect->bobbing_child = NODE_BODY(second_object);
             (fourth_object->update_callback) = &update_tiled_fade_effect;
-            register_node(particle_owner, sprite_resource);
+            register_node((ObjectNodeHeader *)particle_owner, sprite_resource);
             second_sprite = fourth_object->sprite;
             second_sprite->depth_bias = 0;
             render_value = second_sprite->flags | 0xC;
@@ -507,7 +492,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             fourth_position = fourth_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
-            target_pos_or_step = NODE_HEADER(parent->unk_60)->position;
+            target_pos_or_step = NODE_HEADER(parent->target)->position;
             fourth_position->x.v = (s32) target_pos_or_step->x.v;
             fourth_position->y.v = (s32) target_pos_or_step->y.v;
             fourth_position->z.v = (s32) target_pos_or_step->z.v;
@@ -524,7 +509,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if (spawn_tick != impact_tick) {
             return;
         }
-        effect->state = spawn_tick;
+        effect->spell.phase = spawn_tick;
         effect->timer = 0U;
         effect->fade_done = 0;
         return;
@@ -561,7 +546,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             return;
         }
         effect->timer = 0U;
-        effect->state = (s16) ((u16) effect->state + 1);
+        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
         return;
     case 5:
         if (effect->fade_done == 0) {
@@ -569,11 +554,11 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         }
         source_id = 0xFF;
         if (current_spell_effect_variant != 0xFF) {
-            source_id = effect->variant;
+            source_id = effect->spell.variant;
         }
-        apply_random_actor_value_adjustment(parent->unk_60, source_id, parent);
+        apply_random_actor_value_adjustment(parent->target, source_id, parent);
         effect->timer = 0U;
-        effect->state = (s16) ((u16) effect->state + 1);
+        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
         return;
     case 6:
         release_tick = effect->timer + 1;
@@ -581,11 +566,11 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if ((s16) release_tick < 0x1F) {
             return;
         }
-        target_release_sprite = NODE_HEADER(parent->unk_60)->sprite;
+        target_release_sprite = NODE_HEADER(parent->target)->sprite;
         target_release_sprite->flags = (u16) (target_release_sprite->flags & 0xF7FF);
-        released_target = parent->unk_60;
-        released_target->velocity_z.v = (released_target->velocity_z.v & 0xFFEFFFFF);
-        effect->state = 8;
+        released_target = parent->target;
+        released_target->flags14 = (released_target->flags14 & 0xFFEFFFFF);
+        effect->spell.phase = 8;
         effect->timer = 0x1EU;
         return;
     case 8:

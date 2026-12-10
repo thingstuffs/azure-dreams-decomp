@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18B8824_H
 #define DUNGEON_OVL_18B8824_H
+#include "dungeon/effect/spell_effect.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -16,11 +17,7 @@
 #include "sdk/rand.h"
 /* Owner of the launched sprite sequence and its child counter at +0x14. */
 typedef struct LaunchedEffectBody {
-    ActorRecord *owner;
-    u16 *context_flags;
-    u8 unk8;
-    u8 id;
-    s16 state;
+    SpellEffectHeader spell;
     s16 unkC;
     s16 direction;
     s16 timer;

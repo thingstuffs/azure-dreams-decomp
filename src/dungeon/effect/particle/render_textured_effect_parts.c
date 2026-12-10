@@ -31,7 +31,7 @@ void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition 
 const PathBlock textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
 /* Decrement the record counter, process update data, and flag depletion. */
-void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, void *unused, void *update_data) {
+void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused, SpriteFrameState *update_data) {
     s16 remaining;
     s16 *update_flag;
 
@@ -361,8 +361,7 @@ void cycle_moving_effect_phase(CyclingOffsetParticleBody *object_arg, ObjectPosi
 
 
 /* Creates an effect at an offset from the source and initializes its state and appearance. */
-void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value) {
-    ObjectNodeHeader *source = source_arg;
+void create_cycling_offset_particle(ObjectNodeHeader *source, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value) {
     SpriteFrameState *render;
     SpritePartTexture *part;
     CyclingOffsetParticleBody *state;
@@ -484,7 +483,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
             if (*effect->spell.context & 0x80) {
                 if (!(effect->unk_7A & 4)) {
-                    register_node((u8 *)effect - 0x20, project_sprite_chain);
+                    register_node(NODE_HEADER(effect), project_sprite_chain);
                     sprite->tpage_abr = 0x60;
                     sprite->flags |= 0xC;
                     effect->unk_7A |= 4;

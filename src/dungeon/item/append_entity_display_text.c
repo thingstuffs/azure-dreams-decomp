@@ -9,13 +9,15 @@
 
 typedef struct S_80099734_2 {
     u8 pad_00[0x359C];
-    s32 unk_359C;
+    struct S_80099734_3 *unk_359C;
 } S_80099734_2;   /* table_page in append_entity_display_text */
 
+/* One 20-byte entry of the table that the page holds at +0x359C, indexed by the record's type byte. */
 typedef struct S_80099734_3 {
     u8 pad_00[0x4];
     u8 * unk_04;
-} S_80099734_3;   /* (u8 *)((S_80099734_2 *)table_page)->unk_359C + offset * 4 in append_entity_display_text */
+    u8 pad_08[0xC];
+} S_80099734_3;
 
 
 #include "shared/dungeon_floor.h"
@@ -27,7 +29,6 @@ u8 *append_entity_display_text(void *record_arg, u8 *out)
     EntityRec *record = record_arg;
     u8 *src;
     s32 text_index;
-    s32 word_offset;
     S_80099734_2 *table_page;
     u8 ch;
     do {
@@ -48,8 +49,7 @@ u8 *append_entity_display_text(void *record_arg, u8 *out)
             } else {
                 table_page = (S_80099734_2 *)0x80070000;
             }
-            word_offset = text_index * 5;
-            src = ((S_80099734_3 *)((u8 *)table_page->unk_359C + word_offset * 4))->unk_04;
+            src = table_page->unk_359C[text_index].unk_04;
         }
 
     } while (0);

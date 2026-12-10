@@ -50,7 +50,7 @@ typedef struct S_801749A8_2 {
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 extern s16 D_80174F48[];
-void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
@@ -178,7 +178,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         sequence->action_phase = (u8) (sequence->action_phase + 1);
         decrement_monster_entry_count(target->species, 3);
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
-        unlink_entity_node(target);
+        unlink_entity_node((struct EntityLinkNode *)target);
         object = ((S_801749A8_2 *)((u8 *)target - 0x20));
         object->unk_10 = object->unk_10 | 0x80000000;
         return;
@@ -205,7 +205,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         }
         target->target->facing =
             (u16) target->unk_8A;
-        NODE_HEADER(sequence)->flags = (u16) (NODE_HEADER(sequence)->flags | 0x8000);
+        NODE_HEADER(sequence)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         target->pending_turn_updates = 0;

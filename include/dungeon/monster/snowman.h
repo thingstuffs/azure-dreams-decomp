@@ -90,12 +90,9 @@ typedef struct R10_80170CF8_S_80AC55DC_2 {
 
 
 
-typedef struct R10_8017442C_OffsetPair {
-    s16 x;
-    u16 y;
-} R10_8017442C_OffsetPair;
+typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
 typedef struct R10_8017442C_OffsetTable {
-    R10_8017442C_OffsetPair entries[8];
+    Resource10DirectionOffset entries[8];
 } R10_8017442C_OffsetTable;
 
 typedef struct R10_80174898_OffsetPair {
@@ -127,11 +124,6 @@ typedef struct {
     u32 words[3];
 } __attribute__((packed)) R10_80174F24_LocalPacket;
 
-typedef struct R10_80174F24_S_func_80AF3724_2 {
-    u16 unk_00;
-    u16 unk_02;
-} R10_80174F24_S_func_80AF3724_2;
-
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
@@ -161,7 +153,6 @@ typedef struct R10_80175398_S_80175398_2 {
 } R10_80175398_S_80175398_2;
 
 extern s32 Control_CD();
-typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
 extern const Resource10DirectionOffset snowman_attack_direction_offsets[8];
 extern const Resource10DirectionOffset oscillating_effect_directions[8];
 s32 generate_random_value(); /* Callers pass zero or one argument. The function replaces the argument value before reading it. */

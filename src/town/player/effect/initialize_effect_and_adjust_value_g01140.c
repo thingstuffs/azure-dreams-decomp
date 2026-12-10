@@ -126,7 +126,7 @@ s32 compute_height_based_offset(ObjectPosition *state) {
 }
 
 /* Updates the object and interpolates town angles before advancing the state. */
-void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *object) {
+void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *object) {
     s16 threshold;
     s32 pitch_step;
     s16 yaw;
@@ -160,15 +160,15 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
     }
     apply_velocity_friction((object_ref));
     apply_velocity_friction((object_ref));
-    target_yaw = (state_arg->unk_10 - 0x800) & 0xFFF;
+    target_yaw = (state_arg->facing - 0x800) & 0xFFF;
     yaw = step_angle_toward(town->view.camera_rotation.parts.viewAngle, target_yaw, 0x80);
     town->view.camera_rotation.parts.viewAngle = yaw;
     yaw_delta = abs((yaw & 0xFFF) - target_yaw);
     if (yaw_delta < 0x80) {
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
-    ticks = state_arg->unk_0A - 1;
-    state_arg->unk_0A = ticks;
+    ticks = state_arg->timer - 1;
+    state_arg->timer = ticks;
     {
         s32 shifted_ticks;
         s32 ticks_left;
@@ -176,7 +176,7 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
         ticks_left = shifted_ticks >> 16;
         pitch_step = -0x2B0;
         if (ticks_left <= 0) {
-            state_arg->unk_0A = 0;
+            state_arg->timer = 0;
         }
         pitch = ticks_left > 0
             ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
@@ -184,9 +184,9 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
         : -0x2B0;
         town->view.camera_rotation.parts.camera_rotation_x = pitch;
     }
-    if ((state_arg->unk_0A == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
-        state_arg->unk_0A = 0;
-        state_arg->unk_00 = update_actor_movement_and_actions;
+    if ((state_arg->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
+        state_arg->timer = 0;
+        state_arg->action_callback = update_actor_movement_and_actions;
     }
 }
 

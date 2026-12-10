@@ -16,6 +16,24 @@ typedef struct SpellEffectHeader {
     s16 phase;
 } SpellEffectHeader;
 
+/* Spell body that counts a tick halfword down and shares a flag halfword with the particles it spawns (bit 0x8000:
+ * set by every particle update, cleared by the spell). */
+typedef struct TimedSpellBody {
+    SpellEffectHeader effect;
+    u8 reserved_0c[0x44];
+    u16 ticks_left;
+    u16 particle_flags;
+} TimedSpellBody;
+
+/* Body of the fading projectile spells: the common prefix, a wait counter and a flag halfword (bit 0x8000 is set by
+ * every projectile particle's update and cleared by the spell; the staged variant also counts in its low bits). */
+typedef struct FadingProjectileSpellBody {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x44];
+    u16 wait_ticks;
+    u16 flags;
+} FadingProjectileSpellBody;
+
 /* Body of the bolt and strip spells that travel to a target tile and pulse in flight. */
 typedef struct TravelingSpellBody {
     SpellEffectHeader effect;

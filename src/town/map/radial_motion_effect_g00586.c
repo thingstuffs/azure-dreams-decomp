@@ -62,7 +62,7 @@ void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags
 }
 
 /* Spawns objects at randomized positions around a center with evenly spaced angles. */
-void spawn_radial_effect_objects(ObjectPosition *center, S_800A895C_1 *spread, s32 count) {
+void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32 count) {
 
     ReverseMotionSource record;
     s32 angle;
@@ -82,14 +82,14 @@ void spawn_radial_effect_objects(ObjectPosition *center, S_800A895C_1 *spread, s
         record.y = initial_y;
         for (spawn_index = 0; spawn_index < count; spawn_index++) {
             record.x = (center->x.w.i +
-                        scale_random_by_limit(spread->unk_00.u16)) -
-                       (spread->unk_00.s32 / 2);
+                        scale_random_by_limit((u16)spread->x)) -
+                       (spread->x / 2);
             record.z = (center->y.w.i +
-                        scale_random_by_limit(spread->unk_04.u16)) -
-                       (spread->unk_04.s32 / 2);
+                        scale_random_by_limit((u16)spread->y)) -
+                       (spread->y / 2);
             y = ((u16)center->z.w.i +
-                 scale_random_by_limit(spread->unk_08.u16)) -
-                (spread->unk_08.s32 / 2);
+                 scale_random_by_limit((u16)spread->z)) -
+                (spread->z / 2);
             record.y = y;
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);

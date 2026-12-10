@@ -13,31 +13,19 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-typedef struct S_800AA044_0 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} S_800AA044_0;
-
-/* arg0 in narrow_vector_to_svector */
-typedef struct S_800AA044_1 {
-    u16 unk_00;
-    u8 pad_02[0x2];
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u16 unk_08;
-} S_800AA044_1;
-
-struct S_800AA044_0;
-
-struct S_800AA044_1;
-
-typedef struct S_func_800AC9AC_0 {
-    SVECTOR *vertices;
-    s16 *unk_04;
-    u8 pad_08[0x18];
-    u32 *unk_20;
-} S_func_800AC9AC_0;
+/* The mesh queued by transform_and_queue_mesh_quads; the event scale meshes are two of them. */
+typedef struct MeshQuadRecord {
+    /* 0x00 */ SVECTOR *vertices;
+    /* 0x04 */ s16 *quad_indices;
+    /* 0x08 */ s16 field8;
+    /* 0x0A */ s16 fieldA;
+    /* 0x0C */ u8 padC[4];
+    /* 0x10 */ s32 field10;
+    /* 0x14 */ s32 field14;
+    /* 0x18 */ s32 field18;
+    /* 0x1C */ u8 pad_1C[4];
+    /* 0x20 */ u32 *color_masks;
+} MeshQuadRecord;
 
 typedef struct S_func_800AC9AC_3 {
     u32 unk_00;

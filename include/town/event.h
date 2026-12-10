@@ -13,9 +13,7 @@ struct DungeonItemEntry;
 
 struct Rec_D_800CFCB4;
 struct MovingCollider;
-struct S_800AA044_0;
-struct S_800AA044_1;
-struct S_func_800AC9AC_0;
+struct MeshQuadRecord;
 struct SpriteFrameState;
 
 /* actor_script_motion_g00549.c */
@@ -60,7 +58,7 @@ void *select_response_text(void *source, void *target);
 /* mesh_quad_transform_g00591.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);
 void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed);
-void transform_and_queue_mesh_quads(struct S_func_800AC9AC_0 *mesh, Fixed1616 origin[3]);
+void transform_and_queue_mesh_quads(struct MeshQuadRecord *mesh, Fixed1616 origin[3]);
 
 /* no_op_action_callback.c */
 void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
@@ -69,7 +67,7 @@ void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unus
 void noop_hook(void);
 
 /* resolve_owner_position_and_dispatch.c */
-void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, struct MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param);
+void resolve_owner_position_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param);
 
 /* target_record_angles_g00590.c */
 void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data);

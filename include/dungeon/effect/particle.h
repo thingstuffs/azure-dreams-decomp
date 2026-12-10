@@ -5,6 +5,7 @@ struct ColoredLinearParticleBody;
 struct LayeredSpritePulseBody;
 struct ProjectileBurstImpactBody;
 struct ScatteredTimedEffectBody;
+#include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "common.h"
 #include "shared/entity.h"
@@ -33,7 +34,6 @@ typedef struct RibbonSegmentBody {
 } RibbonSegmentBody;
 void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias);
 void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
-void emit_parent_relative_particles(void *emitter, ObjectPosition *position, s32 spawn_context);
 void spawn_scattered_emitter_particles(void *emitter, ObjectPosition *position, s32 spawn_context);
 struct ConvergingFadeBody;
 void update_converging_fading_particle(struct ConvergingFadeBody *effect, ObjectPosition *position);
@@ -98,10 +98,7 @@ void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, Obje
 /* Callback body of the directional projectile; child callbacks mark activity
  * at +0x10 while the controller waits to retire. */
 typedef struct DirectionalEffectWork {
-    struct ActorRecord *owner;
-    u16 *animation_flags;
-    u8 pad_08[2];
-    s16 state;
+    SpellEffectHeader spell;
     u8 pad_0C[4];
     s32 child_flags;
     u8 pad_14[0x3C];
@@ -179,7 +176,7 @@ typedef struct ParticleCleanupEffectBody {
     s16 unk_0C;
     u8 pad_0E[0x1E];
     void *owner;
-    void *target;
+    ActorRecord *target;
     void *spawner;
     void *still_child;
     void *animated_child;
@@ -221,14 +218,14 @@ typedef struct EightPartTexturedRibbonBody {
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/dungeon_effect_views.h"
 struct JitteredGroupEffectBody;
-struct S_func_81856800_1;
+struct FadingProjectileSpellBody;
 struct S_func_818DA800_1;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *state, ObjectPosition *position, SpriteFrameState *effect);
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params);
 void fade_packed_object_color_to_zero(void *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
-void run_fading_sprite_projectile(struct S_func_81856800_1 *action, ObjectPosition *motion_arg);
+void run_fading_sprite_projectile(struct FadingProjectileSpellBody *action, ObjectPosition *motion_arg);
 void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
@@ -349,9 +346,17 @@ typedef struct TimedParticleEmitter {
     u16 age;
     u8 pad_18[6];
     u16 lifetime;
+    u8 pad_20[4];
+    struct ColorEffectSource *anchor; /* node the emitter follows; the colored-effect creators store their source here */
+    u8 pad_28[0x14];
+    u16 offset_x; /* integer offsets from the anchor's position */
+    u16 offset_y;
+    u16 offset_z;
 } TimedParticleEmitter;
 
 void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
+
+void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
 
 void spawn_alternating_tick_effects(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
 

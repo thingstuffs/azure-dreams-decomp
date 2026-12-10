@@ -71,7 +71,7 @@ void update_decaying_backward_slide(StateObj *motion_state, Motion *motion, Para
             motion->velocity_z = 0;
             motion->dy = 0;
             motion->dx = 0;
-            if ((shared_state->pending_display_owner) == (u8 *)entity - 0x20) {
+            if ((shared_state->pending_display_owner) == NODE_HEADER(entity)) {
                 *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
             }
             shared_state->activity_counts.parts.pending_action_count++;
@@ -112,7 +112,7 @@ void update_decaying_backward_slide(StateObj *motion_state, Motion *motion, Para
             motion->velocity_z = 0;
             motion->dy = 0;
             motion->dx = 0;
-            if ((shared_state->pending_display_owner) == (u8 *)entity - 0x20) {
+            if ((shared_state->pending_display_owner) == NODE_HEADER(entity)) {
                 *(s32 *)&shared_state->pending_display_owner &= 0x7fffffff;
             }
             shared_state->activity_counts.parts.pending_action_count++;
@@ -153,7 +153,7 @@ void update_decaying_backward_slide(StateObj *motion_state, Motion *motion, Para
         motion->dx = 0;
         set_record_integer_tile_center(motion, params->x, params->y);
         {
-            if ((g_dungeon_status.pending_display_owner) == (u8 *)entity - 0x20) {
+            if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7fffffff;
             }
             motion_state->next = dispatch_target_action;

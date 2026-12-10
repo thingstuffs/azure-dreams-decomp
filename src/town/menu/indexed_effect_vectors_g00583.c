@@ -18,7 +18,7 @@
  */
 void create_item_category_effect(s32 index, s32 kind) {
     ObjectPosition *position;
-    IndexedEffectObject *state;
+    TownObjectRecord *state;
     SpriteFrameState *data;
     ObjectNodeHeader *object;
     s32 saved_kind = kind;
@@ -28,15 +28,15 @@ void create_item_category_effect(s32 index, s32 kind) {
     if (object != NULL) {
         position = object->position;
         data = object->sprite;
-        state->record_index = index;
-        state->category = saved_kind;
+        state->item_subtype = index;
+        state->item_kind = saved_kind;
         {
             void *dispatch_result;
 
             if ((saved_kind & 0xFF) == 0x12) {
                 dispatch_result = &item_effect_descriptor;
             } else {
-                dispatch_result = lookup_item_category_mapped_value(state->category, state->record_index);
+                dispatch_result = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
             }
             data->source = dispatch_result;
         }
@@ -46,7 +46,7 @@ void create_item_category_effect(s32 index, s32 kind) {
 }
 
 /* Copy the adjusted vector when state references match; otherwise process and flag the object. */
-void follow_view_reference_or_retire(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused)
+void follow_view_reference_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused)
 {
     TownPlayerRecord *player = &scene_object_payload_alias;
 

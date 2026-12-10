@@ -7,7 +7,7 @@
 #include "town/map/object.h"
 #include "town/map/animation.h"
 
-extern void spawn_short_lived_objects_around_origin();
+extern void spawn_short_lived_objects_around_origin(struct ShortLivedSpawnerObject *self, struct ObjectPosition *origin);
 
 typedef struct Copy24 {
     s32 words[6];

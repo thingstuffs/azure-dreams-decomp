@@ -47,15 +47,31 @@ class PhysicalCensusTests(unittest.TestCase):
             with patch('sys.argv', args), patch.object(census, 'census', return_value=report):
                 with contextlib.redirect_stdout(stdout):
                     census.main()
-            headline, *notes, repeats, first = stdout.getvalue().splitlines()
+            headline, *notes, repeats, first, floor = stdout.getvalue().splitlines()
             self.assertEqual(headline, census.headline(report))
             self.assertEqual([line.split('\t', 2)[:2] for line in notes],
                              [['NOTE', key] for key, _ in census.SCAN_NOTES])
             self.assertIn('computed targets', next(line for line in notes if '\tcall_scan\t' in line))
             self.assertEqual(repeats, 'NOTE\tverified_copies\t16 unclassed physical bytes lie in verified copy ranges.')
             self.assertEqual(first, 'NOTE\tfirst_instances\t0 unclassed physical bytes are first instances of repeated blocks.')
+            self.assertTrue(floor.startswith('NOTE\tstream_floor\tThe stream scan accepts 0 parses'))
         self.assertIn('sixteen leading zero bytes', next(line for line in notes if '\tcompressed_streams\t' in line))
         self.assertIn('GPU drawing', next(line for line in notes if '\tvideo_readback\t' in line))
+        fill = dict(census.SCAN_NOTES)['generated_fill']
+        self.assertIn('a linear congruential generator reproduces these bytes byte for byte', fill.lower())
+        self.assertNotIn('generator output', fill)
+        streams = dict(census.SCAN_NOTES)['compressed_stream']
+        self.assertIn("the tree's decoder", streams)
+        self.assertNotIn("game's decoder", streams)
+        self.assertIn('image command lists name', streams)
+        copies = dict(census.SCAN_NOTES)['copies']
+        self.assertIn('equal to a checked range elsewhere on the disc', copies)
+        self.assertIn('not which was written first', copies)
+        self.assertNotIn('copy of', copies.lower())
+        self.assertNotIn('repeats earlier', copies)
+        self.assertNotIn('streams under 128 bytes are weak evidence', streams)
+        self.assertIn('128 bytes', streams)
+        self.assertIn('image_command_list', dict(census.SCAN_NOTES))
 
     def test_copy_and_fill_classes_count_as_checked_and_take_only_unowned_bytes(self):
         report = {'town': {'classes': {census.ZERO_FILL: 8, census.GENERATED_FILL: 8, census.COPY_OF_CONTENT: 16,
@@ -99,8 +115,15 @@ class PhysicalCensusTests(unittest.TestCase):
             check([dict(good, sha256='0' * 64)], data)
         with self.assertRaisesRegex(ValueError, 'must precede'):
             check([self._copy('dungeon', 0, 64, 'dungeon', 128, data)], data)
-        with self.assertRaisesRegex(ValueError, 'must precede'):
-            check([self._copy('dungeon', 128, 64, 'town', 16, data)], data)
+        later = self._copy('dungeon', 128, 64, 'town', 16, data)
+        self.assertEqual(check([later], data), [('dungeon', 128, 192, 'town', 16)])
+        unclassed = {'dungeon': census.status_map({}, [[0, 192]]), 'town': census.status_map({}, [[0, 80]])}
+        with self.assertRaisesRegex(ValueError, 'after its target must be checked'):
+            census.copy_classes(check([later], data), unclassed)
+        checked = dict(unclassed, town=census.status_map({'verified_asset': [[16, 80]]}, [[0, 16]]))
+        classes, first = census.copy_classes(check([later], data), checked)
+        self.assertEqual(dict(classes['dungeon']), {census.COPY_OF_CONTENT: [[128, 192]]})
+        self.assertEqual(first, {})
         with self.assertRaisesRegex(ValueError, 'overlaps its target'):
             check([self._copy('dungeon', 32, 64, 'dungeon', 0, data)], data)
         with self.assertRaisesRegex(ValueError, 'itself a copy target'):
@@ -207,15 +230,16 @@ class PhysicalCensusTests(unittest.TestCase):
 
     def test_derived_streams_are_complete_expanding_streams_touching_unclassed_bytes(self):
         noise = self._noise(8, 3000)
-        payload = bytes(range(32)) * 40 + noise[:20]
+        payload = bytes(range(32)) * 40 + self._echo(9, 30)
         stream = encode(payload)
         weak = encode(noise[:300])        # literals only: it does not expand
-        other = encode(bytes(range(48)) * 20)
+        other = encode(bytes(range(48)) * 20 + self._echo(10, 25))
         retail = noise[:500] + stream + noise[500:900] + weak + noise[900:1300] + other + noise[1300:1500]
         first, second = 500, 500 + len(stream) + 400 + len(weak) + 400
         groups = census.stream_groups(retail)
         self.assertEqual(groups[first + len(stream)], (first, len(payload)))
-        self.assertEqual(groups[second + len(other)], (second, 960))
+        self.assertEqual(groups[second + len(other)], (second, 1160))
+        self.assertGreaterEqual(min(len(stream), len(other)), census.SCANNED_STREAM_MIN_SIZE)
         self.assertEqual(census.stream_tokens(stream)[1] > 0, True)
         records = census.derive_streams('town', retail, [[first + 10, first + 20], [len(retail) - 100, len(retail)]])
         self.assertEqual([(r['foff'], r['size'], r['decoded_size']) for r in records],
@@ -225,6 +249,139 @@ class PhysicalCensusTests(unittest.TestCase):
         both = census.derive_streams('town', retail, [[0, len(retail)]])
         self.assertEqual([r['foff'] for r in both], [first, second])
         self.assertEqual(census.dump_copies(both).count('\n'), 4)
+
+    @classmethod
+    def _echo(cls, seed, groups):
+        """Noise in which every four bytes are repeated once: the encoder writes a reference per four literals."""
+        source = cls._noise(seed, 4 * groups)
+        return b''.join(source[index:index + 4] * 2 for index in range(0, 4 * groups, 4))
+
+    @classmethod
+    def _weak(cls, seed, size):
+        """Noise with a three-byte repeat after every eight bytes: it expands less than 1.2 times."""
+        source, payload, index = cls._noise(seed, size), bytearray(), 0
+        while len(payload) < size:
+            payload += source[index:index + 8]
+            payload += payload[-3:]
+            index += 8
+        return bytes(payload[:size])
+
+    def test_second_pass_takes_checked_sources_in_a_later_container(self):
+        checked, loose = self._noise(31, 80), self._noise(32, 80)
+        data = {'dungeon': self._noise(33, 16) + checked + self._noise(34, 16) + loose,
+                'town': checked + self._noise(35, 16) + loose}
+        unknown = {'dungeon': [[0, 192]], 'town': [[80, 176]]}
+        statuses = {'dungeon': census.status_map({}, [[0, 192]]),
+                    'town': census.status_map({'town_map_file_read': [[0, 80]]}, [[80, 176]])}
+        records = census.copy_records(data, unknown, statuses)
+        self.assertEqual([(r['container'], r['foff'], r['size'], r['source']['container'], r['source']['foff'])
+                          for r in records], [('dungeon', 16, 80, 'town', 0), ('town', 96, 80, 'dungeon', 112)])
+        classes, first = census.copy_classes(census.checked_copies(records, data), statuses)
+        self.assertEqual(dict(classes['dungeon']), {census.COPY_OF_EXTENT: [[16, 96]]})
+        self.assertEqual(dict(classes['town']), {census.REPEATED_BLOCK: [[96, 176]]})
+        self.assertEqual(first, {'dungeon': [[112, 192]]})
+
+    def test_a_repeated_block_whose_first_instance_copies_a_later_checked_source_ends_there(self):
+        block = self._noise(41, 64)
+        data = {'dungeon': block + self._noise(42, 16) + block, 'town': self._noise(43, 8) + block}
+        unknown = {'dungeon': [[0, 144]], 'town': []}
+        statuses = {'dungeon': census.status_map({}, [[0, 144]]),
+                    'town': census.status_map({'verified_asset': [[0, 72]]}, [])}
+        records = census.copy_records(data, unknown, statuses)
+        self.assertEqual([(r['container'], r['foff'], r['size'], r['source']['container'], r['source']['foff'])
+                          for r in records], [('dungeon', 0, 64, 'town', 8), ('dungeon', 80, 64, 'town', 8)])
+        classes, first = census.copy_classes(census.checked_copies(records, data), statuses)
+        self.assertEqual(dict(classes['dungeon']), {census.COPY_OF_CONTENT: [[0, 64], [80, 144]]})
+        self.assertEqual(first, {})
+
+    def test_listed_and_long_low_expansion_streams_are_derived(self):
+        small, large, unlisted = self._weak(21, 512), self._weak(22, 2048), self._weak(23, 512)
+        listed, scanned, other = encode(small), encode(large), encode(unlisted)
+        for stream, payload in ((listed, small), (scanned, large), (other, unlisted)):
+            self.assertTrue(len(stream) < len(payload) < 6 * len(stream) // 5)
+        self.assertLess(len(listed), census.LOW_EXPANSION_MIN_SIZE)
+        self.assertGreaterEqual(len(scanned), census.LOW_EXPANSION_MIN_SIZE)
+        commands = struct.pack('<HHIhhhh', 1, 16, 0x40, 0, 0, 16, 16) + bytes(16)
+        sector = commands + bytes(0x40 - len(commands)) + listed
+        sector += self._noise(24, 2048 - len(sector))
+        retail = sector + scanned + self._noise(25, 300) + other + self._noise(26, 300)
+        self.assertEqual(census.listed_streams(retail), {0x40: len(small)})
+        self.assertEqual(census.image_list_spans(retail), [[0, 20]])
+        unnamed = struct.pack('<HHIhhhh', 1, 16, 0x40, 0, 0, 16, 8) + sector[16:]
+        self.assertEqual(census.image_list_spans(unnamed + retail[2048:]), [])
+        broken = struct.pack('<HHIhhhh', 1, 12, 0x40, 0, 0, 16, 16) + sector[16:]
+        self.assertEqual(census.listed_streams(broken + retail[2048:]), {})
+        records = census.derive_streams('town', retail, [[0, len(retail)]])
+        self.assertEqual([(r['foff'], r['size'], r['decoded_size']) for r in records],
+                         [(0x40, len(listed), len(small)), (2048, len(scanned), len(large))])
+        self.assertEqual(census.compressed_stream_spans(records, 'town', retail),
+                         [[0x40, 0x40 + len(listed)], [2048, 2048 + len(scanned)]])
+
+    def test_scanned_streams_under_the_floor_are_dropped_but_listed_ones_are_kept(self):
+        payload = self._echo(50, 18)
+        short = encode(payload)
+        retail = self._noise(51, 300) + short + self._noise(52, 300)
+        start, end = 300, 300 + len(short)
+        self.assertLess(len(short), census.SCANNED_STREAM_MIN_SIZE)
+        self.assertTrue(census.scanned_stream_ok(retail, start, end, 144))
+        with patch.object(census, 'SCANNED_STREAM_MIN_SIZE', len(short)):
+            self.assertEqual([r['foff'] for r in census.derive_streams('town', retail, [[0, len(retail)]])], [start])
+        with patch.object(census, 'SCANNED_STREAM_MIN_SIZE', len(short) + 1):
+            self.assertEqual(census.derive_streams('town', retail, [[0, len(retail)]]), [])
+        self.assertEqual(census.derive_streams('town', retail, [[0, len(retail)]]), [])
+        row = dict(container='town', foff=start, size=len(short), decoded_size=144,
+                   decoded_sha256=hashlib.sha256(payload).hexdigest())
+        self.assertEqual(census.compressed_stream_spans([row], 'town', retail), [[start, end]])
+        self.assertEqual(census.compressed_stream_spans([row], 'town', retail, {start: 144}), [[start, end]])
+        with self.assertRaisesRegex(ValueError, 'no image command list names'):
+            census.compressed_stream_spans([row], 'town', retail, {})
+        # A list names a short stream: it keeps no floor.
+        commands = struct.pack('<HHIhhhh', 1, 16, 0x40, 0, 0, 12, 6) + bytes(16)
+        sector = commands + bytes(0x40 - len(commands)) + short
+        listed = sector + self._noise(53, 2048 - len(sector)) + self._noise(54, 200)
+        self.assertEqual(census.listed_streams(listed), {0x40: 144})
+        self.assertEqual([(r['foff'], r['size']) for r in census.derive_streams('town', listed, [[0, len(listed)]])],
+                         [(0x40, len(short))])
+
+    def test_the_stream_floor_control_measures_parses_inside_given_spans(self):
+        short = encode(self._echo(50, 18))
+        data = self._noise(55, 200) + short + self._noise(56, 200)
+        self.assertEqual(census.strict_parse_control(data, [[0, 200]]), (0, 0))
+        self.assertEqual(census.strict_parse_control(data, [[0, len(data)]]), (1, len(short)))
+        self.assertEqual(census.strict_parse_control(data, [[0, 200 + len(short) - 1]]), (0, 0))
+        report = {'town': dict(strict_parses_in_c=3, longest_strict_parse_in_c=census.SCANNED_STREAM_MIN_SIZE - 1),
+                  'main': dict(strict_parses_in_c=2, longest_strict_parse_in_c=40)}
+        self.assertIn(f'accepts 5 parses that lie wholly inside bytes with C; the longest is '
+                      f'{census.SCANNED_STREAM_MIN_SIZE - 1} input bytes', census.stream_floor_note(report))
+        report['main']['longest_strict_parse_in_c'] = census.SCANNED_STREAM_MIN_SIZE
+        with self.assertRaisesRegex(ValueError, 'floor .* must exceed it'):
+            census.stream_floor_note(report)
+
+    def test_lists_of_raw_images_and_palette_rows_class_their_extents(self):
+        pack = struct.Struct('<HHIhhhh').pack
+        image, palette = self._noise(61, 8 * 4 * 2), self._noise(62, 2 * 32)
+        commands = pack(5, 16, 0x24, 0, 0, 8, 4) + pack(2, 16, 0x24 + len(image), 0x7000, 2, 0, 0) + bytes(4)
+        sector = commands + image + palette
+        sector += self._noise(63, 2048 - len(sector))
+        retail = sector + self._noise(64, 512)
+        lists = census.image_lists(retail)
+        self.assertEqual([(start, end, named) for start, end, named, _ in lists], [(0, 0x24, {})])
+        self.assertEqual(census.image_list_spans(retail), [[0, 0x24]])
+        self.assertEqual(census.image_list_source_spans(retail), [[0x24, 0x24 + len(image) + len(palette)]])
+        self.assertEqual(census.listed_streams(retail), {})
+        outside = pack(5, 16, 0x24, 1020, 0, 8, 4) + commands[16:]
+        self.assertEqual(census.image_lists(outside + retail[len(outside):]), [])
+        odd = commands[:16] + pack(2, 16, 0x25 + len(image), 0x7000, 2, 0, 0) + bytes(4)
+        self.assertEqual(census.image_lists(odd + retail[len(odd):]), [])
+        palette_only = pack(2, 16, 0x14, 0x7000, 2, 0, 0) + bytes(4)
+        self.assertEqual(census.image_lists(palette_only + retail[len(palette_only):]), [])
+        beyond = pack(5, 16, 0x24, 0, 0, 512, 4) + commands[16:]
+        self.assertEqual(census.image_lists(beyond + retail[len(beyond):]), [])
+        self.assertIn(census.IMAGE_SOURCE, census.CHECKED_CLASSES)
+        self.assertNotIn(census.IMAGE_SOURCE, census.CONTENT_CLASSES)
+        order = census.CLASSES
+        self.assertLess(order.index(census.COMPRESSED_STREAM), order.index(census.IMAGE_SOURCE))
+        self.assertLess(order.index(census.IMAGE_SOURCE), order.index(census.COPY_OF_CONTENT))
 
     def test_overlap_in_copy_views_counts_once(self):
         owned, unclassed = census.partition(24, {

@@ -195,7 +195,7 @@ update_travel:
             place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
                           position->unk_16, sprite->unk_08, command);
             ((S_func_80EF1000_4 *)motion->unk_40)->unk_A4 = 0;
-            ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
+            NODE_HEADER(motion)->flags |= NODE_REMOVE;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -220,7 +220,7 @@ update_fall:
                 (u16)position->unk_08.half.unk_0A - 0x20);
             position->unk_08.half.unk_08 = 0;
             ((S_func_80EF1000_4 *)motion->unk_40)->unk_A4 = 0;
-            ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
+            NODE_HEADER(motion)->flags |= NODE_REMOVE;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }
