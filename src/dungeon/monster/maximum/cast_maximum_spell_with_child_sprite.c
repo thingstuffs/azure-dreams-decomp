@@ -39,17 +39,6 @@ typedef struct S_801728B4_0 {
 } S_801728B4_0;   /* arg0 in cast_maximum_spell_with_child_sprite */
 
 
-typedef struct S_801728B4_6 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0x36];
-    u16 unk_4A;
-    u8 pad_4C[0x6F];
-    s8 unk_BB;
-} S_801728B4_6;
-
 typedef struct S_801728B4_9 {
     u8 pad_00[0xC];
     void * unk_0C;
@@ -77,7 +66,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
     u8 *slot_or_effect;
     s32 state;
     SpriteFrameState *effect_sprite;
-    S_801728B4_6 *new_effect;
+    ObjectNodeHeader *new_effect;
     void *target;
 
     state = actor->action_phase;
@@ -127,13 +116,13 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             if (use_player != 0) {
                 target = primary_actor_record;
                 action->target = target;
-                target_sprite = ((ObjectNodeHeader *)target - 1)->sprite;
+                target_sprite = NODE_HEADER(target)->sprite;
                 action->target_tile_x = (s8) target_sprite->tile_x;
                 action->target_tile_y = (s8) target_sprite->tile_y;
             } else if (item_action_definitions[*slot_or_effect].kind == 2) {
                 target = action->target;
                 if (target != NULL) {
-                    target_sprite = ((ObjectNodeHeader *)target - 1)->sprite;
+                    target_sprite = NODE_HEADER(target)->sprite;
                     action->target_tile_x = (s8) target_sprite->tile_x;
                     action->target_tile_y = (s8) target_sprite->tile_y;
                 }
@@ -152,19 +141,19 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             sprite->flags = (u16) (sprite->flags & 0xF7FF);
             play_sound_if_enabled(0x703);
             actor->action_phase = (u8) (actor->action_phase + 1);
-            new_effect = (S_801728B4_6 *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+            new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
             ((S_801728B4_0 *)actor)->unk_A0 = new_effect;
             if (new_effect == NULL) {
                 return;
             }
-            register_node((struct ObjectNodeHeader *)new_effect, project_sprite_chain);
-            new_effect->unk_10 = &effect_update_tag;
-            ((ObjectPosition *)(new_effect->unk_08))->x.v = (s32) motion->x.v;
-            ((ObjectPosition *)(new_effect->unk_08))->y.v = (s32) motion->y.v;
-            ((ObjectPosition *)(new_effect->unk_08))->z.v = (s32) (motion->z.v + 0xFF800000);
-            new_effect->unk_BB = 0;
-            effect_sprite = new_effect->unk_0C;
-            new_effect->unk_4A = action->facing;
+            register_node(new_effect, project_sprite_chain);
+            new_effect->update_callback = &effect_update_tag;
+            new_effect->position->x.v = (s32) motion->x.v;
+            new_effect->position->y.v = (s32) motion->y.v;
+            new_effect->position->z.v = (s32) (motion->z.v + 0xFF800000);
+            ((ActorRecord *)NODE_BODY(new_effect))->action_phase = 0;
+            effect_sprite = new_effect->sprite;
+            ((ActorRecord *)NODE_BODY(new_effect))->facing = action->facing;
             action_value = sprite->animation_resource;
             effect_sprite->scale_y = 0x1000;
             effect_sprite->scale_x = 0x1000;

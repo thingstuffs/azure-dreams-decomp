@@ -14,20 +14,12 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-typedef struct S_func_8016C64C_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[6];
-    u8 *unk_2C;
-} S_func_8016C64C_2;
-
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 #include "dungeon/monster/beldo_large_data.h"
 
 /* Move the actor back to its tile, update its animation, and advance its recovery state. */
-void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, S_func_8016C64C_2 *sprite,
+void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor)
 {
     s16 target_distance;
@@ -48,7 +40,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
         actor->facing = get_rounded_facing_and_rounding_flag(
-            sprite->unk_24, sprite->unk_25,
+            sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
         body->sprite_direction = 1;
         return;
@@ -76,12 +68,12 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
     case 2:
         frame_count = (body->action_timer);
         if (frame_count != 0) {
-            tile_pos = sprite->unk_24 << 6;
+            tile_pos = sprite->tile_x << 6;
             offset_pos = motion->x.w.i;
             offset_pos -= 0x20;
             motion->velocity_x.v =
                 ((tile_pos - offset_pos) << 16) / frame_count;
-            tile_pos = sprite->unk_25 << 6;
+            tile_pos = sprite->tile_y << 6;
             offset_pos = motion->y.w.i;
             offset_pos -= 0x20;
             motion->velocity_y.v =
@@ -98,34 +90,34 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         switch (body->unk_AC.parts.mode) {
         case 0:
             anim_table = beldo_large_frame_set_2;
-            if (sprite->unk_2C == anim_table) {
+            if (sprite->frameTable == anim_table) {
                 return;
             }
-            sprite->unk_2C = anim_table;
+            sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             return;
         case 1:
-            current_anim = sprite->unk_2C;
+            current_anim = sprite->frameTable;
             anim_table = beldo_large_frame_set_5;
             if (current_anim == anim_table) {
                 return;
             }
-            sprite->unk_2C = anim_table;
+            sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             return;
         case 2:
-            current_anim = sprite->unk_2C;
+            current_anim = sprite->frameTable;
             anim_table = beldo_large_frame_set_1;
             if (current_anim == anim_table) {
                 return;
             }
-            sprite->unk_2C = anim_table;
+            sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -133,10 +125,10 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             return;
         case 3:
             anim_table = beldo_large_frame_set_3;
-            if (sprite->unk_2C == anim_table) {
+            if (sprite->frameTable == anim_table) {
                 return;
             }
-            sprite->unk_2C = anim_table;
+            sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -198,9 +190,9 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, sprite->unk_24, sprite->unk_25);
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         world_state = &g_dungeon_status;
-        if (((u8 *)world_state->pending_display_owner) == (u8 *)actor - 0x20) {
+        if (world_state->pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&world_state->pending_display_owner) &= 0x7FFFFFFF;
         }
         body->unk_8C.byte_ptr = beldo_large_action_resume_address;

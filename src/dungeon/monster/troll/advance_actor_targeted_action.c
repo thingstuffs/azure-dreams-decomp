@@ -193,7 +193,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
+                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
             }
 
             control = &g_dungeon_status;
@@ -204,7 +204,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
+                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
             }
 
             control = &g_dungeon_status;
@@ -215,7 +215,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table), 0);
+                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
             }
 
             control = &g_dungeon_status;

@@ -25,7 +25,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state);                            /* extern */
 s32 func_80173EAC(void *entity_arg, void *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
-void update_directional_action_display(); /* K&R: this caller passes ActorRecord views in arguments 1 and 4; the owner header declares argument 1 as a different record. */
+void update_directional_action_display(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates actor animation, facing, and actions from its dungeon state. */
 /* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for item

@@ -100,7 +100,7 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_addr == (s32)((u8 *)source - 0x20)) {
+        if (tracked_addr == (s32)NODE_HEADER(source)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
         body->unk_8C.address = ifrit_action_resume_address;

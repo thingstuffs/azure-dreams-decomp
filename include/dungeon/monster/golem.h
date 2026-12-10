@@ -12,15 +12,6 @@ typedef struct CopiedRenderObjectBody {
     SpriteFrameState *render_data;
 } CopiedRenderObjectBody;
 
-typedef struct RandomizedOffsetVector {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} RandomizedOffsetVector;
-
 typedef struct RandomizedOffsetObjectBody {
     s16 phase;
     s16 phase_ticks;
@@ -38,7 +29,7 @@ typedef struct RandomizedOffsetObjectBody {
     s32 unk_38;
     s32 unk_3C;
     ActorRecord *owner;
-    RandomizedOffsetVector *owner_position;
+    ObjectPosition *owner_position;
     SpriteFrameState *owner_sprite;
     ActorRecord *source_actor;
 } RandomizedOffsetObjectBody;
@@ -53,7 +44,9 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
 
 void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *record, ActorRecord *actor);
 void update_copied_render_object(CopiedRenderObjectBody *state, ObjectPosition *output, SpriteFrameState *target);
-void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, RandomizedOffsetVector *trajectory, void *context);
+void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, ObjectPosition *trajectory, SpriteFrameState *context);
+void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos);
+void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosition *initial_data, SpriteFrameState *sprite);
 
 void update_golem_actor_behavior(struct ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats);
 void func_80170E94(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats); /* Viper's bank-local action dispatcher. */
@@ -72,7 +65,7 @@ void *create_large_animation_effect(ActorRecord *unused, ObjectPosition *positio
 void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor);
+void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor);
 
 extern u8 D_80175F30[];
 

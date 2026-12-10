@@ -3,7 +3,6 @@
 #include "shared/dungeon_status.h"
 #include "records/Rec_func_800AD058_arg0.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800AD058_arg2.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/picket.h"
@@ -12,7 +11,7 @@
  * Waits for pending actions, creates an optional display, applies the defeat tint/flags with a
  * 16-tick delay and sound 0x805, then runs the shared defeat-removal update.
  */
-void update_picket_defeat(ActorRecord *action, ObjectPosition *context, Rec_func_800AD058_arg2 *visual, ActorRecord *entity) {
+void update_picket_defeat(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 one;
     s32 phase;
 
@@ -26,22 +25,22 @@ void update_picket_defeat(ActorRecord *action, ObjectPosition *context, Rec_func
         action->action_phase = (u8)one;
     case 1:
         if (entity->carried_item.kind != 0) {
-            create_picket_held_item_sprite(context, visual, entity);
+            create_picket_held_item_sprite(context, sprite, entity);
             entity->carried_item.subtype = 0;
             entity->carried_item.kind = 0U;
         }
 
-        visual->unk_10 = 0x20;
-        visual->unk_12 = (u16)(visual->unk_12 - 0x80);
-        visual->unk_14 = (u16)(visual->unk_14 | 0xC);
+        sprite->tpage_abr = 0x20;
+        sprite->clut = (u16)(sprite->clut - 0x80);
+        sprite->flags = (u16)(sprite->flags | 0xC);
         entity->flags1C = entity->flags1C | 0x10000000;
-        visual->unk_0C = 0x808080;
+        sprite->color.word = 0x808080;
         action->action_timer = 0x10;
         action->action_phase = (u8)(action->action_phase + 1);
         play_sound_if_enabled(0x805);
         return;
     case 2:
-        update_actor_defeat_removal(action, context, visual, entity);
+        update_actor_defeat_removal(action, context, sprite, entity);
         return;
     }
 }

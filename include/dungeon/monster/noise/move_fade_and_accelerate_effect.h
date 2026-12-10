@@ -15,10 +15,12 @@ s32 func_80170D2C(u8 *node_data, u16 *position);
 #endif
 #include "shared/object_flags.h"
 
+/* Body of the drifting particle spawn_random_velocity_offset_effect creates and move_fade_and_accelerate_effect
+ * updates: the creator installs the handler on the node whose body it fills. */
 typedef struct T_80170F0C_S_func_80D1170C_1 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
+    u8 red;   /* 0x00 base colour; the creator stores the packed effect parameter over these bytes */
+    u8 green;
+    u8 blue;
     u8 pad_03[1];
     union {
         s32 unk_04;
@@ -28,17 +30,19 @@ typedef struct T_80170F0C_S_func_80D1170C_1 {
             s8 unk_06;
             u8 pad_07[1];
         } bytes;
-    } unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x26];
-    s16 unk_32;
-    s16 unk_34;
+    } unk_04;   /* 0x04 faded colour */
+    s32 output_color;   /* 0x08 */
+    u8 pad_0C[0x8];
+    s16 effect_id;   /* 0x14 */
+    u8 pad_16[0x1C];
+    s16 remaining;   /* 0x32 */
+    s16 duration;   /* 0x34 */
     u8 pad_36[0xA];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
+    s32 velocity_x;   /* 0x40 */
+    s32 velocity_y;   /* 0x44 */
+    s32 velocity_z;   /* 0x48 */
     u8 pad_4C[8];
-    s32 unk_54;
+    s32 acceleration_z;   /* 0x54 */
 } T_80170F0C_S_func_80D1170C_1;
 
 #include "shared/entity.h"
@@ -54,21 +58,6 @@ typedef struct T_80171020_S_80171020_0 {
     s32 unk_20;
 } T_80171020_S_80171020_0;   /* temp_v0 in func_80171020 */
 
-typedef struct T_80171020_S_80171020_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 unk_32;
-    s16 unk_34;
-    u8 pad_36[0xA];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    u8 pad_4C[0x8];
-    s32 unk_54;
-} T_80171020_S_80171020_1;   /* temp_s0 in func_80171020 */
 
 
 

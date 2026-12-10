@@ -93,17 +93,15 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
 
     case 3:
     {
-        u8 *direction_x = (u8 *)dir_step_x;
-        u8 *direction_y = (u8 *)dir_step_y;
+        short *direction_x = dir_step_x;
+        short *direction_y = dir_step_y;
         u16 timer;
 
         movement->velocity_x.v +=
-            (s32)*(s16 *)(direction_x +
-                ((actor->facing >> 8) & 0xE)) << 17;
+            (s32)direction_x[(actor->facing >> 9) & 7] << 17;
 
         movement->velocity_y.v +=
-            (s32)*(s16 *)(direction_y +
-                ((actor->facing >> 8) & 0xE)) << 17;
+            (s32)direction_y[(actor->facing >> 9) & 7] << 17;
 
         body->unk_A0.value -= (s32)body->action_timer << 17;
         timer = body->action_timer + 1;
@@ -120,12 +118,10 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
             0);
 
         movement->velocity_x.v =
-            -*(s16 *)(direction_x +
-                ((actor->facing >> 8) & 0xE)) << 20;
+            -direction_x[(actor->facing >> 9) & 7] << 20;
 
         movement->velocity_y.v =
-            -*(s16 *)(direction_y +
-                ((actor->facing >> 8) & 0xE)) << 20;
+            -direction_y[(actor->facing >> 9) & 7] << 20;
         (*(s32 *)&body->unk_A8) = movement->velocity_x.v / 6;
         body->unk_AC.value = movement->velocity_y.v / 6;
         body->action_timer = 0;

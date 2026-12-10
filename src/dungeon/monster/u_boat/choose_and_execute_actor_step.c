@@ -22,7 +22,7 @@
 #define NULL 0
 #endif
 
-extern s32 check_directional_move_and_terrain();
+extern s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"

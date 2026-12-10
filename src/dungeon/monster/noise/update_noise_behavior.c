@@ -231,6 +231,6 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
     }
     (map_entity->frameTable) = anim_table;
     select_sprite_entry(map_entity,
-        *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (u32)anim_table),
+        *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table),
         0);
 }

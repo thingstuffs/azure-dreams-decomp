@@ -71,8 +71,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
 #include "records/Rec_func_801744DC_arg1.h"
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused);
-void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused_sprite);
+void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused);
+void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center);
 

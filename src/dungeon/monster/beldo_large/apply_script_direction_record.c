@@ -17,7 +17,7 @@ extern s16 func_8016F428(void *arg);
  * Faces the linked Beldo actor toward the record's octant, copies the player's facing when
  * coincident, and restores X/Y.
  */
-void apply_script_direction_record(void *unused_0, ObjectPosition *record, SpriteFrameState *unused_2) {
+void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record, SpriteFrameState *unused_2) {
     u8 *source_base = (u8 *)(&scene_object_list_anchor.next);
     register ActorRecord *source_data = (ActorRecord *)(source_base + 0x20);
     ObjectNodeHeader *target_base = beldo_script_node;

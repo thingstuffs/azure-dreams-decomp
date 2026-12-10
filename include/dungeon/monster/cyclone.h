@@ -25,8 +25,8 @@ typedef struct DirectionalRenderObjectBody {
     s16 facing_angle;
 } DirectionalRenderObjectBody;
 
-struct FuncTail;
-void advance_cyclone_frame_effect(struct FuncTail *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
+struct DirectionalClutEffectBody;
+void advance_cyclone_frame_effect(struct DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
@@ -42,7 +42,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
 
 /* Callback entry points. */
-void advance_eight_tick_animation(struct FuncTail *anim, ObjectPosition *motion, SpriteFrameState *sprite);
+void advance_eight_tick_animation(struct DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 request_random_slot_effect(ActorRecord *actor);
 void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initial_state);
 
@@ -60,15 +60,17 @@ void update_action_state_direction_specific(ActorRecord *action_state, ObjectPos
 struct Actor;
 void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input_motion, SpriteFrameState *input_entity);
 
-s32 clear_anorexia_if_present(void *object);
+s32 clear_anorexia_if_present(ActorRecord *object);
 void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input);
 
-typedef struct FuncTail {
+/* Body of the directional effect nodes the cyclone creators make: an update step, the facing direction
+ * (0-7) and the clut base the handlers offset by direction and step. */
+typedef struct DirectionalClutEffectBody {
     u16 step;
     u8 pad02[2];
     s16 direction_index;
     u16 base_clut;
-} FuncTail;
+} DirectionalClutEffectBody;
 
 extern u8 cyclone_attack_start_direction_frames[];
 extern u8 cyclone_defeat_direction_frames[];

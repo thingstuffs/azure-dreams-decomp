@@ -82,8 +82,8 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     s32 launch_duration;
     s32 x_velocity;
     s32 y_velocity;
-    u8 *x_step_table;
-    u8 *y_step_table;
+    s16 *x_step_table;
+    s16 *y_step_table;
     s16 *y_step_ptr;
     u32 final_x;
     u32 final_y;
@@ -179,16 +179,16 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             actor->action_phase = 2;
             return;
         }
-        x_step_table = ((u8 *)dir_step_x);
-        step_offset = direction * 2;
+        x_step_table = dir_step_x;
+        step_offset = direction;
         x_step_table = (step_offset + x_step_table);
-        x_velocity = * (s16 *) x_step_table;
+        x_velocity = *x_step_table;
         launch_duration = 0xC;
         x_velocity <<= 0x16;
         x_velocity = x_velocity / launch_duration;
         motion->unk_0C = x_velocity;
-        y_step_table = ((u8 *)dir_step_y);
-        y_step_ptr = (s16 *) (step_offset + y_step_table);
+        y_step_table = dir_step_y;
+        y_step_ptr = step_offset + y_step_table;
         y_velocity = *y_step_ptr;
         y_velocity <<= 0x16;
         y_velocity = y_velocity / actor->action_timer;

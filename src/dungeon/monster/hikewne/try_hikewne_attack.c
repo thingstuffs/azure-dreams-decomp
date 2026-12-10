@@ -80,7 +80,7 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
             action->action_timer = 0;
             if (result != 0) {
                 ActorRecord *active_actor = actor;
-                void *action_target = target;
+                SpriteFrameState *action_target = target;
                 s32 facing;
                 u8 remaining_count;
 

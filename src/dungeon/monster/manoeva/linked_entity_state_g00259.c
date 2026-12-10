@@ -8,9 +8,9 @@
 
 /* Copies linked object data and transfers or releases its state. */
 void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id, SpriteFrameState *dest_object, ActorRecord *dest_state) {
-    u8 *linked_object;
-    u8 *linked_state;
-    u8 *source_object;
+    ObjectNodeHeader *linked_object;
+    ActorRecord *linked_state;
+    SpriteFrameState *source_object;
     u8 *state_slot;
     ActorRecord *state_table;
     u8 *kind_entry;
@@ -21,17 +21,17 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     u8 kind_byte;
     long slot_address;
 
-    linked_object = owner->unk_A4.byte_address;
+    linked_object = (ObjectNodeHeader *)owner->unk_A4.address;
     linked_state = NODE_BODY(linked_object);
-    source_object = *(u8 **)(linked_object + 0xC);
-    dest_object->tile_x = source_object[0x24];
-    dest_object->tile_y = source_object[0x25];
-    dest_state->ground_height = *(u16 *)(linked_state + 0x88);
+    source_object = linked_object->sprite;
+    dest_object->tile_x = source_object->tile_x;
+    dest_object->tile_y = source_object->tile_y;
+    dest_state->ground_height = linked_state->ground_height;
     set_record_integer_tile_center(object_id, dest_object->tile_x, dest_object->tile_y);
 
-    linked_object = owner->unk_A4.byte_address;
-    if (*(u16 *)(linked_object + 0x1E) & 0x8000) {
-        if ((linked_state[0x13] == 0x1E) && (linked_state[0x28] != 0)) {
+    linked_object = (ObjectNodeHeader *)owner->unk_A4.address;
+    if (linked_object->flags & 0x8000) {
+        if ((linked_state->species == 0x1E) && (linked_state->hp != 0)) {
             dest_state->pending_turn_updates = 1;
         }
 
@@ -43,7 +43,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
             state_slot = (u8 *)slot_address;
             *(u8 **)(state_slot + 0xAC) = dest_state;
             *(s32 *)(state_slot + 0xE4) = 0;
-            if (((u8 *)state_table->target) == linked_state) {
+            if (state_table->target == linked_state) {
                 state_table->target = dest_state;
             }
         }
@@ -55,7 +55,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if ((linked_state[0x13] != 0x1E) && (linked_state[0x28] == 0)) {
+        if ((linked_state->species != 0x1E) && (linked_state->hp == 0)) {
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
 
@@ -72,19 +72,19 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
 
         dest_state->species = 0x1E;
         insert_node_before_primary_actor(NODE_HEADER(owner));
-        *(u32 *)(((u8 *)dest_state + 0x60)) = *(u32 *)(linked_state + 0x60);
+        dest_state->target = linked_state->target;
         reset_linked_entity_state(owner, object_id, dest_object, dest_state);
         owner->unk_A4.value = 0;
         return;
     }
 
-    if ((((s8)linked_state[0x13] - 1) < 0) ||
-        (linked_state[0x13] == 0x1E) ||
+    if ((((s8)linked_state->species - 1) < 0) ||
+        (linked_state->species == 0x1E) ||
         (owner->action_phase != 0)) {
         return;
     }
 
-    state_kind = linked_object[0x33];
+    state_kind = ((ActorRecord *)NODE_BODY(linked_object))->species;
     kind_byte = state_kind;
     kind_entry = find_monster_entry_by_type_and_id(kind_byte, 1);
     if (kind_entry == 0) {
@@ -109,7 +109,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     if (g_dungeon_status.active_actor == linked_state) {
         g_dungeon_status.active_actor = 0;
     }
-    begin_actor_flagged_action((ActorRecord *)linked_state, NODE_HEADER(linked_state)->position,
+    begin_actor_flagged_action(linked_state, NODE_HEADER(linked_state)->position,
                   NODE_HEADER(linked_state)->sprite, linked_state);
     owner->action_phase++;
 }

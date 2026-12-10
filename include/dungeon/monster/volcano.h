@@ -37,7 +37,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 
-typedef struct { ObjectNodeHeader header; } E_80170854_SpawnObject;
 
 extern u8 volcano_frame_set_6[8],volcano_frame_set_2[8];
 /* Allocate an actor, initialize its action and sprite views, then apply spawn flags. */
@@ -145,17 +144,6 @@ extern u8 volcano_frame_set_3[8],volcano_frame_set_2[8];
 
 /* Resume the bank action after the resident callback completes. */
 
-typedef struct E_80173A20_S_80173A20_2 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} E_80173A20_S_80173A20_2;   /* shadow in func_80173A20 */
-
-
-typedef struct E_80173A20_S_80173A20_4 {
-    u8 pad_00[0x28];
-    u8 unk_28;
-    u8 unk_29;
-} E_80173A20_S_80173A20_4;   /* object in func_80173A20 */
 
 /* Advance the actor state and spawn an adjacent object when entity flags allow. */
 
@@ -199,10 +187,12 @@ static __inline__ u16 set_flags(u16 value, u16 flags) {
 
 #define NULL 0
 
-typedef struct E_801742AC_S_80DE6AAC_1 {
+/* Body of the growing gray sprite node made by create_gray_sprite_ahead: an update counter and the
+ * source actor's facing direction (0-7) that picks the tile ahead. */
+typedef struct GrowingGraySpriteBody {
     u16 counter;
-    s16 unk_02;
-} E_801742AC_S_80DE6AAC_1;   /* temp_s1 in func_801742AC */
+    s16 direction;
+} GrowingGraySpriteBody;
 
 
 
@@ -308,8 +298,8 @@ void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *en
 s32 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
 void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *motion_arg, SpriteFrameState *origin_arg);
-void update_growing_gray_sprite_effect(E_801742AC_S_80DE6AAC_1 *state, ObjectPosition *unused_position, SpriteFrameState *record);
-void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin);
+void update_growing_gray_sprite_effect(GrowingGraySpriteBody *state, ObjectPosition *unused_position, SpriteFrameState *record);
+ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin);
 void display_formatted_actor_message(ActorRecord *record);
-void display_entity_action_message(void *record);
+void display_entity_action_message(ActorRecord *record);
 #endif

@@ -145,7 +145,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
 void upload_encounter_texture(void);
 
 void complete_actor_facing_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_sprite, ActorRecord *target);
-void create_player_centered_sequence_effect(void *unused_sequence, void *unused_transform, void *unused_sprite);
+void create_player_centered_sequence_effect(ActorRecord *unused_sequence, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite);
 s32 try_actor_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *target, ActorRecord *actor);
 
 void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *update_param, SpriteFrameState *state, ActorRecord *input);
@@ -155,7 +155,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
 s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ctx, SpriteFrameState *position, s32 force_move);
 
 void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement);
-void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, void *action_arg, ActorRecord *entity);
+void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 D_80175DC0;
 extern u8 D_8016E450[];
@@ -196,6 +196,6 @@ s32 get_player_relative_point_octant(ObjectPosition *target);
 
 void advance_multi_form_ring_phase(void);
 void advance_secondary_object_state(void);
-void apply_script_direction_record(void *unused_0, ObjectPosition *record, SpriteFrameState *unused_2);
+void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record, SpriteFrameState *unused_2);
 void create_action_offset_object(void);
 #endif

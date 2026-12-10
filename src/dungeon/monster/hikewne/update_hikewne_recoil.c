@@ -113,7 +113,7 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
         {
 
             x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (x_speed_or_entity == (s32)((u8 *)entity - 0x20)) {
+            if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
             }
         }

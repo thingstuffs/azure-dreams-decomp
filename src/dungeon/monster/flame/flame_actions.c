@@ -338,7 +338,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 }
 
                 if (actor->action_id != 8) {
-                    apply_monster_koyaw_data(subject->flags1C, (u8 *)entity + 0xC);
+                    apply_monster_koyaw_data(subject->flags1C, &entity->color.c.r);
                 }
 
                 if (!(subject->flags1C & 0x20)) {
@@ -927,13 +927,13 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1449,7 +1449,7 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
         set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         action->unk_8C.handler = dispatch_flame_actions;
@@ -1572,7 +1572,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             break;
         }
         dungeon_state = &g_dungeon_status;
-        if (dungeon_state->pending_display_owner == (u8 *)entity - 0x20) {
+        if (dungeon_state->pending_display_owner == NODE_HEADER(entity)) {
             *(u32 *)&dungeon_state->pending_display_owner &= 0x7FFFFFFF;
         }
         distribute_experience_and_report_gains(entity);
@@ -1584,7 +1584,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             effect_id = 0x300;
         }
         update_map_cell_flags_with_item_limit((u8)(tile_x),(u8)(tile_y), effect_id);
-        unlink_entity_node(entity);
+        unlink_entity_node((struct EntityLinkNode *)entity);
         NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
@@ -1946,7 +1946,7 @@ s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)flame_sprite_vertex_y_offset)[0];
+        scratch->vertex_y_offset = flame_sprite_vertex_y_offset[0];
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
@@ -2098,7 +2098,7 @@ void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosi
 /* Creates a shaded point effect at a randomized offset from its owner with the supplied color and
  * brightness. */
 void spawn_jittered_shaded_point(
-    void *source,
+    ObjectNodeHeader *source_obj,
     s16 value_34,
     s32 value_28,
     s16 value_52,
@@ -2106,7 +2106,6 @@ void spawn_jittered_shaded_point(
     s16 y_offset,
     s16 z_offset)
 {
-    ObjectNodeHeader *source_obj = source;
     s16 saved_value_34 = value_34;
     u32 saved_value_28 = value_28;
     s16 saved_value_52 = value_52;
@@ -2146,7 +2145,7 @@ void spawn_jittered_shaded_point(
         y_dest->y.w.i = (s16)y_pos;
 
         z_jitter = rand();
-        init_data = ((void *)append_linked_shaded_point_packets);
+        init_data = append_linked_shaded_point_packets;
         z_pos = source_obj->position->z.w.i;
         z_jitter &= 0x1F;
         fields = NODE_BODY(object_fields);
@@ -2435,7 +2434,7 @@ void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *o
         strip_obj = allocate_flagged_object_node(0x12);
         if (strip_obj != 0) {
             init_obj = strip_obj;
-            callback = ((u8 *)project_textured_quad_chain);
+            callback = project_textured_quad_chain;
             strip_data = NODE_BODY(strip_obj);
             strip_data->remaining_ticks = 1;
             strip_data->unk_1C = 1;
@@ -2645,7 +2644,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
     u16 fade_left;
 
     if (entity->phase == 0) {
-        ((s32 *)flame_transition_sprite_source)[0] = *(s32 *)&source->source;
+        flame_transition_sprite_source[0] = source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
@@ -2657,7 +2656,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
         frame_count = entity->ticks;
         entity->ticks = frame_count + 1;
         if ((frame_count & 3) == 1) {
-            ((u16 *)flame_sprite_vertex_y_offset)[0]++;
+            flame_sprite_vertex_y_offset[0]++;
             return;
         }
     } else {
@@ -2714,7 +2713,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)((s32 *)flame_transition_effect_offsets) - 8, (u8 *)&flame_transition_object - 4, 1);
+        run_cd_image_commands((u8 *)flame_transition_effect_offsets - 8, (u8 *)&flame_transition_object - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2773,7 +2772,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             position_y_dst[1] = position_y;
             position_z_dst = &effect_node->position->x.v;
             position_z = position->z.v;
-            ((s16 *)flame_sprite_vertex_y_offset)[0] = -12;
+            flame_sprite_vertex_y_offset[0] = -12;
             position_z_dst[2] = position_z;
             effect_sprite = effect_node->sprite;
             effect_sprite->scale_y = 0x1000;
@@ -2783,7 +2782,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (asset_index < 0) {
                 asset_index = rand() % 3;
             }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + ((s32 *)flame_transition_effect_offsets)[asset_index], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + flame_transition_effect_offsets[asset_index], 0);
             entity->flags |= 0x80;
             action->action_timer = 0;
             action->action_phase++;
@@ -2800,7 +2799,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
                 action->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-                unlink_entity_node(actor);
+                unlink_entity_node((struct EntityLinkNode *)actor);
                 effect_node = NODE_HEADER(actor);
                 effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
                     | 0x80000000UL);
@@ -2812,14 +2811,14 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (action->action_phase != 6) {
                 return;
             }
-            if (create_status_linked_render_effect(position, ((s32 *)flame_transition_sprite_source)[0], (s16)((s16 *)flame_sprite_vertex_y_offset)[0], &staged_spawn_count) == 0) {
+            if (create_status_linked_render_effect(position, flame_transition_sprite_source[0], flame_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
                 return;
             }
             action->action_timer = 0x10;
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node(actor);
+            unlink_entity_node((struct EntityLinkNode *)actor);
             effect_node = NODE_HEADER(actor);
             effect_node->update_callback =
                 (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);

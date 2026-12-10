@@ -7,17 +7,6 @@
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
 
-typedef struct S_80170D58_0 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-} S_80170D58_0;   /* arg1 in update_motion_and_grow_sprite */
-
 typedef struct S_80170D58_1 {
     u8 pad_00[0x1A];
     s16 unk_1A;
@@ -35,48 +24,48 @@ typedef struct S_80170D58_1 {
 
 
 /* Update motion with collision checks, grow the sprite, and flag expired objects. */
-void update_motion_and_grow_sprite(void *motion_arg, void *position_arg, SpriteFrameState *sprite)
+void update_motion_and_grow_sprite(void *motion_arg, ObjectPosition *position_arg, SpriteFrameState *sprite)
 {
     S_80170D58_1 *motion = motion_arg;
-    S_80170D58_0 *position = position_arg;
+    ObjectPosition *position = position_arg;
     s32 height;
     u16 frame_count;
     u16 scale_x;
     u16 scale_y;
     u16 life_ticks;
 
-    position->unk_00.v += motion->unk_54;
+    position->x.v += motion->unk_54;
     motion->unk_54 += motion->unk_60;
-    if (((s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                       position->unk_08.at02.v) < 0x200) &&
-        ((s16)check_left_tile_and_center_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                            position->unk_08.at02.v) != 0)) {
-        position->unk_00.v -= motion->unk_54;
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+                       position->z.w.i) < 0x200) &&
+        ((s16)check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+                            position->z.w.i) != 0)) {
+        position->x.v -= motion->unk_54;
         motion->unk_54 = 0;
         motion->unk_60 = 0;
     }
 
-    position->unk_04.v += motion->unk_58;
+    position->y.v += motion->unk_58;
     motion->unk_58 += motion->unk_64;
-    if (((s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                       position->unk_08.at02.v) < 0x200) &&
-        ((s16)check_left_tile_and_center_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                            position->unk_08.at02.v) != 0)) {
-        position->unk_04.v -= motion->unk_58;
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+                       position->z.w.i) < 0x200) &&
+        ((s16)check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+                            position->z.w.i) != 0)) {
+        position->y.v -= motion->unk_58;
         motion->unk_58 = 0;
         motion->unk_64 = 0;
     }
 
-    position->unk_08.at00.v += motion->unk_5C;
+    position->z.v += motion->unk_5C;
     motion->unk_5C += motion->unk_68;
-    height = position->unk_08.at02.v;
-    if ((s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                      position->unk_08.at02u.v - 4) - 0x10 < height) {
+    height = position->z.w.i;
+    if ((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+                      (u16)position->z.w.i - 4) - 0x10 < height) {
         motion->unk_5C = 0;
-        position->unk_08.at02.v =
-            (s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                          position->unk_08.at02u.v - 4) - 0x11;
-        position->unk_08.at00u.v = 0;
+        position->z.w.i =
+            (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+                          (u16)position->z.w.i - 4) - 0x11;
+        position->z.w.frac = 0;
         if (motion->unk_1A == 0) {
             motion->unk_1A = 1;
             motion->unk_26 = 0;

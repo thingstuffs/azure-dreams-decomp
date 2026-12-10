@@ -37,7 +37,6 @@ typedef struct WeadogFlightBody {
 
 
 void advance_timed_hop_and_recover(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_weadog_timed_move(void *action, void *motion, SpriteFrameState *sprite, void *actor);
 
 void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -48,16 +47,11 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
 
 /* Flight callback contracts; their private records are defined by the updater TUs. */
 struct S_func_80EDF000_1;
-struct S_func_80EDF000_2;
-struct S_func_80EF1000_1;
 struct S_func_80EF1000_2;
-struct S_func_80EF1000_3;
-struct S_func_80EF7000_1;
 struct S_func_80EF7000_2;
-struct S_func_80EF7000_3;
-void update_flight_landing_and_fall(struct S_func_80EF1000_1 *motion, struct S_func_80EF1000_2 *position, struct S_func_80EF1000_3 *sprite);
-void update_weadog_item_throw(struct S_func_80EF7000_1 *motion, struct S_func_80EF7000_2 *position, struct S_func_80EF7000_3 *animation);
-void advance_item_flight_to_floor(struct WeadogFlightBody *motion, struct S_func_80EDF000_1 *position, struct S_func_80EDF000_2 *render);
+void update_flight_landing_and_fall(struct WeadogFlightBody *motion, struct S_func_80EF1000_2 *position, SpriteFrameState *sprite);
+void update_weadog_item_throw(struct WeadogFlightBody *motion, struct S_func_80EF7000_2 *position, SpriteFrameState *animation);
+void advance_item_flight_to_floor(struct WeadogFlightBody *motion, struct S_func_80EDF000_1 *position, SpriteFrameState *sprite);
 
 void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 

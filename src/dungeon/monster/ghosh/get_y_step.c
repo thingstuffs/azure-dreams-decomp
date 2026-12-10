@@ -24,7 +24,7 @@
 
 struct ActorRecord;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"             /* extern */
-s32 check_movement_clearance_and_height();    /* extern */
+s32 check_movement_clearance_and_height(u32, void *, void *, s16);    /* extern */
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);                  /* extern */
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/position.h"

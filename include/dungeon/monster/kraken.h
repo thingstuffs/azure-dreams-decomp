@@ -6,7 +6,12 @@
 #include "shared/sprite_frame_state.h"
 
 
-
+/* Body of Kraken's recoil particle: update_actor_movement_and_emit_particles allocates the node, sets the
+ * lifetime and installs update_linear_motion_effect, which counts it down and removes the node at zero. */
+typedef struct KrakenParticleBody {
+    u8 pad_00[0x48];
+    u16 lifetime;
+} KrakenParticleBody;
 
 void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 

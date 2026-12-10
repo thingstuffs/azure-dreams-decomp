@@ -189,7 +189,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         } else {
             part->flags |= 0x7000;
         }
-        apply_monster_koyaw_data(entity_base->flags1C, (u8 *)part + 0xC);
+        apply_monster_koyaw_data(entity_base->flags1C, &part->color.c.r);
     } else {
         if (part_flags & 0x800) {
             new_part_flags = part_flags & 0x8FFF;
@@ -700,13 +700,13 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1421,7 +1421,7 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_addr == (s32)((u8 *)source - 0x20)) {
+        if (tracked_addr == (s32)NODE_HEADER(source)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
         body->unk_8C.handler = update_arachne_turn_action;
@@ -1505,7 +1505,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
             select_sprite_entry(sprite,(u8)(((u8 *)sprite->frameTable)[direction_index]), 0);
         }
         if ((u8)sprite->color.word < 0x11) {
-            if ((g_dungeon_status.pending_display_owner) == (u8 *)object - 0x20) {
+            if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(object)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
             }
             distribute_experience_and_report_gains(object);
@@ -1517,7 +1517,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
                 strength = 0x300;
             }
             update_map_cell_flags_with_item_limit((u8)(x),(u8)(y), strength);
-            unlink_entity_node(object);
+            unlink_entity_node((struct EntityLinkNode *)object);
             NODE_HEADER(object)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -2107,7 +2107,7 @@ s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_da
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)arachne_sprite_vertex_y_offset)[0];
+        scratch->vertex_y_offset = arachne_sprite_vertex_y_offset;
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
@@ -2270,13 +2270,13 @@ s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, Obj
  * Decrements the 16-bit lifetime and sets local and global removal flags when the signed result is
  * zero or negative.
  */
-void count_down_lifetime_and_flag_removal(void *record_data) {
+void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment) {
     u16 remaining_count;
 
-    remaining_count = ((ArachneLineSegmentBody *)record_data)->ticks - 1;
-    ((ArachneLineSegmentBody *)record_data)->ticks = remaining_count;
+    remaining_count = segment->ticks - 1;
+    segment->ticks = remaining_count;
     if ((remaining_count << 0x10) <= 0) {
-        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
+        NODE_HEADER(segment)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -2602,7 +2602,7 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
     u16 fade_ticks;
 
     if (entity->phase == 0) {
-        ((void **)arachne_transition_sprite_source)[0] = source->source;
+        arachne_transition_sprite_source[0] = source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
@@ -2614,7 +2614,7 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
         elapsed_ticks = entity->ticks;
         entity->ticks = elapsed_ticks + 1;
         if ((elapsed_ticks & 7) == 0) {
-            ((u16 *)arachne_sprite_vertex_y_offset)[0]++;
+            arachne_sprite_vertex_y_offset++;
             return;
         }
     } else {
@@ -2715,14 +2715,14 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
         if (node == 0) {
             return;
         }
-        node->update_callback = ((u8 *)fade_effect_to_neutral);
-        register_node(effect_node, ((u8 *)project_arachne_sprite_chain));
+        node->update_callback = fade_effect_to_neutral;
+        register_node(effect_node, project_arachne_sprite_chain);
         ((R12_80175470_S_80175470_0 *)sequence)->unk_A8 = node;
         model_color = 0x00808080;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
-        (*(s16 *)arachne_sprite_vertex_y_offset) = -12;
+        arachne_sprite_vertex_y_offset = -12;
         model = node->sprite;
         model->scale_y = 0x1000;
         model->scale_x = 0x1000;
@@ -2732,7 +2732,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
         if ((s16)effect_choice < 0) {
             effect_index = rand() % 3;
         }
-        select_record_entry_and_value(model, dungeon_resource_buffer + ((s32 *)arachne_transition_effect_offsets)[(s16)effect_index], 0);
+        select_record_entry_and_value(model, dungeon_resource_buffer + arachne_transition_effect_offsets[(s16)effect_index], 0);
         record->flags |= 0x80;
         sequence->action_timer = 0;
         next_state = sequence->action_phase + 1;
@@ -2748,7 +2748,7 @@ store_next_state:
             sequence->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
-            unlink_entity_node(actor);
+            unlink_entity_node((struct EntityLinkNode *)actor);
             node = NODE_HEADER(actor);
             *(u32 *)&node->update_callback |= 0x80000000;
         }
@@ -2757,14 +2757,14 @@ store_next_state:
         if (sequence->action_phase != 6) {
             return;
         }
-        if (!create_status_linked_render_effect(position, (*(void * *)arachne_transition_sprite_source), (*(s16 *)arachne_sprite_vertex_y_offset), ((s32 *)&staged_spawn_count))) {
+        if (!create_status_linked_render_effect(position, arachne_transition_sprite_source[0], arachne_sprite_vertex_y_offset, ((s32 *)&staged_spawn_count))) {
             return;
         }
         sequence->action_timer = 0x10;
         sequence->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
-        unlink_entity_node(actor);
+        unlink_entity_node((struct EntityLinkNode *)actor);
         node = NODE_HEADER(actor);
         *(u32 *)&node->update_callback |= 0x80000000;
         return;

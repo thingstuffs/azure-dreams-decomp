@@ -90,7 +90,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
         initialize_actor_sprite_and_animation(created, position, part_b, (s16)flags_copy);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = ((u8 *)dispatch_clown_actions);
+        actor->unk_8C.address = dispatch_clown_actions;
         result->flags1C |= 0x40000;
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, position, part_b, result);
@@ -163,7 +163,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         } else {
             sprite->flags &= 0xFFFE;
         }
-        apply_monster_koyaw_data(state->flags1C, (u8 *)sprite + 0xC);
+        apply_monster_koyaw_data(state->flags1C, &sprite->color.c.r);
         if (!(state->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
@@ -705,13 +705,13 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)((s8 *)dir_step_x);
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)((s8 *)dir_step_y) + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)(position_data->tile_x),(s16)(position_data->tile_y),(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1223,7 +1223,7 @@ void damp_actor_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         {
 
             x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (x_speed_or_entity == (s32)((u8 *)entity - 0x20)) {
+            if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
             }
         }
@@ -1857,7 +1857,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if ((variant_index << 0x10) < 0) {
             effect_value = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, ((s32 *)clown_cd_effect_resource_offsets)[(s16) effect_value] + (s8 *) ((s32 *)dungeon_resource_buffer), 0);
+        select_record_entry_and_value(effect_sprite, clown_cd_effect_resource_offsets[(s16) effect_value] + (s8 *) ((s32 *)dungeon_resource_buffer), 0);
         actor->flags = (u16) (actor->flags | 0x80);
         spawn_count = 0;
         state->action_timer = 0U;

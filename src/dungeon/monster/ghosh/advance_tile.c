@@ -33,7 +33,7 @@ static __inline__ u8 advance_tile(u8 tile, const u8 * table, u16 index)
 }
 
 /* Choose a movement heading, advance the actor, and update its movement state. */
-void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *previous_node;
     void *previous_body;
     ActorRecord *previous_actor;
@@ -96,14 +96,14 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                     ActorRecord **heading_ref = &primary_actor_record;
                     SpriteFrameState *position_base = &reference_tile_object;
                     ActorRecord *heading_base;
-                    u8 *x_table_base;
+                    short *x_table_base;
                     s32 dir_index;
 
-                    x_table_base = ((u8 *)dir_step_x);
+                    x_table_base = dir_step_x;
                     heading_base = *heading_ref;
                     dir_index = ((actor->approach_direction + ((s32) ((u16)heading_base->facing
                         << 0x10) >> 0x19)) & 7) * 2;
-                    target_x = position_base->tile_x + *(u16 *)(x_table_base + dir_index);
+                    target_x = position_base->tile_x + (u16)x_table_base[dir_index >> 1];
                     target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index >> 1];
                     if ((sprite->tile_x != ((u32)target_x & 0xFFFFU))
                         || (sprite->tile_y != ((u32)target_y & 0xFFFFU))) {

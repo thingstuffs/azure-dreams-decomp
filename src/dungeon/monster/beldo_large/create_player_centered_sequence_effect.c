@@ -15,7 +15,7 @@
 
 
 /* Create and initialize an object at the global position. */
-void create_player_centered_sequence_effect(void *unused_sequence, void *unused_transform, void *unused_sprite)
+void create_player_centered_sequence_effect(ActorRecord *unused_sequence, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader * object;
     SpriteFrameState *sub_object;

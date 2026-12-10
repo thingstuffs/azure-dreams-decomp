@@ -107,7 +107,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         sprite->flags = value_bits;
 
-        apply_monster_koyaw_data(state->flags1C, (u8 *)sprite + 0xC);
+        apply_monster_koyaw_data(state->flags1C, &sprite->color.c.r);
         if (!(state->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);

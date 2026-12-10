@@ -38,10 +38,7 @@ typedef struct S_80D659DC_0 {
 } S_80D659DC_0;
 
 
-typedef struct S_80D659DC_2 {
-    s16 unk_00;
-    s16 unk_02;
-} S_80D659DC_2;
+
 
 
 
@@ -54,7 +51,7 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
     ObjectPosition *position_y;
     ObjectPosition *velocity_x;
     ObjectPosition *velocity_y;
-    S_80D659DC_2 *direction;
+    ActorDirectionStep *direction;
     EffectBase *base;
     ObjectNodeHeader *effect;
 
@@ -70,15 +67,15 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
         ((MovingPosition *)(source->position))->y;
         effect->position->z.w.i = (s16)
         (((MovingPosition *)(source->position))->z - 0x58);
-        direction = (void *)actor_direction_step_pairs + ((angle >> 7) & 0x1C);
+        direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         position_x = effect->position;
         position_x->x.w.i = (u16)
         ((u16)position_x->x.w.i +
-            (direction->unk_00 * 0x12));
+            (direction->x * 0x12));
         position_y = effect->position;
         position_y->y.w.i = (u16)
         ((u16)position_y->y.w.i +
-            (direction->unk_02 * 0x12));
+            (direction->y * 0x12));
         effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v =
@@ -88,9 +85,9 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
         velocity_x = effect->position;
         velocity_x->velocity_x.v =
         (velocity_x->velocity_x.v +
-            (direction->unk_00 * 0x1C0000));
+            (direction->x * 0x1C0000));
         {
-            s32 direction_y = direction->unk_02;
+            s32 direction_y = direction->y;
 
             velocity_y = effect->position;
             velocity_y->velocity_y.v =

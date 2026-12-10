@@ -1,7 +1,6 @@
 #ifndef DUNGEON_MONSTER_PICKET_H
 #define DUNGEON_MONSTER_PICKET_H
 struct ActorRecord;
-struct S_80174978_0;
 
 #include "common.h"
 #include "shared/entity.h"
@@ -14,11 +13,24 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
 
 
 
-void update_picket_item_drop_effect(struct S_80174978_0 *actor, ObjectPosition *motion, SpriteFrameState *visual);
+/* Body of the held-item drop node: create_picket_held_item_sprite fills the target tile and the item word and installs
+ * update_picket_item_drop_effect, which moves the node to the tile and places the item there. */
+typedef struct PicketItemDropBody {
+    u8 pad_00[0x48];
+    s32 drop_item_descriptor; /* the carrier's item entry word, passed by address to the floor placement */
+    u8 pad_4C[0x4A];
+    u16 timer; /* settle ticks of phase 1 */
+    u8 pad_98[0x3];
+    u8 phase;
+    u8 pad_9C[0xC];
+    s16 tile_x; /* target tile */
+    s16 tile_y;
+} PicketItemDropBody;
+
+void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual);
 void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-#include "records/Rec_func_800AD058_arg2.h"
-void create_picket_held_item_sprite(ObjectPosition *source, Rec_func_800AD058_arg2 *record, ActorRecord *appearance);
+void create_picket_held_item_sprite(ObjectPosition *source, SpriteFrameState *holder_sprite, ActorRecord *appearance);
 
 void * move_eligible_item(void *origin, ActorRecord *actor);
 void * pick_up_adjacent_item(void *origin, struct ActorRecord *actor);

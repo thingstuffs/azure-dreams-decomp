@@ -8,13 +8,9 @@
 #include "slus.h"
 
 
-typedef struct S_801714B0_1 {
-    u8 pad_00[0x94];
-    s16 unk_94;
-} S_801714B0_1;   /* arg0 in update_facing_sprite_actor */
 
 /* Updates the record's directional selection and flag from the entity's facing. */
-void update_facing_sprite_actor(S_801714B0_1 *state, void *unused, SpriteFrameState *record)
+void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *record)
 {
     ActorRecord *entity;
     u8 *direction_flags;
@@ -28,11 +24,11 @@ void update_facing_sprite_actor(S_801714B0_1 *state, void *unused, SpriteFrameSt
             ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
         direction = calculated_direction;
 
-        if (state->unk_94 != direction) {
+        if (state->sprite_direction != direction) {
             select_indirect_table_entry(record,
                 (*(u8 * *)&record->frameTable)[direction],
                 record->frame_index);
-            state->unk_94 = calculated_direction;
+            state->sprite_direction = calculated_direction;
         }
 
         direction_flags = dir_sprite_flag;

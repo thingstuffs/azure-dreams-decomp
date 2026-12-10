@@ -187,7 +187,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_2;
             if ((u8 *)current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *(u8 *)((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (unsigned long)direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
             }
             break;
         case 1:
@@ -195,7 +195,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_5;
             if ((u8 *)current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *(u8 *)((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (unsigned long)direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
             }
             break;
         case 2:
@@ -203,7 +203,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_1;
             if ((u8 *)current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *(u8 *)((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (unsigned long)direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
             }
             break;
         case 3:
@@ -211,7 +211,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_3;
             if ((u8 *)current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *(u8 *)((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + (unsigned long)direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
             }
             break;
         default:

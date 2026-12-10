@@ -15,7 +15,7 @@
 /* Updates object state or selects a source table entry from the target direction. */
 /* Updates Pulunpa's parent-relative motion and floor traps, then restores the idle frames for its normal
  * or alternate form. */
-void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, void *source_arg, ActorRecord *actor) {
+void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, SpriteFrameState *source_arg, ActorRecord *actor) {
     ActorRecord *object = object_arg;
     SpriteFrameState *source= source_arg;
     ActorRecord *target = actor;

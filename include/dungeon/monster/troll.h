@@ -35,7 +35,7 @@ void spawn_growing_rotating_flash(ActorRecord *unused, ObjectPosition *position,
 void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor);
 void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused, ActorRecord *target);
 
-void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *position, void *unused_sprite, void *unused_actor);
+void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 s32 draw_segmented_motion_line_chain(struct SegmentedLineState *state, ObjectPosition *position, SpriteFrameState *sprite);
 

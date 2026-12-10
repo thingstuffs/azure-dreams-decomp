@@ -102,7 +102,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         } else {
             part_arg->flags &= 0xFFFE;
         }
-        apply_monster_koyaw_data(base->flags1C, (u8 *)part_arg + 0xC);
+        apply_monster_koyaw_data(base->flags1C, &part_arg->color.c.r);
 
         if (!(base->flags1C & 0x20)) {
             if (!(part_arg->flags & 0x40)) {

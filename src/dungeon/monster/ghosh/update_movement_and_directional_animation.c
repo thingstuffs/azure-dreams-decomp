@@ -98,16 +98,16 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
             anims = ghosh_frame_set_3;
             if (current_anims != anims) {
                 (actor->frameTable) = anims;
-                select_sprite_entry(actor, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                    >> 9) & 7) + (u32)anims), 0);
+                select_sprite_entry(actor, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
+                    >> 9) & 7) + anims), 0);
             }
         } else {
             current_anims = actor->frameTable;
             anims = ghosh_frame_set_4;
             if (current_anims != anims) {
                 (actor->frameTable) = anims;
-                select_sprite_entry(actor, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                    >> 9) & 7) + (u32)anims), 0);
+                select_sprite_entry(actor, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
+                    >> 9) & 7) + anims), 0);
             }
         }
         break;

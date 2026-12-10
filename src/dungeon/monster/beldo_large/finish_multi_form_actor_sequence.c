@@ -10,11 +10,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 
 
-typedef struct S_8016ED98_1 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-} S_8016ED98_1;   /* object in finish_multi_form_actor_sequence */
-
 typedef struct S_8016ED98_2 {
     u8 pad_00[0xAC];
     u8 *unk_AC;
@@ -28,11 +23,11 @@ void finish_multi_form_actor_sequence(void)
 {
     s32 i;
     u8 *value;
-    S_8016ED98_1 *object;
+    ActorRecord *object;
 
     object = NODE_BODY(beldo_actor_nodes);
     g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-    object->unk_46 &= 0x7FFF;
+    object->action_flags &= 0x7FFF;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     func_8016ECFC();

@@ -21,13 +21,13 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     ActorRecord *work_copy;
     ObjectNodeHeader *object;
     ActorRecord *work;
-    void *body;
+    ActorRecord *body;
 
     work = 0;
     variant = 1;
     object = allocate_list_node(274, &scene_object_list_anchor.next);
     if (object != 0) {
-        body = object + 1;
+        body = NODE_BODY(object);
         work = body;
         object->update_callback = func_8016AA8C;
         work->species = MONSTER_STEALTH;
@@ -36,7 +36,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_a->z.w.i = attr_c;
         part_b = object->sprite;
         part_b->tile_y = attr_b;
-        work_copy = (ActorRecord *)body;
+        work_copy = body;
         part_b->frameTable = stealth_slot_f_direction_frames;
         kind = spawn_flags & 3;
         part_b->tile_x = attr_a;

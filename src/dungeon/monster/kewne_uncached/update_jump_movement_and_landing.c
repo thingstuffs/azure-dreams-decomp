@@ -123,10 +123,10 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             }
             x_table = dir_step_x;
-            dir_offset = (actor->facing >> 8) & 0xE;
-            x_entry = (s16 *)(dir_offset + (u8 *)x_table);
+            dir_offset = (actor->facing >> 9) & 7;
+            x_entry = &x_table[dir_offset];
             y_table = dir_step_y;
-            y_entry = (s16 *)(dir_offset + (u8 *)y_table);
+            y_entry = &y_table[dir_offset];
             direction_x = *x_entry;
             arc = *y_entry;
             step_x = direction_x << 16;
@@ -145,13 +145,11 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
                 kewne_uncached_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
 
-            velocity_x = -*(s16 *)((u8 *)x_table +
-                ((actor->facing >> 8) & 0xE)) << 18;
+            velocity_x = -x_table[(actor->facing >> 9) & 7] << 18;
             velocity_x += velocity_x >> 2;
             motion->velocity_x.v = velocity_x;
 
-            velocity_y = -*(s16 *)((u8 *)y_table +
-                ((actor->facing >> 8) & 0xE)) << 18;
+            velocity_y = -y_table[(actor->facing >> 9) & 7] << 18;
             velocity_y += velocity_y >> 2;
             motion->velocity_y.v = velocity_y;
             (*(s32 *)&jump->unk_A8) = motion->velocity_x.v / 24;

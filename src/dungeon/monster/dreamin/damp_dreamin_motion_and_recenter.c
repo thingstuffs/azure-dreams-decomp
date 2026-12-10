@@ -22,10 +22,8 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s16 frames_left;
     s16 timer_or_state;
     s16 duration;
-    s32 decel_offset;
     s32 velocity_y;
     s32 direction;
-    s32 launch_offset;
     s32 velocity_x;
     s32 rounded_velocity_x;
     s32 rounded_velocity_y;
@@ -69,9 +67,8 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             0);
 
         direction_x_table = dir_step_x;
-        launch_offset = direction * 2;
         motion->velocity_x.v =
-            *(s16 *)((u8 *)direction_x_table + launch_offset) << 19;
+            direction_x_table[direction] << 19;
         motion->velocity_y.v =
             dir_step_y[direction] << 19;
 
@@ -95,10 +92,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         return;
     case 2:
         direction_x_table = dir_step_x;
-        decel_offset = direction * 2;
-        direction_y = (s16 *)((u8 *)dir_step_y + decel_offset);
+        direction_y = &dir_step_y[direction];
         motion->velocity_x.v -=
-            *(s16 *)((u8 *)direction_x_table + decel_offset) << 16;
+            direction_x_table[direction] << 16;
         motion->velocity_y.v -= *direction_y << 16;
 
         if (body->action_timer > 0) {
@@ -146,7 +142,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         body->unk_8C.address = &dreamin_action_continuation_address;

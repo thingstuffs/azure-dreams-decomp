@@ -235,6 +235,6 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
     }
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,
-        *(u8 *)(((((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7)) + (u32)anim_table),
+        *(((((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7)) + anim_table),
         0);
 }

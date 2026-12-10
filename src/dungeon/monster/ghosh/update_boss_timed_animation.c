@@ -26,8 +26,7 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
             (animation->frameTable) = anim_table;
             select_sprite_entry(
                 animation,
-                *(u8 *)(((((g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100) >> 9) & 7))
-                        + (u32)anim_table),
+                *(((((g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100) >> 9) & 7)) + anim_table),
                 0);
         }
         actor->action_state_flags |= 8;

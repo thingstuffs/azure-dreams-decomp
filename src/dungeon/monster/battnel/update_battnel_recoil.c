@@ -20,10 +20,8 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
     s16 *x_steps;
     s16 *y_step;
     s32 direction;
-    s32 initial_step_offset;
     s32 velocity_x;
     s32 velocity_y;
-    s32 brake_step_offset;
     s32 biased_velocity_x;
     s32 biased_velocity_y;
     s32 target_x;
@@ -38,9 +36,8 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
     case 0:
         apply_clamped_actor_value_delta(actor);
         x_steps = dir_step_x;
-        initial_step_offset = direction * 2;
         motion->velocity_x.v =
-            *(s16 *)((u8 *)x_steps + initial_step_offset) << 0x12;
+            x_steps[direction] << 0x12;
         motion->velocity_y.v =
             dir_step_y[direction] << 0x12;
         action->action_phase++;
@@ -77,10 +74,9 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
 
     case 1:
         x_steps = dir_step_x;
-        brake_step_offset = direction * 2;
-        y_step = (s16 *)((u8 *)dir_step_y + brake_step_offset);
+        y_step = &dir_step_y[direction];
         motion->velocity_x.v -=
-            *(s16 *)((u8 *)x_steps + brake_step_offset) << 0xF;
+            x_steps[direction] << 0xF;
         motion->velocity_y.v -= *y_step << 0xF;
 
         if (action->action_timer > 0) {
@@ -129,7 +125,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             0);
 
         actor_ref = ((s32)g_dungeon_status.pending_display_owner);
-        if (actor_ref == (s32)((u8 *)actor - 0x20)) {
+        if (actor_ref == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = actor_ref & 0x7FFFFFFF;
         }
         action->unk_8C.address = battnel_action_resume_address;

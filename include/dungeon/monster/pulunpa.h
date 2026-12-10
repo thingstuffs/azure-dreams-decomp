@@ -29,7 +29,7 @@ void display_actor_message(ActorRecord *source);
 
 void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *movement);
 void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, void *source_arg, ActorRecord *actor);
+void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, SpriteFrameState *source_arg, ActorRecord *actor);
 void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature);
 
 void *spawn_pulunpa_in_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);

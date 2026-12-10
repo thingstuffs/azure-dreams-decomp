@@ -88,8 +88,7 @@ s32 draw_linked_record_chain(u8 *record_data, ObjectPosition *position, SpriteFr
 
 void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct S_80173D78_2;
-void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, struct S_80173D78_2 *actor);
+void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 
 void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, Rec_D_80082E80 *spawn_data);
 

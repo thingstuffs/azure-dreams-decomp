@@ -80,7 +80,7 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
         set_record_integer_tile_center(motion, action_info->tile_x, action_info->tile_y);
 
         tracked_actor = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_actor == (s32)((u8 *)actor_data - 0x20)) {
+        if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
             g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
         }
         action->unk_8C.address = &death_action_resume_address;

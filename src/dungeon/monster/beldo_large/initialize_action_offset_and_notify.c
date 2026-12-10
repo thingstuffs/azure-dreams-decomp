@@ -22,11 +22,9 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
         position->y.v = object_position->y.v;
         position->z.v = object_position->z.v;
         position->x.w.i +=
-            *(s16 *)((u8 *)direction_offsets +
-                     (((u16)actor->facing >> 7) & 0x1C)) * 6;
+            direction_offsets[(((u16)actor->facing >> 9) & 7) * 2] * 6;
         position->y.w.i +=
-            *(s16 *)((u8 *)direction_offsets +
-                     (((u16)actor->facing >> 7) & 0x1C) + 2) * 6;
+            direction_offsets[(((u16)actor->facing >> 9) & 7) * 2 + 1] * 6;
     }
 
     if (action->unk_12 == 3) {

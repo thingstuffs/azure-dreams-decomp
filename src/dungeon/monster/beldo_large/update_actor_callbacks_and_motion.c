@@ -142,7 +142,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         } else {
             sprite->flags = cleared_status | 0x7000;
         }
-        apply_monster_koyaw_data(actor->flags1C, (u8 *)sprite + 0xC);
+        apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     } else {
         sprite->flags = (status & 0x800) ?
                                 (status & 0x8FFF) : (status | 0x7000);

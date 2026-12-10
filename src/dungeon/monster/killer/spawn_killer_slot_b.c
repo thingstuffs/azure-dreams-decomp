@@ -38,7 +38,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
     s16 saved_y;
     s16 init_flags;
     ActorRecord *work;
-    void *body;
+    ActorRecord *body;
     s32 alloc_kind;
     void *alloc_desc;
     s32 random_bits;
@@ -60,7 +60,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
     obj = allocate_list_node(alloc_kind, alloc_desc);
     init_flags = spawn_flags;
     if (obj != NULL) {
-        body = obj + 1;
+        body = NODE_BODY(obj);
         work = body;
         obj->update_callback = &D_80152A7C;
         work->species = MONSTER_KILLER;
@@ -70,7 +70,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
-        actor = (ActorRecord *)body;
+        actor = body;
         part_b->frameTable = &killer_slot_b_direction_frames;
         part_b->tile_x = saved_x;
 

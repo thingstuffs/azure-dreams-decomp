@@ -31,7 +31,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
  * placement. */
  void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_value) {
     ActorRecord *object_state;
-    void *body;
+    ActorRecord *body;
     s32 mode_or_roll;
     u16 state_flags;
     SpriteFrameState *placement;
@@ -49,7 +49,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
     saved_y = y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
-        body = object + 1;
+        body = NODE_BODY(object);
         object_state = body;
         object->update_callback = &func_80158AA4;
         object_state->species = MONSTER_TYRANT;
@@ -59,7 +59,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
         placement = object->sprite;
         mode_or_roll = spawn_flags & 3;
         placement->tile_y = saved_y;
-        behavior = (ActorRecord *)body;
+        behavior = body;
         placement->frameTable = &tyrant_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_roll == 1) {

@@ -4,12 +4,10 @@
 #include "shared/object_node.h"
 
 /* Updates effect rotation and fading, then copies three source words to the output. */
-void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *render_arg)
+void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *render_data)
 {
-    SpriteFrameState *render_data = render_arg;
     ActorRecord *owner_data;
     ObjectPosition *source_position;
-    ObjectPosition *position = output;
     u16 header_value;
     u16 angle;
     u16 next_phase;

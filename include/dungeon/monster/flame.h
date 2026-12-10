@@ -139,9 +139,9 @@ void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain();
+s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 struct Ent *prepare_directional_attack();
-u32 check_entity_interaction_compatibility();
+u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -149,16 +149,16 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
-void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
-s32 get_tile_chebyshev_distance();
+s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
-void unlink_node();
+void unlink_node(ObjectNodeHeader *);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
@@ -173,13 +173,13 @@ extern u8 flame_hurt_direction_frames[];
 extern u8 flame_spell_direction_frames[];
 extern u8 flame_frame_set_1[];
 extern u8 flame_frame_set[];
-extern u8 flame_sprite_vertex_y_offset[];
+extern s16 flame_sprite_vertex_y_offset[];
 extern u8 flame_strip_sprite_source[];
-extern u8 flame_transition_sprite_source[];
+extern void *flame_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u8 flame_image_commands[];
-extern u8 flame_transition_effect_offsets[];
+extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_effect_load_done[];
 extern ObjectNodeHeader *flame_transition_object;
@@ -211,7 +211,7 @@ s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data
 s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *vertex_arg);
 void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosition *position, SpriteFrameState *state);
 void spawn_jittered_shaded_point(
-    void *source,
+    ObjectNodeHeader *source_obj,
     s16 value_34,
     s32 value_28,
     s16 value_52,

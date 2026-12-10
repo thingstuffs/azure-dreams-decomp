@@ -99,7 +99,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                 if (current_anim != idle_anim) {
                     (sprite->frameTable) = idle_anim;
                     select_sprite_entry(sprite,
-                        *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + (u32)idle_anim),
+                        *((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + (u8 *)idle_anim),
                         0);
                     sprite->frame_ticks = 1;
                     actor->unk_A0.parts.high = 0;

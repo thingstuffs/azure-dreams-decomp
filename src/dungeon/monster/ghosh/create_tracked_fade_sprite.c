@@ -12,7 +12,7 @@
 /* Create an effect linked to its owner and initialize its position and rendering. */
 /* Creates a black Ghosh effect at the supplied position and links its owner and source position for later
  * updates. */
-void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, void *unused) {
+void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused) {
     SpriteFrameState *render_flags;
     ObjectNodeHeader *effect;
     GhoshTrackedFadeBody *effect_state;

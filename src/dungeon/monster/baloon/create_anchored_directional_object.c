@@ -26,7 +26,7 @@
 /* Creates an object from a template, selects its direction, and positions it at the anchor. */
 /* Copies a sprite template into a timed Baloon effect, selects anchored directional frames, and links it
  * to the origin. */
-void create_anchored_directional_object(void *unused, ObjectPosition *anchor, SpriteFrameState *object_template,
+void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anchor, SpriteFrameState *object_template,
                    ActorRecord *facing_source, s32 initial_value)
 {
     ObjectNodeHeader *object;

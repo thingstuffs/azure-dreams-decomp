@@ -228,7 +228,6 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     (map_object->frameTable) = animation_table;
     select_sprite_entry(
         map_object,
-        *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7)
-                + (u32)animation_table),
+        *((((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7) + animation_table),
         0);
 }

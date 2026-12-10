@@ -28,7 +28,7 @@ extern M2C_UNK tyrant_slot_d_sleep_direction_frames;
  * callbacks. */
 void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
     ActorRecord *record;
-    void *body;
+    ActorRecord *body;
     s32 value;
     u16 flags98;
     SpriteFrameState *child_0C;
@@ -47,7 +47,7 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
     saved_input2 = input2;
     allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (allocation != NULL) {
-        body = allocation + 1;
+        body = NODE_BODY(allocation);
         record = body;
         allocation->update_callback = &D_8015EAA4;
         record->species = MONSTER_TYRANT;
@@ -57,7 +57,7 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
         child_0C = allocation->sprite;
         value = input0 & 3;
         child_0C->tile_y = saved_input2;
-        record_alias = (ActorRecord *)body;
+        record_alias = body;
         child_0C->frameTable = &tyrant_slot_d_direction_frames;
         child_0C->tile_x = saved_input1;
         if (value == 1) {

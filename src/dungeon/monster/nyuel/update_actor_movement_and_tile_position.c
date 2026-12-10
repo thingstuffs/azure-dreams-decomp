@@ -16,7 +16,7 @@
 #include "dungeon/item/state.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s32 check_movement_clearance_and_height();
+extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
@@ -111,16 +111,16 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                             (s16) target_y, &object->action_state_flags);
                         actor->facing = next_angle;
                         if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
-                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
+                            SpriteFrameState *retry_goal = &reference_tile_object;
                             actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                                *(retry_goal + 0x24), *(retry_goal + 0x25), &object->action_state_flags);
+                                retry_goal->tile_x, retry_goal->tile_y, &object->action_state_flags);
                         }
                     }
                 }
                 {
-                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, *(check_goal + 0x24),
-                        *(check_goal + 0x25)) << 16) != 0) {
+                    SpriteFrameState *check_goal = &reference_tile_object;
+                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, check_goal->tile_x,
+                        check_goal->tile_y) << 16) != 0) {
                         limit_turn = 1;
                     }
                 }
@@ -198,11 +198,11 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                 update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
                     ? (0x300) : (0x3000));
                 {
-                    s32 direction = (actor->facing >> 8) & 0xE;
-                    u8 *step_x = (u8 *)dir_step_x;
+                    s32 direction = (actor->facing >> 9) & 7;
+                    short *step_x = dir_step_x;
                     step_x += direction;
                     tile->tile_x += *step_x;
-                    tile->tile_y += *((((u8 *)dir_step_y) + direction));
+                    tile->tile_y += dir_step_y[direction];
                 }
                 cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
                     ? (0x300) : (0x3000));

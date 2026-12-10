@@ -14,7 +14,7 @@ void create_black_sprite_at_view_reference(void)
     ObjectNodeHeader *node;
     s16 *node_params;
     SpriteFrameState *effect;
-    u32 *part_words;
+    ObjectPosition *position;
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
@@ -26,10 +26,10 @@ void create_black_sprite_at_view_reference(void)
 
         effect = node->sprite;
         effect->depth_bias = 0;
-        part_words = (u32 *)node->position;
-        part_words[0] = ((u32)view_reference_entity.x.v);
-        part_words[1] = ((u32)view_reference_entity.y.v);
-        part_words[2] = ((u32)view_reference_entity.z.v);
+        position = node->position;
+        position->x.v = view_reference_entity.x.v;
+        position->y.v = view_reference_entity.y.v;
+        position->z.v = view_reference_entity.z.v;
 
         effect = node->sprite;
         effect->scale_y = 0x1000;
@@ -37,7 +37,7 @@ void create_black_sprite_at_view_reference(void)
         effect->color.c.b = 0;
         effect->color.c.g = 0;
         effect->color.c.r = 0;
-        ((s16 *)effect)[10] |= 0x80;
+        effect->flags |= 0x80;
         select_record_entry_and_value(effect, effect_sprite_sources, 0);
     }
 }

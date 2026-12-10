@@ -90,7 +90,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + (u32)anim),
+                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
                 0);
         }
         break;
@@ -100,7 +100,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + (u32)anim),
+                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
                 0);
         }
         break;
@@ -110,7 +110,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + (u32)anim),
+                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
                 0);
         }
         break;

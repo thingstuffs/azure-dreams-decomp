@@ -13,7 +13,7 @@
 #include "dungeon/data.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s32 check_movement_clearance_and_height();
+extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
 void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement) {

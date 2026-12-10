@@ -1,5 +1,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/monster/ghosh/fade_message.h"
 #include "engine/graphics.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -19,6 +20,7 @@ void create_fade_message_effect(void) {
     ObjectNodeHeader * object;
     ObjectPosition *position;
     SpriteFrameState *primitive;
+    GhoshFadeMessageBody *body;
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
@@ -37,8 +39,9 @@ void create_fade_message_effect(void) {
         primitive->color.c.g = 0;
         primitive->color.c.r = 0;
 
-        (*(GhoshSpriteTemplate *)((u8 *)object + 0x4C)) = ghosh_sprite_payload_template;
-        primitive->source = (u8 *)object + 0x4C;
+        body = NODE_BODY(object);
+        body->sprite_data = ghosh_sprite_payload_template;
+        primitive->source = &body->sprite_data;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }

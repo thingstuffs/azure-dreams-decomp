@@ -78,7 +78,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     step_offset = direction << 1;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    x_step = (s16 *)((u8 *)dir_step_x + step_offset);
+    x_step = dir_step_x + direction;
     action_state->unk_B0.halves.high = 0;
     call_direction = direction;
 
@@ -113,8 +113,8 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
             return 3;
         }
 
-        next_x = tile_x + *(u16 *)x_step;
-        next_y = tile_y + *(u16 *)y_step;
+        next_x = tile_x + (u16)*x_step;
+        next_y = tile_y + (u16)*y_step;
         target = find_eligible_entry_at_coordinates(actor, (u16)next_x, (u16)next_y);
         actor->target = target;
         if (target != 0) {
@@ -122,8 +122,8 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         }
 
         attempt++;
-        tile_x += *(u16 *)x_step;
-        tile_y += *(u16 *)y_step;
+        tile_x += (u16)*x_step;
+        tile_y += (u16)*y_step;
     } while (attempt < 4);
 
     if (attempt >= 4) {

@@ -28,7 +28,7 @@ extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, A
  * callback is cleared. */
 void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
     u16 direction_aux;
-    s32 *resume_handler;
+    void *resume_handler;
     ActorRecord *reference_entity;
     s16 target_angle;
     s32 idle_flags;
@@ -148,7 +148,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
             reference_entity = primary_actor_record;
             state->facing = target_angle;
             if (reference_entity->action_id == 0x11) {
-                resume_handler = (s32 *)update_nyuel_behavior;
+                resume_handler = update_nyuel_behavior;
                 begin_actor_spell_action(entity, context, sprite, &nyuel_frame_set_12, resume_handler);
                 return;
             }
@@ -158,7 +158,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
         case 1:
         case 2:
         case 3:
-            resume_handler = (s32 *)update_nyuel_behavior;
+            resume_handler = update_nyuel_behavior;
             begin_actor_spell_action(entity, context, sprite, &nyuel_frame_set_12, resume_handler);
             return;
         case 11:

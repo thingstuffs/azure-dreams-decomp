@@ -33,7 +33,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
     effect = allocate_list_node(0x211, &source->next);
     if (effect != 0) {
         effect->update_callback = &func_801718E4;
-        entry = (GhoshEffectDirectionPair *)((u8 *)&direction_table + ((angle >> 7) & 0x1C));
+        entry = &direction_table.pair[(angle >> 9) & 7];
         effect->position->x.w.i = *(u16 *)&source->position->x.w.i;
         effect->position->y.w.i = *(u16 *)&source->position->y.w.i;
         effect->position->z.w.i = (s16) (*(u16 *)&source->position->z.w.i - 0x14);
@@ -59,7 +59,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
             velocity_base->velocity_y.v = y_velocity;
         }
         motion_value = (s32) (((rand() & 0x7FFF) - 0x4000) << 5);
-        direction_entry = (GhoshEffectDirectionPair *)((u8 *)&direction_table + ((saved_angle >> 7) & 0x1C));
+        direction_entry = &direction_table.pair[(saved_angle >> 9) & 7];
         motion = (ObjectPosition *)(effect_obj = effect->position);
         motion->velocity_z.v = motion_value;
         effect_obj = effect;

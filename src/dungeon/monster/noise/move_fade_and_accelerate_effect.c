@@ -16,25 +16,25 @@ void move_fade_and_accelerate_effect(T_80170F0C_S_func_80D1170C_1 *effect, IntVe
     s32 color_product;
     s32 *flag_page;
 
-    position->x += effect->unk_40;
-    position->y += effect->unk_44;
-    position->z += effect->unk_48;
+    position->x += effect->velocity_x;
+    position->y += effect->velocity_y;
+    position->z += effect->velocity_z;
 
-    color_product = effect->unk_00 * effect->unk_32;
-    red = color_product / effect->unk_34;
+    color_product = effect->red * effect->remaining;
+    red = color_product / effect->duration;
     effect->unk_04.bytes.unk_04 = red;
-    color_product = effect->unk_01 * effect->unk_32;
-    green = color_product / effect->unk_34;
+    color_product = effect->green * effect->remaining;
+    green = color_product / effect->duration;
     effect->unk_04.bytes.unk_05 = green;
-    color_product = effect->unk_02 * effect->unk_32;
-    blue = color_product / effect->unk_34;
+    color_product = effect->blue * effect->remaining;
+    blue = color_product / effect->duration;
 
-    effect->unk_48 += effect->unk_54;
-    life_left = effect->unk_32;
+    effect->velocity_z += effect->acceleration_z;
+    life_left = effect->remaining;
     life_left -= 1;
-    effect->unk_32 = life_left;
+    effect->remaining = life_left;
     effect->unk_04.bytes.unk_06 = blue;
-    effect->unk_08 = effect->unk_04.unk_04;
+    effect->output_color = effect->unk_04.unk_04;
 
     if ((life_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -55,7 +55,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     register s32 saved_effect_param = effect_param;
     ObjectPosition *position_x;
     ObjectPosition *position_y;
-    T_80171020_S_80171020_1 *effect_state;
+    T_80170F0C_S_func_80D1170C_1 *effect_state;
     ObjectNodeHeader *effect;
 
     effect = allocate_list_node(0x211, &parent->next);
@@ -70,20 +70,20 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     (effect->position)->z.w.i =
         (s16) (parent->position->z.w.i + z_offset);
     effect_state = NODE_BODY(effect);
-    effect_state->unk_40 = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-    effect_state->unk_44 = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-    effect_state->unk_48 = (s32) (((rand() & 0x3FFF) - 0x6000) * 0x10);
+    effect_state->velocity_x = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
+    effect_state->velocity_y = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
+    effect_state->velocity_z = (s32) (((rand() & 0x3FFF) - 0x6000) * 0x10);
     position_x = effect->position;
-    position_x->x.v = (s32) (position_x->x.v + (effect_state->unk_40 * 2));
+    position_x->x.v = (s32) (position_x->x.v + (effect_state->velocity_x * 2));
     position_y = effect->position;
-    position_y->y.v = (s32) (position_y->y.v + (effect_state->unk_44 * 2));
-    effect_state->unk_54 = 0x8000;
-    effect_state->unk_14 = saved_effect_id;
-    effect_state->unk_32 = 0x14;
-    effect_state->unk_34 = 0x14;
+    position_y->y.v = (s32) (position_y->y.v + (effect_state->velocity_y * 2));
+    effect_state->acceleration_z = 0x8000;
+    effect_state->effect_id = saved_effect_id;
+    effect_state->remaining = 0x14;
+    effect_state->duration = 0x14;
     register_node(effect, &func_80170D2C);
     ((T_80171020_S_80171020_0 *)effect)->unk_20 = saved_effect_param;
-    effect_state->unk_08 = saved_effect_param;
+    effect_state->output_color = saved_effect_param;
 }
 
 /* Spawn the overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
@@ -92,7 +92,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 {
     s32 kind;
     ActorRecord *work;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *obj;
     void *part_storage;
     ObjectPosition *part_a;
@@ -112,7 +112,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     saved_variant = variant;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
-        body = obj + 1;
+        body = NODE_BODY(obj);
         work = body;
         obj->update_callback = D_80171358;
         work->species = 0x17;
@@ -126,7 +126,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         part_b = part_storage;
         kind = flags & 3;
         part_b->tile_y = saved_variant;
-        actor = (ActorRecord *)body;
+        actor = body;
         part_b->frameTable = resource;
         part_b->tile_x = saved_kind_id;
 

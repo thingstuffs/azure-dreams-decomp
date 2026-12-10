@@ -19,7 +19,7 @@
 
 
 /* Spawn a particle with randomized position, rotation, and direction-based velocity. */
-void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, void *unused_sprite)
+void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;

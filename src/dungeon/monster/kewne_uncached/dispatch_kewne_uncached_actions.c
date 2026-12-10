@@ -197,7 +197,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
                 entity->facing = heading;
                 if (player->action_id == 0x11) {
                     begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames,
-                                             (void *)dispatch_kewne_uncached_actions);
+                                             dispatch_kewne_uncached_actions);
                     return;
                 }
             }
@@ -210,7 +210,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
             case 1:
             case 2:
                 begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames,
-                                         (void *)dispatch_kewne_uncached_actions);
+                                         dispatch_kewne_uncached_actions);
                 return;
 
             case 3:

@@ -171,7 +171,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
             random_value = rand();
             style = random_value % 3;
         }
-        select_record_entry_and_value(sprite, &dungeon_resource_buffer[(*(s32 *)((u8 *)kid_fade_effect_image_offsets + (s16) style * 4))], 0);
+        select_record_entry_and_value(sprite, &dungeon_resource_buffer[kid_fade_effect_image_offsets[(s16) style]], 0);
         entity->flags = (u16) (entity->flags | 0x80);
         ray_index = 1;
         state->action_timer = 0U;

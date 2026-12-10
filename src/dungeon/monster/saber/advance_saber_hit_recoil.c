@@ -125,7 +125,7 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
                 0);
         }
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         action->unk_8C.address = &saber_behavior_entry;

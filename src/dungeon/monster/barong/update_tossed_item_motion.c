@@ -6,29 +6,11 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/barong.h"
 
-typedef struct S_801747F0_1 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-        struct { u8 pad[0x2]; u16 v; } at02p;
-    } unk_08;   /* overlapping accesses */
-    u8 pad_0C[0x2];
-    s16 unk_0E;
-    u8 pad_10[0x2];
-    s16 unk_12;
-    u8 pad_14[0x2];
-    s16 unk_16;
-} S_801747F0_1;   /* arg1 in update_tossed_item_motion */
-
 
 /* Update motion and terrain collisions, then settle at a target or finish falling. */
 /* Moves an item through terrain checks, settles it using four saved item bytes, or shrinks its falling
  * sprite. */
-void update_tossed_item_motion(TossedItemMotionBody *motion, S_801747F0_1 *position, SpriteFrameState *object_arg)
+void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *object_arg)
 {
     SpriteFrameState *object = object_arg;
     u8 colors[4];
@@ -56,8 +38,8 @@ settle:
         if (motion->settle_started == 0) {
             motion->settle_started = motion->settle_started + 1;
             cell_y = motion->cell_y;
-            dx = position->unk_0E - motion->cell_x;
-            target_cell_y = position->unk_12;
+            dx = position->velocity_x.w.i - motion->cell_x;
+            target_cell_y = position->velocity_y.w.i;
             if (dx < 0) {
                 dx = -dx;
             }
@@ -92,30 +74,30 @@ settle:
             {
                 s32 step_x;
                 s32 offset_x;
-                step_x = position->unk_0E << 6;
-                offset_x = position->unk_00.w.i - 0x20;
-                position->unk_00.w.i = (u16)position->unk_00.w.i + (step_x
+                step_x = position->velocity_x.w.i << 6;
+                offset_x = position->x.w.i - 0x20;
+                position->x.w.i = (u16)position->x.w.i + (step_x
                     - offset_x) / frames_left;
             }
             {
                 s32 step_y;
                 s32 offset_y;
-                step_y = position->unk_12 << 6;
-                offset_y = position->unk_04.w.i - 0x20;
-                position->unk_04.w.i = (u16)position->unk_04.w.i + (step_y
+                step_y = position->velocity_y.w.i << 6;
+                offset_y = position->y.w.i - 0x20;
+                position->y.w.i = (u16)position->y.w.i + (step_y
                     - offset_y) / motion->settle_frames;
             }
-            position->unk_08.at02.v = (u16)position->unk_08.at02.v +
-                ((position->unk_16
-                    - position->unk_08.at02.v) / motion->settle_frames);
+            position->z.w.i = (u16)position->z.w.i +
+                ((position->velocity_z.w.i
+                    - position->z.w.i) / motion->settle_frames);
         }
         if (motion->settle_frames <= 0) {
             colors[0] = motion->arg.index;
             colors[1] = motion->arg.group;
             colors[2] = motion->arg.param;
             colors[3] = motion->arg.flags;
-            place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
-                          position->unk_16, (s32)(unsigned long)object->source, colors);
+            place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
+                          position->velocity_z.w.i, (s32)(unsigned long)object->source, colors);
             NODE_HEADER(motion)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
@@ -126,7 +108,7 @@ settle:
     }
 fall:
     if (motion->phase == 2) {
-        position->unk_08.at00.v += motion->velocity_z;
+        position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
         next_scale = object->scale_y - 0xC8;
         object->scale_y = next_scale;
@@ -136,16 +118,16 @@ fall:
             s32 fall_cell_y;
             fall_cell_x = motion->cell_x;
             fall_cell_y = motion->cell_y;
-            height = position->unk_08.at02u.v;
-            fall_height = position->unk_08.at02.v;
+            height = (u16)position->z.w.i;
+            fall_height = position->z.w.i;
             if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
                                (fall_cell_y << 6) & 0xFFC0,
                                height - 0x20) - 7) < fall_height) {
-                position->unk_08.at02.v = (s16)sample_terrain_surface_height(
+                position->z.w.i = (s16)sample_terrain_surface_height(
                     (motion->cell_x << 6) & 0xFFC0,
                     (motion->cell_y << 6) & 0xFFC0,
-                    position->unk_08.at02p.v - 0x20);
-                position->unk_08.at00u.v = 0;
+                    (u16)position->z.w.i - 0x20);
+                position->z.w.frac = 0;
                 NODE_HEADER(motion)->flags |= 0x8000;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 return;
@@ -160,9 +142,9 @@ fall:
         if (motion->phase != 0) {
             return;
         }
-        position->unk_00.v += motion->velocity_x;
+        position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
-        position->unk_04.v += motion->velocity_y;
+        position->y.v += motion->velocity_y;
         {
             s32 velocity_y;
             s32 accel_y;
@@ -174,21 +156,21 @@ fall:
         }
         direction = &directions[motion->direction];
         next_cell_x = motion->cell_x + direction->x;
-        x = position->unk_00.w.i;
+        x = position->x.w.i;
         if (next_cell_x == (x / 64)) {
             next_cell_y = motion->cell_y + direction->y;
-            y = position->unk_04.w.i;
+            y = position->y.w.i;
             if (next_cell_y == (y / 64)) {
-                if (((check_left_tile_and_center_height((u16)position->unk_00.w.i,
-                    (u16)position->unk_04.w.i,
-                                   position->unk_08.at02.v) << 16) != 0) ||
-                    (s16)sample_terrain_surface_height((u16)position->unk_00.w.i,
-                        (u16)position->unk_04.w.i,
-                                  position->unk_08.at02.v) >= 0x200) {
-                    position->unk_00.v -= motion->velocity_x;
+                if (((check_left_tile_and_center_height((u16)position->x.w.i,
+                    (u16)position->y.w.i,
+                                   position->z.w.i) << 16) != 0) ||
+                    (s16)sample_terrain_surface_height((u16)position->x.w.i,
+                        (u16)position->y.w.i,
+                                  position->z.w.i) >= 0x200) {
+                    position->x.v -= motion->velocity_x;
                     motion->velocity_x = 0;
                     motion->acceleration_x = 0;
-                    position->unk_04.v -= motion->velocity_y;
+                    position->y.v -= motion->velocity_y;
                     motion->velocity_y = 0;
                     motion->acceleration_y = 0;
                 } else {
@@ -198,28 +180,28 @@ fall:
                 object->depth_bias = 0;
             }
         }
-        position->unk_08.at00.v += motion->velocity_z;
+        position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
-        height_2 = position->unk_08.at02u.v;
-        flight_height = position->unk_08.at02.v;
+        height_2 = (u16)position->z.w.i;
+        flight_height = position->z.w.i;
         if (((s16)sample_terrain_surface_height((motion->cell_x << 6) & 0xFFC0,
                            (motion->cell_y << 6) & 0xFFC0,
                            height_2 - 0x20) - 0x10) < flight_height) {
-            position->unk_08.at02.v = (s16)sample_terrain_surface_height(
+            position->z.w.i = (s16)sample_terrain_surface_height(
                 (motion->cell_x << 6) & 0xFFC0,
                 (motion->cell_y << 6) & 0xFFC0,
-                position->unk_08.at02p.v - 0x20);
-            position->unk_08.at00u.v = 0;
+                (u16)position->z.w.i - 0x20);
+            position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase = motion->phase + 1;
             if ((find_valid_floor_item_position(motion->cell_x, motion->cell_y,
-                               (s16)(position->unk_08.at02p.v - 0x20),
-                               &position->unk_0E,
-                               &position->unk_12,
-                               &position->unk_16) << 16) == 0) {
+                               (s16)((u16)position->z.w.i - 0x20),
+                               &position->velocity_x.w.i,
+                               &position->velocity_y.w.i,
+                               &position->velocity_z.w.i) << 16) == 0) {
                 motion->phase = 2;
                 motion->velocity_z = 0xFFF80000;
             }

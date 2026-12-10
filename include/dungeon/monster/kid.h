@@ -7,6 +7,28 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+/* Body of the trail particle of Kid's staged movement: update_staged_actor_movement allocates the node,
+ * fills the offsets and heading and installs update_effect_trajectory_and_sprite, which swings a vertex
+ * through the angle, transforms it and removes the node when the sprite has faded (phase 1). */
+typedef struct KidTrailParticleBody {
+    u8 pad_00[0x4];
+    u16 vertex_y; /* first element of the vertex transformed each frame */
+    u8 pad_06[0x2];
+    u16 angle;
+    u8 pad_0A[0x2];
+    s16 unk_0C;
+    s16 unk_0E;
+    s16 unk_10;
+    u8 pad_12[0x2];
+    s16 unk_14;
+    s16 unk_16;
+    u16 unk_18;
+    u8 pad_1A[0x2E];
+    s16 unk_48;
+    u8 pad_4A[0x2];
+    u16 phase;
+} KidTrailParticleBody;
+
 
 
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
@@ -30,7 +52,7 @@ typedef struct RandomlyRotatedOffsetEffectBody {
 void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused, SpriteFrameState *primitive);
 void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data);
 
-void create_randomly_rotated_offset_effect(void *unused_ptr, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale);
+void create_randomly_rotated_offset_effect(ActorRecord *unused_ptr, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale);
 
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -44,7 +66,7 @@ struct SpriteFrameState;
 
 void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void resume_kid_behavior_after_interpolation(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *tile, ActorRecord *height);
-void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
+void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kid_backward_leap_direction_frames[];
 extern void *kid_callbacks[3];

@@ -8,7 +8,7 @@
  * Animates an eight-step effect, moves it during the first five steps, switches palette rows, and
  * removes it at step eight.
  */
-void advance_cyclone_frame_effect(FuncTail *anim_state, ObjectPosition *motion, SpriteFrameState *sprite) {
+void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 step_bits;
     s32 frame;
     s32 rounded_frame;

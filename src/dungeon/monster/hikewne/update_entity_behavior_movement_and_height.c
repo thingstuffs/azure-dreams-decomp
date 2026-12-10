@@ -99,7 +99,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
             }
             sprite->flags = flip_flags;
         }
-        apply_monster_koyaw_data(entity_state->flags1C, (u8 *)sprite + 0xC);
+        apply_monster_koyaw_data(entity_state->flags1C, &sprite->color.c.r);
         if (!(entity_state->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);

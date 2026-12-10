@@ -15,10 +15,7 @@ extern M2C_UNK beldo_action_offset_sprite_source;
 extern s16 beldo_large_direction_offsets[];
 
 
-typedef struct S_801715D0_7 {
-    s16 unk_00;
-    s16 unk_02;
-} S_801715D0_7;   /* entry in create_action_offset_object */
+
 
 /* Creates and initializes an object offset in its owner's facing direction. */
 void create_action_offset_object(void) {
@@ -29,8 +26,7 @@ void create_action_offset_object(void) {
     ObjectPosition *object_pos;
     ActorRecord *owner_state;
     ObjectPosition *owner_pos;
-    S_801715D0_7 *direction;
-    u8 *direction_table;
+    s16 *direction_table;
     ActionOffsetObjectBody *object_state;
     ObjectNodeHeader *object;
     SpriteFrameState *render_flags;
@@ -50,11 +46,9 @@ void create_action_offset_object(void) {
         object_pos->x.w.i = (u16) owner_pos->x.w.i;
         object_pos->y.w.i = (u16) owner_pos->y.w.i;
         object_pos->z.w.i = (u16) owner_pos->z.w.i;
-        direction_table = (u8 *)&beldo_large_direction_offsets;
-        direction = (S_801715D0_7 *) ((u32) (((u16) owner_state->facing >> 7) & 0x1C) + (u32) direction_table);
-        object_pos->x.w.i = (u16) ((u16)object_pos->x.w.i + (direction->unk_00 * 6));
-        direction = (S_801715D0_7 *) ((u32) (((u16) owner_state->facing >> 7) & 0x1C) + (u32) direction_table);
-        object_pos->y.w.i = (u16) ((u16)object_pos->y.w.i + (direction->unk_02 * 6));
+        direction_table = beldo_large_direction_offsets;
+        object_pos->x.w.i = (u16) ((u16)object_pos->x.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2] * 6));
+        object_pos->y.w.i = (u16) ((u16)object_pos->y.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2 + 1] * 6));
         sprite = object->sprite;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;

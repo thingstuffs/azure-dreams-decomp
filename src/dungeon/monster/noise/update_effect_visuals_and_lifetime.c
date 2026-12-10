@@ -8,7 +8,7 @@
 #include "dungeon/effect/depth_projection_work.h"
 
 /* Update effect brightness, size and position, then decrement its lifetime. */
-void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg)
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg)
 {
     TimedActorVisualEffectBody *state = state_arg;
     DepthProjectionWork coord_work;

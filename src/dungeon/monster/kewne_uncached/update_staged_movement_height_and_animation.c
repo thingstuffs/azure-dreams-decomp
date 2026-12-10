@@ -97,17 +97,15 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
 
     case 3:
     {
-        u8 *direction_x = (u8 *)dir_step_x;
-        u8 *direction_y = (u8 *)dir_step_y;
+        short *direction_x = dir_step_x;
+        short *direction_y = dir_step_y;
         u16 frame;
 
         velocity->velocity_x.v +=
-            (s32)*(s16 *)(direction_x +
-                ((actor->facing >> 8) & 0xE)) << 17;
+            (s32)direction_x[(actor->facing >> 9) & 7] << 17;
 
         velocity->velocity_y.v +=
-            (s32)*(s16 *)(direction_y +
-                ((actor->facing >> 8) & 0xE)) << 17;
+            (s32)direction_y[(actor->facing >> 9) & 7] << 17;
 
         motion->unk_A0.value -= (s32)(motion->action_timer) << 17;
         frame = motion->action_timer + 1;
@@ -124,12 +122,10 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             0);
 
         velocity->velocity_x.v =
-            -*(s16 *)(direction_x +
-                ((actor->facing >> 8) & 0xE)) << 20;
+            -direction_x[(actor->facing >> 9) & 7] << 20;
 
         velocity->velocity_y.v =
-            -*(s16 *)(direction_y +
-                ((actor->facing >> 8) & 0xE)) << 20;
+            -direction_y[(actor->facing >> 9) & 7] << 20;
         (*(s32 *)&motion->unk_A8) = velocity->velocity_x.v / 6;
         motion->unk_AC.value = velocity->velocity_y.v / 6;
         motion->action_timer = 0;

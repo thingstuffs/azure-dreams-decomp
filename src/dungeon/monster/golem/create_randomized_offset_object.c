@@ -15,14 +15,13 @@
 #define NULL 0
 #endif
 
-typedef RandomizedOffsetVector Copy24;
 
 
 
    /* copy in create_randomized_offset_object */
 
 /* Creates an object with randomized initial state and source-derived offsets. */
-void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *initial_data, SpriteFrameState *sprite)
+void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosition *initial_data, SpriteFrameState *sprite)
 {
     GteOffset delta;
     s32 random_value;
@@ -30,7 +29,7 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
     RandomizedOffsetObjectBody *work;
     SpriteFrameState *node;
     SpriteFrameState *source;
-    Copy24 *copy;
+    ObjectPosition *copy;
 
     object = allocate_list_node(0x312, &NODE_HEADER(allocation_param)->next);
     if (object != NULL) {
@@ -60,7 +59,7 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
         node->tpage_abr |= 0x20;
         select_sprite_entry(node, 0x3F, 0);
 
-        copy = *(Copy24 * *)&object->position;
+        copy = object->position;
         *copy = *initial_data;
 
         delta.distance[2] = 0;
@@ -68,9 +67,9 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
         delta.distance[0] = 0;
         source = work->owner_sprite;
         if (resolve_record_orientation_or_fallback(source->source, source, &delta.orientation, 3) != 0) {
-            ((ObjectPosition *)copy)->x.w.i += delta.distance[0];
-            ((ObjectPosition *)copy)->y.w.i += delta.distance[1];
-            ((ObjectPosition *)copy)->z.w.i += delta.distance[2];
+            copy->x.w.i += delta.distance[0];
+            copy->y.w.i += delta.distance[1];
+            copy->z.w.i += delta.distance[2];
             work->attach_offset_x = delta.distance[0];
             work->attach_offset_y = delta.distance[1];
             work->attach_offset_z = delta.distance[2];

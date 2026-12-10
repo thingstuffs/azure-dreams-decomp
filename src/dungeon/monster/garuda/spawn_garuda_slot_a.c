@@ -36,7 +36,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
     s16 final_arg0;
     s32 left;
     ActorRecord *work = NULL;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
@@ -51,7 +51,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     final_arg0 = spawn_flags;
     if (obj != NULL) {
-        body = obj + 1;
+        body = NODE_BODY(obj);
         work = body;
         obj->update_callback = &func_8014CA78;
         work->species = MONSTER_GARUDA;
@@ -61,7 +61,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
-        actor = (ActorRecord *)body;
+        actor = body;
         part_b->frameTable = &garuda_slot_a_direction_frames;
         part_b->tile_x = held_a;
         if (kind == 1) {

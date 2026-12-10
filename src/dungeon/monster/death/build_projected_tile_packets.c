@@ -152,7 +152,7 @@ void advance_damped_motion_and_fade_effect(FadeEffect *effect,ObjectPosition *mo
 /* Creates a timed point effect offset from its owner with motion that converges toward the source
  * position. */
 void create_parent_return_effect(
-    void *parent_obj, s16 effect_param, s32 initial_value, s16 duration,
+    ObjectNodeHeader *parent_obj, s16 effect_param, s32 initial_value, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
     ObjectNodeHeader *parent = parent_obj;
@@ -213,7 +213,7 @@ void create_parent_return_effect(
 }
 
 /* Creates a short-lived colored point effect offset from its owner with randomized velocity. */
-void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 effect_param_arg, register s32 state_value_arg,
+void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent_arg, register s16 effect_param_arg, register s32 state_value_arg,
     register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg) {
     register ObjectNodeHeader *parent = parent_arg;
     register s16 effect_param = effect_param_arg;
@@ -253,37 +253,37 @@ void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 eff
 
 /* Shrinks and rotates the effect, updates its color and projected depth, and removes it when its timer
  * expires. */
-void update_shrinking_fading_death_effect(void *effect_arg, ObjectPosition *position, S_80BC1880_0 *render_state)
+void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect_arg, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    S_80BC1880_1 *effect = effect_arg;
+    DeathShrinkFadeBody *effect = effect_arg;
     DepthProjectionWork projection;
     s16 ticks_left;
 
-    render_state->unk_1C -= 500;
-    render_state->unk_1E -= 500;
-    render_state->unk_1A += 400;
+    sprite->scale_x -= 500;
+    sprite->scale_y -= 500;
+    sprite->angle_z += 400;
 
-    render_state->unk_0C =
-        effect->unk_02 *
-        (effect->unk_1C - effect->unk_1A) /
-        effect->unk_1C;
-    render_state->unk_0D =
-        effect->unk_03 *
-        (effect->unk_1C - effect->unk_1A) /
-        effect->unk_1C;
-    render_state->unk_0E =
-        effect->unk_04 *
-        (effect->unk_1C - effect->unk_1A) /
-        effect->unk_1C;
+    sprite->color.c.r =
+        effect->base_red *
+        (effect->duration - effect->ticks_left) /
+        effect->duration;
+    sprite->color.c.g =
+        effect->base_green *
+        (effect->duration - effect->ticks_left) /
+        effect->duration;
+    sprite->color.c.b =
+        effect->base_blue *
+        (effect->duration - effect->ticks_left) /
+        effect->duration;
 
     projection.position.vx = position->x.w.i;
     projection.position.vy = position->y.w.i;
     projection.position.vz = position->z.w.i;
-    render_state->unk_06 =
+    sprite->depth_bias =
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) - 8;
 
-    ticks_left = effect->unk_1A - 1;
-    effect->unk_1A = ticks_left;
+    ticks_left = effect->ticks_left - 1;
+    effect->ticks_left = ticks_left;
     if ((ticks_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -107,7 +107,7 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
             set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
             tracked_actor = ((s32)g_dungeon_status.pending_display_owner);
-            if (tracked_actor == (s32)((u8 *)actor_data - 0x20)) {
+            if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
                 g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
             }
             action->unk_8C.address = nyuel_action_resume_address;

@@ -174,7 +174,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         } else {
             part->flags |= 0x7000;
         }
-        apply_monster_koyaw_data(entity_base->flags1C, (u8 *)part + 0xC);
+        apply_monster_koyaw_data(entity_base->flags1C, &part->color.c.r);
     } else {
         if (part_flags & 0x800) {
             new_part_flags = part_flags & 0x8FFF;
@@ -378,7 +378,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             player = primary_actor_record;
             other_entity->facing = coordinate;
             if (player->action_id == 0x11) {
-                begin_actor_spell_action(record, entity, object, grineut_frame_set_3, ((void *)dispatch_grineut_actions));
+                begin_actor_spell_action(record, entity, object, grineut_frame_set_3, dispatch_grineut_actions);
                 return;
             }
         }
@@ -390,7 +390,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(record, entity, object, grineut_frame_set_3, ((void *)dispatch_grineut_actions));
+            begin_actor_spell_action(record, entity, object, grineut_frame_set_3, dispatch_grineut_actions);
             return;
 
         case 11:
@@ -735,13 +735,13 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)((s8 *)dir_step_x);
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)((s8 *)dir_step_y) + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -803,9 +803,8 @@ void begin_grineut_backstep(ActorRecord *effect, ObjectPosition *position, Sprit
     select_sprite_entry(sprite,(s16)(grineut_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle +
                                source->facing + 0x100) >> 9) & 7]),(s16)(0));
     direction_x = dir_step_x;
-    direction *= 2;
-    position->x.v -= *(s16 *)((u8 *)direction_x + direction) << 19;
-    position->y.v -= *(s16 *)((u8 *)dir_step_y + direction) << 19;
+    position->x.v -= direction_x[direction] << 19;
+    position->y.v -= dir_step_y[direction] << 19;
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
@@ -1187,7 +1186,7 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.handler = ((void *)dispatch_grineut_actions);
+            action->unk_8C.handler = dispatch_grineut_actions;
             g_dungeon_status.active_actor = 0;
             action->action_state_flags &= 0xFFF7;
             advance_status_timers(actor);
@@ -1533,10 +1532,10 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        body->unk_8C.byte_ptr = ((void *)dispatch_grineut_actions);
+        body->unk_8C.handler = dispatch_grineut_actions;
 
         return;
 

@@ -40,13 +40,13 @@
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 extern void func_80042B68(ActorRecord *owner, s8 match_type);
-extern s16 get_tile_chebyshev_distance();
+extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
-extern void update_actor_status_and_mp();
+extern void update_actor_status_and_mp(ActorRecord *);
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
-extern s32 begin_ready_actor_directional_action();
-extern void begin_actor_move_to_target_facing();
+extern s32 begin_ready_actor_directional_action(ActorRecord *, ObjectPosition *, SpriteFrameState *, u8 *);
+extern void begin_actor_move_to_target_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 extern void create_tracked_attachment_sprite();
 extern s32 update_actor_transform_from_parent(ActorRecord *, void *, void *, void *);
 

@@ -54,13 +54,13 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
         motion->velocity_x.v +=
             dir_step_x[(source->movement_facing >> 9) & 7] << 14;
         {
-            s16 table_offset;
-            u8 *y_table;
+            s32 table_index;
+            short *y_table;
 
-            table_offset = (source->movement_facing >> 8) & 0xE;
-            y_table = (u8 *)dir_step_y;
+            table_index = (source->movement_facing >> 9) & 7;
+            y_table = dir_step_y;
             motion->velocity_y.v +=
-                *(s16 *)(y_table + table_offset) << 14;
+                y_table[table_index] << 14;
         }
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -104,7 +104,7 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_addr == (s32)((u8 *)source - 0x20)) {
+        if (tracked_addr == (s32)NODE_HEADER(source)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
         action->unk_8C.address = &killer_action_resume_address;

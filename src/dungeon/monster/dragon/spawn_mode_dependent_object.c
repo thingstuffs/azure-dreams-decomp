@@ -174,7 +174,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         } else {
             part->flags |= 0x7000;
         }
-        apply_monster_koyaw_data(entity_base->flags1C, (u8 *)part + 0xC);
+        apply_monster_koyaw_data(entity_base->flags1C, &part->color.c.r);
     } else {
         if (part_flags & 0x800) {
             new_part_flags = part_flags & 0x8FFF;
@@ -371,7 +371,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
                     update_actor_status_and_mp(actor_state);
                     return;
                 }
-                begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, ((void *)dispatch_dragon_actions));
+                begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, dispatch_dragon_actions);
                 return;
             }
         case 12:
@@ -380,7 +380,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, ((void *)dispatch_dragon_actions));
+            begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, dispatch_dragon_actions);
             return;
         default:
             break;
@@ -416,7 +416,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
     }
     (entity->frameTable) = anim_table;
     select_sprite_entry(entity,
-        *(u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7) + (u32)anim_table),
+        *((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7) + anim_table),
         0);
 }
 
@@ -676,13 +676,13 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)(position_data->tile_x),(s16)(position_data->tile_y),(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -871,7 +871,7 @@ void finish_dragon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFr
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if ((check_actor_floor_trap(sprite, actor) << 0x10) > 0) {
-            body->unk_8C.handler = ((void *)dispatch_dragon_actions);
+            body->unk_8C.handler = dispatch_dragon_actions;
             if (g_dungeon_status.flags & 0x80) {
                 body->height_offset.parts.high = 0;
                 body->height_offset.value = 0;
@@ -993,7 +993,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
 
 finish:
         if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-            jump->unk_8C.byte_ptr = ((void *)dispatch_dragon_actions);
+            jump->unk_8C.handler = dispatch_dragon_actions;
             on_actor_status_updated(actor);
         }
     }
@@ -1439,7 +1439,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
                       sprite->tile_y);
 
         tracked_object = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_object == (s32)((u8 *)source - 0x20)) {
+        if (tracked_object == (s32)NODE_HEADER(source)) {
             g_dungeon_status.pending_display_owner = tracked_object & 0x7FFFFFFF;
         }
         body->unk_8C.handler = dispatch_dragon_actions;

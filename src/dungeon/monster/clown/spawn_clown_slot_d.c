@@ -29,7 +29,7 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     s32 unused_byte_21d8;
     s32 kind_or_bits;
     ActorRecord *actor_state = NULL;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *object;
     SpriteFrameState *placement;
     ObjectPosition *attributes;
@@ -49,9 +49,9 @@ void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_valu
     unused_byte_neg_ba0 = (s32) *(s8 *)-0xBA0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
-        body = object + 1;
+        body = NODE_BODY(object);
         actor_state = body;
-        actor = (ActorRecord *)body;
+        actor = body;
         object->update_callback = clown_object_callback_3;
         actor_state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);

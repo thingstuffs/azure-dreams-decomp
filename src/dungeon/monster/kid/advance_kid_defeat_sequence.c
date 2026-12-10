@@ -99,7 +99,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         if ((s16)next_brightness >= 0x18) {
             return;
         }
-        if (g_dungeon_status.pending_display_owner == ((u8 *)entity - 0x20)) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
         distribute_experience_and_report_gains(entity);

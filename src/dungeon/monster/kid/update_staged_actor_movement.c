@@ -28,20 +28,6 @@ typedef u32 az_uptr;
 
 
 
-typedef struct S_80172790_3 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    s16 unk_14;
-    s16 unk_16;
-    u16 unk_18;
-    u8 pad_1A[0x2E];
-    s16 unk_48;
-    u8 pad_4A[0x2];
-    s16 unk_4C;
-} S_80172790_3;   /* part in update_staged_actor_movement */
 
 #include "dungeon/data.h"
 
@@ -78,7 +64,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     s32 particle_y;
     s32 heading_raw;
     ObjectNodeHeader *particle;
-    S_80172790_3 *particle_motion;
+    KidTrailParticleBody *particle_motion;
     SpriteFrameState *sprite;
     u8 *x_step_entry;
     u8 *x_step_base;
@@ -127,7 +113,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 particle_motion->unk_14 = rand();
                 heading_raw = ((u16)actor->facing);
                 color = 0x00C00000;
-                particle_motion->unk_4C = 0;
+                particle_motion->phase = 0;
                 particle_motion->unk_48 = 0;
                 particle_motion->unk_18 = heading_raw;
                 /* Byte-view stores preserve the original instruction scheduling. */

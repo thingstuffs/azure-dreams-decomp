@@ -29,7 +29,7 @@ struct ActorRecord;
 #include "dungeon/item/state.h"
 #include "dungeon/level.h"
 
-extern s32 check_movement_clearance_and_height();
+extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 
@@ -44,7 +44,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
     u8 target_nearby = 0;
     s16 height_result;
     s32 attempt;
-    register u8 *x_offsets;
+    register short *x_offsets;
     DungeonGlobalStatus *dungeon_state;
     DungeonGlobalStatus *turn_state;
     u32 dungeon_flags;
@@ -204,7 +204,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
         }
     }
     attempt = 0;
-    x_offsets = (u8 *)dir_step_x;
+    x_offsets = dir_step_x;
 
     do {
         base_angle = actor->facing;
@@ -238,10 +238,9 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
             actor->movement_queue_state++;
             update_map_cell_flags_with_item_limit(position->tile_x, position->tile_y,
                           (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-            direction_offset = (actor->facing >> 8) & 0xE;
-            position->tile_x +=
-                *((u8 *)((u32)direction_offset + (u32)x_offsets));
-            position->tile_y += *((u8 *)dir_step_y + direction_offset);
+            direction_offset = (actor->facing >> 9) & 7;
+            position->tile_x += x_offsets[direction_offset];
+            position->tile_y += dir_step_y[direction_offset];
             next_x = position->tile_x;
             next_y = position->tile_y;
             tile_mask = 0x3000;

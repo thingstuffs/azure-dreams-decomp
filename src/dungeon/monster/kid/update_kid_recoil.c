@@ -140,7 +140,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         {
             DungeonGlobalStatus *global_state = &g_dungeon_status;
 
-            if ((global_state->pending_display_owner) == (u8 *)actor - 0x20) {
+            if ((global_state->pending_display_owner) == NODE_HEADER(actor)) {
                 (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
             }
         }

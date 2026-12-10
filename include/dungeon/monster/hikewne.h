@@ -24,12 +24,7 @@ void update_hikewne_hop_and_shrink(ActorRecord *body, ObjectPosition *position, 
 
 
 
-void update_actor_movement_and_ground_height(void *actor, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_actor_movement_facing(void *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_entity_behavior_movement_and_ground(void *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_entity_behavior_movement_and_grounding(void *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_entity_behavior_movement_and_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_entity_ground_animation(void *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void move_hikewne_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
@@ -51,7 +46,7 @@ extern u8 hikewne_sleep_transition_direction_frames[];
 extern ActorActionHandler hikewne_behavior_handlers[];
 extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
 
-void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);
-void update_directional_sprite_state_and_signals(ActorRecord *controller, void *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
+void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);
+void update_directional_sprite_state_and_signals(ActorRecord *controller, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

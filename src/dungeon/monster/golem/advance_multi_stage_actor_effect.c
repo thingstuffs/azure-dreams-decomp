@@ -12,15 +12,14 @@
 #include "dungeon/data.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
-extern void *create_randomized_offset_object(ActorRecord *, void *, SpriteFrameState *);
 
 extern u8 golem_direction_frames[8];
 
-void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor)
+void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor)
 {
         /* MATCH: the local state join must retain state_work in retail's s2. */
     ActorRecord *state_work = body;
-    EntityRec *entity = incoming_entity;
+    ObjectPosition *entity = incoming_entity;
     SpriteFrameState *object = sprite;
     ActorRecord *actor = incoming_actor;
     u8 state;
@@ -41,9 +40,9 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
         select_sprite_entry(object,
             golem_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        entity->flags14 = 0;
-        entity->unk_10 = 0;
-        entity->unk_0C = 0;
+        entity->velocity_z.v = 0;
+        entity->velocity_y.v = 0;
+        entity->velocity_x.v = 0;
         state_work->action_phase++;
         return;
 
@@ -100,9 +99,9 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
             0);
         state_work->unk_AC.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
-        entity->flags14 = 0;
-        entity->unk_10 = 0;
-        entity->unk_0C = 0;
+        entity->velocity_z.v = 0;
+        entity->velocity_y.v = 0;
+        entity->velocity_x.v = 0;
         set_record_integer_tile_center(entity, object->tile_x, object->tile_y);
         spend_actor_mp(actor, 0x800);
         actor->action_flags &= 0x7FFF;
@@ -120,9 +119,9 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
             0);
         state_work->unk_AC.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
-        entity->flags14 = 0;
-        entity->unk_10 = 0;
-        entity->unk_0C = 0;
+        entity->velocity_z.v = 0;
+        entity->velocity_y.v = 0;
+        entity->velocity_x.v = 0;
         set_record_integer_tile_center(entity, object->tile_x, object->tile_y);
         spend_actor_mp(actor, 0x800);
         actor->action_flags &= 0x7FFF;

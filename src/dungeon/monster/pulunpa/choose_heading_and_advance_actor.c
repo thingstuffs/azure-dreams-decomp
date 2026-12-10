@@ -237,16 +237,12 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                               (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
                 {
                     s32 step_offset;
-                    u8 *x_steps;
-                    step_offset = (movement->facing >> 8) & 0xE;
-                    x_steps = (u8 *)dir_step_x;
+                    short *x_steps;
+                    step_offset = (movement->facing >> 9) & 7;
+                    x_steps = dir_step_x;
                     x_steps += step_offset;
                     sprite->tile_x = sprite->tile_x + *x_steps;
-                    {
-                        u8 *y_steps = (u8 *)dir_step_y;
-                        sprite->tile_y = sprite->tile_y +
-                                             *(u8 *)((unsigned long)step_offset + (unsigned long)y_steps);
-                    }
+                    sprite->tile_y = sprite->tile_y + dir_step_y[step_offset];
                 }
                 cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                               (movement->flags1C & 0x2000) ? 0x300 : 0x3000);

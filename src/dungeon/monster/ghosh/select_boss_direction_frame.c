@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/tile_object.h"
@@ -7,10 +8,6 @@
 #include "shared/object_flags.h"
 #include "m2c_compat.h"
 
-
-typedef struct S_80170A54_2 {
-    u16 unk_00;
-} S_80170A54_2;   /* arg0 in select_boss_direction_frame; pointer addresses record offset 0x2 */
 
 
 
@@ -31,8 +28,7 @@ void select_boss_direction_frame(void *record_data) {
                           0x100) >> 9) & 7)];
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state_data, direction_entry,
             4, 1);
-        ((S_80170A54_2 *)((u8 *)record_data - 0x2))->unk_00 = (u16) (((S_80170A54_2 *)((u8 *)record_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

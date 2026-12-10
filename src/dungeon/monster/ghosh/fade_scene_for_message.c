@@ -5,6 +5,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/monster/ghosh/fade_message.h"
 #include "dungeon/system.h"
 
 
@@ -16,17 +17,10 @@ void *get_unused_text_buffer(); /* K&R: this retail call passes three ignored ar
 #include "shared/gpu_packets.h"
 
 
-typedef struct S_8016A9FC_0 {
-    u8 pad_00[0x12];
-    u16 unk_12;
-    u8 pad_14[0x6];
-    u16 unk_1A;
-} S_8016A9FC_0;   /* arg0 in fade_scene_for_message */
-
 
 /* Handles a timed fade-out and fade-in, then marks the effect complete. */
-void fade_scene_for_message(void *effect_arg) {
-    S_8016A9FC_0 *effect = effect_arg;
+void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
+    GhoshFadeMessageBody *effect = effect_arg;
     s32 state;
     s32 state_arg;
     u16 frames;
@@ -37,8 +31,8 @@ void fade_scene_for_message(void *effect_arg) {
     void *first_result;
     u8 cur;
 
-    state = ((s16)effect->unk_12);
-    state_arg = effect->unk_12;
+    state = ((s16)effect->state);
+    state_arg = effect->state;
     fade_colors = &g_game_work;
 
     switch (state) {
@@ -51,8 +45,8 @@ void fade_scene_for_message(void *effect_arg) {
             fade_colors->view.tint.parts.tint_b = fade_blue;
             return;
         }
-        effect->unk_12 = state_arg + 1;
-        effect->unk_1A = 0;
+        effect->state = state_arg + 1;
+        effect->timer = 0;
         result = get_unused_text_buffer(state_arg, fade_colors, effect);
         first_result = result;
         result = write_text_byte_and_advance(0xA, result);
@@ -67,13 +61,13 @@ void fade_scene_for_message(void *effect_arg) {
         return;
 
     case 1:
-        frames = effect->unk_1A;
-        effect->unk_1A = frames + 1;
+        frames = effect->timer;
+        effect->timer = frames + 1;
         if ((s16)frames < 0x3C) {
             return;
         }
-        effect->unk_1A = 0;
-        effect->unk_12++;
+        effect->timer = 0;
+        effect->state++;
         return;
 
     case 2:

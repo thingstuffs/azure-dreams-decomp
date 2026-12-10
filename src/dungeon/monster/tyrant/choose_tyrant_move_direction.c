@@ -218,12 +218,12 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
 
             {
-                s32 move_offset = (actor->facing >> 8) & 0xE;
-                u8 * step = (u8 *)dir_step_x;
+                s32 move_offset = (actor->facing >> 9) & 7;
+                short *step = dir_step_x;
 
                 step += move_offset;
                 position->tile_x += *step;
-                position->tile_y += ((u8 *)dir_step_y)[move_offset];
+                position->tile_y += dir_step_y[move_offset];
             }
             cycle_map_cell_flags(
                 position->tile_x, position->tile_y,

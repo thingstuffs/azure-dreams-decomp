@@ -120,7 +120,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
             }
             object_arg->flags = (u16) facing_flags;
             if (actor_arg->action_id != 8) {
-                apply_monster_koyaw_data(actor_base->flags1C, ((void *)object_arg) + 0xC);
+                apply_monster_koyaw_data(actor_base->flags1C, &object_arg->color.c.r);
             }
             if (!(actor_base->flags1C & 0x20)) {
                 if (!(object_arg->flags & 0x40)) {

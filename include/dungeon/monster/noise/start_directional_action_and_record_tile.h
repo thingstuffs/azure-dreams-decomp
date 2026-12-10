@@ -22,27 +22,6 @@
 
 
 
-typedef struct T_801748D0_S_801748D0_3 {
-    u8 pad_00[0x94];
-    u16 unk_94;
-    s16 unk_96;
-    u8 pad_98[0x6];
-    s16 unk_9E;
-    u8 pad_A0[0x2];
-    s16 unk_A2;
-    u8 pad_A4[0x4];
-    void * unk_A8;
-} T_801748D0_S_801748D0_3;   /* body in func_801748D0 */
-
-typedef struct T_801748D0_S_801748D0_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    union { struct { void * v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    void * unk_0C;
-    void * unk_10;
-} T_801748D0_S_801748D0_4;   /* obj in func_801748D0 */
 
 typedef struct {
     SVECTOR delta;
@@ -53,9 +32,6 @@ typedef struct {
     s32 out2;
 } T_801748D0_LocalFrame;
 
-typedef struct {
-    s32 w[12];
-} T_801748D0_MeshCopy;
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
@@ -69,5 +45,6 @@ extern u8 noise_frame_set_2[];
 void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor);
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
-void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
+struct TimedActorVisualEffectBody;
+void update_effect_visuals_and_lifetime(struct TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
 #endif

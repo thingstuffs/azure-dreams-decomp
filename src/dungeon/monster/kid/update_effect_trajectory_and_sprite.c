@@ -5,17 +5,9 @@
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/particle.h"
+#include "shared/object_node.h"
+#include "dungeon/monster/kid.h"
 
-typedef struct S_801743EC_0 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u16 unk_08;
-    u8 pad_0A[0x42];
-    u16 unk_4C;
-} S_801743EC_0;   /* arg0 in update_effect_trajectory_and_sprite */
-
-   /* arg1 in update_effect_trajectory_and_sprite */
 
 typedef struct {
     u8 bytes[8];
@@ -32,9 +24,9 @@ typedef struct {
 } CallRecord;
 
 /* Update the effect trajectory and sprite, then flag completion when its animation ends. */
-void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *position, SpriteFrameState *sprite_arg)
+void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, MovingPosition *position, SpriteFrameState *sprite_arg)
 {
-    S_801743EC_0 *effect = effect_arg;
+    KidTrailParticleBody *effect = effect_arg;
     CallRecord transform;
     SVECTOR transformed_position;
     s16 state;
@@ -42,7 +34,7 @@ void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *posit
     u16 angle;
     SpriteFrameState *sprite = sprite_arg;
 
-    state = ((s16)effect->unk_4C);
+    state = ((s16)effect->phase);
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
@@ -52,18 +44,18 @@ void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *posit
         }
         sprite->color.word += 0xFFE7E7E8;
         if ((u8)sprite->color.word < 0x30U) {
-            effect->unk_4C++;
+            effect->phase++;
         }
 
-        angle = effect->unk_08 + 10;
+        angle = effect->angle + 10;
         quarter_angle = (s32)(angle << 16) >> 18;
-        effect->unk_08 = angle;
-        effect->unk_04 = (u16)(-(quarter_angle * quarter_angle) >> 4);
+        effect->angle = angle;
+        effect->vertex_y = (u16)(-(quarter_angle * quarter_angle) >> 4);
 
-        transform.src_vertices = &effect->unk_04;
+        transform.src_vertices = &effect->vertex_y;
         transform.dst_vertices = &transformed_position;
-        transform.rotation = *(Unaligned8 *)((u8 *)effect + 0x14);
-        transform.translation = *(Unaligned8 *)((u8 *)effect + 0xC);
+        transform.rotation = *(Unaligned8 *)&effect->unk_14;
+        transform.translation = *(Unaligned8 *)&effect->unk_0C;
         transform.vertex_count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
@@ -73,7 +65,7 @@ void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *posit
 
         break;
     case 1:
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

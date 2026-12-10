@@ -140,7 +140,7 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         {
 
             value = ((s32)g_dungeon_status.pending_display_owner);
-            if (value == (s32)((u8 *)actor - 0x20)) {
+            if (value == (s32)NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
             }
         }

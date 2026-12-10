@@ -29,7 +29,7 @@ struct SpriteFrameState;
 /* Creates a directional effect and initializes its sprite and offset position. */
 s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, SpriteFrameState *render_source) {
     ObjectNodeHeader *effect;
-    FuncTail *direction_state;
+    DirectionalClutEffectBody *direction_state;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     s16 angle;

@@ -12,17 +12,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_func_81339A5C_1 {
-    u8 pad_00[2];
-    u16 unk_02;
-    u8 pad_04[2];
-    u16 unk_06;
-    u8 pad_08[2];
-    u16 unk_0A;
-    u8 pad_0C[10];
-    u16 unk_16;
-} S_func_81339A5C_1;
-
 
 extern s32 item_effect_descriptor;
 
@@ -38,7 +27,7 @@ void create_linked_object_position(void)
     void *source_data;
     ObjectNodeHeader *object;
     SpriteFrameState *render_flags;
-    S_func_81339A5C_1 *object_pos;
+    ObjectPosition *object_pos;
     SpriteFrameState *render_state;
 
     source_pos = beldo_actor_nodes->position;
@@ -53,16 +42,16 @@ void create_linked_object_position(void)
             (u16)(render_flags->flags & 0xFFF3);
         object_data->source_data = source_data;
         object_pos = object->position;
-        object_pos->unk_02 = (u16)source_pos->x.w.i;
-        object_pos->unk_06 = (u16)source_pos->y.w.i;
-        object_pos->unk_0A =
+        object_pos->x.w.i = (u16)source_pos->x.w.i;
+        object_pos->y.w.i = (u16)source_pos->y.w.i;
+        object_pos->z.w.i =
             source_pos->z.w.i;
         source_z = source_pos->z.w.i;
-        object_y = object_pos->unk_06;
-        object_z = object_pos->unk_0A;
-        object_pos->unk_06 = (u16)(object_y - 0x140);
-        object_pos->unk_16 = source_z;
-        object_pos->unk_0A = (u16)(object_z - 0x20);
+        object_y = object_pos->y.w.i;
+        object_z = (u16)object_pos->z.w.i;
+        object_pos->y.w.i = (u16)(object_y - 0x140);
+        object_pos->velocity_z.w.i = source_z;
+        object_pos->z.w.i = (u16)(object_z - 0x20);
         render_state = object->sprite;
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;

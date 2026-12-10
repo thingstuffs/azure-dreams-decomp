@@ -8,15 +8,7 @@
 #include "engine/camera/interpolation.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large.h"
-
-typedef struct {
-    u8 pad_00[0x12];
-    s16 state;
-    u8 pad_14[4];
-    s16 timer;
-    u8 pad_1A[2];
-    s16 phase;
-} Entity;
+#include "dungeon/monster/beldo_large/encounter_camera.h"
 
 
 typedef struct {
@@ -29,12 +21,12 @@ extern PhaseHeights beldo_camera_octant_yaw_steps;
  * Moves the encounter camera between Beldo and the player, selecting view angles by relative
  * octant and timed phases.
  */
-void update_encounter_camera_focus(Entity *entity) {
+void update_encounter_camera_focus(EncounterCameraBody *camera) {
     PhaseHeights heights = beldo_camera_octant_yaw_steps;
     ObjectPosition *actor = beldo_actor_nodes->position;
     s16 phase_slot;
     s16 height_slot;
-    s32 state = entity->state;
+    s32 state = camera->state;
     void *focus_arg;
     CameraRotationTarget *offset_arg;
     s32 transition_ticks;
@@ -45,9 +37,9 @@ void update_encounter_camera_focus(Entity *entity) {
     {
         GameWork *globals;
 
-        entity->timer = 0;
-        entity->phase = 2;
-        entity->state++;
+        camera->timer = 0;
+        camera->phase = 2;
+        camera->state++;
         beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
         beldo_camera_rotation[2] = dungeon_camera_targets.rotation.z - 0x600;
@@ -64,32 +56,32 @@ void update_encounter_camera_focus(Entity *entity) {
     }
 
     case 1:
-        entity->timer++;
-        if (entity->timer < 0x28) {
+        camera->timer++;
+        if (camera->timer < 0x28) {
             return;
         } else {
             focus_arg = beldo_camera_position;
             offset_arg = (CameraRotationTarget *)beldo_camera_rotation;
-            previous_state = entity->state;
+            previous_state = camera->state;
             transition_ticks = 0x14;
-            entity->timer = 0;
-            entity->state = previous_state + 1;
+            camera->timer = 0;
+            camera->state = previous_state + 1;
             set_camera_targets(focus_arg, offset_arg, transition_ticks);
             return;
         }
 
     case 2:
-        entity->timer++;
-        if (entity->timer < 0x28) {
+        camera->timer++;
+        if (camera->timer < 0x28) {
             return;
         }
         focus_arg = 0;
         offset_arg = &dungeon_camera_targets.rotation;
-        previous_state = entity->state;
+        previous_state = camera->state;
         transition_ticks = 0xA;
 
-        entity->timer = 0;
-        entity->state = previous_state + 1;
+        camera->timer = 0;
+        camera->state = previous_state + 1;
         set_camera_targets(focus_arg, offset_arg, transition_ticks);
         return;
 
@@ -98,8 +90,8 @@ void update_encounter_camera_focus(Entity *entity) {
         s32 y_sum;
         GameWork *globals;
 
-        entity->timer = 0;
-        entity->state++;
+        camera->timer = 0;
+        camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
         height_slot = phase_slot + 3;
         beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
@@ -126,8 +118,8 @@ void update_encounter_camera_focus(Entity *entity) {
         s32 y_sum;
         GameWork *globals;
 
-        entity->timer = 0;
-        entity->state++;
+        camera->timer = 0;
+        camera->state++;
         phase_slot = get_player_relative_point_octant(actor);
         height_slot = phase_slot + 2;
         beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
@@ -154,12 +146,12 @@ void update_encounter_camera_focus(Entity *entity) {
         s32 y_sum;
         GameWork *globals;
 
-        if ((entity->timer & 0xF) == 0) {
+        if ((camera->timer & 0xF) == 0) {
             height_slot = get_player_relative_point_octant(actor);
             beldo_camera_rotation[0] = dungeon_camera_targets.rotation.x;
             beldo_camera_rotation[1] = dungeon_camera_targets.rotation.y;
-            entity->phase++;
-            height_slot += entity->phase;
+            camera->phase++;
+            height_slot += camera->phase;
             if (height_slot >= 8) {
                 height_slot -= 8;
             }
@@ -177,11 +169,11 @@ void update_encounter_camera_focus(Entity *entity) {
         }
     }
 
-        entity->timer++;
-        if (entity->timer >= 0x79) {
-            entity->timer = 0;
-            entity->phase = 0;
-            entity->state++;
+        camera->timer++;
+        if (camera->timer >= 0x79) {
+            camera->timer = 0;
+            camera->phase = 0;
+            camera->state++;
         }
 
     case 21:

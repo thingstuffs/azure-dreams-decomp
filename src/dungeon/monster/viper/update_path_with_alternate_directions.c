@@ -215,13 +215,13 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                 (actor_in->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                direction_offset = (actor_in->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                direction_offset = (actor_in->facing >> 9) & 7;
                 x_step += direction_offset;
                 position_in->tile_x += *x_step;
-                position_in->tile_y += *((u8 *)dir_step_y + direction_offset);
+                position_in->tile_y += dir_step_y[direction_offset];
             }
 
             cycle_map_cell_flags(

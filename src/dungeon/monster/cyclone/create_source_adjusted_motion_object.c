@@ -14,12 +14,6 @@ typedef struct {
     u32 words[6];
 } Copy24;
 
-typedef struct S_80175D04_0 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x86];
-    s16 unk_B2;
-} S_80175D04_0;   /* arg0 in create_source_adjusted_motion_object */
 
 typedef struct S_80175D04_1 {
     u8 pad_00[0x2];
@@ -30,7 +24,7 @@ typedef struct S_80175D04_1 {
 
 
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
-void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_pos, SpriteFrameState *source)
+void *create_source_adjusted_motion_object(ActorRecord *actor, Copy24 *start_pos, SpriteFrameState *source)
 {
     Copy24 target_pos;
     SVECTOR source_offset;
@@ -42,18 +36,18 @@ void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_po
     ObjectPosition *child_pos;
     SpriteFrameState *render;
 
-    direction_bits = actor->unk_2A;
+    direction_bits = actor->facing;
     target_pos = *start_pos;
     direction_offset = (direction_bits >> 8) & 0xE;
 
     axis_step = dir_step_x[direction_offset >> 1];
     ((S_80175D04_1 *)(&target_pos))->unk_02 +=
-        (axis_step * actor->unk_B2 * 0x40) +
+        (axis_step * actor->unk_B0.halves.high * 0x40) +
         (axis_step * 0x20);
 
     axis_step = dir_step_y[direction_offset >> 1];
     ((S_80175D04_1 *)(&target_pos))->unk_06 +=
-        (axis_step * actor->unk_B2 * 0x40) +
+        (axis_step * actor->unk_B0.halves.high * 0x40) +
         (axis_step * 0x20);
 
     object = allocate_flagged_object_node(0x312);

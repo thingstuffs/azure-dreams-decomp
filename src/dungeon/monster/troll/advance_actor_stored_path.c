@@ -135,7 +135,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
 void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, SpriteFrameState *position, ActorRecord *actor) {
     s32 near_target;
     s32 attempt;
-    register u8 *x_offsets;
+    register short *x_offsets;
     s32 target_nearby = 0;
     DungeonGlobalStatus *dungeon_state;
     DungeonGlobalStatus *turn_state;
@@ -296,7 +296,7 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
         }
     }
     attempt = 0;
-    x_offsets = (u8 *)dir_step_x;
+    x_offsets = dir_step_x;
 
     do {
         base_angle = actor->facing;
@@ -330,10 +330,9 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
             actor->movement_queue_state++;
             update_map_cell_flags_with_item_limit(position->tile_x, position->tile_y,
                           (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-            direction_offset = (actor->facing >> 8) & 0xE;
-            position->tile_x +=
-                *((u8 *)((u32)direction_offset + (u32)x_offsets));
-            position->tile_y += *((u8 *)dir_step_y + direction_offset);
+            direction_offset = (actor->facing >> 9) & 7;
+            position->tile_x += x_offsets[direction_offset];
+            position->tile_y += dir_step_y[direction_offset];
             next_x = position->tile_x;
             next_y = position->tile_y;
             tile_mask = 0x3000;
@@ -543,13 +542,13 @@ loop:
         }
 
         {
-            u32 direction_offset = (actor->movement_facing >> 8) & 0xE;
+            u32 direction = (actor->movement_facing >> 9) & 7;
             setup_object_within_planar_range(
                 NODE_HEADER(actor),
                 (origin->tile_x << 6) +
-                    ((s16)*(u16 *)((u8 *)direction_x_offsets + direction_offset) >> 1) + 0x20,
+                    ((s16)direction_x_offsets[direction] >> 1) + 0x20,
                 (origin->tile_y << 6) +
-                    ((s16)*(u16 *)((u8 *)direction_y_offsets + direction_offset) >> 1) + 0x20,
+                    ((s16)direction_y_offsets[direction] >> 1) + 0x20,
                 actor->ground_height, 8, 0x300);
         }
     } else {
@@ -580,7 +579,7 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
         return;
     }
 
-    apply_camera_offset_and_select_target((u8 *)actor - 0x20, x_offset_input, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), x_offset_input, 8, 0x300);
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
         return;
     }
@@ -650,13 +649,13 @@ loop:
         }
 
         {
-            u32 direction_offset = ((u16)actor->movement_facing >> 8) & 0xE;
+            u32 direction = ((u16)actor->movement_facing >> 9) & 7;
             setup_object_within_planar_range(
-                (u8 *)actor - 0x20,
+                NODE_HEADER(actor),
                 (position_input->tile_x << 6) +
-                    ((s16)*(u16 *)((u8 *)direction_x_offsets + direction_offset) >> 1) + 0x20,
+                    ((s16)direction_x_offsets[direction] >> 1) + 0x20,
                 (position_input->tile_y << 6) +
-                    ((s16)*(u16 *)((u8 *)direction_y_offsets + direction_offset) >> 1) + 0x20,
+                    ((s16)direction_y_offsets[direction] >> 1) + 0x20,
                 actor->ground_height, 8, 0x300);
         }
     } else {

@@ -31,7 +31,7 @@ typedef struct S_801732A4_8 {
 
 typedef struct Copy24 { u32 words[6]; } Copy24;
 
-s16 get_tile_chebyshev_distance();
+s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/level.h"
 #include "dungeon.h"

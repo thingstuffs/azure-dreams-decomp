@@ -95,14 +95,14 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                 if (use_player_target) {
                     target_link = primary_actor_record;
                     actor->target = target_link;
-                    target_sprite = ((ObjectNodeHeader *)(target_link - 0x20))->sprite;
+                    target_sprite = NODE_HEADER(target_link)->sprite;
 
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
                 } else if (item_action_definitions[*action_entry].kind == 2) {
                     target_link = actor->target;
                     if (target_link != 0) {
-                        target_sprite = ((ObjectNodeHeader *)(target_link - 0x20))->sprite;
+                        target_sprite = NODE_HEADER(target_link)->sprite;
 
                         actor->target_tile_x = target_sprite->tile_x;
                         actor->target_tile_y = target_sprite->tile_y;

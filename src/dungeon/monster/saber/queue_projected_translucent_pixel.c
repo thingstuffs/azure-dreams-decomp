@@ -15,6 +15,7 @@ struct SpriteFrameState;
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
+#include "shared/object_node.h"
 
 #include "dungeon/monster/saber.h"
 extern void func_80171B54(void);
@@ -130,12 +131,12 @@ s32 queue_projected_translucent_pixel(u8 *node_data, u16 *position)
         }
 
         {
-            u8 *next_node = *(u8 **)(node_data - 8);
+            ObjectNodeHeader *next_node = NODE_HEADER(node_data)->chain_next;
 
             if (next_node == 0)
                 break;
-            node_data = next_node + 0x20;
-            position = (u16 *)*(u8 **)(next_node + 8);
+            node_data = NODE_BODY(next_node);
+            position = (u16 *)next_node->position;
         }
     }
 

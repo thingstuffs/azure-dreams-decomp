@@ -45,7 +45,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     SpriteFrameState *world;
     DungeonFloorGenerationState *level;
     u32 state_id;
-    x_step_ptr = (s16 *)((u8 *)dir_step_x);
+    x_step_ptr = dir_step_x;
     raw_direction = ((u16)actor->facing);
     direction_offset = raw_direction >> 8;
     direction_offset &= 0xE;

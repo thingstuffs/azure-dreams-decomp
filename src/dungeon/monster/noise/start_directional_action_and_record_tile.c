@@ -52,7 +52,8 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     ActorRecord *linked_body;
     ObjectNodeHeader *owner;
     s16 count;
-    u8 * object_or_height;
+    ObjectNodeHeader *node;
+    ObjectPosition *spawn_position;
     s32 anchor_height;
     s32 first_height;
     u16 timer;
@@ -86,14 +87,14 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         }
         count = 0;
         do {
-            object_or_height = (u8 *)allocate_list_node(0x112, &scene_object_list_anchor.next);
-            effect_body = (TimedActorVisualEffectBody *)(object_or_height + 0x20);
-            if (((void *)object_or_height) == 0) {
+            node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            effect_body = NODE_BODY(node);
+            if (node == 0) {
                 continue;
             }
             effect_body->ticks_remaining = 0x2D;
             effect_body->secondary_ticks = 0x2D;
-            ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_10 = update_effect_visuals_and_lifetime;
+            node->update_callback = update_effect_visuals_and_lifetime;
             linked_body = actor->target;
             if (linked_body == 0) {
                 effect_body->reference_position = position;
@@ -104,9 +105,9 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
                 effect_body->reference_position = linked_owner;
             }
             effect_body->direction = actor->facing;
-            effect_mesh = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_0C;
+            effect_mesh = node->sprite;
             anchor_pos = effect_body->reference_position;
-            *(T_801748D0_MeshCopy *)effect_mesh = *(T_801748D0_MeshCopy *)source_mesh;
+            *effect_mesh = *source_mesh;
             mesh_flags = effect_mesh->flags;
             effect_mesh->scale_y = 0x400;
             effect_mesh->scale_x = 0x400;
@@ -117,26 +118,26 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             effect_mesh->clut = 0xFF80;
             mesh_flags |= 0xC;
             effect_mesh->flags = mesh_flags;
-            register_node((void *)object_or_height, project_sprite_chain);
+            register_node(node, project_sprite_chain);
             call_value = noise_frame_set_2[0];
             effect_mesh->frameTable = noise_frame_set_2;
             select_sprite_entry(effect_mesh, call_value, 0);
-            object_or_height = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at00.v;
-            ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02 = ((u16)(anchor_pos->x.w.i));
-            ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06 = ((u16)(anchor_pos->y.w.i));
+            spawn_position = node->position;
+            spawn_position->x.w.i = ((u16)(anchor_pos->x.w.i));
+            spawn_position->y.w.i = ((u16)(anchor_pos->y.w.i));
             anchor_z = ((u16)(anchor_pos->z.w.i));
-            ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v = anchor_z;
+            spawn_position->z.w.i = anchor_z;
             if (actor->target == 0) {
                 owner_sprite = owner->sprite;
                 if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner_sprite->source,
                                                            owner_sprite, &frame.delta, 0) != 0) {
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02 += frame.delta.vx;
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06 += frame.delta.vy;
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v += frame.delta.vz;
+                    spawn_position->x.w.i += frame.delta.vx;
+                    spawn_position->y.w.i += frame.delta.vy;
+                    spawn_position->z.w.i += frame.delta.vz;
                 }
-                frame.pos[0] = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02;
-                frame.pos[1] = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06;
-                frame.pos[2] = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v;
+                frame.pos[0] = spawn_position->x.w.i;
+                frame.pos[1] = spawn_position->y.w.i;
+                frame.pos[2] = spawn_position->z.w.i;
                 first_height = RotTransPers(frame.pos, frame.out0, &frame.out1, &frame.out2);
                 mesh_flags = ((u16)(anchor_pos->x.w.i));
                 frame.pos[0] = mesh_flags;
@@ -145,12 +146,12 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
                 mesh_flags = ((u16)(anchor_pos->z.w.i));
                 frame.pos[2] = mesh_flags;
                 anchor_height = RotTransPers(frame.pos, frame.out0, &frame.out1, &frame.out2);
-                lookup_value = view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)((T_801748D0_S_801748D0_3 *)effect_body)->unk_94 + 0x100)
+                lookup_value = view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect_body->direction + 0x100)
                     >> 9) & 7];
                 effect_mesh->depth_bias = first_height - anchor_height - (lookup_value << 1);
                 continue;
             }
-            ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v = anchor_z - 0x1E;
+            spawn_position->z.w.i = anchor_z - 0x1E;
             effect_mesh->depth_bias = 4;
 
         } while (++count < 1);

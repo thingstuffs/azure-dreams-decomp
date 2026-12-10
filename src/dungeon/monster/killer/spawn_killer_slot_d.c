@@ -48,7 +48,7 @@ extern M2C_UNK killer_slot_d_sleep_direction_frames;
  * placement. */
 void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_value) {
     ActorRecord *state;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *node;
     u16 saved_placement;
     ObjectPosition *node_data;
@@ -67,7 +67,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
     grid_x = 0x112;
     node = allocate_list_node(grid_x, &scene_object_list_anchor.next);
     if (node != NULL) {
-        body = node + 1;
+        body = NODE_BODY(node);
         state = body;
         node->update_callback = &D_8015EA7C;
         state->species = 0x28;
@@ -78,7 +78,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         placement = node->sprite;
         mode = setup_bits & 3;
         placement->tile_y = saved_grid_y;
-        init_state = (ActorRecord *)body;
+        init_state = body;
         placement->frameTable = (void *) flags;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {

@@ -3,7 +3,6 @@
 #include "common.h"
 #include "slus/data.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_800D6DC0_arg2.h"
 #include "dungeon/monster/manoeva.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
@@ -25,7 +24,7 @@ typedef struct {
 } Texture;
 
 /* Projects textured sprite quads and queues visible packets for depth-sorted drawing. */
-void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectPosition *position, Rec_func_800D6DC0_arg2 *render,
+void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
     s16 depth_bias)
 {
     GameWork *render_globals = &g_game_work;
@@ -44,7 +43,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
     s32 visible_01;
     s32 visible_012;
 
-    if (sprite->base_scale == 0) {
+    if (effect->base_scale == 0) {
         return;
     }
 
@@ -62,7 +61,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
     scratch->sort_depth = RotTransPers(
         &scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
 
-    render->unk_14 |= 0x8000;
+    sprite->flags |= 0x8000;
     {
         u32 depth = scratch->sort_depth;
         u32 sort_depth;
@@ -81,30 +80,30 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
 
-        scratch->angles.vx = render->unk_16;
+        scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz =
             ((u16)(render_globals->view.view_rotation_offset.view_rotation_offset_z)) +
-            (render->unk_1A - scratch->input.vy);
+            (sprite->angle_z - scratch->input.vy);
         view_angle = ((u16)scratch->input.vz + 0x100) & 0x1FF;
-        angle_offset = render->unk_18 - 0x100;
+        angle_offset = sprite->angle_y - 0x100;
         scratch->angles.vy = view_angle + angle_offset;
 
         scratch->extent_x = scratch->matrix_D0.t[0] =
-            render->unk_20;
+            sprite->offset_x;
         scratch->extent_y = scratch->matrix_D0.t[1] =
-            render->unk_22;
+            sprite->offset_y;
         RotMatrix(&scratch->angles, &scratch->matrix_D0);
 
-        scratch->input.vx = render->unk_1C;
-        scratch->input.vy = render->unk_1E;
+        scratch->input.vx = sprite->scale_x;
+        scratch->input.vy = sprite->scale_y;
         scratch->input.vz = 0x1000;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
         CompMatrix(matrix, &scratch->matrix_D0, &scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
 
-        texture = (Texture *)render->unk_08;
-        scratch->sprite_flags = render->unk_14;
+        texture = (Texture *)sprite->source;
+        scratch->sprite_flags = sprite->flags;
 
         for (;;) {
             scratch->uv_u_start = texture->f8;
@@ -114,32 +113,32 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
 
             scaled_coord = (texture->x -
                      (s16)scratch->extent_x) *
-                    sprite->corner0_scale_x;
+                    effect->corner0_scale_x;
             scratch->vertices[0].vx = scaled_coord >> 12;
             scaled_coord = (texture->x -
                      (s16)scratch->extent_x) *
-                    sprite->corner2_scale_x;
+                    effect->corner2_scale_x;
             scratch->vertices[2].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                      scratch->uv_u_extent) *
-                    sprite->corner1_scale_y;
+                    effect->corner1_scale_y;
             scratch->vertices[1].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                      scratch->uv_u_extent) *
-                    sprite->corner3_scale_y;
+                    effect->corner3_scale_y;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
             scaled_coord = (texture->y -
                      (s16)scratch->extent_y) *
-                    sprite->corner0_scale_y;
+                    effect->corner0_scale_y;
             scratch->vertices[0].vy = scaled_coord >> 12;
             scaled_coord = (texture->y -
                      (s16)scratch->extent_y) *
-                    sprite->corner1_scale_y;
+                    effect->corner1_scale_y;
             scratch->vertices[1].vy = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vy +
                      scratch->uv_v_extent) *
-                    sprite->corner2_scale_y;
+                    effect->corner2_scale_y;
             scratch->vertices[2].vy = scaled_coord >> 12;
             {
                 SVECTOR *vertex_1 = &scratch->vertices[1];
@@ -151,7 +150,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
                 bottom_y = scratch->vertices[0].vy +
                                 scratch->uv_v_extent;
                 screen_0 = (s32 *)&scratch->projected_vertices[0];
-                scratch->vertices[3].vy = (bottom_y * sprite->corner3_scale_y) >> 12;
+                scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_y) >> 12;
 
                 RotTransPers4(&scratch->vertices[0], vertex_1,
                               vertex_2, vertex_3,
@@ -208,14 +207,14 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
                 scratch->uv_v_start <<= 8;
 
                 packet->clut =
-                    render->unk_12 + texture->f6;
+                    sprite->clut + texture->f6;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
-                if (render->unk_10 != 0) {
+                if (sprite->tpage_abr != 0) {
                     packet->tpage =
-                        render->unk_10 +
+                        sprite->tpage_abr +
                         (texture->f4 & 0xFF9F);
                 } else {
                     packet->tpage = texture->f4;
@@ -235,7 +234,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
                 }
 
                 /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-                *(u32 *)&packet->r0 = render->unk_0C;
+                *(u32 *)&packet->r0 = sprite->color.word;
                 SetPolyFT4(packet);
                 if (scratch->sprite_flags & 8) {
                     packet->code |= 2;

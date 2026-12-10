@@ -109,7 +109,7 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
         set_record_integer_tile_center(motion, target->tile_x,
             target->tile_y);
         entity_addr = ((s32)g_dungeon_status.pending_display_owner);
-        if (entity_addr == (s32)((u8 *)actor - 0x20)) {
+        if (entity_addr == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = entity_addr & 0x7FFFFFFF;
         }
         action->unk_8C.address = update_glacier_actor_behavior;

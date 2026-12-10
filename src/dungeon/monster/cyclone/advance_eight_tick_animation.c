@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Advances the animation, moves its sprite, and marks completion after eight ticks. */
-void advance_eight_tick_animation(FuncTail *anim, ObjectPosition *motion, SpriteFrameState *sprite) {
+void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 frame_bits;
     s32 frame_index;
     s32 div_index;

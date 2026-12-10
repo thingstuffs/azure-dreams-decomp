@@ -11,7 +11,7 @@
 #include "dungeon/monster/ghosh_frames.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s32 check_movement_clearance_and_height();
+extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 extern void func_8016C698(void *actor_state, void *action_state, SpriteFrameState *sprite, void *orientation);
 
 /* Advance the entity along its path and update its heading and movement state. */

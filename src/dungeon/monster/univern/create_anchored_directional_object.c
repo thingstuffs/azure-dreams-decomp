@@ -569,7 +569,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                 return;
             }
         }
-            resume_handler = (void *)dispatch_univern_actions;
+            resume_handler = dispatch_univern_actions;
             begin_actor_spell_action(actor, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
@@ -580,7 +580,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         case 0:
         case 1:
         case 2:
-            resume_handler = (void *)dispatch_univern_actions;
+            resume_handler = dispatch_univern_actions;
 
             begin_actor_spell_action(actor, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
@@ -850,13 +850,13 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)(position_data->tile_x),(s16)(position_data->tile_y),(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1069,14 +1069,14 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
     s32 current;
     ActorRecord *turn_actor;
     u16 flags;
-    u8 *dir_x;
-    u8 *dir_y;
+    short *dir_x;
+    short *dir_y;
 
-    dir_x = ((u8 *)dir_step_x);
-    dir_offset = (actor->facing >> 8) & 0xE;
-    step_x = *(s16 *)(dir_x + dir_offset);
-    dir_y = ((u8 *)dir_step_y);
-    step_y = *(s16 *)(dir_y + dir_offset);
+    dir_x = dir_step_x;
+    dir_offset = (actor->facing >> 9) & 7;
+    step_x = dir_x[dir_offset];
+    dir_y = dir_step_y;
+    step_y = dir_y[dir_offset];
     state = action->action_phase;
     action->action_timer--;
 
@@ -1544,7 +1544,7 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
         {
             DungeonGlobalStatus *global_state = &g_dungeon_status;
 
-            if ((global_state->pending_display_owner) == (u8 *)actor - 0x20) {
+            if ((global_state->pending_display_owner) == NODE_HEADER(actor)) {
                 (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
             }
         }
@@ -1565,9 +1565,9 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
     s32 offset_y;
     s32 state;
 
-    direction_offset = (entity->movement_facing >> 8) & 0xE;
-    offset_x = *(s16 *)((u8 *)dir_step_x + direction_offset);
-    offset_y = *(s16 *)((u8 *)dir_step_y + direction_offset);
+    direction_offset = (entity->movement_facing >> 9) & 7;
+    offset_x = dir_step_x[direction_offset];
+    offset_y = dir_step_y[direction_offset];
     state = action->unk_9B;
 
     switch (state) {
@@ -1637,7 +1637,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
             return;
         }
 
-        if ((g_dungeon_status.pending_display_owner) == (u8 *)entity - 0x20) {
+        if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
         distribute_experience_and_report_gains(entity);
@@ -1651,7 +1651,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
             sound_kind = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_kind);
-        unlink_entity_node(entity);
+        unlink_entity_node((struct EntityLinkNode *)entity);
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -1724,8 +1724,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         }
         (sprite->frameTable) = anim_table;
         select_sprite_entry(
-            sprite,(u8)(*(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
-                    + (u32)anim_table)),
+            sprite,(u8)(*((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + anim_table)),
             0);
         actor->action_phase++;
         return;
@@ -1747,8 +1746,8 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         update_actor_status_and_mp(entity);
 
         {
-            struct R17_801738E0_GlobalStruct *globals = ((struct R17_801738E0_GlobalStruct *)&g_dungeon_status);
-            globals->counter--;
+            DungeonGlobalStatus *globals = &g_dungeon_status;
+            globals->activity_counts.parts.pending_action_count--;
         }
         actor->action_phase = 2;
         return;
@@ -1769,10 +1768,10 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
                 break;
             }
             {
-                register struct R17_801738E0_GlobalStruct *globals;
-                globals = ((struct R17_801738E0_GlobalStruct *)&g_dungeon_status);
-                entity_flags = globals->counter + 1;
-                globals->counter = entity_flags;
+                register DungeonGlobalStatus *globals;
+                globals = &g_dungeon_status;
+                entity_flags = globals->activity_counts.parts.pending_action_count + 1;
+                globals->activity_counts.parts.pending_action_count = entity_flags;
             }
             actor->action_phase++;
             return;
@@ -1847,8 +1846,8 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
             break;
         }
         {
-            struct R17_801738E0_GlobalStruct *globals = ((struct R17_801738E0_GlobalStruct *)&g_dungeon_status);
-            globals->counter++;
+            DungeonGlobalStatus *globals = &g_dungeon_status;
+            globals->activity_counts.parts.pending_action_count++;
         }
         actor->action_phase++;
         return;
@@ -1894,8 +1893,8 @@ advance_state:
         actor->action_state_flags |= 0x4000;
         motion->velocity_z.v = 0;
         {
-            struct R17_801738E0_GlobalStruct *globals = ((struct R17_801738E0_GlobalStruct *)&g_dungeon_status);
-            globals->counter--;
+            DungeonGlobalStatus *globals = &g_dungeon_status;
+            globals->activity_counts.parts.pending_action_count--;
         }
         entity->flags1C &= ~ACTOR_ASLEEP;
         actor->unk_8C.handler = dispatch_univern_actions;
@@ -1980,7 +1979,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
 
         if ((entity->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, context, sprite, entity);
-            ((R17_80173F10_S_80173ED8_0 *)action)->unk_A8 = 0;
+            action->unk_A8 = 0;
             update_univern_parent_motion(action, context, sprite, entity);
             return;
         }
@@ -1993,7 +1992,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
             ActorRecord *owner = primary_actor_record;
 
             if ((check_entity_relation(entity,
-                    (u8 *)((R17_80173F10_S_80173ED8_5 *)owner)->unk_58 + 0x20) << 16) != 0) {
+                    NODE_BODY(owner->previous_actor_header)) << 16) != 0) {
                 return;
             }
         }
@@ -2024,7 +2023,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-        ((R17_80173F10_S_80173ED8_0 *)action)->unk_8C = ((u8 *)dispatch_univern_actions);
+        action->unk_8C.handler = dispatch_univern_actions;
         return;
     }
 

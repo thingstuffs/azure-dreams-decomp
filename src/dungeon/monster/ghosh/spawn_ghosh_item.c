@@ -21,8 +21,8 @@ void spawn_ghosh_item(void)
     ObjectNodeHeader *spawned_object;
     SpriteFrameState *render_part;
     ObjectPosition *spawn_pos;
-    u8 *direction_table;
-    u8 *direction_entry;
+    GhoshDirectionOffset *direction_table;
+    GhoshDirectionOffset *direction_entry;
 
     owner_data = ghosh_actor_node;
     source_pos = ghosh_actor_node->position;
@@ -39,12 +39,10 @@ void spawn_ghosh_item(void)
         spawn_pos->x.w.i = source_pos->x.w.i;
         spawn_pos->y.w.i = source_pos->y.w.i;
         spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
-        direction_table = (u8 *)&ghosh_effect_direction_offsets;
-        x = *(s16 *)(u8 *)(((owner_state->facing >> 7) & 0x1C) +
-                           (u32)direction_table);
+        direction_table = ghosh_effect_direction_offsets;
+        x = direction_table[(owner_state->facing >> 9) & 7].x;
         object_state->velocity_x = x << 18;
-        direction_y = *(s16 *)((u8 *)(((owner_state->facing >> 7) & 0x1C) +
-                                      (u32)direction_table) + 2);
+        direction_y = direction_table[(owner_state->facing >> 9) & 7].y;
         object_state->velocity_z = 0xFFF80000;
         object_state->acceleration_z = 0x14900;
         object_state->velocity_y = direction_y << 18;
@@ -53,8 +51,8 @@ void spawn_ghosh_item(void)
         render_part = spawned_object->sprite;
         render_part->scale_y = 0x1000;
         render_part->scale_x = 0x1000;
-        direction_entry = (u8 *)(((owner_state->facing >> 7) & 0x1C) + (u32)direction_table);
-        render_part->depth_bias = *(s16 *)(direction_entry + 2) * 6;
+        direction_entry = &direction_table[(owner_state->facing >> 9) & 7];
+        render_part->depth_bias = direction_entry->y * 6;
         owner_state->unk_AA = 0x4D;
 
         x = source_pos->x.w.i;

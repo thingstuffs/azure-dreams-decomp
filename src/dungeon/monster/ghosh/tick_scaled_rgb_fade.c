@@ -3,7 +3,7 @@
 #include "dungeon/monster/ghosh.h"
 
 /* Update the fade color and mark completion when its countdown ends. */
-void tick_scaled_rgb_fade(GhoshTrailFade *fade, void *progress) {
+void tick_scaled_rgb_fade(GhoshTrailFade *fade, ObjectPosition *progress) {
     ObjectPosition *position = progress;
     s16 steps_left;
 

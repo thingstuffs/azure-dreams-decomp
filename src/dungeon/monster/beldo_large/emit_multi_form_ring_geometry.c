@@ -26,30 +26,6 @@ typedef struct S_8016E4E8_2 {
     s16 unk_8A;
 } S_8016E4E8_2;   /* part in emit_multi_form_ring_geometry */
 
-typedef struct S_8016E4E8_4 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    union { void * s; u8 * u; } unk_08;   /* accessed as both */
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8016E4E8_4;   /* effect in emit_multi_form_ring_geometry */
-
-typedef struct S_8016E4E8_5 {
-    u16 unk_00;
-} S_8016E4E8_5;   /* dst_word in emit_multi_form_ring_geometry */
-
-typedef struct S_8016E4E8_6 {
-    u16 unk_00;
-} S_8016E4E8_6;   /* src_word in emit_multi_form_ring_geometry */
-
 extern u8 ribbon_texture_command[12];
 
 /* Advances the color fade and creates two rows of animated textured geometry. */
@@ -68,7 +44,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     s32 top_y;
     ObjectNodeHeader *object;
     u8 *part;
-    S_8016E4E8_4 *effect;
+    SpriteFrameState *effect;
     ObjectPosition *position;
     u8 *texture;
     u8 *src_vertices;
@@ -140,23 +116,23 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             object->update_callback = D_8016E4A4;
             register_node(object, D_8016E450);
 
-            effect = (S_8016E4E8_4 *)object->sprite;
-            state = effect->unk_14;
-            effect->unk_10 = 0x20;
+            effect = object->sprite;
+            state = effect->flags;
+            effect->tpage_abr = 0x20;
             state |= 0xC;
-            effect->unk_14 = state;
+            effect->flags = state;
 
             position = object->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             color_index = 0;
             position->z.v = origin->z.v;
-            effect = (S_8016E4E8_4 *)object->sprite;
-            effect->unk_1E = 0x1000;
-            effect->unk_1C = 0x1000;
-            effect->unk_0E = 0x80;
-            effect->unk_0D = 0x80;
-            effect->unk_0C = 0x80;
+            effect = object->sprite;
+            effect->scale_y = 0x1000;
+            effect->scale_x = 0x1000;
+            effect->color.c.b = 0x80;
+            effect->color.c.g = 0x80;
+            effect->color.c.r = 0x80;
 
             do {
                 part[color_index * 4] = sprite->color.c.r;
@@ -174,16 +150,16 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
                 part[0] = 0;
             }
 
-            effect->unk_06 = 0;
+            effect->depth_bias = 0;
             memcpy(part + 0x28, ribbon_texture_command, 12);
 
             vertex_index = 0;
             src_vertices = (u8 *)animation;
             dst_vertices = part;
             texture = part + 0x28;
-            effect->unk_08.s = texture;
+            effect->source = texture;
             texture[8] += animation->unk_1C * 4;
-            texture = effect->unk_08.u;
+            texture = effect->source;
             frame_count = animation->frame_count;
             texture[9] += (frame_count & 3) << 3;
 
@@ -192,7 +168,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
                 dst_coord = dst_vertices + 0x74;
                 src_coord = src_vertices + 0x74;
                 do {
-                    ((S_8016E4E8_5 *)dst_coord)->unk_00 = ((S_8016E4E8_6 *)src_coord)->unk_00;
+                    *(u16 *)dst_coord = *(u16 *)src_coord;
                     src_coord += 2;
                     axis++;
                     dst_coord += 2;

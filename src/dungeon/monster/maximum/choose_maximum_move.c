@@ -279,16 +279,16 @@ loop_setup:
             update_map_cell_flags_with_item_limit(position_arg->tile_x, position_arg->tile_y,
                           (actor_arg->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-            table_offset = (actor_arg->facing >> 8) & 0xE;
+            table_offset = (actor_arg->facing >> 9) & 7;
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
+                x_step = dir_step_x;
                 x_step += table_offset;
                 position_arg->tile_x += *x_step;
             }
             position_arg->tile_y +=
-                *((u8 *)dir_step_y + table_offset);
+                dir_step_y[table_offset];
 
             cycle_map_cell_flags(position_arg->tile_x, position_arg->tile_y,
                           (actor_arg->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);

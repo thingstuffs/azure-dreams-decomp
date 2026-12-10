@@ -24,7 +24,7 @@ typedef struct {
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Apply a relative projected depth with a direction bias and propagate output status flags. */
-void apply_relative_projected_depth(void *entity_arg, ObjectPosition *position, void *output) {
+void apply_relative_projected_depth(GlacierProjectedDepthBody *entity_arg, ObjectPosition *position, SpriteFrameState *output) {
     GlacierProjectedDepthBody *entity = entity_arg;
     Stack3 coords;
     s32 projection_flags;

@@ -17,7 +17,7 @@ extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct Objec
  * Alternates Hikewne's idle frames, updates its parent-relative motion, and restores its callback
  * after a floor trap.
  */
-void update_directional_sprite_state_and_signals(ActorRecord *controller, void *update_arg, SpriteFrameState *sprite, ActorRecord *actor)
+void update_directional_sprite_state_and_signals(ActorRecord *controller, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 *direction_table;
 

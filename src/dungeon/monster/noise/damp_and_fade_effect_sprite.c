@@ -4,20 +4,13 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
+#include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/depth_projection_work.h"
 
 typedef long long s64;
-
-typedef struct S_80D17000_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_80D17000_0;   /* arg1 in damp_and_fade_effect_sprite */
 
 typedef struct S_80D17000_2 {
     u8 pad_00[0x94];
@@ -35,9 +28,9 @@ typedef struct S_80D17000_2 {
 /* Move and damp the effect, expand and fade its sprite, and expire its lifetime. */
 /* Moves, damps, expands, and fades the effect sprite, adjusting its draw depth against the stored anchor
  * and facing. */
-void damp_and_fade_effect_sprite(void *effect_arg, void *motion_arg, SpriteFrameState *sprite)
+void damp_and_fade_effect_sprite(void *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
-    S_80D17000_0 *motion = motion_arg;
+    ObjectPosition *motion = motion_arg;
     S_80D17000_2 *effect = effect_arg;
     DepthProjectionWork projection;
     s16 next_life;
@@ -46,12 +39,12 @@ void damp_and_fade_effect_sprite(void *effect_arg, void *motion_arg, SpriteFrame
     s32 render_value;
     MovingPosition *anchor;
 
-    motion->unk_00.at00.v += motion->unk_0C;
-    motion->unk_04.at00.v += motion->unk_10;
-    motion->unk_08.at00.v += motion->unk_14;
-    motion->unk_0C = motion->unk_0C * 9 / 10;
-    motion->unk_10 = motion->unk_10 * 9 / 10;
-    motion->unk_14 = motion->unk_14 * 8 / 10;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v = motion->velocity_x.v * 9 / 10;
+    motion->velocity_y.v = motion->velocity_y.v * 9 / 10;
+    motion->velocity_z.v = motion->velocity_z.v * 8 / 10;
 
     if (sprite->scale_x == 0) {
         sprite->scale_y = 0x400;
@@ -62,9 +55,9 @@ void damp_and_fade_effect_sprite(void *effect_arg, void *motion_arg, SpriteFrame
     sprite->scale_y = render_value;
     sprite->scale_x = render_value;
 
-    projection.position.vx = motion->unk_00.at02.v;
-    projection.position.vy = motion->unk_04.at02.v;
-    projection.position.vz = motion->unk_08.at02.v;
+    projection.position.vx = motion->x.w.i;
+    projection.position.vy = motion->y.w.i;
+    projection.position.vz = motion->z.w.i;
     effect_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
     anchor = effect->unk_A8;
@@ -90,7 +83,7 @@ void damp_and_fade_effect_sprite(void *effect_arg, void *motion_arg, SpriteFrame
     next_life = effect->unk_96 - 1;
     effect->unk_96 = next_life;
     if ((next_life << 16) <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

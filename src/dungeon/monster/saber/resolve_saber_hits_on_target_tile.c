@@ -59,8 +59,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
                         play_sound_if_enabled(target_y);
 
                         angle = owner->facing;
-                        offset = (SaberTileOffset *)((u8 *)&offsets +
-                            (((s16)angle >> 7) & 0x1C));
+                        offset = &offsets.entries[((s16)angle >> 9) & 7];
                         spawn_radial_particle_burst(
                             (s16)(position->x.w.i + (offset->x * 32)),
                             (s16)(position->y.w.i +

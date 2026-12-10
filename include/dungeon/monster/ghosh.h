@@ -93,10 +93,11 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 void brighten_scene_tint(u16 *words);
-void fade_scene_for_message(void *effect);
+struct GhoshFadeMessageBody;
+void fade_scene_for_message(struct GhoshFadeMessageBody *effect);
 void select_boss_direction_frame(void *record_data);
 struct S_8016E528_2;
-void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, struct S_8016E528_2 *position, SpriteFrameState *object);
+void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *object);
 
 /* begin_ghosh_front_attack.c and its imports. */
 s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -104,7 +105,7 @@ s32 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 struct Ent *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, s16 facing, s32 mode, void *extra);
 void install_boss_action_handler(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner);
 
-void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 void create_scene_brighten_effect(void);
 void spawn_rising_trail_emitter(void);
 struct GhoshTrailEmitterBody;
@@ -134,11 +135,11 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
 void resume_ghosh_action_when_idle(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct GhoshTrackedFadeBody;
-void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, void *unused);
+void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused);
 void update_boss_effect_growth(struct GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform);
 void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, void *unused_sprite);
+void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
 void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 s32 read_or_increment_second_capped_counter(s32 read_only);

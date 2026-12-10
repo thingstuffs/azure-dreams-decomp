@@ -34,6 +34,18 @@ typedef struct ParentReturnEffectBody {
     s32 acceleration_z;
 } ParentReturnEffectBody;
 
+/* Body of the 0x212 node cast_death_targeted_spell creates; update_shrinking_fading_death_effect
+ * scales its base colour by the ticks left over the duration while the sprite shrinks. */
+typedef struct DeathShrinkFadeBody {
+    u8 pad_00[0x2];
+    u8 base_red;
+    u8 base_green;
+    u8 base_blue;
+    u8 pad_05[0x15];
+    s16 ticks_left;
+    s16 duration;
+} DeathShrinkFadeBody;
+
 void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition *motion,
                                             SpriteFrameState *sprite);
 void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -58,8 +70,9 @@ void initialize_object_and_clear_state(ActorRecord *object, ObjectPosition *posi
 extern u8 death_frame_set[];
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void create_parent_return_effect(void *parent_obj, s16 effect_param, s32 initial_value, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
-void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 effect_param_arg, register s32 state_value_arg, register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg);
+struct ObjectNodeHeader;
+void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 initial_value, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent_arg, register s16 effect_param_arg, register s32 state_value_arg, register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg);
 
 void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused, SpriteFrameState *entity, ActorRecord *path_state);
 void begin_death_attack(ActorRecord *action_state, ObjectPosition *effect_context, SpriteFrameState *action_context, ActorRecord *actor);

@@ -26,23 +26,6 @@ typedef struct S_80171D74_0 {
 
 
 
-typedef struct S_80171D74_8 {
-    u8 pad_00[0x27];
-    u8 unk_27;
-    u8 pad_28[0x2];
-    u16 unk_2A;
-} S_80171D74_8;
-
-typedef struct S_80171D74_10 {
-    u8 pad_00[0x32];
-    s16 unk_32;
-} S_80171D74_10;   /* D_80175DB8[0] in advance_linked_actor_motion_script */
-
-typedef struct S_80171D74_11 {
-    s16 unk_00;
-    u16 unk_02;
-} S_80171D74_11;   /* sp2_base16 in advance_linked_actor_motion_script */
-
 typedef struct S_80171D74_13 {
     u8 pad_00[0x4];
     u16 unk_04;
@@ -149,7 +132,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
     s32 phase;
     s32 hop_vel_y;
     s32 launch_vel_y;
-    S_80171D74_8 *target_state;
+    ActorRecord *target_state;
     s32 launch_vel_z;
     s32 hop_vel_z;
     ActorRecord *owner_state;
@@ -288,13 +271,13 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             state_in->action_id = (u8) (state_in->action_id + 1);
             sprite_in->flags = (u16) (sprite_in->flags & 0xFF7F);
             motion_in->x.w.i = (u16) ((u16)target_pos->x.w.i + (script_direction_at(offset_base,
-                target_state->unk_2A)->x * 0x28));
+                target_state->facing)->x * 0x28));
             motion_in->y.w.i = (s16) ((u16)target_pos->y.w.i + ((s16) script_direction_at(offset_base,
-                target_state->unk_2A)->y * 0x28));
+                target_state->facing)->y * 0x28));
             state_in->height_offset.parts.high = -0x18;
             state_in->unk_9E = 0;
             state_in->unk_A0.value = 0;
-            angle_input_m = target_state->unk_2A;
+            angle_input_m = (u16)target_state->facing;
             angle_tmp = angle_input_m - 0x400;
             angle_input_m = angle_tmp;
             if ((angle_tmp << 0x10) < 0) {
@@ -339,7 +322,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         }
         state_in->action_timer = 0U;
         state_in->action_id = (u8) (state_in->action_id + 1);
-        target_state->unk_27 = 3;
+        target_state->current_defense = 3;
         goto shared_tail;
     case 15:
         state_in->action_timer = 0x1EU;
@@ -356,9 +339,11 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             u8 *direction_entry;
             s32 angle_input_m;
             u32 direction_offset;
+            ActionOffsetObjectBody *offset_body;
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
-            ((S_80171D74_10 *)(encounter_offset_object))->unk_32 = 3;
+            offset_body = NODE_BODY(encounter_offset_object);
+            offset_body->unk_12 = 3;
             sprite_in->frameTable = beldo_large_frame_set_8;
             select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
@@ -372,8 +357,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             direction_offset &= 0x1C;
             direction_entry = (u8 *)&direction_table;
             direction_entry += direction_offset;
-            motion_in->velocity_x.v = (((S_80171D74_11 *)direction_entry)->unk_00 << 0x10);
-            motion_in->velocity_y.v = (((S_80171D74_11 *)direction_entry)->unk_02 << 0x10);
+            motion_in->velocity_x.v = (((ScriptDirection *)direction_entry)->x << 0x10);
+            motion_in->velocity_y.v = (((ScriptDirection *)direction_entry)->y << 0x10);
         }
         update_phase_driven_motion_offset(state_in, motion_in, sprite_in);
         break;

@@ -13,7 +13,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
 {
     s32 kind;
     ActorRecord *work;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
@@ -30,9 +30,9 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
     saved_arg3 = value_0A;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
-        body = obj + 1;
+        body = NODE_BODY(obj);
         work = body;
-        actor = (ActorRecord *)body;
+        actor = body;
         obj->update_callback = D_8014CA30;
         work->species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);

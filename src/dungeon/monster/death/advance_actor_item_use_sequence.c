@@ -35,16 +35,6 @@ extern Packet12 death_spell_effect_sprite_source;
 
 
 
-typedef struct S_801732C4_5 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
-    u8 pad_05[0x15];
-    s16 unk_1A;
-    s16 unk_1C;
-} S_801732C4_5;   /* object_base in cast_death_targeted_spell */
-
    /* transform in cast_death_targeted_spell */
 
 /* Advances an actor's item-use sequence, animation, and particle effects. */
@@ -228,7 +218,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
         {
             ObjectNodeHeader * object;
-            S_801732C4_5 *object_base;
+            DeathShrinkFadeBody *object_base;
             ObjectPosition *transform;
             SpriteFrameState *display;
             u16 timer;
@@ -243,8 +233,8 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 return;
             }
             object_base = NODE_BODY(object);
-            object_base->unk_1A = 0x19;
-            object_base->unk_1C = 0x19;
+            object_base->ticks_left = 0x19;
+            object_base->duration = 0x19;
             (object->update_callback) = D_80171080;
             register_node(object, project_sprite_chain);
             transform = object->position;
@@ -261,9 +251,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             display->color.word = 0;
             flags = display->flags;
             display->flags = flags | 0xC;
-            object_base->unk_04 = 0x80;
-            object_base->unk_03 = 0x80;
-            object_base->unk_02 = 0x80;
+            object_base->base_blue = 0x80;
+            object_base->base_green = 0x80;
+            object_base->base_red = 0x80;
         }
         return;
 

@@ -22,34 +22,29 @@ typedef struct ActorActionEffectBody {
     s16 divisor;
 } ActorActionEffectBody;
 
-typedef struct T_80170D40_S_80170D40_0_pre {
-    u16 unk_00;
-} T_80170D40_S_80170D40_0_pre;   /* the 0x2 bytes before arg0 in func_80170D40, addressed as arg0[-1] */
 
 
 
-typedef struct {
+/* Body of the color burst particle: spawn_random_color_burst_particle fills it and installs
+ * update_saved_rgb_fade, which fades the sprite from the start color over the remaining ticks. */
+typedef struct ColorBurstFadeBody {
     u8 red;
     u8 green;
     u8 blue;
     u8 pad_03[0x15];
     u16 remaining;
     s16 divisor;
-} T_80170E2C_FadeState;
+    u8 pad_1C[0x3C];
+    s16 unk_58;
+    s16 unk_5A;
+    s16 unk_5C;
+    s16 unk_5E;
+    s16 unk_60;
+    s16 unk_62;
+} ColorBurstFadeBody;
 
 
 #include "records/Rec_D_80082E80.h"
-
-typedef struct T_80170F94_S_80170F94_0 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-} T_80170F94_S_80170F94_0;
 
 typedef struct T_80170F94_S_80170F94_1 {
     u8 pad_00[0xE];
@@ -77,12 +72,14 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
 
 #endif
 
-typedef struct T_8017121C_S_8017121C_0 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
+/* Body of the targeted flash: create_targeted_motion_effect fills it and installs update_stepped_rgb_flash,
+ * which steps the sprite color down from these bytes until the remaining count runs out. */
+typedef struct TargetedFlashEffectBody {
+    u8 red;
+    u8 green;
+    u8 blue;
     u8 pad_03[0x15];
-    s16 unk_18;
+    s16 remaining;
     s16 unk_1A;
     u8 pad_1C[0x3C];
     s16 unk_58;
@@ -91,13 +88,9 @@ typedef struct T_8017121C_S_8017121C_0 {
     s16 unk_5E;
     s16 unk_60;
     s16 unk_62;
-} T_8017121C_S_8017121C_0;   /* base in func_8017121C */
+} TargetedFlashEffectBody;
 
 
-typedef struct T_8017121C_S_8017121C_5_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} T_8017121C_S_8017121C_5_pre;   /* the 0x14 bytes before arg0 in func_8017121C, addressed as arg0[-1] */
 
 
 typedef struct T_8017121C_Vec3u16 {
@@ -111,32 +104,8 @@ typedef struct T_8017121C_Vec3u16 {
 
 typedef struct { s32 w0, w1, w2, w3; } Blk16;
 
-typedef struct T_801714FC_S_801714FC_6_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} T_801714FC_S_801714FC_6_pre;   /* the 0x14 bytes before arg0 in func_801714FC, addressed as arg0[-1] */
-
-typedef struct T_801714FC_S_801714FC_7 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} T_801714FC_S_801714FC_7;   /* r in func_801714FC */
 
 
-typedef struct T_80171790_S_80171790_0 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 pad_03[0x15];
-    s16 unk_18;
-    s16 unk_1A;
-    u8 pad_1C[0x3C];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    s16 unk_60;
-    s16 unk_62;
-} T_80171790_S_80171790_0;   /* saved_tail in func_80171790 */
 
 typedef struct {
     u8 data[12];
@@ -184,7 +153,7 @@ typedef struct {
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec3u16 *, s32);
 extern s32 generate_random_value(void);
-extern u8 troll_facing_effect_xy_offsets[];
+extern s16 troll_facing_effect_xy_offsets[];
 extern u8 troll_ranged_effect_direction_frames[];
 extern T_80171928_Blob12 troll_rotating_flash_sprite_source;
 #include "dungeon/monster/troll_frames.h"
@@ -195,11 +164,11 @@ extern u8 D_801720B4[];
 
 
 
-void update_stepped_rgb_flash(struct T_8017121C_S_8017121C_0 *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
+void update_stepped_rgb_flash(TargetedFlashEffectBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused, SpriteFrameState *output);
-void update_saved_rgb_fade(T_80170E2C_FadeState *fade, ObjectPosition *unused, SpriteFrameState *output);
+void update_saved_rgb_fade(ColorBurstFadeBody *fade, ObjectPosition *unused, SpriteFrameState *output);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
-void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *position,struct SpriteFrameState *sprite);
+void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state);
 void create_tracked_attachment_sprite(ActorRecord *attachment, ObjectPosition *base_position);

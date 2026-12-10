@@ -27,7 +27,7 @@ void *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_mode_dependent_112_ob
  * callbacks. */
 void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_height) {
  ActorRecord *actor=0;
- E_80170854_SpawnObject *object;
+ ObjectNodeHeader *object;
  ObjectPosition *motion;
  s16 saved_flags;
  s32 kind;
@@ -36,16 +36,16 @@ void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_h
  SpriteFrameState *sprite;
  ActorRecord *state;
  tile_x=attr_x; height=attr_height; tile_y=attr_y;
- object=(E_80170854_SpawnObject *)allocate_list_node(0x112,&scene_object_list_anchor.next);
+ object=allocate_list_node(0x112,&scene_object_list_anchor.next);
  saved_flags=flags;
  if(object) {
-  actor=NODE_BODY(&object->header);
+  actor=NODE_BODY(object);
   actor->species=0x1C;
-  register_node(&object->header,project_sprite_chain);
-  motion=object->header.position;
+  register_node(object,project_sprite_chain);
+  motion=object->position;
   kind=flags&3;
   motion->z.w.i=height;
-  sprite=object->header.sprite;
+  sprite=object->sprite;
   sprite->tile_x=tile_x;
   sprite->tile_y=tile_y;
   state=actor;
@@ -69,8 +69,8 @@ void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_h
   } else { actor->unk_8C.handler=update_volcano_turn_action;
    sprite->frameTable=volcano_frame_set_6;
   }
-  object->header.update_callback=update_volcano_motion_and_facing;
-  initialize_actor_sprite_and_animation(&object->header,motion,sprite,saved_flags);
+  object->update_callback=update_volcano_motion_and_facing;
+  initialize_actor_sprite_and_animation(object,motion,sprite,saved_flags);
   state->action_id=0xFF;
   state->route_room=-1;
   try_move_actor_to_valid_position(state,motion,sprite,actor);
@@ -513,9 +513,9 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                     s32 target_x;
                     s32 target_y;
                     direction += player_angle >> 9;
-                    direction_offset = (direction & 7) * 2;
-                    target_x = (reference_tile_object.tile_x) + (*((u16 *) (((u8 *)dir_step_x) + direction_offset)));
-                    target_y = (reference_tile_object.tile_y) + (*((u16 *) (((u8 *)dir_step_y) + direction_offset)));
+                    direction_offset = direction & 7;
+                    target_x = (reference_tile_object.tile_x) + (u16)dir_step_x[direction_offset];
+                    target_y = (reference_tile_object.tile_y) + (u16)dir_step_y[direction_offset];
                     if ((tile->tile_x == ((u16) target_x)) && (tile->tile_y == ((u16) target_y))) {
                         actor->movement_queue_state &= 0x7F;
                         return;
@@ -525,16 +525,16 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                             (s16) target_y, &object->action_state_flags);
                         actor->facing = next_angle;
                         if ((check_movement_clearance_and_height((s16) next_angle, tile, actor, 0x20) << 16) <= 0) {
-                            u8 *retry_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
+                            SpriteFrameState *retry_goal = &reference_tile_object;
                             actor->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y,
-                                *(retry_goal + 0x24), *(retry_goal + 0x25), &object->action_state_flags);
+                                retry_goal->tile_x, retry_goal->tile_y, &object->action_state_flags);
                         }
                     }
                 }
                 {
-                    u8 *check_goal = ((u8 *) (((s8 *)&reference_tile_object.tile_x))) - 0x24;
-                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, *(check_goal + 0x24),
-                        *(check_goal + 0x25)) << 16) != 0) {
+                    SpriteFrameState *check_goal = &reference_tile_object;
+                    if ((test_neighbor_position_relation(tile->tile_x, tile->tile_y, check_goal->tile_x,
+                        check_goal->tile_y) << 16) != 0) {
                         limit_turn = 1;
                     }
                 }
@@ -612,11 +612,11 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                 update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
                     ? (0x300) : (0x3000));
                 {
-                    s32 direction = (actor->facing >> 8) & 0xE;
-                    u8 *step_x = (u8 *)dir_step_x;
+                    s32 direction = (actor->facing >> 9) & 7;
+                    short *step_x = dir_step_x;
                     step_x += direction;
                     tile->tile_x += *step_x;
-                    tile->tile_y += *((((u8 *)dir_step_y) + direction));
+                    tile->tile_y += dir_step_y[direction];
                 }
                 cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
                     ? (0x300) : (0x3000));
@@ -861,12 +861,11 @@ s32 try_begin_action_on_tile_ahead(ActorRecord *action_state, ObjectPosition *so
     s32 direction;
     u16 base_x;
     u16 base_y;
-    s32 delta_offset;
     s16 x;
     s16 y;
-    u16 *y_delta;
-    u16 *x_delta;
-    u8 *x_steps;
+    short *y_delta;
+    short *x_delta;
+    short *x_steps;
     s16 height;
     s32 step_y;
 
@@ -902,14 +901,13 @@ return_tail:
         return result;
     }
 
-    x_steps = (u8 *)dir_step_x;
-    x_delta = (u16 *)(x_steps + (direction << 1));
-    delta_offset = direction << 1;
-    y_delta = (u16 *)((u8 *)dir_step_y + delta_offset);
+    x_steps = dir_step_x;
+    x_delta = x_steps + direction;
+    y_delta = dir_step_y + direction;
     {
         s32 step_x;
-        step_x = *x_delta;
-        step_y = *y_delta;
+        step_x = (u16)*x_delta;
+        step_y = (u16)*y_delta;
         if (find_eligible_entry_at_coordinates(actor, (base_x + step_x) & 0xffff,
                           (base_y + step_y) & 0xffff) != 0) {
             goto return_tail;
@@ -920,8 +918,8 @@ return_tail:
         return result;
     }
 
-    height = sample_terrain_surface_height((((x + (s16)*x_delta) << 6) + 0x20) & 0xffe0,
-                           (((y + (s16)*y_delta) << 6) + 0x20) & 0xffe0,
+    height = sample_terrain_surface_height((((x + *x_delta) << 6) + 0x20) & 0xffe0,
+                           (((y + *y_delta) << 6) + 0x20) & 0xffe0,
                            (s16)(actor->ground_height - 0x20));
     if (height >= 0x201) {
         return result;
@@ -1382,7 +1380,7 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
             set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
             tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+            if (tracked_entity == (s32)NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
             }
             action->unk_8C.address = update_volcano_turn_action;
@@ -1747,7 +1745,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         s32 value_bonus;
         u32 offset_index;
         u32 direction_bits;
-        u8 *x_offsets;
+        short *x_offsets;
         u32 object_flag;
         s32 global_flags;
         s16 spawn_height;
@@ -1755,26 +1753,26 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         s32 world_x;
         s16 *x_offset;
         s16 *y_offset;
-        E_80173A20_S_80173A20_2 *shadow;
-        E_80173A20_S_80173A20_4 *object;
+        ObjectNodeHeader *gray_sprite_node;
+        ActorRecord *object;
 
         if (!(sprite->flags & 0xE000)) {
             return;
         }
 
-        shadow = actor->unk_A4.address;
-        shadow->unk_1E |= 0x8000;
+        gray_sprite_node = (ObjectNodeHeader *)actor->unk_A4.address;
+        gray_sprite_node->flags |= 0x8000;
 
         global_flags = object_flag_block.flags;
         direction_bits = creature->facing >> 8;
         creature_height = creature->ground_height;
         object_flag_block.flags = global_flags | 0x8000;
 
-        x_offsets = (u8 *)dir_step_x;
-        offset_index = direction_bits & 0xE;
-        x_offset = (s16 *)(x_offsets + offset_index);
+        offset_index = (direction_bits >> 1) & 7;
+        x_offsets = dir_step_x;
+        x_offset = x_offsets + offset_index;
         world_x = ((sprite->tile_x + *x_offset) << 6) & 0xFFC0;
-        y_offset = (s16 *)((u8 *)dir_step_y + offset_index);
+        y_offset = &dir_step_y[offset_index];
         spawn_height = sample_terrain_surface_height(world_x,
             ((sprite->tile_y + *y_offset) << 6) & 0xFFC0,
             (s16)(creature_height - 0x20));
@@ -1784,7 +1782,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         }
 
         object_flag = (creature->flags1C) & ACTOR_PLAYER_SIDE;
-        object = create_actor_with_tile_flags(
+        object = (ActorRecord *)create_actor_with_tile_flags(
             object_flag != 0,
             (s16)(sprite->tile_x + (u16)*x_offset),
             (s16)(sprite->tile_y + (u16)*y_offset),
@@ -1792,13 +1790,13 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         func_80042640(object, 0x36);
 
         value_bonus = (creature->level * 2) + (generate_random_value() & 3);
-        value_total = object->unk_29 + value_bonus;
+        value_total = object->max_hp + value_bonus;
         object_value = value_total;
         if (value_total >= 0x100) {
             object_value = 0xFF;
         }
-        object->unk_28 = object_value;
-        object->unk_29 = object_value;
+        object->hp = object_value;
+        object->max_hp = object_value;
 
         spend_actor_mp(creature, 0x400);
         set_record_integer_tile_center(context, sprite->tile_x,
@@ -1978,7 +1976,7 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
  * Increments the 16-bit counter and, while its signed value is below nine, adds 0x100 to Y scale
  * and copies it to X scale. Advances sprite animation each update.
  */
-void update_growing_gray_sprite_effect(E_801742AC_S_80DE6AAC_1 *state, ObjectPosition *unused_position, SpriteFrameState *record) {
+void update_growing_gray_sprite_effect(GrowingGraySpriteBody *state, ObjectPosition *unused_position, SpriteFrameState *record) {
     u16 step;
     u16 field_value;
 
@@ -1995,10 +1993,10 @@ void update_growing_gray_sprite_effect(E_801742AC_S_80DE6AAC_1 *state, ObjectPos
 #include "shared/sprite_frame_state.h"
 
 /* Creates a growing gray sprite on the tile ahead and limits its height to the terrain surface. */
-void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin) {
+ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin) {
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    E_801742AC_S_80DE6AAC_1 *effect_state;
+    GrowingGraySpriteBody *effect_state;
     ObjectNodeHeader *effect;
 
     effect = allocate_flagged_object_node(0x212);
@@ -2006,7 +2004,7 @@ void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_pos
         effect_state = NODE_BODY(effect);
         effect->update_callback = update_growing_gray_sprite_effect;
         effect_state->counter = 0;
-        effect_state->unk_02 = (s16)((source->facing >> 9) & 7);
+        effect_state->direction = (s16)((source->facing >> 9) & 7);
         sprite = effect->sprite;
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
@@ -2026,9 +2024,9 @@ void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_pos
             s32 height_limit;
             s32 world_x;
 
-            direction_offset = effect_state->unk_02 * 2;
-            world_x = (s32)((tile_origin->tile_x + *(u16 *)((u8 *)dir_step_x + direction_offset)) << 0x10) >> 0xA;
-            world_y = (s32)((tile_origin->tile_y + *(u16 *)((u8 *)dir_step_y + direction_offset)) << 0x10) >> 0xA;
+            direction_offset = effect_state->direction;
+            world_x = (s32)((tile_origin->tile_x + (u16)dir_step_x[direction_offset]) << 0x10) >> 0xA;
+            world_y = (s32)((tile_origin->tile_y + (u16)dir_step_y[direction_offset]) << 0x10) >> 0xA;
             position->x.w.i = (s16)(world_x + 0x20);
             position->y.w.i = (s16)(world_y + 0x20);
             height_limit = sample_terrain_surface_height(world_x & 0xFFC0, world_y & 0xFFC0, (s16)(source->ground_height - 0x20)) << 0x10;
@@ -2064,7 +2062,7 @@ void display_formatted_actor_message(ActorRecord *record) {
  * Appends the entity display text to an unused buffer, expands the D_801745F8 message after it,
  * terminates the text, and displays it with fullwidth adjustment.
  */
-void display_entity_action_message(void *record) {
+void display_entity_action_message(ActorRecord *record) {
  u8 *original;
  u8 *current;
  u8 *cursor;

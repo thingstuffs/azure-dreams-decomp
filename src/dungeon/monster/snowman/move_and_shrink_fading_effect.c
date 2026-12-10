@@ -642,7 +642,7 @@ void update_snowman_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg
                 player = primary_actor_record;
                 entity_arg->facing = direction;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor_arg, context_arg, sprite_arg, snowman_spell_direction_frames, ((void *)update_snowman_behavior));
+                    begin_actor_spell_action(actor_arg, context_arg, sprite_arg, snowman_spell_direction_frames, update_snowman_behavior);
                     return;
                 }
             }
@@ -653,7 +653,7 @@ void update_snowman_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor_arg, context_arg, sprite_arg, snowman_spell_direction_frames, ((void *)update_snowman_behavior));
+            begin_actor_spell_action(actor_arg, context_arg, sprite_arg, snowman_spell_direction_frames, update_snowman_behavior);
             return;
         default:
             choose_snowman_move(actor_arg, context_arg, sprite_arg, entity_arg);
@@ -938,13 +938,13 @@ void choose_snowman_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1135,7 +1135,7 @@ void move_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         advance_status_timers(actor_value);
         if ((check_actor_floor_trap(check_value, actor_value) << 16) > 0) {
             do {
-                entity->unk_8C.word_ptr = ((void *)update_snowman_behavior);
+                entity->unk_8C.handler = update_snowman_behavior;
             } while (0);
             entity->height_offset.value = 0;
         }
@@ -1485,7 +1485,7 @@ case 2:
         effect_flags |= 0x80;
         offset_x = (s16)((rand() & 0x7F) - 0x40);
         offset_y = (s16)((rand() & 0x7F) - 0x40);
-        create_converging_fading_sprite((u8 *)actor - 0x20, 0, 0x00808080, effect_flags, offset_x, offset_y,
+        create_converging_fading_sprite(NODE_HEADER(actor), 0, 0x00808080, effect_flags, offset_x, offset_y,
                    (s16)((rand() & 0x7F) - 0x40));
         particle_index++;
     } while (particle_index < 5);
@@ -1671,7 +1671,7 @@ void advance_snowman_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spr
             s32 entity_ref;
 
             entity_ref = ((s32)g_dungeon_status.pending_display_owner);
-            if (entity_ref == (s32)((u8 *)actor - 0x20)) {
+            if (entity_ref == (s32)NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
             }
         }
@@ -2044,8 +2044,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                         play_sound_if_enabled(target_y);
 
                         angle = owner->facing;
-                        offset = (Resource10DirectionOffset *)((u8 *)&offsets +
-                            (((s16)angle >> 7) & 0x1C));
+                        offset = &offsets.entries[((s16)angle >> 9) & 7];
                         spawn_radial_particle_burst((s16)((s16)(position->x.w.i + (offset->x * 32))),(s16)((s16)(position->y.w.i +
                                   ((s32)(offset->y << 16) >> 11))),(s16)((s16)(position->z.w.i - 0x20)),(s16)(owner->flags14),
                             (s32)(s16)angle);
@@ -2102,8 +2101,7 @@ void begin_snowman_action_and_spend_turn(ActorRecord *action_state, ObjectPositi
             action_state->action_phase = 0;
             anim_state->frameTable = (snowman_attack_direction_frames);
             select_sprite_entry(anim_state,
-                          *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                            + (u8 *)((s32 *)snowman_attack_direction_frames)),
+                          snowman_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                           0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -2219,7 +2217,7 @@ s32 project_snowman_sprite_chain(void *initial_payload, ObjectPosition *position
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)snowman_sprite_vertex_y_offset)[0];
+        scratch->vertex_y_offset = snowman_sprite_vertex_y_offset;
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, position, entry, entry->depth_bias);
@@ -2470,7 +2468,7 @@ void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *pos
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        (*(s32 *)snowman_transition_sprite_source) = *(s32 *)&sprite->source;
+        snowman_transition_sprite_source[0] = sprite->source;
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));
@@ -2580,12 +2578,12 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
             SpriteFrameState *sprite;
 
             effect->update_callback = restore_snowman_scene_tint;
-            register_node(effect, ((u8 *)project_snowman_sprite_chain));
+            register_node(effect, project_snowman_sprite_chain);
             /* BYTES: This action stores and reloads the tint-restoration effect node as one word. */
             *(ObjectNodeHeader **)&transition->unk_A8 = effect;
             effect->position->x.v = position->x.v;
             effect->position->y.v = position->y.v;
-            (*(s16 *)snowman_sprite_vertex_y_offset) = -2;
+            snowman_sprite_vertex_y_offset = -2;
             effect->position->z.v = position->z.v;
             sprite = effect->sprite;
             object_data = sprite;
@@ -2601,7 +2599,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
 
                 resource_index = random_value % 3;
             }
-            select_record_entry_and_value(object_data, dungeon_resource_buffer + ((s32 *)snowman_cd_effect_resource_offsets)[resource_index], 0);
+            select_record_entry_and_value(object_data, dungeon_resource_buffer + snowman_cd_effect_resource_offsets[resource_index], 0);
         }
         record->flags |= 0x80;
         transition->action_timer = 0;
@@ -2632,7 +2630,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         if (transition->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, (*(void **)snowman_transition_sprite_source), (*(s16 *)snowman_sprite_vertex_y_offset), &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, snowman_transition_sprite_source[0], snowman_sprite_vertex_y_offset, &staged_spawn_count) == 0) {
             return;
         }
         transition->action_timer = 0x10;

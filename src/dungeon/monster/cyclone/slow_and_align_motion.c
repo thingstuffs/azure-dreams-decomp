@@ -110,7 +110,7 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
         {
 
             velocity_or_entity = ((s32)g_dungeon_status.pending_display_owner);
-            if (velocity_or_entity == (s32)((u8 *)entity - 0x20)) {
+            if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
             }
         }

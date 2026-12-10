@@ -75,11 +75,9 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         action->action_phase++;
         direction_y = dir_step_y;
         motion->velocity_x.v =
-            -*(s16 *)((u8 *)direction_x +
-              ((actor->facing >> 8) & 0xE)) << 18;
+            -direction_x[(actor->facing >> 9) & 7] << 18;
         motion->velocity_y.v =
-            -*(s16 *)((u8 *)direction_y +
-              ((actor->facing >> 8) & 0xE)) << 18;
+            -direction_y[(actor->facing >> 9) & 7] << 18;
         return;
     }
 
@@ -109,11 +107,9 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             direction_x = dir_step_x;
             direction_y = dir_step_y;
             motion->velocity_x.v =
-                *(s16 *)((u8 *)direction_x +
-                  ((actor->facing >> 8) & 0xE)) << 19;
+                direction_x[(actor->facing >> 9) & 7] << 19;
             motion->velocity_y.v =
-                *(s16 *)((u8 *)direction_y +
-                  ((actor->facing >> 8) & 0xE)) << 19;
+                direction_y[(actor->facing >> 9) & 7] << 19;
         }
 
         entity_kind = record->frame_index;

@@ -31,22 +31,13 @@ typedef struct S_80175A90_2 {
     u32 unk_1C;
 } S_80175A90_2;   /* prim in draw_randomized_shaded_polylines */
 
-typedef struct S_80175A90_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_80175A90_3;   /* arg0 in draw_randomized_shaded_polylines */
-
 #include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 
 /*
  * Projects six jittered red three-point lines plus a center line between two positions, and queues
  * them by depth.
  */
-void draw_randomized_shaded_polylines(S_80175A90_3 *start_pos, EntityRec *end_pos)
+void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition *end_pos)
 {
     GameWork *render_state = &g_game_work;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
@@ -72,16 +63,16 @@ void draw_randomized_shaded_polylines(S_80175A90_3 *start_pos, EntityRec *end_po
         prim->unk_1C = 0x55555555;
         prim->unk_07 |= 2;
 
-        scratch->vertices[0].vx = start_pos->unk_02;
-        scratch->vertices[0].vy = start_pos->unk_06;
-        scratch->vertices[0].vz = start_pos->unk_0A;
+        scratch->vertices[0].vx = start_pos->x.w.i;
+        scratch->vertices[0].vy = start_pos->y.w.i;
+        scratch->vertices[0].vz = start_pos->z.w.i;
 
         scratch->vertices[1].vx =
-            (((s16)start_pos->unk_02) + end_pos->x.w.i) / 2;
+            (start_pos->x.w.i + end_pos->x.w.i) / 2;
         scratch->vertices[1].vy =
-            (((s16)start_pos->unk_06) + end_pos->y.w.i) / 2;
+            (start_pos->y.w.i + end_pos->y.w.i) / 2;
         scratch->vertices[1].vz =
-            (((s16)start_pos->unk_0A) + end_pos->z.w.i) / 2;
+            (start_pos->z.w.i + end_pos->z.w.i) / 2;
 
         scratch->vertices[2].vx = end_pos->x.w.i;
         scratch->vertices[2].vy = end_pos->y.w.i;

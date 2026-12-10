@@ -387,7 +387,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
                 player = primary_actor_record;
                 actor_data->facing = facing;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, position, object, griffon_frame_set_4, ((void *)update_griffon_actor_behavior));
+                    begin_actor_spell_action(actor, position, object, griffon_frame_set_4, update_griffon_actor_behavior);
                     return;
                 }
             }
@@ -399,7 +399,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
             case 0:
             case 1:
             case 2:
-                begin_actor_spell_action(actor, position, object, griffon_frame_set_4, ((void *)update_griffon_actor_behavior));
+                begin_actor_spell_action(actor, position, object, griffon_frame_set_4, update_griffon_actor_behavior);
                 return;
 
             default:
@@ -1549,10 +1549,10 @@ void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition 
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.byte_ptr = ((void *)update_griffon_actor_behavior);
+        action->unk_8C.handler = update_griffon_actor_behavior;
     }
 }
 
@@ -1908,7 +1908,7 @@ s32 project_griffon_sprite_chain(void *initial_payload, ObjectPosition *entry_da
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)griffon_sprite_vertex_y_offset)[0];
+        scratch->vertex_y_offset = griffon_sprite_vertex_y_offset[0];
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
@@ -2008,7 +2008,7 @@ void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectP
 }
 
 /* Creates a black sprite effect at the supplied position with a 45-tick lifetime. */
-void create_black_sprite_effect(M2C_UNK unused, ObjectPosition *source_pos, void *unused_context) {
+void create_black_sprite_effect(ActorRecord *unused, ObjectPosition *source_pos, SpriteFrameState *unused_context) {
     ObjectNodeHeader *effect_node;
     void *node_storage;
     PositionedSpriteEffectBody *effect;
@@ -2065,7 +2065,7 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        *(void **)griffon_transition_sprite_source = input->source;
+        griffon_transition_sprite_source[0] = input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));
@@ -2120,7 +2120,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
 
     case 2:
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        mode = ((u8 *)((void * *)griffon_transition_sprite_source))[-4];
+        mode = ((u8 *)griffon_transition_sprite_source)[-4];
         angle = actor->facing;
         if ((mode == 0) || (direction != 2)) {
             if (direction == 2) {
@@ -2129,7 +2129,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)((void * *)griffon_cd_effect_resource_offsets) - 8, (u8 *)((void * *)griffon_transition_sprite_source) - 4, 1);
+        run_cd_image_commands((u8 *)griffon_cd_effect_resource_offsets - 8, (u8 *)griffon_transition_sprite_source - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2178,13 +2178,13 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
                 return;
             }
             effect_node->update_callback = finish_griffon_effect_and_tint;
-            register_node(effect_node, ((u8 *)project_griffon_sprite_chain));
+            register_node(effect_node, project_griffon_sprite_chain);
             color = 0x00808080;
             effect_state->unk_AC.address = effect_node;
             effect_node->position->x.v = position->x.v;
             effect_node->position->y.v = position->y.v;
             effect_node->position->z.v =
-                (pos_z = position->z.v, ((s16 *)griffon_sprite_vertex_y_offset)[0] = 5, pos_z);
+                (pos_z = position->z.v, griffon_sprite_vertex_y_offset[0] = 5, pos_z);
             effect_sprite = effect_node->sprite;
             effect_sprite->scale_y = 0x1000;
             effect_sprite->scale_x = 0x1000;
@@ -2193,7 +2193,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             if (variant < 0) {
                 variant = rand() % 3;
             }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + (s32)((void * *)griffon_cd_effect_resource_offsets)[variant], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + griffon_cd_effect_resource_offsets[variant], 0);
             entity->flags |= 0x80;
             effect_state->action_timer = 0;
             effect_state->action_phase++;
@@ -2210,7 +2210,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
                 effect_state->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-                unlink_entity_node(actor);
+                unlink_entity_node((struct EntityLinkNode *)actor);
                 effect_node = NODE_HEADER(actor);
                 effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
                     | 0x80000000UL);
@@ -2222,14 +2222,14 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
         }
 
         {
-            if (create_status_linked_render_effect(position, ((void * *)griffon_transition_sprite_source)[0], ((s16 *)griffon_sprite_vertex_y_offset)[0], ((s32 *)&staged_spawn_count)) == 0) {
+            if (create_status_linked_render_effect(position, griffon_transition_sprite_source[0], griffon_sprite_vertex_y_offset[0], ((s32 *)&staged_spawn_count)) == 0) {
                 return;
             }
             effect_state->action_timer = 0x10;
             effect_state->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node(actor);
+            unlink_entity_node((struct EntityLinkNode *)actor);
             effect_node = NODE_HEADER(actor);
             effect_node->update_callback =
                 (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);

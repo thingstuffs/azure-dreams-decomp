@@ -46,7 +46,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 {
     s32 kind;
     ActorRecord *actor_state;
-    void *body;
+    ActorRecord *body;
     ObjectNodeHeader *created;
     ObjectPosition *position;
     SpriteFrameState *monster;
@@ -65,7 +65,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
     actor_state = 0;
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (created != 0) {
-        body = created + 1;
+        body = NODE_BODY(created);
         actor_state = body;
         created->update_callback = &D_8014CB40;
         actor_state->species = MONSTER_MANDARA;
@@ -76,7 +76,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         monster = created->sprite;
         kind = spawn_flags & 3;
         monster->tile_y = tile_y;
-        actor = (ActorRecord *)body;
+        actor = body;
         monster->frameTable = &mandara_slot_a_direction_frames;
         monster->tile_x = tile_x;
 

@@ -20,6 +20,14 @@ typedef struct {
     u8 flags;
 } BarongItemDescriptor;
 
+/* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets
+ * the count and installs tick_effect_scale_ramp, which counts it down while it grows and then shrinks the
+ * sprite. */
+typedef struct BarongScaleRampBody {
+    u8 pad_00[0x2];
+    u16 count;
+} BarongScaleRampBody;
+
 /* Motion payload of Barong's tossed item node (allocation flags 0x12).
  * The initializer and terrain updater agree on the direction, item bytes,
  * tile coordinates, velocity and vertical acceleration. This is the observed
@@ -58,7 +66,7 @@ extern u8 barong_direction_frames[];
 
 void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_motion_and_grow_sprite(void *motion, void *position, SpriteFrameState *sprite);
+void update_motion_and_grow_sprite(void *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 
@@ -74,7 +82,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
 
 /* Callback entry points. */
 struct S_801747F0_1;
-void update_tossed_item_motion(TossedItemMotionBody *motion, struct S_801747F0_1 *position, SpriteFrameState *object);
+void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *object);
 
 void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor);
 

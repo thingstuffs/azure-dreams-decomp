@@ -95,7 +95,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             } else {
                 sprite_arg->flags &= 0xFFFE;
             }
-            apply_monster_koyaw_data(actor_base->flags1C, ((void *)sprite_arg) + 0xC);
+            apply_monster_koyaw_data(actor_base->flags1C, &sprite_arg->color.c.r);
             if (!(actor_base->flags1C & 0x20)) {
                 if (!(sprite_arg->flags & 0x40)) {
                     advance_sprite_animation_and_textures(sprite_arg);

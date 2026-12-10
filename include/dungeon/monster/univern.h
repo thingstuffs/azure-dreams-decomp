@@ -69,24 +69,6 @@ typedef struct R17_80173614_S_func_80C17E14_2 {
     u8 unk_25;
 } R17_80173614_S_func_80C17E14_2;
 
-struct R17_801738E0_GlobalStruct {
-    u16 unk0;
-    u16 flags;
-    u8 unk4[6];
-    u16 counter;
-};
-typedef struct R17_80173F10_S_80173ED8_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-    u8 pad_9C[0xC];
-    s16 unk_A8;
-} R17_80173F10_S_80173ED8_0;
-typedef struct R17_80173F10_S_80173ED8_5 {
-    u8 pad_00[0x58];
-    void * unk_58;
-} R17_80173F10_S_80173ED8_5;
 
 
 
@@ -105,9 +87,9 @@ void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
-s32 check_directional_move_and_terrain();
+s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 struct Ent *prepare_directional_attack();
-u32 check_entity_interaction_compatibility();
+u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
@@ -115,12 +97,12 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
 #include "dungeon/effect/sprite.h"
-void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
-s32 get_tile_chebyshev_distance();
+s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 extern u8 univern_frame_set[];

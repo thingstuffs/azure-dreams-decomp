@@ -20,9 +20,9 @@ void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_
     s32 match_y = tile_y;
     ActorRecord *head = node;
     ActorRecord *actor = head;
-    void *owner;
+    SpriteFrameState *sprite;
 
-    owner = NODE_HEADER(head)->sprite;
+    sprite = NODE_HEADER(head)->sprite;
     node = NODE_BODY(actor->next_actor_header);
     while (node != head) {
         SpriteFrameState *tile = NODE_HEADER(node)->sprite;
@@ -37,7 +37,7 @@ void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_
             actor->accuracy = 0x7C;
             actor->attack_bonus =
                 ((s32)(actor->current_attack * 3) >> 1);
-            prepare_directional_attack(actor, owner,
+            prepare_directional_attack(actor, sprite,
                           actor->facing, 1, 0);
         }
         node = NODE_BODY(node->next_actor_header);

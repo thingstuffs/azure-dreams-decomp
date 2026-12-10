@@ -39,18 +39,17 @@ struct EntityLinkNode;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-typedef struct {
-    u8 pad_00[0x40];
-    ActorRecord *actor;
-} CB_8017087C_Body;
-
-typedef struct CB_80170920_S_80170920_0 {
+/* Body of the expanding effect node made by the block item effect: the phase, timer and duration that
+ * expand_then_shrink_effect runs, and the owner actor stored by initialize_block_sprite_copy. */
+typedef struct ExpandShrinkEffectBody {
     u8 pad_00[0x1C];
-    s16 unk_1C;
+    s16 phase;
     u8 pad_1E[0x6];
-    s16 unk_24;
-    s16 unk_26;
-} CB_80170920_S_80170920_0;
+    s16 timer;
+    s16 duration;
+    u8 pad_28[0x18];
+    ActorRecord *actor;
+} ExpandShrinkEffectBody;
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -89,15 +88,6 @@ typedef struct CB_80170920_S_80170920_0 {
 /* Advance the action dispatcher and select the actor's next movement or animation state. */
 
 
-typedef struct CB_80171590_S_80171590_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} CB_80171590_S_80171590_1;
 
 
 
@@ -163,12 +153,6 @@ typedef struct CB_80171590_S_80171590_1 {
 
 
 
-
-typedef struct CB_80172BCC_S_func_80C953CC_6 {
-    u8 pad_00[0x24];
-    s16 unk_24;
-    s16 unk_26;
-} CB_80172BCC_S_func_80C953CC_6;
 
 typedef struct CB_80172BCC_Copy12 {
     u8 bytes[12];
@@ -327,7 +311,7 @@ extern u8 block_frame_set_1[];
 extern u8 block_status_frames[];
 extern s32 block_image_commands;
 extern s16 D_80175314;
-extern u8 block_cd_effect_resource_offsets[];
+extern s32 block_cd_effect_resource_offsets[];
 extern u8 block_rotated_effect_sprite_source_template[12];
 extern u8 block_radial_band_sprite_source_template[12];
 extern ActorActionHandler block_callbacks[];
@@ -385,7 +369,7 @@ extern void * create_status_linked_render_effect(struct ObjectPosition *source_p
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-void expand_then_shrink_effect(void *effect, ObjectPosition *unused, SpriteFrameState *visual);
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -414,10 +398,10 @@ void finish_block_terrain_move(ActorRecord *state, ObjectPosition *position, Spr
 void resume_actor_after_spinning_fall(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void resume_actor_after_fade(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *primitive);
-void create_randomized_rotated_effect(void *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale);
 struct RadialBandSegment;
+void create_randomized_rotated_effect(struct RadialBandSegment *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale);
 void project_visible_effect_quad(struct RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 project_linked_effect_quads(void *point, ObjectPosition *position, SpriteFrameState *color);
+s32 project_linked_effect_quads(struct RadialBandSegment *segment, ObjectPosition *position, SpriteFrameState *sprite);
 void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
 void create_radial_effect_bands(ActorRecord *owner, struct ObjectPosition *origin, SpriteFrameState *sprite);
 void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);

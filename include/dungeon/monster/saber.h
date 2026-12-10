@@ -74,8 +74,6 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
 
 
 void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor);
-void move_toward_sprite_tile_and_complete(void *action, void *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_tile_movement(void *action, void *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *check_arg, ActorRecord *actor_arg);

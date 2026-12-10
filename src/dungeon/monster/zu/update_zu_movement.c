@@ -719,11 +719,11 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                     SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
                     s32 offset_index =
-                        ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
+                        (actor_data->approach_direction + ((s16)target_facing >> 9)) & 7;
                     target_x = target_position->tile_x +
-                        *(u16 *)((u8 *)dir_step_x + offset_index);
+                        (u16)dir_step_x[offset_index];
                     target_y = target_position->tile_y +
-                        *(u16 *)((u8 *)dir_step_y + offset_index);
+                        (u16)dir_step_y[offset_index];
                 }
 
                 if (position_data->tile_x == (u16)target_x &&
@@ -828,13 +828,13 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags(
@@ -1663,9 +1663,9 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
     s32 motion_value;
     s32 is_low_state;
 
-    direction_offset = (object_data->movement_facing >> 8) & 0xE;
-    direction_x = *(s16 *)(((u8 *)dir_step_x) + direction_offset);
-    direction_y = *(s16 *)(((u8 *)dir_step_y) + direction_offset);
+    direction_offset = (object_data->movement_facing >> 9) & 7;
+    direction_x = dir_step_x[direction_offset];
+    direction_y = dir_step_y[direction_offset];
     motion_step = 0xC000;
     motion_value = (motion_data->velocity_z.v) + motion_step;
     motion_data->velocity_z.v = motion_value;
@@ -2127,7 +2127,7 @@ void finish_zu_thrown_travel(ActorRecord *body, ObjectPosition *position, Sprite
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 interpolate_actor_to_terrain_tile();
+extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 /* Interpolate the actor toward its terrain tile; once the move finishes, return control to update_zu_behavior. */
 void finish_zu_terrain_move(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
     if (interpolate_actor_to_terrain_tile(state, action, source, target) != 0) {

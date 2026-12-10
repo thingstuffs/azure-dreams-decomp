@@ -18,22 +18,6 @@
 #include "dungeon/effect/screen.h"
 
 
-typedef struct S_80173D78_2 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    u32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    union { s32 i; void * p; } unk_60;   /* accessed as both */
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x1A];
-    s16 unk_88;
-} S_80173D78_2;   /* arg3 in update_actor_target_effect_action */
 
 
 
@@ -48,13 +32,13 @@ extern u8 manoeva_transform_refused_lead_text[];
 void unlink_entity_node();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void *find_eligible_actor_at_tile_and_height();
+void *find_eligible_actor_at_tile_and_height(void *, s32, s32, s16);
 void update_actor_status_and_mp();
 
 /* Updates target selection, effect creation, and the sprite fade-out sequence. */
 /* Selects an actor or item on the tile ahead, creates Manoeva's replacement, then fades the old sprite and
  * transfers state. */
-void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, S_80173D78_2 *actor)
+void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *target;
     void *effect;
@@ -110,15 +94,15 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             return;
         }
 
-        direction_offset = ((u16)actor->unk_2A >> 8) & 0xE;
+        direction_offset = ((u16)actor->facing >> 8) & 0xE;
         target_x = sprite->tile_x + (u16)dir_step_x[direction_offset >> 1];
         target_y = sprite->tile_y + (u16)dir_step_y[direction_offset >> 1];
-        actor->unk_60.i = 0;
+        actor->target = 0;
 
         if (body->unk_AC.parts.mode == 0) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
-                                   actor->unk_88);
-            actor->unk_60.p = target;
+                                   actor->ground_height);
+            actor->target = target;
             if (target != 0) {
                 state = target->species;
                 if (((u32)(state - 1) >= 0x2DU) || (state == 0x1E)) {
@@ -132,34 +116,35 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
                                     expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
                     play_sound_if_enabled(0x506);
-                    actor->unk_60.i = 0;
+                    actor->target = 0;
                 }
             }
         }
 
         if (body->unk_AC.parts.mode < 2U) {
-            if (actor->unk_60.i == 0) {
+            if (actor->target == 0) {
                 tile_index = find_floor_item_at_world_position((s16)target_x, (s16)target_y,
-                                     actor->unk_88);
+                                     actor->ground_height);
                 if (tile_index >= 0) {
-                    actor->unk_60.i = tile_index + 1;
+                    /* With no actor ahead, the target word holds the floor item's index plus one. */
+                    *(s32 *)&actor->target = tile_index + 1;
                 }
             }
         }
 
-        if (actor->unk_60.i == 0) {
+        if (actor->target == 0) {
 
             update_actor_status_and_mp(actor);
             body->unk_8C.address = &update_manoeva_behavior;
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-            actor->unk_1C &= 0xEFFFFFFF;
+            actor->flags1C &= 0xEFFFFFFF;
             return;
         }
 
         body->action_phase = body->action_phase + 1;
     case 2:
-        map_flags = actor->unk_14;
+        map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = 0x3000;
@@ -168,7 +153,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
-        actor->unk_1C |= 0x10000;
+        actor->flags1C |= 0x10000;
         effect = spawn_manoeva_from_record(body, context, sprite, (Rec_D_80082E80 *)actor);
         body->unk_A4.address = effect;
         if (effect != 0) {
@@ -186,7 +171,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             return;
         }
 
-        map_flags = actor->unk_14;
+        map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = 0x3000;
@@ -194,7 +179,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             tile_mask = 0x300;
         }
         cycle_map_cell_flags(sound_x, sound_y, tile_mask);
-        actor->unk_1C &= 0xFFFEFFFF;
+        actor->flags1C &= 0xFFFEFFFF;
         return;
 
     case 3:
@@ -236,9 +221,9 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             body->unk_8C.address = &transfer_linked_object_state;
             g_dungeon_status.activity_counts.parts.pending_action_count =
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-            actor->unk_6D = 0;
-            actor->unk_1C &= 0xEFFFFFFF;
-            actor->unk_46 &= 0x7FFF;
+            actor->pending_turn_updates = 0;
+            actor->flags1C &= 0xEFFFFFFF;
+            actor->action_flags &= 0x7FFF;
         }
     }
 }

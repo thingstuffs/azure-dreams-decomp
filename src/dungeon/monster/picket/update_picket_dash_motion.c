@@ -18,9 +18,7 @@
 void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *grid_pos, ActorRecord *entity) {
     s16 *direction_y;
     s32 velocity_y;
-    s32 decel_offset;
     s32 direction;
-    s32 launch_offset;
     s32 velocity_x;
     s32 biased_velocity_x;
     s32 biased_velocity_y;
@@ -42,9 +40,8 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
     case 0:
         apply_clamped_actor_value_delta(entity);
         directions_x = dir_step_x;
-        launch_offset = direction * 2;
         motion->velocity_x.v =
-            *(s16 *)((u8 *)directions_x + launch_offset) << 0x12;
+            directions_x[direction] << 0x12;
         motion->velocity_y.v =
             dir_step_y[direction] << 0x12;
         action->action_phase++;
@@ -80,10 +77,9 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
                         /* fall through */
     case 1:
         directions_x = dir_step_x;
-        decel_offset = direction * 2;
-        direction_y = (s16 *)((u8 *)dir_step_y + decel_offset);
+        direction_y = dir_step_y + direction;
         motion->velocity_x.v -=
-            *(s16 *)((u8 *)directions_x + decel_offset) << 0xE;
+            directions_x[direction] << 0xE;
         motion->velocity_y.v -= *direction_y << 0xE;
 
         if (action->action_timer != 0) {
@@ -119,7 +115,7 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
         set_record_integer_tile_center(motion, grid_pos->tile_x, grid_pos->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         action->unk_8C.handler = update_picket_behavior;

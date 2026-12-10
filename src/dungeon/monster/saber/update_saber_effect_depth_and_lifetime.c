@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "slus.h"
 #include "sdk/libgte.h"
@@ -22,7 +21,7 @@ extern s8 view_direction_depth_biases[8];
 
 /* Adjusts a Saber effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
-void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state, MovingPosition *position, Rec_D_80082E80 *result)
+void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state, MovingPosition *position, SpriteFrameState *sprite)
 {
     DepthProjectionWork work;
     s16 ticks_left;
@@ -46,9 +45,9 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state,
     angle_bias = &view_direction_depth_biases[
         ((*(s16 *)(angle_page + 0x3228) +
           state->facing + 0x100) >> 9) & 7];
-    result->unk_06 = position_value - reference_value - *angle_bias * 2;
+    sprite->depth_bias = position_value - reference_value - *angle_bias * 2;
 
-    advance_sprite_animation_and_textures(result);
+    advance_sprite_animation_and_textures(sprite);
     ticks_left = state->ticks_remaining - 1;
     state->ticks_remaining = ticks_left;
     if ((ticks_left << 16) <= 0) {

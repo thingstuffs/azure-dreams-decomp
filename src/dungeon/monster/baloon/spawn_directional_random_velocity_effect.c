@@ -15,7 +15,7 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
 {
     ObjectNodeHeader *node;
     DirectionalRandomVelocityEffectBody *sprite;
-    s16 *direction_step;
+    ActorDirectionStep *direction_step;
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
@@ -28,9 +28,9 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         node->position->z.w.i =
             source->position->z.w.i - 0x58;
 
-        direction_step = (s16 *)((u8 *)actor_direction_step_pairs + (((u32)angle >> 7) & 0x1C));
-        node->position->x.w.i += direction_step[0] * 0x12;
-        node->position->y.w.i += direction_step[1] * 0x12;
+        direction_step = &actor_direction_step_pairs[((u32)angle >> 9) & 7];
+        node->position->x.w.i += direction_step->x * 0x12;
+        node->position->y.w.i += direction_step->y * 0x12;
 
         node->sprite->depth_bias = 6;
         node->position->velocity_x.v =
@@ -41,9 +41,9 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
             ((rand() & 0x7FFF) - 0x4000) * 0x10;
 
         node->position->velocity_x.v +=
-            direction_step[0] * 0x1C0000;
+            direction_step->x * 0x1C0000;
         node->position->velocity_y.v +=
-            direction_step[1] * 0x1C0000;
+            direction_step->y * 0x1C0000;
 
         sprite = NODE_BODY(node);
         sprite->angle = angle;

@@ -40,7 +40,7 @@ void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, 
 {
     SpriteFrameState *part;
     ObjectPosition *copy;
-    CB_8017087C_Body *body;
+    ExpandShrinkEffectBody *body;
 
     body = NODE_BODY(object);
     body->actor = owner;
@@ -65,15 +65,15 @@ void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, 
 
 
 /* Expands and brightens the rotating effect, then shrinks and fades it until its timer expires. */
-void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteFrameState *visual_arg)
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect_arg, ObjectPosition *unused, SpriteFrameState *visual_arg)
 {
     SpriteFrameState *visual = visual_arg;
-    CB_80170920_S_80170920_0 *effect = effect_arg;
+    ExpandShrinkEffectBody *effect = effect_arg;
     s16 state;
     s32 fade_brightness;
     u8 brightness;
 
-    state = effect->unk_1C;
+    state = effect->phase;
     switch (state) {
     case 0:
         visual->scale_x += 0x258;
@@ -85,22 +85,22 @@ void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteF
         if (visual->scale_x < 0x1770) {
             break;
         }
-        effect->unk_1C++;
+        effect->phase++;
         break;
     case 1:
         visual->tpage_abr = 0x20;
         visual->color.c.b = 0x50;
         visual->color.c.g = 0x50;
         visual->color.c.r = 0x50;
-        effect->unk_1C++;
+        effect->phase++;
         break;
     case 2:
         visual->tpage_abr = 0x60;
-        effect->unk_24--;
+        effect->timer--;
         visual->scale_x -= 0x190;
         visual->scale_y -= 0x190;
-        fade_brightness = (effect->unk_24 << 7) /
-                   effect->unk_26;
+        fade_brightness = (effect->timer << 7) /
+                   effect->duration;
         visual->color.c.b = fade_brightness;
         visual->color.c.g = fade_brightness;
         visual->color.c.r = fade_brightness;
@@ -108,7 +108,7 @@ void expand_then_shrink_effect(void *effect_arg, ObjectPosition *unused, SpriteF
     }
 
     visual->angle_z += 0x190;
-    if (effect->unk_24 <= 0) {
+    if (effect->timer <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -252,7 +252,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
             monster->flags |= 0x7000;
         }
 
-        apply_monster_koyaw_data(actor->flags1C, (u8 *)monster + 0xC);
+        apply_monster_koyaw_data(actor->flags1C, &monster->color.c.r);
     } else {
         if (monster_flags & 0x0800) {
             monster->flags = monster_flags & 0x8FFF;
@@ -449,7 +449,7 @@ void advance_actor_stored_path(ActorRecord *motion, ObjectPosition *update_param
         return;
     }
 
-    if (((CB_80171590_S_80171590_1 *)entity)->unk_2C != block_frame_set_2) {
+    if (entity->frameTable != block_frame_set_2) {
         entity->frameTable = block_frame_set_2;
         select_sprite_entry(
             entity,
@@ -563,7 +563,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
             current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
             blocker = (EntityRec *)current_angle;
             if (blocker != 0) {
-                SpriteFrameState *blocker_owner = ((ObjectNodeHeader *)blocker - 1)->sprite;
+                SpriteFrameState *blocker_owner = NODE_HEADER(blocker)->sprite;
                 s16 target_angle = (s16)get_rounded_facing_and_rounding_flag(
                     position_data->tile_x, position_data->tile_y,
                     blocker_owner->tile_x, blocker_owner->tile_y,
@@ -702,13 +702,13 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                short *x_step;
 
-                x_step = (u8 *)dir_step_x;
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags(
@@ -1239,14 +1239,14 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         work->action_phase++;
         effect = allocate_flagged_object_node(0x212);
         if (effect != 0) {
-            CB_80172BCC_S_func_80C953CC_6 *transform;
+            ExpandShrinkEffectBody *transform;
             ObjectPosition *node;
             SpriteFrameState *model;
 
             initialize_block_sprite_copy(effect, work, position);
-            transform = (CB_80172BCC_S_func_80C953CC_6 *)((u8 *)effect + 0x20);
-            transform->unk_24 = 10;
-            transform->unk_26 = 10;
+            transform = NODE_BODY(effect);
+            transform->timer = 10;
+            transform->duration = 10;
             node = effect->position;
             effect->update_callback = expand_then_shrink_effect;
             node->z.w.i -= 0x1E;
@@ -1743,7 +1743,7 @@ void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unu
 
 /* Creates a small gray fading sprite at the source position with the supplied scale and randomized
  * rotation. */
-void create_randomized_rotated_effect(void *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale)
+void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale)
 {
     ObjectNodeHeader * effect;
     TimedPrimitiveFade *effect_part;
@@ -1910,15 +1910,15 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
 }
 
 /* Traverses linked effect nodes and projects each node's visible quad into render packets. */
-s32 project_linked_effect_quads(void *point, ObjectPosition *position, SpriteFrameState *color) {
+s32 project_linked_effect_quads(RadialBandSegment *segment, ObjectPosition *position, SpriteFrameState *sprite) {
  ObjectNodeHeader *next;
  for (;;) {
-  project_visible_effect_quad(point,position,color,0);
-  next=NODE_HEADER(point)->chain_next;
-  point=NODE_BODY(next);
+  project_visible_effect_quad(segment,position,sprite,0);
+  next=NODE_HEADER(segment)->chain_next;
+  segment=NODE_BODY(next);
   if(next==0) break;
   position=next->position;
-  color=next->sprite;
+  sprite=next->sprite;
  }
  return 0;
 }
@@ -2398,7 +2398,7 @@ void replace_actor_with_faded_effect(ActorRecord *state, ObjectPosition *positio
         if ((effect_type << 0x10) < 0) {
             effect_index = rand() % 3;
         }
-        effect_data = (*((s32 *)&block_cd_effect_resource_offsets + (s16) effect_index) + dungeon_resource_buffer);
+        effect_data = (block_cd_effect_resource_offsets[(s16) effect_index] + dungeon_resource_buffer);
         select_record_entry_and_value(render_obj, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
         state->action_timer = 0U;

@@ -7,6 +7,7 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
+#include "dungeon/monster/beldo_large/encounter_camera.h"
 
 
 
@@ -23,7 +24,7 @@ void create_encounter_camera_controller(void) {
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
-        (*(s16 *)((u8 *)object + 0x38)) = 0;
+        ((EncounterCameraBody *)NODE_BODY(object))->timer = 0;
         object->update_callback = &D_801717A8;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;

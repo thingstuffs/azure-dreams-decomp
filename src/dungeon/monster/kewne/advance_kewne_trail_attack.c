@@ -113,10 +113,10 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             }
             directions_x = dir_step_x;
-            direction_offset = (actor->facing >> 8) & 0xE;
-            direction_x_ptr = (s16 *)(direction_offset + (u8 *)directions_x);
+            direction_offset = (actor->facing >> 9) & 7;
+            direction_x_ptr = &directions_x[direction_offset];
             directions_y = dir_step_y;
-            direction_y_ptr = (s16 *)(direction_offset + (u8 *)directions_y);
+            direction_y_ptr = &directions_y[direction_offset];
             direction_x_2 = *direction_x_ptr;
             arc = *direction_y_ptr;
             step_x = direction_x_2 << 16;
@@ -135,13 +135,11 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
                 kewne_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
 
-            velocity_x = -*(s16 *)((u8 *)directions_x +
-                ((actor->facing >> 8) & 0xE)) << 18;
+            velocity_x = -directions_x[(actor->facing >> 9) & 7] << 18;
             velocity_x += velocity_x >> 2;
             motion->velocity_x.v = velocity_x;
 
-            velocity_y = -*(s16 *)((u8 *)directions_y +
-                ((actor->facing >> 8) & 0xE)) << 18;
+            velocity_y = -directions_y[(actor->facing >> 9) & 7] << 18;
             velocity_y += velocity_y >> 2;
             motion->velocity_y.v = velocity_y;
             (*(s32 *)&action->unk_A8) = motion->velocity_x.v / 24;

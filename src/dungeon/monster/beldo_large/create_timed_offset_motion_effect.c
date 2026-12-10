@@ -6,38 +6,21 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "dungeon/monster/beldo_large.h"
-
-typedef struct S_80170D2C_0 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-    u8 pad_1A[0x2];
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u8 pad_22[0x3A];
-    s32 unk_5C;
-    s32 unk_60;
-    s32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    s32 unk_70;
-} S_80170D2C_0;   /* work in create_timed_offset_motion_effect */
-
-
+#include "dungeon/monster/beldo_large/timed_offset_motion.h"
 
 
 /* Create an offset object and initialize its motion and render data. */
 void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
     s32 fixed_value;
     ObjectNodeHeader *obj;
-    S_80170D2C_0 *work;
+    TimedOffsetMotionBody *work;
     ObjectPosition *prim;
     SpriteFrameState *packet;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        work->unk_18 = duration;
+        work->timer = duration;
         obj->update_callback = D_80170BB0;
         register_node(obj, project_sprite_chain);
         packet = obj->sprite;
@@ -51,16 +34,16 @@ void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s
         (prim->x).w.i += (offset_x);
         (prim->y).w.i += (offset_y);
         (prim->z).w.i += (offset_z);
-        work->unk_1C = view_reference_entity.x.w.i;
+        work->target_x = view_reference_entity.x.w.i;
         fixed_value = (u16)view_reference_entity.y.w.i;
-        work->unk_1E = fixed_value;
-        work->unk_20 = view_reference_entity.z.w.i;
-        work->unk_5C = (-(offset_x << 16) / (duration / 8)) / 2;
-        work->unk_60 = (-(offset_y << 16) / (duration / 8)) / 2;
-        work->unk_64 = (-(offset_z << 16) / (duration / 8)) / 2;
-        work->unk_68 = (-(offset_x << 16) / (duration / 8)) / 4;
-        work->unk_6C = (-(offset_y << 16) / (duration / 8)) / 4;
-        work->unk_70 = (-(offset_z << 16) / (duration / 8)) / 4;
+        work->target_y = fixed_value;
+        work->target_z = view_reference_entity.z.w.i;
+        work->velocity_x = (-(offset_x << 16) / (duration / 8)) / 2;
+        work->velocity_y = (-(offset_y << 16) / (duration / 8)) / 2;
+        work->velocity_z = (-(offset_z << 16) / (duration / 8)) / 2;
+        work->acceleration_x = (-(offset_x << 16) / (duration / 8)) / 4;
+        work->acceleration_y = (-(offset_y << 16) / (duration / 8)) / 4;
+        work->acceleration_z = (-(offset_z << 16) / (duration / 8)) / 4;
         packet = obj->sprite;
         packet->scale_y = 0x1000;
         packet->scale_x = 0x1000;

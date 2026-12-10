@@ -167,12 +167,12 @@ s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *posi
 void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 check_movement_clearance_and_height();
+s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 struct Ent *prepare_directional_attack();
-u32 check_entity_interaction_compatibility();
+u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -182,16 +182,16 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 s32 resolve_record_orientation_or_fallback();
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
-void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
-s32 get_tile_chebyshev_distance();
+s32 get_tile_chebyshev_distance(void *, void *);
 
-s32 update_actor_transform_from_parent();
-s32 interpolate_actor_to_terrain_tile();
+s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 s32 rsin(s32);
 s32 rcos(s32);
 void func_80065770();
@@ -206,7 +206,7 @@ void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 s32 RotAverage4();
 struct MATRIX *RotMatrix(void *, void *);
-void unlink_node();
+void unlink_node(ObjectNodeHeader *);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
@@ -223,12 +223,12 @@ extern u8 arachne_hop_start_direction_frames[];
 extern u8 arachne_hop_direction_frames[];
 extern u8 arachne_landing_direction_frames[];
 extern u8 arachne_wake_and_fade_direction_frames[];
-extern u8 arachne_sprite_vertex_y_offset[];
-extern u8 arachne_transition_sprite_source[];
+extern s16 arachne_sprite_vertex_y_offset;
+extern void *arachne_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u8 arachne_image_commands[];
-extern u8 arachne_transition_effect_offsets[];
+extern s32 arachne_transition_effect_offsets[];
 extern u8 arachne_image_load_done[];
 extern u8 arachne_effect_load_done[];
 void *spawn_arachne_slot_g(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
@@ -262,7 +262,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
 s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias);
 s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *data);
-void count_down_lifetime_and_flag_removal(void *record_data);
+void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment);
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *tint);
 void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_context);
 void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *other);

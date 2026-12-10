@@ -16,20 +16,7 @@
 extern u8 encounter_overlay_work[];
 
 
-typedef struct S_8016FC4C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_8016FC4C_2;
 
-typedef struct S_8016FC4C_4 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_8016FC4C_4;
-
-typedef struct S_8016FC4C_7 {
-    s16 unk_00;
-    s16 unk_02;
-} S_8016FC4C_7;   /* (u8 *)table_ptr in advance_encounter_actor_effect_phase */
 
 typedef struct S_8016FC4C_8 {
     u8 pad_00[0x3228];
@@ -65,16 +52,16 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     s16 turned_angle;
     u16 angle;
     u8 phase;
-    S_8016FC4C_4 *heading;
+    ActorRecord *heading;
     SpriteLinkPrefixView *linked_entity;
-    S_8016FC4C_2 *linked_object;
+    SpriteFrameState *linked_object;
     void *link_slot;
     void *shrink_source;
     void *burst_source;
     u32 common_page;
-    u32 table_page;
+    s16 *table_page;
     u16 table_angle;
-    u32 table_ptr;
+    u32 table_index;
     u8 turn_phase;
 
     count = 1;
@@ -83,8 +70,8 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     do {
         linked_entity = ((ActorRecord *)link_slot)->unk_AC.address;
         if (linked_entity != NULL) {
-            linked_object = linked_entity[-1].sprite;
-            linked_object->unk_14 = (u16)(linked_object->unk_14 & 0xFFBF);
+            linked_object = NODE_HEADER(linked_entity)->sprite;
+            linked_object->flags = (u16)(linked_object->flags & 0xFFBF);
         }
         count -= 1;
         link_slot -= 4;
@@ -95,7 +82,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     {
         s32 shrink_step;
         s32 scaled_step;
-        heading->unk_2A = get_rounded_facing_and_rounding_flag(
+        heading->facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         effect->action_timer++;
@@ -132,7 +119,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     {
         s32 burst_step;
         s32 scaled_step;
-        heading->unk_2A = get_rounded_facing_and_rounding_flag(
+        heading->facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         scaled_step = 0 - (sprite->scale_y << 6);
@@ -181,27 +168,25 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         turn_ticks = effect->action_timer + 1;
         effect->action_timer = turn_ticks;
         if (((s16)turn_ticks == 3) || ((s16)turn_ticks == 6) || ((s16)turn_ticks == 9) || ((s16)turn_ticks == 0xC)) {
-            angle = heading->unk_2A;
+            angle = heading->facing;
             turned_angle = angle - 0x200;
             angle = turned_angle;
             if (turned_angle < 0)
                 angle += 0x1000;
-            heading->unk_2A = angle;
+            heading->facing = angle;
         }
         if (effect->action_timer < 0xE)
             break;
         turn_phase = effect->action_id;
         effect->action_timer = 0U;
-        table_page = (u32)beldo_large_direction_offsets;
+        table_page = beldo_large_direction_offsets;
         turn_phase = (u8)(turn_phase + 1);
         effect->action_id = turn_phase;
-        table_angle = heading->unk_2A;
-        table_ptr = ((table_angle >> 7) & 0x1C);
-        table_ptr += table_page;
-        position->velocity_x.v = (((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_00 * 0x30000);
-        table_ptr = (((u16)heading->unk_2A >> 7) & 0x1C);
-        table_ptr += table_page;
-        position->velocity_y.v = (((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_02 * 0x30000);
+        table_angle = heading->facing;
+        table_index = (table_angle >> 9) & 7;
+        position->velocity_x.v = table_page[table_index * 2] * 0x30000;
+        table_index = ((u16)heading->facing >> 9) & 7;
+        position->velocity_y.v = table_page[table_index * 2 + 1] * 0x30000;
         break;
     case 5:
         position->x.v = (s32)(position->x.v + position->velocity_x.v);
@@ -225,7 +210,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         s16 sprite_direction;
         s32 old_direction;
         common_page = (u32)(s32)g_game_work.view.camera_rotation.parts.viewAngle;
-        direction = (((s32)common_page + (s16)heading->unk_2A + 0x100) >> 9) & 7;
+        direction = (((s32)common_page + heading->facing + 0x100) >> 9) & 7;
         old_direction = effect->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {

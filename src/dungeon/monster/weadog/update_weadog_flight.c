@@ -40,17 +40,6 @@ typedef struct S_func_80EDF000_1 {
     s16 unk_16;
 } S_func_80EDF000_1;
 
-typedef struct S_func_80EDF000_2 {
-    u8 pad_00[6];
-    s16 unk_06;
-    void *unk_08;
-    u8 pad_0C[8];
-    u16 unk_14;
-    u8 pad_16[6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_func_80EDF000_2;
-
 
 
 
@@ -61,7 +50,7 @@ extern FlagBlock D_800814A0;
 /* Advance motion, resolve tile collisions, and settle at the landing position. */
 /* Animates a moving item with directions from D_80170808; places it on the floor or shrinks its falling
  * sprite. */
-void advance_item_flight_to_floor(WeadogFlightBody *motion, S_func_80EDF000_1 *position, S_func_80EDF000_2 *render)
+void advance_item_flight_to_floor(WeadogFlightBody *motion, S_func_80EDF000_1 *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
     s8 command[4];
@@ -167,22 +156,22 @@ interpolate:
             command[2] = 0;
             command[3] = 0;
             place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
-                          position->unk_16, render->unk_08, command);
+                          position->unk_16, sprite->source, command);
             motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }
-        if (render->unk_14 & 0x8000)
+        if (sprite->flags & 0x8000)
             goto interpolate;
     }
 fall:
     if (motion->phase == 2) {
         position->unk_08.s32 += motion->velocity_z;
         motion->velocity_z += motion->gravity;
-        scale = render->unk_1E - 0xC8;
-        render->unk_1E = scale;
-        render->unk_1C = scale;
+        scale = sprite->scale_y - 0xC8;
+        sprite->scale_y = scale;
+        sprite->scale_x = scale;
         fall_height = position->unk_08.parts.unk_0A;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0,
                           (motion->spawner_tile_y << 6) & 0xFFC0,
@@ -198,10 +187,10 @@ fall:
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }
-        if (render->unk_14 & 0x8000)
+        if (sprite->flags & 0x8000)
             goto fall;
     }
-    for (first_pass = 1; first_pass || (render->unk_14 & 0x8000); first_pass = 0) {
+    for (first_pass = 1; first_pass || (sprite->flags & 0x8000); first_pass = 0) {
         step_table = tile_steps;
         if (motion->phase != 0)
             return;
@@ -254,7 +243,7 @@ fall:
                         motion->spawner_tile_y +=
                             *(u8 *)&((GridPoint *)((u8 *)step_table + (motion->direction << 2)))->y;
                     }
-                    render->unk_06 = 0;
+                    sprite->depth_bias = 0;
                 }
             }
         }

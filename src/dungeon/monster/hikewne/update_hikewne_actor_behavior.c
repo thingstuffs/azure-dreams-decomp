@@ -181,7 +181,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             owner = primary_actor_record;
             stats->facing = angle;
             if (owner->action_id == 0x11) {
-                callback = (void *)update_hikewne_actor_behavior;
+                callback = update_hikewne_actor_behavior;
                 begin_actor_spell_action(actor_arg, context_arg, sprite, 0, callback);
                 return;
             }
@@ -193,7 +193,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         case 0:
         case 1:
         case 2:
-            callback = (void *)update_hikewne_actor_behavior;
+            callback = update_hikewne_actor_behavior;
 
             begin_actor_spell_action(actor_arg, context_arg, sprite, 0, callback);
             return;

@@ -15,7 +15,7 @@
 
 
 /* Copy the effect position, expand and fade its primitive, and flag expiration. */
-void expand_fade_effect_and_expire(void *effect_arg, ObjectPosition *position, SpriteFrameState *primitive)
+void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect_arg, ObjectPosition *position, SpriteFrameState *primitive)
 {
     BeldoExpandingFadeBody *effect = effect_arg;
     s16 ticks_left;

@@ -103,7 +103,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_entity == (s32)((u8 *)actor - 0x20)) {
+        if (tracked_entity == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
         body->unk_8C.address = &unicorn_action_continuation_address;
@@ -171,7 +171,7 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     }
 
     tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
-    if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
+    if (tracked_entity == (s32)NODE_HEADER(entity)) {
         g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
     }
     distribute_experience_and_report_gains(entity);

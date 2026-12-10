@@ -19,7 +19,7 @@ extern M2C_UNK D_80170D44;
 
 
 /* Creates an effect using the supplied sprite data, transform, and facing. */
-void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source) {
+void create_beldo_expanding_fade(ActorRecord *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     BeldoExpandingFadeBody *effect_state;
