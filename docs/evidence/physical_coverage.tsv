@@ -62,9 +62,12 @@ zero_fill	0	0	0	0	83443	83443
 generated_fill	9337323	2068461	2873221	0	1529500	15808505
 image_command_list	2712	0	0	0	5620	8332
 compressed_stream	149271	368	0	0	1351310	1500949
-image_list_source	296410	0	0	0	2242	298652
-copy_of_checked_content	516	0	0	0	4433	4949
-copy_of_checked_extent	243517	276	0	0	103805	347598
-repeated_block_copy	6328	0	0	0	106395	112723
-unclassed	154717	1042	0	0	201030	356789
+image_list_source	301562	0	0	0	80448	382010
+image_list_relocation_offsets	2116	0	0	0	0	2116
+copy_of_checked_content	516	0	0	0	4335	4851
+copy_of_checked_extent	242952	276	0	0	75291	318519
+repeated_block_copy	6328	0	0	0	79082	85410
+devkit_scene_fields	0	0	0	0	147	147
+name_record_id	0	0	0	0	13412	13412
+unclassed	148014	1042	0	0	165190	314246
 c_placement_bytes	5167168	4112	0	0	340808	5512088

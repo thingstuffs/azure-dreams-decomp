@@ -140,7 +140,7 @@ of 16-byte image commands, ended by a zero command, is kept (`image_lists`):
 191 lists name at least one encoded image that decodes as a complete stream
 filling the size the command gives (the same lists name the listed streams
 below), and 22 lists have no encoded image and name only raw images
-(command 5) and palette rows (commands 2, 7 and 8), every one within the
+(command 5) and palette rows (commands 2, 6, 7 and 8), every one within the
 bounds below, at least one of them a raw image. A list with an encoded image
 that does not decode is not kept. The class holds the command bytes, from
 the sector start to the end of the zero command's first word: 8,332 bytes
@@ -153,10 +153,11 @@ code reads that sector.
 names (`image_list_source`), with the extent its command gives: a raw image
 is width times height halfwords and its rectangle lies inside video memory;
 palette rows are 32 bytes per row at an even source, with a valid palette
-slot (the arithmetic `check_dungeon_graphics_payload` states for
-`run_image_load_commands`). The source lies after the list and the extent
-inside the file. The class takes 298,652 bytes that no earlier class owns
-(Dungeon 296,410, Town 2,242); it comes after the compressed streams, so an
+slot. Command 6 uses that same geometry with caching disabled. Its source
+counts when the flags enable the upload in `upload_vram_row_and_cache`. The
+source lies after the list and the extent lies inside the file. The class
+takes 382,010 bytes that no earlier class owns
+(Dungeon 301,562, Town 80,448); it comes after the compressed streams, so an
 encoded image or a stream inside an extent keeps its own class. The extent
 is checked, the content is not interpreted, and no reader of these sectors
 is traced.
@@ -171,6 +172,20 @@ image and palette rows; and the list at Dungeon +0xF800 names two raw images
 of 16,384 bytes whose extents start exactly where the two older menu streams
 start (the first stream's input is the whole extent). The other two lie in
 the Dungeon startup read.
+
+**`image_list_relocation_offsets`.** A Dungeon command 9 names the start
+and count of an eight-byte record table. The census checks tables that end
+at the first of two decoded image stream starts. Each record's second word
+is a relative offset. It either points into the payload on a 12-byte
+boundary relative to the table or points back to the first record of its
+group. Three groups must end at the stream boundary, and the earliest
+payload target must coincide with the end of the command list.
+
+Nine tables satisfy these checks, for 529 offset fields and 2,116 bytes.
+The resident image interpreter updates the first offset in its command 9
+loop. The check establishes the structure of the on-disc offsets. The
+other record fields, referenced payload bodies and CD read extents have
+separate evidence requirements.
 
 **`compressed_stream`.** `config/physical_census/compressed_streams.json`
 lists 262 streams in the game's compression format. They hold 1,602,325
@@ -247,7 +262,7 @@ show that code reads the stream: a list at a sector start is the shape the
 image loader reads, not a traced read of that sector.
 
 **Ranges equal to other ranges (copy records).** `config/physical_census/copies.json`
-lists 1,596 copy records. Each record names a target extent, a source offset
+lists 1,778 copy records. Each record names a target extent, a source offset
 and the source's SHA-256. What the census checks is equality of the two
 ranges; "source" and "target" name the two sides of a record, and a record
 makes no claim about which of the two was written first. For each record the
@@ -270,9 +285,9 @@ the class:
 
 | class | source | what it says | bytes |
 | --- | --- | --- | ---: |
-| `copy_of_checked_content` | C or a class whose content is checked | the bytes are equal to a checked range elsewhere on the disc (content checked) | 4,949 |
-| `copy_of_checked_extent` | a read transfer or another class whose extent is checked | the bytes are equal to a checked range elsewhere on the disc (its transfer or bounds checked); their content stays uninterpreted | 347,598 |
-| `repeated_block_copy` | unclassed bytes | the bytes are equal to an unclassed range earlier in the census order | 112,723 |
+| `copy_of_checked_content` | C or a class whose content is checked | the bytes are equal to a checked range elsewhere on the disc (content checked) | 4,851 |
+| `copy_of_checked_extent` | a read transfer or another class whose extent is checked | the bytes are equal to a checked range elsewhere on the disc (its transfer or bounds checked); their content stays uninterpreted | 318,519 |
+| `repeated_block_copy` | unclassed bytes | the bytes are equal to an unclassed range earlier in the census order | 85,410 |
 
 The class names keep the word "copy" from the first manifest; the check
 behind them is equality, and the source of the first two classes may lie
@@ -281,14 +296,15 @@ before or after the target on the disc.
 The census refuses a source that spans owners of different kinds or has a
 declared owner. A repeated block explains none of its first instance's
 content. First instances stay unclassed, and `--check` prints their size
-(30,680 bytes) under `NOTE first_instances`. "First" refers only to the
+(24,884 bytes) under `NOTE first_instances`. "First" refers only to the
 fixed order used here. It makes no claim about which copy was written first.
 
-By target and source container, the records cover: Town equal to Town
-192,819 bytes; Dungeon equal to Town 132,979; Dungeon equal to Dungeon
-106,872; Town equal to MAIN 12,380; Dungeon equal to MAIN 10,510; Town equal
-to Dungeon 9,434; MAIN equal to MAIN 276. Of the Dungeon bytes equal to Town, 13,598 lie in Dungeon
-+0x4E000..+0x9C000; 13,510 of them equal Town at the same offsets, as the
+By target and source container, the records cover Town equal to Town
+136,894, Dungeon equal to Town 132,414, Dungeon equal to Dungeon
+106,872, Town equal to MAIN 12,380, Dungeon equal to MAIN 10,510, Town
+equal to Dungeon 9,434, MAIN equal to MAIN 276 bytes.
+Of the Dungeon bytes equal to Town, 13,598 lie in Dungeon
++0x4E000..+0x9C000, with 13,510 equal to Town at the same offsets, as the
 stale Town copy before that block does. In that block the 18 lists and their
 raw images and palette rows hold 286,858 bytes; 706 bytes stay unclassed. A class that later claims a target byte
 takes priority over the copy record.
@@ -308,10 +324,56 @@ copies. Run it after `--write-fill` and after any change to the stream list.
    target's own source.
 5. It splits each source by owner and drops pieces under 16 bytes and
    pieces with a declared source.
+6. In Town, it groups the remaining whole gaps of 16 to 31 bytes that
+   lie between two verified zero-padding ranges and avoid every
+   existing copy source and target. The earliest equal gap is the
+   source for each later gap. The normal copy check verifies equality
+   and the source digest. This covers 440 gaps (8,894 bytes). The
+   39 first instances (802 bytes) remain unclassed.
 
 Regenerate the manifests after a change to ownership, in this order:
 `--write-fill`, `--write-streams`, `--write-copies`, the summary table,
 then `--write-readme`.
+
+## Sequential name record IDs
+
+The `name_record_id` class covers four-byte Town fields immediately before
+hash-verified ASCII or Shift-JIS text slices. The slice must fit in the
+32-byte name slot. A run must have at least six records spaced 36 bytes
+apart, with each unsigned little-endian ID exactly one greater than the
+previous one. An absent anchor, an already-owned field or a failed
+increment ends the run. The census reads the first ID from the disc and
+keeps every ID field in a qualifying run. It assigns no other bytes of
+the record and makes no claim about a reader.
+
+The scan finds 3,908 candidate fields with 3,447 adjacent pairs at stride
+36. Of those pairs, 3,402 increment by one. The six-record floor is above
+the longest run found in the controls. With the text anchors fixed,
+`--check` shuffles the IDs within each 4 KiB window and stride phase, using a
+fixed seed. The longest shuffled run is four fields, with 0 of 512 trials
+reaching six fields (observed false-hit rate 0%). Pooling stride phases
+within each window reached five fields, and shuffling across the whole
+file reached three. In this partition, 41 runs account for 3,353 ID
+fields, or 13,412 checked bytes.
+
+## Town devkit scene fields
+
+`load_scene_data_block` selects a scene list through a pointer table or
+selects the override list directly. The census locates the reader using its
+ledger placement and name binding, checks its code witness, and uses the same
+file-to-link relation for the table and override symbols.
+`redraw_devkit_list_and_rekey_rows` reads a list directly from a different
+linked module, with its own file-to-link relation.
+
+The populated table slots resolve to lists ending before the table. Each
+list has 20-byte records beginning one byte after the list pointer, with a
+terminator tag in the last record. The census checks that the lists fit
+end to end up to the table. The `devkit_scene_fields` class covers the
+populated pointers, the tags checked by the reader, and the four-byte
+row indices that the reader uses for its runtime lookup. The census
+applies this class after the copy checks to preserve complete copy
+witnesses. The lookup's values and the other row fields remain outside
+this check.
 
 ## Compressed menu streams
 

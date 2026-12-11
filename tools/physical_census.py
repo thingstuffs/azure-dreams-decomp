@@ -13,6 +13,7 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
+import random
 import re
 import struct
 import sys
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from tools import coverage as C
 from tools import decoded_images, diagnostic_code, scene_read_spans, sprite_read_spans
+from tools.build import name_inputs
 from tools.build.retail_spans import hash_extent
 from tools.byte_map import RETAIL, load_maps
 from tools.decoded.lz import decode
@@ -43,6 +45,22 @@ GENERATED_FILL = 'generated_fill'
 COMPRESSED_STREAM = 'compressed_stream'
 IMAGE_LIST = 'image_command_list'
 IMAGE_SOURCE = 'image_list_source'
+IMAGE_RELOCATION_OFFSETS = 'image_list_relocation_offsets'
+DEVKIT_SCENE_FIELDS = 'devkit_scene_fields'
+DEVKIT_SCENE_ROW_SIZE = 20
+DEVKIT_SCENE_ROW_END = 0x80
+DEVKIT_SCENE_READERS = {
+    'load_scene_data_block': (304, '572c5b191332c52c278f00d33fe50967f6cae7d856878b3d2130044c6ec8b8b1'),
+    'redraw_devkit_list_and_rekey_rows': (236, 'c6fa5600e0bc3347ad180ef175c9b3ef52c1f5c42c27ee6f79dff778f2198b26'),
+}
+NAME_RECORD_ID = 'name_record_id'
+NAME_RECORD_STRIDE = 36
+NAME_RECORD_ID_WORD = struct.Struct('<I')
+# The shuffled control preserves nearby values and the candidate field positions.
+NAME_RECORD_MIN_FIELDS = 6
+NAME_RECORD_CONTROL_BLOCK = 4096
+NAME_RECORD_CONTROL_TRIALS = 512
+NAME_SLICE_FORMATS = {'census data slice: format:ascii', 'census data slice: format:sjis'}
 STREAM_MANIFEST = Path('config/physical_census/compressed_streams.json')
 FILL_MANIFEST = Path('config/physical_census/generated_fill.json')
 # The fill generator is a linear congruential generator, state = state * 22695477 + 1 modulo 2**32, whose
@@ -56,6 +74,7 @@ REPEATED_BLOCK = 'repeated_block_copy'
 COPY_CLASSES = (COPY_OF_CONTENT, COPY_OF_EXTENT, REPEATED_BLOCK)
 COPY_MANIFEST = Path('config/physical_census/copies.json')
 MIN_EXTENT = 16
+COPY_WINDOW = 32
 CLASSES = (*sorted(C.RETAIL_RESIDUE_CATEGORIES), 'c_text', 'c_data', 'proven_c_copy',
            'sdk_asm', 'hand_asm', 'linked_asset', COMPRESSED_CODE, OLDER_MENU,
            'verified_asset', 'verified_zero_padding', SLUS_TRAILER,
@@ -77,14 +96,16 @@ CLASSES = (*sorted(C.RETAIL_RESIDUE_CATEGORIES), 'c_text', 'c_data', 'proven_c_c
            scene_read_spans.TOWN_HOME_CACHE, scene_read_spans.TOWN_STAGED_CACHE,
            scene_read_spans.TRANSITION, scene_read_spans.DISPATCH_FILE_LIST,
            # Rule and copy classes come last: they take only bytes no other class owns.
-           ZERO_FILL, GENERATED_FILL, IMAGE_LIST, COMPRESSED_STREAM, IMAGE_SOURCE, *COPY_CLASSES)
+           ZERO_FILL, GENERATED_FILL, IMAGE_LIST, COMPRESSED_STREAM, IMAGE_SOURCE, IMAGE_RELOCATION_OFFSETS,
+           *COPY_CLASSES, DEVKIT_SCENE_FIELDS, NAME_RECORD_ID)
 # These classes are checked by the census itself against the disc and, where
 # applicable, the matching linker map, loader witness or import declaration.
 CHECKED_CLASSES = ({'linked_asset', 'verified_asset', 'verified_zero_padding', SLUS_TRAILER,
                     'monster_bank_transfer', 'imported_retail_text', diagnostic_code.CLASS,
                     sprite_read_spans.CLASS, sprite_read_spans.TOWN_CLASS, UNTYPED_HOLE,
                     COMPRESSED_CODE, OLDER_MENU, ZERO_FILL, GENERATED_FILL, IMAGE_LIST, COMPRESSED_STREAM, IMAGE_SOURCE,
-                    scene_read_spans.DISPATCH_FILE_LIST, *COPY_CLASSES}
+                    scene_read_spans.DISPATCH_FILE_LIST, IMAGE_RELOCATION_OFFSETS, DEVKIT_SCENE_FIELDS,
+                    *COPY_CLASSES, NAME_RECORD_ID}
                    | scene_read_spans.CATEGORIES)
 # Bytes equal to a range of these classes equal bytes whose content the census checks. Bytes equal to a range of
 # the other checked classes equal bytes whose extent (a transfer, a hole) is checked but not their content.
@@ -134,8 +155,13 @@ SCAN_NOTES = (
      'reads that sector.'),
     ('image_list_source',
      'The raw images and palette rows that a kept image command list names, with the extent its command gives '
-     '(width times height halfwords, or 32 bytes per palette row). The extent is checked; the content is not '
-     'interpreted, and no reader of these sectors is traced.'),
+     '(width times height halfwords, or 32 bytes per palette row). Command 6 sources are included when their '
+     'upload flag permits VRAM access. The check establishes each source extent. '
+     'Caller evidence for these sectors remains open.'),
+    (IMAGE_RELOCATION_OFFSETS,
+     'The command 9 table ends at the start of the first of two checked image streams. Its relative offset '
+     'fields name aligned payload positions or the start of the current group of table records. '
+     'The class checks those fields and their three group boundaries.'),
     ('compressed_stream',
      'Each listed stream decodes with the tree\'s decoder, consumes exactly its extent, expands and matches a '
      'digest of its output. --write-streams takes the starts that image command lists name, then tries every offset '
@@ -148,6 +174,14 @@ SCAN_NOTES = (
      'or its transfer or bounds, checked), which may lie before or after the target; the class says that the bytes '
      'are equal, not which was written first. A repeated block is equal to an unclassed range earlier in the '
      'census order: that range (the first instance) stays unclassed and unexplained.'),
+    ('name_record_id',
+     'Each four-byte Town field immediately precedes a verified name slice. A qualifying run has consecutive '
+     'little-endian IDs in at least six records spaced 36 bytes apart. The census reads the initial ID from '
+     'the disc and checks the increments. Only the ID fields are classed by this rule.'),
+    (DEVKIT_SCENE_FIELDS,
+     'The Town devkit scene reader selects a row list from a pointer table or uses its override list. '
+     'A redraw reader walks a separate list directly. The census checks the readers and walks the 20-byte '
+     'rows to their terminators. The class covers the populated table pointers, row tags and row index fields.'),
     ('decoded_menu',
      'The physical census verifies the consumed compressed inputs. The decoded-image check '
      'reports executable imports and verifies C separately in decoded image coordinates. '
@@ -521,11 +555,12 @@ def strict_parse_control(data, spans):
 
 
 def image_list_source(retail, sector, end, command, source, x, y, width, height):
-    """[start, end) of a raw image (command 5) or palette rows (commands 2, 7, 8) a list names, or None.
+    """[start, end) of a raw image (command 5) or palette rows (commands 2, 6, 7, 8) a list names, or None.
 
     The bounds are run_image_load_commands' arithmetic as check_dungeon_graphics_payload states it: a raw image is
     width * height halfwords inside VRAM; palette rows are y rows of sixteen colours (32 bytes) at an even source,
-    with x a palette slot. The source lies after the list and the extent inside the file.
+    with x a palette slot. Command 6 disables caching and can also skip the upload.
+    The source lies after the list and the extent inside the file.
     """
     start = sector + source
     if not end <= start < len(retail):
@@ -534,7 +569,9 @@ def image_list_source(retail, sector, end, command, source, x, y, width, height)
         if not (0 <= x < x + width <= 1024 and 0 <= y < y + height <= 512):
             return None
         size = width * height * 2
-    elif command in (2, 7, 8):
+    elif command in (2, 6, 7, 8):
+        if command == 6 and width & 1:
+            return None
         slot = (x - 0x7000) >> 6
         left = ((slot & 0x40) << 1) + ((x & 0x3f) << 4)
         if not (0 <= slot < 128 and 0 < y <= (1024 - left) // 16) or source % 2:
@@ -586,7 +623,7 @@ def image_lists(retail):
                     named[start] = decoded_size
                     break
         sources = [image_list_source(retail, sector, end, *row) for row in commands]
-        raw_only = (all(sources) and all(row[0] in (2, 5, 7, 8) for row in commands)
+        raw_only = (all(sources) and all(row[0] in (2, 5, 6, 7, 8) for row in commands)
                     and any(row[0] == 5 for row in commands))
         if named or raw_only:
             lists.append((sector, end, named, [span for span in sources if span]))
@@ -611,6 +648,100 @@ def image_list_source_spans(retail, lists=None):
     """The raw images and palette rows that kept image lists name (image_list_source)."""
     return C.merge([span for _, _, _, sources in (image_lists(retail) if lists is None else lists)
                     for span in sources])
+
+
+def image_list_relocation_spans(retail, lists):
+    """Return the relative offset fields of tables bounded by a checked two-image list."""
+    fields = []
+    record_size = 8
+    for sector, list_end, named, _ in lists:
+        if len(named) != 2:
+            continue
+        stream = min(named)
+        for cursor in range(sector, list_end - 4, IMAGE_COMMAND.size):
+            command, _, source, count, _, _, _ = IMAGE_COMMAND.unpack_from(retail, cursor)
+            table = sector + source
+            if (command != 9 or source % 4 or not list_end <= table < stream
+                    or table + count * record_size != stream):
+                continue
+            rows = range(table, stream, record_size)
+            targets = [sector + struct.unpack_from('<I', retail, row + 4)[0] for row in rows]
+            group_start = table
+            groups = 0
+            for row, target in zip(rows, targets, strict=True):
+                if list_end <= target < table and (table - target) % 12 == 0:
+                    continue
+                if target != group_start or group_start >= row:
+                    break
+                groups += 1
+                group_start = row + record_size
+            else:
+                if groups == 3 and group_start == stream and min(targets) == list_end:
+                    fields.extend([row + 4, row + record_size] for row in rows)
+    return C.merge(fields)
+
+
+def devkit_scene_row_fields(retail, start, end):
+    if not 0 <= start < end <= len(retail) or (end - start) % DEVKIT_SCENE_ROW_SIZE:
+        raise ValueError('Town devkit scene lists do not align to row boundaries')
+    terminal = end - DEVKIT_SCENE_ROW_SIZE + 1
+    fields = []
+    for row in range(start + 1, end, DEVKIT_SCENE_ROW_SIZE):
+        if (retail[row] == DEVKIT_SCENE_ROW_END) != (row == terminal):
+            raise ValueError('Town devkit scene row terminator is outside its expected record')
+        fields.append([row, row + 1])
+        if row != terminal:
+            fields.append([row + 11, row + 15])
+    return fields
+
+
+def devkit_scene_fields(retail, reader_end, override, table, table_end, file_delta):
+    """Return the physical fields read by load_scene_data_block."""
+    if not 0 <= reader_end <= override < table < table_end <= len(retail) or (table_end - table) % 4:
+        raise ValueError('Town devkit scene row table is outside its expected extent')
+    lists = {override}
+    fields = []
+    for slot in range(table, table_end, 4):
+        pointer, = struct.unpack_from('<I', retail, slot)
+        if pointer:
+            start = pointer + file_delta
+            if not reader_end <= start <= override:
+                raise ValueError('Town devkit scene row pointer is outside the lists')
+            lists.add(start)
+            fields.append([slot, slot + 4])
+
+    starts = sorted(lists)
+    for start, end in zip(starts, [*starts[1:], table], strict=True):
+        fields.extend(devkit_scene_row_fields(retail, start, end))
+    return C.merge(fields)
+
+
+def devkit_scene_reader(retail, rows, names, reader_name):
+    """Check the reader and derive its end and file-to-link relation."""
+    reader_symbol = names.get(reader_name)
+    readers = [row for row in rows if row['container'] == 'town' and row.get('true_name') == reader_symbol]
+    if reader_symbol is None or len(readers) != 1:
+        raise ValueError(f'Town devkit scene reader {reader_name} has no unique file placement')
+    start, end = C.extent(readers[0])
+    scene_read_spans.check_reader(retail[start:end], *DEVKIT_SCENE_READERS[reader_name], reader_name)
+    return end, start - int(reader_symbol.removeprefix('func_'), 16)
+
+
+def checked_devkit_scene_fields(root, retail, rows):
+    """Resolve the data symbols using their readers' own file-to-link relations."""
+    names = name_inputs.table(root / 'config/names.tsv')
+
+    def file_offset(label, delta):
+        return int(names[label].removeprefix('D_'), 16) + delta
+
+    end, delta = devkit_scene_reader(retail, rows, names, 'load_scene_data_block')
+    fields = devkit_scene_fields(retail, end, file_offset('devkit_block_override_scene_rows', delta),
+                                 file_offset('devkit_block_scene_row_tables', delta),
+                                 file_offset('devkit_block_list_busy_flag', delta), delta)
+    _, delta = devkit_scene_reader(retail, rows, names, 'redraw_devkit_list_and_rekey_rows')
+    fields.extend(devkit_scene_row_fields(retail, file_offset('devkit_rekey_scene_list_rows', delta),
+                                          file_offset('devkit_rekey_list_busy_flag', delta)))
+    return C.merge(fields)
 
 
 def derive_streams(container, retail, unknown):
@@ -922,7 +1053,7 @@ def copy_classes(rows, statuses):
     return classes, {container: C.merge(spans) for container, spans in first.items()}
 
 
-def find_copies(data, unknown, window=32, distinct=12, fanout=6, later=False):
+def find_copies(data, unknown, window=COPY_WINDOW, distinct=12, fanout=6, later=False):
     """Find extents of unclassed bytes equal to an earlier range of the containers.
 
     Index windows at a fixed stride (windows of few distinct values are left out: fill matches
@@ -1016,6 +1147,12 @@ def resolve_copy_chains(found):
     return resolved
 
 
+def copy_record(container, start, source, source_start, source_bytes):
+    return dict(container=container, foff=start, size=len(source_bytes),
+                source=dict(container=source, foff=source_start),
+                sha256=hashlib.sha256(source_bytes).hexdigest())
+
+
 def copy_records(data, unknown, statuses):
     """Derive the copy manifest: chains resolved, sources split by owner status, short pieces dropped.
 
@@ -1037,11 +1174,32 @@ def copy_records(data, unknown, statuses):
             if status == 'declared' or high - low < MIN_EXTENT:
                 continue
             target = start + low - source_start
-            records.append(dict(container=name, foff=target, size=high - low,
-                                source=dict(container=source, foff=low),
-                                sha256=hashlib.sha256(data[source][low:high]).hexdigest()))
+            records.append(copy_record(name, target, source, low, data[source][low:high]))
     records.sort(key=lambda record: (record['container'], record['foff']))
     return records
+
+
+def short_padding_gap_copies(container, retail, unknown, padding, copies):
+    """Find exact whole-gap repeats too short for the ordinary 32-byte copy search."""
+    reserved = []
+    for record in copies:
+        source = record['source']
+        if record['container'] == container:
+            reserved.append(C.extent(record))
+        if source['container'] == container:
+            reserved.append([source['foff'], source['foff'] + record['size']])
+    padding_starts = {start for start, _ in padding}
+    padding_ends = {end for _, end in padding}
+    first = {}
+    matches = []
+    for start, end in C.subtract(unknown, reserved):
+        if not (MIN_EXTENT <= end - start < COPY_WINDOW and start in padding_ends and end in padding_starts):
+            continue
+        block = retail[start:end]
+        source = first.setdefault(block, start)
+        if source != start:
+            matches.append(copy_record(container, start, container, source, block))
+    return matches
 
 
 def partition(size, classes):
@@ -1058,6 +1216,64 @@ def partition(size, classes):
         classes_out[label] = own
         occupied = C.merge(occupied + own)
     return classes_out, C.subtract([[0, size]], occupied)
+
+
+def name_record_id_fields(retail, verified_maps, unknown):
+    """Read unowned four-byte words just before hash-verified text slices in a 36-byte record."""
+    unknown_starts = [start for start, _ in unknown]
+    fields = {}
+    for entry in verified_maps:
+        if (not entry.get('sha256') or not entry.get('extractor')
+                or entry.get('format') not in NAME_SLICE_FORMATS):
+            continue
+        name_start, name_end = C.extent(entry)
+        start = name_start - NAME_RECORD_ID_WORD.size
+        if not (0 <= start < name_start < name_end <= start + NAME_RECORD_STRIDE <= len(retail)):
+            continue
+        index = bisect.bisect_right(unknown_starts, start) - 1
+        if index >= 0 and name_start <= unknown[index][1]:
+            fields[start] = NAME_RECORD_ID_WORD.unpack_from(retail, start)[0]
+    return fields
+
+
+def name_record_id_runs(fields):
+    """Yield (offset, record count) of each maximal stride-36 run of consecutive IDs."""
+    for start, value in fields.items():
+        if fields.get(start - NAME_RECORD_STRIDE) == value - 1:
+            continue
+        count = 1
+        while fields.get(start + count * NAME_RECORD_STRIDE) == value + count:
+            count += 1
+        yield start, count
+
+
+def name_record_id_spans(fields):
+    """Keep whole ID fields of qualifying runs, including each run's initial word."""
+    return [
+        [offset, offset + NAME_RECORD_ID_WORD.size]
+        for start, count in name_record_id_runs(fields)
+        if count >= NAME_RECORD_MIN_FIELDS
+        for offset in range(start, start + count * NAME_RECORD_STRIDE, NAME_RECORD_STRIDE)
+    ]
+
+
+def name_record_id_control(fields):
+    """Shuffle IDs within 4 KiB windows and stride phases, keeping verified slice starts fixed."""
+    buckets = defaultdict(list)
+    for offset in sorted(fields):
+        buckets[offset // NAME_RECORD_CONTROL_BLOCK, offset % NAME_RECORD_STRIDE].append(offset)
+    randomizer = random.Random(0)
+    longest = hit_trials = 0
+    for _ in range(NAME_RECORD_CONTROL_TRIALS):
+        shuffled = {}
+        for offsets in buckets.values():
+            values = [fields[offset] for offset in offsets]
+            randomizer.shuffle(values)
+            shuffled.update(zip(offsets, values))
+        maximum = max((count for _, count in name_record_id_runs(shuffled)), default=0)
+        longest = max(longest, maximum)
+        hit_trials += maximum >= NAME_RECORD_MIN_FIELDS
+    return longest, hit_trials
 
 
 def census(root, slus_map, slus_image, disc_root=None, derive=None, control=False):
@@ -1220,6 +1436,8 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
             [row for row in streams if row.get('container') == container], container, retail,
             listed_streams(retail, lists))
         classes[IMAGE_SOURCE] = image_list_source_spans(retail, lists)
+        if container == 'dungeon':
+            classes[IMAGE_RELOCATION_OFFSETS] = image_list_relocation_spans(retail, lists)
         stage[container] = dict(retail=retail, classes=classes, imports=imports, placements=placements,
                                 map_entries=map_entries)
 
@@ -1233,8 +1451,14 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
         owned, unknown = partition(len(item['retail']), item['classes'])
         statuses[container] = status_map(owned, unknown)
         item['unknown_before_copies'] = unknown
+        item['verified_padding'] = owned['verified_zero_padding']
     if derive == 'copies':
-        return copy_records(data, {c: item['unknown_before_copies'] for c, item in stage.items()}, statuses)
+        unknown = {c: item['unknown_before_copies'] for c, item in stage.items()}
+        records = copy_records(data, unknown, statuses)
+        if 'town' in stage:
+            records.extend(short_padding_gap_copies('town', data['town'], unknown['town'],
+                                                    stage['town']['verified_padding'], records))
+        return sorted(records, key=lambda record: (record['container'], record['foff']))
     copies, first_instances = copy_classes(checked_copies(json.loads((root / COPY_MANIFEST).read_text()), data),
                                            statuses)
     result = {}
@@ -1242,7 +1466,13 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
         retail, classes, map_entries = item['retail'], item['classes'], item['map_entries']
         imports, placements = item['imports'], item['placements']
         classes.update(copies.get(container, {}))
+        if container == 'town':
+            classes[DEVKIT_SCENE_FIELDS] = checked_devkit_scene_fields(root, retail, rows)
         owned, unknown = partition(len(retail), classes)
+        if container == 'town':
+            id_fields = name_record_id_fields(retail, map_entries, unknown)
+            owned[NAME_RECORD_ID] = name_record_id_spans(id_fields)
+            unknown = C.subtract(unknown, owned[NAME_RECORD_ID])
         compiled_map_data = [C.extent(entry) for entry in map_entries
                              if entry.get('kind') == 'data' and entry.get('type') == 'compiled data']
         if C.subtract(compiled_map_data, owned['c_data']):
@@ -1275,6 +1505,8 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
         if control:
             parses, longest = strict_parse_control(retail, c_bytes)
             result[container].update(strict_parses_in_c=parses, longest_strict_parse_in_c=longest)
+            if container == 'town':
+                result[container]['name_record_id_control'] = name_record_id_control(id_fields)
     return result
 
 
@@ -1326,6 +1558,15 @@ def stream_floor_note(report):
     return (f'NOTE\tstream_floor\tThe stream scan accepts {parses:,} parses that lie wholly inside bytes with C; '
             f'the longest is {longest} input bytes. Scanned streams that no image command list names are kept from '
             f'{SCANNED_STREAM_MIN_SIZE} bytes.')
+
+
+def name_record_id_control_note(report):
+    longest, hit_trials = report.get('town', {}).get('name_record_id_control', (0, 0))
+    if longest >= NAME_RECORD_MIN_FIELDS:
+        raise ValueError(f'a shuffled name ID run is {longest} fields long: the name ID floor '
+                         f'({NAME_RECORD_MIN_FIELDS}) must exceed it')
+    return (f'NOTE\tname_record_id_control\t{hit_trials}/{NAME_RECORD_CONTROL_TRIALS} shuffled trials contain a '
+            f'run of at least {NAME_RECORD_MIN_FIELDS} fields. The longest shuffled run is {longest} fields.')
 
 
 def headline(report):
@@ -1411,6 +1652,7 @@ def main():
             first = sum(container.get('unclassed_first_instance_bytes', 0) for container in report.values())
             print(f'NOTE\tfirst_instances\t{first:,} unclassed physical bytes are first instances of repeated blocks.')
             print(stream_floor_note(report))
+            print(name_record_id_control_note(report))
             return
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f'physical census: {error}\n')

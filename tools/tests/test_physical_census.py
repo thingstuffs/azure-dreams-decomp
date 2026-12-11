@@ -14,6 +14,37 @@ from tools.decoded.lz import encode
 
 
 class PhysicalCensusTests(unittest.TestCase):
+    def test_devkit_scene_fields_follow_table_and_override(self):
+        data = bytearray(140)
+        scene, override, table, table_end = 24, 84, 124, 136
+        link_base = 0x1000
+        # Two selectors share a list. The final slot is empty.
+        struct.pack_into('<II', data, table, link_base + scene, link_base + scene)
+        for terminal in (65, 105):
+            data[terminal] = 0x80
+        result = census.devkit_scene_fields(data, 20, override, table, table_end, -link_base)
+        self.assertEqual(result, [[25, 26], [36, 40], [45, 46], [56, 60], [65, 66],
+                                  [85, 86], [96, 100], [105, 106], [124, 132]])
+        self.assertIn(census.DEVKIT_SCENE_FIELDS, census.CHECKED_CLASSES)
+        self.assertLess(census.CLASSES.index(census.REPEATED_BLOCK),
+                        census.CLASSES.index(census.DEVKIT_SCENE_FIELDS))
+
+        with self.subTest('missing terminator'):
+            damaged = data.copy()
+            damaged[65] = 0
+            with self.assertRaisesRegex(ValueError, 'terminator'):
+                census.devkit_scene_fields(damaged, 20, override, table, table_end, -link_base)
+        with self.subTest('pointer lands in a record'):
+            damaged = data.copy()
+            struct.pack_into('<I', damaged, table, link_base + scene + 4)
+            with self.assertRaisesRegex(ValueError, 'row boundaries'):
+                census.devkit_scene_fields(damaged, 20, override, table, table_end, -link_base)
+        with self.subTest('pointer outside lists'):
+            damaged = data.copy()
+            struct.pack_into('<I', damaged, table, link_base + table)
+            with self.assertRaisesRegex(ValueError, 'pointer is outside'):
+                census.devkit_scene_fields(damaged, 20, override, table, table_end, -link_base)
+
     def test_spawn_tables_contribute_to_checked_bytes(self):
         report = {'dungeon': {'classes': {'dungeon_floor_spawn_table_read': 2048}}}
         self.assertEqual(census.headline(report),
@@ -47,7 +78,7 @@ class PhysicalCensusTests(unittest.TestCase):
             with patch('sys.argv', args), patch.object(census, 'census', return_value=report):
                 with contextlib.redirect_stdout(stdout):
                     census.main()
-            headline, *notes, repeats, first, floor = stdout.getvalue().splitlines()
+            headline, *notes, repeats, first, floor, id_control = stdout.getvalue().splitlines()
             self.assertEqual(headline, census.headline(report))
             self.assertEqual([line.split('\t', 2)[:2] for line in notes],
                              [['NOTE', key] for key, _ in census.SCAN_NOTES])
@@ -55,6 +86,7 @@ class PhysicalCensusTests(unittest.TestCase):
             self.assertEqual(repeats, 'NOTE\tverified_copies\t16 unclassed physical bytes lie in verified copy ranges.')
             self.assertEqual(first, 'NOTE\tfirst_instances\t0 unclassed physical bytes are first instances of repeated blocks.')
             self.assertTrue(floor.startswith('NOTE\tstream_floor\tThe stream scan accepts 0 parses'))
+            self.assertTrue(id_control.startswith('NOTE\tname_record_id_control\t0/512 shuffled trials'))
         self.assertIn('sixteen leading zero bytes', next(line for line in notes if '\tcompressed_streams\t' in line))
         self.assertIn('GPU drawing', next(line for line in notes if '\tvideo_readback\t' in line))
         fill = dict(census.SCAN_NOTES)['generated_fill']
@@ -84,6 +116,53 @@ class PhysicalCensusTests(unittest.TestCase):
         self.assertEqual(owned[census.ZERO_FILL], [[16, 24]])
         self.assertEqual(owned[census.REPEATED_BLOCK], [[24, 48]])
         self.assertEqual(unclassed, [[48, 64]])
+
+    def test_name_record_ids_require_a_full_run_of_unowned_anchored_fields(self):
+        count = census.NAME_RECORD_MIN_FIELDS
+        offsets = [5 + index * 36 for index in range(count)]
+        retail = bytearray(offsets[-1] + 36)
+        entries, unknown = [], []
+        for index, start in enumerate(offsets):
+            name_start = start + 4
+            struct.pack_into('<I', retail, start, 700 + index)
+            retail[name_start:name_start + 5] = b'Alpha'
+            entries.append(dict(foff=name_start, size=5, extractor='fixture',
+                                format='census data slice: format:ascii', hash_size=16,
+                                sha256=hashlib.sha256(retail[name_start:name_start + 16]).hexdigest()))
+            unknown.append([start - 2, name_start])
+
+        fields = census.name_record_id_fields(retail, entries, unknown)
+        self.assertEqual(census.name_record_id_spans(fields), [[start, start + 4] for start in offsets])
+        self.assertIn(census.NAME_RECORD_ID, census.CHECKED_CLASSES)
+        self.assertGreater(census.CLASSES.index(census.NAME_RECORD_ID), census.CLASSES.index(census.REPEATED_BLOCK))
+
+        # A missing anchor, a slice too long for the slot, an owned byte, or a bad step breaks the run.
+        short_maps = entries[1:]
+        oversized = [dict(entries[0], size=33), *entries[1:]]
+        partially_owned = [[offsets[0] + 1, unknown[0][1]], *unknown[1:]]
+        altered = bytearray(retail)
+        struct.pack_into('<I', altered, offsets[0], 800)
+        for data, maps, unowned in ((retail, short_maps, unknown), (retail, oversized, unknown),
+                                     (retail, entries, partially_owned), (altered, entries, unknown)):
+            with self.subTest(maps=len(maps), first_size=maps[0]['size'], first_start=unowned[0][0],
+                              altered=data is altered):
+                fields = census.name_record_id_fields(data, maps, unowned)
+                self.assertEqual(census.name_record_id_spans(fields), [])
+
+    def test_name_record_id_runs_do_not_wrap_or_bridge_a_missing_record(self):
+        fields = {0: 0xFFFFFFFE, 36: 0xFFFFFFFF, 72: 0, 108: 1, 180: 2}
+        self.assertEqual(list(census.name_record_id_runs(fields)), [(0, 2), (72, 2), (180, 1)])
+
+    def test_name_record_id_control_measures_shuffles_and_rejects_a_floor_with_hits(self):
+        fields = {0: 10, 36: 30, 72: 50}
+        with patch.object(census, 'NAME_RECORD_CONTROL_TRIALS', 2):
+            self.assertEqual(census.name_record_id_control(fields), (1, 0))
+            note = census.name_record_id_control_note({'town': {'name_record_id_control': (1, 0)}})
+            self.assertIn('0/2 shuffled trials', note)
+            self.assertIn('longest shuffled run is 1 fields', note)
+            with self.assertRaisesRegex(ValueError, 'name ID floor'):
+                census.name_record_id_control_note(
+                    {'town': {'name_record_id_control': (census.NAME_RECORD_MIN_FIELDS, 1)}})
 
     @staticmethod
     def _noise(seed, size):
@@ -165,6 +244,32 @@ class PhysicalCensusTests(unittest.TestCase):
         self.assertEqual(classes['dungeon'][census.COPY_OF_CONTENT], [[128, 176]])
         self.assertEqual(first, {'dungeon': [[48, 96], [224, 264]]})
         self.assertEqual(census.dump_copies(records).count('\n'), len(records) + 2)
+
+    def test_short_padding_gaps_copy_only_equal_whole_fields_and_preserve_the_first(self):
+        short = self._noise(76, 18)
+        too_short = self._noise(77, 15)
+        ordinary_window = self._noise(78, 32)
+        chunks = [short, short, short, short, too_short, too_short, ordinary_window, ordinary_window]
+        retail = bytearray(16)
+        padding, unknown = [[0, 16]], []
+        for block in chunks:
+            start = len(retail)
+            retail.extend(block)
+            end = len(retail)
+            unknown.append([start, end])
+            retail.extend(bytes(16))
+            padding.append([end, len(retail)])
+
+        owned = [self._copy('dungeon', 0, len(short), 'town', unknown[0][0], {'town': retail})]
+        padding.remove([unknown[3][1], unknown[3][1] + 16])
+        records = census.short_padding_gap_copies('town', bytes(retail), unknown, padding, owned)
+        self.assertEqual(records, [
+            self._copy('town', unknown[2][0], len(short), 'town', unknown[1][0], {'town': retail})])
+        rows = census.checked_copies(records, {'town': bytes(retail)})
+        statuses = census.status_map({'verified_zero_padding': padding}, unknown)
+        copies, first = census.copy_classes(rows, {'town': statuses})
+        self.assertEqual(copies['town'][census.REPEATED_BLOCK], [unknown[2]])
+        self.assertEqual(first['town'], [unknown[1]])
 
     def test_generated_fill_regenerates_every_run_from_a_recovered_state(self):
         state = 0x2468AC
@@ -382,6 +487,64 @@ class PhysicalCensusTests(unittest.TestCase):
         order = census.CLASSES
         self.assertLess(order.index(census.COMPRESSED_STREAM), order.index(census.IMAGE_SOURCE))
         self.assertLess(order.index(census.IMAGE_SOURCE), order.index(census.COPY_OF_CONTENT))
+
+    def test_command_six_has_a_checked_source_when_the_upload_runs(self):
+        pack = census.IMAGE_COMMAND.pack
+        image = self._noise(65, 64)
+        palette = self._noise(66, 96)
+        image_start, palette_start = 36, 36 + len(image)
+        image_command = pack(5, 16, image_start, 0, 0, 8, 4)
+
+        def list_with_palette(source, slot, blocks, flags, payload=palette):
+            command = pack(6, 16, source, slot, blocks, flags, 0)
+            return image_command + command + bytes(4) + image + payload
+
+        retail = list_with_palette(palette_start, 0x7000, 3, 0)
+        self.assertEqual(census.image_list_spans(retail), [[0, image_start]])
+        self.assertEqual(census.image_list_source_spans(retail), [[image_start, len(retail)]])
+        for data in (list_with_palette(palette_start, 0x7000, 3, 1),
+                     list_with_palette(palette_start + 1, 0x7000, 2, 0),
+                     list_with_palette(palette_start, 0, 3, 0),
+                     list_with_palette(palette_start, 0x7000, 3, 0, palette[:-1])):
+            with self.subTest(data_size=len(data)):
+                self.assertEqual(census.image_list_source_spans(data), [])
+
+        encoded = encode(bytes(len(image)))
+        encoded_command = pack(1, 16, image_start, 0, 0, 8, 4)
+        alignment = bytes(len(encoded) % 2)
+        palette_start = image_start + len(encoded) + len(alignment)
+        # The encoded image still anchors the list when the palette command skips its upload.
+        for flags, expected in ((0, [[palette_start, palette_start + len(palette)]]), (1, [])):
+            command = pack(6, 16, palette_start, 0x7000, 3, flags, 0)
+            retail = encoded_command + command + bytes(4) + encoded + alignment + palette
+            self.assertEqual(census.image_list_source_spans(retail), expected)
+            self.assertEqual(census.listed_streams(retail), {image_start: len(image)})
+
+    def test_relocation_offsets_follow_three_groups_to_a_verified_image_stream(self):
+        pack = census.IMAGE_COMMAND.pack
+        stream = encode(bytes(64))
+        list_end = 52
+        table = list_end + 36
+        first = table + 48
+        second = first + len(stream)
+        commands = (pack(1, 16, first, 0, 0, 8, 4) + pack(1, 16, second, 8, 0, 8, 4)
+                    + pack(9, 16, table, 6, 0, 0, 0) + bytes(4))
+        targets = [list_end, table, list_end + 12, table + 16, list_end + 24, table + 32]
+        offsets = b''.join(struct.pack('<II', 99, target) for target in targets)
+        retail = commands + bytes(36) + offsets + stream * 2
+        self.assertEqual(census.listed_streams(retail), {first: 64, second: 64})
+        self.assertEqual(census.image_list_relocation_spans(retail, census.image_lists(retail)),
+                         [[row + 4, row + 8] for row in range(table, first, 8)])
+        self.assertIn(census.IMAGE_RELOCATION_OFFSETS, census.CHECKED_CLASSES)
+        self.assertNotIn(census.IMAGE_RELOCATION_OFFSETS, census.CONTENT_CLASSES)
+
+        for pos, value in ((table + 4, list_end + 4), (table + 28, table), (32 + 8, 5)):
+            with self.subTest(position=pos):
+                damaged = bytearray(retail)
+                struct.pack_into('<I', damaged, pos, value)
+                lists = census.image_lists(damaged)
+                self.assertEqual(census.listed_streams(damaged, lists), {first: 64, second: 64})
+                self.assertEqual(census.image_list_relocation_spans(damaged, lists), [])
 
     def test_overlap_in_copy_views_counts_once(self):
         owned, unclassed = census.partition(24, {
