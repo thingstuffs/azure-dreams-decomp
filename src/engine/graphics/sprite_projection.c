@@ -10,6 +10,7 @@
 #include "sdk/libgte.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 
 /* Inferred present ownership of the retail zero word. */
 s32 sprite_command_depth_scale = 0;
@@ -21,7 +22,7 @@ s32 sprite_command_depth_scale = 0;
 /* Projects unhidden sprite groups until the chain ends or the frame packet arena overflows. */
 s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *entry, s32 unused)
 {
-    ObjectNodeHeader *current_data = group_data;
+    void *current_data = group_data;
     SpriteFrameState *current_entry = entry;
     ObjectNodeHeader *next_group;
 
@@ -36,49 +37,18 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
             }
         }
 
-        next_group = (current_data - 1)->chain_next;
+        next_group = NODE_HEADER(current_data)->chain_next;
         if (next_group == 0) {
             sprite_command_depth_scale = 0;
             return 0;
         }
-        current_data = next_group + 1;
+        current_data = NODE_BODY(next_group);
         position = next_group->position;
         current_entry = next_group->sprite;
     }
 }
 
-typedef struct Command Command;
 typedef struct Packet Packet;
-
-struct Entry {
-    u8 pad00[6];
-    s16 depth_bias;
-    Command *commands;
-    u8 pad_0C[0x4];
-    u16 texture_bias;
-    u16 texture_base;
-    u16 flags;
-    u16 angle_x;
-    u16 angle_y;
-    u16 angle_z;
-    u16 scale_x;
-    u16 scale_y;
-    u16 sprite_w;
-    u16 sprite_h;
-};
-
-struct Command {
-    u8 flags;
-    u8 mode;
-    s8 x;
-    s8 y;
-    u16 attr;
-    u16 texture_offset;
-    u8 x0;
-    u8 y0;
-    u8 x1;
-    u8 y1;
-};
 
 struct Packet {
     u32 tag;
@@ -101,7 +71,9 @@ struct Packet {
     u16 v3;
 };
 
-typedef s32 (*CommandFn)(void *, ObjectPosition *, SpriteFrameState *, Command *, Packet *);
+/* The attachment callback as this renderer calls it: its result is read as a word (positive: the physical
+ * address of the command to resume at; otherwise the next free packet). */
+typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, Packet *);
 
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
@@ -111,7 +83,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     GameWork *render_state = &g_game_work;
     GpuContext *draw_context;
     Packet *packet;
-    Command *command;
+    SpritePartCommand *command;
     u32 projected_depth;
     u32 sort_depth;
     s32 callback_result;
@@ -197,31 +169,31 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
 
         do {
             if (!(command->flags & 0x20)) {
-                uv_start = command->x0;
+                uv_start = command->data.texture.u0;
                 scratch->uv_u_start = uv_start;
-                uv_extent = command->x1;
+                uv_extent = command->data.texture.width;
                 scratch->uv_u_extent = uv_extent;
                 if ((uv_start + uv_extent >= 0x100) || entry->angle_z != 0) {
                     scratch->uv_u_extent = uv_extent - 1;
                 }
 
-                uv_start = command->y0;
+                uv_start = command->data.texture.v0;
                 scratch->uv_v_start = uv_start;
-                uv_extent = command->y1;
+                uv_extent = command->data.texture.height;
                 scratch->uv_v_extent = uv_extent;
                 if ((uv_start + uv_extent >= 0x100) || entry->angle_z != 0) {
                     scratch->uv_v_extent = uv_extent - 1;
                 }
 
                 if ((command->flags ^ scratch->sprite_flags) & 1) {
-                    coord = -command->x - scratch->extent_x;
+                    coord = -command->offset_x - scratch->extent_x;
                     scratch->vertices[2].vx = coord;
                     scratch->vertices[0].vx = coord;
                     coord -= (u16)scratch->uv_u_extent;
                     scratch->vertices[3].vx = coord;
                     scratch->vertices[1].vx = coord;
                 } else {
-                    coord = command->x - scratch->extent_x;
+                    coord = command->offset_x - scratch->extent_x;
                     scratch->vertices[2].vx = coord;
                     scratch->vertices[0].vx = coord;
                     coord += (u16)scratch->uv_u_extent;
@@ -230,14 +202,14 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                 }
 
                 if ((command->flags ^ scratch->sprite_flags) & 2) {
-                    coord = (u16)scratch->vertex_y_offset + (-command->y - scratch->extent_y);
+                    coord = (u16)scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
                     scratch->vertices[1].vy = coord;
                     scratch->vertices[0].vy = coord;
                     coord -= (u16)scratch->uv_v_extent;
                     scratch->vertices[3].vy = coord;
                     scratch->vertices[2].vy = coord;
                 } else {
-                    coord = (u16)scratch->vertex_y_offset + (command->y - scratch->extent_y);
+                    coord = (u16)scratch->vertex_y_offset + (command->offset_y - scratch->extent_y);
                     scratch->vertices[1].vy = coord;
                     scratch->vertices[0].vy = coord;
                     coord += (u16)scratch->uv_v_extent;
@@ -291,14 +263,14 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     if (scratch->sprite_flags & 0x100) {
                         packet->v0 = entry->clut;
                     } else {
-                        packet->v0 = entry->clut + command->texture_offset;
+                        packet->v0 = entry->clut + command->clut;
                     }
                     packet->u0 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_start;
                     packet->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
                     if (entry->tpage_abr != 0) {
-                        packet->attr = entry->tpage_abr + (command->attr & 0xFF9F);
+                        packet->attr = entry->tpage_abr + (command->tpage & 0xFF9F);
                     } else {
-                        packet->attr = command->attr;
+                        packet->attr = command->tpage;
                     }
                     packet->u2 = (u16)scratch->uv_v_extent | (u16)scratch->uv_u_start;
                     packet->u3 = (u16)scratch->uv_v_extent | (u16)scratch->uv_u_extent;
@@ -328,7 +300,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                         u32 command_mode;
                         u32 entry_flags;
                         u32 packet_mode;
-                        command_mode = command->mode;
+                        command_mode = command->code;
                         entry->color.c.code = command_mode;
                         entry_flags = scratch->sprite_flags;
                         if (entry_flags & 8) {
@@ -344,7 +316,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     packet->packet_word = entry->color.word;
                     {
                         s32 depth_delta;
-                        depth_delta = -((u32)(sprite_command_depth_scale * command->y) >> 14);
+                        depth_delta = -((u32)(sprite_command_depth_scale * command->offset_y) >> 14);
                         scratch->depth_offset = depth_delta;
                         if (depth_delta > 0) {
                             scratch->depth_offset = 0;
@@ -362,12 +334,12 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     packet++;
                 }
             } else {
-                CommandFn callback = *(CommandFn *)((u8 *)command + 8);
+                SpritePartCallbackWord callback = (SpritePartCallbackWord)command->data.callback;
                 if (callback != 0) {
                     scratch->depth_offset = scratch->sort_depth;
                     callback_result = callback(context, position, entry, command, packet);
                     if (callback_result > 0) {
-                        command = (Command *)(callback_result | 0x80000000U);
+                        command = (SpritePartCommand *)(callback_result | 0x80000000U);
                     } else {
                         packet = (Packet *)callback_result;
                     }

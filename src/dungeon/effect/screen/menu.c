@@ -1477,7 +1477,7 @@ s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
-extern void ReadRotMatrix(void *);
+extern struct MATRIX *ReadRotMatrix(void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern u32 RotAverage4(void *, void *, void *, void *, void *, void *,
@@ -1485,7 +1485,7 @@ extern u32 RotAverage4(void *, void *, void *, void *, void *, void *,
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyF4(void *);
-extern void SetDrawMode(void *, s32, s32, s32, s32);
+extern void SetDrawMode(void *, s32, s32, s32, RECT *);
 
 /* Project a quad and enqueue it with its draw mode when depth and screen bounds allow. */
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
@@ -1667,7 +1667,7 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
 #include "shared/dir_step.h"
 
 
-void flag_nodes_with_callback_for_removal(s32 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                  /* extern */
+void flag_nodes_with_callback_for_removal(void *update_callback);
 
 /* Updates marked dungeon tiles for the selected entity, mode, and facing. */
 void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
@@ -1820,9 +1820,9 @@ struct Scratch_800B5448 {
 
 extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
-extern s32 RotTransPers(void *, void *, ...);
+extern s32 RotTransPers(void *, void *, void *, void *);
 extern void AddPrim(void *, void *, ...);
-extern void SetDrawMode(void *, s32, s32, s32, s32);
+extern void SetDrawMode(void *, s32, s32, s32, RECT *);
 extern s16 func_80069EF8(void);
 
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
@@ -2497,14 +2497,14 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
-extern void ReadRotMatrix(void *);
+extern struct MATRIX *ReadRotMatrix(void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyG4(struct POLY_G4 *);
-extern void SetDrawMode(void *, s32, s32, s32, s32);
+extern void SetDrawMode(void *, s32, s32, s32, RECT *);
 
 /* Projects and queues a shaded quad with optional semitransparency. */
 void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value)

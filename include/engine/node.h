@@ -13,10 +13,9 @@ struct SpriteFrameState;
 
 struct S_8003FF2C;
 struct S_8003FFF0;
-struct S_800511B4_entity;
 
 /* create_linked_zukan_task.c */
-void *create_linked_zukan_task(struct S_800511B4_entity *related_entity);
+void *create_linked_zukan_task(struct ObjectNodeHeader *parent);
 
 /* insert_active_node_after.c */
 void insert_active_node_after(struct ObjectNodeHeader *anchor, struct ObjectNodeHeader *node);

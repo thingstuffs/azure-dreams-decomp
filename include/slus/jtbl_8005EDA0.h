@@ -4,12 +4,9 @@
 /* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "engine/audio/spu/reverb_start_address.h"
+#include "shared/spu_voice.h"
 
 /* PsyQ 4.0 LIBSPU: SpuSetCommonAttr */
-typedef struct {
-    s16 left;
-    s16 right;
-} SpuVolume;
 
 typedef struct {
     SpuVolume volume;

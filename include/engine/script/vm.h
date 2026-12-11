@@ -139,7 +139,7 @@ void noop_after_window_shrink(void);
 void noop_after_menu_slot_release(void);
 void noop_after_cursor_extent_completion(void);
 void noop_runtime_record_idle(struct MessageWindow *window);
-void noop_installed_script_action(struct MessageWindow *window);
+void noop_installed_script_action(void);
 void script_nop_02(void);
 void script_nop_03(void);
 void script_nop_04(void);

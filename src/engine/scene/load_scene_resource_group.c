@@ -7,18 +7,6 @@
 #include "slus/data.h"
 #include "slus/node_update_data.h"
 
-struct S_8006CE80_ptr
-{
-    s32 *f0;
-    s32 f1;
-};
-struct S_8006CE80
-{
-    u16 field0;
-    u8 pad2[6];
-    struct S_8006CE80_ptr *field8;
-};
-extern struct S_8006CE80 dispatch_resource_records[];
 struct S_8006CE44
 {
     SceneUpdateCallback update;
@@ -31,12 +19,12 @@ extern u8 *gpu_scratch_buffer_base;
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
 {
-    struct S_8006CE80 *entry;
+    DispatchResourceRecord *entry;
     s32 resource_type;
     int request_a[2];
     int request_b[2];
     entry = &dispatch_resource_records[entry_index];
-    resource_type = entry->field0;
+    resource_type = entry->mode;
     node_update_mode = 0;
     scene_geometry[0].map_base = 0;
     if (resource_type != 0) {
@@ -81,8 +69,8 @@ void load_scene_resource_group(s16 entry_index)
         }
         else {
             load_movie_overlay_once();
-            movie_start_sector = *entry->field8->f0;
-            movie_frame_control = entry->field8->f1;
+            movie_start_sector = *entry->movie->start_sector;
+            movie_frame_control = entry->movie->frame_control;
         }
     }
     {

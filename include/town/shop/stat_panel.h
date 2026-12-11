@@ -8,7 +8,7 @@
 #include "common.h"
 #include "shared/runtime_dispatch.h"
 
-void DrawSync(s32);
+int DrawSync(s32);
 /* extern */
 void LoadImage(void *, s32);
 /* extern */

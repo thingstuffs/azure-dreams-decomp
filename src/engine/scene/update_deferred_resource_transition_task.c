@@ -1,23 +1,17 @@
 #include "common.h"
 #include "shared/transition_slots.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
 extern s32 D_800814A0_load[3];
-typedef struct S_80043FD0_Node
-{
-    struct S_80043FD0_Node *next;
-    u8 pad[0x1E - 4];
-    u16 field_1E;
-}
-S_80043FD0_Node;
 /* Advances the controller state and updates node and global status flags. */
 void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
 {
     s16 state = controller->state;
-    S_80043FD0_Node *node;
+    ObjectNodeHeader *node;
     s32 global_flags;
     if (state == 2) {
         if ((*((u8 *) controller->resource)) != 0) {
@@ -47,7 +41,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         flag_all_active_nodes();
         /* BYTES: direct address store avoids gp-relative addressing on node_update_mode. */
         *(s8 *)0x80080A86 = (state = 1);
-        node->field_1E &= 0xF3FF;
+        node->flags &= 0xF3FF;
     }
     NODE_HEADER(controller)->flags |= 0x8000;
     global_flags = D_800814A0_load[0];

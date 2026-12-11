@@ -49,8 +49,6 @@ struct AttachedMessageWindowBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct Func80035AF8State;
-struct Func80035BE0State;
-struct Func80035C80Object;
 struct Func80037C7CState;
 struct MenuChoiceCursorStorage;
 struct RuntimeObject;
@@ -181,13 +179,12 @@ void set_user_name_win(s32 window_value);
 
 /* install_speaker_name_plate_handler.c */
 void install_speaker_name_plate_handler(struct AttachedMessageWindowBody *window);
-void install_speaker_name_plate_handler(struct AttachedMessageWindowBody *window);
 
 /* shrink_window_and_signal_linked_record.c */
 void dispatch_window_fade_and_update_extents(struct AttachedMessageWindowBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* shrink_window_extent.c */
-void fade_and_shrink_window_on_value_change(struct Func80035C80Object *object);
+void fade_and_shrink_window_on_value_change(struct AttachedMessageWindowBody *window);
 
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *state, ObjectPosition *context, SpriteFrameState *output);
 
@@ -213,7 +210,7 @@ void update_window_state(struct RuntimeObject *object, s32 handler_arg1, s32 han
 struct AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, s16 start_y, s16 target_x, s16 target_y, s16 width, s32 flags, s32 content_id);
 
 /* window_wait_then_play_sound.c */
-void activate_delayed_window_resource(struct Func80035BE0State *state);
+void activate_delayed_window_resource(struct AttachedMessageWindowBody *window);
 
 /* Data declarations. */
 extern void *current_window_object;

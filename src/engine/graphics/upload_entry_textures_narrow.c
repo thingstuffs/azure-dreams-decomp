@@ -1,19 +1,13 @@
 #include "common.h"
 #include "engine/graphics.h"
+#include "shared/sprite_part_command.h"
 
-/* S_8004761C_Entry: array element (same family as S_800482C8_Entry); stride 0xC,
- * only the flags byte at offset 0 is read here. */
-struct S_8004761C_Entry {
-    u8 flags;
-    u8 pad[0xB];
-};
-
-extern void pack_texture_into_vram_narrow(struct S_8004761C_Entry *a0, void *a1, s32 a2);
+extern void pack_texture_into_vram_narrow(SpritePartCommand *part, void *source, s32 data_offset);
 
 /* Packs and uploads entries with flags 0x60 clear using data offsets stored before the array. */
-void upload_entry_textures_narrow(struct S_8004761C_Entry *entries, void **source_record_ptr)
+void upload_entry_textures_narrow(SpritePartCommand *entries, void **source_record_ptr)
 {
-    struct S_8004761C_Entry *entry = entries;
+    SpritePartCommand *entry = entries;
     void **source_record = source_record_ptr;
     u16 *data_offsets = (u16 *)entries;
 

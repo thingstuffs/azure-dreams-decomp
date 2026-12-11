@@ -1,13 +1,7 @@
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "engine/graphics.h"
-
-/* S_800482C8: array element for the entity/monster list iterated here;
- * stride 0xC, only the flags byte at offset 0 is read. */
-struct S_800482C8_Entry {
-    u8 flags;
-    u8 pad[0xB];
-};
+#include "shared/sprite_part_command.h"
 
 /* S_80082E60: global state struct; field at offset 0xA (u8) selects which
  * of two callback functions is invoked. This is the same struct as
@@ -16,13 +10,13 @@ struct S_800482C8_Entry {
 
 
 
-extern void pack_texture_into_vram_wide(struct S_800482C8_Entry *a0, void *a1, s32 a2);
-extern void pack_texture_into_vram_narrow(struct S_800482C8_Entry *a0, void *a1, s32 a2);
+extern void pack_texture_into_vram_wide(SpritePartCommand *part, void *record, s32 data_offset);
+extern void pack_texture_into_vram_narrow(SpritePartCommand *part, void *source, s32 data_offset);
 
 /* Dispatches eligible entries to the selected callback with a shared value and successive words preceding the array. */
-void upload_eligible_entries_by_mode(struct S_800482C8_Entry *entries, void **shared_value)
+void upload_eligible_entries_by_mode(SpritePartCommand *entries, void **shared_value)
 {
-    struct S_800482C8_Entry *entry = entries;
+    SpritePartCommand *entry = entries;
     void **value_ptr = shared_value;
     s32 *value_cursor = (s32 *)entries;
 

@@ -77,6 +77,7 @@ typedef struct Object_800128C8 {
     /* 0x44 */ s32 callback_index;
 } Object_800128C8;
 struct CardMessageDialogBody;
+struct SpritePartTexture;
 struct CardChoiceOwner;
 struct S_800491F4;
 struct CardDisplayNode;
@@ -362,7 +363,7 @@ void *card_boot_build_paired_dialog_packets(void *buffer, struct CardMessageDial
 void card_boot_init_dialog_packets(struct CardMessageDialogBody *record);
 
 /* dialog_selection_highlight_g00379.c */
-void card_boot_highlight_dialog_text_range(s32 entry_base, s32 start_index, s32 entry_count);
+void card_boot_highlight_dialog_text_range(struct SpritePartTexture *entries, s32 start_index, s32 entry_count);
 void card_boot_update_message_choice_highlight(CardMessageDialogBody *object);
 
 /* card_boot_stop_timer_and_init_server_g01041.c */

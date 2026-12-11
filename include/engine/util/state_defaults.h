@@ -7,7 +7,7 @@
 #include "shared/game_work.h"
 
 
-extern void bzero(void *dst, s32 len);
+extern void *bzero(void *dst, s32 len);
 #include "slus.h"
 
 

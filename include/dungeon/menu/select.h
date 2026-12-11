@@ -335,7 +335,7 @@ extern u8 player_camera_reset_frames[];
 #include "engine/cd.h"
 extern void func_80042640(void *, s16);
 extern void copy_entity_record(void *, void *);
-extern s32 get_entity_class(void *);
+extern s32 get_entity_class(ActorRecord *);
 extern void set_troll_spawn_variant_code(void *);
 extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);

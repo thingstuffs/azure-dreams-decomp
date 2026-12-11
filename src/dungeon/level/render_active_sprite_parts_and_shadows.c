@@ -20,11 +20,11 @@
 #include "sdk/libgpu_packets.h"
 #include "shared/sprite_part_command.h"
 
-s32 CompMatrix(void *, void *, void *); /* extern */
-void ReadRotMatrix(void *);
-s32 ScaleMatrix(void *, void *);              /* extern */
-s32 SetRotMatrix(void *);                   /* extern */
-s32 SetTransMatrix(void *);                   /* extern */
+struct MATRIX *CompMatrix(void *, void *, void *); /* extern */
+struct MATRIX *ReadRotMatrix(void *);
+struct MATRIX *ScaleMatrix(void *, void *);              /* extern */
+void SetRotMatrix(void *);                   /* extern */
+void SetTransMatrix(void *);                   /* extern */
 s32 RotTransPers(void *, s32 *, s32 *, s32 *);
 typedef struct GeomSideEffects {
 } GeomSideEffects;

@@ -2,28 +2,16 @@
 
 #include "engine/texture.h"
 #include "engine/texture/sprite_part_list.h"
-
-typedef struct S_80048B8C_node {
-    u8 flags;
-    u8 pad1[3];
-    u16 val;
-    u8 pad6[6];
-} S_80048B8C_node;
-
-typedef struct S_80048B8C_entry {
-    u8 pad0[2];
-    s16 type;
-    S_80048B8C_node *node;
-} S_80048B8C_entry;
+#include "shared/sprite_part_command.h"
 
 /*
  * Walks type-two entry sequences, marks unprocessed roots with flag 8, and replaces each node
  * value low six bits with 14 through the node carrying terminator flag 0x80.
  */
-void stamp_sprite_part_chain_values(S_80048B8C *entries) {
+void stamp_sprite_part_chain_values(SpritePartList *entries) {
     u8 *entry_pos;
-    S_80048B8C_node *node;
-    S_80048B8C_entry *entry;
+    SpritePartCommand *node;
+    SpritePartListEntry *entry;
     volatile u16 *value_ptr;
     u16 value;
     u32 masked_value;
@@ -31,15 +19,15 @@ void stamp_sprite_part_chain_values(S_80048B8C *entries) {
 
     entry_pos = entries->list + (entries->index << 2);
     if (entry_pos < entries->listEnd) {
-        entry = (S_80048B8C_entry *)entry_pos;
+        entry = (SpritePartListEntry *)entry_pos;
         value_mask = ~0x3F;
         do {
-            if (entry->type == 2) {
-                node = entry->node;
+            if (entry->kind == 2) {
+                node = entry->parts;
                 masked_value = node->flags;
                 if (!(masked_value & 8)) {
                     node->flags = masked_value | 8;
-                    value_ptr = &node->val;
+                    value_ptr = &node->tpage;
                     do {
                         value = *value_ptr;
                         masked_value = value & value_mask;
@@ -50,7 +38,7 @@ void stamp_sprite_part_chain_values(S_80048B8C *entries) {
                     } while (!((node++)->flags & 0x80));
                 }
             }
-            entry = (S_80048B8C_entry *)((u8 *)entry + 8);
+            entry++;
             entry_pos += 8;
         } while (entry_pos < entries->listEnd);
     }

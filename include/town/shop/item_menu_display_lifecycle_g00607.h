@@ -12,7 +12,7 @@
 #include "shared/object_flags.h"
 #include "town/shop/item_menu_actions.h"
 
-void bzero(void *, s32);
+void *bzero(void *, s32);
 /* extern */
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 resource_id,
                                                   s32 resource_data, u8 *entry_ids);

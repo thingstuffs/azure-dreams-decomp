@@ -5,6 +5,7 @@
  */
 #include "frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.h"
 #include "frontend/libcard/message.h"
+#include "shared/sprite_part_command.h"
 
 /* Finds a word's byte offset and character count, and counts preceding characters. */
 void card_boot_measure_dialog_choice_word(
@@ -72,19 +73,20 @@ void *card_boot_build_slot_marker_packet(s32 unused, Struct_8000F300 *packet, s3
     return next_packet;
 }
 
-/* Processes consecutive 12-byte entries starting at the requested index. */
-void card_boot_highlight_dialog_text_range(s32 entry_base, s32 start_index, s32 entry_count) {
+/* Sets every glyph entry of a dialog line to style 1, then entry_count entries from start_index (the chosen word)
+ * to style 0. */
+void card_boot_highlight_dialog_text_range(SpritePartTexture *entries, s32 start_index, s32 entry_count) {
     s32 entry_index;
-    s32 entry_addr;
+    SpritePartTexture *entry;
 
-    set_style_for_tagged_glyph_entries(entry_base, 1);
-    entry_addr = entry_base + (start_index * 0xC);
+    set_style_for_tagged_glyph_entries(entries, 1);
+    entry = entries + start_index;
     entry_index = 0;
     if (entry_count > 0) {
         do {
-            set_glyph_style_index(entry_addr, 0);
+            set_glyph_style_index(entry, 0);
             entry_index += 1;
-            entry_addr += 0xC;
+            entry++;
         } while (entry_index < entry_count);
     }
 }
@@ -121,7 +123,7 @@ void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, 
     card_boot_build_slot_marker_packet((s32)state, position, mode);
     record->payload.word = (s32)(unsigned long)position;
     card_boot_highlight_dialog_text_range(
-        state->entries[row]->payload.word,
+        (SpritePartTexture *)state->entries[row]->payload.data,
         saved_row_value,
         mode);
 }

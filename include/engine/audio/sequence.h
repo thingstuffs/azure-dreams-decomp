@@ -199,7 +199,8 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value);
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume, u16 right_volume);
 
 /* audio_get_current_bank_tone_record.c */
-void *audio_get_current_bank_tone_record(void *row_data, s32 column);
+struct VagAtr;
+struct VagAtr *audio_get_current_bank_tone_record(void *row_data, s32 column);
 
 /* audio_initialize_resident_sequence.c */
 void audio_initialize_resident_sequence(void);

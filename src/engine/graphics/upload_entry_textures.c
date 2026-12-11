@@ -1,26 +1,16 @@
 #include "common.h"
 #include "slus/runtime_directory.h"
 #include "engine/graphics.h"
-
-/* Entry-array element type shared with upload_entry_textures_narrow/upload_eligible_entries_by_mode (stride 0xC,
- * only flags byte at offset 0 read by those callees). */
-struct S_8004761C_Entry {
-    u8 flags;
-    u8 pad[0xB];
-};
-struct S_800482C8_Entry {
-    u8 flags;
-    u8 pad[0xB];
-};
+#include "shared/sprite_part_command.h"
 
 /* S_80047694: caller-side view of an entity/state struct.
- *   field_8  (0x08): pointer to the 0xC-byte entry array (passed on to callees)
+ *   field_8  (0x08): the sprite part command list (passed on to callees)
  *   field_14 (0x14): u16 flags; bit 0x400 selects the upload_eligible_entries_by_mode path
  *   field_28 (0x28): pointer to the source record pointer passed on to callees
  */
 struct S_80047694 {
     u8 pad_0[0x8];
-    struct S_8004761C_Entry *field_8;
+    SpritePartCommand *field_8;
     u8 pad_C[0x8];
     u16 field_14;
     u8 pad_16[0x28 - 0x16];
@@ -31,7 +21,7 @@ struct S_80047694 {
 void upload_entry_textures(struct S_80047694 *state)
 {
     if (state->field_14 & 0x400) {
-        upload_eligible_entries_by_mode((struct S_800482C8_Entry *)state->field_8, state->field_28);
+        upload_eligible_entries_by_mode(state->field_8, state->field_28);
     } else if (runtime_dispatch_mode_alias[0] == 1) {
         upload_entry_textures_narrow(state->field_8, state->field_28);
     } else {

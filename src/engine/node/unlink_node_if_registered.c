@@ -3,14 +3,9 @@
 
 #include "engine/node.h"
 
-typedef struct S_80033D08_0_pre {
-    s32 unk_00;
-    u8 pad_04[0x8];
-} S_80033D08_0_pre;   /* the 0xC bytes before arg0 in unlink_node_if_registered, addressed as arg0[-1] */
-
-/* Unlinks the enclosing block when its header field is nonzero. */
+/* Unlinks the enclosing block when its node header carries a draw registration. */
 void unlink_node_if_registered(void *block_data) {
-    if (((S_80033D08_0_pre *)block_data)[-1].unk_00 != 0) {
-        unlink_node(block_data - 0x20);
+    if (NODE_HEADER(block_data)->draw_prev != 0) {
+        unlink_node(NODE_HEADER(block_data));
     }
 }

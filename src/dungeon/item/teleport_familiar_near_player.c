@@ -15,7 +15,7 @@
 
 
 
-extern s32 get_entity_class(void *);
+extern s32 get_entity_class(ActorRecord *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Creates a relocation task and updates the object's tile and height. */

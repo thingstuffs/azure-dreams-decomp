@@ -10,17 +10,6 @@
 #include "slus/data.h"
 #include "slus.h"
 
-typedef struct S_80050BA4_s1
-{
-    u8 pad00[0xC];
-    MenuDisplayNode *display;
-    void *field_0x10;
-    u8 pad14[0x1E - 0x14];
-    u16 field_0x1E;
-    MenuSelectionBody body;
-}
-S_80050BA4_s1;
-
 /*
  * Creates an owner and its companion object, flagging failed setup for cleanup.
  *
@@ -32,7 +21,7 @@ S_80050BA4_s1;
 void *create_gauge_with_selection_menu(s32 context)
 {
     void *owner;
-    S_80050BA4_s1 *object;
+    ObjectNodeHeader *object;
     MenuSelectionBody *state;
     void *resource;
 
@@ -40,15 +29,17 @@ void *create_gauge_with_selection_menu(s32 context)
     if (owner == 0) {
         return 0;
     }
-    object = (S_80050BA4_s1 *)allocate_flagged_object_node(0);
+    object = allocate_flagged_object_node(0);
     if (object != 0) {
-        state = &object->body;
+        state = NODE_BODY(object);
         state->owner = owner;
         if (allocate_selection_menu_entry_buffers(state, 0x11) != 0) {
-            object->display = &object->body.gauge;
+            /* This node has no sprite part: its sprite slot carries the gauge record, which the update dispatch
+             * passes to the body's handlers as their third (sprite) argument. */
+            object->sprite = (struct SpriteFrameState *)&state->gauge;
             state->gauge.next = (s32)(unsigned long)link_selection_menu_entries(state->widgets);
-            init_gauge_object(&object->body, (void *) context);
-            object->field_0x10 = (void *) invoke_leading_object_callback;
+            init_gauge_object(state, (void *) context);
+            object->update_callback = (void *) invoke_leading_object_callback;
             resource = create_animated_selection_menu((void *) 2);
             state->attachment = resource;
             if (resource != 0) {
@@ -58,7 +49,7 @@ void *create_gauge_with_selection_menu(s32 context)
             }
         }
         release_null_terminated_entries(state->buffers);
-        object->field_0x1E |= 0x8000;
+        object->flags |= 0x8000;
         D_800814A0_abs |= 0x8000;
     }
     return owner;

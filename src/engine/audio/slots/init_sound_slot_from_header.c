@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libsnd.h"
 #include "engine/audio/transfer_cursor_data.h"
 #include "engine/audio/slots.h"
 
@@ -15,27 +16,17 @@ typedef struct S_8005A778_D80086A40 {
     u8 unk1B;
 } S_8005A778_D80086A40;
 
-typedef struct S_8005A778_Arg0 {
-    u8 pad00[0xC];
-    s32 unk0C;
-    u8 pad10[2];
-    u16 unk12;
-    u8 pad14[4];
-    u8 unk18;
-    u8 unk19;
-} S_8005A778_Arg0;
-
 extern S_8005A778_D80086A40 audio_bank_slots[16];
 
 /* Initializes a free or requested slot from the header and returns its index. */
-s32 init_sound_slot_from_header(S_8005A778_Arg0 *header, s16 requested_slot, u32 spu_addr)
+s32 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr)
 {
     s16 slot;
     s32 result;
     s16 raw_slot;
     s32 offset_blocks;
     S_8005A778_D80086A40 *entry;
-    S_8005A778_Arg0 *header_fields;
+    VabHdr *header_fields;
 
     slot = 0;
     sound_slot_transfer_cursor.value = 0;
@@ -69,12 +60,12 @@ s32 init_sound_slot_from_header(S_8005A778_Arg0 *header, s16 requested_slot, u32
     entry = &audio_bank_slots[slot];
     entry->unk00 = (s16)slot;
     entry->unk04 = header;
-    offset_blocks = header_fields->unk12;
+    offset_blocks = header_fields->ps;
     entry->unk08 = (offset_blocks << 9) + 0xA20;
     entry->unk10 = spu_addr;
-    entry->unk14 = header_fields->unk0C - entry->unk08;
-    entry->unk18 = header_fields->unk18;
-    entry->unk1B = header_fields->unk19;
+    entry->unk14 = header_fields->fsize - entry->unk08;
+    entry->unk18 = header_fields->mvol;
+    entry->unk1B = header_fields->pan;
 
     result = (entry->unk10 = reserve_sound_ram_block(spu_addr, entry->unk14));
     if (result == -1) {

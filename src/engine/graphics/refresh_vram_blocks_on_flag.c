@@ -1,21 +1,18 @@
 #include "common.h"
+#include "shared/object_node.h"
 #include "engine/graphics.h"
 
-/* sub_obj is the "sub-object" pointer (entity_base + 0x20 in sibling functions
- * propagate_linked_removal_request/scene_create_resource_transition/create_linked_zukan_task): a u16 flags word lives at sub_obj - 2
- * (entity offset 0x1E), and a generic pointer field (function-ptr in siblings,
- * data-ptr here) lives at sub_obj - 0x10 (entity offset 0x10). */
+/* sub_obj is the body of a list node whose update callback this routine is (installed by
+ * start_cached_actor_message_transition); its header is read through NODE_HEADER. */
 
 extern int D_800212DC[8]; /* hi/lo global; only its address is used here */
 
-/* Clear flag 0x2000, reset the data pointer, and update the flagged sub-object. */
+/* Clear the node's flag 0x2000, install the next update callback and read the VRAM blocks back. */
 void refresh_vram_blocks_on_flag(void *sub_obj)
 {
-    unsigned char *base = sub_obj;
-
-    if (*(unsigned short *)(base - 2) & 0x2000) {
-        *(unsigned short *)(base - 2) &= 0xDFFF;
-        *(void **)(base - 0x10) = &D_800212DC;
+    if (NODE_HEADER(sub_obj)->flags & 0x2000) {
+        NODE_HEADER(sub_obj)->flags &= 0xDFFF;
+        NODE_HEADER(sub_obj)->update_callback = &D_800212DC;
         read_vram_blocks_to_buffer();
     }
 }

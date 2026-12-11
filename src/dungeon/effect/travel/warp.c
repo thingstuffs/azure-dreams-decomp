@@ -1039,14 +1039,14 @@ void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
 
 
 
-extern void CompMatrix(void *, void *, void *);
-extern void ReadRotMatrix(void *);
+extern struct MATRIX *CompMatrix(void *, void *, void *);
+extern struct MATRIX *ReadRotMatrix(void *);
 extern void TransMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void RotMatrixX(u16, void *);
-extern void RotMatrixY(u16, void *);
-extern void RotMatrixZ(u16, void *);
+extern struct MATRIX *RotMatrixY(s32, void *);
+extern struct MATRIX *RotMatrixZ(s32, void *);
 
 /* Build and install a transform from position, rotation, and a base matrix. */
 void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *rotation)

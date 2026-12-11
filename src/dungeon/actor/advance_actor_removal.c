@@ -75,7 +75,7 @@ typedef struct {
     u8 pad14[0x78];
 } D_800E3E48_Entry;
 
-s32 get_entity_class();
+s32 get_entity_class(ActorRecord *actor);
 struct DungeonItemEntry;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

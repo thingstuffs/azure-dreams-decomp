@@ -18,15 +18,15 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
     s32 repeat_delay;
     s32 right_pressed;
     s32 next_delay;
-    s32 *input;
+    GameWork *input;
 
-    input = ((s32 *)(&g_game_work));
+    input = &g_game_work;
     direction = 0;
-    held_buttons = input[2];
+    held_buttons = input->buttons;
     if (held_buttons == 0) {
         return;
     }
-    pressed_buttons = input[4];
+    pressed_buttons = input->pressed_buttons;
     if (pressed_buttons & 0x20) {
         s32 *exit_status;
 
@@ -52,7 +52,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
         }
     } else if ((held_buttons & 0xA000) != 0 && (pressed_buttons & 0xA000) != 0) {
         menu->repeat_delay = 0;
-        pressed_buttons = input[4];
+        pressed_buttons = input->pressed_buttons;
         if (pressed_buttons & 0x8000) {
             direction = -1;
         } else {

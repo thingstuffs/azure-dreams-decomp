@@ -153,7 +153,7 @@ extern u8 D_80080AA0[16];
 extern void set_continuation_value(void *);
 void file_load_com(void *);
 s32 load_dungeon_sprite_bundle(void);
-void bzero(void *, s32);
+void *bzero(void *, s32);
 extern s32 D_80012D60;
 extern s32 loaded_sprite_bundle_attributes;
 extern M2C_UNK D_80080AE0;

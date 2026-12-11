@@ -66,10 +66,10 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
 
 typedef struct {} EmptyArg;
 
-extern void CompMatrix(void *, void *, void *);
+extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern void ReadRotMatrix(void *);
-extern void ScaleMatrix(void *, void *);
+extern struct MATRIX *ReadRotMatrix(void *);
+extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, EmptyArg);
@@ -342,13 +342,13 @@ s32 draw_chained_mesh_records(StarEdgeEffectBody *record, ObjectPosition *contex
 }
 #include "shared/position_views.h"
 
-extern void CompMatrix(void *, void *, void *);
+extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern void ReadRotMatrix(void *);
-extern void ScaleMatrix(void *, void *);
+extern struct MATRIX *ReadRotMatrix(void *);
+extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
-extern u32 RotTransPers(void *, void *, void *, void *);
+extern s32 RotTransPers(void *, void *, void *, void *);
 extern void RotMatrix(void *, void *);
 
 /* Projects points and adds brightness-scaled pixel primitives to the ordering table. */
@@ -492,7 +492,7 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, Obje
 #include "engine/graphics/sprite_scratch.h"
 
 extern u8 resident_globals_page[];
-extern u32 RotTransPers();
+extern s32 RotTransPers(void *, void *, void *, void *);
 
 /* Projects a colored point and links its drawing packets into the ordering table. */
 s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position)

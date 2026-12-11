@@ -56,7 +56,7 @@ ObjectNodeHeader *allocate_list_node(s32, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 get_spell_range(s16 entry_index);
 void unlink_node(void *);
-void initialize_timed_motion_step(s32, s32);
+void initialize_timed_motion_step(u16, u32);
 extern u8 directional_particle_node_callback[];
 extern u8 directional_particle_callback[];
 extern u8 D_800249DC[];

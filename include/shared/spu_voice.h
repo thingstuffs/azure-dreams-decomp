@@ -4,17 +4,18 @@
 #include "common.h"
 
 /* Existing setter layout and observed eight-halfword voice registers. */
-typedef struct SpuVolume_ {
+/* PsyQ LIBSPU volume pair (SpuVoiceAttr and SpuCommonAttr use it). */
+typedef struct {
     s16 left;
     s16 right;
-} SpuVolume_;
+} SpuVolume;
 
 typedef struct SpuVoiceAttr_ {
     u32 voice;          /* 0x00 */
     u32 mask;           /* 0x04 */
-    SpuVolume_ volume;  /* 0x08 */
-    SpuVolume_ volmode; /* 0x0C */
-    SpuVolume_ volumex; /* 0x10 */
+    SpuVolume volume;   /* 0x08 */
+    SpuVolume volmode;  /* 0x0C */
+    SpuVolume volumex;  /* 0x10 */
     u16 pitch;          /* 0x14 */
     u16 note;           /* 0x16 */
     u16 sample_note;    /* 0x18 */

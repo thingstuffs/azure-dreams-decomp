@@ -23,12 +23,10 @@ struct FrameState;
 struct Prim12;
 struct SVECTOR;
 struct CardDisplayNode;
-struct S_8003F9E0;
-struct S_800475A4_Entry;
-struct S_8004761C_Entry;
+struct DispatchVramRow;
+struct SpritePartCommand;
 struct S_80047694;
 struct S_80047784;
-struct S_800482C8_Entry;
 struct S_8004C010;
 struct S_8004CC38_Node;
 struct S_80050550_Outer;
@@ -241,16 +239,16 @@ s32 update_vsync_frame_id(s32 id_mode);
 void upload_dispatch_entry_vram_rows(u16 entry_index);
 
 /* upload_eligible_entries_by_mode.c */
-void upload_eligible_entries_by_mode(struct S_800482C8_Entry *entries, void **shared_value);
+void upload_eligible_entries_by_mode(struct SpritePartCommand *entries, void **shared_value);
 
 /* upload_entry_textures.c */
 void upload_entry_textures(struct S_80047694 *state);
 
 /* upload_entry_textures_narrow.c */
-void upload_entry_textures_narrow(struct S_8004761C_Entry *entries, void **source_record_ptr);
+void upload_entry_textures_narrow(struct SpritePartCommand *entries, void **source_record_ptr);
 
 /* upload_entry_textures_wide.c */
-void upload_entry_textures_wide(struct S_800475A4_Entry *entries, void **source_record_ptr);
+void upload_entry_textures_wide(struct SpritePartCommand *entries, void **source_record_ptr);
 
 /* upload_image_blocks.c */
 void upload_tile_image_blocks(s32 image_addr, s32 tile_id, s32 num_blocks);
@@ -259,7 +257,7 @@ void upload_tile_image_blocks(s32 image_addr, s32 tile_id, s32 num_blocks);
 void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end);
 
 /* upload_vram_entry_array.c */
-void upload_vram_entry_array(struct S_8003F9E0 *entries);
+void upload_vram_entry_array(struct DispatchVramRow *entries);
 
 /* upload_vram_row_and_cache.c */
 void upload_vram_row_and_cache(s32 src_addr, s32 vram_addr, s32 block_count, s32 skip_flags);

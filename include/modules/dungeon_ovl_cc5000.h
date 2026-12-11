@@ -347,9 +347,9 @@ extern s32 block_slot_d_replacement_source_word;
 extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/graphics.h"
-extern void initialize_timed_motion_step(s32, s32);
+extern void initialize_timed_motion_step(u16, u32);
 extern s32 get_entity_effect_value(void *, s32);
-extern void clear_slots_of_type(void *, s32);
+extern void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
 extern void func_80042B68(void *, s32);
 extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);

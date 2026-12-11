@@ -69,7 +69,7 @@ void reset_scene_frame_callback_list(void) {
 
 /* func_8004D0C8 */
 
-void copy_camera_position_from_object(void);
+void copy_camera_position_from_object(void *slot_work);
 
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
 void bind_view_triplet_source(void *state)

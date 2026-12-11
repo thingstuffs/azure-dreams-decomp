@@ -1,24 +1,15 @@
 #include "common.h"
+#include "frontend/libcard/command_panel.h"
 #include "frontend/libcard/message.h"
 #include "slus.h"
 
-typedef struct S_800239B0_0 {
-    u8 pad_00[0x1D8];
-    s32 * unk_1D8;
-} S_800239B0_0;
-
-/* Processes the values referenced by three consecutive record entries. */
-void card_boot_release_command_panel_text(void *record) {
-    s32 *value_ptr;
+/* Releases the text word of the command panel's first three label nodes. */
+void card_boot_release_command_panel_text(CardCommandPanelBody *panel) {
     s32 entry_index;
-    void *entry_cursor;
 
     entry_index = 0;
-    entry_cursor = record;
     do {
-        value_ptr = ((S_800239B0_0 *)entry_cursor)->unk_1D8;
-        entry_cursor += 4;
+        noop_release_notification(panel->labels[entry_index]->payload.word);
         entry_index += 1;
-        noop_release_notification(*value_ptr);
     } while (entry_index < 3);
 }

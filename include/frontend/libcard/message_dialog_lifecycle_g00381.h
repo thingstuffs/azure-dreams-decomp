@@ -20,7 +20,7 @@
 
 extern struct S_800491F4 *card_boot_link_message_display_entries(void *ptr);
 extern void register_node(void *base, void *handler);
-extern void bzero(void *ptr, s32 size);
+extern void *bzero(void *ptr, s32 size);
 extern u8 menu_backdrop_tag[];
 extern u8 card_boot_message_dialog_node[];
 

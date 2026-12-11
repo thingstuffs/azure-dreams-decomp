@@ -6,7 +6,7 @@ struct ObjectNodeHeader;
 
 #include "common.h"
 
-struct S_8004D98C;
+struct SpritePartTexture;
 struct RECT;
 
 /* alloc_parsed_string.c */
@@ -20,7 +20,7 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style);
 void *decode_glyph_fields(void *record_ptr, s32 code);
 
 /* initialize_styled_glyph_rectangle.c */
-void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, struct S_8004D98C *effect);
+void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, struct SpritePartTexture *glyph);
 
 /* draw_double_byte_text.c */
 void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y);
@@ -50,7 +50,7 @@ s32 is_sound_mode_unblocked(void);
 u8 *remap_flagged_string_bytes(u8 *string);
 
 /* set_glyph_style_index.c */
-void set_style_for_tagged_glyph_entries(u8 *entries, s32 process_arg);
+void set_style_for_tagged_glyph_entries(struct SpritePartTexture *entries, s32 process_arg);
 
 /* set_object_and_global_removal_flag.c */
 void set_object_and_global_removal_flag(struct ObjectNodeHeader *node);

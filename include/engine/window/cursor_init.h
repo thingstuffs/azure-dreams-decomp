@@ -13,7 +13,4 @@ void init_cursor_sprite_object(struct MenuChoiceCursorStorage *storage, Rec_D_80
 struct WindowOverlayBody;
 void handle_two_column_menu_input(struct WindowOverlayBody *menu, void *unused_1, void *unused_2);
 
-struct WindowOverlayBody;
-void handle_two_column_menu_input(struct WindowOverlayBody *menu, void *unused_1, void *unused_2);
-
 #endif

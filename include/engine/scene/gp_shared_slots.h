@@ -6,7 +6,6 @@
 #include "common.h"
 
 
-extern void *g_game_work[3];
 extern u16 scene_sprite_mode_word[5];
 #include "engine/scene/sprite_slot_state.h"
 extern s16 scene_sprite_x_history[64];
@@ -26,7 +25,6 @@ extern u8 scene_sprite_glyph_ids[14];
 extern u8 scene_sprite_object_storage[];
 extern s16 scene_sprite_x_history[64];
 extern s16 scene_sprite_y_history[64];
-extern void *g_game_work[3];
 
 /* Draw fourteen sprites with interpolated positions and pulsing color. */
 

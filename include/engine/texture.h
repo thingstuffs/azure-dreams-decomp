@@ -26,7 +26,7 @@ void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPosition
 struct S_80047738;
 struct S_800485E0_Obj;
 struct S_800489F4_Obj;
-struct S_80048B8C;
+struct SpritePartList;
 struct S_800491F4;
 
 /* build_reverse_indexed_chain.c */
@@ -95,7 +95,7 @@ void expand_six_bit_runs(u8 *source, u8 *output);
 void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(struct S_800489F4_Obj *object, s16 animation_index, s16 frame_index, s32 unused_context);
 
 /* texture_mark_unprocessed_type_node_sequences_set_low_six_bits.c */
-void stamp_sprite_part_chain_values(struct S_80048B8C *entries);
+void stamp_sprite_part_chain_values(struct SpritePartList *entries);
 
 /* init_slot_end_record.c */
 void *init_slot_end_record(struct S_800485E0_Obj *obj, s16 slot_index, s16 base_index, s16 entry_index);

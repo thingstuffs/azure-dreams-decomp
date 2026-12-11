@@ -18,7 +18,7 @@ typedef struct {
 extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void func_8004068C(u8 *src, u8 *dst);
 extern void upload_vram_row_and_cache(void *src, s32 x, s32 y, s32 flags); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void *memcpy(void *dst, void *src, s32 size);
+extern void *memcpy(void *dst, void *src, u32 size);
 
 /* Process resource commands to upload images, copy data, and relocate pointers. */
 

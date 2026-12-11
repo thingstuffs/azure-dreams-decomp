@@ -4,30 +4,18 @@
 #include "engine/resource.h"
 #include "engine/window.h"
 #include "engine/window/message.h"
+#include "engine/window/attached_message_window.h"
 
-struct AttachedMessageWindowBody;
-struct S_80035C44_0;
-
-typedef struct Func80035BE0State {
-    u8 pad00[0x64];
-    u16 counter;
-    u8 pad66[2];
-    void (*callback)(struct AttachedMessageWindowBody *, struct S_80035C44_0 *);
-    u8 pad6c[0x0c];
-    u8 resource_group;
-    s8 resource_index;
-} Func80035BE0State;
-
-/* Count down, activate the selected graphics resource, and advance the callback. */
-void activate_delayed_window_resource(Func80035BE0State *state) {
+/* Count down, activate the speaker's graphics resource, and advance the handler. */
+void activate_delayed_window_resource(AttachedMessageWindowBody *window) {
     u16 counter;
 
-    counter = state->counter;
+    counter = window->counter;
     counter--;
-    state->counter = counter;
+    window->counter = counter;
     if ((s16)counter < 0) {
-        activate_resource_and_upload(state->resource_group, state->resource_index);
+        activate_resource_and_upload(window->speaker_id, window->speaker_resource_index);
         initialize_shared_sprite_fade_display();
-        state->callback = grow_window_extent_to_limit;
+        window->handler = grow_window_extent_to_limit;
     }
 }

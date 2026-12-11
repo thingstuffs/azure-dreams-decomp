@@ -1,26 +1,17 @@
 #include "common.h"
 #include "engine/graphics.h"
+#include "shared/runtime_dispatch.h"
 
-/* Linked-entry struct used by the D_8006CE80 table: each 0xC-byte slot
- * holds an unrelated value, a "next"-style pointer to another entry of
- * the same layout, and a trailing value. */
-typedef struct S_8006CE80 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ struct S_8006CE80 *unk4;
-    /* 0x8 */ s32 unk8;
-} S_8006CE80;
 
-extern S_8006CE80 dispatch_resource_records[];
-
-/* Follow two links from the indexed entry and dispatch the final entry if both links exist. */
+/* Uploads the indexed entry's VRAM rows when the entry has work lists and a row list. */
 void upload_dispatch_entry_vram_rows(u16 entry_index) {
-    S_8006CE80 *entry = &dispatch_resource_records[(u16)entry_index & 0xFFFF];
-    S_8006CE80 *linked_entry = entry->unk4;
+    DispatchResourceRecord *entry = &dispatch_resource_records[(u16)entry_index & 0xFFFF];
+    DispatchEntryHandlers *handlers = entry->handlers;
 
-    if (linked_entry != 0) {
-        linked_entry = linked_entry->unk4;
-        if (linked_entry != 0) {
-            upload_vram_entry_array(linked_entry);
+    if (handlers != 0) {
+        DispatchVramRow *rows = handlers->vram_rows;
+        if (rows != 0) {
+            upload_vram_entry_array(rows);
         }
     }
 }

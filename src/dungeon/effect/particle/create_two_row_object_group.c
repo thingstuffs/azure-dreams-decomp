@@ -774,8 +774,8 @@ extern void SetTransMatrix(void *values);
 extern void RotTrans(void *vertex, void *coordinates, s32 *result);
 extern void RotMatrix(void *transform_fields, void *matrix);
 extern void RotMatrixX(s16 value, void *matrix, s32 diagonal_value, s32 last_column_index_index);
-extern void RotMatrixY(s16 value, void *matrix);
-extern void RotMatrixZ(s16 value, void *matrix);
+extern struct MATRIX *RotMatrixY(s32 value, void *matrix);
+extern struct MATRIX *RotMatrixZ(s32 value, void *matrix);
 
 /* Transforms source_vertices using the selected rotation matrix and stores their coordinates. */
 void transform_rotated_vertices(void *transform_data) {

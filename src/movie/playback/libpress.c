@@ -43,26 +43,14 @@ void set_movie_decode_mode(s32 mode) {
 }
 
 
-typedef struct S_80040F10_1 {
-    s32 unk_00;
-} S_80040F10_1;
-
-typedef struct S_80040F10_3 {
-    s32 unk_00;
-} S_80040F10_3;
-
-typedef struct S_80040F10_5 {
-    s32 unk_00;
-} S_80040F10_5;
-
-/* Copy three global data blocks into a contiguous 256-byte buffer. */
-s32 *copy_decoder_tables_to_buffer(s8 *buffer) {
+/* Copy the decoder's two quantisation tables and its coefficients into the environment record. */
+DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
     u32 *first_src;
     u32 *second_src;
     u32 *third_src;
-    s8 *first_dst;
-    s8 *second_dst;
-    s8 *third_dst;
+    s32 *first_dst;
+    s32 *second_dst;
+    s32 *third_dst;
     s32 first_word;
     s32 second_word;
     s32 third_word;
@@ -70,73 +58,69 @@ s32 *copy_decoder_tables_to_buffer(s8 *buffer) {
     s32 second_countdown;
     s32 third_countdown;
 
-    first_dst = buffer;
+    first_dst = (s32 *)env->iq_y;
     first_src = &ovm_press_iq[1];
     first_countdown = 0xF;
     do {
         first_word = *first_src;
         first_src++;
         first_countdown -= 1;
-        ((S_80040F10_1 *)first_dst)->unk_00 = first_word;
-        first_dst += 4;
+        *first_dst = first_word;
+        first_dst++;
     } while (first_countdown != -1);
-    second_dst = buffer + 0x40;
+    second_dst = (s32 *)env->iq_c;
     second_src = &ovm_press_iq[17];
     second_countdown = 0xF;
     do {
         second_word = *second_src;
         second_src++;
         second_countdown -= 1;
-        ((S_80040F10_3 *)second_dst)->unk_00 = second_word;
-        second_dst += 4;
+        *second_dst = second_word;
+        second_dst++;
     } while (second_countdown != -1);
-    third_dst = buffer + 0x80;
+    third_dst = (s32 *)env->dct;
     third_src = &ovm_press_coefficient[1];
     third_countdown = 0x1F;
     do {
         third_word = *third_src;
         third_src++;
         third_countdown -= 1;
-        ((S_80040F10_5 *)third_dst)->unk_00 = third_word;
-        third_dst += 4;
+        *third_dst = third_word;
+        third_dst++;
     } while (third_countdown != -1);
-    return buffer;
+    return env;
 }
 
 
 
 
 
-typedef struct S_80040F9C_0 {
-    s32 unk_00;
-} S_80040F9C_0;   /* src in copy_decoder_blocks_to_globals */
-
-/* Copies two 64-byte blocks into global buffers and processes two global regions. */
-s8 *copy_decoder_blocks_to_globals(s8 *data) {
-    s8 *data_start;
-    s8 *src;
+/* Copies the environment's two quantisation tables into the decoder tables and starts their transfer to the decoder. */
+DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *env) {
+    DECDCTENV *data_start;
+    s32 *src;
     u32 *dst;
     s32 word;
     s32 word_index;
 
-    data_start = data;
-    src = data;
+    data_start = env;
+    src = (s32 *)env->iq_y;
     dst = &ovm_press_iq[1];
     word_index = 0xF;
     do {
-        word = ((S_80040F9C_0 *)src)->unk_00;
-        src += 4;
+        word = *src;
+        src++;
         word_index -= 1;
         *dst = word;
         dst++;
     } while (word_index != -1);
 
     dst = &ovm_press_iq[17];
-    src = data_start + 0x40;
+    src = (s32 *)data_start->iq_c;
     word_index = 0xF;
     do {
-        word = ((S_80040F9C_0 *)src)->unk_00;
-        src += 4;
+        word = *src;
+        src++;
         word_index -= 1;
         *dst = word;
         dst++;

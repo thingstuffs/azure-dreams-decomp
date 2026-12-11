@@ -4,20 +4,11 @@
 #include "engine/scene.h"
 #include "slus.h"
 
-typedef struct S_8003FE78 {
-    struct S_8003FE78 *next;
-    struct S_8003FE78 *prev;
-    s32 *field_8;
-    s32 *field_C;
-    u8 pad[0x1E - 0x10];
-    u16 flags;
-} S_8003FE78;
-
-extern S_8003FE78 *active_node_list_head;
+extern ObjectNodeHeader *active_node_list_head;
 
 extern struct {
     int pad[2];
-    S_8003FE78 *active_head;
+    ObjectNodeHeader *active_head;
     int force_large;
 } free_node_list_head;
 
@@ -31,7 +22,7 @@ inline s32 inline_fn(s32 value)
 void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count)
 {
     s32 flags = flags_or_addr | 0x80;
-    S_8003FE78 *old_head;
+    ObjectNodeHeader *old_head;
     s32 *tail;
     ObjectNodeHeader *node;
 
@@ -43,7 +34,7 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
     node->pprev = 0;
     node->next = old_head;
     if (old_head != 0) {
-        old_head->prev = node;
+        old_head->pprev = &node->next;
     }
     node->flags = inline_fn(flags) | 0x4000;
     tail = ((s32 *)node) + word_count;

@@ -1,27 +1,21 @@
 #include "common.h"
 #include "engine/text.h"
 #include "slus.h"
+#include "shared/sprite_part_command.h"
 
-typedef struct S_8004D98C {
-    u8 unk0;
-    u8 unk1;
-    u8 pad2[2];
-    u16 unk4;
-    u16 unk6;
-    u8 unk8[4];
-} S_8004D98C;
-
-/* Initializes an effect record with a style-selected ID and data derived from the low input byte. */
-void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, S_8004D98C *effect)
+/* Fills one glyph entry of a text sprite's part list (decode_fullwidth_text builds the list): a textured part
+ * command (code 0x2C) on texture page 0x1F with the style's palette (0x7C80 + style, 0x7C88 + style for style flag
+ * 0x10) and the glyph's texture rectangle. */
+void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, SpritePartTexture *glyph)
 {
     s32 style_index = style_flags & 0xF;
 
-    effect->unk1 = 0x2C;
-    effect->unk4 = 0x1F;
-    effect->unk0 = 0;
-    effect->unk6 = style_index + 0x7C80;
+    glyph->code = 0x2C;
+    glyph->tpage = 0x1F;
+    glyph->flags = 0;
+    glyph->clut = style_index + 0x7C80;
     if (style_flags & 0x10) {
-        effect->unk6 = style_index + 0x7C88;
+        glyph->clut = style_index + 0x7C88;
     }
-    glyph_id_to_rect(data_id & 0xFF, effect->unk8);
+    glyph_id_to_rect(data_id & 0xFF, &glyph->u0);
 }

@@ -11,23 +11,22 @@
 /* Services an active SPU slot until completion and clears the busy flag. */
 s32 audio_stop_effect_voice(s16 slot_id)
 {
-    u8 *busy_or_slot = (u8 *)&audio_update_guard.value;
-    u8 *slots = (u8 *)audio_voice_records;
+    s32 *busy = &audio_update_guard.value;
+    SoundVoiceRecord *voices = audio_voice_records;
     s32 slot_index = slot_id;
     s32 slot_handle;
-    u8 *slot;
+    SoundVoiceRecord *voice;
     s32 status;
     u16 active;
 
-    slot = slots + slot_index * 0x78;
-    active = *(u16 *)(slot + 0x1A);
-    *(s32 *)busy_or_slot = 1;
-    if (!(active == 0 || *(u16 *)(slot + 6) < 0x10)) {
+    voice = voices + slot_index;
+    active = voice->active;
+    *busy = 1;
+    if (!(active == 0 || voice->channel < 0x10)) {
         slot_handle = audio_voice_masks[slot_index];
-        busy_or_slot = slot;
-        *(u16 *)(busy_or_slot + 0x1A) = 0;
-        *(u16 *)(busy_or_slot + 0x0A) = 0;
-        sound_apply_indexed_voice_envelope(slot_index, (SoundVoiceRecord *)busy_or_slot);
+        voice->active = 0;
+        voice->note = 0;
+        sound_apply_indexed_voice_envelope(slot_index, voice);
         sound_reset_indexed_voice_envelope(slot_index);
         SpuSetKey(0, audio_voice_masks[slot_index]);
         do {

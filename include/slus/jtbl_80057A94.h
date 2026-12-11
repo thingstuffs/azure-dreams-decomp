@@ -15,17 +15,6 @@ typedef struct {
 } S_80057A94;
 
 typedef struct {
-    u8 pad00[1];
-    u8 x1;
-    u8 pad2[4];
-    u8 x6;
-    u8 x7;
-    u8 pad8[8];
-    u16 h10;
-    u16 h12;
-} S_80057A94_cell;
-
-typedef struct {
     s32 type;
     s32 f4;
     s16 x;

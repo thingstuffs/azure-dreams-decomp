@@ -3,11 +3,38 @@
 
 #include "common.h"
 
-/* Leading part-list fields passed to the chain stamper after relocation. */
-typedef struct S_80048B8C {
+struct SpritePartCommand;
+
+/* Eight-byte entry of a sprite bundle's part list (SpritePartList.list after its leading words): an entry
+ * of kind 2 points at a chain of part commands that ends at the command with flag 0x80; the bundle loaders
+ * mark a processed chain's first command with flag 8. */
+typedef struct SpritePartListEntry {
+    s16 unk_00;
+    s16 kind;
+    struct SpritePartCommand *parts;
+} SpritePartListEntry;
+
+/* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then eight-byte
+ * entries up to listEnd; passed to the chain stamper after relocation. */
+typedef struct SpritePartList {
     u8 *list;
     s32 index;
     u8 *listEnd;
-} S_80048B8C;
+} SpritePartList;
+
+/* Header of a loaded sprite bundle (indexed_sprite_bundle_records' resources, the resource queue's input buffer):
+ * relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14 and +0x1C and the
+ * pointer words of the list by the distance from anchor; before relocation +0x1C is the byte offset of the
+ * row load_indexed_sprite_bundle uploads into both VRAM cache slots. */
+typedef struct SpriteBundle {
+    /* 0x00 */ SpritePartList parts;
+    /* 0x0C */ s32 word_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 word_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 payload_offset;
+    /* 0x20 */ s32 width_blocks;
+    /* 0x24 */ void *anchor; /* the address the bundle's pointers are relative to */
+} SpriteBundle;
 
 #endif

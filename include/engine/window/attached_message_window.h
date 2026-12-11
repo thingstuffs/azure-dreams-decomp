@@ -26,7 +26,10 @@ typedef struct AttachedMessageWindowBody {
     void (*handler)();
     u8 pad_6C[8];
     void *owner;
-    u8 unk_78;
+    u8 speaker_id; /* the owner's byte at +1 when the window was made; display_speaker_name_plate stores the
+                      * speaker it draws, fade_and_shrink_window_on_value_change watches the owner's byte for a change */
+    s8 speaker_resource_index; /* the speaker's sound table entry byte; activate_delayed_window_resource uploads
+                                * the resource it and speaker_id select */
 } AttachedMessageWindowBody;
 void shrink_window_and_signal_linked_record(AttachedMessageWindowBody *state, ObjectPosition *position, void *unused_data);
 #endif

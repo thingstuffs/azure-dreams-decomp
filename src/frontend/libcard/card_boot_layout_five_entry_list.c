@@ -4,28 +4,17 @@
 #include "engine/audio/sequence.h"
 #include "frontend/libcard.h"
 
-typedef struct MainPosition {
-    u8 pad0[8];
-    s16 x;
-    s16 y;
-} MainPosition;
-
-typedef struct MainEntry {
-    void *value;
-    MainPosition *position;
-} MainEntry;
-
 /* Positions five entries in a vertical list and initializes their values from the selected table. */
 void card_boot_layout_five_entry_list(CardMessageDialogBody *context)
 {
     s32 entry_index;
-    MainEntry *entry;
+    CardMenuDisplayNode *entry;
 
     for (entry_index = 0; entry_index < 5; entry_index++) {
-        entry = ((MainEntry **)((u8 *)context + 0x8CC))[entry_index];
-        entry->position->x = 0x124 - (context->width / 2);
-        entry->position->y = entry_index * 0x11 - (context->height / 2) + 0xFC;
-        entry->value = decode_fullwidth_text(context->text_buffers[entry_index],
+        entry = context->entries[entry_index];
+        entry->block->fields.x = 0x124 - (context->width / 2);
+        entry->block->fields.y = entry_index * 0x11 - (context->height / 2) + 0xFC;
+        entry->payload.data = decode_fullwidth_text(context->text_buffers[entry_index],
                                      card_menu_entry_values[context->entry_index].words[entry_index], 1);
     }
 }

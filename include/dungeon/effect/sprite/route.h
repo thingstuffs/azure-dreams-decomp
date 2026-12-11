@@ -134,7 +134,7 @@ s32 register_node(void *, void *, ...);
 s16 sample_terrain_surface_height(s32, s32, s16);
 extern const B32_818CFB74_PackedOffsets sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
-struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
+struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 void *func_8003DF74(void *, void *, void *, s32);
 #include "dungeon/actor/state.h"
 extern void drain_audio_commands_and_service_channels(void);

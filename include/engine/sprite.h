@@ -5,11 +5,11 @@ struct DungeonItemEntry;
 
 #include "common.h"
 
-struct S_800477F4_Actor;
+struct SpriteFrameState;
 struct MenuSelectionBody;
 
 /* advance_actor_step_sequence.c */
-void advance_actor_step_sequence(struct S_800477F4_Actor *actor);
+void advance_actor_step_sequence(struct SpriteFrameState *sprite);
 
 /* Packed tile shared by the sprite packer and texture uploader. */
 typedef struct SpritePackTile {

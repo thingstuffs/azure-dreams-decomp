@@ -56,7 +56,7 @@ void initialize_attached_message_window_node(void *node_storage, void *attached_
         render_state->frame_index = 0;
         render_state->frame_ticks = 0;
         object->owner = owner;
-        object->unk_78 = ((Rec_func_80034F58_arg0 *)owner)->unk_01;
+        object->speaker_id = ((Rec_func_80034F58_arg0 *)owner)->unk_01;
         object->render.model->unk_34 =
             attached_node_variant_data[((S_80035888_6 *)(object->owner))->unk_02];
     }

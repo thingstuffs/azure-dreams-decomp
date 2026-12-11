@@ -4,45 +4,34 @@
 #include "engine/node.h"
 #include "engine/graphics.h"
 #include "engine/effect.h"
+#include "engine/effect/cd_sequence.h"
 
 
 struct ObjectPosition;
 struct SpriteFrameState;
 
-typedef struct {
-    ObjectNodeHeader header;
-    u16 unk20;
-    u16 unk22;
-    u16 unk24;
-    u8 pad26[2];
-    s16 unk28;
-    u8 pad2A[2];
-    u16 unk2C;
-    u16 unk2E;
-} S_80052FE8;
-
 /* Initialize the object callbacks, display entry, rendering defaults, and position. */
-void init_shaded_line_effect(S_80052FE8 *object, s16 entry_index) {
+void init_shaded_line_effect(ObjectNodeHeader *node, s16 entry_index) {
     SpriteFrameState *render_state;
     ObjectPosition *position;
-    u16 *state_fields;
+    ShadedLineEffectBody *line;
 
-    object->header.update_callback = update_shaded_line_effect;
-    state_fields = &object->unk20;
-    state_fields[0] = 0;
-    state_fields[1] = 0;
-    state_fields[2] = 0;
-    state_fields[6] = 0;
-    state_fields[7] = 0;
-    state_fields[4] = entry_index;
-    render_state = object->header.sprite;
+    node->update_callback = update_shaded_line_effect;
+    line = NODE_BODY(node);
+    line->state = 0;
+    line->timer = 0;
+    line->rows_moved = 0;
+    line->y = 0;
+    line->line_width = 0;
+    line->slot = entry_index;
+    render_state = node->sprite;
     render_state->color.word = 0x808080;
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
     render_state->source = shaded_line_render_templates + entry_index;
     render_state->flags |= 0x80;
-    register_node(&object->header, draw_linked_sprites);
-    position = object->header.position;
+    register_node(node, draw_linked_sprites);
+    position = node->position;
     position->x.v = 0;
     position->y.v = 0;
     position->z.v = 0x600000;

@@ -83,6 +83,6 @@ extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
         /* extern */
 extern s32 generate_random_value(void); /* extern */
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
+extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 extern void *func_8003DF74(void *, void *, void *, s32);
 #endif

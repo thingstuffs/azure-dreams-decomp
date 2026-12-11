@@ -27,11 +27,14 @@ typedef struct AnimFrame {
     s32 tz;
 } AnimFrame;
 
-/* Exact access views shared across registered binary consumers. */
-/* Leading unsigned frame value divided by the animation rate divisor. */
-/* Leading halfword of a caller-owned animation frame entry, selected by set_sprite_animation_frame. */
-typedef struct AnimationFrameRate {
+/* Eight-byte animation frame entry: SpriteFrameState.frame_entry points at one. Frame selection divides its value
+ * by animation_tick_scale into the sprite's frame_ticks and copies its source into the sprite;
+ * advance_actor_step_sequence steps to the next entry, where kind 0 ends the sequence and kind 1 continues at the
+ * entry its source points at. */
+typedef struct AnimationFrameEntry {
     /* 0x00 */ unsigned short value; /* frame rate/delay value divided by animation_tick_scale before storage at sprite +5 */
-} AnimationFrameRate;
+    /* 0x02 */ short kind; /* 0 ends the sequence; 1 continues at the frame entry source points at */
+    /* 0x04 */ void *source; /* the frame's sprite command source; for kind 1 the frame entry to continue at */
+} AnimationFrameEntry;
 
 #endif

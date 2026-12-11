@@ -17,7 +17,8 @@ typedef s32 (*D_800DF2A8_fn)(void *, s16, s32);
 /* extern */
 #include "dungeon/actor/status.h"
 extern s32 get_entity_effect_value(void *entry, s32 effect_id);
-extern void clear_slots_of_type(void *object, s32 value);
+struct ActorRecord;
+extern void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
 extern s8 confusion_cleared_text[];
 extern D_800DF2A8_fn floor_trap_effect_handlers[];
 

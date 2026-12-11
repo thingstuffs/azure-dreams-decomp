@@ -7,9 +7,6 @@
 #include "slus.h"
 #include "slus/gpu_scratch_data.h"
 
-/* The owner declaration records the 12-byte bank descriptor layout. */
-typedef SoundEffectBankDescriptor S_8006E61C;
-
 /* Per-id "last processed" byte counter, indexed by field0-1. */
 
 /*
@@ -19,16 +16,13 @@ typedef SoundEffectBankDescriptor S_8006E61C;
  */
 void audio_load_sound_effect_bank(s16 record_id)
 {
-    S_8006E61C *record;
+    SoundEffectBankDescriptor *record;
     s16 slot;
     u8 *processed_id;
     s32 ready_value;
     s32 available;
 
-    {
-        s32 record_offset = (s32)record_id * sizeof(S_8006E61C);
-        record = (S_8006E61C *)((char *)sound_effect_bank_descriptors + record_offset);
-    }
+    record = &sound_effect_bank_descriptors[record_id];
     slot = (s16)(record->bank_slot - 1);
     processed_id = &sound_effect_loaded_record_ids[slot];
     if (*processed_id != record_id + 1) {

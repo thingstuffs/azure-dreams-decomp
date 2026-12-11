@@ -5,5 +5,5 @@
 
 /* Opcode 0x23: Park the script (installs an idle message handler). */
 void script_park(MessageWindow *window) {
-    window->message_handler = &noop_installed_script_action;
+    window->message_handler = (MessageWindowHandler)noop_installed_script_action;
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/text.h"
 #include "slus.h"
+#include "shared/sprite_part_command.h"
 
 /* Builds positioned glyph records from text and embedded formatting commands. */
 void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
@@ -64,7 +65,7 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
                 glyph_buf[1] = (u8) draw_code;
                 glyph_buf[3] = (u8) (y - 0x80);
                 *((s16 *) (glyph_buf + 4)) = (s16) (((style & 0x300) >> 3) | 0xF);
-                set_glyph_style_index(glyph_buf, style);
+                set_glyph_style_index((SpritePartTexture *)glyph_buf, style);
                 decode_glyph_fields(glyph_buf, *text);
                 text += 1;
                 glyph_width = glyph_buf[10];

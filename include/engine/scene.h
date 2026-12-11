@@ -98,7 +98,7 @@ void load_scene_resource_group(s16 entry_index);
 void load_movie_overlay_once(void);
 
 /* flag_nodes_with_callback_for_removal.c */
-void flag_nodes_with_callback_for_removal(s32 target_id);
+void flag_nodes_with_callback_for_removal(void *update_callback);
 
 /* play_scene_movie.c */
 void play_scene_movie(void);

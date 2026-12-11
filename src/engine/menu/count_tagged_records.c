@@ -1,16 +1,10 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 
-typedef struct {
-    /* 0x0 */ s8 unk0;
-    /* 0x1 */ s8 pad1;
-    /* 0x2 */ s8 unk2;
-    /* 0x3 */ s8 pad2[9];
-} S_8004A10C; /* size 0xC */
+extern int count_tagged_records(SpritePartTexture *commands);
 
-extern s32 count_tagged_records(S_8004A10C *a0);
-
-/* Returns the first flagged entry's signed byte at offset 2 plus 0x80, or zero for NULL. */
-s16 read_terminal_tagged_entry_value(S_8004A10C *entries) {
+/* Returns the horizontal offset of the list's last display command plus 0x80, or zero for no list. */
+s16 read_terminal_tagged_entry_value(SpritePartTexture *entries) {
     s32 entry_index;
     s8 entry_value;
 
@@ -18,6 +12,6 @@ s16 read_terminal_tagged_entry_value(S_8004A10C *entries) {
         return 0;
     }
     entry_index = count_tagged_records(entries);
-    entry_value = ((s8 *)entries)[entry_index * 12 - 10];
+    entry_value = entries[entry_index - 1].offset_x;
     return entry_value + 0x80;
 }

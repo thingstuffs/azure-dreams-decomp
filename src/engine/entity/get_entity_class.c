@@ -3,22 +3,16 @@
 
 #include "slus/data.h"
 #include "engine/entity.h"
-
-typedef struct {
-    u8 pad[0x13];
-    u8 id;
-    s32 flags;
-} Entity;
-
+#include "shared/entity.h"
 
 /* Returns the entity class from shared initial-stat flags or its lowest class flag. */
-s32 get_entity_class(Entity *entity)
+s32 get_entity_class(ActorRecord *actor)
 {
-    s32 flags = entity->flags;
+    s32 flags = actor->flags14;
     s32 class_id = 0;
 
     if (flags & ACTOR_CLASS_ENABLED) {
-        s32 entity_id = entity->id;
+        s32 entity_id = actor->species;
         s32 stats_offset = entity_id << 1;
         s32 shared_flags;
         s32 class_bits;

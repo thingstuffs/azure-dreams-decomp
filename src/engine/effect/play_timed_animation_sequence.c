@@ -12,7 +12,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
     s16 entity_slot;
     ObjectNodeHeader *entity;
     ObjectNodeHeader *anim_entity;
-    CdCueSequenceChildBody *anim;
+    ShadedLineEffectBody *anim;
     CdCueSequenceFrame *frame;
     s16 next_tick;
     int entity_index;
@@ -35,7 +35,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity_slot = (sequence->slot_index + 1) % 16;
                 sequence->slot_index = entity_slot;
                 anim_entity = sequence->children[entity_slot];
-                anim = (CdCueSequenceChildBody *)NODE_BODY(anim_entity);
+                anim = (ShadedLineEffectBody *)NODE_BODY(anim_entity);
                 if (anim->activation_state == 0) {
                     anim->activation_state = 1;
                     anim->x = sequence->frame->x - 0x180;
@@ -59,8 +59,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
 
     case 2:
         if (((s16) elapsed_ticks) >= 0x190) {
-            sequence->owner->group_word = 0;
-            sequence->owner->completion_count = sequence->owner->completion_count + 1;
+            sequence->owner->group = 0;
+            sequence->owner->finished = sequence->owner->finished + 1;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];
                 cleanup_flags = D_800814A0_loop | 0x8000;

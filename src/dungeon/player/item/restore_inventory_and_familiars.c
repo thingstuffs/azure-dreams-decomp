@@ -38,7 +38,7 @@ extern s32 familiar_record_slots[];
 extern S_800E3E48 familiar_record_storage[];
 extern s32 familiar_turn_counters_alias;
 
-extern s32 get_entity_class();
+extern s32 get_entity_class(ActorRecord *);
 
 
 typedef struct S_80094988_1 {

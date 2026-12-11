@@ -56,7 +56,7 @@ extern short D_800847F6[ 8 ];
 extern s32 D_8008485C[ 3 ];
 extern int sequence_tempo_step[ 4 ];
 extern u32 creature_default_name_pointers[ 3 ];
-extern u8 script_indexed_callbacks[ ];
+extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
 extern u8 shared_fade_initial_sprite_commands[ 12 ];
 extern u8 script_group_callback_tables[ ];
 extern u8 town_map_resource_stream[ ];
@@ -179,7 +179,7 @@ extern s32 resident_bitmap_special_value[ ];
 extern s32 speaker_name_table[ ];
 extern u16 resident_byte_lookup_keys[ ];
 extern u8 resident_byte_lookup_values[ ];
-extern s32 resource_directory_upload_rectangles[ ];
+extern RECT resource_directory_upload_rectangles[];
 extern s8 resource_sentinel_keys[ ];
 extern s32 resource_sentinel_values[ ];
 extern u32 runtime_mode_two_values[ 3 ];

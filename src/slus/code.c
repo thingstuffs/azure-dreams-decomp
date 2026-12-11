@@ -15,6 +15,8 @@
 #include "slus/utility_hooks.h"
 #include "shared/sound_volume.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
+#include "slus/jtbl_800517CC.h"
 #include "shared/timed_stream.h"
 #include "engine/entity.h"
 #include "engine/text.h"
@@ -280,7 +282,7 @@ extern void upload_entry_textures(void *entry_state);
 /* Run both update steps on an entity. */
 void advance_sprite_animation_and_textures(void *entity)
 {
-    advance_actor_step_sequence(entity);
+    advance_actor_step_sequence((SpriteFrameState *)entity);
     upload_entry_textures(entity);
 }
 
@@ -569,18 +571,13 @@ ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target)
     return node;
 }
 
-typedef struct {
-    /* 0x0 */ unsigned char unk0;
-    /* 0x1 */ unsigned char pad[11];
-} Unk8004B4DC; /* size 0xC */
-
-/* Count 12-byte records through the first record with bit 0x80 set. */
-int count_tagged_records(Unk8004B4DC *record) {
+/* Count the display commands of a list through the first one whose flags have bit 0x80 set (the end of the list). */
+int count_tagged_records(SpritePartTexture *commands) {
     int count = 0;
 
     do {
         count++;
-    } while ((record++->unk0 & 0x80) == 0);
+    } while ((commands++->flags & 0x80) == 0);
 
     return count;
 }
@@ -640,12 +637,13 @@ void glyph_id_to_rect(u32 value, u8 *record) {
     record[3] = 0x10;
 }
 
-/* Compute and store byte coordinates from dimensions and grid position. */
-void set_descriptor_grid_byte_coordinates(signed char *record, int width, int height, int column, int row)
+/* Sets a glyph entry's signed offsets from its text column and row (decode_fullwidth_text passes the column, the
+ * row, the spacing and zero). */
+void set_descriptor_grid_byte_coordinates(SpritePartTexture *glyph, int width, int height, int column, int row)
 {
     int x_offset = (width * column) / 2 - 0x80;
-    record[2] = width * 4 + x_offset;
-    record[3] = height * (row + 0x10) - 0x80;
+    glyph->offset_x = width * 4 + x_offset;
+    glyph->offset_y = height * (row + 0x10) - 0x80;
 }
 
 /* Store the global value. */
@@ -666,12 +664,13 @@ void clear_win_sw0_resident_bit(void) {
     clear_resident_bitmap_bit(sn_win_sw0);
 }
 
-/* Encode the low five index bits into the record's halfword at offset six. */
-void set_glyph_style_index(void *record, int index)
+/* Sets a glyph entry's palette (its part command's clut) from the low five style bits: 0x7C80 plus the low
+ * four, plus 0x80 for style bit 0x10. */
+void set_glyph_style_index(SpritePartTexture *glyph, int index)
 {
     short packed = (index & 0xF) + 0x7C80;
     packed = packed + ((index & 0x10) << 3);
-    *(short *)((char *)record + 6) = packed;
+    glyph->clut = packed;
 }
 
 /* Decode one decimal character and advance the text pointer. */
@@ -856,20 +855,13 @@ void mark_staged_motion_effect_complete(CdCueEffectNode *object) {
     }
 }
 
-extern void update_sine_motion_effect(struct EffectState800517CC *effect, struct ObjectPosition *motion, SpriteFrameState *color);
-
-typedef struct {
-    char pad_00[0x10];
-    void (*update_func)(void);
-    char pad_14[0x2C - 0x14];
-    unsigned short flag_2C;
-} Entity;
-
-/* Mark the entity when its callback is update_sine_motion_effect. */
-void mark_sine_motion_effect_complete(Entity *entity)
+/* Mark the sine motion node's body when the node's callback is update_sine_motion_effect. */
+void mark_sine_motion_effect_complete(ObjectNodeHeader *node)
 {
-    if (entity->update_func == update_sine_motion_effect) {
-        entity->flag_2C = 1;
+    if (node->update_callback == update_sine_motion_effect) {
+        EffectState800517CC *effect = NODE_BODY(node);
+
+        effect->trigger = 1;
     }
 }
 

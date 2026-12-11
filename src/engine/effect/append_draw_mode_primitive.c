@@ -1,25 +1,16 @@
 #include "common.h"
 #include "engine/effect.h"
 #include "sdk/libgpu.h"
-
-/* D_80083160[0] points at a large graphics-context struct; only the
- * OT array at 0x8AC and the primitive cursor pointer at 0x8D0 are
- * accessed by this function. */
-typedef struct S_80044B48 {
-    u8 pad[0x8AC];
-    s32 ot[9];
-    void *cur;
-} S_80044B48;
-
-extern S_80044B48 *g_game_work[3];
+#include "shared/gpu_packets.h"
+#include "shared/game_work.h"
 
 /* Adds a draw-mode primitive to the current display buffer's ordering table and advances its cursor. */
 void append_draw_mode_primitive(void) {
-    DR_MODE *prim = g_game_work[0]->cur;
+    DR_MODE *prim = g_game_work.draw_buffer->packetCursor;
 
     SetDrawMode(prim, 0, 0, 0, 0);
 
-    AddPrim(g_game_work[0]->ot, prim);
+    AddPrim(&g_game_work.draw_buffer->orderTag[0x20F], prim);
 
-    g_game_work[0]->cur = prim + 1;
+    g_game_work.draw_buffer->packetCursor = prim + 1;
 }

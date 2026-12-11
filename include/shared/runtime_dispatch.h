@@ -35,6 +35,45 @@ typedef struct SlotTransitionState {
     /* 0x19 */ unsigned char pad_19[3];
 } RuntimeDispatchState;
 extern RuntimeDispatchState runtime_dispatch_state;
+
+/* One row of a dispatch entry's vram_rows list (a zero source address ends it): upload_vram_entry_array passes the
+ * source address, VRAM address and block count to upload_vram_row_and_cache. */
+typedef struct DispatchVramRow {
+    /* 0x00 */ int src_addr;
+    /* 0x04 */ unsigned short vram_addr;
+    /* 0x06 */ unsigned short block_count;
+    /* 0x08 */ int unk_08;
+} DispatchVramRow;
+
+/* One image of a dispatch entry's images list (decode_and_upload_image_array.c defines it). */
+struct DispatchImage;
+
+/* Work lists of one dispatch entry, each zero when absent: run_dispatch_entry_callbacks calls the
+ * zero-terminated callbacks, upload_dispatch_entry_vram_rows uploads vram_rows, upload_dispatch_entry_images
+ * decodes images, load_dispatch_entry_files passes each entry of the zero-terminated files list to file_load_com. */
+typedef struct DispatchEntryHandlers {
+    /* 0x00 */ SceneUpdateCallback *callbacks;
+    /* 0x04 */ DispatchVramRow *vram_rows;
+    /* 0x08 */ struct DispatchImage *images;
+    /* 0x0C */ void **files;
+} DispatchEntryHandlers;
+
+/* Movie of a category-4 entry: load_scene_resource_group reads its start sector and frame control. */
+typedef struct DispatchMovieSource {
+    /* 0x00 */ int *start_sector;
+    /* 0x04 */ int frame_control;
+} DispatchMovieSource;
+
+/* One record per dispatch entry id (35); the entries' work lists follow the table in memory. Constant ids
+ * passed by callers stay below 35; ids read from data are not range-checked. */
+typedef struct DispatchResourceRecord {
+    /* 0x00 */ unsigned short mode; /* resource category load_scene_resource_group selects; 4 is a movie */
+    /* 0x02 */ unsigned short next_entry; /* entry play_scene_movie selects after the movie */
+    /* 0x04 */ DispatchEntryHandlers *handlers;
+    /* 0x08 */ DispatchMovieSource *movie;
+} DispatchResourceRecord;
+
+extern DispatchResourceRecord dispatch_resource_records[35];
 /* Byte at +0x0B, addressed independently by scene and overlay dispatchers. */
 extern unsigned char scene_mode_code;
 

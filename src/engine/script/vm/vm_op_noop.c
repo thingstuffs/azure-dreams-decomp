@@ -24,8 +24,7 @@ void noop_runtime_record_idle(struct MessageWindow *window) {
 }
 
 /* The window's message handler while the script is parked: returns without performing any work. */
-void noop_installed_script_action(struct MessageWindow *window) {
-    (void)window;
+void noop_installed_script_action(void) {
 }
 
 /* Opcode 0x02: No-op. */

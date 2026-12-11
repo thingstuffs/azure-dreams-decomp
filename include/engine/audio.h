@@ -7,6 +7,7 @@
 #include "shared/sound_volume.h"
 #include "engine/audio/commands.h"
 
+struct Controller;
 struct ObjectNodeHeader;
 struct SoundTask;
 struct S_80055ADC_arg0;
@@ -85,7 +86,7 @@ void reset_audio_command_state(void);
 void reset_audio_status(void);
 
 /* init_shaded_line_effect_sequence.c */
-void init_shaded_line_effect_sequence(struct ObjectNodeHeader *node, void *owner);
+void init_shaded_line_effect_sequence(struct ObjectNodeHeader *node, struct Controller *owner);
 
 /* select_marker_table.c */
 void select_marker_table(s32 marker_code);

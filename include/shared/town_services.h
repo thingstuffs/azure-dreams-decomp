@@ -5,8 +5,13 @@
 /* Indirect-call table reached through the town root at +0x20.
  * Observed extent: through the word at +0x344; total allocation size unknown.
  * callback_XXX names state only the demonstrated calling role and byte offset.
- * Empty parameter lists preserve the incomplete prototype evidence. Most return
- * values are unused; int preserves the existing M2C_UNK word-return convention.
+ * A member with a parameter list takes what every call through it passes: integers
+ * as int (the routine behind the entry may declare fewer or narrower formals) and
+ * pointers as passed. A member returns what the routine behind its entry returns,
+ * and int where that routine is unknown, at +0x238, +0x2F8, +0x330 and +0x334 (a call
+ * reads the result, or a local of type int (*)() holds the member) and at +0x230.
+ * An empty parameter list remains where the calls through a member pass different
+ * argument counts or different kinds of value at one position.
  * +0x74 returns a record pointer. Per-use casts may retain stricter prototypes
  * or a noreturn attribute where the caller needs it. See phase-12 DESIGN.md. */
 /* Town-scene engine service table reached through the scene root at +0x20.
@@ -22,34 +27,34 @@ typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
 typedef struct TownServiceTable {
     /* 0x000 */ unsigned char pad_000[0x44];
-    /* 0x044 */ int (*callback_044)();
+    /* 0x044 */ int (*callback_044)(int); /* town_map_del */
     /* 0x048 */ unsigned char pad_048[0x4];
-    /* 0x04C */ int (*BuildLandBuilding)();
+    /* 0x04C */ void (*BuildLandBuilding)(int, int);
     /* 0x050 */ int (*get_item_buy_money)();
     /* 0x054 */ int (*rand_sn)(int limit);
     /* 0x058 */ unsigned char pad_058[0x10];
     /* 0x068 */ int (*open_shop)();
     /* 0x06C */ int (*callback_06C)(struct DungeonItemEntry *); /* get_item_sell_money */
-    /* 0x070 */ int (*callback_070)();
-    /* 0x074 */ void *(*callback_074)();
-    /* 0x078 */ int (*callback_078)();
+    /* 0x070 */ int (*callback_070)(int); /* CheckBuildBuildingLand */
+    /* 0x074 */ void *(*callback_074)(int); /* plt_carry_on_chk_ext */
+    /* 0x078 */ void (*callback_078)(int); /* plt_carry_item_del_ext */
     /* 0x07C */ void (*copy_monster_to_slot)(int, struct TownListEntry *, TownSlotSnapshot *, signed char);
     /* 0x080 */ void (*load_name_window)(int);
-    /* 0x084 */ int (*callback_084)();
-    /* 0x088 */ int (*callback_088)();
+    /* 0x084 */ void (*callback_084)(int); /* set_no_change_seq */
+    /* 0x088 */ void (*callback_088)(int); /* mascot_anime_chg */
     /* 0x08C */ unsigned char pad_08C[0xDC];
     /* 0x168 */ int (*callback_168)(); /* diagnostic/count-report service; scene builders pass their resulting record counts */
     /* 0x16C */ unsigned char pad_16C[0x8];
-    /* 0x174 */ int (*callback_174)(); /* lookup-failure service, called with 1 after a missing-entry diagnostic */
+    /* 0x174 */ int (*callback_174)(int);
     /* 0x178 */ unsigned char pad_178[0x18];
-    /* 0x190 */ int (*callback_190)();
+    /* 0x190 */ int (*callback_190)(int);
     /* 0x194 */ unsigned char pad_194[0x54];
-    /* 0x1E8 */ int (*callback_1E8)();
+    /* 0x1E8 */ void (*callback_1E8)(int); /* reserve_twch_load */
     /* 0x1EC */ void (*callback_1EC)(void); /* start_keima_func */
-    /* 0x1F0 */ int (*callback_1F0)();
+    /* 0x1F0 */ void (*callback_1F0)(void *); /* start_keima2_func */
     /* 0x1F4 */ void (*callback_1F4)(int); /* reserve_tw_mon_load(s32) */
     /* 0x1F8 */ unsigned char pad_1F8[0x10];
-    /* 0x208 */ int (*callback_208)();
+    /* 0x208 */ void (*callback_208)(int); /* tcame_chase_set */
     /* 0x20C */ unsigned char pad_20C[0xC];
     /* 0x218 */ TownChangeMapCallback change_map;
     /* 0x21C */ int (*callback_21C)();
@@ -57,32 +62,32 @@ typedef struct TownServiceTable {
     /* 0x224 */ int (*callback_224)();
     /* 0x228 */ int (*tcame_chase_fix_reset)();
     /* 0x22C */ unsigned char pad_22C[4];
-    /* 0x230 */ int (*callback_230)();
+    /* 0x230 */ int (*callback_230)(int); /* set_user_name_win */
     /* 0x234 */ unsigned char pad_234[0x4];
-    /* 0x238 */ int (*callback_238)();
+    /* 0x238 */ int (*callback_238)(int, int); /* tw_sd_sq_ld_call */
     /* 0x23C */ unsigned char pad_23C[0x8];
-    /* 0x244 */ int (*callback_244)();
+    /* 0x244 */ void (*callback_244)(int); /* player_now_ang_get */
     /* 0x248 */ int (*callback_248)();
     /* 0x24C */ unsigned char pad_24C[8];
     /* 0x254 */ void (*anyone_now_ang_get)(int);
     /* 0x258 */ void (*callback_258)(int); /* anyone_now_pos_get */
     /* 0x25C */ unsigned char pad_25C[0x8];
-    /* 0x264 */ int (*callback_264)();
+    /* 0x264 */ void (*callback_264)(int, int, int, int); /* mia_storker_set */
     /* 0x268 */ unsigned char pad_268[4];
-    /* 0x26C */ int (*callback_26C)();
-    /* 0x270 */ int (*callback_270)();
+    /* 0x26C */ int (*callback_26C)(unsigned char *, unsigned char *);
+    /* 0x270 */ int (*callback_270)(void *); /* event_tori_in */
     /* 0x274 */ unsigned char pad_274[0x4];
-    /* 0x278 */ int (*fukidasi_set)();
-    /* 0x27C */ int (*callback_27C)();
-    /* 0x280 */ int (*play_sound)();
+    /* 0x278 */ void (*fukidasi_set)(int, int, int, int);
+    /* 0x27C */ void (*callback_27C)(int); /* pool_clut_store */
+    /* 0x280 */ short (*play_sound)(int);
     /* 0x284 */ unsigned char pad_284[0x8];
-    /* 0x28C */ int (*callback_28C)();
-    /* 0x290 */ int (*callback_290)();
+    /* 0x28C */ void (*callback_28C)(int); /* p_came_set */
+    /* 0x290 */ void (*callback_290)(int); /* p_came_rotset */
     /* 0x294 */ unsigned char pad_294[0x2C];
-    /* 0x2C0 */ int (*callback_2C0)();
+    /* 0x2C0 */ void (*callback_2C0)(void); /* start_gym_func */
     /* 0x2C4 */ struct Node *(*psn_lookable_get)(short);
     /* 0x2C8 */ unsigned char pad_2C8[4];
-    /* 0x2CC */ int (*callback_2CC)();
+    /* 0x2CC */ int (*callback_2CC)(int);
     /* 0x2D0 */ int (*callback_2D0)();
     /* 0x2D4 */ int (*callback_2D4)();
     /* 0x2D8 */ void (*came_bright_set)(unsigned int);
@@ -90,18 +95,18 @@ typedef struct TownServiceTable {
     /* 0x2E0 */ int (*equip_item)(int, int);
     /* 0x2E4 */ void (*set_packed_flag)(int, int);
     /* 0x2E8 */ unsigned char pad_2E8[4];
-    /* 0x2EC */ int (*callback_2EC)();
+    /* 0x2EC */ void (*callback_2EC)(int, int); /* town_rain_in */
     /* 0x2F0 */ unsigned char pad_2F0[4];
-    /* 0x2F4 */ int (*callback_2F4)();
-    /* 0x2F8 */ int (*callback_2F8)(); /* event service receiving the selected pair of signed town-event arguments */
+    /* 0x2F4 */ void (*callback_2F4)(int, int); /* town_se_reserve */
+    /* 0x2F8 */ int (*callback_2F8)(int, int); /* town_seq_reserve; event service receiving the selected pair of signed town-event arguments */
     /* 0x2FC */ unsigned char pad_2FC[0x10];
-    /* 0x30C */ int (*callback_30C)();
-    /* 0x310 */ int (*callback_310)();
+    /* 0x30C */ int (*callback_30C)(int); /* town_sd_sq_callagain_sub */
+    /* 0x310 */ int (*callback_310)(int, int, int); /* tw_sd_sq_ld_call_sub */
     /* 0x314 */ unsigned char pad_314[0x1C];
-    /* 0x330 */ int (*callback_330)();
-    /* 0x334 */ int (*callback_334)();
+    /* 0x330 */ int (*callback_330)(int); /* akichi_vivian_chk */
+    /* 0x334 */ int (*callback_334)(int); /* event_fountain_chk */
     /* 0x338 */ unsigned char pad_338[8];
-    /* 0x340 */ int (*callback_340)();
+    /* 0x340 */ void (*callback_340)(int); /* town_sd_se_load_init */
     /* 0x344 */ int (*callback_344)();
 } TownServiceTable;
 

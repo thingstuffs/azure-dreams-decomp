@@ -74,7 +74,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         scratch->sw[0xE4 / 4] = 0;
         linked->packet_cursor = next_prim;
     }
-    render_pools = ((GpuContext * *)(&g_game_work));
+    render_pools = &g_game_work.draw_buffer;
     fixed_matrix = (MATRIX *) 0x1F8000C8;
     do {
         copy_matrix_a = sprite_fixed_transform_matrix;

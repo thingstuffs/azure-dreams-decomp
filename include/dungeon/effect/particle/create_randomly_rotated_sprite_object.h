@@ -83,7 +83,7 @@ extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *,
 extern s32 generate_random_value(void);
 extern void func_80042640(void *, s32);
 extern void *create_actor_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
-extern void initialize_timed_motion_step(s32, s32);
+extern void initialize_timed_motion_step(u16, u32);
 extern s16 get_surface_height_at_record(void *);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 extern s32 animated_sprite_burst_frames;

@@ -153,7 +153,7 @@ s32 advance_timed_tagged_stream(FrameState *state);
 union SpriteColor;
 void *func_800499E8(u8 *cmd, const RECT *rect, const union SpriteColor *tint);
 extern RECT menu_progress_bar_rect[2];
-extern void strncat(void *, void *, s32);
+extern char *strncat(void *, void *, s32);
 extern void *func_8004DC14(char *text, s32 glyph_style);
 extern void flag_optional_object_for_removal(void *);
 extern s32 menu_entry_name_prefix;

@@ -5,27 +5,26 @@
 #include "slus/data.h"
 #include "slus/gp_af3_pair.h"
 
-typedef struct {
+/* One image of a dispatch entry's images list (DispatchEntryHandlers.images; a null data pointer ends it):
+ * compressed pixel data and the VRAM rectangle it is loaded into. */
+typedef struct DispatchImage {
     void *data;
-    s16 rect_x;
-    s16 rect_y;
-    s16 width;
-    s16 height;
+    RECT rect;
     s32 unk0C;
-} S_8003F8F8;
+} DispatchImage;
 
 /* Uploads a null-terminated image list to VRAM through a staging buffer. */
-void decode_and_upload_image_array(S_8003F8F8 *images)
+void decode_and_upload_image_array(DispatchImage *images)
 {
-    S_8003F8F8 *entry;
+    DispatchImage *entry;
     s32 width;
     s32 column_bytes;
     s32 image_bytes;
 
     entry = images;
     while (entry->data != 0) {
-        width = entry->width;
-        column_bytes = entry->height * 2;
+        width = entry->rect.w;
+        column_bytes = entry->rect.h * 2;
         image_bytes = width * column_bytes;
         if ((u32)(gpu_scratch_buffer_base + gpu_scratch_ring_size) >=
             (u32)(gpu_scratch_write_pointer + image_bytes)) {
@@ -33,9 +32,9 @@ void decode_and_upload_image_array(S_8003F8F8 *images)
             DrawSync(0);
         }
         decompress_lz(entry->data, (void *)gpu_scratch_write_pointer);
-        LoadImage(&entry->rect_x, (void *)gpu_scratch_write_pointer);
-        width = entry->width;
-        column_bytes = entry->height * 2;
+        LoadImage(&entry->rect, (void *)gpu_scratch_write_pointer);
+        width = entry->rect.w;
+        column_bytes = entry->rect.h * 2;
         image_bytes = width * column_bytes;
         entry++;
         gpu_scratch_write_pointer += image_bytes;

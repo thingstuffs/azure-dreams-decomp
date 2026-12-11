@@ -12,14 +12,14 @@ extern void PushMatrix(void);
 #include "sdk/libgte_matrix.h"
 extern void TransMatrix(void *m, void *v, s32 z);
 extern void RotMatrix(void *r, void *m);
-extern void ScaleMatrix(void *m, void *v);
+extern struct MATRIX *ScaleMatrix(void *m, void *v);
 extern void SetRotMatrix(void *m);
 extern void SetTransMatrix(void *m);
 
 /* Transform sprite parts into textured quads and add them to the ordering table. */
 void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 {
-    u8 **contexts;
+    GpuContext **contexts;
     SpriteQuadScratch *scratch;
     POLY_FT4 *prim;
     GpuContext *context;
@@ -40,7 +40,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
     depth = ot_depth;
-    contexts = (u8 **)((void * *)(&g_game_work));
+    contexts = &g_game_work.draw_buffer;
     prim = context->packetCursor;
     scratch->ordering_table = &context->orderTag[0];
     scratch->input.vz = 0x1000;
@@ -252,5 +252,5 @@ next_part:
     }
 
     PopMatrix();
-    *(void **)(contexts[0] + 0x8D0) = prim;
+    contexts[0]->packetCursor = prim;
 }

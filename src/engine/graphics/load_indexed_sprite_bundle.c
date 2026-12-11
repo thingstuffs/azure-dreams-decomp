@@ -10,8 +10,8 @@
 void *load_indexed_sprite_bundle(s32 resource_id) {
     void *payload;
     S_80048C3C_0 *entry;
-    S_80048C3C_1 **resource_slot;
-    S_80048C3C_1 *resource;
+    SpriteBundle **resource_slot;
+    SpriteBundle *resource;
     s32 load_mode;
 
     load_mode = 6;

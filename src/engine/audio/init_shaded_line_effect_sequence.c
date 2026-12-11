@@ -11,10 +11,8 @@
  * init_color_fade_effect / init_fade_in_out_effect): owner backpointer, four zeroed shorts,
  * a table pointer, then a walked slot array of s32 (16 entries, +4/step). */
 
-extern void init_shaded_line_effect(void *a0, s16 a1);
-
 /* Initializes the entity state and sub-object, creates up to 16 slots, and initializes the global table. */
-void init_shaded_line_effect_sequence(ObjectNodeHeader *node, void *owner)
+void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
 {
     CdCueSequenceBody *body;
     s32 slot_index;

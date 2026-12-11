@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libsnd.h"
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
@@ -18,39 +19,6 @@ typedef struct Slot {
     u8 pad14[0x1C - 0x14];
 } Slot;
 
-/* event record, stride 0x20, at song + 0x820 */
-typedef struct Ev {
-    u8 pad00;
-    /* 0x01 */ u8 f01;
-    /* 0x02 */ u8 f02;
-    /* 0x03 */ u8 f03;
-    /* 0x04 */ u8 f04;
-    /* 0x05 */ u8 f05;
-    /* 0x06 */ u8 f06;
-    /* 0x07 */ u8 f07;
-    u8 pad08[4];
-    /* 0x0C */ u8 f0C;
-    /* 0x0D */ u8 f0D;
-    u8 pad0E[2];
-    /* 0x10 */ u16 f10;
-    /* 0x12 */ u16 f12;
-    u8 pad14[2];
-    /* 0x16 */ s16 f16;
-    u8 pad18[8];
-} Ev;
-
-typedef struct Hdr {
-    /* 0x00 */ u8 f00;
-    /* 0x01 */ u8 f01;
-    u8 pad02[2];
-    /* 0x04 */ u8 f04;
-} Hdr;
-
-typedef struct Song {
-    u8 pad00[0x12];
-    /* 0x12 */ u16 f12;
-} Song;
-
 extern AudioChannelControl audio_channel_controls[16];
 extern Slot audio_bank_slots[16];
 extern s32 D_80073734_late[4] __asm__("D_80073734");  /* second view: retail hoists the base per voice loop */
@@ -67,13 +35,13 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     s32 program_limit;
     u16 program_id;
     u8 *song_data;
-    Song *song;
-    Hdr *program;
+    VabHdr *song;
+    ProgAtr *program;
     s32 voice_held;
     u32 note_key;
     u16 channel_key;
     AudioChannelControl *channel;
-    Ev *tone;
+    VagAtr *tone;
     SoundVoiceRecord *voice;
     u8 *program_data;
     u16 *sample_sizes;
@@ -93,7 +61,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     program_count = 0;
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
-    song = (Song *)audio_bank_slots[audio_current_bank_slot[0]].f04;
+    song = (VabHdr *)audio_bank_slots[audio_current_bank_slot[0]].f04;
     program_id = channel->f00;
     song_data = (u8 *)song;
     if ((s32)program_id != 0) {
@@ -107,18 +75,18 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             entry_idx++;
         } while (entry_idx < program_limit);
     }
-    program = (Hdr *)(song_data + (program_id * 0x10 + 0x20));
+    program = (ProgAtr *)(song_data + (program_id * 0x10 + 0x20));
     start_note = (u8) note;
     tone_idx = 0;
-    if (program->f00 == 0) {
+    if (program->tones == 0) {
         return;
     }
     note_key = note & 0xFF;
     channel_key = channel_id;
     do {
-        tone = (Ev *)(song_data + (((program_count * 0x10 + tone_idx) << 5) + 0x820));
+        tone = (VagAtr *)(song_data + (((program_count * 0x10 + tone_idx) << 5) + 0x820));
         voice_held = 0;
-        if ((note_key >= tone->f06) && (tone->f07 >= note_key)) {
+        if ((note_key >= tone->min) && (tone->max >= note_key)) {
             voice_idx = -1;
             if (channel->f98 != 0) {
                 voice_idx = 0;
@@ -273,8 +241,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 }
                 entry_idx = 0;
                 sample_offset = 0;
-                sample_sizes = (u16 *)((audio_bank_slots[audio_current_bank_slot[0]].f04 + (song->f12 << 9)) + 0x820);
-                sample_id = tone->f16;
+                sample_sizes = (u16 *)((audio_bank_slots[audio_current_bank_slot[0]].f04 + (song->ps << 9)) + 0x820);
+                sample_id = tone->vag;
                 for (; entry_idx < sample_id; entry_idx++) {
                     sample_offset += *sample_sizes;
                     sample_sizes++;
@@ -285,13 +253,13 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
                 sample_offset <<= 3;
                 audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot[0]].f10 + sample_offset;
-                adsr1 = tone->f10;
+                adsr1 = tone->adsr1;
                 audio_voice_request.adsr1 = adsr1;
                 voice->adsr1 = adsr1;
-                adsr2 = tone->f12;
+                adsr2 = tone->adsr2;
                 audio_voice_request.adsr2 = adsr2;
                 voice->adsr2 = adsr2;
-                if (tone->f10 & 0x80) {
+                if (tone->adsr1 & 0x80) {
                     audio_voice_request.a_mode = 5;
                 } else {
                     audio_voice_request.a_mode = 1;
@@ -299,10 +267,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->attack_mode = audio_voice_request.a_mode;
                 channel->f5C = note;
                 channel->f10 = velocity;
-                voice->center_note = tone->f04;
-                voice->center_fine = tone->f05;
-                voice->pitch_bend_down = tone->f0C;
-                voice->pitch_bend_up = tone->f0D;
+                voice->center_note = tone->center;
+                voice->center_fine = tone->shift;
+                voice->pitch_bend_down = tone->pbmin;
+                voice->pitch_bend_up = tone->pbmax;
                 voice->index = voice_idx;
                 voice->program_id = program_id;
                 voice->unk_08 = tone_idx;
@@ -311,10 +279,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->channel = channel_key;
                 voice->active = 1;
                 channel->vibrato_offset = 0;
-                voice->program_volume = program->f01;
-                voice->program_pan = program->f04;
-                voice->tone_volume = tone->f02;
-                tone_pan = tone->f03;
+                voice->program_volume = program->mvol;
+                voice->program_pan = program->mpan;
+                voice->tone_volume = tone->vol;
+                tone_pan = tone->pan;
                 voice->velocity_flags = velocity;
                 voice->vibrato_phase = 0;
                 voice->vibrato_delay_ticks = 0;
@@ -358,16 +326,16 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     channel->f1C = 0x40;
                     audio_voice_request.note = start_note << 8;
                 }
-                if (tone->f05 != 0) {
-                    voice_packed_tone[0] = ((tone->f04 - 1) << 8) | (0x7F - tone->f05);
+                if (tone->shift != 0) {
+                    voice_packed_tone[0] = ((tone->center - 1) << 8) | (0x7F - tone->shift);
                 } else {
-                    voice_packed_tone[0] = tone->f05 | (tone->f04 << 8);
+                    voice_packed_tone[0] = tone->shift | (tone->center << 8);
                 }
                 if (voice_held == 0) {
                     apply_voice_attributes_and_key_on(&audio_voice_request);
                 }
                 if (channel->f30 == 0) {
-                    if (tone->f01 & 4) {
+                    if (tone->mode & 4) {
                         do {
                             set_reverb_voice_mask(1, audio_voice_masks[voice_idx]);
                         } while (!(get_reverb_voice_mask() & audio_voice_masks[voice_idx]));
@@ -388,5 +356,5 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             }
         }
         tone_idx++;
-    } while (tone_idx < program->f00);
+    } while (tone_idx < program->tones);
 }

@@ -88,11 +88,11 @@ typedef struct S_800CEFB8_6 {
     u8 unk_0B;
 } S_800CEFB8_6;
 
-s32 CompMatrix(void *, void *, void *);
+struct MATRIX *CompMatrix(void *, void *, void *);
 s32 PushMatrix(void);
-s32 ScaleMatrix(void *, void *);
-s32 SetRotMatrix(void *);
-s32 SetTransMatrix(void *);
+struct MATRIX *ScaleMatrix(void *, void *);
+void SetRotMatrix(void *);
+void SetTransMatrix(void *);
 s32 RotTransPers(void *, s32 *, s32 *, s32 *);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 s32 RotMatrix(void *, void *);

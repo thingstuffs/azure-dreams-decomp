@@ -30,7 +30,7 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
                 move_directory_entry_to_front(result);
 
                 LoadImage(resource_directory_upload_rectangles, (void *)runtime_resource_directory.entries[0].data);
-                LoadImage(&resource_directory_upload_rectangles[2],
+                LoadImage(&resource_directory_upload_rectangles[1],
                           (void *)(runtime_resource_directory.entries[0].data + 0x2000));
 
                 return result;

@@ -42,7 +42,7 @@ typedef struct {
 
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
-void initialize_timed_motion_step(s32, s32);
+void initialize_timed_motion_step(u16, u32);
 s32 get_spell_range(s16 entry_index);
 #include "dungeon/data.h"
 void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);

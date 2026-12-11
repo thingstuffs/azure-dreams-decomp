@@ -67,7 +67,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         *copy_dst = *style_src;
         style_src++;
         copy_dst++;
-    } while (style_src != ((Words4 *)&settings_effect_element_sprite_sources + 2));
+    } while (style_src != &settings_effect_element_sprite_sources.blocks[2]);
     *(Words2 *)copy_dst = *(Words2 *)style_src;
     *(Packed20 *)(&effect_tables.radii[0]) = *(Packed20 *)&settings_effect_element_radii;
     copy_dst = (Words4 *)&effect_tables.masks[0];
@@ -76,7 +76,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         *copy_dst = *mask_src;
         mask_src++;
         copy_dst++;
-    } while (mask_src != ((Words4 *)&settings_effect_color_masks + 2));
+    } while (mask_src != &settings_effect_color_masks.blocks[2]);
     *(Words2 *)copy_dst = *(Words2 *)mask_src;
     if (owner->flags & 1) {
         effect->phase = 0xFF;

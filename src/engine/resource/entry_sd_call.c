@@ -6,20 +6,11 @@
 #include "slus.h"
 #include "slus/gp_d92c_owned.h"
 
-struct S_8006CE80
-{
-    u16 field_0;
-    u16 field_2;
-    void *field_4;
-    u32 field_8;
-};
-extern struct S_8006CE80 dispatch_resource_records[];
-
 /* Updates the requested state and triggers transition handling when needed. */
 void request_scene_dispatch_state(s16 requested_state)
 {
     u16 state_index = ((u16) requested_state) & 0xFFFF;
-    struct S_8006CE80 *state_entry = &dispatch_resource_records[state_index];
+    DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];
     s32 current_state;
     if (runtime_dispatch_state.next_entry == 3) {
         return;
@@ -30,7 +21,7 @@ void request_scene_dispatch_state(s16 requested_state)
     runtime_dispatch_state.transition_requested = 1;
     current_state = runtime_dispatch_state.mode;
     runtime_dispatch_state.next_entry = requested_state;
-    if (current_state != state_entry->field_0) {
+    if (current_state != state_entry->mode) {
         if ((((u16) requested_state) & 0xFFFF) == 5) {
             SD_Call(0x72);
         }

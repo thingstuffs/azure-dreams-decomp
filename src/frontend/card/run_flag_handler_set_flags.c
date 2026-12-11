@@ -6,11 +6,9 @@
 
 /* Run the flag handler and set entry and global flags when bit 0x2000 is set. */
 void create_settings_controller_and_flag_removal(void *entry_arg) {
-    ObjectNodeHeader *entry = entry_arg;
-
-    if ((entry - 1)->flags & 0x2000) {
+    if (NODE_HEADER(entry_arg)->flags & 0x2000) {
         create_settings_controller();
-        (entry - 1)->flags = (entry - 1)->flags | 0x8000;
+        NODE_HEADER(entry_arg)->flags = NODE_HEADER(entry_arg)->flags | 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -43,7 +43,7 @@ typedef struct WorldStatePage {
 extern s32 dungeon_mode_state;
 
 
-extern s32 get_entity_class(void *);
+extern s32 get_entity_class(ActorRecord *);
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 /* Updates the actor's approach, descent, and return sequence. */

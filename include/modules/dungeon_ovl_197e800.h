@@ -409,11 +409,11 @@ extern u8 bright_effect_center_row[9];
 struct ObjectPosition;
 s32 draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-void CompMatrix(void *, void *, void *);
+struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"
-void ReadRotMatrix(void *);
-void ScaleMatrix(void *, void *);
+struct MATRIX *ReadRotMatrix(void *);
+struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
@@ -425,7 +425,7 @@ s32 rsin(s32);
 s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
 s32 is_point_in_quad(void *);
-void initialize_timed_motion_step(s32, s32);
+void initialize_timed_motion_step(u16, u32);
 s32 func_80069EF8(void);
 s16 calculate_planar_heading(s32, s32, s32, s32);
 void SetDrawArea(void *, void *, ...);

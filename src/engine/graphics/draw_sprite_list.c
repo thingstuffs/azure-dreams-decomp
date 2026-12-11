@@ -28,7 +28,7 @@ void draw_sprite_list(void)
     scratch = SPRITE_SCRATCH;
     transform_flag = &scratch->gte_flag;
     prim = context->packetCursor;
-    contexts = (GpuContext **)&g_game_work;
+    contexts = &g_game_work.draw_buffer;
     scratch->translation.vz = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;

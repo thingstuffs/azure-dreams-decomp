@@ -3,17 +3,19 @@
 #include "engine/camera.h"
 #include "engine/text.h"
 #include "slus.h"
+#include "shared/sprite_part_command.h"
 
-/* Decode fullwidth text into glyph entries and mark the final entry. */
+/* Decodes fullwidth text into a glyph list (one textured part command per visible glyph, its palette by style and its
+ * offsets by column and row) and marks the last entry with flag 0x80; returns the list, or null when it is empty. */
 void *decode_fullwidth_text(void *entries, u8 *text, s32 initial_style)
 {
-    s8 *entry = entries;
+    SpritePartTexture *entry = (SpritePartTexture *)entries;
     u8 *cursor = text;
     s32 style = initial_style;
     s32 length = 0;
     s32 row = length;
     s32 spacing = length;
-    s8 *first_entry = entries;
+    SpritePartTexture *first_entry = (SpritePartTexture *)entries;
     u8 ch;
 
     if (cursor == 0) {
@@ -56,7 +58,7 @@ void *decode_fullwidth_text(void *entries, u8 *text, s32 initial_style)
                     initialize_styled_glyph_rectangle(glyph, style, entry);
                     set_glyph_style_index(entry, style);
                     set_descriptor_grid_byte_coordinates(entry, length, row, spacing, 0);
-                    entry += 0xC;
+                    entry++;
                 }
                 length += 2;
             }
@@ -65,7 +67,7 @@ void *decode_fullwidth_text(void *entries, u8 *text, s32 initial_style)
     }
 
     if (entry != first_entry) {
-        entry[-0xC] = entry[-0xC] | 0x80;
+        entry[-1].flags = entry[-1].flags | 0x80;
     } else {
         first_entry = 0;
     }

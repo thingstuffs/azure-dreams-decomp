@@ -9,8 +9,7 @@
 void start_settings_after_transition(void *object_data_addr) {
     ObjectNodeHeader *object;
 
-    object = object_data_addr;
-    object -= 1;
+    object = NODE_HEADER(object_data_addr);
     if (create_resource_transition_for_descriptor_check(object) != 0) {
         object->update_callback = create_settings_controller_and_flag_removal;
     }

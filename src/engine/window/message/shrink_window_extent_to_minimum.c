@@ -5,19 +5,14 @@
 #include "engine/window/message.h"
 #include "slus/data.h"
 
-typedef struct S_80035ABC_0 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_80035ABC_0;   /* arg1 in shrink_window_extent_to_minimum */
-
-/* Decreases the entry value by 16, clamping it to 2 and switching handlers below 2. */
-void shrink_window_extent_to_minimum(AttachedMessageWindowBody *window, S_80035ABC_0 *entry) {
+/* Decreases the node position's integer x by 16, clamping it to 2 and switching handlers below 2. */
+void shrink_window_extent_to_minimum(AttachedMessageWindowBody *window, ObjectPosition *position) {
     u16 reduced_value;
 
-    reduced_value = entry->unk_02 - 0x10;
-    entry->unk_02 = reduced_value;
+    reduced_value = position->x.w.i - 0x10;
+    position->x.w.i = reduced_value;
     if ((s16) reduced_value < 2) {
-        entry->unk_02 = 2U;
+        position->x.w.i = 2;
         window->handler = &display_speaker_name_plate;
     }
 }

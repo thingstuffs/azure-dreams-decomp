@@ -4,7 +4,7 @@
 #include "engine/graphics.h"
 
 /* Packs and uploads a texture in a 64-word by 256-row VRAM area, resetting on a generation change. */
-void pack_texture_into_vram_wide(S_80047338_hdr *texture, S_80047338_rec *record, s32 data_offset)
+void pack_texture_into_vram_wide(SpritePartCommand *part, S_80047338_rec *record, s32 data_offset)
 {
     RECT rect;
     u32 unsigned_width;
@@ -17,10 +17,10 @@ void pack_texture_into_vram_wide(S_80047338_hdr *texture, S_80047338_rec *record
         wide_texture_pack_generation = g_game_work.frame_counter;
     }
 
-    width_words = (texture->unkA + 3) / 4;
+    width_words = (part->data.texture.width + 3) / 4;
     rect.w = (s16)width_words;
 
-    rect.h = (s16)(texture->unkB + 1);
+    rect.h = (s16)(part->data.texture.height + 1);
 
     if ((wide_texture_pack_y + rect.h) >= 0x100) {
         wide_texture_pack_y = 0;
@@ -44,11 +44,11 @@ void pack_texture_into_vram_wide(S_80047338_hdr *texture, S_80047338_rec *record
         wide_texture_pack_column_width = (u16)width_words;
     }
 
-    rect.x = wide_texture_pack_x + ((texture->unk4 << 6) & 0x3C0);
-    rect.y = wide_texture_pack_y + ((texture->unk4 << 4) & 0x100);
+    rect.x = wide_texture_pack_x + ((part->tpage << 6) & 0x3C0);
+    rect.y = wide_texture_pack_y + ((part->tpage << 4) & 0x100);
 
-    texture->unk8 = (u8)wide_texture_pack_x << 2;
-    texture->unk9 = (u8)wide_texture_pack_y;
+    part->data.texture.u0 = (u8)wide_texture_pack_x << 2;
+    part->data.texture.v0 = (u8)wide_texture_pack_y;
     wide_texture_pack_y += rect.h;
 
     decode_upload_image_from_wrapping_buffer(((u8 *)record->unkC + data_offset), &rect);

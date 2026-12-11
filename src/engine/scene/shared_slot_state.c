@@ -6,6 +6,7 @@
 #include "sdk/libgte.h"
 #include "sdk/libetc.h"
 #include "shared/gpu_packets.h"
+#include "shared/game_work.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "slus/display_commands.h"
@@ -15,7 +16,7 @@
 /* Swaps draw buffers on a new video field, advances the CD-wait path and draws four trail layers. */
 void render_cd_wait_animation_on_new_field(void)
 {
-    void **draw_buffer = &g_game_work[0];
+    GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
     if ((runtime_dispatch_state.status_flags & 3) == 1) {
         u8 field_id = (u8)((u32)VSync(1) >> 8);
@@ -28,14 +29,14 @@ void render_cd_wait_animation_on_new_field(void)
             s32 center_offset;
 
             scene_sprite_last_field = field_id;
-            PutDispEnv((u8 *)g_game_work[0] + 0x5C);
-            PutDrawEnv(*draw_buffer);
+            PutDispEnv(&g_game_work.draw_buffer->disp);
+            PutDrawEnv(&(*draw_buffer)->draw);
 
             next_buffer = upper_draw_context;
             if (*draw_buffer == upper_draw_context) {
                 next_buffer++;
             }
-            g_game_work[0] = next_buffer;
+            g_game_work.draw_buffer = next_buffer;
             next_buffer->packetCursor = next_buffer->packets;
 
             if (scene_sprite_cached_mode != scene_sprite_mode_word[0]) {
@@ -111,13 +112,13 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     s32 uv_size;
     s32 width;
     s32 height;
-    s32 path_offset;
+    s32 path_index;
     s32 shade;
     s32 colour;
     long glyph_address;
 
     scratch = SPRITE_SCRATCH;
-    render_state = (GpuContext **)g_game_work;
+    render_state = &g_game_work.draw_buffer;
 
     if (scene_sprite_list_initialized == 0) {
         u8 *sprite_slot;
@@ -164,15 +165,15 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
 
     do {
         sprite_uv = sprite_base + sprite_index * 12;
-        path_offset = sprite_index << 2;
+        path_index = sprite_index * 2;
         {
-            s32 start_x = *(s16 *)((u8 *)scene_sprite_x_history + path_offset);
-            s32 end_x = *(s16 *)((u8 *)scene_sprite_x_history + 4 + path_offset);
+            s32 start_x = scene_sprite_x_history[path_index];
+            s32 end_x = scene_sprite_x_history[path_index + 2];
             scratch->translation.vx = start_x + ((end_x - start_x) * blend_step) / 8;
         }
         {
-            s32 start_y = *(s16 *)((u8 *)scene_sprite_y_history + path_offset);
-            s32 end_y = *(s16 *)((u8 *)scene_sprite_y_history + 4 + path_offset);
+            s32 start_y = scene_sprite_y_history[path_index];
+            s32 end_y = scene_sprite_y_history[path_index + 2];
             scratch->translation.vy = start_y + ((end_y - start_y) * blend_step) / 8;
         }
         TransMatrix(&scratch->matrix_50, &scratch->translation);

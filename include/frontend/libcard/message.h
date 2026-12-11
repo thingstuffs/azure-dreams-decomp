@@ -15,6 +15,7 @@ struct CardSlotMenuState;
 struct CardSaveHeadingDisplayPrefix;
 struct CardSlotWindow;
 struct S_800491F4;
+struct CardCommandPanelBody;
 
 /* Byte index sequences stop at their node limit; complete bounds are unestablished. */
 extern u8 card_message_chain_indices[];
@@ -48,7 +49,7 @@ void card_boot_prepare_copy_destination_message(struct CardSlotMenuState *contex
 void card_boot_release_five_message_entries(CardMessageDialogBody *record);
 
 /* card_boot_release_command_panel_text.c */
-void card_boot_release_command_panel_text(void *record);
+void card_boot_release_command_panel_text(struct CardCommandPanelBody *panel);
 
 /* card_boot_stop_slot_window_updates.c */
 void card_boot_stop_slot_window_updates(struct CardSlotWindow *window);

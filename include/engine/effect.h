@@ -63,7 +63,7 @@ typedef struct Controller {
     ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
     CdCueEffectNode *child2; /* fade in and out, init_fade_in_out_effect */
     CdCueEffectNode *child3; /* colour fade, init_color_fade_effect */
-    void *group;
+    ObjectNodeHeader *group; /* the cue sequence node (init_shaded_line_effect_sequence) */
 } Controller;
 
 
@@ -73,10 +73,6 @@ extern void *fade_effect_visual_table[7];
 struct ColorState800517CC;
 struct Controller;
 struct EffectState800517CC;
-struct Main;
-struct S_52CE0;
-struct S_52CE0_Ent;
-struct S_52CE0_Pos;
 struct ObjectNodeHeader;
 struct AnimatedSelectionMenuBody;
 struct S_800504B4;
@@ -84,6 +80,7 @@ struct S_80050640;
 struct ObjectNodeHeader;
 struct S_80051E94;
 struct CdCueSequenceBody;
+struct ShadedLineEffectBody;
 struct VecState800517CC;
 
 /* append_draw_mode_primitive.c */
@@ -151,10 +148,13 @@ void ramp_fade_up_slow(FadeManagerBody *manager, struct ObjectPosition *unused, 
 void reorder_selection_menu_entries(struct AnimatedSelectionMenuBody *list);
 
 /* mark_group_for_removal.c */
-void mark_group_for_removal(struct Main *main);
+void mark_group_for_removal(struct ObjectNodeHeader *node);
 
 /* resolve_animated_selection_menu.c */
 void *ensure_selection_menu_and_register_draw(struct ObjectNodeHeader *object);
+
+/* init_shaded_line_effect.c */
+void init_shaded_line_effect(struct ObjectNodeHeader *node, s16 entry_index);
 
 /* init_polygon_edges.c */
 s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count);
@@ -187,8 +187,7 @@ void update_fade_in_out_effect(CdCueEffectBody *state, ObjectPosition *unused_ar
 void update_scene_effect_controller(struct Controller *controller);
 
 /* update_shaded_line_effect.c */
-void func_80052CE0(struct S_52CE0 *anim, struct S_52CE0_Pos *position, struct S_52CE0_Ent *entity);
-void update_shaded_line_effect(struct S_52CE0 *anim, ObjectPosition *position, SpriteFrameState *entity);
+void update_shaded_line_effect(struct ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *entity);
 
 /* update_sine_motion_effect.c */
 void func_800517CC(struct EffectState800517CC *effect, struct VecState800517CC *motion, SpriteFrameState *color);

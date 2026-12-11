@@ -1,17 +1,13 @@
 #include "common.h"
 #include "engine/graphics.h"
+#include "shared/sprite_part_command.h"
 
-struct S_800475A4_Entry {
-    u8 flags;
-    u8 pad[0xB];
-};
-
-extern void pack_texture_into_vram_wide(struct S_800475A4_Entry *a0, void *a1, u16 a2);
+extern void pack_texture_into_vram_wide(SpritePartCommand *part, void *record, s32 data_offset);
 
 /* Packs and uploads entries with flags 0x60 clear using data offsets stored before the array. */
-void upload_entry_textures_wide(struct S_800475A4_Entry *entries, void **source_record_ptr)
+void upload_entry_textures_wide(SpritePartCommand *entries, void **source_record_ptr)
 {
-    struct S_800475A4_Entry *entry = entries;
+    SpritePartCommand *entry = entries;
     void **source_record = source_record_ptr;
     u16 *data_offsets = (u16 *)entries;
 
