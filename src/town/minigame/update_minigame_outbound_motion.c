@@ -2,6 +2,7 @@
 #include "shared/object_flags.h"
 #include "engine/text.h"
 #include "town/minigame.h"
+#include "shared/object_node.h"
 
 typedef struct S_800232F4_0 {
     u16 unk_00;
@@ -51,7 +52,7 @@ void update_minigame_outbound_motion(void *object)
     obj->unk_16 += obj->unk_02;
     obj->unk_16 += obj->unk_02 >> 2;
     if ((u16)(obj->unk_16 + 8) >= 249) {
-        (*(u16 *)((u8 *)obj + -2)) |= NODE_REMOVE;
+        NODE_HEADER(obj)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         break;

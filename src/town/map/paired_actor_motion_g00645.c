@@ -465,7 +465,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
         break;
     case 1:
         flag_page = (s32 *)0x80080000;
-        ((ObjectStatusPrefix16 *)pair)[-1].flags = (u16) (((ObjectStatusPrefix16 *)pair)[-1].flags | 0x8000);
+        NODE_HEADER(pair)->flags |= 0x8000;
         flag_page[0x14A0 / 4] |= 0x8000;
         break;
     }

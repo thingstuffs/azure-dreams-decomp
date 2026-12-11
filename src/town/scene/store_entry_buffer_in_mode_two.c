@@ -8,23 +8,14 @@
 
 
 // Updates the selected entry's value and signals the update when the state is 2.
-s32 store_entry_buffer_in_mode_two(void *entryOwner, s32 entryIndex) {
+s32 store_entry_buffer_in_mode_two(TownObjectSet *set, s32 entryIndex) {
     s32 *entryValue;
-    struct Entry {
-        u8 pad_00[8];
-        s32 *buffer;
-        u8 pad_0C[4];
-    };
-    struct Table {
-        u8 pad_00[0x10];
-        struct Entry *entries;
-    } *owner = entryOwner;
-    struct Entry *entriesBase;
+    TownSceneChoice *entriesBase;
 
     if (town_event_state->selection_mode == 2) {
         entryValue = prepare_selected_entry_buffer(town_event_state->selected_entry);
-        entriesBase = owner->entries;
-        entriesBase[entryIndex].buffer = entryValue;
+        entriesBase = set->choices;
+        entriesBase[entryIndex].value = entryValue;
         set_script_flag_bit(F_sbs01_pad13);
         return 0;
     }

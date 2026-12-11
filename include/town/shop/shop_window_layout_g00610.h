@@ -57,6 +57,6 @@ extern void initialize_shop_parts(void *, void *, void *);
 
 /* Functions defined in this translation unit. */
 void initialize_shop_window_layout(ShopWindow *ui);
-void initialize_shop_window_state(void *record_data, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
+void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
 
 #endif

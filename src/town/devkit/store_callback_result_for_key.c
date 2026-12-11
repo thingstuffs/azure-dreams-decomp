@@ -3,12 +3,6 @@
 #include "town/devkit.h"
 
 
-typedef struct {
-    u8 pad[0x50];
-    s32 (*lookup)(WordBytes *);
-} CallbackOwner;
-
-extern CallbackOwner *devkit_callback_owner[4];
 
 /* Store the callback owner's result for a copy of the stored four-byte key. */
 void store_callback_result_for_key(void) {

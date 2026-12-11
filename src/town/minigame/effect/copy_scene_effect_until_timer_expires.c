@@ -2,6 +2,7 @@
 #include "shared/object_flags.h"
 #include "slus.h"
 #include "town/minigame/effect.h"
+#include "shared/object_node.h"
 
 /* Copies an entry's record, decrements its count, and flags exhaustion. */
 void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRecord *out_record, void *update_arg)
@@ -16,7 +17,7 @@ void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRec
     remaining = entry->timer - 1;
     entry->timer = remaining;
     if ((remaining << 16) <= 0) {
-        ((u16 *)entry)[-1] |= NODE_REMOVE;
+        NODE_HEADER(entry)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

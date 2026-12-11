@@ -10,7 +10,7 @@
 
 
 
-extern s32 init_button_transition_action();
+extern void init_button_transition_action(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
 void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;

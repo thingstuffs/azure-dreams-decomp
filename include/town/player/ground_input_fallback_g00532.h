@@ -20,7 +20,7 @@ void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosi
 /* extern */
 /* extern */
 /* extern */
-extern void init_input_action_fallback(void *, void *, void *);
+extern void init_input_action_fallback(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions defined in this translation unit. */
 void update_actor_ground_and_input(struct TownPlayerRecord *controller, ObjectPosition *actor, struct SpriteFrameState *sprite);

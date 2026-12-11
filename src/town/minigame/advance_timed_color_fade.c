@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "town/minigame.h"
+#include "shared/object_node.h"
 
 typedef struct S_80022514_0 {
     u16 unk_00;
@@ -39,7 +40,7 @@ void advance_timed_color_fade(void *effect_arg) {
         color = effect->unk_08 + 0xFFF7F7F8;
         effect->unk_08 = color;
         if (color <= 0x80808) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

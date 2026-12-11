@@ -72,7 +72,7 @@ void update_spawn_controller(MoleGameController *controller)
                 {
                     u16 object_phase = controller->phase;
                     object_tail->controller = controller;
-                    object_tail->typeA0 = object_phase;
+                    object_tail->hole = object_phase;
                 }
                 inner_data->scale_y = 0x1000;
                 inner_data->scale_x = 0x1000;

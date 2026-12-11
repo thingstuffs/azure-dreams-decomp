@@ -12,7 +12,7 @@ void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *exp
     void (*callback)(TownObjectRecord *self);
     u16 counter;
 
-    counter = (u16)self->timer - 1;
+    counter = self->timer - 1;
     self->timer = counter;
     if ((counter << 16) <= 0) {
         unlink_node_if_registered(self);

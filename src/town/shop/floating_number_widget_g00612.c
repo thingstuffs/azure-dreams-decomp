@@ -34,54 +34,46 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
     func_800B18F8(widget->text_buffer);
 }
 
-/* Stores the setup value and the target x position in the widget body. */
-void store_pair_values(FloatingNumberWidgetBody *widget, s32 value, s32 target_x) {
-    widget->value = value;
+/* Stores the creator's node and the target x position in the widget body. */
+void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x) {
+    widget->owner = owner;
     widget->target_x = target_x;
 }
 
 /* Set up the object, update its embedded records, and finalize it. */
-void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, s32 setup_value, s32 x, s32 y) {
-    store_pair_values(widget, setup_value, x);
+void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
+    store_pair_values(widget, owner, x);
     init_display_blocks_at_position(&widget->display_part, &widget->display_position, &widget->display_vector, x, y);
     initialize_panel_content_and_positions(widget);
 }
 
-/* Initializes four nodes with a shared anchor and default data. */
+/* Points the four part slots at their part records, gives each part its position block and the
+ * body's shared display vector, and copies the display-block defaults into each position block. */
 void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 {
     s32 node_index;
-    s32 data_offset;
-    s32 node_offset;
     s32 first_word;
-    void *anchor;
+    DisplayPositionWords *anchor;
     s32 *default_data;
-    s32 *data_row;
-    Node **node_slot;
-    Node *node;
+    ItemMenuPart *node;
 
     node_index = 0;
-    anchor = (u8 *)widget + 0x20;
+    anchor = &widget->display_vector;
     do {
         default_data = display_block_defaults.words;
-        node_slot = (Node **)((u8 *)widget + node_index * 4);
-        node_offset = 0x58 + node_index * 0x10;
-        data_offset = 0x98 + node_index * 0x10;
-        data_row = (s32 *)((u8 *)widget + node_index * 0x10);
-        node = (Node *)((u8 *)widget + node_offset);
-        node_slot[0x12] = node;
-        node->data = (u8 *)widget + data_offset;
-        node_slot[0x12]->anchor = (first_word = display_block_defaults.words[0], anchor);
-        data_row[0x26] = first_word;
-        data_row[0x27] = default_data[1];
-        data_row[0x28] = default_data[2];
-        data_row[0x29] = default_data[3];
+        widget->parts[node_index] = node = &widget->part_records[node_index];
+        node->position = &widget->part_positions[node_index];
+        widget->parts[node_index]->vector = (first_word = display_block_defaults.words[0], anchor);
+        widget->part_positions[node_index].color.word = first_word;
+        ((s32 *)&widget->part_positions[node_index])[1] = default_data[1];
+        ((s32 *)&widget->part_positions[node_index])[2] = default_data[2];
+        ((s32 *)&widget->part_positions[node_index])[3] = default_data[3];
         node_index++;
     } while (node_index < 4);
 }
 
 /* Create an object with two buffers and initialize its state and position. */
-void *create_floating_number_widget(s32 setup_value, s32 x, s32 y)
+ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y)
 {
     ObjectNodeHeader *object;
     FloatingNumberWidgetBody *widget;
@@ -97,10 +89,11 @@ void *create_floating_number_widget(s32 setup_value, s32 x, s32 y)
         widget->label_buffer = second_buffer;
 
         if (widget->text_buffer != 0 && second_buffer != 0) {
-            object->sprite = (u8 *)object + 0x58;
+            object->sprite = (SpriteFrameState *)&widget->display_part;
             initialize_four_anchored_nodes(widget);
+            /* The chain linker (frontend file) returns its own record for the head part. */
             widget->display_part.next = (ItemMenuPart *)link_save_heading_draw_nodes(widget->parts);
-            initialize_floating_number_widget_part(widget, setup_value, x, y);
+            initialize_floating_number_widget_part(widget, owner, x, y);
             register_node(object, dungeon_menu_tag);
             object->update_callback = lower_value_toward_target;
         } else {

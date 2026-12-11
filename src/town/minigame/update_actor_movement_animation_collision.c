@@ -23,10 +23,10 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    actor->timerA2--;
+    actor->ticks--;
     owner->flags |= 1;
 
-    switch (actor->state68) {
+    switch (actor->phase) {
     case 0:
     {
         s32 duration;
@@ -51,36 +51,36 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             duration_roll = (rand() % 23) + 44;
         }
         duration = duration_roll + 14;
-        actor->timerA2 = duration;
-        actor->initialA6 = duration;
-        motion->velocity_y.v = -0x400000 / actor->timerA2;
-        if (actor->typeA0 < 2) {
+        actor->ticks = duration;
+        actor->duration = duration;
+        motion->velocity_y.v = -0x400000 / actor->ticks;
+        if (actor->hole < 2) {
             anim->flags |= 1;
         }
-        if (actor->typeA0 & 1) {
+        if (actor->hole & 1) {
             anim->depth_bias = -0x100;
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
             anim->depth_bias = -0x40;
             select_record_entry_and_value(anim, mogura_vertical_frames, 0);
         }
-        actor->state68 = 1;
+        actor->phase = 1;
         break;
     }
 
     case 1:
     {
         s32 initial_duration;
-        if (actor->timerA2 <= 0) {
+        if (actor->ticks <= 0) {
             motion->velocity_y.v = 0;
-            initial_duration = actor->initialA6;
-            actor->timerA2 = initial_duration * 2;
+            initial_duration = actor->duration;
+            actor->ticks = initial_duration * 2;
             motion->velocity_x.v = 0x800000 / (s16)(initial_duration * 2);
-            if (actor->typeA0 < 2) {
+            if (actor->hole < 2) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
             select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
-            actor->state68 = 2;
+            actor->phase = 2;
         }
         break;
     }
@@ -88,14 +88,14 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case 2:
     {
         s32 duration;
-        if (actor->timerA2 <= 0) {
+        if (actor->ticks <= 0) {
             s32 initial_duration;
             u16 actor_type;
-            initial_duration = (u16)actor->initialA6;
-            actor_type = actor->typeA0;
-            actor->timerA2 = initial_duration;
+            initial_duration = (u16)actor->duration;
+            actor_type = actor->hole;
+            actor->ticks = initial_duration;
             {
-                duration_roll = -0x400000 / actor->timerA2;
+                duration_roll = -0x400000 / actor->ticks;
             }
             {
                 if ((actor_type & 1)) {
@@ -112,13 +112,13 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                     motion->velocity_y.v = duration_roll;
                 }
             }
-            actor->state68 = 3;
+            actor->phase = 3;
         }
         break;
     }
 
     case 3:
-        if (actor->timerA2 <= 0) {
+        if (actor->ticks <= 0) {
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             motion->y.v += -0x40000;
@@ -127,72 +127,72 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             anim->frame_index = 0;
             anim->frame_ticks = 0;
             if (rand() & 7) {
-                actor->timerA2 = 16;
-                actor->timerA2 = actor->initialA6;
-                motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->timerA2;
-                actor->state68 = 4;
+                actor->ticks = 16;
+                actor->ticks = actor->duration;
+                motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->ticks;
+                actor->phase = 4;
             } else {
                 s32 height_offset;
                 s32 height_delta;
-                actor->timerA2 = 12;
+                actor->ticks = 12;
                 height_offset = (rand() & 0xFF) << 12;
                 height_delta = motion->z.v + 0x580000;
-                motion->velocity_z.v = (height_offset - height_delta) / actor->timerA2;
-                actor->state68 = 5;
+                motion->velocity_z.v = (height_offset - height_delta) / actor->ticks;
+                actor->phase = 5;
             }
         }
         break;
 
     case 4:
-        if (motion->z.v <= -0x580000 && !(actor->flagsA4 & 2)) {
+        if (motion->z.v <= -0x580000 && !(actor->flags & 2)) {
             anim->depth_bias = 0;
-            actor->callback48 = D_800200FC;
-            actor->flagsA4 |= 2;
+            actor->surfaced_data = D_800200FC;
+            actor->flags |= 2;
             init_scene_node_mode_1(actor, motion, minigame_actor_bounds);
             owner->rate++;
         }
-        if (actor->timerA2 == 3) {
+        if (actor->ticks == 3) {
             anim->frame_entry = minigame_sprite_entries;
             anim->source = minigame_sprite_entries[0].source;
             anim->frame_index = 0;
             anim->frame_ticks = 0;
         }
-        if (actor->timerA2 <= 0) {
+        if (actor->ticks <= 0) {
             motion->velocity_z.v = 0;
-            actor->state68 = 7;
-            actor->timerA2 = actor->initialA6 * 2 + 20;
+            actor->phase = 7;
+            actor->ticks = actor->duration * 2 + 20;
         }
         break;
 
     case 5:
-        if (actor->timerA2 <= 0) {
-            actor->timerA2 = 6;
-            motion->velocity_z.v = (-0x280000 - motion->z.v) / actor->timerA2;
-            actor->state68 = 6;
+        if (actor->ticks <= 0) {
+            actor->ticks = 6;
+            motion->velocity_z.v = (-0x280000 - motion->z.v) / actor->ticks;
+            actor->phase = 6;
         }
         break;
 
     case 6:
-        if (actor->timerA2 <= 0) {
-            actor->timerA2 = 8;
-            motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->timerA2;
-            actor->state68 = 4;
+        if (actor->ticks <= 0) {
+            actor->ticks = 8;
+            motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->ticks;
+            actor->phase = 4;
         }
         break;
 
     case 7:
-        if (actor->timerA2 <= 0) {
-            if (actor->typeA0 & 1) {
+        if (actor->ticks <= 0) {
+            if (actor->hole & 1) {
                 select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
             } else {
                 anim->depth_bias = 0x40;
                 select_record_entry_and_value(anim, mogura_vertical_frames, 0);
             }
-            actor->flagsA4 &= ~2;
+            actor->flags &= ~2;
             owner->flags &= ~4;
-            actor->timerA2 = 8;
+            actor->ticks = 8;
             {
-                u16 actor_type = actor->typeA0;
+                u16 actor_type = actor->hole;
                 duration_roll = -0x80000;
                 if (actor_type & 1) {
                     s32 x_speed;
@@ -208,15 +208,15 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                     motion->velocity_y.v = duration_roll;
                 }
             }
-            actor->state68 = 8;
+            actor->phase = 8;
         }
         break;
 
     case 8:
-        if (actor->timerA2 <= 0) {
+        if (actor->ticks <= 0) {
             unlink_scene_list_node(actor);
-            if (actor->ptr98 != 0) {
-                *actor->ptr98 = 0;
+            if (actor->active_flag != 0) {
+                *actor->active_flag = 0;
             }
             unlink_node_if_registered(actor);
             NODE_HEADER(actor)->flags |= NODE_REMOVE;
@@ -225,31 +225,31 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         break;
 
     case 9:
-        if (actor->timerA2 == 1) {
+        if (actor->ticks == 1) {
             SD_Call(0x511);
         }
-        if (actor->timerA2 < 6) {
-            anim->scale_x = scale_x.value[actor->timerA2];
-            anim->scale_y = scale_y.value[actor->timerA2];
+        if (actor->ticks < 6) {
+            anim->scale_x = scale_x.value[actor->ticks];
+            anim->scale_y = scale_y.value[actor->ticks];
         }
-        if (actor->timerA2 <= 0) {
-            actor->state68 = 8;
+        if (actor->ticks <= 0) {
+            actor->phase = 8;
         }
         break;
 
     }
     advance_sprite_animation_and_textures(anim);
-    if ((actor->flagsA4 & 2) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
+    if ((actor->flags & 2) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         actor->controller->score++;
-        actor->flagsA4 &= ~2;
+        actor->flags &= ~2;
         anim->frame_entry = minigame_sprite_entries;
         anim->source = minigame_sprite_entries[0].source;
         anim->frame_index = 0;
         anim->frame_ticks = 0;
-        actor->timerA2 = 14;
-        actor->state68 = 9;
+        actor->ticks = 14;
+        actor->phase = 9;
     }
 }

@@ -4,11 +4,6 @@
 #include "town/devkit/flag_test_imports.h"
 
 
-typedef struct {
-    u8 pad[0x54];
-    void (*callback)(s32);
-} CallbackOwner;
-
 extern s32 devkit_overlay_page[];
 
 typedef struct S_808B2CB0_0 {
@@ -40,7 +35,7 @@ s32 set_slot_bit_when_allowed(s32 slot, s32 query_b, s32 query_c, s32 query_d) {
         return func_80700590(scratch, byte_ptr);
     }
 
-    (*(CallbackOwner **)((u8 *)devkit_overlay_page + 0xF58))->callback(2);
+    (*(DevkitServiceTable **)((u8 *)devkit_overlay_page + 0xF58))->request(2);
     status = *(void **)((u8 *)devkit_overlay_page + 0xF40);
     status_byte = status->unk_0E;
     status->unk_0E = status_byte;

@@ -47,7 +47,7 @@ s32 create_short_lived_spawner(S_800BB798_0 *spawn_data, s16 state_48, s16 state
         object_data = object->position;
         object->update_callback = &spawn_short_lived_objects_around_origin;
         *(Copy24 *)object_data = *(Copy24 *)spawn_data;
-        object_state = ((void *)object) + 0x20;
+        object_state = NODE_BODY(object);
         object_state->timer = state_48;
         object_state->count = state_4a;
     }

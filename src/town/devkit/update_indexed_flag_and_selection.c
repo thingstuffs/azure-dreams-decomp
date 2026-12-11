@@ -3,13 +3,7 @@
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef struct {
-    u8 pad[0x54];
-    s32 (*callback)(s32);
-} CallbackOwner;
-
 extern u8 devkit_overlay_page[0x1000];
-extern CallbackOwner *devkit_kind_callback_owner[4];
 
 
 typedef struct S_808B2B98_0 {
@@ -38,12 +32,12 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
         *byte_ptr |= 1 << offset;
         return func_80700590(offset, byte_ptr);
     }
-    devkit_kind_callback_owner[0]->callback(2);
+    devkit_kind_callback_owner[0]->request(2);
     record = *(void **)0xA0700F40;
     record->unk_0E = (u8) record->unk_0E;
     result = func_80700DC0(*(s16 *)0xA0700F2A);
     if (result == 0) {
-        if (devkit_kind_callback_owner[0]->callback(2) != 0) {
+        if (devkit_kind_callback_owner[0]->request(2) != 0) {
             index += 1;
         }
         *(s32 *)0xA0700F3C = index;

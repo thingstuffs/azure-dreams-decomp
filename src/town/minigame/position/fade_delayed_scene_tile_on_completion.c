@@ -6,7 +6,6 @@
 #include "shared/object_node.h"
 #include "town/scene/collection.h"
 
-   /* the 0x2 bytes before arg0 in fade_delayed_scene_tile_on_completion, addressed as arg0[-1] */
 
 
 
@@ -46,7 +45,7 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
         fade_rgb = effect->panel.color + 0xFFF7F7F8;
         effect->panel.color = fade_rgb;
         if (fade_rgb <= 0x80808) {
-            NODE_HEADER(effect)->flags = (u16) (((ObjectStatusPrefix16 *)effect)[-1].flags | NODE_REMOVE);
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

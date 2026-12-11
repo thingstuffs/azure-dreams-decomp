@@ -33,19 +33,20 @@ typedef struct MoleGameController {
 } MoleGameController;
 
 /* Body of a mole node: update_spawn_controller allocates it, stores its hole and the controller and
- * installs update_actor_movement_animation_collision. */
+ * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
+ * the two routines use are named; the node is a scene list node (init_scene_node_mode_1). */
 typedef struct MoleActorBody {
     u8 pad0[0x48];
-    void *callback48;
+    void *surfaced_data; /* D_800200FC, stored when the mole reaches the surface and becomes hittable */
     u8 pad4C[0x68 - 0x4C];
-    s16 state68;
+    s16 phase; /* the switch in update_actor_movement_animation_collision: 0 starts the rise, 8 retires the node */
     u8 pad6A[0x98 - 0x6A];
-    u8 *ptr98;
+    u8 *active_flag; /* cleared on retirement when set (the same slot as TownObjectRecord.spawn_active) */
     u8 pad9C[0xA0 - 0x9C];
-    s16 typeA0;
-    s16 timerA2;
-    u16 flagsA4;
-    s16 initialA6;
+    s16 hole; /* hole index 0-3 (the controller's phase at spawn): bit 0 selects the horizontal frames */
+    s16 ticks; /* counts down each update; a phase ends when it reaches zero */
+    u16 flags; /* bit 1: surfaced (surfaced_data stored) */
+    s16 duration; /* the phase length the rise chose, reused by later phases */
     u8 padA8[0xAC - 0xA8];
     MoleGameController *controller;
 } MoleActorBody;

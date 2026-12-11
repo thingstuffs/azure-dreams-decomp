@@ -3,8 +3,8 @@
 #include "shared/object_links.h"
 #include "town/minigame/position.h"
 #include "town/scene/collection.h"
+#include "shared/object_node.h"
 
-   /* the 0x2 bytes before arg0 in show_delayed_scene_tile_until_complete, addressed as arg0[-1] */
 
 
 
@@ -43,7 +43,7 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object)
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {
             page = 0x80080000;
-            ((ObjectStatusPrefix16 *)object)[-1].flags |= 0x8000;
+            NODE_HEADER(object)->flags |= 0x8000;
             ((S_80020360_2 *)((void *)page))->unk_14A0 |= 0x8000;
         }
         break;

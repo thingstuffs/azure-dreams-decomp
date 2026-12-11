@@ -5,16 +5,11 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-   /* ((arg1 * 0x10) + arg0->unk_10) in store_built_value_block_in_entry */
 
-typedef struct S_8001BBB4_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_8001BBB4_0;   /* arg0 in store_built_value_block_in_entry */
 
 /* Store the data block in the indexed entry and invoke func_8001E5F0 for 0x402. */
-s32 store_built_value_block_in_entry(S_8001BBB4_0 *entry_owner, s32 entry_index) {
-    ((TownEventEntryValueView *)(((entry_index * 0x10) + entry_owner->unk_10)))->value = build_two_record_value_block();
+s32 store_built_value_block_in_entry(TownObjectSet *set, s32 entry_index) {
+    set->choices[entry_index].value = build_two_record_value_block();
     clear_script_flag_bit(F_sbs01_pad13);
     return 0;
 }

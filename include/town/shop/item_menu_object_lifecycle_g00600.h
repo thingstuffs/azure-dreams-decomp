@@ -12,7 +12,7 @@
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "slus.h"
 extern s32 func_800B0718(void);
-extern void *create_floating_number_widget(void *setup_value, s32 x, s32 y);
+extern ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 #include "town/player/selection_object_action_g00534.h"
 
 /* Functions defined in this translation unit. */

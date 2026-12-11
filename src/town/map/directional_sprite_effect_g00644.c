@@ -71,7 +71,7 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     if (status->flags & 0x6000) {
-        (*(u16 *)((u8 *)object_data + -2)) = (u16) (((ObjectStatusPrefix16 *)object_data)[-1].flags | NODE_REMOVE);
+        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

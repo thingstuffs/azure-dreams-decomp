@@ -6,17 +6,11 @@ typedef struct {
 } UnalignedWord;
 
 typedef struct {
-    u8 pad[0x50];
-    s32 (*callback)(UnalignedWord *);
-} CallbackOwner;
-
-typedef struct {
     s32 kind;
     s32 mode;
 } OverlayWork;
 
 extern UnalignedWord D_A0700140;
-extern CallbackOwner *devkit_kind_callback_owner[4];
 extern OverlayWork D_000012F0;
 
 /* Set the overlay work kind from the callback result using a copy of the stored word. */
@@ -31,5 +25,5 @@ void set_overlay_kind_from_callback(void)
     work_offset = (unsigned long)&D_000012F0;
     overlay_base = devkit_state_block_pointer;
     overlay_work = (OverlayWork *)(overlay_base + work_offset);
-    overlay_work->kind = devkit_kind_callback_owner[0]->callback(&callback_input);
+    overlay_work->kind = devkit_kind_callback_owner[0]->lookup(&callback_input);
 }

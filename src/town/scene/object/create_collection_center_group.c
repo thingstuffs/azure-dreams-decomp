@@ -52,10 +52,6 @@ typedef struct S_8080E59C_3 {
     void * unk_04;
 } S_8080E59C_3;   /* slot in create_collection_center_group */
 
-typedef struct {
-    s32 word[6];
-} Copy24;
-
 extern void *func_800373DC(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
@@ -124,7 +120,7 @@ void create_collection_center_group(void)
         object_state->x.v = 0x03600000;
         object_state->y.v = 0x03600000;
         object_state->z.v = 0;
-        *(Copy24 *)saved_state = *(Copy24 *)object_state;
+        *(ObjectPosition *)saved_state = *object_state;
         object->unk_74.p32 = shared_state;
         func_8023FA58(setup_target, saved_state, setup_table);
     }

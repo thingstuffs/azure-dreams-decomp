@@ -4,6 +4,21 @@
 
 #include "common.h"
 
+/* The devkit's service table. devkit_callback_owner (in the 0x80700000-linked image) and devkit_kind_callback_owner
+ * (at devkit_overlay_page + 0xF58) each point at one: the same routines in the two devkit images
+ * (find_callback_value_index / find_devkit_callback_value_index, the two selection updaters) call the same slots
+ * with the same arguments. */
+typedef struct DevkitServiceTable {
+    u8 pad_00[0x50];
+    s32 (*lookup)(void *key); /* +0x50: the value for a four-byte key; callers pass a copy of a stored key word */
+    s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
+    u8 pad_58[0x4];
+    s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
+} DevkitServiceTable;
+
+extern DevkitServiceTable *devkit_callback_owner[4];
+extern DevkitServiceTable *devkit_kind_callback_owner[4];
+
 struct ObjectNodeHeader;
 struct CopyBlock;
 typedef struct OvWork {

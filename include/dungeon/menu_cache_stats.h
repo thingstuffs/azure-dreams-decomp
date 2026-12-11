@@ -42,8 +42,8 @@ void draw_cached_actor_stats(ActorRecord *actor, ItemMenuPart **panels);
 struct ShopFirstCallbackObject;
 
 s32 normalize_monster_status_species_code(s32 value);
-void draw_formatted_monster_status_text(void *actor, ItemMenuPart **parts);
-void forward_display_entry_update(void *actor, ItemMenuPart **parts);
+void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display);
+void forward_display_entry_update(ActorRecord *object, ItemMenuPart **value);
 ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **parts);
 void initialize_actor_status_display(ActorRecord *actor, ItemMenuPart **parts, SpritePartCommand *content);
 

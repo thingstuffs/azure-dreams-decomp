@@ -8,14 +8,8 @@ typedef struct {
     s32 flags;
 } State;
 
-typedef struct {
-    u8 pad[0x54];
-    s32 (*callback)(s32);
-} CallbackOwner;
-
 extern InputTable devkit_globals_page;
 extern State *devkit_state_slots[3];
-extern CallbackOwner *devkit_callback_owner[4];
 
 
 /* Sets a selected bitmap bit for accepted input, or updates flag 0x40000000 from the status callback. */
@@ -32,7 +26,7 @@ s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 in
         *word = (1 << shift) | old_value;
         return func_80701060(word, old_value);
     }
-    if (devkit_callback_owner[0]->callback(2) != 0) {
+    if (devkit_callback_owner[0]->request(2) != 0) {
         devkit_state_slots[0]->flags |= 0x40000000;
     } else {
         devkit_state_slots[0]->flags &= ~0x40000000;

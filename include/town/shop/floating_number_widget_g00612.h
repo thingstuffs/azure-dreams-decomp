@@ -17,7 +17,7 @@ struct ObjectNodeHeader;
  * initializers below fill the body, lower_value_toward_target and refresh_money_display update it). Its display
  * part and the four further parts are linked into one draw chain; every part shares the body's display vector. */
 typedef struct FloatingNumberWidgetBody {
-    s32 value; /* the creator's setup value */
+    ObjectNodeHeader *owner; /* the creator's node (the shop or item menu), or null for the minigame displays */
     s32 target_x; /* the x position the display part eases toward; lower_value_toward_target also reads its low half */
     u8 *text_buffer; /* glyph buffer of the money text (refresh_money_display builds the glyphs at +0x48) */
     void *label_buffer; /* glyph buffer of the decoded label text */
@@ -29,8 +29,6 @@ typedef struct FloatingNumberWidgetBody {
     ItemMenuPart part_records[4]; /* 0x58 */
     ItemMenuPartPosition part_positions[4]; /* 0x98 */
 } FloatingNumberWidgetBody;
-
-typedef struct Node { s32 unk0; void *data; void *anchor; s32 unkC; } Node;
 
 extern void refresh_money_display(FloatingNumberWidgetBody *widget);
 extern void func_800B18F8(u8 *text_buffer);
@@ -44,9 +42,9 @@ extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 
 /* Functions defined in this translation unit. */
 void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget);
-void store_pair_values(FloatingNumberWidgetBody *widget, s32 value, s32 target_x);
-void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, s32 setup_value, s32 x, s32 y);
+void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x);
+void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y);
 void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget);
-void *create_floating_number_widget(s32 setup_value, s32 x, s32 y);
+ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 
 #endif

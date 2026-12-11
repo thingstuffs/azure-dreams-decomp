@@ -4,6 +4,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 
-void *create_floating_number_widget(s32 setup_value, s32 x, s32 y);
+ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 
 #endif

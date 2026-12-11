@@ -9,7 +9,7 @@
 
 /* Create an object (linked at list_head when one is given) and initialize its state, releasing the state if setup fails. */
 void * create_item_menu_object(ObjectNodeHeader **list_head) {
-    void *object;
+    ObjectNodeHeader *object;
     ItemMenuState *state;
     DungeonItemEntry **initializer;
     s32 count;
@@ -33,7 +33,7 @@ void * create_item_menu_object(ObjectNodeHeader **list_head) {
         }
         set_message_mode(1);
         call_message_mode_handler();
-        result = create_item_menu_child_object(object);
+        result = create_item_menu_child_object((ItemMenuStateNode *)object);
         state->menu_object = (ItemMenuObjectNode *)result;
         if (result != 0) {
             result = create_floating_number_widget(object, 0x48, -0x5C);

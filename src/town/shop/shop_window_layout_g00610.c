@@ -64,9 +64,8 @@ void initialize_shop_window_layout(ShopWindow *ui) {
 }
 
 /* Stores the supplied shop subrecord values, enables it, and installs its update callback. */
-void initialize_shop_window_state(void *record_data, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10,
+void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10,
                    s32 value_14, DungeonItemEntry *items, s32 value_18) {
-    ShopWindow *r = (ShopWindow *)record_data;
     r->active = 1;
     r->selected_entry = value_08;
     r->entry_count = value_0c;

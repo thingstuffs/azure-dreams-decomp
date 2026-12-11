@@ -35,8 +35,8 @@ extern char *strcat(char *dst, const char *src);
 /* Functions defined in this translation unit. */
 #include "town/shop/stat_panel_callbacks_api.h"
 void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value);
-s32 get_monster_status_label(void *entry);
-void draw_formatted_monster_status_text(void *entry, ItemMenuPart **display);
+s32 get_monster_status_label(ActorRecord *entry);
+void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display);
 s32 normalize_monster_status_species_code(s32 value);
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel);
 

@@ -6,10 +6,10 @@
 #include "sdk/libgpu_types.h"
 #include "town/minigame.h"
 #include "town/data.h"
+#include "shared/object_node.h"
 
 
 
-   /* the 0x2 bytes before arg0 in update_minigame_image_animation, addressed as arg0[-1] */
 
 
 /* Updates image-strip animation and sets completion flags when its timer expires. */
@@ -87,7 +87,7 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
     timer = anim->timer - 1;
     anim->timer = timer;
     if ((s16)timer <= 0) {
-        ((ObjectStatusPrefix16 *)anim)[-1].flags |= 0x8000;
+        NODE_HEADER(anim)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

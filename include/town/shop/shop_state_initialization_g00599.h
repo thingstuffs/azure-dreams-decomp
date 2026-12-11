@@ -11,7 +11,7 @@
 
 #include "town/shop/paged_selection_refresh_g00598.h"
 /* extern */
-void *create_floating_number_widget();
+ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
 /* extern */
 void advance_dispatch_when_countdown_expires(GridMenuObject *state_data);
 

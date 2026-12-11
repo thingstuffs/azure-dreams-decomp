@@ -43,7 +43,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
     }
 
     case 2:
-        (*(u16 *)((u8 *)fade_state + -2)) |= NODE_REMOVE;
+        NODE_HEADER(fade_state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

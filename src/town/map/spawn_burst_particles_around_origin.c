@@ -137,7 +137,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     }
     case 2:
     if ((s16)timer < 0) {
-        (*(u16 *)((u8 *)self + -2)) |= NODE_REMOVE;
+        NODE_HEADER(self)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 

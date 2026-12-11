@@ -12,14 +12,8 @@ typedef struct {
     s32 flags;
 } State;
 
-typedef struct {
-    u8 pad[0x54];
-    s32 (*callback)(s32);
-} CallbackOwner;
-
 extern InputTable devkit_globals_page;
 extern State *devkit_state_slots[3];
-extern CallbackOwner *devkit_callback_owner[4];
 
 #define STATE_ROOT devkit_state_slots[0]
 
@@ -39,13 +33,13 @@ s32 record_devkit_input_and_advance_slot(s32 slot) {
         return func_80701060(word, old_value);
     }
 
-    if (devkit_callback_owner[0]->callback(2) != 0) {
+    if (devkit_callback_owner[0]->request(2) != 0) {
         STATE_ROOT->flags |= 0x40000000;
     } else {
         STATE_ROOT->flags &= ~0x40000000;
     }
     if (test_indexed_flag_bit(devkit_slot_reset_flag_id[0]) == 0) {
-        callback = devkit_callback_owner[0]->callback(2);
+        callback = devkit_callback_owner[0]->request(2);
         if (callback == 0) {
             return slot;
         }

@@ -38,7 +38,7 @@ void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags
         motion->y.w.i = (s16) ((u16)source_motion->z - (*direction_y * 0x10));
         motion->z.w.i = (u16) source_motion->y;
         velocity_x = 0 - (source_motion->velocity_x * ((rand() & 1) + 2));
-        launch = ((void *)effect) + 0x20;
+        launch = NODE_BODY(effect);
         motion->velocity_x.v = (velocity_x / 16);
         velocity_y = 0 - (source_motion->velocity_y * ((rand() & 1) + 2));
         motion->velocity_y.v = (velocity_y / 16);
