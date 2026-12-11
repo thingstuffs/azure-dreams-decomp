@@ -61,16 +61,6 @@ typedef struct {
 } __attribute__((packed)) floor_generate_isolated_802864C4_Copy32;
 typedef SoundStreamResourceEntry floor_generate_isolated_80286684_Object;
 typedef SoundEffectBankDescriptor floor_generate_isolated_80286894_S_80019894_0;
-typedef struct floor_generate_isolated_80286AF8_DungeonCfg {
-    DungeonGenerationCell *cells;
-    u8 pad04[16];
-    s16 shift_x;
-    s16 shift_y;
-    s16 mask_x;
-    s16 mask_y;
-    s16 span_x;
-    s16 span_y;
-} floor_generate_isolated_80286AF8_DungeonCfg;
 /* Room indices joined by a generated corridor. */
 typedef struct DungeonRoomLink {
     u8 from_room;
@@ -88,10 +78,6 @@ typedef struct {
     s16 unk4;
     s16 dir;
 } floor_generate_isolated_8028906C_Pos;
-typedef struct {
-    s16 unused[10];
-    s16 stride;
-} floor_generate_isolated_8028906C_DungeonState;
 typedef u32 CoordPair __attribute__((aligned(2)));
 typedef struct {
     s16 x;

@@ -20,17 +20,6 @@
 
 
 
-typedef struct {
-    u8 pad00[0x2A];
-    u16 angle;
-    u8 pad2C[0x1A];
-    u16 flags;
-    DungeonItemEntry copy;
-    u8 pad4C[0x21];
-    s8 flag6D;
-    u8 pad6E[0x1A];
-    s16 height;
-} Object;
 
 
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
@@ -38,10 +27,10 @@ extern ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_so
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 struct SpriteFrameState;
-extern void spend_actor_mp(Object *, s32);
+extern void spend_actor_mp(ActorRecord *, s32);
 
 /* Moves the entity forward, then returns it to its saved position and restores its callback. */
-void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *effect, Object *object)
+void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *effect, ActorRecord *actor)
 {
     s32 direction;
     s32 index;
@@ -55,15 +44,15 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
 
     switch (entity->action_phase) {
     case 0:
-        direction = (object->angle >> 9) & 7;
+        direction = (actor->facing >> 9) & 7;
         entity->unk_A8 = motion->x.w.i;
         entity->unk_AA = motion->y.w.i;
         index = (s16)find_floor_item_at_world_position(effect->tile_x + dir_step_x[direction],
-                                   effect->tile_y + dir_step_y[direction], object->height);
+                                   effect->tile_y + dir_step_y[direction], actor->ground_height);
         records = dungeon_ground_items;
         record = &records[index];
         if (record->kind == 0x12) {
-            object->copy = *record;
+            actor->carried_item = *record;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
             spawned = create_item_render_object(NODE_HEADER(entity), record, (tile->x << 6) | 0x20,
@@ -85,7 +74,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
         motion->velocity_y.v = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
         effect->frameTable = (void (*)(void))viper_frame_set_1;
-        select_sprite_entry(effect, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         play_sound_if_enabled(0x51E);
         entity->action_timer = 2000;
         entity->action_phase++;
@@ -102,7 +91,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
             break;
         }
         effect->frameTable = (void (*)(void))viper_frame_set_5;
-        select_sprite_entry(effect, viper_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, viper_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         entity->action_timer = 2000;
         entity->action_phase++;
         break;
@@ -115,11 +104,11 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         if (entity->action_timer >= 0) {
             break;
         }
-        index = (object->angle >> 9) & 7;
+        index = (actor->facing >> 9) & 7;
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
         effect->frameTable = (void (*)(void))D_80174A74;
-        select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         direction = abs(entity->unk_AA - motion->y.w.i);
         distance = abs(entity->unk_A8 - motion->x.w.i);
         if (distance < direction) {
@@ -138,14 +127,14 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->y.v = entity->unk_AA << 16;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        spend_actor_mp(object, 0x100);
+        spend_actor_mp(actor, 0x100);
         entity->unk_8C.handler = func_80170E94;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        advance_status_timers(object);
-        if (object->flag6D == 0) {
-            object->flags &= 0x7FFF;
+        advance_status_timers(actor);
+        if (actor->pending_turn_updates == 0) {
+            actor->action_flags &= 0x7FFF;
         } else {
-            actor_update_node_cursor = NODE_HEADER(object);
+            actor_update_node_cursor = NODE_HEADER(actor);
         }
         break;
     }

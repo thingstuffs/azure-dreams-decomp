@@ -47,8 +47,8 @@ void *ensure_menu_pair_close(CachedItemList *list);
 void start_menu_pair_close(CachedItemList *list);
 void finish_menu_pair_cleanup(ObjectNodeHeader *node);
 void poll_action_notice_cancel(CachedItemActionMenu *body);
-void poll_cached_action_owner_cancel(void *body);
-void check_action_close_signal(void *body);
+void poll_cached_action_owner_cancel(CachedItemActionMenu *menu);
+void check_action_close_signal(CachedItemActionMenu *menu);
 void schedule_action_menu_close(ObjectNodeHeader *node);
 
 extern u8 item_action_nothing_found_notice[];

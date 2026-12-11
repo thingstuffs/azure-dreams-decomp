@@ -3,10 +3,6 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/object_flags.h"
-typedef struct Row_8189E820_S_8189E820_0_pre {
-    u16 unk_00;
-} Row_8189E820_S_8189E820_0_pre;   /* the 0x2 bytes before arg0 in func_80024020, addressed as arg0[-1] */
-
 typedef struct Row_8189E820_S_8189E820_0 {
     s16 unk_00;
     s16 unk_02;

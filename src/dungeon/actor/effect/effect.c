@@ -36,19 +36,11 @@ struct ObjectNodeHeader;
 #include "engine/runtime.h"
 
 
-typedef struct {
-    u8 pad24[0x24];
-    u8 x;
-    u8 y;
-    s8 kind;
-} Entity;
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "engine/node.h"
 
-/* Finds the nearest matching entry in the entity's region and writes its coordinates. */
-u32 find_nearest_floor_item_in_room(Entity *entity, s32 filter, s16 *out_x, s16 *out_y) {
+/* Finds the nearest matching floor item in the sprite's room and writes its coordinates. */
+u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y) {
     s16 best_distance;
     s32 best_index;
     s32 i;
@@ -61,7 +53,7 @@ u32 find_nearest_floor_item_in_room(Entity *entity, s32 filter, s16 *out_x, s16 
     s32 y_larger;
     s16 d;
 
-    if (entity->kind < 0) {
+    if (sprite->room_index < 0) {
         return 0;
     }
     best_distance = 0x100;
@@ -73,9 +65,9 @@ u32 find_nearest_floor_item_in_room(Entity *entity, s32 filter, s16 *out_x, s16 
         if (dungeon_ground_items[i].kind == id && (type == 0 || dungeon_ground_items[i].subtype == type)) {
             x = dungeon_ground_item_positions[i].x;
             y = dungeon_ground_item_positions[i].y;
-            if ((s16)find_active_rect_containing_point(x, y) == entity->kind) {
-                dx = abs(x - entity->x);
-                dy = abs(y - entity->y);
+            if ((s16)find_active_rect_containing_point(x, y) == sprite->room_index) {
+                dx = abs(x - sprite->tile_x);
+                dy = abs(y - sprite->tile_y);
                 y_larger = dx < dy;
                 d = y_larger ? dy : dx;
                 if (best_distance > d) {
@@ -1036,7 +1028,7 @@ check_completion:
         if ((ticks_left << 0x10) > 0) {
             break;
         }
-        hit_object = find_eligible_actor_at_tile_and_height((struct Node *)object_data, tile->tile_x, tile->tile_y,
+        hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, tile->tile_x, tile->tile_y,
             object_data->ground_height);
         if (hit_object != NULL) {
             if ((hit_object->unk_13 == MONSTER_BARONG) && !(hit_object->unk_1C & 0x228) && (thrown_item_barong_catch != 0)) {

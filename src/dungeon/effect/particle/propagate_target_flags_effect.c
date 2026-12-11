@@ -35,7 +35,7 @@ const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64
 
 /* Updates a countdown-driven visual and clears its owner slot when the countdown expires. */
 #include "dungeon/effect/sprite/shared_entries.h"
-extern void draw_transformed_sprite_with_clip_rect(void *, Rect16 *, void *, s32, s32);
+extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Shifts the sprite color toward blue, adjusts its offset, and clears its owner's indexed slot when
    the timer ends. */
@@ -649,10 +649,10 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)((u8 *)child + 0x58) = staged_particle_sprite_data;
-            display->source = (u8 *)child + 0x58;
-            child_work->unk_40 = (u8)rect->x - 0x40;
-            child_work->unk_41 = (u8)rect->y;
+            *(PackedVec3 *)&child_work->part = staged_particle_sprite_data;
+            display->source = &child_work->part;
+            child_work->part.u0 = (u8)rect->x - 0x40;
+            child_work->part.v0 = (u8)rect->y;
         }
     }
 
@@ -705,8 +705,8 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
         display->color.c.g = 0;
         display->color.c.r = 0;
 
-        *(PackedVec3 *)((u8 *)object + 0x58) = staged_particle_sprite_data;
-        display->source = (u8 *)object + 0x58;
+        *(PackedVec3 *)&object_state->part = staged_particle_sprite_data;
+        display->source = &object_state->part;
     }
 }
 
@@ -962,7 +962,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
     state = work->state;
     switch (state) {
     case 0:
-        dungeon = *(DungeonState **)((u8 *)(&primary_actor_record));
+        dungeon = (DungeonState *)primary_actor_record;
         init_timer = 33;
         effect_page = (u8 *)0x80020000;
         *(s32 *)&dungeon->pad0[0xF4] = 0;
@@ -996,7 +996,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
 
     case 2:
         if (work->timer < 39) {
-            if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x, 0)) {
+            if (get_sprite_attachment_vector(reference_tile_object.source, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
                     effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
@@ -1084,7 +1084,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
     case 3:
         if (primary_actor_record->target != 0) {
             if (work->timer >= 13) {
-                if (get_sprite_attachment_vector((((SearchContext *)&reference_tile_object))->field8, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x,
+                if (get_sprite_attachment_vector(reference_tile_object.source, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x,
                     0)) {
                     for (particle_index = 0; particle_index < 4; particle_index++) {
                         create_lingering_ballistic_sprite(work, position_arg, sprite_arg, work->x, work->y, work->z);

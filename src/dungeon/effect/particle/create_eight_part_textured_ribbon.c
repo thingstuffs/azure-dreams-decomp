@@ -11,23 +11,7 @@
 #include "sdk/memory.h"
 
 
-extern u8 ribbon_vertices[96];
-
-typedef struct S_801690D8_8 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-    u16 unk_0A;
-    u8 pad_0C[0x48];
-    u16 unk_54;
-    u16 unk_56;
-    u16 unk_58;
-    u16 unk_5A;
-    u16 unk_5C;
-    u16 unk_5E;
-} S_801690D8_8;
+extern s16 ribbon_vertices[][8][2][3];
 
 /* Creates eight effect segments with positions, colors, and vertex data. */
 void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *effect_position) {
@@ -51,7 +35,7 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
     ActorRecord *heading_source;
     s32 *directions;
     u16 *side_direction;
-    u8 *vertex_table;
+    s16 (*vertex_table)[8][2][3];
 
     heading_source = source;
     memcpy(direction_pairs, eight_part_ribbon_direction_offsets, sizeof(direction_pairs));
@@ -159,18 +143,18 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
             effect->base_green = (u8) appearance->color.c.g;
             effect->base_blue = (u8) appearance->color.c.b;
             select_record_entry_and_value(appearance, &ribbon_sprite_entries, 0);
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_00 = effect->unk_80;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_02 = (u16) effect->unk_82;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_04 = (u16) effect->unk_84;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_06 = (u16) effect->unk_86;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_08 = (u16) effect->unk_88;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_0A = (u16) effect->unk_8A;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_54 = (u16) effect->unk_74;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_56 = (u16) effect->unk_76;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_58 = (u16) effect->unk_78;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_5A = (u16) effect->unk_7A;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_5C = (u16) effect->unk_7C;
-            ((S_801690D8_8 *)(((effect->segment_index * 0x60) + vertex_table)))->unk_5E = (u16) effect->unk_7E;
+            vertex_table[effect->segment_index][0][0][0] = effect->unk_80;
+            vertex_table[effect->segment_index][0][0][1] = effect->unk_82;
+            vertex_table[effect->segment_index][0][0][2] = effect->unk_84;
+            vertex_table[effect->segment_index][0][1][0] = effect->unk_86;
+            vertex_table[effect->segment_index][0][1][1] = effect->unk_88;
+            vertex_table[effect->segment_index][0][1][2] = effect->unk_8A;
+            vertex_table[effect->segment_index][7][0][0] = effect->unk_74;
+            vertex_table[effect->segment_index][7][0][1] = effect->unk_76;
+            vertex_table[effect->segment_index][7][0][2] = effect->unk_78;
+            vertex_table[effect->segment_index][7][1][0] = effect->unk_7A;
+            vertex_table[effect->segment_index][7][1][1] = effect->unk_7C;
+            vertex_table[effect->segment_index][7][1][2] = effect->unk_7E;
         }
         segment += 1;
     } while (segment < 8);

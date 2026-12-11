@@ -5,12 +5,13 @@
 struct S_func_81832800_1;
 struct ObjectPosition;
 struct S_81832FE8_0;
-struct StructA0;
+struct HomingShrinkParticle;
+struct HomingBrightenParticle;
 struct StructA2;
 void decrement_flagged_item_parameters(struct S_func_81832800_1 *, struct ObjectPosition *, SpriteFrameState *);
 void func_800247E8(struct S_81832FE8_0 *);
-void update_shrinking_effect_sprite(struct StructA0 *, struct ObjectPosition *, SpriteFrameState *);
-void update_homing_brightening_effect(void *, struct ObjectPosition *, SpriteFrameState *);
+void update_shrinking_effect_sprite(struct HomingShrinkParticle *, struct ObjectPosition *, SpriteFrameState *);
+void update_homing_brightening_effect(struct HomingBrightenParticle *, struct ObjectPosition *, SpriteFrameState *);
 extern void (*const dungeon_1852800_entry)(struct S_func_81832800_1 *, struct ObjectPosition *, SpriteFrameState *);
 extern u8 homing_particle_sprite_entries[];
 #endif

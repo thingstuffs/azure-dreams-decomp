@@ -515,41 +515,41 @@ void create_boundary_lift_updater(void) {
 void mark_scripted_map_boundary(void)
 {
     MapGrid *dungeon;
-    u8 *cells;
+    TerrainMapCell *cells;
     RuntimeDispatchState *global_state;
     s32 coord;
 
     dungeon = &g_game_work.map;
-    cells = dungeon->cells;
+    cells = (TerrainMapCell *)dungeon->cells;
 
     coord = 0x10;
     do {
-        ((TerrainMapCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        cells[coord + (0x11 << dungeon->shiftX)].flags |= 0x8000;
         coord++;
     } while (coord < 0x1D);
 
     coord = 0x23;
     do {
-        ((TerrainMapCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        cells[coord + (0x11 << dungeon->shiftX)].flags |= 0x8000;
         coord++;
     } while (coord < 0x30);
 
     coord = 0x12;
     do {
-        ((TerrainMapCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x60))->flags |= 0x8000;
-        ((TerrainMapCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x11A))->flags |= 0x8000;
+        cells[(coord << dungeon->shiftX) + 0x10].flags |= 0x8000;
+        cells[(coord << dungeon->shiftX) + 0x2F].flags |= 0x8000;
         coord++;
     } while (coord < 0x20);
 
     coord = 0x10;
     do {
-        ((TerrainMapCell *)(cells + (coord + (0x20 << dungeon->shiftX)) * 6))->flags |= 0x8000;
-        ((TerrainMapCell *)(cells + (coord + (0x21 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        cells[coord + (0x20 << dungeon->shiftX)].flags |= 0x8000;
+        cells[coord + (0x21 << dungeon->shiftX)].flags |= 0x8000;
         coord++;
     } while (coord < 0x30);
 
-    ((TerrainMapCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xBA))->flags |= 0x8000;
-    ((TerrainMapCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xC0))->flags |= 0x8000;
+    cells[(0x23 << dungeon->shiftX) + 0x1F].flags |= 0x8000;
+    cells[(0x23 << dungeon->shiftX) + 0x20].flags |= 0x8000;
 
     mark_scripted_boundary_cells();
 
@@ -617,15 +617,7 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-typedef struct DungeonObject DungeonObject;
-struct DungeonObject {
-    void *state;
-    u8 pad04[0x08];
-    s16 coord;
-    u8 active;
-    u8 count;
-    s8 level;
-};
+#include "dungeon/item.h"
 
 typedef struct Scratch Scratch;
 
@@ -649,7 +641,7 @@ extern s16 func_80069EF8(void);
 
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
-s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
+s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16 *origin) {
     GpuContext *dungeon = g_game_work.draw_buffer;
     u8 *packet_cursor = dungeon->packetCursor;
     GameWork *root_slot = &g_game_work;
@@ -658,7 +650,7 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
     s32 *projection_param = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
     s32 *projection_flags;
 
-    object->count = 0;
+    object->drawn_count = 0;
     scratch = (Scratch *)0x1F800000;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = origin[1];
@@ -667,14 +659,13 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
     scratch->values[2] = origin[5];
     for (; particle_index < 32; particle_index++) {
         {
-            DungeonObject *particle_view = (DungeonObject *)((u8 *)object + (s16)particle_index);
-            particle_view->level += 4;
-            if ((s8)particle_view->level >= 48) {
-                if (object->active != 0) {
-                    particle_view->level = 48;
+            object->levels[(s16)particle_index] += 4;
+            if (object->levels[(s16)particle_index] >= 48) {
+                if (object->hold_levels != 0) {
+                    object->levels[(s16)particle_index] = 48;
                     continue;
                 }
-                particle_view->level = 0;
+                object->levels[(s16)particle_index] = 0;
             }
         }
         {
@@ -685,18 +676,18 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
                 *(u32 *)&quad->red1 = 0;
             }
             scratch->x70 = scratch->values[0] +
-                ((rcos((particle_offset + (object->coord << 6)) << 7) << 4) >> 11);
+                ((rcos((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
             scratch->x78 = scratch->x70;
             scratch->y72 = scratch->values[1] +
-                ((rsin((particle_offset + (object->coord << 6)) << 7) << 4) >> 11);
+                ((rsin((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
             scratch->y7A = scratch->y72;
             scratch->z74 = scratch->values[2] -
-                *(s8 *)((u8 *)object + particle_offset + 0x10) * 2;
+                object->levels[particle_offset] * 2;
             scratch->z7C = scratch->z74 + 64;
 
             {
                 s16 intensity = func_80069EF8();
-                s8 level = *(s8 *)((u8 *)object + particle_offset + 0x10);
+                s8 level = object->levels[particle_offset];
                 if (level >= 33) {
                     intensity = intensity / (level - 32);
                 } else if (level < 16) {
@@ -704,11 +695,11 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
                 }
                 {
                     POLY_G4 *quad = (POLY_G4 *)packet_cursor;
-                    quad->red2 = (*(s32 *)((u8 *)object->state + 0x14) & 1) ? intensity : 0;
+                    quad->red2 = (*(s32 *)((u8 *)object->owner + 0x14) & 1) ? intensity : 0;
                     quad->red3 = quad->red2;
-                    quad->green2 = (*(s32 *)((u8 *)object->state + 0x14) & 4) ? intensity : 0;
+                    quad->green2 = (*(s32 *)((u8 *)object->owner + 0x14) & 4) ? intensity : 0;
                     quad->green3 = quad->green2;
-                    quad->blue2 = (*(s32 *)((u8 *)object->state + 0x14) & 2) ? intensity : 0;
+                    quad->blue2 = (*(s32 *)((u8 *)object->owner + 0x14) & 2) ? intensity : 0;
                     quad->blue3 = quad->blue2;
                 }
             }
@@ -742,9 +733,9 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
             AddPrim(scratch->ordering_table + scratch->length,
                 packet_cursor);
             {
-                u8 particle_count = object->count;
+                u8 particle_count = object->drawn_count;
                 packet_cursor += 12;
-                object->count = particle_count + 1;
+                object->drawn_count = particle_count + 1;
             }
         }
     }
@@ -752,20 +743,11 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
     return 0;
 }
 #include "shared/object_flags.h"
+#include "dungeon/item.h"
 
-
-typedef struct S807AF9A4 {
-    u8 unk00[8];
-    s16 state;      /* 0x08 */
-    u8 unk0A[2];
-    u16 counter1;   /* 0x0C */
-    s8 flag_e;      /* 0x0E */
-    u8 flag_f;      /* 0x0F */
-    u8 buf[0x40];   /* 0x10 - 0x4F */
-} S807AF9A4;
 
 /* Initializes random buffer data and advances the cycle and completion counters. */
-void advance_linked_particle_effect_state(S807AF9A4 *data)
+void advance_linked_particle_effect_state(LinkedParticleEffectBody *data)
 {
     s16 state;
     s16 buf_index;
@@ -780,61 +762,46 @@ void advance_linked_particle_effect_state(S807AF9A4 *data)
     } else {
         buf_index = 0;
         do {
-            data->buf[buf_index] = rand() & 0x1F;
+            data->levels[buf_index] = rand() & 0x1F;
             buf_index = buf_index + 1;
         } while (buf_index < 0x40);
-        data->counter1 = 0;
-        data->flag_e = 0;
-        data->buf[0x20] = 0;
-        data->flag_f = 1;
+        data->cycle = 0;
+        data->hold_levels = 0;
+        data->levels[0x20] = 0;
+        data->drawn_count = 1;
         register_node(NODE_HEADER(data), (void *)draw_linked_particle_effect_primitives);
         data->state = (u16) data->state + 1;
     }
-    cycle_count = data->counter1 + 1;
-    data->counter1 = cycle_count;
+    cycle_count = data->cycle + 1;
+    data->cycle = cycle_count;
     if ((s16) cycle_count >= 0x11) {
-        data->counter1 = 0;
+        data->cycle = 0;
     }
 
-    progress_count = data->buf[0x20] + 1;
-    data->buf[0x20] = progress_count;
+    progress_count = data->levels[0x20] + 1;
+    data->levels[0x20] = progress_count;
     if ((s8) progress_count >= 0x41) {
-        data->buf[0x20] = 0x40;
-        data->flag_e = 1;
+        data->levels[0x20] = 0x40;
+        data->hold_levels = 1;
     }
 
-    if (data->flag_f == 0) {
+    if (data->drawn_count == 0) {
         NODE_HEADER(data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-typedef struct S_807AFAE4_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-    u8 pad_24[0x6];
-    u16 unk_2A;
-} S_807AFAE4_0;
-
-typedef struct S_807AFAE4_1 {
-    s32 unk_00;
-    u8 pad_04[0x3E];
-    u16 unk_42;
-} S_807AFAE4_1;   /* The source parameter points at the body of the source record. */
-
 /* Initializes a linked object from the source record and invokes play_sound_if_enabled on success. */
 void create_linked_particle_controller(void *sourceData) {
-    S_807AFAE4_0 *linkedObject;
+    ObjectNodeHeader *linkedObject;
+    LinkedParticleEffectBody *body;
 
-    linkedObject = (S_807AFAE4_0 *)allocate_list_node(2, &NODE_HEADER(sourceData)->next);
+    linkedObject = allocate_list_node(2, &NODE_HEADER(sourceData)->next);
     if (linkedObject != 0) {
-        linkedObject->unk_10 = (void *)advance_linked_particle_effect_state;
-        linkedObject->unk_20 = sourceData;
-        linkedObject->unk_08 = (s32) ((S_807AFAE4_1 *)((u8 *)sourceData - 0x18))->unk_00;
-        linkedObject->unk_2A = (u16) ((S_807AFAE4_1 *)((u8 *)sourceData - 0x18))->unk_42;
+        linkedObject->update_callback = advance_linked_particle_effect_state;
+        body = NODE_BODY(linkedObject);
+        body->owner = sourceData;
+        linkedObject->position = NODE_HEADER(sourceData)->position;
+        body->owner_halfword = *(u16 *)((u8 *)sourceData + 0x2A);
         play_sound_if_enabled(0x703);
     }
 }
@@ -1451,11 +1418,6 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 /* The root-pointer member at D_80083150 + 0x10. */
 typedef struct { u8 *root; } RenderRootSlot;
 
-typedef struct S_807B0B3C_0_pre {
-    u8 * unk_00;
-    u8 pad_04[0x4];
-} S_807B0B3C_0_pre;   /* the 0x8 bytes before initial in render_particle_effect_object, addressed as initial[-1] */
-
 typedef struct S_807B0B3C_2 {
     u16 unk_00;
     u16 unk_02;
@@ -1561,7 +1523,7 @@ typedef struct S_807B0B3C_15 {
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
-s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState *caller_a2) {
+s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller_a1, SpriteFrameState *caller_a2) {
     u8 *scratch;
     S_807B0B3C_12 *colors;
     S_807B0B3C_8 *verts;
@@ -1603,7 +1565,7 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState 
     do {
         global_slot = (RenderRootSlot *)(D_80083150 + 0x10);
         effect = object;
-        if ((((TerrainParticleEmitterBody *)object)->facing >> 10) & 1) {
+        if ((object->facing >> 10) & 1) {
             S_807B0B3C_2 *vertex_pair;
             S_807B0B3C_3 *vertex_ptr;
             s32 coord_half;
@@ -1933,10 +1895,12 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState 
             }
         }
 
-        draw_value = (u32) ((S_807B0B3C_0_pre *)object)[-1].unk_00;
-        if (draw_value == 0) break;
-        draw_value += 0x20;
-        object = (u8 *)draw_value;
+        {
+            ObjectNodeHeader *next_node = NODE_HEADER(object)->chain_next;
+
+            if (next_node == NULL) break;
+            object = NODE_BODY(next_node);
+        }
     } while (1);
     {
         s32 zero_result = 0;

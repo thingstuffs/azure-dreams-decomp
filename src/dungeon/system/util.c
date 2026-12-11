@@ -186,7 +186,7 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 #include "shared/slus_callbacks.h"
 #include "m2c_compat.h"
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
+s32 register_node(ObjectNodeHeader *node, void *draw_callback);
 #include "dungeon/effect/screen.h"
 extern M2C_UNK pulsing_effect_ellipse_commands;
 extern M2C_UNK pulsing_effect_ellipse_parameters;
@@ -395,10 +395,10 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
 #include "shared/dungeon_item_entries.h"
 
 /* Processes a target using the linked object's position, then decrements the shared count. */
-void place_actor_item(void *object_context, struct DungeonItemEntry *target) {
+void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *target) {
     ObjectPosition *object;
 
-    object = NODE_HEADER(object_context)->position;
+    object = NODE_HEADER(actor)->position;
     place_item_at_valid_floor_position((u16)object->x.w.i >> 6,
                   (u16)object->y.w.i >> 6,
                   object->z.w.i,
@@ -410,16 +410,8 @@ void place_actor_item(void *object_context, struct DungeonItemEntry *target) {
 #include "records/Rec_D_80083160.h"
 
 
-typedef struct S_800A5FC0_2 {
-    s32 unk_00;
-    s32 unk_04;
-    u16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-} S_800A5FC0_2;   /* arg0 in draw_expanding_screen_rectangle */
-
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
-s32 draw_expanding_screen_rectangle(S_800A5FC0_2 *state) {
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *state) {
     u16 frames_left;
     u16 right_x;
     POLY_F4 *quad;
@@ -433,97 +425,76 @@ s32 draw_expanding_screen_rectangle(S_800A5FC0_2 *state) {
     quad = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = quad + 1;
     render_ctx_ref = &g_game_work.draw_buffer;
-    SetDrawMode(draw_mode, 0, 0, state->unk_04, 0);
+    SetDrawMode(draw_mode, 0, 0, state->tpage, 0);
     /* The color and command share a word. SetPolyF4 sets the command byte below. */
-    *(s32 *)&quad->red = state->unk_00;
+    *(s32 *)&quad->red = state->color;
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
     *(u32 *)&quad->x2 = 0xE00000;
     *(u32 *)&quad->x0 = 0;
     quad->y1 = 0;
     quad->y3 = 0xE0;
-    frames_left = state->unk_08 - 1;
-    state->unk_08 = frames_left;
+    frames_left = state->frames_left - 1;
+    state->frames_left = frames_left;
     if ((s16) frames_left > 0) {
-        s32 x_delta = 0x140 - state->unk_0A;
-        state->unk_0A = state->unk_0A + x_delta / (s16) frames_left;
+        s32 x_delta = 0x140 - state->right_x;
+        state->right_x = state->right_x + x_delta / (s16) frames_left;
     } else {
-        state->unk_08 = 0U;
-        state->unk_0A = 0x140;
+        state->frames_left = 0U;
+        state->right_x = 0x140;
     }
-    right_x = state->unk_0A;
+    right_x = state->right_x;
     quad->x3 = right_x;
     quad->x1 = right_x;
-    AddPrim(&(*render_ctx_ref)->orderTag[state->unk_0C], quad);
-    AddPrim(&(*render_ctx_ref)->orderTag[state->unk_0C], draw_mode);
+    AddPrim(&(*render_ctx_ref)->orderTag[state->order_index], quad);
+    AddPrim(&(*render_ctx_ref)->orderTag[state->order_index], draw_mode);
     return 0;
 }
 
 
-typedef struct S_800A6104_0 {
-    u8 pad_00[0x20];
-    s32 unk_20;
-} S_800A6104_0;   /* floor_exit_screen_rectangle in configure_shared_fade_primitive */
-
-typedef struct S_800A6104_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    u8 pad_08[0x4];
-    s16 unk_0C;
-} S_800A6104_1;
-
 /* Initialize the optional object settings to their default values. */
 void configure_shared_fade_primitive(void) {
-    S_800A6104_1 *settings;
+    ExpandingScreenRectangleBody *settings;
 
     if (floor_exit_screen_rectangle != NULL) {
-        ((S_800A6104_0 *)floor_exit_screen_rectangle)->unk_20 = 0xFFFFFF;
-        settings = floor_exit_screen_rectangle + 0x20;
-        settings->unk_04 = 0x40;
-        settings->unk_0C = 1;
+        settings = NODE_BODY(floor_exit_screen_rectangle);
+        settings->color = 0xFFFFFF;
+        settings->tpage = 0x40;
+        settings->order_index = 1;
     }
 }
 
-struct S_800A5FC0_2;
-
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */              /* extern */
-
-typedef struct S_800A613C_0 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    u8 pad_0A[0x2];
-    s16 unk_0C;
-} S_800A613C_0;
+s32 register_node(ObjectNodeHeader *node, void *draw_callback);
 
 /* Create an object, attach its descriptor, and initialize its data fields. */
 void * create_expanding_screen_rectangle(void) {
-    void *object;
-    S_800A613C_0 *object_data;
+    ObjectNodeHeader *object;
+    ExpandingScreenRectangleBody *object_data;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
         register_node(object, &draw_expanding_screen_rectangle);
-        object_data = object + 0x20;
-        object_data->unk_08 = 6;
-        object_data->unk_0C = 0x10;
+        object_data = NODE_BODY(object);
+        object_data->frames_left = 6;
+        object_data->order_index = 0x10;
     }
     return object;
 }
 
 /* Advance the timed ramp to 255 and update completion and shutdown flags. */
-void advance_timed_intensity_ramp(void *ramp) {
+void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
     u16 ticks_left;
     u32 initial_flags;
     u32 current_flags;
 
-    ticks_left = *(u16 *)((s8 *)ramp + 8) - 1;
-    *(u16 *)((s8 *)ramp + 8) = ticks_left;
+    ticks_left = ramp->ticks_left - 1;
+    ramp->ticks_left = ticks_left;
     if ((s16)ticks_left > 0) {
-        *(s16 *)((s8 *)ramp + 10) += (0xFF - *(s16 *)((s8 *)ramp + 10)) / (s16)ticks_left;
+        ramp->intensity += (0xFF - ramp->intensity) / (s16)ticks_left;
     } else {
-        *(s16 *)((s8 *)ramp + 10) = 0xFF;
+        ramp->intensity = 0xFF;
         initial_flags = ((u32)dungeon_floor_flags);
-        *(u16 *)((s8 *)ramp + 8) = 0;
+        ramp->ticks_left = 0;
         dungeon_floor_flags = initial_flags | 0x02000000;
     }
     current_flags = (u32) dungeon_floor_flags;
@@ -536,12 +507,6 @@ void advance_timed_intensity_ramp(void *ramp) {
 #include "shared/gpu_packets.h"
 
 typedef struct {
-    u8 pad[0xA];
-    s16 color;
-    s16 index;
-} Input;
-
-typedef struct {
     s32 unk0;
     s32 color;
     s32 xy0;
@@ -551,7 +516,7 @@ typedef struct {
 } Work;
 
 /* Queue a full-screen grayscale quad with its draw mode at the input ordering index. */
-s32 draw_fullscreen_grayscale_quad(Input *input) {
+s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
     GpuContext *arena;
     DR_MODE *draw_mode;
     Work *quad;
@@ -566,7 +531,7 @@ s32 draw_fullscreen_grayscale_quad(Input *input) {
 
     SetDrawMode(draw_mode, 0, 0, 0x40, 0);
 
-    color = input->color;
+    color = ramp->intensity;
     quad->color = color | (color << 8) | (color << 16);
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
@@ -576,33 +541,26 @@ s32 draw_fullscreen_grayscale_quad(Input *input) {
     quad->start = 0xE00000;
     quad->end = 0xE00140;
 
-    AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + input->index], quad);
-    AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + input->index], draw_mode);
+    AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], quad);
+    AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], draw_mode);
     return 0;
 }
 
 
-s32 register_node(void *entry, void *registration_id);           /* extern */
-
-typedef struct S_800A634C_1 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    u8 pad_0A[0x2];
-    s16 unk_0C;
-} S_800A634C_1;
+s32 register_node(ObjectNodeHeader *node, void *draw_callback);
 
 /* Allocates an object and initializes its state with the supplied value. */
 void *create_fullscreen_grayscale_ramp(s16 initialValue) {
     ObjectNodeHeader *object;
-    S_800A634C_1 *objectState;
+    GrayscaleRampBody *objectState;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
         object->update_callback = &advance_timed_intensity_ramp;
         register_node(object, &draw_fullscreen_grayscale_quad);
         objectState = NODE_BODY(object);
-        objectState->unk_08 = 8;
-        objectState->unk_0C = initialValue;
+        objectState->ticks_left = 8;
+        objectState->order_index = initialValue;
     }
     return object;
 }
@@ -1004,7 +962,7 @@ void stagger_record_values_by_step(DisplayCommand *record, s16 step)
 }
 
 
-s32 register_node(void *entry, void *registration_id);
+s32 register_node(ObjectNodeHeader *node, void *draw_callback);
 extern M2C_UNK D_800A6B70;
 
 /* Allocate an object and initialize its sprite, position, scale, and render state. */

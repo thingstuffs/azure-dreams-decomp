@@ -45,6 +45,20 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *effect, ObjectPosition *p
 
 void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, int effect_value, int unused_particle_value);
 
+#include "shared/sprite_part_command.h"
+
+/* Body of the spinning glow create_attached_effect puts on a guarded actor: update_attached_effect follows the
+ * actor's position and removes the glow when the actor's damage guard ends. */
+typedef struct AttachedEffectBody {
+    u8 pad_00[0x5A];
+    u16 channel_flags; /* bits 1, 2 and 4 raise the red, green and blue channel */
+    s16 unk_5C;
+    u8 pad_5E[0x18];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
+    u8 pad_82[0x6];
+    void *target; /* the guarded actor's body */
+} AttachedEffectBody;
+
 #include "records/Rec_func_800247B8_arg0.h"
 void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
 
@@ -66,6 +80,8 @@ typedef struct FadingMotionParticleBody {
 
 void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4BD4_arg1 *source, ObjectPosition *position, s32 unused_spawn_context);
 void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 spawn_context);
+void emit_particles_until_expired(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 init_param);
+void *create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction);
 void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsigned short event_id);
 
 s32 draw_linked_depth_sliced_quads(void *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state);

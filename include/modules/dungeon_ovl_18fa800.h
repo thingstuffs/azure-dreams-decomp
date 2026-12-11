@@ -7,6 +7,6 @@ struct ObjectPosition;
 struct Unk818DAD38Owner;
 struct Unk818DAD38Target;
 void advance_target_growth_and_fade(struct Unk818DAD38Owner *, struct ObjectPosition *, SpriteFrameState *);
-struct S_818DAE84_0;
-void ramp_progress_value_over_countdown(struct S_818DAE84_0 *);
+struct GrowingTargetRipple;
+void ramp_progress_value_over_countdown(struct GrowingTargetRipple *);
 #endif

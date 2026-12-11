@@ -28,7 +28,7 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_i
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = event_id;
-        begin_deferred_item_action(entity, &view_reference_entity.x.v, &reference_tile_object, entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {

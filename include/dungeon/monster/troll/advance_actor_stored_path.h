@@ -62,7 +62,7 @@ extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRec
 extern s32 generate_random_value(void);
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern s16 sample_terrain_surface_height();
-extern struct Ent *prepare_directional_attack(void *, void *, s16, s16, void *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 troll_stored_path_frames[];

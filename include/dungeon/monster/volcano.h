@@ -230,7 +230,7 @@ extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s32 check_movement_clearance_and_height(s16,void *,void *,s32);
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 /* Signed differences arrive sign-extended in the 32-bit v0 ABI slot.

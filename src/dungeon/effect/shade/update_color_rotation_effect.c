@@ -8,13 +8,11 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
 
-void *create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction);
-s32 create_dimmed_copy_effect();
+s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *source_data, SpriteFrameState *visual_template);
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
-void animate_color_cycling_sprite_burst(void *effect_arg, struct ObjectPosition *motion_arg, SpriteFrameState *visual) {
+void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct ObjectPosition *motion_arg, SpriteFrameState *visual) {
     ObjectPosition *motion = motion_arg;
-    ColorCyclingBurstEffect *effect = (ColorCyclingBurstEffect *)effect_arg;
     s16 scale;
     s32 color_bits;
     s16 color_cycle;

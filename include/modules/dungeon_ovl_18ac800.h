@@ -13,7 +13,7 @@ extern u8 D_80026474[];
 extern s16 particle_quad_count;
 extern u8 D_80026484[];
 extern u8 D_80026490[];
-extern void draw_textured_ellipse(void *, void *, s32, s32);
+extern void draw_textured_ellipse(void *, GpuRect *, u16, u16);
 extern s32 get_sprite_attachment_vector(void *, void *, void *, s32);
 extern s32 func_8003DF74(void *, void *, void *, s32);
 extern void register_node(void *, void *);

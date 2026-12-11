@@ -15,7 +15,6 @@
 #include "dungeon/player/object.h"
 
 
-struct Ent *prepare_directional_attack(); /* extern */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */

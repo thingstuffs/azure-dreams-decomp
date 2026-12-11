@@ -21,28 +21,12 @@
 #include "dungeon/data.h"
 extern u8 player_carry_frames[8];
 
-typedef struct S_800927E4_0 {
-    u8 pad_00[0x8C];
-    void (*unk_8C)(void *, void *, void *, void *);
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x2];
-    u8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0x74];
-    void * unk_110;
-} S_800927E4_0;
 
    /* callArg in func_800927E4 */
 
    /* (void *)coordUnsigned in func_800927E4 */
 
 
-typedef struct S_800927E4_10 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    s8 unk_02;
-} S_800927E4_10;   /* entity in func_800927E4 */
 
 enum PlayerItemUsePhase {
     PLAYER_ITEM_ALIGN = 0,
@@ -51,12 +35,12 @@ enum PlayerItemUsePhase {
 };
 
 /* Advances a directional animation, spawns its effect and message, and handles completion. */
-void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
     ObjectNodeHeader *effect_obj;
     ObjectPosition *effect_prim;
     HeldItemAttachment *effect;
-    S_800927E4_10 *entity;
+    DungeonItemEntry *entity;
     void *text;
     void *text_root;
     s32 state;
@@ -64,10 +48,10 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
     u16 timer;
     s32 tail_value; /* MATCH: keep the shared-tail store value in retail's v0. */
 
-    state = body->action_phase;
+    state = body->actor.action_phase;
     switch (state) {
     case PLAYER_ITEM_ALIGN:
-        if (body->action_id == 0x2C) {
+        if (body->actor.action_id == 0x2C) {
             SpriteFrameState *anim_sprite = sprite;   /* Pin: removal reorders the instructions (same instructions, different order). */
             u8 *anim_table = player_carry_frames;
 
@@ -79,7 +63,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                         actor->facing + 0x100) >> 9) & 7],
                 0,
                 1);
-            body->action_phase = body->action_phase + 1;
+            body->actor.action_phase = body->actor.action_phase + 1;
             return;
         }
 
@@ -104,7 +88,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                                 actor->facing + 0x100) >> 9) & 7],
                         0,
                         1);
-                    body->action_phase = body->action_phase + 1;
+                    body->actor.action_phase = body->actor.action_phase + 1;
                     return;
                 }
             }
@@ -125,7 +109,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                            /* Pin: removal reorders the instructions (same instructions, different order). */
                            /* Pin: removal changes the register colouring. */
             effect_obj = create_item_render_object(
-                owner_obj, ((S_800927E4_0 *)body)->unk_110, zero, zero, 0);
+                owner_obj, body->pending_item_action, zero, zero, 0);
             if (effect_obj != 0) {
 
                 effect_obj->update_callback = update_held_item_attachment;
@@ -149,9 +133,9 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
                 effect->target_position = target_position;
                 effect->item = (DungeonItemEntry *)((u8 *)body + 0x108);
 
-                entity = ((S_800927E4_0 *)body)->unk_110;
-                if (entity != 0 && entity->unk_01 == ITEM_KIND_BALL &&
-                    entity->unk_02 != 0) {
+                entity = body->pending_item_action;
+                if (entity != 0 && entity->kind == ITEM_KIND_BALL &&
+                    entity->amount != 0) {
                     effect->pulse = 1;
                     effect->lifetime = 0x3C;
                 }
@@ -160,25 +144,25 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
             text_root = get_unused_text_buffer();
             text_cursor = append_entity_display_text(actor, write_text_byte_and_advance(8, text_root));
             text_cursor = expand_text_control_codes(dungeon_map_item_used_infix_message, text_cursor);
-            text_cursor = append_item_name_with_value(((S_800927E4_0 *)body)->unk_110, text_cursor);
+            text_cursor = append_item_name_with_value(body->pending_item_action, text_cursor);
             text = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);
-            entity = ((S_800927E4_0 *)body)->unk_110;
-            if (entity->unk_01 != ITEM_KIND_BALL) {
+            entity = body->pending_item_action;
+            if (entity->kind != ITEM_KIND_BALL) {
                 text = append_item_reveal_text(entity, text);
             }
             clear_byte_and_advance(text);
             display_text_with_fullwidth_adjustment(text_root);
         }
 
-        body->action_timer = 0x1E;
-        body->action_phase = body->action_phase + 1;
+        body->actor.action_timer = 0x1E;
+        body->actor.action_phase = body->actor.action_phase + 1;
         return;
     case PLAYER_ITEM_COMPLETE:
         if ((sprite->flags & 0x8000) ||
-            (timer = body->action_timer - 1,
-             body->action_timer = timer,
+            (timer = body->actor.action_timer - 1,
+             body->actor.action_timer = timer,
              (s32)(timer << 16) <= 0)) {
-            if (((S_800927E4_0 *)body)->unk_110 != 0) {
+            if (body->pending_item_action != 0) {
                 begin_deferred_player_item_effect(body, target_position, sprite, actor);
                 return;
             }
@@ -186,7 +170,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
             process_unflagged_linked_entries(actor->next_actor_header);
                            /* Pin: removal changes the whole function shape. */
             g_dungeon_status.flags |= 0x812;
-            body->unk_8C.handler = handle_player_input;
+            body->actor.unk_8C.handler = handle_player_input;
         }
         return;
     }

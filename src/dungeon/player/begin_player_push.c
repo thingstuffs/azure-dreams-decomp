@@ -16,7 +16,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void * find_eligible_actor_at_tile_and_height();
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
 /* Checks the next tile and updates the actor's movement state and directional animation. */
 void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
@@ -51,9 +51,9 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, 
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, 0x300);
                 sprite->tile_x =
-                    sprite->tile_x + *(u8 *)x_step;
+                    sprite->tile_x + *x_step;
                 sprite->tile_y =
-                    sprite->tile_y + *(u8 *)y_step;
+                    sprite->tile_y + *y_step;
                 cycle_map_cell_flags(sprite->tile_x,
                               sprite->tile_y, 0x300);
 

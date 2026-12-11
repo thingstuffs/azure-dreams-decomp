@@ -25,6 +25,15 @@ typedef struct TimedSpellBody {
     u16 particle_flags;
 } TimedSpellBody;
 
+/* Body of the growing target spell: a countdown, and a flag halfword whose bit 0x8000 every child update sets and the
+ * spell clears. */
+typedef struct GrowingTargetSpellBody {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x44];
+    s16 ticks_left;
+    u16 child_flags;
+} GrowingTargetSpellBody;
+
 /* Body of the fading projectile spells: the common prefix, a wait counter and a flag halfword (bit 0x8000 is set by
  * every projectile particle's update and cleared by the spell; the staged variant also counts in its low bits). */
 typedef struct FadingProjectileSpellBody {
@@ -62,6 +71,22 @@ typedef struct TravelingSpellBody {
     s8 next_tile_y;
 } TravelingSpellBody;
 
+/* Body of the palette and particle transition spell (its module entry is the update): positions, a countdown and the
+ * caster's facing. */
+typedef struct PaletteTransitionSpellBody {
+    SpellEffectHeader spell;
+    s16 current_x, current_y, current_z;
+    s16 previous_x, previous_y, previous_z;
+    s16 midpoint_x, midpoint_y, midpoint_z;
+    s16 reserved_1E;
+    s16 countdown;
+    u8 reserved_22[4];
+    u16 facing;
+    s16 reserved_28, ticks;
+    u8 reserved_2C[0x38];
+    s32 part_a, part_b;
+} PaletteTransitionSpellBody;
+
 /* Body of the burst left on the target when the bolt arrives. */
 typedef struct BoltBurst {
     s16 initialized;
@@ -83,7 +108,26 @@ typedef struct BoltBurst {
     ObjectPosition position_snapshot;
 } BoltBurst;
 
-struct DirectionalSpell;
+/* Body of the directional spell: a timer counted down each update and a flag halfword (bit 0x8000 is set by
+ * every delayed sprite's update and cleared by the spell). */
+typedef struct DirectionalSpell {
+    SpellEffectHeader effect;
+    u8 reserved_0c[0x44];
+    s16 timer;
+    s16 flags;
+} DirectionalSpell;
+
+/* Body of the sprites the directional spell leaves along its path: the spell, a delay before the sprite is
+ * drawn, the phase and the animation interval. */
+typedef struct DelayedSpellSprite {
+    DirectionalSpell *owner;
+    u8 reserved_04[0x44];
+    s16 delay;
+    s16 reserved_4a;
+    s16 phase;
+    s16 interval;
+} DelayedSpellSprite;
+
 void update_directional_spell_sprites(struct DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of the spell node: a pulsing sprite that flies from the caster to the caster's target. */
@@ -141,5 +185,31 @@ typedef struct OrbChildEffect {
     s16 ramp_level; /* ramp: its updater adds 200 per update */
     s16 value_8e; /* ramp: 200 from the creator; not read by these updaters */
 } OrbChildEffect;
+
+/* Body of the placed effect spell: it finds an actor up to eight tiles ahead of the player (or the free tile there),
+ * draws a line to it, then acts on that actor. */
+typedef struct PlacedEffectSpellBody {
+    SpellEffectHeader spell;
+    u8 pad0C[2];
+    u16 angle;
+    u16 counter;
+    u8 pad12[2];
+    void *object;
+    s16 timer;
+    s16 line_activity; /* the line effect adds one each tick; the spell clears it each tick */
+} PlacedEffectSpellBody;
+
+/* Body of the screen transition spell: it uploads the transition image, waits for its ellipse child to reach its
+ * second phase, then fades the screen tint back and retires. */
+typedef struct ScreenTransitionSpellBody {
+    SpellEffectHeader spell;
+    struct ScreenTransitionEffectBody *child;
+    u8 pad_10[0xA];
+    s16 timer_1A;
+    s16 timer_1C;
+    u8 pad_1E[2];
+    s16 phase_20;
+    s16 timer_22;
+} ScreenTransitionSpellBody;
 
 #endif

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "slus.h"
 #include "shared/entity.h"
 
@@ -19,7 +20,7 @@ typedef struct {
 void advance_sprite_removing_on_sentinel(S_800D2200_a0 *record, ObjectPosition *unused, void *target)
 {
     if (record->pad[0x9B] == 0xFF) {
-        *(u16 *)((u8 *)record - 2) |= NODE_REMOVE;
+        NODE_HEADER(record)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     advance_sprite_animation_and_textures(target);

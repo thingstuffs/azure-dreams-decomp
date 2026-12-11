@@ -13,19 +13,12 @@
 struct Dst;
 struct Elem;
 
-typedef struct S_818BD1C4_1 {
-    s32 unk_00;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    s16 unk_08;
-} S_818BD1C4_1;
-
 
 void func_800248C0(void *state, s32 unused, Rec_D_80082E80 *primitive);
 #include "dungeon/effect/sprite/flash_entries.h"
 
 /* Creates a colored object, copies its transform, and applies a vertical offset. */
-s32 create_channel_tinted_effect(s32 *owner_id, ObjectPosition *transform, s16 color_index, s32 y_offset) {
+s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 y_offset) {
     s16 color_channel;
     u16 pos_y;
     s32 phase_value;
@@ -36,7 +29,7 @@ s32 create_channel_tinted_effect(s32 *owner_id, ObjectPosition *transform, s16 c
     void *unused_ptr;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
-    S_818BD1C4_1 *state;
+    ChannelTintedFlashBody *state;
     s32 saved_y_offset;
 
     saved_y_offset = y_offset;
@@ -44,8 +37,8 @@ s32 create_channel_tinted_effect(s32 *owner_id, ObjectPosition *transform, s16 c
     if (object != NULL) {
         object->update_callback = &func_800248C0;
         state = NODE_BODY(object);
-        state->unk_00 = (s32) *owner_id;
-        state->unk_06 = 0;
+        state->owner = source->owner;
+        state->ticks = 0;
         state->unk_08 = 0;
         visual = object->sprite;
         color_channel = color_index % 3;

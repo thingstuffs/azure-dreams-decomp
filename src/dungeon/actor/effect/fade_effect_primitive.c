@@ -5,24 +5,13 @@
 #include "dungeon/effect.h"
 #include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
-   /* the 0x2 bytes before arg0 in fade_effect_primitive, addressed as arg0[-1] */
-
-
-
-typedef struct S_800CB374_3 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-    u8 pad_20[0xAC];
-    s32 unk_CC;
-} S_800CB374_3;   /* Source record reached through effect->unk_A8 in fade_effect_primitive. */
 
 /* Fades primitive colors or copies source attributes and propagates completion flags. */
 void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive) {
     s16 fade_steps;
     u8 blue;
     SpriteFrameState *source_primitive;
+    ActorRecord *source_actor;
 
     advance_sprite_animation_and_textures(primitive);
     if (effect->copy_position != 0) {
@@ -39,11 +28,12 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
             return;
         }
     } else {
-        primitive->color.word = ((S_800CB374_3 *)(effect->source_node))->unk_CC;
-        source_primitive = ((S_800CB374_3 *)(effect->source_node))->unk_0C;
+        source_actor = NODE_BODY(effect->source_node);
+        primitive->color.word = source_actor->unk_AC.value;
+        source_primitive = ((ObjectNodeHeader *)effect->source_node)->sprite;
         primitive->scale_x = (u16) source_primitive->scale_x;
         primitive->scale_y = (u16) source_primitive->scale_y;
-        if (!(((S_800CB374_3 *)(effect->source_node))->unk_1E & 0x8000)) {
+        if (!(((ObjectNodeHeader *)effect->source_node)->flags & 0x8000)) {
             return;
         }
     }

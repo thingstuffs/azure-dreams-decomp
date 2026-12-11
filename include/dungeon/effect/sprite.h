@@ -1,6 +1,6 @@
 #ifndef DUNGEON_EFFECT_SPRITE_H
 #define DUNGEON_EFFECT_SPRITE_H
-struct B22_81893474_EffectState;
+struct OrbitBurstSpell;
 #include "common.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgpu_types.h"
@@ -46,7 +46,14 @@ typedef struct AnchoredDirectionalObjectBody {
     void *source_position;
 } AnchoredDirectionalObjectBody;
 
-struct AttackSequenceController;
+/* Body of the jittered point sequence spell (installed by its module entry); its children point back to it. */
+typedef struct AttackSequenceController {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x44];
+    s16 phase_timer;
+    u16 child_activity; /* every child update sets bit 0x8000; the last phase clears it and
+                         * waits until a tick passes with it clear */
+} AttackSequenceController;
 
 /* The bolt and intermediate-point updaters each produce the five points
  * consumed by draw_chained_trail_quads. Only the bolt follows a target. */
@@ -113,6 +120,8 @@ typedef struct FacingTravelSpell {
     ActorRecord *target;
 } FacingTravelSpell;
 
+void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initial_data);
+
 /* The moving child cycles its colors, shrinks, then emits the next effect. */
 typedef struct ColorCyclingShrinkEffect {
     FacingTravelSpell *owner;
@@ -124,6 +133,17 @@ typedef struct ColorCyclingShrinkEffect {
     u16 orbit_angle;
     ActorRecord *target;
 } ColorCyclingShrinkEffect;
+
+/* The tinted flash child the color-cycling child spawns: its update counts the owner's active
+ * children each tick and removes itself after three flashes. */
+typedef struct ChannelTintedFlashBody {
+    FacingTravelSpell *owner;
+    u16 flash_count;
+    u16 ticks;
+    s16 unk_08;
+} ChannelTintedFlashBody;
+
+s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 y_offset);
 
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
@@ -304,11 +324,18 @@ typedef struct OrbitingEffectParticleBody {
 void update_effect_controller(RotatingEffectBody *controller);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 draw_shaded_textured_cylinder(struct B22_81893474_EffectState *unused_data, MovingPosition *center, s32 unused_value, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
+s32 draw_shaded_textured_cylinder(struct OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
 
 struct EffectColor;
 void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *record);
 void create_falling_fading_sprite(s16 x, s16 y, s16 z);
+
+/* Body of the falling, fading sprite: its update counts the lifetime down and retires the node at zero. */
+typedef struct FallingFadingSpriteBody {
+    u8 pad_00[0x1A];
+    u16 ticks_left;
+} FallingFadingSpriteBody;
+void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *color);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameState *color);
 void run_jittered_point_sequence(struct AttackSequenceController *sequence, void *out_position);
@@ -333,7 +360,7 @@ typedef struct GradientLineParticleBody {
 
 s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPosition *first_vertices, SpriteFrameState *first_line);
 
-s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_render_data);
+s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_render_data);
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position);
 struct OrbitRingSpell;
 void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *target);
@@ -442,6 +469,7 @@ extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 extern u8 damped_projectile_direction_steps[];
 
 s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset);
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param);
 extern u8 D_80024088[];
 extern u8 D_800241CC[];
 extern u8 D_80024BB0[];

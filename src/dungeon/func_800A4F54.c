@@ -4,7 +4,7 @@
 #include "dungeon/actor/motion.h"
 #include "engine/graphics.h"
 
-void apply_actor_delta_and_cap_value();         /* extern */
+void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Set the entity to state 7 and select its directional sprite frame when ready. */

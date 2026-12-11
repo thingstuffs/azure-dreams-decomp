@@ -11,7 +11,7 @@
 #include "dungeon/monster/killer.h"
 #include "dungeon/effect.h"
 
-extern struct Ent *prepare_directional_attack(void *, void *, s16, s32, void *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Validates the actor's direction and state, then initializes its action and animation. */
 s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {

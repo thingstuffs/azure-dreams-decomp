@@ -84,7 +84,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (actor->actor.flags1C & 0x100000) {
-            if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
+            if ((collect_ground_item(entity, motion, sprite, &actor->actor) << 0x10) <= 0) {
                 return;
             }
             next_handler = handle_carrying_player_input;
@@ -92,7 +92,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             return;
         }
         if ((u8) entity->actor.action_phase < 0xAU) {
-        if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
+        if ((collect_ground_item(entity, motion, sprite, &actor->actor) << 0x10) <= 0) {
             return;
         }
         next_handler = handle_player_input;
@@ -111,7 +111,7 @@ block_19:
         }
         g_dungeon_status.movement_frames_left = 0;
 block_22:
-        if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {
+        if ((collect_ground_item(entity, motion, sprite, &actor->actor) << 0x10) <= 0) {
             return;
         }
         next_handler = handle_player_input;

@@ -29,8 +29,7 @@ typedef struct Position16 {
 } Position16;
 
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
-extern void *create_owner_tinted_effect(FacingTravelSpell *, ObjectPosition *);
-extern void interpolate_view_parameters(void *, u8, void *);
+extern void interpolate_view_parameters(ActorRecord *, s32, void *);
 
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */

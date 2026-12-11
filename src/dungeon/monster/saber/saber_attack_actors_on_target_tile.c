@@ -8,7 +8,7 @@
 
 
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /*
  * Scans the actor ring at the target tile and height, preparing an attack for each entry outside

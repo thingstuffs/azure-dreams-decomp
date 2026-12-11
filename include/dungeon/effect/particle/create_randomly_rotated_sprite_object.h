@@ -60,24 +60,15 @@ typedef struct B22_81892C5C_S_81892C5C_4 {
     u16 unk_12;
     u32 unk_14;
 } B22_81892C5C_S_81892C5C_4;
-typedef struct B22_818928F8_S_818928F8_0 {
+/* Body of the spinning sprite create_randomly_rotated_sprite_object makes: the spell whose update count it
+ * advances, and the updates counted against the limit at which it is removed. */
+typedef struct AcceleratingSpinSpriteBody {
     u8 pad_00[0xC];
-    void * unk_0C;
-    s16 unk_10;
-    s16 unk_12;
-} B22_818928F8_S_818928F8_0;
-typedef struct B22_81892800_Link {
-    u8 pad_00[0x14];
-    u16 counter;
-} B22_81892800_Link;
-typedef struct B22_81892800_Entity {
-    u16 flags;
-    u8 pad_02[0xA];
-    B22_81892800_Link *link;
+    struct B22_81893474_EffectState *spell;
     s16 timer;
     s16 limit;
-} B22_81892800_Entity;
-void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPosition *motion, SpriteFrameState *aux);
+} AcceleratingSpinSpriteBody;
+void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *aux);
 void *create_randomly_rotated_sprite_object(struct B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target);
 void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, ObjectPosition *source_transform, s16 variant);

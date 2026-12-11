@@ -8,7 +8,7 @@
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/monster/dreamin.h"
 #include "engine/graphics.h"

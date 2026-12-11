@@ -30,7 +30,7 @@ typedef struct EffectObjectGroupsBody {
 
 typedef struct ScreenTransitionEffectBody {
     u8 pad_00[0x8];
-    void * owner;
+    struct ObjectNodeHeader *owner; /* the caster's node; the flash follows its sprite and position */
     u8 pad_0C[0x18];
     u16 unk_24;
     u16 unk_26;
@@ -66,10 +66,12 @@ void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct Sprite
 struct DungeonItemEntry;
 void *create_item_target_selector(struct DungeonItemEntry *selection_data);
 
+struct ActorRecord *prepare_directional_attack(struct ActorRecord *actor, struct SpriteFrameState *sprite, u32 facing, s32 distance, struct ActorRecord *target);
 void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 direction, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c, s32 setup_word_60);
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_50, s16 value_58, s32 state_word, s16 value_48);
@@ -86,7 +88,7 @@ void create_actor_linked_effect(ActorRecord *source_data);
 #include "dungeon/effect/tracked_sprite.h"
 #include "shared/sprite_part_command.h"
 
-void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base);
+ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_part, ActorRecord *caster);
 
 extern u8 dungeon_battle_attack_possessive_tail_message[12];
 extern u8 dungeon_battle_damage_tail_message[11];

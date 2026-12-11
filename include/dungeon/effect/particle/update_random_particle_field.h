@@ -106,13 +106,13 @@ extern M2C_UNK D_80024928;
 
 /* Updates effect motion and spawns an impact effect on reaching the surface. */
 
-extern void (*const D_80024000)(FallingParticleFieldSpellBody *, void *);
+extern void (*const D_80024000)(FallingParticleFieldSpellBody *, ObjectPosition *);
 
 
 ObjectNodeHeader *allocate_list_node(s32, void *);
 void register_node(void *, void *);
 s16 sample_terrain_surface_height();
 s32 decrement_flagged_item_parameters(DungeonObject *object);
-void update_random_particle_field(FallingParticleFieldSpellBody *self, void *output);
+void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *output);
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect);
 #endif

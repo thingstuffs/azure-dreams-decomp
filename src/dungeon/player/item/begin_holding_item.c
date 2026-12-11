@@ -19,7 +19,7 @@
 extern u8 player_carry_frames[8];
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
-ObjectNodeHeader *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, DungeonItemEntry *item)
+ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
     DungeonItemEntry *item_data;
     void *message;
@@ -99,7 +99,7 @@ print_message:
             data_word = *(s32 *)item;
             state->expiry_mode = 1;
             state->source_sprite = message;
-            state->target_position = action;
+            state->target_position = position;
             state->lifetime = 6;
             state->item_copy = data_word;
             player->held_item = item;

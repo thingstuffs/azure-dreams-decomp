@@ -486,7 +486,7 @@ void handle_menu_button_input(MenuProgressState *menu) {
                       (menu->cell_index / 72) * 72,
                       menu->resource_argument);
         copy_string_to_object_buffer(get_second_work_value(menu->parent),
-                      (s32)(unsigned long)menu->resource.names +
+                      (char *)menu->resource.names +
                       (menu->cell_index % 72) * 2);
         return;
     }
@@ -947,9 +947,8 @@ void clear_menu_value_objects(void *state) {
 }
 
 /* Retires menu resources and its linked object, releases buffers, and marks the menu itself for removal. */
-void retire_menu_object(void *object)
+void retire_menu_object(ObjectNodeHeader *header)
 {
-    ObjectNodeHeader *header = object;
     MenuPanelBody *body;
     u16 objectFlags;
     s32 globalFlags;

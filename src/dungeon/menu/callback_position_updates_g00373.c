@@ -55,7 +55,7 @@ void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y) {
 }
 
 /* Move toward the indexed position, then apply the pending index once settled. */
-void slide_menu_cursor_to_index(S_800DC724_0 *state)
+void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
 {
     s32 coord;
     s32 next_index;
@@ -74,7 +74,7 @@ void slide_menu_cursor_to_index(S_800DC724_0 *state)
 
     positions = menu_cursor_target_positions;
     index = state->unk_50;
-    holder = state->unk_3C;
+    holder = state->tables.mode;
     target = (index * 4) + positions;
     target_x = target->unk_00;
     target_y = target->unk_02;
@@ -94,7 +94,7 @@ void slide_menu_cursor_to_index(S_800DC724_0 *state)
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
         position->fields.y = coord + (biased_dy >> 2);
     }
-    move_value_toward_target(state, coord, target_y);
+    move_value_toward_target((u8 *)state, coord, target_y);
     if (state->unk_58 != 0) {
         return;
     }
@@ -110,12 +110,12 @@ void slide_menu_cursor_to_index(S_800DC724_0 *state)
 }
 
 /* Updates the low flag bits and activity field from the referenced state. */
-void update_state_activity_flags(S_800DC82C_0 *record) {
+void update_state_activity_flags(DungeonMenuSetupBody *record) {
     s32 state_or_flags;
     s32 flag_value;
 
     record->unk_5C = 0;
-    state_or_flags = *record->unk_38;
+    state_or_flags = *record->cycle_index_ptr;
     flag_value = 1;
     if (state_or_flags == 0) {
         state_or_flags = record->unk_54;
@@ -160,7 +160,7 @@ void update_dungeon_menu_object(u8 *object) {
     for (slot = 1; slot < 8; slot++) {
         dungeon_menu_slot_callbacks[slot](object, *(s32 *)(object + 0x3C) + slot * 0x10);
     }
-    slide_menu_cursor_to_index(object);
+    slide_menu_cursor_to_index((DungeonMenuSetupBody *)object);
     final_callback = *(FinalFunc *)(object + 0x4C);
     if (final_callback != 0) {
         final_callback(object);

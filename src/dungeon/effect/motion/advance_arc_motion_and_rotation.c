@@ -1,5 +1,6 @@
 #include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/motion.h"
 
 
@@ -36,8 +37,7 @@ void advance_arcing_effect_motion(void *state_arg, Row_8189E820_S_8189E820_2 *mo
     next_frame = (u16)state->unk_00 + 1;
     state->unk_00 = next_frame;
     if (state->unk_02 < next_frame) {
-        ((Row_8189E820_S_8189E820_0_pre *)state)[-1].unk_00 =
-            (u16)(((Row_8189E820_S_8189E820_0_pre *)state)[-1].unk_00 | 0x8000);
+        NODE_HEADER(state)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

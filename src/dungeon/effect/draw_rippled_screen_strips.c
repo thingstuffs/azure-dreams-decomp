@@ -11,16 +11,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
-
-/* Body of one rippling screen patch. Its creator fills it and its update callback counts the timer down from 40,
- * raising the brightness by 8 a tick up to 80 and lowering it to eight times the timer over the last 8 ticks. */
-typedef struct RippleBody {
-    /* 0x00 */ void *owner; /* body of the spell that created the patch */
-    /* 0x04 */ SVECTOR position;
-    /* 0x0C */ s32 brightness; /* starts at -64; the strips are drawn in grey of this level while it is positive */
-    /* 0x10 */ s16 timer; /* ticks left */
-    /* 0x12 */ s16 unk_12; /* set to 1 by the creator, not read here */
-} RippleBody;
+#include "dungeon/effect/particle.h"
 
 /* One corner of the screen bounding box, both halves in one word. */
 typedef struct ScreenCorner {
@@ -31,13 +22,13 @@ typedef struct ScreenCorner {
 /* Draw callback of the patch chain. For every patch it projects a 96-wide quad standing at the patch position,
  * takes the screen box of the four points, has the GPU copy that box to the work page and draws it back over
  * itself as four layers of two-line strips, each shifted sideways by a sine of its row. */
-s32 draw_rippled_screen_strips(void *arg) {
+s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
     RECT area;
     SVECTOR buffer[4];
     VertexTransformRequest request;
     s32 screen; /* the projected point as RotTransPers writes it: x in the low half, y in the high half */
     s32 n; /* half width of the quad, then the unused outputs of RotTransPers, then the layer counter */
-    RippleBody *body;
+    GrowingTargetRipple *body;
     s32 depth;
     ScreenCorner low, high;
     POLY_FT4 *poly;
@@ -113,14 +104,14 @@ s32 draw_rippled_screen_strips(void *arg) {
                 limit = limit / 224 * 224;
             }
             if (game->view.view_rotation_offset.view_rotation_offset_z) {
-                bottom = 40 - body->timer;
+                bottom = 40 - body->ticks_left;
                 top = area.y;
                 if (bottom > 8) {
                     bottom = 8;
                 }
                 bottom = area.h * bottom / 8 + top;
             } else {
-                top = body->timer - 32;
+                top = body->ticks_left - 32;
                 if (top < 0) {
                     top = 0;
                 }
@@ -128,7 +119,7 @@ s32 draw_rippled_screen_strips(void *arg) {
                 bottom = limit;
             }
             for (n = 4; n > 0; n--) {
-                phase = (body->timer + n) << 7;
+                phase = (body->ticks_left + n) << 7;
                 if (!(n & 1)) {
                     phase += 0x800;
                 }
@@ -141,7 +132,7 @@ s32 draw_rippled_screen_strips(void *arg) {
                     poly = draw_work->draw_buffer->packetCursor;
                     draw_work->draw_buffer->packetCursor = poly + 1;
                     phase += 80 + n * 4;
-                    if (body->timer > 8) {
+                    if (body->ticks_left > 8) {
                         colour += 0x080808;
                         if (colour > 0x484848) {
                             colour = 0x484848;

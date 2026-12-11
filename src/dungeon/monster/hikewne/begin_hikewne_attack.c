@@ -9,7 +9,7 @@
 #include "dungeon/player/object.h"
 
 typedef struct Ent Ent;
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /* Clear the entity flag and advance its action state when the checks pass. */
 void begin_hikewne_attack(ActorRecord *action_state, ObjectPosition *effect_context, SpriteFrameState *update_context, ActorRecord *entity) {

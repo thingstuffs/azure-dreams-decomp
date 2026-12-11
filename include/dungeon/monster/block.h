@@ -39,17 +39,7 @@ struct EntityLinkNode;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Body of the expanding effect node made by the block item effect: the phase, timer and duration that
- * expand_then_shrink_effect runs, and the owner actor stored by initialize_block_sprite_copy. */
-typedef struct ExpandShrinkEffectBody {
-    u8 pad_00[0x1C];
-    s16 phase;
-    u8 pad_1E[0x6];
-    s16 timer;
-    s16 duration;
-    u8 pad_28[0x18];
-    ActorRecord *actor;
-} ExpandShrinkEffectBody;
+#include "dungeon/monster/block/expand_shrink_effect.h"
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -335,7 +325,7 @@ extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s16 check_movement_clearance_and_height(s16,void *,void *,s32);
-extern struct Ent *prepare_directional_attack(void *, void *, s16, s32, void *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 get_actor_height_difference(void *,void *);

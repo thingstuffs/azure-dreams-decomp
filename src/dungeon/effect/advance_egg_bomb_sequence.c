@@ -152,7 +152,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 }
             }
         }
-        ((PlayerRecord *)((u8 *)dungeon_actor_ring_anchor))->pending_item_action = 0;
+        ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         monster->flags1C = (monster->flags1C | 0x400000);
         {
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);

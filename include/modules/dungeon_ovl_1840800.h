@@ -12,7 +12,7 @@
 struct ObjectNodeHeader *allocate_list_node(s32, void *);
 void register_node(void *, void *);
 s32 get_spell_range(s16);
-void run_ground_trail_projectile(void *, ObjectPosition *, void *);
+void run_ground_trail_projectile(GroundTrailSpell *, ObjectPosition *, void *);
 void update_flickering_effect_vertices(GroundTrailParticle *);
-s32 draw_jittered_triangle_trails(void *);
+s32 draw_jittered_triangle_trails(GroundTrailParticle *);
 #endif

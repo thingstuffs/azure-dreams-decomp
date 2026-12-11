@@ -38,7 +38,7 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
     action->ticks_left = timer;
     switch (state) {
     case 0:
-        *((s32 *) (((u8 *) primary_actor_record) + 0xF4)) = 0;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
 
         saved_position->x.v = owner->position->x.v;
         saved_position->y.v = owner->position->y.v;

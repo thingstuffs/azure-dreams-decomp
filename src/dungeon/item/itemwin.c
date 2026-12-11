@@ -407,28 +407,28 @@ void close_item_window(void *object)
 }
 
 /* Clears the data word at offset 0x10 and the referenced entry value in the object payload. */
-void disable_item_window(s32 object_addr) {
+void disable_item_window(ObjectNodeHeader *node) {
     ItemWindowBody *object_data;
 
-    object_data = object_addr + 0x20;
+    object_data = NODE_BODY(node);
     object_data->enabled = 0;
     clear_item_window_entry_data(object_data->parts);
 }
 
 /* Sets the payload state to 1 and restores its destination byte pointer. */
-void enable_item_window(s32 object_addr) {
+void enable_item_window(ObjectNodeHeader *node) {
     ItemWindowBody *state;
 
-    state = object_addr + 0x20;
+    state = NODE_BODY(node);
     state->enabled = 1;
     set_item_window_entry_default_data(state->parts);
 }
 
 /* Sets the payload type to 4 and positions both linked entries for index 4. */
-void select_item_window_final_action(s32 object_addr) {
+void select_item_window_final_action(ObjectNodeHeader *node) {
     ItemWindowBody *state;
 
-    state = object_addr + 0x20;
+    state = NODE_BODY(node);
     state->selected_action = 4;
     set_item_window_cursor_row(state->parts, 4);
 }

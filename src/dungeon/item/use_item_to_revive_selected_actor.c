@@ -35,7 +35,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     }
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
-        begin_mode_selected_item_action(entity, &view_reference_entity.x.v, &reference_tile_object, entity);
+        begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {

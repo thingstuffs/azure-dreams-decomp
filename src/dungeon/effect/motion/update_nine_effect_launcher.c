@@ -39,7 +39,7 @@ void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition
         upload_vram_row_and_cache(&tint_transition_vram_row, 0x7AC0, 1, 2);
         tint_transition_image_pending = 1;
         transition_kind = transition->spell.variant;
-        active_state = (*(void **)&((EntityRec *)((int *)(&primary_actor_record)))->x);
+        active_state = (ovl_19a332c_81982864_S_80024064_2 *)primary_actor_record;
         D_800269D0 = 0;
         tint_transition_kind = transition_kind;
         source_data = (*(void **)((u8 *)transition + 0));
@@ -47,8 +47,8 @@ void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition
         tint_transition_source = source_data;
         active_state->unk_A8 = (u8) transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(active_state);
-        ((ActorRecord *)((*(void **)((u8 *)((int *)(&primary_actor_record)) + 0))))->action_timer = 0x14;
-        ((ovl_19a332c_81982864_S_80024064_7 *)((*(void **)&((EntityRec *)((int *)(&primary_actor_record)))->x)))->unk_102 = 1;
+        primary_actor_record->action_timer = 0x14;
+        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         transition->spell.phase = (s16) ((u16) transition->spell.phase + 1);
     case 1:
         if (!(*transition->spell.context & 0x80)) {
@@ -581,8 +581,8 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         case 0:
             resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, (u8 *) effect + 0x28, 0);
-            sin_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing);
-            cos_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing - 0x400);
+            sin_x = rcos(dungeon_actor_ring_anchor->facing);
+            cos_x = rcos(dungeon_actor_ring_anchor->facing - 0x400);
             state0_move = &view_reference_entity;
             sin_x >>= 4;
             state0_delta_x = ((u16)state0_move->x.w.i);
@@ -592,7 +592,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             state0_actor = dungeon_actor_ring_anchor;
             effect->target_x += state0_delta_x;
             sin_y = rsin(state0_actor->facing);
-            cos_y = rsin((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing - 0x400);
+            cos_y = rsin(dungeon_actor_ring_anchor->facing - 0x400);
             sin_y_shift = sin_y >> 4;
             cos_y >>= 4;
             step_y = ((u16)state0_move->y.w.i);
@@ -766,7 +766,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             boost_speed_x += step_y;
             coord_delta += step_z;
             motion->y.v = boost_speed_x;
-            state2_stage = (*(void **)((u8 *)&primary_actor_record + 0));
+            state2_stage = primary_actor_record;
             motion->z.v = coord_delta;
             state2_stage->action_timer = 2;
             travel_gap_x = motion->x.w.i;
@@ -819,8 +819,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
             motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
             motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
-            if (motion->z.w.i > ((ActorRecord *) (*(void **)((u8 *)&dungeon_actor_ring_anchor
-                + 0)))->ground_height) {
+            if (motion->z.w.i > dungeon_actor_ring_anchor->ground_height) {
                 motion->z.w.i =
                     dungeon_actor_ring_anchor->ground_height;
             }

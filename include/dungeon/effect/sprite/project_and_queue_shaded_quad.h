@@ -4,6 +4,7 @@
 #include "dungeon/effect/sprite/shaded_effect_update_flag.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "shared/dungeon_sprite_data.h"
 #include "m2c_compat.h"
 #include "shared/game_work.h"
@@ -19,8 +20,6 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
-
-
 
 typedef struct Row_81922998_S_80024198_6 {
     u32 unk_00;
@@ -97,40 +96,24 @@ typedef struct Row_81922FB8_S_800247B8_0 {
 } Row_81922FB8_S_800247B8_0;   /* work in func_800247B8 */
 
 /* Creates an effect at the supplied position with randomized color and radial offsets. */
-typedef struct Row_819231FC_S_800249FC_0 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x4];
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-} Row_819231FC_S_800249FC_0;
-
-typedef struct Row_819231FC_S_800249FC_1 {
-    u8 pad_00[0x5A];
-    s16 unk_5A;
-} Row_819231FC_S_800249FC_1;
 
 /* Update effect values and flags, then mark the object when its countdown expires. */
 typedef struct {
     u8 bytes[12];
 } Row_819232EC_U12;
 
-
-
-typedef struct Row_819232EC_S_80024AEC_0 {
+/* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
+ * it sets both counts to 60 and keeps the projectile's target, and installs
+ * update_effect_values_and_expire, which counts ticks_left down to removal. */
+typedef struct PositionedRenderEffectBody {
     u8 pad_00[0x5A];
-    s16 unk_5A;
-    s16 unk_5C;
-    u8 pad_5E[0x2A];
-    s32 unk_88;
-} Row_819232EC_S_80024AEC_0;   /* temp_v1 in func_80024AEC */
-
-typedef struct Row_819232EC_S_80024AEC_1 {
-    u8 pad_00[0x88];
-    s32 unk_88;
-} Row_819232EC_S_80024AEC_1;
-
+    s16 ticks_left;
+    s16 tick_total;
+    u8 pad_5E[0x18];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
+    u8 pad_82[0x6];
+    struct ActorRecord *target;
+} PositionedRenderEffectBody;
 
 /* Create an effect at the supplied position and initialize its rendering state. */
 
@@ -210,8 +193,8 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPositi
 s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance);
 void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
 void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect);
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
+void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *effect_data);
 void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);

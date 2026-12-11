@@ -6,9 +6,6 @@
 #include "sdk/libc.h"
 
 
-extern s32 create_channel_tinted_effect(void *, ObjectPosition *, s16, s32);
-extern void *create_phase_colored_effect(void *, void *, s16, s16);
-
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
 void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *motion, SpriteFrameState *sprite_arg) {
     SpriteFrameState *sprite = sprite_arg;
@@ -99,7 +96,7 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         return;
 
     case 2:
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), effect->orbit_angle);
+        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)effect->orbit_angle);
         create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x400));
         create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x800));
         create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0xC00));

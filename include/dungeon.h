@@ -22,7 +22,7 @@ s32 has_direct_actor_sprite_frames(ActorRecord *record);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 
 /* func_800A4FF4.c */
-void apply_actor_delta_and_cap_value(s32 unused_0, s32 unused_1, s32 unused_2, u8 *record);
+void apply_actor_delta_and_cap_value(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* func_800C47D4.c */
 void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "slus.h"
 #include "shared/dungeon_effect_state.h"
 
@@ -38,7 +39,7 @@ void update_fading_drift_effect(State *state, ObjectPosition *position, SpriteFr
         return;
     }
 
-    *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+    NODE_HEADER(state)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     return;
 }

@@ -51,15 +51,9 @@ typedef union B31_818C8FD0_OffsetTable {
     struct { s16 x; u16 y; } pairs[8];
     u8 value[32];
 } B31_818C8FD0_OffsetTable;
-typedef struct B31_818C8A70_S_818C8A70_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x54];
-    s32 unk_58;
-    s32 unk_5C;
-    s32 unk_60;
-} B31_818C8A70_S_818C8A70_1;
-typedef struct {
+/* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
+ * left to live, an update counter, and a per-update offset that grows by its own step. */
+typedef struct AcceleratingParticleBody {
     u8 pad0[2];
     u16 life;
     u16 timer;
@@ -70,17 +64,19 @@ typedef struct {
     s32 vx;
     s32 vy;
     s32 vz;
-} B31_818C8924_EffectState;
-typedef struct {
+} AcceleratingParticleBody;
+/* Body of the expanding particle update_particle_spawning_effect spawns in its second phase: updates left to
+ * live and a fixed per-update offset. */
+typedef struct ExpandingParticleBody {
     u8 pad0[2];
     u16 life;
     u8 pad4[0x58 - 4];
     s32 x;
     s32 y;
     s32 z;
-} B31_818C8824_EffectState;
-void interpolate_view_parameters(B31_818C8824_EffectState *state, struct ObjectPosition *position, SpriteFrameState *object);
-void advance_accelerating_particle(B31_818C8924_EffectState *effect, struct ObjectPosition *position, SpriteFrameState *object);
+} ExpandingParticleBody;
+void interpolate_view_parameters(ExpandingParticleBody *state, struct ObjectPosition *position, SpriteFrameState *object);
+void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
 void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;

@@ -1,6 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/player/object.h"
@@ -32,6 +33,6 @@ void update_flag_masked_entity(void *unused_0, void *unused_1, SpriteFrameState 
     }
     update_map_cell_flags_with_item_limit(source_24, source_25, update_mask);
     unlink_entity_node(entity);
-    *(u16 *)((u8 *)entity - 2) |= NODE_REMOVE;
+    NODE_HEADER(entity)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

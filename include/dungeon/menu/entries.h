@@ -143,7 +143,7 @@ void flag_object_for_removal(unsigned short *object);
 void reset_object_to_default_data();
 short SD_Call(int flags);
 extern void *get_second_work_value(void *);
-extern void set_item_state_from_object(void *);
+extern void set_item_state_from_object(ObjectNodeHeader *object);
 typedef void (*MenuProgressCallback)(MenuProgressState *state);
 extern MenuProgressCallback menu_enabled_callbacks[2];
 extern MenuProgressCallback menu_update_callbacks[2];

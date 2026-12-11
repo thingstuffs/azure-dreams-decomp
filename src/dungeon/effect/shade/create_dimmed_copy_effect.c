@@ -8,7 +8,7 @@
 #include "dungeon/data.h"
 
 typedef struct S_818C32F4_1 {
-    s32 unk_00;
+    DirectedMovementSpell *owner;
     s16 unk_04;
     s16 unk_06;
 } S_818C32F4_1;
@@ -17,7 +17,7 @@ typedef struct S_818C32F4_1 {
 
 
 /* Creates an object with the supplied identifier, data, and visual template. */
-s32 create_dimmed_copy_effect(s32 *object_id, ObjectPosition *source_data, SpriteFrameState *visual_template) {
+s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *source_data, SpriteFrameState *visual_template) {
     u16 angle;
     void *init_data;
     SpriteFrameState *visual;
@@ -29,7 +29,7 @@ s32 create_dimmed_copy_effect(s32 *object_id, ObjectPosition *source_data, Sprit
     if (object != 0) {
         object->update_callback = D_80024A08;
         object_state = NODE_BODY(object);
-        object_state->unk_00 = *object_id;
+        object_state->owner = source->owner;
         object_state->unk_04 = 0;
         object_state->unk_06 = 0;
         visual = object->sprite;

@@ -4,34 +4,23 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
 
-typedef struct S_818FEDEC_0 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x18];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x8];
-    u8 unk_28;
-    u8 unk_29;
-} S_818FEDEC_0;   /* arg0 in update_eight_frame_animation_effect */
 
 
 
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
-void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *unused_arg, SpriteFrameState *render_state) {
-    S_818FEDEC_0 *anim_state = anim_state_arg;
+void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_arg, SpriteFrameState *render_state) {
     u16 ticks_left;
     s32 frame;
     s32 *page_base;
 
-    ticks_left = anim_state->unk_02;
+    ticks_left = anim_state->timer;
     particle_update_flag = 1;
-    anim_state->unk_02 = (u16) (ticks_left - 1);
+    anim_state->timer = (u16) (ticks_left - 1);
     render_state->scale_x = 0x2000;
     render_state->scale_y = 0x2000;
-    if (anim_state->unk_1C == 0) {
-        frame = anim_state->unk_1E;
-        anim_state->unk_1C = 0;
+    if (anim_state->frame_delay == 0) {
+        frame = anim_state->frame;
+        anim_state->frame_delay = 0;
         switch ((u32)frame) {
         case 0:
         case 1:
@@ -39,32 +28,32 @@ void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *u
         case 4:
         case 5:
         case 6:
-            anim_state->unk_1E++;
-            anim_state->unk_28 = (u8) (anim_state->unk_28 + 0x20);
+            anim_state->frame++;
+            anim_state->part.u0 = (u8) (anim_state->part.u0 + 0x20);
             break;
         case 3:
-            anim_state->unk_1E += 1;
-            anim_state->unk_28 -= 0x60;
-            anim_state->unk_29 += 0x20;
+            anim_state->frame += 1;
+            anim_state->part.u0 -= 0x60;
+            anim_state->part.v0 += 0x20;
             break;
         case 7:
             {
                 u16 tex_u;
                 s32 tex_v;
-                tex_u = anim_state->unk_28;
-                tex_v = anim_state->unk_29;
-                anim_state->unk_1E = 0;
+                tex_u = anim_state->part.u0;
+                tex_v = anim_state->part.v0;
+                anim_state->frame = 0;
                 tex_u = tex_u - 0x60;
                 tex_v = tex_v - 0x20;
-                anim_state->unk_28 = tex_u;
-                anim_state->unk_29 = tex_v;
+                anim_state->part.u0 = tex_u;
+                anim_state->part.v0 = tex_v;
             }
             break;
         }
     } else {
-        anim_state->unk_1C = (s16) ((u16) anim_state->unk_1C + 1);
+        anim_state->frame_delay = (s16) ((u16) anim_state->frame_delay + 1);
     }
-    if ((s16) anim_state->unk_02 > 0) {
+    if ((s16) anim_state->timer > 0) {
         return;
     }
     /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */

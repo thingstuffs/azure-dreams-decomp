@@ -437,7 +437,6 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     s32 default_steps;
     s32 tile_distance;
     s32 source_coord;
-    s32 direction;
     u16 prev_state;
     u16 source_flags;
     u16 target_height;
@@ -493,25 +492,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 target = source->target;
                 if (target != 0) {
                     target_height = target->ground_height;
-                    direction = effect->unk_7E;
                     direction_table = target_height;
                     effect->unk_78 = direction_table;
-                    direction_table = (u8 *)dir_step_x;
-                    direction <<= 1;
-                    direction += (s32)direction_table;
                     target_graphics = NODE_HEADER(source)->sprite;
-                    direction = *(u8 *)direction;
-                    direction_table = (u8 *)(u32)target_graphics->tile_x;
-                    direction_table = (direction_table + direction);
-                    effect->unk_A2 = (s32)direction_table;
-                    direction = effect->unk_7E;
-                    direction_table = (u8 *)dir_step_y;
-                    direction <<= 1;
-                    direction += (s32)direction_table;
-                    direction_table = (u8 *)(u32)target_graphics->tile_y;
-                    direction = *(u8 *)direction;
-                    direction_table = (direction_table + direction);
-                    effect->unk_A3 = (s32)direction_table;
+                    effect->unk_A2 = target_graphics->tile_x + (u8)dir_step_x[effect->unk_7E];
+                    effect->unk_A3 = target_graphics->tile_y + (u8)dir_step_y[effect->unk_7E];
                     tile_distance = source->target_tile_x;
                     source_coord = target_graphics->tile_x;
                     if (tile_distance == source_coord) {

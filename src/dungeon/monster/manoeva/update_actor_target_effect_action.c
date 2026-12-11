@@ -32,7 +32,7 @@ extern u8 manoeva_transform_refused_lead_text[];
 void unlink_entity_node();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void *find_eligible_actor_at_tile_and_height(void *, s32, s32, s16);
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 void update_actor_status_and_mp();
 
 /* Updates target selection, effect creation, and the sprite fade-out sequence. */

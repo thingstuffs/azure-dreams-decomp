@@ -64,7 +64,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
     s32 *transition_base;
     s32 *slot_cursor;
     s32 slot_index;
-    s32 slot_object;
+    ActorRecord *slot_object;
     void *load_status;
     u16 wait_ticks;
     u8 phase;
@@ -81,7 +81,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         slot_cursor = (s32 *)state + 1;
         actor->flags1C = (actor->flags1C | 0x40000000);
         do {
-            slot_object = ((ActorRecord *)slot_cursor)->unk_AC.value;
+            slot_object = (ActorRecord *)((ActorRecord *)slot_cursor)->unk_AC.address;
             if (slot_object != 0) {
                 create_orbiting_teleport_effect(slot_object, type_values[get_entity_class(slot_object)], (s16)slot_index, 0);
             }

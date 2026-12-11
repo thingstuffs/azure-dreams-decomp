@@ -105,7 +105,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
     motion_state = effect;
     transform->y.v = (s32) ((transform->y.v) + y_step);
     if ((motion_state->elapsed_ticks) > (motion_state->lifetime)) {
-        *((u16 *) (((s8 *) motion_state) + (-2))) = (u16) ((*((u16 *) (((s8 *) motion_state) + (-2)))) | 0x8000);
+        NODE_HEADER(motion_state)->flags = (u16) (NODE_HEADER(motion_state)->flags | 0x8000);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -258,18 +258,18 @@ void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_d
 
 /* Advances a point along the radial direction given by two angles and increments the owner's update
    counter. */
-void update_orbit_projectile_trail(Row_81916F10_S_80024710_0 *object, ObjectPosition *position) {
+void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *position) {
     s32 angle_scale_x;
     s32 angle_scale_y;
     Row_81916F10_S_80024710_1 *state;
 
-    state = object->unk_00;
+    state = trail->owner;
     state->unk_14 = (u16) (state->unk_14 + 1);
-    angle_scale_x = rsin(object->unk_0E);
-    position->x.v = (s32) (position->x.v + ((angle_scale_x >> 4) * (rsin(object->unk_10) >> 4) * 0x1C));
-    angle_scale_y = rsin(object->unk_0E);
-    position->y.v = (s32) (position->y.v + ((angle_scale_y >> 4) * (rcos(object->unk_10) >> 4) * 0x1C));
-    position->z.v = (s32) (position->z.v + ((rcos(object->unk_0E) >> 4) * 0x1C00));
+    angle_scale_x = rsin(trail->polar_angle);
+    position->x.v = (s32) (position->x.v + ((angle_scale_x >> 4) * (rsin(trail->heading) >> 4) * 0x1C));
+    angle_scale_y = rsin(trail->polar_angle);
+    position->y.v = (s32) (position->y.v + ((angle_scale_y >> 4) * (rcos(trail->heading) >> 4) * 0x1C));
+    position->z.v = (s32) (position->z.v + ((rcos(trail->polar_angle) >> 4) * 0x1C00));
 }
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
@@ -281,7 +281,7 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
     ObjectPosition *position;
-    Row_81917004_S_80024804_3 *effect_state;
+    OrbitTrailBody *effect_state;
     s32 scale_step;
     s32 direction_factor;
     s32 direction_factor_2;
@@ -298,7 +298,7 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
         effect_state = NODE_BODY(effect);
-        effect_state->unk_00 = source->unk_00;
+        effect_state->owner = source->unk_00;
 
         step_word = (s32)saved_step << 16;
         part = effect->sprite;
@@ -323,19 +323,19 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
         position = effect->position;
         *position = *origin;
 
-        effect_state->unk_0E = source->unk_0E;
-        effect_state->unk_10 = source->unk_10;
+        effect_state->polar_angle = source->unk_0E;
+        effect_state->heading = source->unk_10;
 
-        direction_factor = rsin(effect_state->unk_0E);
+        direction_factor = rsin(effect_state->polar_angle);
         position->x.v -= (scaled_factor = direction_factor >> 4) *
-            (rsin(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
+            (rsin(effect_state->heading) >> 4) * ((step_word >> 16) + 2) * 8;
 
-        direction_factor_2 = rsin(effect_state->unk_0E);
+        direction_factor_2 = rsin(effect_state->polar_angle);
         position->y.v -= (scaled_factor = direction_factor_2 >> 4) *
-            (rcos(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
+            (rcos(effect_state->heading) >> 4) * ((step_word >> 16) + 2) * 8;
 
         position->z.v -=
-            ((rcos(effect_state->unk_0E) >> 4) * ((step_word >> 16) + 2)) << 11;
+            ((rcos(effect_state->polar_angle) >> 4) * ((step_word >> 16) + 2)) << 11;
         return effect;
     }
 
@@ -636,7 +636,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         saved_index = effect_index;
         state = NODE_BODY(effect);
         effect->update_callback = &D_80025094;
-        ((Row_81917A70_S_80025270_0 *)effect)->unk_20 = (s32)object;
+        state->owner = object;
         state->launch_delay = (s16) (saved_index * 7);
         state->phase = 0;
         state->timer = 0;

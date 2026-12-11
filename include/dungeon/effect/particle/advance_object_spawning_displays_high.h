@@ -3,6 +3,7 @@
 
 struct ObjectNodeHeader;
 #include "engine/graphics.h"
+#include "shared/sprite_part_command.h"
 #include "shared/dungeon_effect_views.h"
 #include "common.h"
 #include "modules/dungeon_native_abi.h"
@@ -11,10 +12,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte.h"
-typedef struct S_81940800_2 {
-    u8 pad_00[0x46];
-    s16 unk_46;
-} S_81940800_2;
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct Copy12 {
     s32 word[3];
@@ -56,11 +53,13 @@ typedef struct {
 typedef struct PackedSpriteEffectBody {
     u8 pad_00[0x2A];
     s16 remaining;
+    u8 pad_2C[0x46];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } PackedSpriteEffectBody;
 typedef struct {
     u8 bytes[12];
 } __attribute__((packed)) EffectPacked12;
-void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 tint_particle_effect_updated;
 extern PackedVec3 tint_particle_sprite_data;
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner);
@@ -71,7 +70,7 @@ void spawn_lowering_effect_under_parent(struct ObjectNodeHeader *source, s32 sta
 void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused, SpriteFrameState *animation_state);
 void advance_timed_effect_animation(DungeonObject *object, s32 unused, void *handlerContext);
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *object);
-void *create_packed_sprite_effect(void *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
+void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
 /* Work at node +0x20 for advance_actor_tint_particle_sequence. Attachment
  * coordinates are returned by get_sprite_attachment_vector; the previous and
  * midpoint copies seed the particles between successive attachment positions. */

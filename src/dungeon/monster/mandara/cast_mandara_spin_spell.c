@@ -33,7 +33,7 @@ typedef struct {
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
-extern void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
+extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 extern u8 D_8017086C[];
 #include "shared/dungeon_floor.h"

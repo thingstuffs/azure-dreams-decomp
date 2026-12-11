@@ -470,14 +470,14 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
     {
         s32 dispatch_state;
         s32 interp_work;
-        dispatch_state = entity->state;
+        dispatch_state = entity->spell.phase;
         switch (dispatch_state) {
         case 0:
         start_world = primary_actor_record;
         ((PlayerRecord *)start_world)->trail_sprite_source = 0;
         start_world->action_timer = 20;
         linked_effect_chain_count[0] = 6;
-        entity->state++;
+        entity->spell.phase++;
         start_origin = &view_reference_entity;
         {
             Row_819A1654_Blob24 *flag_base = linked_effect_target_sprite_commands;
@@ -488,17 +488,17 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
             *(s16 *)(flag_base + 1) = 1;
         }
     case 1:
-        if ((*entity->header & 0x80) != 0) {
+        if ((*entity->spell.context & 0x80) != 0) {
             u8 *hit_world_page = (u8 *)0x80080000;
             s16 next_state;
             u16 angle;
             hit_world = *(Row_819A1654_World **)(hit_world_page + 0x14A8);
             entity->timer = 33;
             hit_world->fieldA6--;
-            hit_world->fieldA8 = entity->type;
-            next_state = entity->state;
+            hit_world->fieldA8 = entity->spell.spell_id;
+            next_state = entity->spell.phase;
             angle = (*(Row_819A1654_World **)(hit_world_page + 0x14A8))->angle;
-            entity->state = next_state + 1;
+            entity->spell.phase = next_state + 1;
             entity->age = 0;
             entity->point_index = (angle >> 9) & 7;
             break;
@@ -509,7 +509,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
             entity->timer--;
             if (entity->timer <= 0) {
                 entity->timer = 16;
-                entity->state++;
+                entity->spell.phase++;
                 break;
             }
 
@@ -967,7 +967,7 @@ loop_1:
 
         case 3:
             if ((D_80082E94 & 0x8000) != 0 || --entity->timer < 0) {
-                entity->state = 4;
+                entity->spell.phase = 4;
             }
             /* fallthrough */
 

@@ -8,7 +8,7 @@
 #include "dungeon/effect.h"
 
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 
 /* Start the actor action and reset its state when ready, or dispatch the alternate action. */

@@ -396,23 +396,19 @@ void try_apply_attached_actor_status(S_81832FE8_0 *owner) {
     }
 }
 
-typedef struct StructInner {
-    s8 pad0[0x52];
-    u16 child_active_flags;
-} StructInner;
-
-typedef struct StructA0 {
-    StructInner *inner;
-} StructA0;
+/* Body of the shrinking particles the homing spell spawns in its first phases: the spell body that created it. */
+typedef struct HomingShrinkParticle {
+    S_func_81832800_1 *spell;
+} HomingShrinkParticle;
 
 /* Decreases paired state values by 0x80, invokes the state handler, and sets flags. */
-void update_shrinking_effect_sprite(StructA0 *owner, ObjectPosition *unused, SpriteFrameState *state) {
+void update_shrinking_effect_sprite(HomingShrinkParticle *owner, ObjectPosition *unused, SpriteFrameState *state) {
     u16 adjusted_value;
 
     adjusted_value = state->scale_y - 0x80;
     state->scale_y = adjusted_value;
     state->scale_x = adjusted_value;
-    owner->inner->child_active_flags |= 0x8000;
+    owner->spell->unk_52 |= 0x8000;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
         NODE_HEADER(owner)->flags |= NODE_REMOVE;
@@ -420,39 +416,35 @@ void update_shrinking_effect_sprite(StructA0 *owner, ObjectPosition *unused, Spr
     }
 }
 
-typedef struct S_818330F0_1 {
-    void * unk_00;
+/* Body of the brightening particles the homing spell spawns at the target: the spell body that created it and
+ * the point the particle eases toward (the effect's position and the ground height under it). */
+typedef struct HomingBrightenParticle {
+    S_func_81832800_1 *spell;
     u8 pad_04[0x8];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-} S_818330F0_1;   /* arg0 in update_homing_brightening_effect */
-
-typedef struct S_818330F0_3 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_818330F0_3;
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+} HomingBrightenParticle;
 
 
 /* Ease the position toward its target, brighten the primitive, and flag completion. */
-void update_homing_brightening_effect(void *effect_arg, struct ObjectPosition *position_arg, SpriteFrameState *primitive) {
+void update_homing_brightening_effect(HomingBrightenParticle *effect, struct ObjectPosition *position_arg, SpriteFrameState *primitive) {
     ObjectPosition *position = position_arg;
-    S_818330F0_1 *effect = effect_arg;
     s16 target_z;
     s16 current_z;
-    S_818330F0_3 *owner;
+    S_func_81832800_1 *owner;
 
     position->x.w.i = (s16) ((u16) position->x.w.i
-        + ((effect->unk_0C - position->x.w.i) / 12));
+        + ((effect->target_x - position->x.w.i) / 12));
     position->y.w.i = (s16) ((u16) position->y.w.i
-        + ((effect->unk_0E - position->y.w.i) / 12));
-    target_z = effect->unk_10;
+        + ((effect->target_y - position->y.w.i) / 12));
+    target_z = effect->target_z;
     current_z = position->z.w.i;
     position->z.w.i = (s16) ((u16) position->z.w.i + ((target_z
         - current_z) / 10));
     primitive->color.word = (s32) (primitive->color.word
         + 0xC0C0C);
-    owner = effect->unk_00;
+    owner = effect->spell;
     owner->unk_52 = (u16) (owner->unk_52 | 0x8000);
     advance_sprite_animation_and_textures(primitive);
     if ((u8) primitive->color.word >= 0x91U) {

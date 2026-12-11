@@ -18,12 +18,6 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/spell_effect.h"
 
-typedef struct S_func_818DA800_1 {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    s16 unk_50;
-    u16 unk_52;
-} S_func_818DA800_1;
 
 
 typedef struct S_func_818DA800_8 {
@@ -51,10 +45,10 @@ typedef struct S_func_818DA800_9 {
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_18fa800_entry)(S_func_818DA800_1 *, ObjectPosition *) = run_growing_target_effect;
+void (*const dungeon_18fa800_entry)(GrowingTargetSpellBody *, ObjectPosition *) = run_growing_target_effect;
 
 /* Advances a targeted effect through movement, particle spawning, target interaction, and cleanup. */
-void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *motion)
+void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosition *motion)
 {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
@@ -69,11 +63,11 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     s32 tile_coord;
 
     actor = effect_state->spell.caster;
-    timer = effect_state->unk_50;
+    timer = effect_state->ticks_left;
     timer -= 1;
     phase = effect_state->spell.phase;
     actor_data = NODE_HEADER(actor)->sprite;
-    effect_state->unk_50 = timer;
+    effect_state->ticks_left = timer;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
@@ -104,22 +98,22 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     motion->x.w.i = actor_header->position->x.w.i;
     motion->y.w.i = actor_header->position->y.w.i;
     motion->z.w.i = actor_header->position->z.w.i;
-    effect_state->unk_50 = 8;
+    effect_state->ticks_left = 8;
     tile_coord = actor->target_tile_x;
     motion->velocity_x.w.i =
         (tile_coord << 6) - ((u16)motion->x.w.i - 0x20);
     motion->velocity_x.v = motion->velocity_x.v /
-        effect_state->unk_50;
+        effect_state->ticks_left;
     tile_coord = actor->target_tile_y;
     motion->velocity_y.w.i =
         (tile_coord << 6) - ((u16)motion->y.w.i - 0x20);
     motion->velocity_y.v = motion->velocity_y.v /
-        effect_state->unk_50;
+        effect_state->ticks_left;
     motion->velocity_z.w.i = sample_terrain_surface_height(
         (u16)motion->x.w.i, (u16)motion->y.w.i,
         actor_header->position->z.w.i - 0x30) - motion->z.w.i;
     motion->velocity_z.v = motion->velocity_z.v /
-        effect_state->unk_50;
+        effect_state->ticks_left;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     effect_state->spell.phase++;
     break;
@@ -128,7 +122,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    if (effect_state->unk_50 > 0) {
+    if (effect_state->ticks_left > 0) {
         break;
     }
     {
@@ -217,25 +211,25 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
             child_state->unk_10 = duration;
         }
     }
-    effect_state->unk_50 = 10;
+    effect_state->ticks_left = 10;
     effect_state->spell.phase++;
     break;
 
     case 2:
-    if (effect_state->unk_50 > 0) {
+    if (effect_state->ticks_left > 0) {
         break;
     }
     if (actor->target == 0) {
-        effect_state->unk_50 = 8;
+        effect_state->ticks_left = 8;
         effect_state->spell.phase = 5;
         break;
     }
-    effect_state->unk_50 = 20;
+    effect_state->ticks_left = 20;
     effect_state->spell.phase++;
     break;
 
     case 3:
-    if (effect_state->unk_50 > 0) {
+    if (effect_state->ticks_left > 0) {
         break;
     }
     if (actor->target != 0 &&
@@ -246,23 +240,23 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
             current_spell_effect_variant == 0xFF ? 0xFF : 0x10,
             2);
     }
-    effect_state->unk_50 = 10;
+    effect_state->ticks_left = 10;
     effect_state->spell.phase++;
     break;
 
     case 4:
-    if (effect_state->unk_50 > 0) {
+    if (effect_state->ticks_left > 0) {
         break;
     }
-    effect_state->unk_50 = 4;
+    effect_state->ticks_left = 4;
     effect_state->spell.phase++;
     break;
 
     case 5:
-    if ((s16)effect_state->unk_52 & (u16)0x8000) {
-        effect_state->unk_52 &= 0x7FFF;
+    if ((s16)effect_state->child_flags & (u16)0x8000) {
+        effect_state->child_flags &= 0x7FFF;
     } else {
-        if (effect_state->unk_50 <= 0) {
+        if (effect_state->ticks_left <= 0) {
             g_dungeon_status.active_actor = 0;
             NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -273,7 +267,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
 }
 
 typedef struct Unk818DAD38Owner {
-    void *parent_effect;
+    GrowingTargetSpellBody *parent_effect;
     u8 pad4[0x44];
     u16 timer;
     s16 unk4A;
@@ -287,7 +281,7 @@ void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unu
     u16 next_scale;
     u16 *owner_flags;
 
-    owner_flags = (u16 *)((u8 *)owner->parent_effect + 0x52);
+    owner_flags = &owner->parent_effect->child_flags;
     *owner_flags |= 0x8000;
     owner->timer--;
     advance_sprite_animation_and_textures(target);
@@ -326,43 +320,31 @@ void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unu
 }
 
 
-typedef struct S_818DAE84_0 {
-    void * unk_00;
-    u8 pad_04[0x8];
-    s32 unk_0C;
-    s16 unk_10;
-} S_818DAE84_0;   /* arg0 in ramp_progress_value_over_countdown */
-
-typedef struct S_818DAE84_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_818DAE84_1;   /* inner in ramp_progress_value_over_countdown */
-
 /* Updates progress from a countdown and sets completion flags when it expires. */
-void ramp_progress_value_over_countdown(S_818DAE84_0 *state) {
+void ramp_progress_value_over_countdown(GrowingTargetRipple *state) {
     s32 remaining;
     s16 next_remaining;
     s32 progress;
-    S_818DAE84_1 *linked_object;
+    GrowingTargetSpellBody *linked_object;
 
-    linked_object = state->unk_00;
-    linked_object->unk_52 = (u16)(linked_object->unk_52 | 0x8000);
+    linked_object = state->spell;
+    linked_object->child_flags = (u16)(linked_object->child_flags | 0x8000);
 
-    progress = state->unk_0C;
+    progress = state->brightness;
     if (progress < 0x50) {
         progress += 8;
     }
 
-    remaining = state->unk_10;
-    state->unk_0C = progress;
+    remaining = state->ticks_left;
+    state->brightness = progress;
     if (remaining < 9) {
-        state->unk_0C = remaining * 8;
+        state->brightness = remaining * 8;
     }
 
-    next_remaining = (u16)state->unk_10 - 1;
-    state->unk_10 = next_remaining;
+    next_remaining = (u16)state->ticks_left - 1;
+    state->ticks_left = next_remaining;
     if ((next_remaining << 16) <= 0) {
-        ((u16 *)state)[-1] = (u16)(((u16 *)state)[-1] | NODE_REMOVE);
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

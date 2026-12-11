@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
 
 #include "slus.h"
@@ -18,10 +19,10 @@ void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, Objec
     pos->z.v += dz;
     advance_sprite_animation_and_textures(handle);
     advance_sprite_animation_and_textures(handle);
-    timer = *(u16 *)((u8 *)state + 0x32) - 1;
+    timer = (u16)state->ticks_remaining - 1;
     state->ticks_remaining = timer;
     if ((timer << 16) <= 0) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

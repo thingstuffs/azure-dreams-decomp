@@ -63,7 +63,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
         break;
     case ITEM_KIND_EGG:
         player->held_item = selected_item_record_alias.item;
-        begin_target_flagged_action(player, (s32)(unsigned long)position, saved_sprite, actor);
+        begin_target_flagged_action(player, position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:
     case ITEM_KIND_ELEVATOR:

@@ -10,55 +10,14 @@ struct DisplayPositionWords;
 #include "shared/object_flags.h"
 #include "engine/node.h"
 struct ObjectNodeHeader;
-typedef struct ovl_1831370_81811370_S_80026370_0 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831370_81811370_S_80026370_0;
-typedef struct ovl_1831370_81811370_S_80026370_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831370_81811370_S_80026370_1;
-typedef struct ovl_1831370_81811370_S_80026370_2 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} ovl_1831370_81811370_S_80026370_2;
-typedef struct ovl_1831370_818113C0_S_800263C0_0 {
-    u8 pad_00[0xC];
-    s32 * unk_0C;
-} ovl_1831370_818113C0_S_800263C0_0;
-typedef struct {
-    s32 unk0;
-    s32 field4;
-    s32 field8;
-    s32 unkC;
-    s32 field10;
-    s32 pad14[23];
-    s32 field70;
-} ovl_1831370_8181140C_MenuState;
 typedef struct ovl_1831370_81811508_S_80026508_0 {
     u8 pad_00[0x8];
     s32 unk_08;
     u8 pad_0C[0x4];
     s32 unk_10;
     u8 pad_14[0x5C];
-    s32 unk_70;
+    struct ItemMenuPart **unk_70;
 } ovl_1831370_81811508_S_80026508_0;
-typedef struct ovl_1831370_8181154C_S_8002654C_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    s32 unk_14;
-    u8 pad_18[0x58];
-    s32 unk_70;
-} ovl_1831370_8181154C_S_8002654C_0;
-typedef struct {
-    s8 pad_00[0x10];
-    s32 index;
-    s32 field_14;
-    u8 pad_18[0x58];
-    s32 field_70;
-} ovl_1831370_8181161C_Func8181161CData;
 typedef struct {
     u8 unk0;
     s8 unk1;
@@ -87,119 +46,43 @@ typedef struct TextEditorChild {
     DisplayPositionWords part_vector;
     MenuDisplayNode display;
     struct ItemMenuPart **parts;
-    struct ItemMenuPart **part_pool;
+    void *part_pool; /* the parts' pool handle: func_80048EE4 stores it, flag_object_for_removal releases it */
 } TextEditorChild;
 typedef struct S_800491F4 S_800491F4;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} ovl_1831370_818117D8_S_8002E5D8;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} ovl_1831370_818117D8_S_8002E5E8;
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-} ovl_1831370_818117D8_PatchRecord;
-typedef struct {
-    s32 unk0;
-    ovl_1831370_818117D8_PatchRecord *unk4;
-    ovl_1831370_818117D8_S_8002E5E8 *unk8;
-} ovl_1831370_818117D8_Owner;
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} ovl_1831370_81811878_Inner;
-typedef struct {
-    s32 unk0;
-    ovl_1831370_81811878_Inner *unk4;
-} ovl_1831370_81811878_Result;
-typedef struct {
-    s32 index;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 word10;
-    char *text;
-    s32 unk18;
-    s32 unk1C;
-    s32 word20;
-    s32 unk24;
-    s32 unk28;
-    s32 word2C;
-} ovl_1831370_81811878_Source;
-typedef struct {
-    s32 *dst0;
-    s32 **dst4;
-    s32 **dst8;
-    ovl_1831370_81811878_Result *dstC;
-} ovl_1831370_81811878_Destinations;
-typedef struct ovl_1831370_818119A0_S_800269A0_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    char *text;
-    u8 pad_18[0x4];
-    ObjectNodeHeader *unk_1C;
-    u8 pad_20[0x50];
-    s32 unk_70;
-} ovl_1831370_818119A0_S_800269A0_0;
-typedef struct ovl_1831370_81811B44_S_80026B44_0 {
-    u8 pad_00[0xC];
-    void ** unk_0C;
-} ovl_1831370_81811B44_S_80026B44_0;
-typedef struct {
-    u8 pad[0x70];
-    void *field_70;
-    void *field_74;
-} ovl_1831370_81811B94_CleanupData;
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
-s32 func_8004DC14();
+void *func_8004DC14(char *text, s32 glyph_style);
 extern s16 SD_Call(s32);
-extern s32 memset(); /* Unprototyped: the text editor passes the buffer address as an integer field. */
+void *memset(void *dest, s32 value, s32 size);
 #include "engine/text.h"
-extern void strcpy(s32, s32);
+char *strcpy(char *destination, const char *source);
 extern s32 text_editor_packet_payload;
 extern u8 menu_selection_chain_indices[5];
 
-extern s32 text_editor_window_record_lists[2];
+extern void *text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];
-void position_text_editor_cursor(ovl_1831370_81811370_S_80026370_0 *object, s32 index);
+void position_text_editor_cursor(struct ItemMenuPart **parts, s32 index);
 s32 wrap_text_editor_selection(s32 input_value, s32 target, s32 lookup_index);
-void rebuild_label_glyphs(ovl_1831370_818113C0_S_800263C0_0 *object, M2C_UNK source);
-void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu);
+void rebuild_label_glyphs(struct ItemMenuPart **parts, char *text);
+void update_menu_selection_from_input(TextEditorChild *menu);
 void move_text_editor_selection_back(s32 object_addr);
 void clear_object_buffer_and_state(void *objectAddress);
-void step_menu_open_animation(ovl_1831370_8181140C_MenuState *step);
+void step_menu_open_animation(TextEditorChild *step);
 void *initialize_variant_packet(ovl_1831370_81811708_Packet *packet, s32 variant);
 void set_descriptor_fields_and_flag(void *descriptor);
 S_800491F4 *build_menu_selection_chain(S_800491F4 **value);
-void copy_display_defaults_to_menu_parts(void *unused, ovl_1831370_818117D8_Owner *owner, ovl_1831370_818117D8_S_8002E5D8 *patch_data,
-                   ovl_1831370_818117D8_S_8002E5E8 *aux_data);
-void initialize_object_destination_fields(ovl_1831370_81811878_Source *src, ovl_1831370_81811878_Destinations *dst);
-void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, char *text);
+void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
+                   DisplayPositionWords *aux_data);
+void initialize_object_destination_fields(TextEditorChild *child, struct ItemMenuPart **parts);
+void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
 void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text);
-s32 allocate_menu_part_handle(void *object);
-void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner);
+s32 allocate_menu_part_handle(TextEditorChild *child);
+void release_menu_part_handle(struct ItemMenuPart **parts);
 void remove_selection_child_object(ObjectNodeHeader *object);
-void update_text_editor_selection(ovl_1831370_8181140C_MenuState *menu);
+void update_text_editor_selection(TextEditorChild *menu);
 #endif

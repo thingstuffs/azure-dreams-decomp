@@ -12,7 +12,7 @@ struct ObjectNodeHeader;
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(void);
-extern void set_or_clear_actor_status_slot();
+s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 
 extern void func_8016AE9C(void);
 extern void func_8016EED8(void);

@@ -18,8 +18,7 @@ enum DeploymentOverlayState {
 };
 
 /* Updates an object's scale and brightness through its transition modes. */
-void update_familiar_deployment_overlay(void *object_data, ObjectPosition *unused, SpriteFrameState *sprite_data) {
-    FamiliarDeploymentOverlayBody *body = object_data;
+void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused, SpriteFrameState *sprite_data) {
     SpriteFrameState *sprite = sprite_data;
     s16 mode;
     u16 grow_ticks;

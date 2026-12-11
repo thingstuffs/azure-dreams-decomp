@@ -15,7 +15,7 @@
 #include "dungeon/data.h"
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
-void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, EntityRec *model) {
+void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     s16 ticks_left;
     s32 coord_or_ticks;
     s32 motion_value;
@@ -42,12 +42,12 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 }
                 motion->velocity_z.v = motion_value;
             }
-            process_unflagged_linked_entries_alt((ObjectNodeHeader *)model->unk_5C);
-            process_unflagged_linked_entries((ObjectNodeHeader *)model->unk_5C);
+            process_unflagged_linked_entries_alt(stats_actor->next_actor_header);
+            process_unflagged_linked_entries(stats_actor->next_actor_header);
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
             sprite->frameTable = player_height_step_frames;
-            set_sprite_animation_frame(sprite, player_height_step_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100) >> 9) & 7], 0, 1);
+            set_sprite_animation_frame(sprite, player_height_step_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7], 0, 1);
             actor->action_phase = (u8) (actor->action_phase
                 + 1);
             play_sound_if_enabled(0x50A);
@@ -88,14 +88,14 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if ((u8) actor->action_phase >= 0xAU) {
                 sprite->frameTable = player_landing_frame_set;
-                set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7],
                     0, 1);
                 actor->action_phase =
                     (u8) (actor->action_phase + 1);
                 g_dungeon_status.movement_frames_left = 1;
                 return;
             }
-            if ((collect_ground_item(actor, motion, sprite, model) << 0x10) > 0) {
+            if ((collect_ground_item(actor, motion, sprite, stats_actor) << 0x10) > 0) {
                 actor->unk_8C.handler = handle_player_input;
             }
             return;
@@ -104,7 +104,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
     case 12:
         if (sprite->flags & 0x6000) {
             g_dungeon_status.movement_frames_left = 0;
-            if ((collect_ground_item(actor, motion, sprite, model) << 0x10) > 0) {
+            if ((collect_ground_item(actor, motion, sprite, stats_actor) << 0x10) > 0) {
                 actor->unk_8C.handler = handle_player_input;
             }
             return;

@@ -1,33 +1,27 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
+#include "shared/object_node.h"
 
-typedef struct Entry {
-    u8 pad00[6];
-    s16 depth_bias;
-    void *position;
-    struct Entry *sprite;
-    u8 pad10[4];
-    u16 flags;
-} Entry;
+extern void render_actor_sprite_parts(void *unused, void *position, SpriteFrameState *sprite, s16 depth_bias);
 
-extern void render_actor_sprite_parts(void *unused, void *position, Entry *sprite, s16 depth_bias);
-
-/* Processes unflagged entries while following the state chain. */
-s32 render_actor_part_chain(void *state_base, ObjectPosition *entry_data, Entry *entry)
+/* Draw callback: draws the sprite parts of every unflagged sprite on this callback's registration chain,
+ * starting at the body the dispatcher passes and following each node header's chain_next. */
+s32 render_actor_part_chain(void *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    void *state = state_base;
+    void *state = body;
+    ObjectNodeHeader *node;
 
     for (;;) {
-        if (!(entry->flags & 0x80)) {
-            render_actor_sprite_parts(state, entry_data, entry, entry->depth_bias);
+        if (!(sprite->flags & 0x80)) {
+            render_actor_sprite_parts(state, position, sprite, sprite->depth_bias);
         }
-        entry = *(Entry **)((u8 *)state - 8);
-        if (entry == 0) {
+        node = NODE_HEADER(state)->chain_next;
+        if (node == 0) {
             break;
         }
-        state = (u8 *)entry + 0x20;
-        entry_data = entry->position;
-        entry = entry->sprite;
+        state = NODE_BODY(node);
+        position = node->position;
+        sprite = node->sprite;
     }
     return 0;
 }

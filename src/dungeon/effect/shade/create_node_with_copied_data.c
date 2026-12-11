@@ -12,9 +12,6 @@ typedef struct S_818C2E40_1 {
     s8 unk_0A;
 } S_818C2E40_1;   /* fields in func_818C2E40 */
 
-typedef struct {
-    s32 word[6];
-} Copy24;
 
 
 /* Allocate and initialize a node with the supplied value and 24 bytes of data. */
@@ -42,7 +39,7 @@ void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data)
         display->scale_x = 0x1000;
 
         node_data = node->position;
-        *(Copy24 *)node_data = *(Copy24 *)initial_data;
+        *node_data = *initial_data;
         return node;
     }
     return 0;

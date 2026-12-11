@@ -2,32 +2,15 @@
 #include "common.h"
 #include "dungeon/effect/mesh.h"
 
-typedef struct ObjSub {
-    s32 arg;
-    s32 x0;
-    s32 y0;
-    s32 z0;
-    u8 pad10[0xC];
-    s32 x1;
-    s32 y1;
-    s32 z1;
-    u8 pad28[0xC];
-    MeshEffectOrigin origin;
-    s32 step_x;
-    s32 step_y;
-    s32 step_z;
-    s16 phase;
-    s16 elapsed_ticks;
-} ObjSub;
 
 extern s16 get_surface_height_at_record(void *);
 extern s32 queue_shaded_line_chain(); /* Called with the node alone. */
 
 /* Creates an object with height-adjusted endpoints and movement increments for 12 steps. */
-void create_interpolated_line_effect(s32 object_arg, ObjectPosition *start_pos, ObjectPosition *end_pos)
+void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos)
 {
     ObjectNodeHeader *obj;
-    ObjSub *motion;
+    InterpolatedLineBody *motion;
     s32 end_z;
     s32 start_z;
     s32 step_z;
@@ -38,7 +21,7 @@ void create_interpolated_line_effect(s32 object_arg, ObjectPosition *start_pos, 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         motion = NODE_BODY(obj);
-        motion->arg = object_arg;
+        motion->spell = spell;
         obj->update_callback = D_80025940;
         motion->phase = 0;
         motion->elapsed_ticks = 0;

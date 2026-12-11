@@ -5,10 +5,9 @@
 
 
 /* Waits, then fades the color channels toward 0x80 and flags completion. */
-void fade_color_toward_half_and_complete(void *effect_arg, s32 unused, SpriteFrameState *color_arg)
+void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *color_arg)
 {
     SpriteFrameState *color = color_arg;
-    PositionedGraphicEffectBody *effect = effect_arg;
     s16 phase;
     s32 frames_left;
     s32 intensity;

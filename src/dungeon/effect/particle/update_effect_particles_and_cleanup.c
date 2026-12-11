@@ -42,7 +42,7 @@ typedef union {
 #include "dungeon/effect/sprite_callbacks_api.h"
 #include "dungeon/actor/value_adjustment.h"
 #include "engine/node/registration.h"
-void draw_transformed_sprite_with_clip_rect(); /* extern */
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern Packed8 D_80024028;
 extern Packed32 particle_cleanup_direction_steps;
 extern M2C_UNK D_800245EC;
@@ -64,15 +64,6 @@ extern Packed12 particle_cleanup_main_sprite_command;
 
 
 
-typedef struct S_818FF710_32 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_818FF710_32;
-
-typedef struct S_818FF710_33 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_818FF710_33;
 
 /* Callback work at node +0x20. Flight duration controls the color ramp;
  * the source bytes at +0x96 are copied as an unaligned 12-byte block. */
@@ -242,7 +233,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
         effect->initial_ticks = (s16) (s8) (u8) effect->flight_ticks;
         effect->ticks_squared = (s16) ((s8) flight_ticks * (s8) flight_ticks);
-        create_owner_linked_mirrored_sprite(effect, motion, sprite);
+        create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
     case 2:
         launch_particle = 0;
@@ -300,7 +291,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 motion->x.w.i = (u16) target_pos_or_step->x.w.i;
                 motion->y.w.i = (u16) target_pos_or_step->y.w.i;
                 motion->z.w.i = (u16) effect->target_height;
-                create_owner_linked_mirrored_sprite(effect, motion, sprite);
+                create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
                 return;
             }
             effect->spell.phase = 8;
@@ -308,13 +299,13 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
             sprite->color.c.r = 0;
-            create_owner_linked_mirrored_sprite(effect, motion, sprite);
+            create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
             return;
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        create_owner_linked_mirrored_sprite(effect, motion, sprite);
+        create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
     case 3:
     {
@@ -335,7 +326,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if ((u32) (hit_angle & 0xFFFF) >= 0x1001U) {
             sprite->angle_z = (u16) (old_hit_angle - 0xE70);
         }
-        create_owner_linked_mirrored_sprite(effect, motion, sprite);
+        create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         hit_tick = effect->timer + 1;
         effect->timer = hit_tick;
         if ((s16) hit_tick == 1) {
@@ -400,9 +391,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->color.c.b = 0x80;
             first_sprite->color.c.g = 0x80;
             first_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)first_object + 0x40)) = particle_cleanup_still_child_command;
-            first_sprite->source = (((void *)first_object) + 0x40);
-            ((S_818FF710_32 *)(first_sprite->source))->unk_04 = GetTPage(2, 2, 0x340, 0x154);
+            (*(Packed12 *)&child_effect->part) = particle_cleanup_still_child_command;
+            first_sprite->source = &child_effect->part;
+            ((SpritePartTexture *)first_sprite->source)->tpage = GetTPage(2, 2, 0x340, 0x154);
         }
         second_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(second_object);
@@ -432,9 +423,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)second_object + 0x40)) = particle_cleanup_bobbing_child_command;
-            second_sprite->source = (((void *)second_object) + 0x40);
-            ((S_818FF710_33 *)(second_sprite->source))->unk_04 = GetTPage(2, 1, 0x340, 0x1A8);
+            (*(Packed12 *)&child_effect->part) = particle_cleanup_bobbing_child_command;
+            second_sprite->source = &child_effect->part;
+            ((SpritePartTexture *)second_sprite->source)->tpage = GetTPage(2, 1, 0x340, 0x1A8);
         }
         third_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(third_object);
@@ -464,8 +455,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.r = 0x80;
             second_sprite->scale_y = 0;
             second_sprite->scale_x = 0;
-            (*(Packed12 *)((u8 *)third_object + 0x40)) = particle_cleanup_animated_child_command;
-            second_sprite->source = (((void *)third_object) + 0x40);
+            (*(Packed12 *)&child_effect->part) = particle_cleanup_animated_child_command;
+            second_sprite->source = &child_effect->part;
         }
         fourth_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(fourth_object);
@@ -502,8 +493,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)fourth_object + 0x40)) = particle_cleanup_tiled_fade_command;
-            second_sprite->source = (((void *)fourth_object) + 0x40);
+            (*(Packed12 *)&child_effect->part) = particle_cleanup_tiled_fade_command;
+            second_sprite->source = &child_effect->part;
         }
         spawn_tick = (s16) effect->timer;
         if (spawn_tick != impact_tick) {
@@ -541,7 +532,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             sprite->color.c.g = (s8) (((0x64 - (s16) effect->timer) << 7) / 20);
             sprite->color.c.b = (s8) (((0x64 - (s16) effect->timer) << 7) / 20);
         }
-        create_owner_linked_mirrored_sprite(effect, motion, sprite);
+        create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         if ((s16) effect->timer < 0x64) {
             return;
         }

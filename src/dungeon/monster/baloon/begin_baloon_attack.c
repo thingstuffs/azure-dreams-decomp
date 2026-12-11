@@ -14,7 +14,7 @@
 
 typedef struct Ent Ent;
 
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /*
  * Claims an action slot for Baloon, selects directional attack frames, consumes a pending turn,

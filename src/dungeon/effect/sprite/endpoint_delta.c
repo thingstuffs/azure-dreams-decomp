@@ -47,23 +47,6 @@ typedef struct S_800247D4_2 {
     u16 unk_12;
 } S_800247D4_2;   /* packet in draw_animated_shaded_lines */
 
-typedef struct S_800247D4_3 {
-    u8 pad_00[0x10];
-    s16 unk_10;
-    u8 pad_12[0x28];
-    u16 unk_3A;
-    u8 pad_3C[0x2];
-    u16 unk_3E;
-    u8 pad_40[0x2];
-    u16 unk_42;
-    u8 pad_44[0xE];
-    u16 unk_52;
-    u8 pad_54[0x2];
-    u16 unk_56;
-    u8 pad_58[0x2];
-    u16 unk_5A;
-} S_800247D4_3;   /* arg in draw_animated_shaded_lines */
-
 typedef struct S_800247D4_4 {
     u32 unk_00;
 } S_800247D4_4;   /* Ordering-table word read through bucket_addr in draw_animated_shaded_lines. */
@@ -75,9 +58,8 @@ static __inline__ s32 endpoint_delta(u16 end, u16 start)
 }
 
 /* Draw eight shaded lines with animated endpoints and insert them into the ordering table. */
-s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_render_data)
+s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_render_data)
 {
-    S_800247D4_3 *effect = effect_data;
     GpuContext *initial_render_ctx = g_game_work.draw_buffer;
     GpuContext *render_ctx;
     GameWork *ctx_ref = &g_game_work;
@@ -120,18 +102,18 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
         packet->unk_00.at03.v = 4;
         packet->unk_07 = 0x50;
 
-        scratch->unk_64 = effect->unk_3A;
-        scratch->unk_66 = effect->unk_3E;
-        scratch->unk_68 = effect->unk_42;
+        scratch->unk_64 = effect->saved.x.w.i;
+        scratch->unk_66 = effect->saved.y.w.i;
+        scratch->unk_68 = effect->saved.z.w.i;
 
         angle = (radial_step % 8) << 9;
         scratch->unk_6C =
-            effect->unk_52 + ((rsin(angle) * 2) >> 8);
+            effect->target[0].w.i + ((rsin(angle) * 2) >> 8);
         scratch->unk_6E =
-            effect->unk_56 + ((rcos(angle) * 2) >> 8);
-        scratch->unk_70 = effect->unk_5A;
+            effect->target[1].w.i + ((rcos(angle) * 2) >> 8);
+        scratch->unk_70 = effect->target[2].w.i;
 
-        stage_index = effect->unk_10 - 1;
+        stage_index = effect->timer - 1;
         switch (stage_index) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6:
         {
@@ -143,7 +125,7 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
             fixed_delta &= delta_mask;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 + 1;
+            fixed_delta *= effect->timer + 1;
 
             offset_or_depth = fixed_delta >> 16;
             end_or_blue = scratch->unk_6E;
@@ -154,7 +136,7 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             start_or_fade += offset_or_depth;
             scratch->unk_6C = start_or_fade;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 + 1;
+            fixed_delta *= effect->timer + 1;
 
             offset_or_depth = fixed_delta >> 16;
             end_or_blue = scratch->unk_70;
@@ -165,11 +147,11 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             y_or_blue += offset_or_depth;
             scratch->unk_6E = y_or_blue;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 + 1;
+            fixed_delta *= effect->timer + 1;
             start_or_fade += fixed_delta >> 16;
             scratch->unk_70 = start_or_fade;
 
-            start_or_fade = effect->unk_10;
+            start_or_fade = effect->timer;
             {
                 s32 red_offset =
                     (start_or_fade + 1) * red_scale;
@@ -209,7 +191,7 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
             fixed_delta &= delta_mask;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 - 7;
+            fixed_delta *= effect->timer - 7;
 
             offset_or_depth = fixed_delta >> 16;
             end_or_blue = scratch->unk_6E;
@@ -220,7 +202,7 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             start_or_fade += offset_or_depth;
             scratch->unk_64 = start_or_fade;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 - 7;
+            fixed_delta *= effect->timer - 7;
 
             offset_or_depth = fixed_delta >> 16;
             end_or_blue = scratch->unk_70;
@@ -231,11 +213,11 @@ s32 draw_animated_shaded_lines(void *effect_data, SpriteFrameState *unused_rende
             y_or_blue += offset_or_depth;
             scratch->unk_66 = y_or_blue;
             fixed_delta >>= 3;
-            fixed_delta *= effect->unk_10 - 7;
+            fixed_delta *= effect->timer - 7;
             start_or_fade += fixed_delta >> 16;
             scratch->unk_68 = start_or_fade;
 
-            start_or_fade = effect->unk_10;
+            start_or_fade = effect->timer;
             color_step = start_or_fade - 7;
             {
                 s32 red_offset =

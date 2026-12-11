@@ -17,16 +17,6 @@
 
 
 
-typedef struct {
-    SpellEffectHeader spell;
-    u8 pad0C[2];
-    u16 angle;
-    u16 counter;
-    u8 pad12[2];
-    void *object;
-    s16 timer;
-    s16 flag;
-} State81978428;
 
 typedef struct {
     s16 pad0;
@@ -49,9 +39,9 @@ extern s16 get_surface_height_at_record(void *);
 extern void func_80025508(void *, void *);
 
 /* Advances the object effect through placement, animation, and cleanup states. */
-void update_placed_effect_animation(State81978428 *state, ObjectPosition *position_out)
+void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition *position_out)
 {
-    State81978428 *self = state;
+    PlacedEffectSpellBody *self = state;
     ObjectPosition *position = position_out;
     ObjectPosition *target_pos;
     s32 step_count;
@@ -275,7 +265,7 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
                 }
             }
         }
-        if (self->flag != 0) {
+        if (self->line_activity != 0) {
             self->spell.phase++;
             break;
         }
@@ -286,7 +276,7 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
         return;
 
     case 5:
-        if (self->flag != 0) {
+        if (self->line_activity != 0) {
             break;
         }
 
@@ -296,5 +286,5 @@ void update_placed_effect_animation(State81978428 *state, ObjectPosition *positi
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    self->flag = 0;
+    self->line_activity = 0;
 }

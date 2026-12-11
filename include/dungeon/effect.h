@@ -128,7 +128,8 @@ struct OrbitRingSpell;
 struct ObjectPosition;
 void update_orbit_ring_spell(struct OrbitRingSpell *spell, struct ObjectPosition *motion, SpriteFrameState *sprite);
 /* The callback at 0x80024714 reads only its first argument. */
-s32 draw_rippled_screen_strips(void *entry);
+struct GrowingTargetRipple;
+s32 draw_rippled_screen_strips(struct GrowingTargetRipple *arg);
 
 /* Scratch work used to project both ends of a shaded spell line. */
 typedef struct ShadedSpellLineScratch {

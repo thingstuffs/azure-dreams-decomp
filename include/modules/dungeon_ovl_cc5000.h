@@ -43,15 +43,7 @@ typedef struct {
     ActorRecord *actor;
 } CL_CC5000_8017087C_Body;
 
-/* Body of the grow-then-shrink effect: phase 0 grows and brightens, 1 sets the fade state, 2 shrinks and fades;
- * the node is removed when the timer reaches zero. */
-typedef struct ExpandShrinkEffectBody {
-    u8 pad_00[0x1C];
-    s16 phase;
-    u8 pad_1E[0x6];
-    s16 timer;
-    s16 duration;
-} ExpandShrinkEffectBody;
+#include "dungeon/monster/block/expand_shrink_effect.h"
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -367,7 +359,7 @@ extern void unlink_entity_node(struct EntityLinkNode *node);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_movement_clearance_and_height(s16,void *,void *,s32);
-extern void prepare_directional_attack(void *, void *, s16, s32, s32);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/item.h"
@@ -380,7 +372,7 @@ extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
-extern void set_or_clear_actor_status_slot(void *, s32, s32);
+s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 extern void update_actor_status_and_mp(void *);
 struct ObjectNodeHeader;

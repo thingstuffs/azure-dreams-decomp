@@ -18,21 +18,21 @@ void (*const dungeon_18b2800_entry)(B22_81893474_EffectState *, ObjectPosition *
 #include "shared/object_flags.h"
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
-void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPosition *motion, SpriteFrameState *aux) {
+void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *aux) {
     s16 timer;
 
-    entity->link->counter++;
+    spin->spell->field_14++;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    if (entity->timer < 8) {
+    if (spin->timer < 8) {
         motion->velocity_z.v *= 2;
     }
     motion->z.v += motion->velocity_z.v;
     aux->angle_z += 0x300;
-    timer = (u16)entity->timer + 1;
-    entity->timer = timer;
-    if (entity->limit < timer) {
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
+    timer = (u16)spin->timer + 1;
+    spin->timer = timer;
+    if (spin->limit < timer) {
+        NODE_HEADER(spin)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -45,7 +45,7 @@ void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPositio
 void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value)
 {
     ObjectNodeHeader *obj;
-    B22_818928F8_S_818928F8_0 *state;
+    AcceleratingSpinSpriteBody *state;
     SpriteFrameState *sprite;
     ObjectPosition *dst_data;
     s32 random_rotation;
@@ -54,9 +54,9 @@ void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, O
     if (obj != 0) {
         obj->update_callback = advance_accelerating_spin_effect;
         state = NODE_BODY(obj);
-        state->unk_0C = context;
-        state->unk_10 = 0;
-        state->unk_12 = state_value;
+        state->spell = context;
+        state->timer = 0;
+        state->limit = state_value;
 
         sprite = obj->sprite;
         sprite->color.c.b = 0x80;

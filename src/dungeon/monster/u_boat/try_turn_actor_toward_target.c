@@ -10,7 +10,7 @@
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/effect.h"
 
-struct Ent *prepare_directional_attack(void *, void *, s16, s32, void *);
+ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 extern u8 resident_globals_page[];
 
 

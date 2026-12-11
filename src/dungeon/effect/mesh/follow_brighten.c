@@ -13,16 +13,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 
-typedef struct ovl_18d0850_818B1664_Motion {
-    Fixed1616 x;
-    Fixed1616 y;
-    Fixed1616 z;
-    Fixed1616 dx;
-    Fixed1616 dy;
-    Fixed1616 dz;
-} ovl_18d0850_818B1664_Motion;
-
-void (*const dungeon_ovl_18d0850_entry)(ovl_18d0850_818B1664_State *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_radial_effect_toward_target;
+void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_radial_effect_toward_target;
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
@@ -84,7 +75,7 @@ void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition
 }
 
 /* Creates a gray sprite at the supplied coordinates and links its update counter to the owner. */
-ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *source) {
+ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *source) {
     ObjectNodeHeader *obj = allocate_flagged_object_node(530);
     OwnerCounterSpriteBody *effect;
     SpriteFrameState *sub;
@@ -94,7 +85,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State 
     if (obj != 0) {
         obj->update_callback = advance_owner_effect_counter;
         sub = obj->sprite;
-        effect = (OwnerCounterSpriteBody *)NODE_BODY(obj);
+        effect = NODE_BODY(obj);
         effect->owner = owner;
         sub->color.c.b = 128;
         sub->color.c.g = 128;
@@ -125,7 +116,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State 
 void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object) {
     s32 angle;
     s16 height_offset;
-    ovl_18d0850_818B1664_State *owner;
+    RadialTargetSpellBody *owner;
 
     owner = state->owner;
     owner->child_updates++;
@@ -146,7 +137,7 @@ void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPo
 }
 
 /* Creates a black sprite at a random radial offset, saving its origin and a randomized vertical step. */
-ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ObjectPosition *origin, s16 motion, s16 frame) {
+ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame) {
     RadialHeightSpriteBody *state;
     unsigned long node_word;
     u16 position_z;
@@ -323,7 +314,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
 }
 
 /* Builds a circle lookup table and draws up to eight shaded rings at the saved height offsets. */
-s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectPosition *height_ref, SpriteFrameState *context) {
+s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *height_ref, SpriteFrameState *context) {
     s32 trig_table[34];
     s32 *trig_buffer;
     s32 *trig_cursor;
@@ -352,7 +343,7 @@ s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectP
         trig_cursor--;
     } while (--table_index >= 0);
 
-    segment_count = (s32)(source->unk_16 << 0x10) >> 0x12;
+    segment_count = (s32)((u16)source->timer2 << 0x10) >> 0x12;
     segment_limit = 8;
     if (segment_count < 9) {
         segment_limit = segment_count;
@@ -362,7 +353,7 @@ s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectP
     if (segment_limit > 0) {
         height_cursor = source;
         do {
-            phase = source->unk_10 - segment_index;
+            phase = source->timer - segment_index;
             biased_phase = phase;
             angle = (rsin((phase - ((biased_phase / 16) * 0x10)) << 9) >> 9) + 0x20;
             rcos(segment_index << 9);
@@ -381,7 +372,7 @@ s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectP
 
 /* Builds a circle lookup table and draws eight shaded rings with phase-dependent radii and saved
    height offsets. */
-s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectPosition *target, SpriteFrameState *context) {
+s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *target, SpriteFrameState *context) {
     s32 circle_values[34];
     s32 *circle_entry;
     register s32 *circle_table;
@@ -410,7 +401,7 @@ s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectP
     entry_index = 0;
     offset_cursor = source;
     do {
-        phase = source->unk_10 - entry_index;
+        phase = source->timer - entry_index;
         phase_bias = phase;
         radius = (rsin((phase - ((phase_bias / 16) * 0x10)) << 9) >> 9) + 0x20;
         rcos(entry_index << 0xA);
@@ -426,7 +417,7 @@ s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectP
 
 /* Draws the remaining shaded rings after the current segment index using phase-dependent radii and
    height offsets. */
-s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, ObjectPosition *target, SpriteFrameState *context) {
+s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *target, SpriteFrameState *context) {
     void *effect_arg;
     s32 wave_table[34];
     s32 *table_ptr;
@@ -452,11 +443,11 @@ s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, Objec
         ((ovl_18d0850_818B1484_S_818B1484_0 *)sample_ptr)->unk_44 = (s32) (rcos(sample_angle) >> 4);
         sample_ptr--;
     } while (--sample_index >= 0);
-    entry_index = ((s32) (effect->unk_16 << 0x10) >> 0x12) + 1;
+    entry_index = ((s32) ((u16)effect->timer2 << 0x10) >> 0x12) + 1;
     if (entry_index < 8) {
         entry_ptr = (void *) ((entry_index << 1) + (unsigned long)effect);
         do {
-            phase = effect->unk_10 - entry_index;
+            phase = effect->timer - entry_index;
             phase_rounded = phase;
             entry_scale = (rsin((phase - ((phase_rounded / 16) * 0x10)) << 9) >> 9) + 0x20;
             rcos(entry_index << 9);
@@ -477,9 +468,9 @@ s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, Objec
  * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
  * remaining-ring drawer; other states do nothing, and the result is always zero.
  */
-s32 dispatch_effect_state_handler(void *state_ptr, ObjectPosition *second_ptr, SpriteFrameState *third_ptr)
+s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *second_ptr, SpriteFrameState *third_ptr)
 {
-    switch (((ovl_18d0850_818B15F4_Func818B15F4Arg *)state_ptr)->state) {
+    switch (state_ptr->spell.phase) {
     case 0:
     case 1:
     case 2:
@@ -501,7 +492,7 @@ s32 dispatch_effect_state_handler(void *state_ptr, ObjectPosition *second_ptr, S
 }
 
 /* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
-void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info)
+void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info)
 {
     ovl_18d0850_818B1664_WorkFrame work;
     u16 saved_y;
@@ -540,11 +531,11 @@ void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, O
     s16 grid_y;
     u16 final_x;
 
-    ovl_18d0850_818B1664_Motion *cleanup_base;
+    ObjectPosition *cleanup_base;
 
     index = 7;
     angle_update = (u8 *)state_arg + 14;
-    entity = state_arg->entity;
+    entity = state_arg->spell.caster;
 loop_0:
     {
         angle_raw = *(u16 *)(angle_update + 26) + (u16)state_arg->angleStep;
@@ -565,7 +556,7 @@ loop_0:
         timer_value++;
         state_arg->timer = timer_value;
         timer_value = (u16)state_arg->timer2;
-        dispatch_state = state_arg->state;
+        dispatch_state = state_arg->spell.phase;
         timer_value++;
         state_arg->timer2 = timer_value;
     }
@@ -575,7 +566,7 @@ loop_0:
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         state_arg->angleStep = 4;
-        state_arg->state++;
+        state_arg->spell.phase++;
         index = 7;
         angle_clear = (u8 *)state_arg + 14;
         do {
@@ -621,13 +612,13 @@ loop_0:
             register_node(NODE_HEADER(state_arg), dispatch_effect_state_handler);
             state_arg->flags |= 1;
         }
-        if (!(state_arg->resource->flags & 0x80)) {
+        if (!(*state_arg->spell.context & 0x80)) {
             break;
         }
 
         index = 0;
         if (entity->target != 0) {
-            cleanup_base = (ovl_18d0850_818B1664_Motion *)NODE_HEADER(entity->target)->position;
+            cleanup_base = NODE_HEADER(entity->target)->position;
 
             color = motion_arg->x.w.i;
             work.distance[0] = abs(cleanup_base->x.w.i - color);
@@ -669,7 +660,7 @@ loop_0:
                     (cleanup_base->z.w.i - motion_arg->z.w.i) /
                     state_arg->duration;
             }
-            next_state = (u16)state_arg->state + 1;
+            next_state = (u16)state_arg->spell.phase + 1;
             goto reset_state;
         }
 
@@ -742,7 +733,7 @@ loop_0:
         motion_arg->velocity_x.v = (((ObjectPosition *)target)->x.v - motion_arg->x.v) / state_arg->duration;
         motion_arg->velocity_y.v = (((ObjectPosition *)target)->y.v - motion_arg->y.v) / state_arg->duration;
         motion_arg->velocity_z.v = (((ObjectPosition *)target)->z.v - motion_arg->z.v) / state_arg->duration;
-        state_arg->state = 8;
+        state_arg->spell.phase = 8;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         break;
@@ -764,8 +755,8 @@ loop_0:
         }
         state_arg->timer = 0;
         state_arg->timer2 = 0;
-        state_arg->state++;
-        cleanup_base = (ovl_18d0850_818B1664_Motion *)NODE_HEADER(entity->target)->position;
+        state_arg->spell.phase++;
+        cleanup_base = NODE_HEADER(entity->target)->position;
         motion_arg->x.w.i = cleanup_base->x.w.i;
         motion_arg->y.w.i = cleanup_base->y.w.i;
         if (entity->target->flags1C & 0x40000) {
@@ -817,10 +808,10 @@ create_loop:
         if (state_arg->timer2 < 32) {
             break;
         }
-        next_state = (u16)state_arg->state;
+        next_state = (u16)state_arg->spell.phase;
         state_arg->timer2 = 0;
         next_state++;
-        state_arg->state = next_state;
+        state_arg->spell.phase = next_state;
         break;
     }
 
@@ -828,10 +819,10 @@ create_loop:
         if (state_arg->timer2 < 32) {
             break;
         }
-        next_state = (u16)state_arg->state;
+        next_state = (u16)state_arg->spell.phase;
         state_arg->timer2 = 0;
         next_state++;
-        state_arg->state = next_state;
+        state_arg->spell.phase = next_state;
         break;
 
     case 6:
@@ -854,14 +845,14 @@ create_loop:
         if (state_arg->timer2 < 32) {
             break;
         }
-        apply_random_actor_value_gain(entity->target, state_arg->id, entity);
+        apply_random_actor_value_gain(entity->target, state_arg->spell.variant, entity);
         index = 9;
         /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         cleanup_base = (void *)0x80080000;
-        next_state = (u16)state_arg->state;
+        next_state = (u16)state_arg->spell.phase;
         state_arg->timer2 = 0;
         next_state++;
-        state_arg->state = next_state;
+        state_arg->spell.phase = next_state;
         do {
             cleanup_effect = state_arg->effects[index];
             if (cleanup_effect != 0) {
@@ -898,11 +889,11 @@ create_loop:
         }
 
 increment_reset:
-        next_state = (u16)state_arg->state;
+        next_state = (u16)state_arg->spell.phase;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         next_state++;
-        state_arg->state = next_state;
+        state_arg->spell.phase = next_state;
         break;
 
     case 9:
@@ -911,7 +902,7 @@ increment_reset:
         }
         next_state = 7;
 reset_state:
-        state_arg->state = next_state;
+        state_arg->spell.phase = next_state;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
 

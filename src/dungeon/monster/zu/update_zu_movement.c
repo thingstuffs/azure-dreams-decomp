@@ -889,7 +889,6 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 
-extern struct Ent *prepare_directional_attack();
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 
 /* Checks whether the actor can transition and starts its directional effect. */
@@ -950,7 +949,6 @@ s32 try_begin_zu_directional_action(ActorRecord *action_state, ObjectPosition *m
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 
-struct Ent *prepare_directional_attack();
 s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 /* Initialize action state and directional animation when the entity status permits. */
 void begin_zu_action(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *entity) {

@@ -11,7 +11,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_19b4800_entry)(struct TransitionState *, void *, void *) = update_palette_particle_transition;
+void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, void *, void *) = update_palette_particle_transition;
 const RectTable linked_particle_texture_rects = {{
  {0x340,0x140,0x40,0x40}, {0x340,0x180,0x40,0x40},
  {0x340,0x1C0,0x40,0x40}, {0x380,0x100,0x40,0x40},
@@ -25,10 +25,6 @@ const RectTable linked_particle_texture_rects = {{
 
 
 
-typedef struct S_81994800_2 {
-    u8 pad_00[0x46];
-    s16 unk_46;
-} S_81994800_2;   /* The fade clears its owner's slot when the timer expires. */
 
 /* Advance the effect countdown, update its parameters, and flag completion. */
 void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params_arg) {
@@ -47,7 +43,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
         effect_params->depth_bias = (s16)((u16)effect_params->depth_bias - 2);
     }
     if ((s16)((u16)effect->remaining) <= 0) {
-        ((S_81994800_2 *)(((effect->slot_index * 2) + ((u8 *)effect->owner))))->unk_46 = 0;
+        effect->owner->slot_flags[effect->slot_index] = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -134,10 +130,10 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)((u8 *)child + 0x92) = free_slot_display_sprite_source;
-            display->source = (u8 *)child + 0x92;
-            child_work->tex_u = (u8)rect->x - 0x40;
-            child_work->tex_v = (u8)rect->y;
+            *(PackedVec3 *)&child_work->part = free_slot_display_sprite_source;
+            display->source = &child_work->part;
+            child_work->part.u0 = (u8)rect->x - 0x40;
+            child_work->part.v0 = (u8)rect->y;
         }
     }
 
@@ -155,7 +151,7 @@ typedef struct Copy12 {
 
 
 /* Create an object linked to its parent and initialize its position and part data. */
-void create_display_spawner_effect(void *parent, ObjectPosition *unused_context, SpriteFrameState *unused_parameters) {
+void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *unused_context, SpriteFrameState *unused_parameters) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -184,21 +180,34 @@ void create_display_spawner_effect(void *parent, ObjectPosition *unused_context,
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        (*(Copy12 *)((u8 *)object + 0x92)) = *(Copy12 *)&free_slot_display_sprite_source;
-        part->source = (((void *)object) + 0x92);
+        (*(Copy12 *)&state->part) = *(Copy12 *)&free_slot_display_sprite_source;
+        part->source = &state->part;
     }
 }
+
+typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
+/* Object-system views recovered from all six allocation paths. */
+typedef union TransitionResource {
+    PackedResource packed;
+    struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;
+} TransitionResource;
+typedef struct TransitionParticlePayload {
+    u8 reserved_00[0x2A];
+    s16 lifetime;
+    u8 reserved_2C[0x46];
+    TransitionResource resource;
+} TransitionParticlePayload;
 
 /*
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
  */
-void fade_primitive_effect(void *effect, ObjectPosition *unused, SpriteFrameState *primitive) {
-    u16 ticks_left = *(u16 *)((u8 *)effect + 0x2A);
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive) {
+    u16 ticks_left = (u16)particle->lifetime;
 
     parent_effect_update_flag = 1;
     ticks_left -= 1;
-    *(u16 *)((u8 *)effect + 0x2A) = ticks_left;
+    particle->lifetime = ticks_left;
 
     if (primitive->color.c.r >= 65) {
         primitive->color.c.b = 64;
@@ -214,8 +223,8 @@ void fade_primitive_effect(void *effect, ObjectPosition *unused, SpriteFrameStat
         primitive->color.c.r = brightness;
     }
 
-    if (*(s16 *)((u8 *)effect + 0x2A) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
+    if (particle->lifetime <= 0) {
+        NODE_HEADER(particle)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -223,33 +232,6 @@ void fade_primitive_effect(void *effect, ObjectPosition *unused, SpriteFrameStat
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* Recovered action payload; byte/halfword members follow retail access widths. */
-typedef struct TransitionState {
-    SpellEffectHeader spell;
-    s16 current_x, current_y, current_z;
-    s16 previous_x, previous_y, previous_z;
-    s16 midpoint_x, midpoint_y, midpoint_z;
-    s16 reserved_1E;
-    s16 countdown;
-    u8 reserved_22[4];
-    u16 facing;
-    s16 reserved_28, ticks;
-    u8 reserved_2C[0x38];
-    s32 part_a, part_b;
-} TransitionState;
-
-typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
-/* Object-system views recovered from all six allocation paths. */
-typedef union TransitionResource {
-    PackedResource packed;
-    struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;
-} TransitionResource;
-typedef struct TransitionParticlePayload {
-    u8 reserved_00[0x2A];
-    s16 lifetime;
-    u8 reserved_2C[0x46];
-    TransitionResource resource;
-} TransitionParticlePayload;
 typedef struct PaletteControl {
     u8 reserved_00[0x10];
     u8 low_r, low_g, low_b, reserved_13;
@@ -283,7 +265,7 @@ extern u16 D_80082E94;
  * action_state_flags halfword is loaded through a self-assignment to preserve the read without an
  * extra store.
  */
-void update_palette_particle_transition(TransitionState *state, void *context, void *parameters) {
+void update_palette_particle_transition(PaletteTransitionSpellBody *state, void *context, void *parameters) {
     GameWork *transition_flags = &g_game_work;
     PaletteControl *first_palette;
     GpuRectBuffer upload_rect;
@@ -338,7 +320,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             state->spell.phase++;
             state->ticks = 0;
             state->facing = actor_facing;
-            create_display_spawner_effect(state, context, parameters);
+            create_display_spawner_effect(&state->spell, context, parameters);
             if (state->part_b != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;

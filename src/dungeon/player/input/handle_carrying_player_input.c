@@ -41,11 +41,6 @@ typedef struct S_8008EAC8_6 {
 } S_8008EAC8_6;
 
 
-typedef struct S_8008EAC8_9 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_8008EAC8_9;
-
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */
 void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -72,7 +67,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
     s32 tail_data_flags;
     SpriteFrameState *call_arg;
     S_8008EAC8_6 *record;
-    void *looked_up;
+    DungeonItemEntry *looked_up;
 
     if (object->action_id != 0xE) {
         if (object->unk_A0.parts.high & 0x100) {
@@ -263,8 +258,8 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         return;
                     case 0x98:
                         looked_up = select_item_record_pointer(record->unk_00 & 0x1F);
-                        if (((S_8008EAC8_9 *)looked_up)->unk_03 & 0x20) {
-                            resolve_familiar_deployment_request(object, aux_entity, sprite, (DungeonItemEntry *)looked_up);
+                        if (looked_up->flags & 0x20) {
+                            resolve_familiar_deployment_request(object, aux_entity, sprite, looked_up);
                             return;
                         }
                         begin_familiar_summoning(object, aux_entity, sprite, looked_up);

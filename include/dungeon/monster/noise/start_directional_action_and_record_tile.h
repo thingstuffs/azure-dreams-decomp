@@ -35,7 +35,7 @@ typedef struct {
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
-extern void * find_eligible_actor_at_tile_and_height();
+extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *record, ActorRecord *target);

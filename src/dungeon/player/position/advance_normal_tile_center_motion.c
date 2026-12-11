@@ -8,7 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"
@@ -16,7 +15,7 @@
 #include "dungeon/globals.h"
 
 /* Move toward the target tile, update the animation, and finish when the timer expires. */
-void advance_normal_tile_center_motion(void *entity, ObjectPosition *motion, SpriteFrameState *sprite, EntityRec *facing) {
+void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     DungeonGlobalStatus *late_status;
     u8 * status_page;
     s32 frames_left;
@@ -45,24 +44,24 @@ void advance_normal_tile_center_motion(void *entity, ObjectPosition *motion, Spr
             move_frames;
     }
 
-    if (((Rec_func_8008ACDC_arg0 *)entity)->unk_A2 & 0x100) {
+    if (entity->actor.unk_A0.parts.high & 0x100) {
         frames_left = g_dungeon_status.movement_frames_left;
         if (((GAME_STATE->log.head.flags & 8) && frames_left == 3) ||
             (!(GAME_STATE->log.head.flags & 8) && frames_left == 6)) {
-            begin_wake_nearby_monsters(entity, motion, sprite, facing);
+            begin_wake_nearby_monsters(&entity->actor, motion, sprite, stats_actor);
             return;
         }
     }
 
 continue_update:
-    flags = ((Rec_func_8008ACDC_arg0 *)entity)->unk_A2;
+    flags = entity->actor.unk_A0.parts.high;
     if (!(flags & 0x10)) {
         if (*(u8 **)&sprite->frameTable != player_tile_motion_frames) {
-            ((Rec_func_8008ACDC_arg0 *)entity)->unk_A2 = flags | 1;
+            entity->actor.unk_A0.parts.high = flags | 1;
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,
-                player_tile_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing->facing + 0x100) >> 9) & 7],
+                player_tile_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7],
                 0,
                 1);
         }
@@ -83,7 +82,7 @@ continue_update:
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
     sprite->flags |= 0x4000;
-    if ((s16)collect_ground_item(entity, motion, sprite, facing) > 0) {
-        ((Rec_func_8008ACDC_arg0 *)entity)->unk_8C.as_s32 = (s32)handle_player_input;
+    if ((s16)collect_ground_item(entity, motion, sprite, stats_actor) > 0) {
+        entity->actor.unk_8C.handler = handle_player_input;
     }
 }

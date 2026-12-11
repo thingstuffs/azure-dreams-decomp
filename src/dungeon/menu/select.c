@@ -37,44 +37,44 @@ enum SelectionShadeState {
 #include "engine/graphics.h"
 /* Eases the selection sprite toward the selected entry, advances its animation, and toggles visibility
    while blinking. */
-void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *position, SpriteFrameState *draw_state) {
+void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *draw_state) {
     s16 move_ticks;
     s32 target_y;
     s16 ticks_left;
     ObjectPosition *target_pos;
     ObjectNodeHeader *target_node;
-    S_8002520C_0 *owner;
+    Objects *owner;
     s32 current_y;
     s32 node_index;
     s16 *update_counts;
     s16 blink_ticks;
 
-    owner = (S_8002520C_0 *)(*(void **)((u8 *)motion_state + 0));
+    owner = blink->owner;
     node_index = owner->unk_26;
     update_counts = selection_animation_counters;
-    target_node = owner->side_slots[node_index];
+    target_node = owner->extra[node_index];
     current_y = position->x.w.i;
     target_pos = target_node->position;
     target_y = target_pos->x.w.i;
     update_counts[0] = (s16) ((u16) update_counts[0] + 1);
     if ((target_y != current_y) || (target_pos->y.w.i
         != position->y.w.i)) {
-        ((EntityRec *)motion_state)->z.w.i = 2;
+        blink->move_ticks = 2;
     }
-    move_ticks = ((EntityRec *)motion_state)->z.w.i;
+    move_ticks = blink->move_ticks;
     if (move_ticks != 0) {
         position->x.v = (s32) (position->x.v
             + ((s32) (target_pos->x.v
             - position->x.v) / move_ticks));
         position->y.v = (s32) (position->y.v
             + ((s32) (target_pos->y.v
-            - position->y.v) / (s16) ((EntityRec *)motion_state)->z.w.i));
-        ticks_left = (u16) ((EntityRec *)motion_state)->z.w.i - 1;
-        ((EntityRec *)motion_state)->z.w.i = ticks_left;
+            - position->y.v) / (s16) blink->move_ticks));
+        ticks_left = (u16) blink->move_ticks - 1;
+        blink->move_ticks = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
             position->x.w.i = (s16) (u16) target_pos->x.w.i;
             position->y.w.i = (s16) (u16) target_pos->y.w.i;
-            ((EntityRec *)motion_state)->z.w.i = 0;
+            blink->move_ticks = 0;
         }
     }
     advance_sprite_animation_and_textures(draw_state, target_y, target_pos, position);
@@ -91,28 +91,28 @@ void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *posit
 
 /* Creates the menu selection sprite with its image, normal scale, owner data, and movement and
    blinking callback. */
-void *create_selection_blink_sprite(s32 user_data) {
+ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
     SpriteFrameState *sprite;
-    S_80025170_0 *object;
+    ObjectNodeHeader *object;
 
-    object = (S_80025170_0 *)allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
-        sprite = object->unk_0C;
-        object->unk_10 = (void *)follow_selection_and_blink_sprite;
+        sprite = object->sprite;
+        object->update_callback = (void *)follow_selection_and_blink_sprite;
         select_record_entry_and_value(sprite, &menu_effect_sprite_entries, 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x2C808080;
         sprite->tpage_abr = 0x20;
         sprite->flags = (u16) (sprite->flags | 0xC);
-        object->unk_20 = user_data;
+        ((SelectionBlinkBody *)NODE_BODY(object))->owner = owner;
     }
     return object;
 }
 
 /* Animates the direction-selection menu, handles familiar direction changes, and retires its child
    objects. */
-void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in) {
+void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in) {
     s32 *side_ptr;
     u16 target_y;
     u16 entry_counter;
@@ -152,7 +152,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
     GameWork *state_base;
     SpriteFrameState *appearance;
     s32 *world_page;
-    S_8002520C_0 *menu = menu_in;
+    Objects *menu = menu_in;
     void *motion_data = motion_in;
 
     entry_counter = selection_animation_counters[0];
@@ -221,7 +221,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
                     step_index = input_angle & 7;
                 }
                 step_or_cell = step_index * 2;
-                side_object = menu->side_slots[side_index];
+                side_object = menu->extra[side_index];
                 side_data = NODE_BODY(side_object);
                 cell = NODE_HEADER(side_data)->sprite;
                 {
@@ -251,19 +251,19 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
                         x_value = x_step + base_x;
                         target_y = (u16)(y_value + next_y);
                     }
-                    first_slot = &menu->side_slots[0];
+                    first_slot = &menu->extra[0];
                 } else {
-                    first_slot = &menu->side_slots[0];
+                    first_slot = &menu->extra[0];
                 }
                 step_or_cell = menu->unk_26;
                 other_slot = first_slot;
                 if (step_or_cell == 0) {
-                    other_slot = &menu->side_slots[1];
+                    other_slot = &menu->extra[1];
                 }
                 if (*other_slot != NULL) {
                     other_slot_data = first_slot;
                     if (step_or_cell == 0) {
-                        other_slot_data = &menu->side_slots[1];
+                        other_slot_data = &menu->extra[1];
                     }
                     step_or_cell = (s32) (*other_slot_data)->sprite;
                     state = ((SpriteFrameState *)((void *) step_or_cell))->tile_x;
@@ -354,7 +354,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
                     selection_blink_target[0] = (u16) menu->unk_26;
                     selection_blink_timer[0] = (s16) (0x20 / (s32) last_frame_ticks);
                 }
-                ((S_8002520C_16 *)menu->side_slots[menu->unk_26])->unk_B6 = 1;
+                ((S_8002520C_16 *)menu->extra[menu->unk_26])->unk_B6 = 1;
             }
             if ((state_base->pressed_buttons) & 8) {
                 menu->unk_20 = (u16) (menu->unk_20 - 0x200);
@@ -385,7 +385,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
         break;
     case SELECTION_MENU_WAIT_CHILDREN:
         for (side_count = 0; (s32) side_count < 2; side_count++) {
-            side_object = menu->side_slots[side_count];
+            side_object = menu->extra[side_count];
             if ((side_object != NULL) && (((S_8002520C_16 *)side_object)->unk_B6 != 0)) {
                 return;
             }
@@ -429,12 +429,12 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
 
                     NODE_HEADER(menu)->flags = (u16) (NODE_HEADER(menu)->flags | NODE_REMOVE);
                     flags_or_page = ((S_8002520C_17 *)side_ptr)->unk_14A0;
-                    object_or_state = (s32) menu->unk_08;
+                    object_or_state = (s32) menu->main;
                     object_or_flags = flags_or_page | 0x8000;
                     ((S_8002520C_17 *)side_ptr)->unk_14A0 = object_or_flags;
                     if (object_or_state != 0) {
-                        ((S_8002520C_18 *)((void *) object_or_state))->unk_1E =
-                            (u16) (((S_8002520C_18 *)((void *) object_or_state))->unk_1E | 0x8000);
+                        ((ObjectNodeHeader *)((void *) object_or_state))->flags =
+                            (u16) (((ObjectNodeHeader *)((void *) object_or_state))->flags | 0x8000);
                     }
                     side_count = 0;
                     side_data = side_ptr;
@@ -453,7 +453,7 @@ void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, S
                         side_count += 1;
                         side_ptr += 1;
                     } while (side_count < 2);
-                    side_count = (s32) menu->unk_14;
+                    side_count = (s32) menu->sprite;
                     if (side_count != 0) {
                         flags_or_page = (s32) 0x80080000;
                         object_or_state = ((ObjectNodeHeader *)((void *) side_count))->flags;
@@ -707,17 +707,17 @@ void update_preview_monster_fade(void *object_arg, ObjectPosition *position_arg,
     render_context->view.camera_rotation.parts.viewAngle = saved_render_value;
     object->unk_88 = 0;
     red = appearance->color.c.r;
-    if (object->unk_6A != ((S_8002520C_0 *)(object->unk_58))->unk_26) {
+    if (object->unk_6A != ((Objects *)(object->unk_58))->unk_26) {
         red = red >> 1;
     }
     sprite->color.c.r = red;
     green = appearance->color.c.g;
-    if (object->unk_6A != ((S_8002520C_0 *)(object->unk_58))->unk_26) {
+    if (object->unk_6A != ((Objects *)(object->unk_58))->unk_26) {
         green = green >> 1;
     }
     sprite->color.c.g = green;
     blue = appearance->color.c.b;
-    if (object->unk_6A != ((S_8002520C_0 *)(object->unk_58))->unk_26) {
+    if (object->unk_6A != ((Objects *)(object->unk_58))->unk_26) {
         blue = blue >> 1;
     }
     sprite->color.c.b = blue;
@@ -731,18 +731,18 @@ void switch_selected_preview(ObjectNodeHeader *object, s16 new_index) {
     s32 entry_index;
     s32 direction;
     SpriteFrameState *entry_offsets;
-    S_8002520C_0 *linked_state;
+    Objects *linked_state;
     S_80026190_0 *index_state;
-    S_8002520C_0 *entries;
+    Objects *entries;
 
     index_state = NODE_BODY(object);
     old_index = index_state->unk_26;
     if (old_index != new_index) {
         entries = index_state->unk_00;
         if (entries != NULL) {
-            ((S_8002520C_16 *)entries->side_slots[old_index])->unk_B6 = 4;
+            ((S_8002520C_16 *)entries->extra[old_index])->unk_B6 = 4;
             entry_index = index_state->unk_26;
-            entry_offsets = index_state->unk_00->side_slots[entry_index]->sprite;
+            entry_offsets = index_state->unk_00->extra[entry_index]->sprite;
             direction = (GAME_STATE->familiar_direction[entry_index] + 2) & 7;
             entry_offsets->tile_x = dir_step_x[direction] + 1;
             entry_offsets->tile_y = dir_step_y[direction] + 1;
@@ -776,21 +776,21 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     s32 cleanup_flags;
     s32 alloc_flags;
     register void *entity_arg;
-    S_8002520C_0 *child;
+    Objects *child;
     void *status_page;
     s32 mode;
     S_80026190_15 *flag_page;
     GameWork *status;
     ActorRecord *source;
     SpriteFrameState *parent;
-    S_8002520C_0 *main_child;
-    S_80026190_3 *aux_child;
-    void *child_object;
+    Objects *main_child;
+    MenuFadeRect *aux_child;
+    ObjectNodeHeader *child_object;
     void *alloc_container;
     void *setup_container;
     s32 mask_work;
     void *spawn_container;
-    S_80026190_13 *spawn_child;
+    ObjectNodeHeader *spawn_child;
     ObjectNodeHeader *spawn_resource;
     MonsterFactory factory;
     S_80026190_17 *entity;
@@ -813,9 +813,9 @@ void update_selection_menu_controller(S_80026190_0 *owner)
         if (main_child != NULL) {
             main_child->unk_1C = SELECTION_MENU_WAIT_CHILDREN;
         }
-        aux_child = owner->unk_04;
+        aux_child = owner->shade;
         if (aux_child != NULL) {
-            aux_child->unk_0E = SELECTION_SHADE_OUT_INIT;
+            aux_child->state = SELECTION_SHADE_OUT_INIT;
         }
         selection_menu_closing = 1;
         owner->unk_1C = stop_state;
@@ -832,13 +832,13 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     if (object_or_kind == 0) {
         return;
     }
-    ((S_80026190_4 *)((void *)object_or_kind))->unk_10 = update_selection_menu_animation;
-    child = (S_8002520C_0 *)((u8 *)object_or_kind + 0x20);
+    ((ObjectNodeHeader *)((void *)object_or_kind))->update_callback = update_selection_menu_animation;
+    child = (Objects *)((u8 *)object_or_kind + 0x20);
     owner->unk_00 = child;
     child->unk_26 = owner->unk_26;
 
     child_object = allocate_flagged_object_node(0x112);
-    child->unk_08 = child_object;
+    child->main = child_object;
     if (child_object == NULL) {
         alloc_container = owner->unk_00;
         alloc_bits = NODE_HEADER(alloc_container)->flags;
@@ -851,20 +851,20 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     }
 
     object_or_kind = (s32)child_object;
-    ((S_80026190_4 *)((void *)object_or_kind))->unk_10 = update_directional_object_fade;
-    ((S_80026190_4 *)((void *)object_or_kind))->unk_78 = owner->unk_00;
-    if ((child->unk_14 = create_selection_blink_sprite((s32)child)) == NULL) {
+    ((ObjectNodeHeader *)((void *)object_or_kind))->update_callback = update_directional_object_fade;
+    ((S_80025A14_0 *)NODE_BODY((void *)object_or_kind))->unk_58 = owner->unk_00;
+    if ((child->sprite = create_selection_blink_sprite(child)) == NULL) {
         setup_container = owner->unk_00;
         owner_bits = NODE_HEADER(setup_container)->flags;
         NODE_HEADER(setup_container)->flags = owner_bits | 0x8000;
         owner->unk_00 = NULL;
-        mask_work = (s32)(child->unk_08);
+        mask_work = (s32)(child->main);
         cleanup_flags = object_flag_block.flags;
-        child_bits = ((S_80026190_9 *)((void *)mask_work))->unk_1E;
+        child_bits = ((ObjectNodeHeader *)((void *)mask_work))->flags;
         cleanup_flags |= 0x8000;
         object_flag_block.flags = cleanup_flags;
-        ((S_80026190_9 *)((void *)mask_work))->unk_1E = child_bits | 0x8000;
-        child->unk_08 = NULL;
+        ((ObjectNodeHeader *)((void *)mask_work))->flags = child_bits | 0x8000;
+        child->main = NULL;
         return;
     }
 
@@ -908,23 +908,23 @@ void update_selection_menu_controller(S_80026190_0 *owner)
             NODE_HEADER(spawn_container)->flags |= NODE_REMOVE;
             owner->unk_00 = NULL;
 
-            spawn_child = child->unk_08;
-            spawn_child->unk_1E |= 0x8000;
-            child->unk_08 = NULL;
+            spawn_child = child->main;
+            spawn_child->flags |= 0x8000;
+            child->main = NULL;
 
-            spawn_resource = child->unk_14;
+            spawn_resource = child->sprite;
             spawn_resource->flags |= 0x8000;
 
             parent_value = flag_page->unk_14A0.s;
-            entity_arg = child->side_slots[0];
-            child->unk_14 = NULL;
+            entity_arg = child->extra[0];
+            child->sprite = NULL;
             flags_mask = parent_value | 0x8000;
             flag_page->unk_14A0.u = flags_mask;
             if (entity_arg != NULL) {
                 spawn_bits = ((SpriteFrameState *)entity_arg)->scale_y;
                 flag_page->unk_14A0.s = flags_mask;
                 ((SpriteFrameState *)entity_arg)->scale_y = spawn_bits | 0x8000;
-                child->side_slots[0] = NULL;
+                child->extra[0] = NULL;
             }
             return;
         }
@@ -963,21 +963,21 @@ void update_selection_menu_controller(S_80026190_0 *owner)
 
         object_or_kind = (s32)entity - 0x20;
         *(s32 *)((u8 *)child + (source_slot * 4) + 0xC) = object_or_kind;
-        entity->unk_5C = (unsigned long)((S_80026190_4 *)((void *)object_or_kind))->unk_10 | 0x80000000;
+        entity->unk_5C = (unsigned long)((ObjectNodeHeader *)((void *)object_or_kind))->update_callback | 0x80000000;
         entity->unk_58 = owner->unk_00;
         entity->unk_6A = source_slot;
         unlink_node((void *)object_or_kind);
         retire_tracked_effect_by_id(NODE_HEADER(entity));
         update_map_cell_flags_with_item_limit(parent->tile_x, parent->tile_y, 0x300);
         entity->unk_87 = 0xFF;
-        ((S_80026190_4 *)((void *)object_or_kind))->unk_10 = update_preview_monster_fade;
+        ((ObjectNodeHeader *)((void *)object_or_kind))->update_callback = update_preview_monster_fade;
     }
     }
 
     object_or_kind = (s32)allocate_flagged_object_node(0x212);
     if (object_or_kind != 0) {
-        ((S_80026190_4 *)((void *)object_or_kind))->unk_10 = update_selection_menu_shade;
-        owner->unk_04 = (u8 *)object_or_kind + 0x20;
+        ((ObjectNodeHeader *)((void *)object_or_kind))->update_callback = update_selection_menu_shade;
+        owner->shade = NODE_BODY((void *)object_or_kind);
     }
     owner->unk_1C++;
 

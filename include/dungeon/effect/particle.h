@@ -107,7 +107,7 @@ typedef struct DirectionalEffectWork {
 } DirectionalEffectWork;
 void update_directional_actor_effect(struct DirectionalEffectWork *effect, ObjectPosition *motion, void *context);
 
-void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_position, SpriteFrameState *source_sprite);
+void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
 /* Callback entry points. */
 void expire_ribbon_segment(RibbonSegmentBody *segment);
@@ -117,6 +117,8 @@ typedef struct ColorCyclingPulseBody {
     u16 ticks_remaining;
     u16 total_ticks;
     u16 phase_index;
+    u8 pad_1E[0xA];
+    SpritePartTexture parts[4]; /* the sprite's four part commands (the sprite source points at the first) */
 } ColorCyclingPulseBody;
 void create_color_cycling_pulse(ObjectPosition *origin);
 void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, ObjectPosition *unused, SpriteFrameState *color);
@@ -149,10 +151,9 @@ typedef struct FreeSlotDisplayEffectBody {
     u8 pad_2E[0x4];
     s16 slot_index;
     u8 pad_34[0x2C];
-    void *owner;
-    u8 pad_64[0x16];
-    u8 tex_u;
-    u8 tex_v;
+    struct DisplaySpawnerEffectBody *owner; /* the spawner whose slot this display holds */
+    u8 pad_64[0xE];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); its texture corner is the slot's rectangle */
 } FreeSlotDisplayEffectBody;
 
 /* Timer, slot flags, source owner, and copied sprite data for the high display updater. */
@@ -164,7 +165,7 @@ typedef struct DisplaySpawnerEffectBody {
     u8 pad_56[0xA];
     void *source_owner;
     u8 pad_64[0xE];
-    u8 initial_sprite_data[0xC];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } DisplaySpawnerEffectBody;
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
@@ -174,7 +175,10 @@ typedef struct ParticleCleanupEffectBody {
     u8 pad_04[0x6];
     s16 bob_phase;
     s16 unk_0C;
-    u8 pad_0E[0x1E];
+    u8 pad_0E[0xE];
+    s16 frame_delay; /* the animated child's ticks before its next frame */
+    s16 frame; /* the animated child's frame, 0-7: it steps the part's texture corner */
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
     void *owner;
     ActorRecord *target;
     void *spawner;
@@ -215,18 +219,29 @@ typedef struct EightPartTexturedRibbonBody {
     u16 unk_8A;
 } EightPartTexturedRibbonBody;
 
+/* Body of one rippling screen patch the growing target spell leaves on its target: run_growing_target_effect creates it,
+ * registers draw_rippled_screen_strips on it and installs ramp_progress_value_over_countdown. The brightness starts at
+ * -64 and rises by 8 a tick up to 0x50, then falls to eight times the countdown (from 40) over its last 8 ticks. */
+typedef struct GrowingTargetRipple {
+    GrowingTargetSpellBody *spell;
+    SVECTOR position;
+    s32 brightness; /* the strips are drawn in grey of this level while it is positive */
+    s16 ticks_left;
+    s16 unk_12; /* set to 1 by the creator, read by neither callback */
+} GrowingTargetRipple;
+
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/dungeon_effect_views.h"
 struct JitteredGroupEffectBody;
 struct FadingProjectileSpellBody;
-struct S_func_818DA800_1;
+struct GrowingTargetSpellBody;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *state, ObjectPosition *position, SpriteFrameState *effect);
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params);
 void fade_packed_object_color_to_zero(void *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
 void run_fading_sprite_projectile(struct FadingProjectileSpellBody *action, ObjectPosition *motion_arg);
-void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct ObjectPosition *motion);
+void run_growing_target_effect(struct GrowingTargetSpellBody *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);

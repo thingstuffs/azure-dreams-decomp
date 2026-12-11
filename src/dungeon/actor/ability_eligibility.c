@@ -695,12 +695,12 @@ s32 check_layer_offset_height(x, y, height, flags)
     s16 floor_height;
     s16 offset_height;
     s32 probe_height;
-    s32 layer_offset;
+    s32 layer_index;
     u16 offset_cell_x;
     u16 offset_cell_y;
-    u16 *x_offsets;
-    u16 *layer_x_offset;
-    u16 *layer_y_offset;
+    short *x_offsets;
+    short *layer_x_offset;
+    short *layer_y_offset;
     s16 saved_height;
     u32 cell_x;
     u32 cell_y;
@@ -723,10 +723,10 @@ s32 check_layer_offset_height(x, y, height, flags)
     }
 
     probe_height = (s16)(saved_height - 0x20);
-    x_offsets = (u16 *)dir_step_x;
-    layer_offset = layer * 2;
-    layer_x_offset = (u16 *)((s8 *)x_offsets + layer_offset);
-    layer_y_offset = (u16 *)(((s8 *)dir_step_y) + layer_offset);
+    x_offsets = dir_step_x;
+    layer_index = layer;
+    layer_x_offset = x_offsets + layer_index;
+    layer_y_offset = &dir_step_y[layer_index];
     offset_cell_x = *layer_x_offset + cell_x;
     offset_cell_y = *layer_y_offset + cell_y;
     offset_height = sample_terrain_surface_height(

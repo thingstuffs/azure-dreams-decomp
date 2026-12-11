@@ -7,7 +7,7 @@
 typedef struct Ent Ent;
 
 
-extern Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"

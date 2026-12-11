@@ -861,21 +861,21 @@ void schedule_cached_linked_actor_cleanup(ObjectNodeHeader *node)
     }
 }
 
-void poll_cached_linked_actor_cancel(void *body)
+void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu)
 {
     if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20)) {
         SD_Call(AUDIO_CANCEL);
-        schedule_cached_linked_actor_close(NODE_HEADER(body));
+        schedule_cached_linked_actor_close(NODE_HEADER(menu));
     }
 }
 
-void check_cached_linked_actor_close_signal(void *body)
+void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu)
 {
     if (test_resident_bitmap_bit(sn_win_sw0) != 0) {
         clear_resident_bitmap_bit(sn_win_sw0);
-        schedule_cached_linked_actor_close(NODE_HEADER(body));
+        schedule_cached_linked_actor_close(NODE_HEADER(menu));
     } else {
-        poll_cached_linked_actor_cancel(body);
+        poll_cached_linked_actor_cancel(menu);
     }
 }
 

@@ -12,7 +12,7 @@ void update_actor_status_and_mp(ActorRecord *entity);
 struct SpriteFrameState;
 struct ActorRecord;
 void create_circular_segment_object(s16 new_state);
-void set_actor_action_state_eight(void *record_data, void *unused_position, void *unused_context);
+void set_actor_action_state_eight(ActorRecord *body, void *unused_position, void *unused_context);
 
 struct ObjectPosition;
 struct S_800D491C_0;
@@ -23,7 +23,7 @@ s32 propagate_actor_action_flag(struct ActorRecord *body, struct ObjectPosition 
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
-void initialize_action_state_29(struct ActorRecord *state, s32 unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void initialize_action_state_29(struct ActorRecord *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
@@ -45,7 +45,7 @@ s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord
 s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames);
 
 struct Entry;
-s32 render_actor_part_chain(void *state_base, ObjectPosition *entry_data, struct Entry *entry);
+s32 render_actor_part_chain(void *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
@@ -56,7 +56,7 @@ typedef struct StatusLinkedRenderBody {
     s16 initial_state;
 } StatusLinkedRenderBody;
 
-void retire_effect_when_status_set(void *record_arg);
+void retire_effect_when_status_set(StatusLinkedRenderBody *record);
 
 extern s32 brainwash_applied_message[];
 extern s32 brainwash_blocked_message[];

@@ -26,8 +26,8 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state, ObjectPositio
 
 /* Marks the effect for removal and signals that particle state needs updating. */
 
-void finish_timed_visual_effect(void *object) {
-    u16 *flags = (u16 *)object - 1;
+void finish_timed_visual_effect(MirroredSpriteBody *body) {
+    u16 *flags = (u16 *)body - 1;
 
     particle_update_flag = 1;
     /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
@@ -206,9 +206,8 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
 
 /* Creates a half-scale sprite linked to the owner and target, copying its color and mirroring its
    rotation. */
-void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_position, SpriteFrameState *source_sprite)
+void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite)
 {
-    MirroredSpriteOwner *owner = effect;
     ObjectNodeHeader *node;
     MirroredSpriteBody *body;
     SpriteFrameState *sprite;
@@ -217,9 +216,9 @@ void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_po
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         body = NODE_BODY(node);
-        body->actor = owner->actor;
-        body->target = owner->actor->target;
-        body->owner = owner;
+        body->actor = spell->caster;
+        body->target = spell->caster->target;
+        body->spell = spell;
         node->update_callback = &finish_timed_visual_effect;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;

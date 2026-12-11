@@ -11,7 +11,7 @@
 #include "dungeon/system.h"
 
 /* Selector bank entry calls the complete native initialization member. */
-void (*const D_80024000)(FallingParticleFieldSpellBody *, void *) = update_random_particle_field;
+void (*const D_80024000)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_random_particle_field;
 /* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
 s32 decrement_flagged_item_parameters(DungeonObject *object) {
     s32 changed_count;
@@ -48,11 +48,11 @@ s32 decrement_flagged_item_parameters(DungeonObject *object) {
 }
 /* Emits a field of falling particles, attacks nearby eligible actors, and reduces their flagged item
    amounts. */
-void update_random_particle_field(FallingParticleFieldSpellBody *self, void *output)
+void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *output)
 {
     Copy24 *copy_src;
     ActorRecord *effect;
-    Copy24 *output_data;
+    ObjectPosition *output_data;
     FallingParticleEffectBody *search_origin;
     ActorRecord *target;
     ObjectNodeHeader *particle;
@@ -76,7 +76,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
         }
         {
             ObjectPosition *copy_page;
-            *output_data = *(Copy24 *)&view_reference_entity;
+            *output_data = view_reference_entity;
             copy_page = &view_reference_entity;
             self->unk_10 = copy_page->x.w.i;
             self->unk_12 = copy_page->y.w.i;

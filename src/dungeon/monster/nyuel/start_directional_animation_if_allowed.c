@@ -10,7 +10,7 @@
 
 
 typedef struct Ent Ent;
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/data.h"
 
 /* Update action state and start a directional animation if the actor passes the checks. */

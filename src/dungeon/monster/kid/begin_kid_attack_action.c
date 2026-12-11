@@ -12,7 +12,7 @@
 #include "dungeon/player/object.h"
 
 typedef struct Ent Ent;
-struct Ent *prepare_directional_attack();
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /* Initialize action state and directional animation when the entity status permits. */
 void begin_kid_attack_action(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *entity) {

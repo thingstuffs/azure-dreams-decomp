@@ -16,7 +16,7 @@ typedef struct {
 } Point;
 
 extern Rect reverse_rotating_sprite_clip_rect;
-extern void draw_transformed_sprite_with_clip_rect(void *, Rect *, Point *, s32, s32);
+extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Updates effect rotation and rectangle, then flags timer expiration. */
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation)

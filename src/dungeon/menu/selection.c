@@ -1,6 +1,7 @@
 /* Selection menu input, widget descriptors, child allocation, and text-content checks. */
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
+#include "shared/item_menu.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/selection.h"
 #include "shared/object_flags.h"
@@ -10,9 +11,9 @@
 #include "engine/texture.h"
 
 
-/* Sets the linked entry halfword at offset 8 to index times eight minus 0x18. */
-void position_text_editor_cursor(ovl_1831370_81811370_S_80026370_0 *object, s32 index) {
-    ((ovl_1831370_81811370_S_80026370_2 *)(((ovl_1831370_81811370_S_80026370_1 *)(object->unk_04))->unk_04))->unk_08 = (s16) ((index * 8) - 0x18);
+/* Sets the x offset of part 1's position to index times eight minus 0x18. */
+void position_text_editor_cursor(ItemMenuPart **parts, s32 index) {
+    parts[1]->position->x = (s16) ((index * 8) - 0x18);
 }
 
 /*
@@ -28,13 +29,13 @@ s32 wrap_text_editor_selection(s32 input_value, s32 target, s32 lookup_index)
  * Releases the previous object handle, creates a replacement through func_8004DC14 with mode zero,
  * and stores the returned handle.
  */
-void rebuild_label_glyphs(ovl_1831370_818113C0_S_800263C0_0 *object, s32 source) {
-    release_menu_part_handle(object);
-    *object->unk_0C = func_8004DC14(source, 0);
+void rebuild_label_glyphs(ItemMenuPart **parts, char *text) {
+    release_menu_part_handle(parts);
+    parts[3]->handler = func_8004DC14(text, 0);
 }
 
 /* Moves menu selection with left or right buttons and held-button repeat, then updates the cursor object. */
-void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu) {
+void update_menu_selection_from_input(TextEditorChild *menu) {
     s32 direction = 0;
     s32 buttons;
     s32 repeat_ticks;
@@ -42,7 +43,7 @@ void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu) {
 
     if (g_game_work.buttons != 0) {
         if ((g_game_work.pressed_buttons) & 0xC) {
-            menu->field4 = 0;
+            menu->repeat_ticks = 0;
             buttons = (g_game_work.pressed_buttons);
             if (buttons & 4) {
                 direction = -1;
@@ -50,9 +51,9 @@ void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu) {
                 direction = 1;
             }
         } else if (g_game_work.buttons & 0xC) {
-            repeat_ticks = menu->field4;
+            repeat_ticks = menu->repeat_ticks;
             if (repeat_ticks >= 9) {
-                menu->field4 = repeat_ticks - 1;
+                menu->repeat_ticks = repeat_ticks - 1;
                 buttons = g_game_work.buttons;
                 if (buttons & 4) {
                     direction = -1;
@@ -60,15 +61,15 @@ void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu) {
                     direction = 1;
                 }
             } else {
-                menu->field4 = repeat_ticks + 1;
+                menu->repeat_ticks = repeat_ticks + 1;
             }
         }
 
         if (direction != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
-            selection = wrap_text_editor_selection(direction, menu->field8, menu->field10);
-            menu->field8 = selection;
-            position_text_editor_cursor(menu->field70, selection);
+            selection = wrap_text_editor_selection(direction, menu->selection, menu->list_index);
+            menu->selection = selection;
+            position_text_editor_cursor(menu->parts, selection);
         }
     }
 }
@@ -93,14 +94,14 @@ void move_text_editor_selection_back(s32 object_addr) {
  */
 void clear_object_buffer_and_state(void *objectAddress)
 {
-    ovl_1831370_8181154C_S_8002654C_0 *objectState;
+    TextEditorChild *objectState;
 
     objectState = NODE_BODY(objectAddress);
-    memset(objectState->unk_14, 0,
-           (text_editor_pair_limits[objectState->unk_10] * 2) | 1);
-    rebuild_label_glyphs(objectState->unk_70, objectState->unk_14);
-    objectState->unk_08 = 0;
-    position_text_editor_cursor(objectState->unk_70, 0);
+    memset(objectState->text, 0,
+           (text_editor_pair_limits[objectState->list_index] * 2) | 1);
+    rebuild_label_glyphs(objectState->parts, objectState->text);
+    objectState->selection = 0;
+    position_text_editor_cursor(objectState->parts, 0);
 }
 
 /*
@@ -109,42 +110,42 @@ void clear_object_buffer_and_state(void *objectAddress)
  */
 void write_text_and_advance_selection(ObjectNodeHeader *node, u8 *text) {
     s32 updatedValue;
-    ovl_1831370_8181154C_S_8002654C_0 *state;
+    TextEditorChild *state;
 
     state = NODE_BODY(node);
-    write_char_pair(state->unk_14, (char *)text, state->unk_08);
-    rebuild_label_glyphs(state->unk_70, state->unk_14);
-    updatedValue = wrap_text_editor_selection(1, state->unk_08, state->unk_10);
-    state->unk_08 = updatedValue;
-    position_text_editor_cursor(state->unk_70, updatedValue);
+    write_char_pair((u8 *)state->text, (char *)text, state->selection);
+    rebuild_label_glyphs(state->parts, state->text);
+    updatedValue = wrap_text_editor_selection(1, state->selection, state->list_index);
+    state->selection = updatedValue;
+    position_text_editor_cursor(state->parts, updatedValue);
 }
 
 /*
  * Clears the text buffer using the indexed pair limit, copies the supplied string, and rebinds the
  * current entry address.
  */
-void copy_string_to_object_buffer(s8 *object, s32 sourceString) {
-    ovl_1831370_8181161C_Func8181161CData *textData = (ovl_1831370_8181161C_Func8181161CData *)(object + 0x20);
+void copy_string_to_object_buffer(s8 *object, char *source) {
+    TextEditorChild *textData = (TextEditorChild *)(object + 0x20);
 
-    memset(textData->field_14, 0, (text_editor_pair_limits[textData->index] << 1) | 1);
-    strcpy(textData->field_14, sourceString);
-    rebuild_label_glyphs(textData->field_70, textData->field_14);
+    memset(textData->text, 0, (text_editor_pair_limits[textData->list_index] << 1) | 1);
+    strcpy(textData->text, source);
+    rebuild_label_glyphs(textData->parts, textData->text);
 }
 
 /* Forward the complete menu object to its update routine. */
-void update_text_editor_selection(ovl_1831370_8181140C_MenuState *menu) { update_menu_selection_from_input(menu); }
+void update_text_editor_selection(TextEditorChild *menu) { update_menu_selection_from_input(menu); }
 
 /*
- * Writes the current step scaled by 0x400 to the linked halfword, then advances it and switches to
- * selection updates after step four. Processes menu input each update.
+ * Writes the current step scaled by 0x400 to the display block's vertical scale, then advances it and
+ * switches to selection updates after step four. Processes menu input each update.
  */
-void step_menu_open_animation(ovl_1831370_8181140C_MenuState *step) {
-    s32 step_value = step->unk0 << 10;
+void step_menu_open_animation(TextEditorChild *step) {
+    s32 step_value = step->open_step << 10;
 
-    *(s16 *) (*(s32 *) ((u8 *) step + 0x64) + 6) = step_value;
-    step->unk0 += 1;
-    if (step->unk0 >= 5) {
-        step->unk0 = 0;
+    step->display.block->fields.scale_y = step_value;
+    step->open_step += 1;
+    if (step->open_step >= 5) {
+        step->open_step = 0;
         NODE_HEADER(step)->update_callback = (void *)update_text_editor_selection;
     }
     update_menu_selection_from_input(step);
@@ -193,61 +194,60 @@ S_800491F4 *build_menu_selection_chain(S_800491F4 **value) {
 }
 
 /* Copies default display records into a selection widget and sets its position, depth, and flags. */
-void copy_display_defaults_to_menu_parts(void *unused, ovl_1831370_818117D8_Owner *owner, ovl_1831370_818117D8_S_8002E5D8 *patch_data,
-                   ovl_1831370_818117D8_S_8002E5E8 *aux_data) {
+void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
+                   DisplayPositionWords *aux_data) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *aux_defaults = &display_vector_defaults;
     s32 *aux_first_word;
 
-    patch_data->unk0 = patch_defaults->words[0];
+    patch_data->words[0] = patch_defaults->words[0];
     aux_first_word = &aux_defaults->unk0;
-    patch_data->unk4 = patch_defaults->words[1];
-    patch_data->unk8 = patch_defaults->words[2];
-    patch_data->unkC = patch_defaults->words[3];
+    patch_data->words[1] = patch_defaults->words[1];
+    patch_data->words[2] = patch_defaults->words[2];
+    patch_data->words[3] = patch_defaults->words[3];
 
     aux_data->unk0 = *aux_first_word;
     aux_data->unk4 = aux_defaults->unk4;
     aux_data->unk8 = aux_defaults->unk8;
 
-    owner->unk4 = (ovl_1831370_818117D8_PatchRecord *)patch_data;
-    owner->unk8 = aux_data;
-    owner->unk0 = 0;
+    owner->block = patch_data;
+    owner->vector = aux_data;
+    owner->draw_commands = 0;
 
-    owner->unk4->unk8 = -96;
-    owner->unk4->unkA = -112;
-    owner->unk4->unkC = 0x200;
-    owner->unk4->unk6 = 0;
-    owner->unk4->unkF = 4;
+    owner->block->fields.x = -96;
+    owner->block->fields.y = -112;
+    owner->block->fields.depth = 0x200;
+    owner->block->fields.scale_y = 0;
+    owner->block->fields.mode = 4;
 }
 
 /*
- * Binds the indexed data and embedded text destinations, resets the entry offset, and initializes
- * the text object with dimensions 0x68 by 0x88.
+ * Binds the indexed window record list and the two embedded markers to parts 0-2, resets the cursor
+ * offset, and gives part 3 the text's glyphs at 0x68, 0x88.
  */
-void initialize_object_destination_fields(ovl_1831370_81811878_Source *src, ovl_1831370_81811878_Destinations *dst)
+void initialize_object_destination_fields(TextEditorChild *child, ItemMenuPart **parts)
 {
-    *dst->dst0 = text_editor_window_record_lists[src->word10];
-    *dst->dst4 = &src->word2C;
-    position_text_editor_cursor(dst, 0);
-    *dst->dst8 = &src->word20;
-    dst->dstC->unk0 = func_8004DC14(src->text, 0);
-    dst->dstC->unk4->unk8 = 0x68;
-    dst->dstC->unk4->unkA = 0x88;
+    parts[0]->handler = text_editor_window_record_lists[child->list_index];
+    parts[1]->handler = &child->selection_marker;
+    position_text_editor_cursor(parts, 0);
+    parts[2]->handler = &child->variant_marker;
+    parts[3]->handler = func_8004DC14(child->text, 0);
+    parts[3]->position->x = 0x68;
+    parts[3]->position->y = 0x88;
 }
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
-void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, char *text) {
-    ovl_1831370_818119A0_S_800269A0_0 *record = recordFields;
+void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
     s32 isType13;
 
-    record->unk_0C = typeCode;
-    isType13 = typeCode == 0x13;
-    record->unk_10 = isType13;
-    initialize_variant_packet(recordFields + 0x20, isType13);
-    set_descriptor_fields_and_flag(recordFields + 0x2C);
-    record->text = text;
-    record->unk_1C = recordValue2C;
-    NODE_HEADER(recordFields)->update_callback = step_menu_open_animation;
+    child->item_category = type_code;
+    isType13 = type_code == 0x13;
+    child->list_index = isType13;
+    initialize_variant_packet(&child->variant_marker, isType13);
+    set_descriptor_fields_and_flag(&child->selection_marker);
+    child->text = text;
+    child->parent = parent;
+    NODE_HEADER(child)->update_callback = step_menu_open_animation;
 }
 
 /*
@@ -255,23 +255,25 @@ void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recor
  * destination fields.
  */
 void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text) {
-    initialize_selection_child_type(state, parent, type, text);
-    copy_display_defaults_to_menu_parts(state, state + 0x60, state + 0x38, state + 0x48);
-    initialize_object_destination_fields(state, ((ovl_1831370_818119A0_S_800269A0_0 *)state)->unk_70);
+    TextEditorChild *child = (TextEditorChild *)state;
+
+    initialize_selection_child_type(child, parent, type, text);
+    copy_display_defaults_to_menu_parts(child, &child->display, &child->block, &child->vector);
+    initialize_object_destination_fields(child, child->parts);
 }
 
 /* Allocates four widget entries and links each to the object's copied default display vector. */
-s32 allocate_menu_part_handle(void *object)
+s32 allocate_menu_part_handle(TextEditorChild *child)
 {
     DisplayPositionWords *initial_pos;
     s32 success = 0;
 
-    if ((*(s32 *)((s8 *)object + 0x70) = func_80048EE4((s8 *)object + 0x74, 4)) != 0) {
+    if ((*(s32 *)&child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
         initial_pos = &display_vector_defaults;
-        *(s32 *)((s8 *)object + 0x54) = initial_pos->unk0;
-        *(s32 *)((s8 *)object + 0x58) = initial_pos->unk4;
-        *(s32 *)((s8 *)object + 0x5C) = initial_pos->unk8;
-        set_menu_part_vectors(*(s32 *)((s8 *)object + 0x70), (s8 *)object + 0x54, 4);
+        child->part_vector.unk0 = initial_pos->unk0;
+        child->part_vector.unk4 = initial_pos->unk4;
+        child->part_vector.unk8 = initial_pos->unk8;
+        set_menu_part_vectors(child->parts, &child->part_vector, 4);
         success = 1;
     }
     return success;
@@ -280,18 +282,18 @@ s32 allocate_menu_part_handle(void *object)
 /* Creates a selection menu child with widget data and drawing, marking failed allocations for removal. */
 void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, char *text) {
     ObjectNodeHeader *object;
-    u8 *state;
+    TextEditorChild *state;
 
     object = allocate_flagged_object_node(0);
     state = NODE_BODY(object);
     if (object != 0) {
         if (allocate_menu_part_handle(state) != 0) {
             object->sprite =((u8*)object )  + 0x80;
-            *(s32 *)(state + 0x6C) = (s32)build_menu_selection_chain(*(S_800491F4 ***)(state + 0x70));
+            state->display.next = (s32)build_menu_selection_chain((S_800491F4 **)state->parts);
             initialize_selection_child_state(state, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
-            flag_object_for_removal(*(unsigned short **)(state + 0x74));
+            flag_object_for_removal(state->part_pool);
             object ->flags |= 0x8000;
             object = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -301,13 +303,13 @@ void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_co
 }
 
 /* Flags a nonzero referenced handle for removal and clears the handle word. */
-void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner) {
+void release_menu_part_handle(ItemMenuPart **parts) {
     void *handle;
 
-    handle = *owner->unk_0C;
+    handle = parts[3]->handler;
     if (handle != 0) {
         flag_optional_object_for_removal(handle);
-        *owner->unk_0C = 0;
+        parts[3]->handler = 0;
     }
 }
 
@@ -317,21 +319,23 @@ void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner) {
  */
 void remove_selection_child_object(ObjectNodeHeader *object)
 {
-    ovl_1831370_81811B94_CleanupData *cleanup;
+    TextEditorChild *cleanup;
 
     if (object != 0) {
         cleanup = NODE_BODY(object);
-        release_menu_part_handle(cleanup->field_70);
-        flag_object_for_removal(cleanup->field_74);
+        release_menu_part_handle(cleanup->parts);
+        flag_object_for_removal(cleanup->part_pool);
         object->flags |= 0x8000;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Returns one only for a nonnull object whose word at offset 0x28 is zero. */
-u32 has_available_object(void *object) {
+u32 has_available_object(ObjectNodeHeader *object) {
     if (object != 0) {
-        if (*(s32 *)((s8 *)object + 0x28) == 0) {
+        TextEditorChild *child = NODE_BODY(object);
+
+        if (child->selection == 0) {
             return 1;
         }
     }

@@ -132,27 +132,27 @@ void *create_black_animated_sprite(s32 context_value, Row_818A4A64_S_818A4A64_2 
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
    animation. */
-void cycle_sprite_height_and_position(Row_818A4B40_S_818A4B40_0 *motion, ObjectPosition *position, SpriteFrameState *object) {
+void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *object) {
     s16 angle;
     s32 random_value;
     s32 biased_random;
     u16 height_offset;
     OrbitRingSpell *counter;
 
-    counter = motion->unk_00;
+    counter = ring->spell;
     counter->busy = (u16) (counter->busy + 1);
-    height_offset = motion->unk_04 + motion->unk_06;
-    motion->unk_04 = height_offset;
+    height_offset = ring->height + ring->height_step;
+    ring->height = height_offset;
     if ((s16) height_offset < -0x80) {
         random_value = rand();
         biased_random = random_value;
         angle = (random_value % 4096);
-        position->x.w.i = (s16) (motion->unk_08 + ((s32) (rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16) (motion->unk_0A + ((s32) (rcos(angle) * 2) >> 8));
-        motion->unk_04 = (u16) (motion->unk_04 + 0x80);
-        motion->unk_06 = (u16) (-6 - (rand() % 5));
+        position->x.w.i = (s16) (ring->center_x + ((s32) (rsin(angle) * 2) >> 8));
+        position->y.w.i = (s16) (ring->center_y + ((s32) (rcos(angle) * 2) >> 8));
+        ring->height = (u16) (ring->height + 0x80);
+        ring->height_step = (u16) (-6 - (rand() % 5));
     }
-    position->z.w.i = (s16) (motion->unk_0C + motion->unk_04);
+    position->z.w.i = (s16) (ring->base_z + ring->height);
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
         select_record_entry_and_value(object, &fading_sprite_entries, 0);
@@ -162,7 +162,7 @@ void cycle_sprite_height_and_position(Row_818A4B40_S_818A4B40_0 *motion, ObjectP
 /* Creates a gray animated sprite around the origin at a random angle, with a randomized vertical step. */
 ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 effect_param, s16 frame_index) {
     ObjectNodeHeader *result;
-    Row_818A4CA0_S_818A4CA0_1 *effect_data;
+    RadialRingSpriteBody *effect_data;
     s16 angle;
     u16 height;
     s32 shifted_frame;
@@ -177,13 +177,13 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
     if (effect != NULL) {
         random_value = (s32)cycle_sprite_height_and_position;
         effect_data = NODE_BODY(effect);
-        effect_data->unk_00 = owner;
+        effect_data->spell = owner;
         effect->update_callback = (void *)random_value;
-        effect_data->unk_04 = effect_param;
-        effect_data->unk_06 = (s16) (-6 - (rand() % 5));
-        effect_data->unk_08 = (u16) origin->x.w.i;
-        effect_data->unk_0A = (u16) origin->y.w.i;
-        effect_data->unk_0C = (u16) (origin->z.w.i + 0x20);
+        effect_data->height = effect_param;
+        effect_data->height_step = (u16) (-6 - (rand() % 5));
+        effect_data->center_x = (u16) origin->x.w.i;
+        effect_data->center_y = (u16) origin->y.w.i;
+        effect_data->base_z = (u16) (origin->z.w.i + 0x20);
         sprite = effect->sprite;
         sprite->color.c.b = 0x60;
         sprite->color.c.g = 0x60;
@@ -200,9 +200,9 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         random_value = rand();
         biased_random = random_value;
         angle = (random_value % 4096);
-        position->x.w.i = (s16) (effect_data->unk_08 + ((s32) (rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16) (effect_data->unk_0A + ((s32) (rcos(angle) * 2) >> 8));
-        height = effect_data->unk_0C;
+        position->x.w.i = (s16) (effect_data->center_x + ((s32) (rsin(angle) * 2) >> 8));
+        position->y.w.i = (s16) (effect_data->center_y + ((s32) (rcos(angle) * 2) >> 8));
+        height = effect_data->base_z;
         result = effect;
         position->z.w.i = (s16)height;
         return result;

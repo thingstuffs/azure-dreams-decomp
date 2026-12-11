@@ -9,15 +9,6 @@
 #define NULL 0
 #endif
 
-typedef struct Row_818FECCC_S_818FECCC_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 unk_32;
-} Row_818FECCC_S_818FECCC_0;   /* temp_s0 in func_800244CC */
 
 
 

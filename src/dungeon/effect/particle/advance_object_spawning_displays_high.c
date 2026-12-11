@@ -48,7 +48,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
         primitive->depth_bias = (s16)((u16)primitive->depth_bias - 2);
     }
     if ((s16)((u16)effect->remaining) <= 0) {
-        ((S_81940800_2 *)(((effect->slot_index * 2) + ((u8 *)effect->owner))))->unk_46 = 0;
+        effect->owner->slot_flags[effect->slot_index] = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -130,14 +130,14 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)((u8 *)effect + 0x92) = tint_particle_sprite_data;
-            display->source = (u8 *)effect + 0x92;
-            effect_work->tex_u = (u8)rect->x - 0x40;
-            effect_work->tex_v = (u8)rect->y;
+            *(PackedVec3 *)&effect_work->part = tint_particle_sprite_data;
+            display->source = &effect_work->part;
+            effect_work->part.u0 = (u8)rect->x - 0x40;
+            effect_work->part.v0 = (u8)rect->y;
         }
     }
 
-    timer = (*(u16 *)((u8 *)owner + 0x2A)) - 1;
+    timer = owner->timer - 1;
     owner->timer = timer;
     if ((s16)timer <= 0) {
         NODE_HEADER(owner)->flags |= NODE_REMOVE;
@@ -177,8 +177,8 @@ void create_free_slot_display_spawner(void *source, ObjectPosition *unused_posit
         part->color.c.b = 0;
         part->color.c.g = 0;
         part->color.c.r = 0;
-        (*(Copy12 *)((u8 *)object + 0x92)) = *(Copy12 *)&tint_particle_sprite_data;
-        part->source = (((void *)object) + 0x92);
+        (*(Copy12 *)&state->part) = *(Copy12 *)&tint_particle_sprite_data;
+        part->source = &state->part;
     }
 }
 
@@ -360,7 +360,7 @@ void tick_packed_sprite_countdown(PackedSpriteEffectBody *object)
 
 
 /* Create an object with copied position and packed data, and initialize its rendering state. */
-void *create_packed_sprite_effect(void *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x,
+void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x,
     s32 render_y, s32 render_mode) {
     s16 render_param_copy;
     ObjectPosition *position;
@@ -391,8 +391,8 @@ void *create_packed_sprite_effect(void *source, ObjectPosition *unused_1, Sprite
         render_state->color.c.b = 0x80;
         render_state->color.c.g = 0x80;
         render_state->color.c.r = (s8) render_mode;
-        (*(Packed12 *)((u8 *)object + 0x92)) = *(Packed12 *)packed_data;
-        render_state->source = (((void *)object) + 0x92);
+        (*(Packed12 *)&state->part) = *(Packed12 *)packed_data;
+        render_state->source = &state->part;
         return state;
     } else {
         return NULL;
@@ -448,9 +448,9 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         initial_color = 0x00808080;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         reference_tile_object.depth_bias = 6;
-        effect->display_a = create_packed_sprite_effect(effect, position, effect_context, tint_particle_display_a_source,
+        effect->display_a = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_a_source,
                                                      enabled, 0x1000, 0x1000, initial_color);
-        effect->display_b = create_packed_sprite_effect(effect, position, effect_context, tint_particle_display_b_source,
+        effect->display_b = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_b_source,
                                                      2, 0xE00, 0xE00, 0x00E0E0E0);
         old_state = effect->spell.phase;
         tint_particle_effect_updated = (u16)enabled;

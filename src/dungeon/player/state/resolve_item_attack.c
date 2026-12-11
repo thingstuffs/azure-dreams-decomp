@@ -7,7 +7,6 @@
 #include "dungeon/effect/screen.h"
 typedef struct Ent Ent;
 
-Ent *prepare_directional_attack();
 
 /* Processes a record and updates its linked state on success. */
 s32 resolve_item_attack(DungeonItemEntry *request, void *record_data) {

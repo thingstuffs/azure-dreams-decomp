@@ -1019,7 +1019,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
     /* MATCH: retain these views for production byte identity. */
-        scratch->angles.vx = (u16)(*(u16 *)((u8 *)sprite + 0x16));
+        scratch->angles.vx = (u16)sprite->angle_x;
         scratch->angles.vz = (s16)(sprite->angle_z - (u16)scratch->input.vy);
         scratch->angles.vy = (s16)((((u16)scratch->input.vz + 0x100) & 0x1FF)
             + (angle_offset = (s32)sprite->angle_y - 0x100));
@@ -1027,13 +1027,13 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
         scratch->matrix_D0.t[0] = origin_x;
         scratch->extent_x = origin_x;
     /* MATCH: retain these views for production byte identity. */
-        origin_y = (*(u16 *)((u8 *)sprite + 0x22));
+        origin_y = sprite->offset_y;
         scratch->matrix_D0.t[1] = origin_y;
         scratch->extent_y = origin_y;
         RotMatrix(&scratch->angles, &scratch->matrix_D0);
     /* MATCH: retain these views for production byte identity. */
         scratch->input.vx = sprite->scale_x;
-        scratch->input.vy = *(u16 *)((u8 *)sprite + 0x1E);
+        scratch->input.vy = sprite->scale_y;
         scratch->input.vz = 0;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
         CompMatrix((MATRIX *)matrix_or_u, &scratch->matrix_D0, &scratch->matrix_50);
@@ -1397,7 +1397,7 @@ s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_
     s32 change_flags;
     void *previous_target;
     GameView *state;
-    u8 *slot;
+    TargetTrackingBody *tracker;
     s16 new_target_id;
 
     distance = view_reference_entity.x.w.i;
@@ -1419,22 +1419,22 @@ s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_
     }
 
     state = &g_game_work.view;
-    slot = (u8 *)state + 0xB8;
-    previous_target = *(void **)(slot + 0xC);
-    *(ObjectNodeHeader **)(slot + 0x34) = tracked_object;
-    *(void **)(slot + 0xC) = target;
-    *(s32 *)(slot + 0x28) = 0;
-    *(void **)slot = slot + 4;
+    tracker = (TargetTrackingBody *)&state->slot[0].unk_04;
+    previous_target = tracker->target_position;
+    tracker->tracked_node = (ObjectNodeHeader *)tracked_object;
+    tracker->target_position = (u16 *)target;
+    tracker->work_28 = 0;
+    tracker->output = &tracker->x;
     change_flags = previous_target != target;
-    if (*(s32 *)(slot + 0x14) != 9)
+    if (tracker->work_14 != 9)
         change_flags |= 2;
-    *(s32 *)(slot + 0x14) = 9;
-    *(s32 *)(slot + 0x18) = 0;
-    *(s16 *)(slot + 0x26) = slot_value;
+    tracker->work_14 = 9;
+    tracker->work_18 = 0;
+    tracker->offset_z = slot_value;
     state->slot[0].callback = update_target_tracking_and_transition;
     if (change_flags & 1)
         camera_transition_timer = new_target_id;
-    *(s16 *)(slot + 0x24) = target_id;
+    tracker->frames_left = target_id;
     return change_flags;
 }
 
@@ -1479,8 +1479,6 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
     ActorRecord *work;
     register ObjectPosition *camera;
     ObjectPosition *destination;
-    register u8 *x_offsets;
-    register u8 *y_offsets;
     void *object = object_addr;
     ObjectPosition *source = source_pos;
 
@@ -1503,13 +1501,11 @@ s32 apply_camera_offset_and_select_target(void *object_addr, struct ObjectPositi
         if (delta < 0xC1) {
             work = NODE_BODY(object);
             destination = (ObjectPosition *)effect_saved_position;
-            x_offsets = (u8 *)direction_x_offsets;
-            x_offset_index = (work->facing >> 8) & 0xE;
-            adjusted_x = (s16)*(u16 *)(x_offsets + x_offset_index) / 2;
+            x_offset_index = (work->facing >> 9) & 7;
+            adjusted_x = (s16)direction_x_offsets[x_offset_index] / 2;
             destination->x.w.i = ((s32)(source_x - -adjusted_x));
-            y_offsets = (u8 *)direction_y_offsets;
-            y_offset_index = (work->facing >> 8) & 0xE;
-            y_offset = *(u16 *)(y_offsets + y_offset_index);
+            y_offset_index = (work->facing >> 9) & 7;
+            y_offset = direction_y_offsets[y_offset_index];
             destination->y.w.i = source->y.w.i + (s16)y_offset / 2;
             destination->z.w.i = source->z.w.i;
             select_nearby_target_and_initialize_slot(object, destination, (s16)helper_arg, slot_value);

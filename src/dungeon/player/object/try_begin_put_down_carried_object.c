@@ -15,30 +15,30 @@
 #include "dungeon/globals.h"
 #include "dungeon/player/object.h"
 
-s32 check_movement_clearance_and_height();
+s32 check_movement_clearance_and_height(u32 move_flags, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset);
 
 /* Updates actor state and animation when the position checks succeed. */
-void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, u32 actor_or_can) {
-    EntityRec *actor = (void *)actor_or_can;
+void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, ActorRecord *actor) {
+    u32 can_put_down;
     s16 probe_a;
     s16 probe_b;
     s16 probe_c;
     s32 direction_offset;
 
-    actor_or_can = 0;
+    can_put_down = 0;
     if (held_item_kind_alias == 0x13) {
         s32 animate_result = check_movement_clearance_and_height(actor->facing, sprite, actor, 0x20);
         animate_result <<= 0x10;
-        actor_or_can = animate_result > 0;
-    } else if ((check_layer_offset_height(((u16)target->x.w.i), ((u16)target->y.w.i), actor->unk_88, actor->facing) << 0x10) == 0) {
+        can_put_down = animate_result > 0;
+    } else if ((check_layer_offset_height(((u16)target->x.w.i), ((u16)target->y.w.i), actor->ground_height, actor->facing) << 0x10) == 0) {
         direction_offset = ((u16) actor->facing >> 8) & 0xE;
         if ((find_valid_floor_item_position((s16) (sprite->tile_x + dir_step_x[direction_offset >> 1]),
-            (s16) (sprite->tile_y + dir_step_y[direction_offset >> 1]), actor->unk_88,
+            (s16) (sprite->tile_y + dir_step_y[direction_offset >> 1]), actor->ground_height,
             &probe_a, &probe_b, &probe_c) << 0x10) != 0) {
-            actor_or_can = 1;
+            can_put_down = 1;
         }
     }
-    if (actor_or_can != 0) {
+    if (can_put_down != 0) {
         state->action_id = 0x1F;
         state->action_phase = 0;
         state->unk_8C.word = 0;

@@ -55,38 +55,6 @@ typedef struct S_800A504C_2_pre {
 
 /* the 0x30A2 bytes before role1 in advance_staged_entity_load, addressed as role1[-1] */
 
-/* role1 in advance_staged_entity_load */
-typedef struct S_800A504C_3 {
-    u8 pad_00[0x58];
-    s32 unk_58;
-    s32 unk_5C;
-    u8 pad_60[0x2C];
-    s32 unk_8C;
-    s32 unk_90;
-    u16 unk_94;
-    u8 pad_96[0x2];
-    u16 unk_98;
-    u8 unk_9A;
-    u8 unk_9B;
-} S_800A504C_3;
-
-/* tail_dst in advance_staged_entity_load */
-typedef struct S_800A504C_4 {
-    u8 pad_00[0x10];
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_10;   /* overlapping accesses */
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x23];
-    u8 unk_43;
-    u8 pad_44[0x8];
-    s32 unk_4C;
-    s32 unk_50;
-    u8 pad_54[0x4];
-    s32 unk_58;
-    s32 unk_5C;
-} S_800A504C_4;
-
 /* spawned in advance_staged_entity_load */
 typedef struct S_800A504C_5 {
     u8 pad_00[0xAC];

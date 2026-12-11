@@ -19,13 +19,9 @@
 
 
 
-typedef struct S_800243C4_4 {
-    u8 pad_00[0xC];
-    u32 unk_0C;
-} S_800243C4_4;
 
 /* Updates the effect's position, then brightens and fades its color. */
-void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, S_800243C4_4 *color)
+void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *color)
 {
     s16 phase;
     u16 phase_value;
@@ -37,7 +33,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
     phase_value = effect->phase;
 
     if (phase == 0) {
-        source = ((ObjectNodeHeader *)(effect->owner))->sprite;
+        source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
             if (resolve_record_orientation_or_fallback(source->source, source,
                               (u8 *)effect + 0x24, 0) != 0) {
@@ -51,7 +47,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             }
         }
 
-        base_position = ((ObjectNodeHeader *)(effect->owner))->position;
+        base_position = effect->owner->position;
         position->x.w.i =
             base_position->x.w.i + effect->unk_24;
         position->y.w.i =
@@ -64,15 +60,15 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             return;
         }
     } else if (phase == 1) {
-        if ((u8)color->unk_0C < 0xC0) {
-            color->unk_0C += 0x202020;
+        if ((u8)color->color.word < 0xC0) {
+            color->color.word += 0x202020;
             return;
         }
         effect->phase = phase_value + 1;
         return;
     } else if (phase == 2) {
-        color->unk_0C += 0xFFFBFBFC;
-        if ((u8)color->unk_0C == 0) {
+        color->color.word += 0xFFFBFBFC;
+        if ((u8)color->color.word == 0) {
             NODE_HEADER(effect)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

@@ -251,59 +251,59 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
 
 /* Rotates, grows, and shrinks a sprite, updates its visibility flag, and removes it when the countdown
    ends. */
-void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect) {
+void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
     s32 ticks_left;
     s16 next_ticks;
     s16 check_result;
     u16 flags;
     u16 paired_value;
 
-    effect->unk_1A += 0x2BC;
-    ticks_left = object->unk_5A;
+    sprite->angle_z += 0x2BC;
+    ticks_left = effect->ticks_left;
     shaded_effect_update_flag = 1;
 
     if (ticks_left >= 0x29) {
-        paired_value = effect->unk_1E + 0xC8;
-        effect->unk_1E = paired_value;
-        effect->unk_1C = paired_value;
+        paired_value = sprite->scale_y + 0xC8;
+        sprite->scale_y = paired_value;
+        sprite->scale_x = paired_value;
     } else {
         if (ticks_left < 0x15) {
-            paired_value = effect->unk_1E - 0xBE;
-            effect->unk_1E = paired_value;
-            effect->unk_1C = paired_value;
+            paired_value = sprite->scale_y - 0xBE;
+            sprite->scale_y = paired_value;
+            sprite->scale_x = paired_value;
         }
     }
 
     check_result = rand_below_clamped_limit(3);
-    flags = effect->unk_14;
+    flags = sprite->flags;
     if ((flags & 0x80) || check_result != 0) {
-        effect->unk_14 = flags & 0xFF7F;
+        sprite->flags = flags & 0xFF7F;
     } else {
-        effect->unk_14 = flags | 0x80;
+        sprite->flags = flags | 0x80;
     }
 
-    next_ticks = object->unk_5A - 1;
-    object->unk_5A = next_ticks;
+    next_ticks = effect->ticks_left - 1;
+    effect->ticks_left = next_ticks;
     if (next_ticks <= 0) {
-        NODE_HEADER(object)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates an initially zero-scale gray effect at the supplied position with copied sprite data and a
    60-step counter. */
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *effect;
-    Row_819232EC_S_80024AEC_0 *effect_state;
+    PositionedRenderEffectBody *effect_state;
     ObjectPosition *effect_position;
 
     effect = allocate_flagged_object_node(0x12);
     effect_state = NODE_BODY(effect);
     if (effect != NULL) {
-        effect_state->unk_5A = 0x3C;
-        effect_state->unk_5C = 0x3C;
-        effect_state->unk_88 = (s32) source->unk_88;
+        effect_state->ticks_left = 0x3C;
+        effect_state->tick_total = 0x3C;
+        effect_state->target = source->target;
         effect->update_callback = &D_800249FC;
         register_node(effect, project_sprite_chain);
         render_state = effect->sprite;
@@ -320,8 +320,8 @@ void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPo
         render_state->color.c.r = 0x50;
         render_state->scale_y = 0;
         render_state->scale_x = 0;
-        *(Row_819232EC_U12 *)((u8 *)effect + 0x96) = *(Row_819232EC_U12 *)&positioned_effect_sprite_commands_template;
-        render_state->source = (((void *)effect) + 0x96);
+        *(Row_819232EC_U12 *)&effect_state->part = *(Row_819232EC_U12 *)&positioned_effect_sprite_commands_template;
+        render_state->source = &effect_state->part;
     }
 }
 
@@ -614,7 +614,7 @@ update_impact:
         impact_frame = effect->phase_timer + 1;
         effect->phase_timer = impact_frame;
         if ((s16) impact_frame == impact_state) {
-            create_positioned_render_effect((Row_819232EC_S_80024AEC_1 *)effect, motion, sprite);
+            create_positioned_render_effect(effect, motion, sprite);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         if (effect->phase_timer >= 0xA) {

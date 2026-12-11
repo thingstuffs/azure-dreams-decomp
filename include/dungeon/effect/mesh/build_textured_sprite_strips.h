@@ -76,7 +76,7 @@ extern void RotMatrix(void *, void *);
 extern u32 RotTransPers(void *, void *, void *, void *);
 extern s16 traveling_strip_effect_updated[5];
 extern s32 rsin(s32);
-extern void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
+extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern u8 D_80026820[];
 extern u8 traveling_strip_control_command[12];
 extern u8 traveling_strip_mask_command[12];

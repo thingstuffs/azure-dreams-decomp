@@ -498,10 +498,8 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
     return ready;
 }
 
-void complete_cached_message_transition(void *body)
+void complete_cached_message_transition(CachedFamiliarBehaviorPanel *panel)
 {
-    CachedFamiliarBehaviorPanel *panel = body;
-
     NODE_HEADER(panel)->flags |= OBJECT_REMOVE_PENDING;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     release_null_terminated_entries(panel->resources);

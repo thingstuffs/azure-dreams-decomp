@@ -40,7 +40,7 @@ typedef struct S_8008ACDC_9 {
     u8 unk_03;
 } S_8008ACDC_9;
 
-s32 request_familiar_deployment_change(); /* extern */
+s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot); /* extern */
 #include "dungeon/player/input.h"
 #include "dungeon/player/menu_action_data.h"
 #include "slus.h"
@@ -83,11 +83,11 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     u8 item_cmd;
     u8 action_state;
     S_8008ACDC_6 *command;
-    void *target;
+    DungeonItemEntry *target;
     void *action_actor;
-    void *call_actor;
-    void *call_motion;
-    void *call_sprite;
+    ActorRecord *call_actor;
+    ObjectPosition *call_motion;
+    SpriteFrameState *call_sprite;
     u32 button_bits;
     GameWork *input;
     ActorRecord *player_actor = actor;
@@ -98,7 +98,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     if (action_state != 0xE) {
         if (action_state != 0x17) {
             if (actor->unk_A0.parts.high & 0x100) {
-                begin_wake_nearby_monsters(actor, (s32)motion, sprite, stats);
+                begin_wake_nearby_monsters(actor, motion, sprite, stats);
                 return;
             }
             actor->action_id = 0xEU;
@@ -290,7 +290,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         call_motion = motion;
                         slot_addr = (u32)angle_bits << 2;
                         slot_addr = slot_addr + (s32) call_actor;
-                        target = (void *) ((FamiliarItemSlotView *)((void *) slot_addr))->item_address;
+                        target = (DungeonItemEntry *) ((FamiliarItemSlotView *)((void *) slot_addr))->item_address;
                         call_sprite = sprite;
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, (u32)angle_bits);
                         return;
@@ -313,7 +313,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     case 0x98:
                         target = select_item_record_pointer(command->unk_00 & 0x1F, old_angle);
                         if (((S_8008ACDC_9 *)target)->unk_03 & 0x20) {
-                            resolve_familiar_deployment_request(actor, motion, sprite, (DungeonItemEntry *)target);
+                            resolve_familiar_deployment_request(actor, motion, sprite, target);
                         } else {
                             begin_familiar_summoning(actor, motion, sprite, target);
                         }

@@ -46,7 +46,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         grid_position = NODE_BODY(effect);
         grid_position->grid_x = x >> 6;
         grid_position->grid_y = y >> 6;
-        *(PackedWord *)((u8 *)effect + 0xB8) = *(PackedWord *)item;
+        *(PackedWord *)&grid_position->item = *(PackedWord *)item;
         create_tracked_effect(effect, 0, 0, 0);
         play_sound_if_enabled(0x51C);
     } else {

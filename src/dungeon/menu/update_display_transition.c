@@ -4,7 +4,7 @@
 #include "dungeon/menu.h"
 
 
-void *create_label_glyph_entries();                    /* extern */
+void *create_label_glyph_entries(char *text, s32 glyph_style);
 u32 strlen();                             /* extern */
 typedef struct S_800DC1F8_0 {
     u8 pad_00[0x10];
@@ -15,7 +15,7 @@ typedef struct S_800DC1F8_0 {
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;
-    s32 unk_2C;
+    char *unk_2C; /* label text: measured with strlen and passed to create_label_glyph_entries */
     u8 pad_30[0xC];
     void * unk_3C;
     void * unk_40;

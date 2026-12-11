@@ -15,9 +15,9 @@
    when animation ends. */
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status) {
     s32 y_step_scaled;
-    Row_8191C848_S_8191C848_1 *counter_state;
-    counter_state = motion->source_context;
-    counter_state->unk_14 = (u16) (counter_state->unk_14 + 1);
+    TargetLiftSpellBody *parent;
+    parent = motion->parent;
+    parent->child_updates = (u16) (parent->child_updates + 1);
     advance_sprite_animation_and_textures(status);
     if (status->flags & 0x6000) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
@@ -31,7 +31,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 }
 
 /* Creates a yellow sprite with a random radial angle, copied source motion, and an overridden height. */
-void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
+void *create_randomized_source_effect(TargetLiftSpellBody *parent)
 {
     s32 random_value;
     ObjectPosition *object_block;
@@ -46,7 +46,7 @@ void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = D_80024048;
-        state->source_context = source;
+        state->parent = parent;
         state->unk_04 = 0;
         state->unk_06 = 6;
         random_value = rand();
@@ -65,9 +65,9 @@ void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
         render_data->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
         object_block = object->position;
-        source_block = source->unk_20;
+        source_block = parent->target_position;
         *object_block = *source_block;
-        word_override = source->unk_16;
+        word_override = parent->target_ground_height;
         result = object;
         object_block->z.w.i = word_override;
         return result;
@@ -94,10 +94,10 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosi
     s32 y_velocity;
     s32 z_velocity;
     u16 phase;
-    Row_8191CA88_S_8191CA88_1 *inner;
+    TargetLiftSpellBody *parent;
 
-    inner = object->context;
-    inner->unk_14 = inner->unk_14 + 1;
+    parent = object->parent;
+    parent->child_updates = parent->child_updates + 1;
     phase = effect->angle_z;
     effect->angle_z = phase + 0x300;
     old_timer = object->timer;
@@ -158,9 +158,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosi
 
 /* Creates a rotating sprite with size and timing from the source, copies its motion, and adjusts
    vertical velocity. */
-void * create_scaled_rotating_effect(void *params_input, void *transform_input) {
-    Row_8191CBCC_S_8191CBCC_2 *params = params_input;
-    Blk24 *source_transform = transform_input;
+void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position) {
     s16 depth_scale;
     s32 size_fixed;
     s32 variant_random;
@@ -175,13 +173,13 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = &D_80024288;
-        state->context = params;
+        state->parent = parent;
         state->phase = 0;
         state->timer = 0;
         variant_random = rand();
         state->unk_12 = (s16)(variant_random % 7);
-        state->move_frames = (u16) params->unk_12;
-        state->wait_frames = (s16) (0x1C - params->unk_10);
+        state->move_frames = (u16) parent->unk_12;
+        state->wait_frames = (s16) (0x1C - parent->timer);
         render = object->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
@@ -197,7 +195,7 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
         }
         angle = angle_random - (angle << 0xC);
         render->angle_z = (s16)angle;
-        size_fixed = params->unk_10 << 8;
+        size_fixed = parent->timer << 8;
         render->scale_y = size_fixed;
         render->scale_x = size_fixed;
         register_node(object, &clipped_sprite_renderer_address);
@@ -205,10 +203,10 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
             ObjectPosition *transform;
 
             transform = object->position;
-            *(Blk24 *) transform = *source_transform;
+            *transform = *parent_position;
             depth_scale = state->move_frames;
             adjusted_depth = ((transform->velocity_z.v * depth_scale) -
-                              (params->unk_10 << 0x13)) / depth_scale;
+                              (parent->timer << 0x13)) / depth_scale;
             transform->velocity_z.v = adjusted_depth;
             return object;
         }
@@ -217,10 +215,9 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
 }
 
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
-void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, ObjectPosition *position, void *render_data)
+void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *render)
 {
     register ActorRecord *actor;
-    register Row_8191CD78_S_func_80024578_4 *render = render_data;
     register Row_8191CD78_S_func_80024578_5 *work_base;
     SpriteFrameState *motion_data;
     SpriteFrameState *map_data;
@@ -256,7 +253,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         effect->timer = 0;
         effect->spell.phase++;
         effect->direction = (u16)((actor->facing >> 9) & 7);
-        render->color = 0x808080;
+        render->color.word = 0x808080;
     case 1:
         work_base = (Row_8191CD78_S_func_80024578_5 *)((u8 *)actor - 0x20);
         motion_data = work_base->unk_0C;
@@ -522,7 +519,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
         {
             u8 *height_base;
             ObjectPosition *target_pos;
-            Row_8191CD78_S_func_80024578_10 *height_entry;
+            u8 *height_entry;
             u16 max_height;
             ActorRecord *owner;
             s32 effect_size;
@@ -530,14 +527,14 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Object
             height_base = entity_height_offsets;
             owner = effect->target;
             target_pos = effect->target_position;
-            height_entry = (Row_8191CD78_S_func_80024578_10 *)(height_base + owner->species);
+            height_entry = height_base + owner->species;
             effect_size = 16;
             if (target_pos->z.w.i >=
-                (s16)effect->target_ground_height - height_entry->unk_00) {
+                (s16)effect->target_ground_height - *height_entry) {
                 delta_x = 8;
                 max_height = effect->target_ground_height;
                 target_pos->z.w.i =
-                    (u16)(max_height - height_entry->unk_00);
+                    (u16)(max_height - *height_entry);
                 initialize_timed_motion_step(delta_x, effect_size);
                 index = 0;
                 do {

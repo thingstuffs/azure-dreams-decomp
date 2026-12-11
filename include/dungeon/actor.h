@@ -16,7 +16,7 @@ void jyotyu_set_reserve_dngn(void);
 void announce_familiar_defeat(ActorRecord *input_data);
 void fade_out_and_remove_actor(void *actor_data, s32 unused, SpriteFrameState *visual, void *current_actor);
 void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *target);
-s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, void *action_param, ActorRecord *actor);
+s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 s32 check_active_object_state_567(void);
 s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, s32 disabled);
 s32 check_entity_eligibility(ActorRecord *actor);
@@ -32,7 +32,7 @@ extern void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition
 
 s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor);
 s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target);
-void advance_actor_action_controller(ActorRecord *controller, void *action_context, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *status, EntityRec *event_state);
 void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource);
 void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord *search_state);
@@ -50,7 +50,8 @@ s32 roll_actor_stack_split(ActorRecord *actor, s32 chance);
 
 /* Callback entry points. */
 void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_state, SpriteFrameState *entity, ActorRecord *actor);
-void fade_color_toward_half_and_complete(void *effect, s32 unused, SpriteFrameState *color);
+struct PositionedGraphicEffectBody;
+void fade_color_toward_half_and_complete(struct PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *color);
 
 /* dungeon/actor/movement_overlap_wait_g00334.c */
 s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -120,7 +121,7 @@ s32 forward_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, Sp
 s32 forward_actor_defeat_removal_second(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_data);
 
 s32 fade_actor_to_removal(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *visual, ActorRecord *entity);
-void initialize_actor_action_data(void *first_ptr, void *second_ptr, SpriteFrameState *sprite, void *entity);
+void initialize_actor_action_data(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 void fade_counted_actor_to_removal(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused);

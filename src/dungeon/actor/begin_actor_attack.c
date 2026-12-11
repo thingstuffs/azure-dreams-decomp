@@ -8,12 +8,12 @@
 
 typedef struct Ent Ent;
 typedef struct Pos Pos;
-extern Ent *prepare_directional_attack(Ent *, Pos *, u32, s32, Ent *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Reset the entity state and initialize the active dungeon actor. */
-s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, void *action_param, ActorRecord *actor) {
+s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= 0x2000;
-    prepare_directional_attack((Ent *)actor, action_param, actor->facing, 1, 0);
+    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     if (actor->flags1C & 0x400) {
         actor->facing = actor->facing + (generate_random_value() & 0xE00);
     }

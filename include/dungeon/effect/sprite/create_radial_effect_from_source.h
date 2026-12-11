@@ -23,7 +23,7 @@ typedef struct GlowPoint {
     u16 x, y, z, pad;
 } GlowPoint;
 
-struct Actor; struct Motion;
+struct Motion;
 /* The effect's colour record: three bytes fading toward black. */
 typedef struct EffectColor {
     u8 pad_00[12];
@@ -32,7 +32,6 @@ typedef struct EffectColor {
     u8 blue;
 } EffectColor;
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *, SpriteFrameState *);
-void update_falling_fading_sprite(struct Actor *, ObjectPosition *, SpriteFrameState *);
 void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);
 void update_offset_particle_emitter(struct GradientLineParticleBody *, ObjectPosition *, SpriteFrameState *);
 struct RadialQuadWork;

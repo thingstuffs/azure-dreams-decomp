@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/object_node_flags.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
@@ -532,10 +533,6 @@ typedef struct S_func_8190B2D0_4 {
 
 
 
-typedef struct S_func_8190B2D0_9 {
-    u8 pad_0[0x4];
-    u16 unk_4;
-} S_func_8190B2D0_9;
 
 /* Updates a moving effect, its target animation, and cleanup state. */
 void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, void *sprite_arg)
@@ -566,7 +563,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         u16 next_state;
         sprite->color.word = 0x00808080;
         effect->unk_96 = rising_capture_source;
-        sprite->source = (u8 *)effect + 0x96;
+        sprite->source = &effect->unk_96;
         owner_flags = owner->facing;
         rising_capture_update_flag = 1;
         next_state = effect->spell.phase;
@@ -803,8 +800,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
                 motion_or_child->unk_40 = rising_capture_child_source;
-                sprite->source = (u8 *)motion_or_child + 64;
-                ((S_func_8190B2D0_9 *)sprite->source)->unk_4 =
+                sprite->source = &motion_or_child->unk_40;
+                ((SpritePartTexture *)sprite->source)->tpage =
                     GetTPage(2, 1, 0x340, 0x100);
             }
         }

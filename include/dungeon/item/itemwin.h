@@ -113,5 +113,5 @@ void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *ow
 void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32 initial_value, char *text);
 s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input);
 void release_item_window_handle(struct ItemMenuPart **parts);
-void enable_item_window(s32 object_addr);
+void enable_item_window(ObjectNodeHeader *node);
 #endif

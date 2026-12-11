@@ -1285,8 +1285,8 @@ update_coords:
                     child_render->color.c.r = 128;
                     child_render->offset_y = (-target_height) / 2;
                 }
-                *(Copy12 *)((u8 *)upper_effect + 0x40) = *(Copy12 *)traveling_strip_mask_command;
-                child_render->source = (u8 *)upper_effect + 0x40;
+                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_mask_command;
+                child_render->source = child_data->parts;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 340);
             }
@@ -1320,8 +1320,8 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)((u8 *)lower_effect + 0x40) = *(Copy12 *)traveling_strip_pulse_command;
-                child_render->source = (u8 *)lower_effect + 0x40;
+                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_pulse_command;
+                child_render->source = child_data->parts;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 424);
             }
@@ -1376,7 +1376,7 @@ update_coords:
                         index++;
                     } while (index < 9);
                 }
-                child_render->source = (u8 *)child_data + 0x20;
+                child_render->source = child_data->parts;
             }
             control_effect = allocate_flagged_object_node(0x212);
             if (control_effect != 0) {
@@ -1423,8 +1423,8 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)((u8 *)control_effect + 0x40) = *(Copy12 *)traveling_strip_control_command;
-                child_render->source = (u8 *)control_effect + 0x40;
+                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_control_command;
+                child_render->source = child_data->parts;
             }
             if ((s16)effect->timer == 4) {
                 effect->effect.phase = 4;

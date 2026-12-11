@@ -26,7 +26,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 
 /* Advances the actor action state and updates its directional animation. */
-void advance_actor_action_controller(ActorRecord *controller, void *action_context, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 state;
 
@@ -58,7 +58,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
         }
 
         if ((actor->hp_delta != 0) &&
-            (begin_ready_actor_directional_action(controller, action_context, sprite, 0) != 0)) {
+            (begin_ready_actor_directional_action(controller, position, sprite, 0) != 0)) {
             return;
         }
 
@@ -66,7 +66,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
             if (system_base->flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(controller, action_context, sprite, actor);
+            advance_actor_pending_action(controller, position, sprite, actor);
             return;
         }
 
@@ -76,13 +76,13 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
 
         actor_flags = actor->flags1C;
         if (actor_flags & 0x100) {
-            begin_pushed_actor_move(controller, action_context, sprite, actor);
+            begin_pushed_actor_move(controller, position, sprite, actor);
             return;
         }
 
         if (actor_flags & 0x80000) {
-            begin_actor_move_to_target_facing(controller, action_context, sprite, actor);
-            finish_actor_parent_motion(controller, action_context, sprite, actor);
+            begin_actor_move_to_target_facing(controller, position, sprite, actor);
+            finish_actor_parent_motion(controller, position, sprite, actor);
             return;
         }
 

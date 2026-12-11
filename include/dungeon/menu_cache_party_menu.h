@@ -28,7 +28,7 @@ void set_party_command_marker(ObjectNodeHeader *node);
 
 #include "dungeon/menu_cache_linked_actor.h"
 #include "dungeon/menu.h"
-void check_party_menu_close_signal(void *body);
+void check_party_menu_close_signal(CachedPartyMenu *menu);
 ObjectNodeHeader *create_party_actor_choice(ObjectNodeHeader *owner, s32 actor_index);
 ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_party_command_state(ObjectNodeHeader *owner);

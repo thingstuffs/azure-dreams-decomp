@@ -7,6 +7,7 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 #include "dungeon/effect/motion.h"
+#include "dungeon/effect/shade.h"
 
 typedef unsigned long uptr;
 typedef long long s64_local;

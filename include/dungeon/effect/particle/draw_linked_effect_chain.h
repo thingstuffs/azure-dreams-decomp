@@ -10,6 +10,7 @@
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/record_ptrs.h"
@@ -88,12 +89,10 @@ typedef struct EntityEffectSequenceBody {
     Row_819A1654_Blob12 sprite_source[2];
 } EntityEffectSequenceBody;
 
+/* Body of the spell advance_entity_effect_sequence runs: the spell effect header, then the routine's own
+ * state. */
 typedef struct Row_819A1654_Entity {
-    u8 pad0[4];
-    u16 *header;
-    u8 type;
-    u8 pad9;
-    s16 state;
+    SpellEffectHeader spell;
     u8 padC[0x20];
     s16 x;
     s16 y;

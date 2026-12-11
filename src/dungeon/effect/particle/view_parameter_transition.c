@@ -484,25 +484,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                     table += 0x20;
                     target -= table;
 
-                    table = (u32)((u8 *)dir_step_x);
                     effect_data->target_height = target;
-                    target = effect_data->direction;
                     sprite = NODE_HEADER(owner)->sprite;
-                    target <<= 1;
-                    target += table;
-                    table = sprite->tile_x;
-                    target = *(u8 *)target;
-                    table += target;
-                    effect_data->next_tile_x = table;
-
-                    table = (u32)((u8 *)dir_step_y);
-                    target = effect_data->direction;
-                    target <<= 1;
-                    target += table;
-                    table = sprite->tile_y;
-                    target = *(u8 *)target;
-                    table += target;
-                    effect_data->next_tile_y = table;
+                    effect_data->next_tile_x = sprite->tile_x + (u8)dir_step_x[effect_data->direction];
+                    effect_data->next_tile_y = sprite->tile_y + (u8)dir_step_y[effect_data->direction];
                 }
 
                 {

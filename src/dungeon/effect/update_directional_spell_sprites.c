@@ -19,22 +19,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_source.h"
 
-typedef struct DirectionalSpell {
-    SpellEffectHeader effect;
-    u8 reserved_0c[0x44];
-    s16 timer;
-    s16 flags;
-} DirectionalSpell;
-
-typedef struct DelayedSpellSprite {
-    DirectionalSpell *owner;
-    u8 reserved_04[0x44];
-    s16 delay;
-    s16 reserved_4a;
-    s16 phase;
-    s16 interval;
-} DelayedSpellSprite;
-
 void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;

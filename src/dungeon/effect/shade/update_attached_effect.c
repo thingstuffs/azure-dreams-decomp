@@ -6,22 +6,15 @@
 #include "engine/entity.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-typedef struct S_800D4954_0 {
-    u8 pad_00[0x5A];
-    u16 unk_5A;
-    u8 pad_5C[0x2C];
-    void * unk_88;
-} S_800D4954_0;   /* arg0 in update_attached_effect */
 
 /* Updates an attached effect's position, color, growth, and removal flags. */
-void update_attached_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance) {
-    S_800D4954_0 *effect = effect_arg;
+void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position, SpriteFrameState *appearance) {
     u16 next_scale;
     void *source;
     ObjectNodeHeader *source_header;
     ObjectPosition *source_position;
 
-    source = effect->unk_88;
+    source = effect->target;
     source_position = NODE_HEADER(source)->position;
     source_header = NODE_HEADER(source);
     position->x.w.i = source_position->x.w.i;
@@ -31,13 +24,13 @@ void update_attached_effect(void *effect_arg, ObjectPosition *position, SpriteFr
     appearance->color.c.g = 0x28;
     appearance->color.c.r = 0x28;
     appearance->angle_z = appearance->angle_z + 0x190;
-    if (effect->unk_5A & 1) {
+    if (effect->channel_flags & 1) {
         appearance->color.c.r = 0x64;
     }
-    if (effect->unk_5A & 2) {
+    if (effect->channel_flags & 2) {
         appearance->color.c.g = 0x64;
     }
-    if (effect->unk_5A & 4) {
+    if (effect->channel_flags & 4) {
         appearance->color.c.b = 0x64;
     }
     if (appearance->scale_x < 0x1800U) {

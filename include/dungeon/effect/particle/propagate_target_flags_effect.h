@@ -5,6 +5,7 @@ struct ObjectPosition;
 #include "shared/object_node.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_native_abi.h"
 
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
@@ -25,7 +26,7 @@ typedef struct StagedRectangleSpriteBody {
     u8 pad_00[0x2C];
     u16 ticks_left;
     u8 pad_2E[0x0A];
-    u32 unk_38[3];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
     u8 pad_44[0x20];
     s16 occupied_slots[8];
     u8 pad_74[8];
@@ -88,10 +89,9 @@ typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];
     s16 ticks_left;
     s16 total_ticks;
-    u8 pad_30[0x10];
-    u8 unk_40;
-    u8 unk_41;
-    u8 pad_42[0xE];
+    u8 pad_30[0x8];
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); its texture corner is the slot's rectangle */
+    u8 pad_44[0xC];
     s16 slot_index;
     u8 pad_52[0x2A];
     StagedRectangleSpriteBody *owner;

@@ -23,7 +23,7 @@ extern u8 golem_frame_set[];
 typedef struct S_80047784 S_80047784;
 typedef struct { u8 pad0[0x24]; u8 unk24; u8 unk25; } Pos;
 struct SpriteFrameState;
-extern Ent *prepare_directional_attack(Ent *, Pos *, u32, s32, Ent *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Functions defined in this translation unit. */
 #include "dungeon/monster/golem.h"

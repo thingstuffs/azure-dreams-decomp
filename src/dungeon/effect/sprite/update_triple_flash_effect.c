@@ -6,33 +6,21 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/flash_entries.h"
 
-typedef struct S_818BD0C0_0 {
-    void * unk_00;
-    u16 unk_04;
-    u16 unk_06;
-} S_818BD0C0_0;   /* arg0 in update_triple_flash_effect */
-
-typedef struct S_818BD0C0_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_818BD0C0_1;   /* p in update_triple_flash_effect */
-
 
 /* Update state counters and cycle the primitive color for up to three flagged updates. */
-void update_triple_flash_effect(void *state_arg, ObjectPosition *unused, SpriteFrameState *primitive)
+void update_triple_flash_effect(ChannelTintedFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive)
 {
-    S_818BD0C0_0 *state = state_arg;
-    S_818BD0C0_1 *shared_state;
+    FacingTravelSpell *owner;
     u16 cycle_count;
 
-    shared_state = state->unk_00;
-    shared_state->unk_14++;
-    state->unk_06++;
+    owner = state->owner;
+    owner->active_child_count++;
+    state->ticks++;
     advance_sprite_animation_and_textures(primitive);
 
     if (primitive->flags & 0x6000) {
-        cycle_count = state->unk_04 + 1;
-        state->unk_04 = cycle_count;
+        cycle_count = state->flash_count + 1;
+        state->flash_count = cycle_count;
         if ((s16)cycle_count >= 3) {
             NODE_HEADER(state)->flags |= 0x8000;
             object_flag_block.flags = (u32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);

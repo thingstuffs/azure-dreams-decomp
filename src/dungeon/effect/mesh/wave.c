@@ -991,7 +991,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         self->copy12 = wave_projectile_sprite_source;
         packed_size = 0x400040;
         colors = (ColorsView *)&wave_projectile_ellipse_parameters;
-        render_data->source = (u8 *)self + 0xA2;
+        render_data->source = &self->copy12;
         self->direction = (parent->facing >> 9) & 7;
         colors->center_r = 0x80;
         colors->center_g = 0x80;

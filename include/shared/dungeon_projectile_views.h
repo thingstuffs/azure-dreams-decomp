@@ -6,20 +6,6 @@
 #include "shared/sprite_source.h"
 /* Partial game-object views jointly observed by projectile producers and callbacks.
  * Offsets and signed/unsigned access forms are retail constraints; sizes are views. */
-/* Spell projectile work at object node +0x20; create_actor_spell_effect initializes its caster and context.
- * func_80024020 advances launch, travel, impact and cleanup phases. */
-typedef struct ProjectileState {
-    void *caster; /* caster actor work pointer, supplied by create_actor_spell_effect */
-    void *launch_context; /* launch/action context; leading flags bit 0x80 releases the projectile */
-    u8 pad_08[1];
-    u8 spell_variant; /* spell variant byte passed to apply_attack_power_and_element_effects */
-    s16 phase; /* projectile phase: 0 await launch, 1 delay, 2 travel, 3 impact, 4 unlink, 5 cleanup */
-    s32 phase_ticks; /* phase countdown in update ticks; also offsets the emitted particle trail */
-    s32 child_flags; /* child-activity flags; bit 0x8000 postpones cleanup for this update */
-    u8 pad_14[0x3C];
-    s16 travel_ticks; /* travel/cleanup countdown, decremented once per projectile update */
-} ProjectileState;
-
 /* Position and velocity part of pooled projectile/particle nodes, reserved by allocate_list_node.
  * Projectile callbacks add the three velocity words to the 16.16 coordinates each update. */
 typedef struct ProjectileMotion {
@@ -75,7 +61,7 @@ typedef struct ProjectileObject {
 /* Particle work at node +0x20, initialized by func_80024020 after allocate_list_node.
  * update_timed_sprite_effect handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
-    void *parent; /* parent projectile work; the child sets its +0x10 activity bit 0x8000 */
+    struct TimedSpriteSpellBody *parent; /* parent projectile work; the child sets bit 0x8000 of its child flag word */
     s16 target_tile_x; /* target tile column; reaching both tile coordinates stops particle motion */
     s16 target_tile_y; /* target tile row; reaching both tile coordinates stops particle motion */
     u8 pad_08[0x40];
@@ -83,12 +69,6 @@ typedef struct ProjectileParticle {
     s16 fade_step; /* red fade step/threshold; green and blue use one quarter of this step */
     s16 phase; /* particle phase: 0 delay, 1 fade/shrink, 2 wait for animation completion */
 } ProjectileParticle;
-
-/* Leading flag halfword of the caller-supplied launch context; this view owns no allocation.
- * create_actor_spell_effect stores the context and func_80024020 waits on its bit 0x80. */
-typedef struct AnimationFlags {
-    u16 action_state_flags; /* launch-context flags; bit 0x80 permits projectile launch */
-} AnimationFlags;
 
 /* Completion-flag view of an object header initialized by allocate_list_node.
  * Projectile cleanup sets bit 0x8000 at node +0x1E. */
@@ -112,10 +92,4 @@ typedef struct {
 
 /* Two-byte flags immediately before particle work, initialized by allocate_list_node.
  * update_timed_sprite_effect addresses this prefix with [-1] on completion. */
-/* Parent-projectile activity word viewed by a spawned particle; no separate allocation.
- * func_80024020 consumes the bit written by update_timed_sprite_effect before cleanup. */
-typedef struct ProjectileOwnerFlags {
-    u8 pad_00[0x10];
-    s32 child_flags; /* bit 0x8000 reports a child update and defers parent cleanup for one update */
-} ProjectileOwnerFlags;
 #endif

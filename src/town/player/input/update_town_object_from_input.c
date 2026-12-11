@@ -13,7 +13,7 @@ typedef struct {
 } TownObject;
 
 
-extern void initialize_threshold_interaction_object(void *, void *, void *);
+extern void initialize_threshold_interaction_object(struct TownPlayerRecord *record, void *unused, void *context);
 
 /* Updates the town object and dispatches its action based on input and state. */
 void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *object, SpriteFrameState *sprite)

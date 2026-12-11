@@ -15,18 +15,17 @@ typedef struct S_80095854_1 {
     s8 unk_13;
 } S_80095854_1;
 
-   /* arg2 in begin_familiar_summoning */
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Starts the summoning animation and finds a nearby tile, reserving space for an existing linked familiar. */
-s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, DungeonItemEntry *item) {
+s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item) {
     s16 candidate_x;
     s16 candidate_y;
     s16 checked_x;
     s16 checked_y;
-    SpriteFrameState *pointer_data = (SpriteFrameState *)pointer_input;
+    SpriteFrameState *pointer_data = sprite;
     u16 status;
     s32 value;
     s32 direction_index;
@@ -46,7 +45,7 @@ s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_inpu
     }
     clear_player_linked_action_flags();
     pointer_data->frameTable = familiar_summon_frames;
-    set_sprite_animation_frame(pointer_input, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
+    set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
         + familiar_summon_frames), 0, 1);
     selected_item_record_alias.item = item;
     direction_index = (record->facing >> 8) & 0xE;

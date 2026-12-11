@@ -3,7 +3,7 @@
 #include "common.h"
 #include "dungeon/actor.h"
 
-extern void draw_transformed_sprite_with_clip_rect(void *, u16 *, u16 *, s32, s32);
+extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 /* Processes both objects at adjacent coordinates with node values temporarily set to 0x808080. */
 void draw_paired_clipped_sprites(void *left_object, void *right_object) {

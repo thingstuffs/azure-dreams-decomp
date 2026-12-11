@@ -439,7 +439,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         damage = signed_value >> 0x10;
     }
     create_actor_value_popup(3, target, damage, 0);
-    if (target == (void *)dungeon_actor_ring_anchor) {
+    if (target == dungeon_actor_ring_anchor) {
         clear_player_linked_action_flags();
     }
     target->target = attacker;
@@ -478,47 +478,11 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     return target;
 }
 
-typedef struct Ent {
-    u8 pad0[3];        /* 0x00 */
-    u8 luck;           /* 0x03 */
-    u8 pad4[0xF];      /* 0x04 */
-    u8 species;          /* 0x13 */
-    s32 flags14;       /* 0x14 */
-    u8 pad18[4];       /* 0x18 */
-    u32 flags1c;       /* 0x1C */
-    u16 attack_power;         /* 0x20 */
-    u8 pad22[4];       /* 0x22 */
-    u8 current_attack;          /* 0x26 */
-    u8 pad27[3];       /* 0x27 */
-    u16 facing;         /* 0x2A */
-    u8 pad2c[0x1A];    /* 0x2C */
-    u16 action_flags;         /* 0x46 */
-    u8 pad48[8];       /* 0x48 */
-    u8 *shield;         /* 0x50 */
-    u8 pad54[0xC];     /* 0x54 */
-    struct Ent *target; /* 0x60 */
-    u8 pad64[6];       /* 0x64 */
-    u16 movement_facing;         /* 0x6A */
-    u8 pad6c[4];       /* 0x6C */
-    u8 evasion_bonus;          /* 0x70 */
-    u8 pad71[0x13];    /* 0x71 */
-    u8 accuracy;          /* 0x84 */
-    u8 pad85[3];       /* 0x85 */
-    s16 ground_height;         /* 0x88 */
-} Ent;
-
-typedef struct {
-    u8 pad0[0x24];
-    u8 tile_x;          /* 0x24 */
-    u8 tile_y;          /* 0x25 */
-} Pos;
-
-
 extern s32 generate_random_value(void);
-extern Ent *find_eligible_actor_at_tile_and_height(Ent *, s32, s32, s16);
+extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
 /* Finds a directional attack target, updates facing and hit flags, and rolls attack and evasion values. */
-Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent2) {
+ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32 coordArg, s32 mult, ActorRecord *ent2) {
     s32 zero = 0;
     u16 coord;
     s32 savedMult;
@@ -536,7 +500,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         u32 nc;
 
         base = NODE_HEADER(a);
-        if ((a->flags1c & ACTOR_CONFUSED) != 0 && ((f = a->flags14) & 0x80000000) == 0) {
+        if ((a->flags1C & ACTOR_CONFUSED) != 0 && ((f = a->flags14) & 0x80000000) == 0) {
             f |= 0x80000000;
             a->flags14 = f;
             nc = coordArg + ((generate_random_value() & 7) << 9);
@@ -564,7 +528,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
          */
         if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
                            ((u16)(a->ground_height)) - 0x20) << 16) != 0) {
-            ent2 = find_eligible_actor_at_tile_and_height(a,
+            ent2 = (ActorRecord *)find_eligible_actor_at_tile_and_height(a,
                                  (u16)(b->tile_x + (u16)dir_step_x[off >> 1] * savedMult),
                                  (u16)(b->tile_y + (u16)dir_step_y[off / 2] * savedMult),
                                  a->ground_height);
@@ -577,7 +541,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         }
     }
     ent2->movement_facing = a->facing;
-    if (ent2->species != 0 && (ent2->flags1c & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (ent2->action_flags & 0x8000) == 0) {
+    if (ent2->species != 0 && (ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (ent2->action_flags & 0x8000) == 0) {
         ent2->facing = a->facing + 0x800;
     }
     a->flags14 |= 0x4000000;
@@ -603,13 +567,13 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
 
     }
     if (ent2->species == 0) {
-        u8 *p = ent2->shield;
+        u8 *p = ent2->shield.address;
 
         if (p != 0 && *p == 2) {
             value -= (s16)value >> 2;
         }
     }
-    if ((ent2->flags1c & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (s16)value < 0x80) {
+    if ((ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (s16)value < 0x80) {
         return ent2;
     }
     value = generate_random_value();
@@ -620,18 +584,18 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         s32 flag = masked != 0;
         s32 sum = low_bit + flag;
         
-        step = sum + (a->current_attack + (s16)get_clamped_adjusted_value((ActorRecord *)a)) * 2;
+        step = sum + (a->current_attack + (s16)get_clamped_adjusted_value(a)) * 2;
     }
     a->attack_power = step;
-    if (a->flags1c & ACTOR_ANGRY) {
+    if (a->flags1C & ACTOR_ANGRY) {
         value = a->luck >> 1;
     } else {
         value = a->luck >> 6;
     }
     if ((s16)value >= (s32)(generate_random_value() & 0x7F)) {
-        a->flags1c |= 0x1000000;
+        a->flags1C |= 0x1000000;
     } else {
-        a->flags1c &= ~0x1000000;
+        a->flags1C &= ~0x1000000;
     }
     /*
      * BUG: the luck dodge roll is limited to incapacitated targets and adds an evasion byte left at zero.
@@ -639,7 +603,7 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    if ((ent2->flags1c & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
+    if ((ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
         u8 d;
         s32 rnd;
 
@@ -651,13 +615,13 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         } else {
             value = 0;
         }
-        if (((s16)(s32)((u8 *)value + ent2->evasion_bonus) >> 7) > 0) {
+        if (((s16)(s32)((u8 *)value + ent2->unk_70) >> 7) > 0) {
             return ent2;
         }
     }
     a->flags14 &= ~0x4000000;
     ent2->flags14 &= ~0x20000;
-    if ((u8 *)a == ((u8 *)dungeon_actor_ring_anchor)) {
+    if (a == dungeon_actor_ring_anchor) {
         set_packed_2bit_flag(ent2->species, 0);
     }
     return ent2;

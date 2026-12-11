@@ -39,7 +39,7 @@ enum FamiliarCommandPhase {
 };
 
 /* Updates the selection, handles dungeon input, and restores the actor callback on exit. */
-void update_familiar_command_selection(PlayerRecord *state, s32 context_a, SpriteFrameState *sprite, ActorRecord *actor_ptr) {
+void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr) {
     ActorRecord *actor = actor_ptr;
     GameWork *dungeon_state = &g_game_work;
     s16 action_id;
@@ -91,14 +91,14 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                     actor->unk_8A = state->selected_familiar != state->actor.unk_AC.address;
                     selected_item_record_alias.item = 0;
                     /* The placement check receives the slot encoded in the item word. */
-                    if ((check_familiar_deployment_placement(state, context_a, sprite, &action_id, &action_arg, (s32)(unsigned long)selected_item_record_alias.item) << 0x10)
+                    if ((check_familiar_deployment_placement(state, position, sprite, &action_id, &action_arg, (s32)(unsigned long)selected_item_record_alias.item) << 0x10)
                         != 0) {
                         display_formatted_context_message(&dungeon_familiar_collar_lost_command_message);
                     } else {
                         enqueue_script_message_command();
                     }
                     state->wait_object = NULL;
-                    begin_familiar_deployment_change(&state->actor, context_a, sprite, action_id, (s32) action_arg);
+                    begin_familiar_deployment_change(&state->actor, position, sprite, action_id, (s32) action_arg);
                     {
                         s32 tail_flags = dungeon_floor_flags;
 
@@ -115,7 +115,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(&state->actor, context_a, sprite, &familiar_menu_action_data);
+                        begin_player_menu_action(&state->actor, position, sprite, &familiar_menu_action_data);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;
@@ -126,7 +126,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(&state->actor, context_a, sprite, &D_80023C58);
+                        begin_player_menu_action(&state->actor, position, sprite, &D_80023C58);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;
@@ -139,7 +139,7 @@ void update_familiar_command_selection(PlayerRecord *state, s32 context_a, Sprit
                         slot_index = state->selected_familiar != state->actor.unk_AC.address;
                         actor->unk_8A = slot_index;
                         *menu_action_argument = (s32) slot_index;
-                        begin_player_menu_action(&state->actor, context_a, sprite, D_8004F5F4);
+                        begin_player_menu_action(&state->actor, position, sprite, D_8004F5F4);
                         selected_item_record_alias.item = 0;
                         state->wait_object = NULL;
                         state->selected_familiar = NULL;

@@ -1752,16 +1752,9 @@ typedef struct {
     u8 skip_melee_hit;
 } GlobalObj;
 
-typedef struct {
-    u16 flags;
-} ChildObj;
-
+/* Body of the spell this module's entry runs: the spell effect header, then the routine's own state. */
 typedef struct S_func_80026418_0 {
-    u8 pad_00[4];
-    ChildObj *unk_04;
-    u8 unk_08;
-    u8 pad_09[1];
-    u16 unk_0A;
+    SpellEffectHeader spell;
     u8 pad_0C[0x10];
     s16 unk_1C;
     u8 pad_1E[6];
@@ -1784,11 +1777,11 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
     s32 rect_xy;
     s32 rect_size;
     GlobalObj *owner;
-    ChildObj *child;
+    u16 *context;
     u16 next_state;
     s32 reset_timer;
 
-    state = (s16)effect->unk_0A;
+    state = effect->spell.phase;
     switch (state) {
     case 0:
         select_nearby_target_and_initialize_slot(NODE_HEADER(primary_actor_record), (&view_reference_entity), 8, 0x400);
@@ -1804,19 +1797,19 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
         owner = ((GlobalObj *)primary_actor_record);
         owner->attack_trail_payload = 0;
         owner->action_timer = 30;
-        next_state = effect->unk_0A;
+        next_state = effect->spell.phase;
         impact_effect_update_flag = 1;
         effect->unk_2A = 0;
-        effect->unk_0A = next_state + 1;
+        effect->spell.phase = next_state + 1;
     case 1:
-        child = effect->unk_04;
-        if ((child->flags & 0x80) == 0) {
+        context = effect->spell.context;
+        if ((*context & 0x80) == 0) {
             return;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
         effect->unk_28 = 0;
-        effect->unk_0A = effect->unk_0A + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 2:
@@ -1834,10 +1827,10 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
             effect_owner = ((GlobalObj *)primary_actor_record);
             effect->unk_1C = 0x21;
             effect_owner->pending_effect_count = effect_owner->pending_effect_count - 1;
-            effect_owner->active_spell_id = effect->unk_08;
-            fade_state = effect->unk_0A;
+            effect_owner->active_spell_id = effect->spell.spell_id;
+            fade_state = effect->spell.phase;
             direction = primary_actor_record->facing;
-            effect->unk_0A = fade_state + 1;
+            effect->spell.phase = fade_state + 1;
             effect->unk_28 = 0;
             effect->unk_24 = (direction >> 9) & 7;
         }
@@ -1893,7 +1886,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
 
     case 3:
         effect->unk_28 = 0;
-        effect->unk_0A = effect->unk_0A + 1;
+        effect->spell.phase = effect->spell.phase + 1;
     case 4:
         if (colors->view.tint.parts.tint_r >= 0x3D) {
             colors->view.tint.parts.tint_r -= 2;
@@ -1906,7 +1899,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
         }
         reset_timer = 0x3C;
         effect->unk_1C = reset_timer;
-        effect->unk_0A = effect->unk_0A + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 5:
@@ -1929,7 +1922,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
         effect->unk_1C = 0;
         if (dungeon_mode == 0) {
             effect->unk_28 = 0;
-            effect->unk_0A = effect->unk_0A + 1;
+            effect->spell.phase = effect->spell.phase + 1;
             return;
         } else {
             impact_effect_update_flag = 0;

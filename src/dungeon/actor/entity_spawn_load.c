@@ -83,9 +83,9 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     ActorRecord *base;
     s32 offset;
     s32 load_result;
-    u8 *load_spawned;
-    s32 saved_word_5c;
-    s32 saved_word_58;
+    u8 *resource_slot;
+    ObjectNodeHeader *saved_next_header;
+    ObjectNodeHeader *saved_previous_header;
     s32 angle;
     s32 global_flags;
     u16 data_flags;
@@ -98,14 +98,14 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     s32 scale;
     void *replace_call_zero;
     s32 load_kind;
-    S_800A504C_4 *spawned;
-    S_800A504C_4 *replacement;
+    ActorRecord *spawned;
+    ActorRecord *replacement;
     ObjectNodeHeader *shifted;
     SpriteFrameState *entity_data;
     S_800A504C_2_pre *mode_page;
     S_800A504C_5 *record;
     u8 *record_data;
-    S_800A504C_3 *tail_dst;
+    ActorRecord *tail_dst;
     u8 *copy_src;
     u8 *copy_dst;
     u8 *copy_end;
@@ -126,14 +126,13 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
         if (read_sound_mode_blocking_status(4) != 0) {
             return 0;
         }
-        spawned = (S_800A504C_4 *)find_or_retain_sprite_resource_slot(entity->species, 2);
-        if (spawned == NULL) {
+        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+        if (resource_slot == NULL) {
             return 0;
         }
         load_result = queue_cd_resource(entity->species);
-        load_spawned = (u8 *)spawned;
         loaded_entity_sprite_resource = load_result;
-        load_monster_code_module(entity->species, load_spawned, 0);
+        load_monster_code_module(entity->species, resource_slot, 0);
         entity_resource_read_complete = 0;
         Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         mode_page[-1].unk_00 = (s16)((u16)mode_page[-1].unk_00 + 1);
@@ -148,21 +147,21 @@ case 1:
         return 0;
 
 case 2:
-        spawned = (S_800A504C_4 *)find_or_retain_sprite_resource_slot(entity->species, 2);
-        if (spawned == NULL) {
+        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+        if (resource_slot == NULL) {
             return 0;
         }
         entity_data = NODE_HEADER(entity)->sprite;
-        spawn = load_monster_code_module(entity->species, spawned, 1);
-        spawned = spawn(6, entity_data->tile_x, entity_data->tile_y,
+        spawn = load_monster_code_module(entity->species, resource_slot, 1);
+        spawned = (ActorRecord *)spawn(6, entity_data->tile_x, entity_data->tile_y,
                         (s16)(entity->ground_height - 0x20));
         if (spawned == NULL) {
             return 0;
         }
         base = entity;
-        tail_dst = (S_800A504C_3 *)spawned;
-        saved_word_5c = tail_dst->unk_5C;
-        saved_word_58 = tail_dst->unk_58;
+        tail_dst = spawned;
+        saved_next_header = tail_dst->next_actor_header;
+        saved_previous_header = tail_dst->previous_actor_header;
         copy_dst = (u8 *)tail_dst;
         copy_src = (u8 *)entity;
         copy_end = ((u8 *)entity) + 0x80;
@@ -172,11 +171,11 @@ case 2:
             copy_dst += sizeof(EntityCopyBlock);
         } while (copy_src != copy_end);
         *(EntityCopyTail *)copy_dst = *(EntityCopyTail *)copy_src;
-        spawned->unk_4C = 0;
-        spawned->unk_50 = 0;
-        spawned->unk_5C = saved_word_5c;
-        spawned->unk_58 = saved_word_58;
-        func_80042640(spawned, spawned->unk_10.at03.v);
+        spawned->weapon = 0;
+        spawned->shield.address = 0;
+        spawned->next_actor_header = saved_next_header;
+        spawned->previous_actor_header = saved_previous_header;
+        func_80042640(spawned, spawned->species);
 
         copy_call_entity = (u8 *)spawned;
         copy_call_zero = 0;
@@ -184,21 +183,21 @@ case 2:
         entity_data = NODE_HEADER(spawned)->sprite;
         entity_data->scale_y = scale;
         entity_data->scale_x = scale;
-        spawned->unk_14 &= -8;
-        spawned->unk_1C &= -8;
-        spawned->unk_14 |= entity->flags14 & 7;
-        spawned->unk_1C |= entity->flags1C & 7;
-        apply_actor_template_and_class(copy_call_entity, spawned->unk_10.at03.v,
+        spawned->flags14 &= -8;
+        spawned->flags1C &= -8;
+        spawned->flags14 |= entity->flags14 & 7;
+        spawned->flags1C |= entity->flags1C & 7;
+        apply_actor_template_and_class(copy_call_entity, spawned->species,
                       copy_call_zero);
         copy_entity_record(spawned, entity);
-        spawned->unk_14 &= ~0x4000;
+        spawned->flags14 &= ~0x4000;
 
-        tail_dst->unk_8C = base->unk_8C.word;
-        tail_dst->unk_90 = base->height_offset.value;
-        tail_dst->unk_94 = base->sprite_direction;
-        tail_dst->unk_98 = base->action_state_flags;
-        tail_dst->unk_9A = base->action_id;
-        tail_dst->unk_9B = base->action_phase;
+        tail_dst->unk_8C.word = base->unk_8C.word;
+        tail_dst->height_offset.value = base->height_offset.value;
+        tail_dst->sprite_direction = base->sprite_direction;
+        tail_dst->action_state_flags = base->action_state_flags;
+        tail_dst->action_id = base->action_id;
+        tail_dst->action_phase = base->action_phase;
 
         offset = find_linked_object_slot_index(entity);
         record = ((S_800A504C_5 *)primary_actor_record);
@@ -211,8 +210,8 @@ case 2:
         shifted = NODE_HEADER(spawned);
         unlink_node(shifted);
         update_flags = 0x80000000;
-        flags_result = ((S_800A504C_4 *)shifted)->unk_10.at00.v;
-        ((S_800A504C_4 *)shifted)->unk_10.at00.v = flags_result | update_flags;
+        flags_result = *(s32 *)&shifted->update_callback;
+        *(s32 *)&shifted->update_callback = flags_result | update_flags;
         update_flags = NODE_HEADER(entity)->flags;
         NODE_HEADER(entity)->flags = update_flags | 0x8000;
         update_flags_2 = object_flag_block.flags;
@@ -228,17 +227,16 @@ case 2:
         case 0:
 
         load_kind = 3;
-        replacement = (S_800A504C_4 *)find_or_retain_sprite_resource_slot(entity->species - 1,
+        resource_slot = find_or_retain_sprite_resource_slot(entity->species - 1,
                                       load_kind);
-        if (replacement != NULL) {
+        if (resource_slot != NULL) {
             entity->species--;
             func_8003E188(entity->species, 0);
             sprite_resource_base = D_80023000;
             load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
-            load_spawned = (u8 *)replacement;
 
             loaded_entity_sprite_resource = load_result;
-            load_monster_code_module(entity->species, load_spawned, 0);
+            load_monster_code_module(entity->species, resource_slot, 0);
             entity_resource_read_complete = 0;
             Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         }
@@ -257,16 +255,16 @@ case 1:
         break;
 
 case 2:
-        replacement = (S_800A504C_4 *)find_or_retain_sprite_resource_slot(entity->species, 3);
-        if (replacement == NULL) {
+        resource_slot = find_or_retain_sprite_resource_slot(entity->species, 3);
+        if (resource_slot == NULL) {
             return 0;
         }
         entity_data = NODE_HEADER(entity)->sprite;
-        spawn = load_monster_code_module(entity->species, replacement, 1);
-        replacement = spawn(1, entity_data->tile_x, entity_data->tile_y,
+        spawn = load_monster_code_module(entity->species, resource_slot, 1);
+        replacement = (ActorRecord *)spawn(1, entity_data->tile_x, entity_data->tile_y,
                         (s16)(entity->ground_height - 0x20));
         if (replacement != NULL) {
-            replacement->unk_14 |= ACTOR_PARTY_MEMBER;
+            replacement->flags14 |= ACTOR_PARTY_MEMBER;
             offset = find_linked_object_slot_index(entity);
             record = ((S_800A504C_5 *)primary_actor_record);
             offset = (offset << 16) >> 14;
@@ -280,28 +278,28 @@ case 2:
             entity_data = NODE_HEADER(replacement)->sprite;
             entity_data->scale_y = 0x1000;
             entity_data->scale_x = 0x1000;
-            func_80042640(replacement, replacement->unk_10.at03.v);
+            func_80042640(replacement, replacement->species);
             copy_call_entity = (u8 *)replacement;
             replace_call_zero = 0;
-            replacement->unk_14 &= -8;
-            replacement->unk_1C &= -8;
-            replacement->unk_14 |= entity->flags14 & 7;
-            replacement->unk_1C |= entity->flags1C & 7;
-            apply_actor_template_and_class(copy_call_entity, replacement->unk_10.at03.v,
+            replacement->flags14 &= -8;
+            replacement->flags1C &= -8;
+            replacement->flags14 |= entity->flags14 & 7;
+            replacement->flags1C |= entity->flags1C & 7;
+            apply_actor_template_and_class(copy_call_entity, replacement->species,
                           replace_call_zero);
             copy_entity_record(replacement, entity);
 
-            if (replacement->unk_43 < 0x40) {
+            if (replacement->town_monster_slot < 0x40) {
                 TablePage *table_page = (TablePage *)0x80010000;
-                s32 table_index = replacement->unk_43;
-                u8 table_value = replacement->unk_10.at03.v;
+                s32 table_index = replacement->town_monster_slot;
+                u8 table_value = replacement->species;
                 table_page->table84[table_index].value = table_value;
                 table_page->table4[table_index].value = table_value;
             }
-            retain_spawn_resource(replacement->unk_10.at03.v, 3);
+            retain_spawn_resource(replacement->species, 3);
             replay_actor_status_slots(replacement);
             angle = ((u16)entity->facing);
-            ((ActorRecord *)replacement)->facing = angle;
+            replacement->facing = angle;
             offset = ((g_game_work.view.camera_rotation.parts.viewAngle + (s16)angle + 0x100) >> 9) & 7;
             select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
                           entity_data->frame_index);

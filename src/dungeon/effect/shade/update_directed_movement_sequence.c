@@ -15,14 +15,14 @@ typedef struct Owner {
     u8 pad0[0x2A];
     u16 flags;
     u8 pad2C[0x34];
-    void *target;
+    ActorRecord *target;
     u8 pad64[0x24];
     s16 z;
 } Owner;
 
 
 
-extern void interpolate_view_parameters(void *, u8, Owner *);
+extern void interpolate_view_parameters(ActorRecord *, s32, void *);
 
 
 /* Updates an owner-directed movement sequence and its timed action states. */
@@ -81,7 +81,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 target = NODE_HEADER(owner->target)->position;
                 stack.diffs[0] = x_delta = abs(target->x.w.i - motion->x.w.i);
                 stack.diffs[1] = abs(target->y.w.i - motion->y.w.i);
-                stack.diffs[2] = abs(*(s16 *)((u8 *)owner->target + 0x88) - motion->z.w.i);
+                stack.diffs[2] = abs(owner->target->ground_height - motion->z.w.i);
 
                 action->duration = x_delta;
                 do {
@@ -104,7 +104,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
                 motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
                 motion->velocity_z.v =
-                    ((*(s16 *)((u8 *)owner->target + 0x88) << 16) - motion->z.v) /
+                    ((owner->target->ground_height << 16) - motion->z.v) /
                     action->duration;
                 create_random_variant_effect(action, motion);
                 next_state = (u16)action->spell.phase + 1;

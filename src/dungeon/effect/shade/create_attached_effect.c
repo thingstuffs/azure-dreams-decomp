@@ -18,28 +18,21 @@ typedef struct {
 
 extern Block12 attached_effect_sprite_source;
 
-typedef struct S_800D4AB0_0 {
-    u8 pad_00[0x5A];
-    s16 unk_5A;
-    s16 unk_5C;
-    u8 pad_5E[0x2A];
-    void * unk_88;
-} S_800D4AB0_0;
 
 /* Creates an effect linked to the owner with an offset position and initialized render data. */
 void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
-    S_800D4AB0_0 *effect_state;
+    AttachedEffectBody *effect_state;
     ObjectPosition *source_position;
 
     effect = allocate_flagged_object_node(0x12);
     effect_state = NODE_BODY(effect);
     if (effect != 0) {
-        effect_state->unk_5A = 0x78;
+        effect_state->channel_flags = 0x78;
         effect_state->unk_5C = 0x78;
-        effect_state->unk_88 = owner->unk_88;
+        effect_state->target = owner->unk_88;
         effect->update_callback = update_attached_effect;
         register_node(effect, project_sprite_chain);
         render_data = effect->sprite;
@@ -57,7 +50,7 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unuse
         render_data->color.c.r = 0x80;
         render_data->scale_y = 0;
         render_data->scale_x = 0;
-        (*(Block12 *)((u8 *)effect + 0x96)) = attached_effect_sprite_source;
-        render_data->source = ((void *)effect) + 0x96;
+        (*(Block12 *)&effect_state->part) = attached_effect_sprite_source;
+        render_data->source = &effect_state->part;
     }
 }

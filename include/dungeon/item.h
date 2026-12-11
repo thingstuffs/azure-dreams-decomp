@@ -13,6 +13,20 @@ typedef struct S_807B09A0_0 {
     union { u16 u16; u8 u8; } tick_count;
 } TerrainParticleEmitterBody;
 
+/* Body of the linked particle controller node: create_linked_particle_controller allocates the node and installs
+ * advance_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
+ * as the same node's draw callback. */
+typedef struct LinkedParticleEffectBody {
+    void *owner;            /* 0x00: the body the controller was created for; its word at +0x14 selects the colour channels */
+    u8 pad_04[4];
+    s16 state;              /* 0x08 */
+    u16 owner_halfword;     /* 0x0A: copied from the owner's halfword at +0x2A */
+    s16 cycle;              /* 0x0C: advanced each update, wraps after 0x10; the draw turns the ring by it */
+    u8 hold_levels;         /* 0x0E: set when the progress count passes 0x40; full levels then stay full */
+    u8 drawn_count;         /* 0x0F: the draw counts its quads here; an update that finds it zero removes the node */
+    s8 levels[0x40];        /* 0x10: particle levels (the draw walks the first 32); [0x20] is the progress count */
+} LinkedParticleEffectBody;
+
 typedef struct RadialParticleBurstBody {
     u8 pad_00[0xE];
     s16 radial_mode;
@@ -40,9 +54,9 @@ s32 get_direction_toward_target_position(s16 *target_pos);
 void initialize_monster_script_counter(void);
 void *advance_monster_timed_sequence(void);
 s16 *read_monster_script_entry(void);
-void disable_item_window(s32 object_addr);
+void disable_item_window(struct ObjectNodeHeader *node);
 void close_item_window(void *object);
-void select_item_window_final_action(s32 object_addr);
+void select_item_window_final_action(struct ObjectNodeHeader *node);
 void reset_timed_sequence_data(void);
 void tick_monster_spawn_timer(void);
 
@@ -103,7 +117,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
 void *append_value_seven_suffix(u8 *dst);
 void spawn_floor_monster_from_table(s32 spawn_mode);
-void tick_view_color_flash(void *fade);
+void tick_view_color_flash(ViewColorFlashState *state);
 
 s32 create_and_store_pending_actor_fade(void);
 
@@ -190,7 +204,7 @@ extern u8 small_heal_period[];
 extern u8 small_heal_recovery_lead_text[];
 extern u8 speed_boost_message[24];
 extern u8 status_reset_suffix_text[24];
-extern s32 text_glyph_pair_table_pointer;
+extern void *text_glyph_pair_table_pointer;
 extern u8 trap_hiding_fallback_message[];
 extern u8 trap_reveal_message[];
 extern u8 uncurse_first_equipment_message[];

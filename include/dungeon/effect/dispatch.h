@@ -26,10 +26,14 @@ typedef struct TargetTrackingBody {
     s16 height; /* terrain height under the tracked position, or its Z when the terrain query fails */
     u8 pad_0A[0x2];
     u16 *target_position; /* the tracked object's position words (x, y, z halfwords at +2, +6, +0xA) */
-    u8 pad_10[0x14];
+    u8 pad_10[0x4];
+    s32 work_14; /* the view slot's progress word; the target selection sets it to 9 */
+    s32 work_18; /* the view slot's interpolation step word; the target selection clears it */
+    u8 pad_1C[0x8];
     s16 frames_left; /* frames left in the camera's height transition */
     s16 offset_z; /* view offset the transition approaches */
-    u8 pad_28[0xC];
+    s32 work_28; /* the view slot's word after the transition pair; the target selection clears it */
+    u8 pad_2C[0x8];
     ObjectNodeHeader *tracked_node; /* node followed by the tracker; cleared when it is removed */
 } TargetTrackingBody;
 

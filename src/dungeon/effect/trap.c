@@ -1452,7 +1452,7 @@ typedef struct dungeon_long_lived_trap_effect {
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 
 /* Animate a 5x5 tile patch to target heights, wait, then restore its initial heights. */
-void update_long_lived_trap_effect(DungeonEffect *effect) {
+void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect) {
     s16 *target_ptr;
     s16 *initial_ptr;
     s16 target_ticks;
@@ -1995,7 +1995,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                                     }
                                 }
                                 monster->action_id = 0x16;
-                                *(s32 *)((u8 *)monster + 0x8C) = 0;
+                                monster->unk_8C.word = 0;
                                 monster->flags1C &= 0xF7FBFFFF;
                                 *(u16 *)((u8 *)monster + 0x92) -= 0x200;
                             }

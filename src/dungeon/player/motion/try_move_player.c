@@ -106,7 +106,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             D_80083464[0] = 8;
             if (sprite->frameTable == player_push_start_frames) {
                 sprite->flags |= 0x6000;
-                update_player_height_step(move_state, motion, sprite, (EntityRec *)actor);
+                update_player_height_step(move_state, motion, sprite, actor);
             } else {
                 sprite->frameTable = actor_attack_frames;
                 set_sprite_animation_frame(

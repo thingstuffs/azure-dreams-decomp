@@ -70,7 +70,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
         scratch[2] = init_flags;
         scratch[3] = init_size;
-        draw_textured_ellipse(effect_params - 12, scratch + 2, 1, 0);
+        draw_textured_ellipse(effect_params - 12, (GpuRect *)(scratch + 2), 1, 0);
         self->spell.phase++;
     case 1:
         if (get_sprite_attachment_vector(base->sprite->source,

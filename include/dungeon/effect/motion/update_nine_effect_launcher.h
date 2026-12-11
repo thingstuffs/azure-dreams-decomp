@@ -33,10 +33,6 @@ typedef struct ovl_19a332c_81982864_S_80024064_2 {
     u8 pad_A9[0x4B];
     s32 unk_F4;
 } ovl_19a332c_81982864_S_80024064_2;
-typedef struct ovl_19a332c_81982864_S_80024064_7 {
-    u8 pad_00[0x102];
-    s8 unk_102;
-} ovl_19a332c_81982864_S_80024064_7;
 typedef struct ovl_19a332c_81982864_StackPair {
     s32 first;
     s32 second;

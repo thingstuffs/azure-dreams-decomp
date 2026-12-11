@@ -52,7 +52,7 @@ void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(void *record, s32 flag_mask);
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
 void *copy_record_list(void *dest, void *src);
-void copy_string_to_object_buffer(s8 *object, s32 sourceString);
+void copy_string_to_object_buffer(s8 *object, char *source);
 void write_text_and_advance_selection(struct ObjectNodeHeader *node, u8 *text);
 void draw_cached_catalog_text(u8 *text, s16 start_x, s16 y);
 void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode);
@@ -63,13 +63,14 @@ void copy_menu_vram_block(void);
 void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object);
 void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody *unused_object);
 void append_map_dot_tile(s32 x, s32 y, void *color_data, void *submissionTarget);
-void retire_menu_object(void *object);
+void retire_menu_object(struct ObjectNodeHeader *header);
 void select_paired_value_tables(Rec_func_801237A4_arg0 *record);
 void or_flags_into_record_list(u8 *record, s32 flags);
 void set_record_flags_and_negate_x(u8 *record, s32 flags);
 
 
-void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *position, SpriteFrameState *draw_state);
+struct SelectionBlinkBody;
+void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *draw_state);
 
 
 void draw_hud_number_short(s32 first, s32 second, u16 width, s16 y, u16 x, s16 mode);
@@ -140,7 +141,7 @@ void *create_selection_menu_controller(s16 initialValue);
 
 void switch_selected_preview(struct ObjectNodeHeader *object, s16 new_index);
 
-extern u32 has_available_object(void *);
+extern u32 has_available_object(struct ObjectNodeHeader *object);
 
 extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 

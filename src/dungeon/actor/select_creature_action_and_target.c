@@ -31,7 +31,7 @@
 #include "dungeon/player/state.h"
 #include "dungeon/item.h"
 
-extern u8 *find_eligible_actor_at_tile_and_height();
+extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 extern s32 get_tile_chebyshev_distance();
 extern s32 get_actor_height_difference();
 #include "dungeon/player/object/action_state.h"
@@ -41,7 +41,7 @@ extern s32 get_actor_height_difference();
 extern s32 check_entity_interaction_compatibility();
 extern s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 extern s32 check_left_tile_and_center_height();
-extern u32 find_nearest_floor_item_in_room();
+extern u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 
 /* Look up the actor on the tile immediately ahead of the creature's current facing. */
 static __inline__ u8 *find_forward_neighbor(ActorRecord *creature, SpriteFrameState *pos, u16 *dir_out) {

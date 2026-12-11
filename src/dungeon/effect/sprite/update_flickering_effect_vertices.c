@@ -16,10 +16,10 @@
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_1840800_entry)(void *, ObjectPosition *, void *) = run_ground_trail_projectile;
+void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, void *) = run_ground_trail_projectile;
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
-void run_ground_trail_projectile(void *state, ObjectPosition *motion, void *source_data) {
+void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, void *source_data) {
     GroundTrailSpell *state_obj;
     ObjectNodeHeader *owner;
     SpriteFrameState *source;
@@ -45,7 +45,7 @@ void run_ground_trail_projectile(void *state, ObjectPosition *motion, void *sour
     s32 end_x;
     s32 coord_y;
     u16 duration;
-    state_obj = (GroundTrailSpell *)state;
+    state_obj = spell;
     source = (SpriteFrameState *)source_data;
     actor = state_obj->spell.caster;
     owner = NODE_HEADER(actor);
@@ -369,10 +369,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
 
 
 /* Draw four jittered triangles per linked item into the ordering table. */
-s32 draw_jittered_triangle_trails(void *first_item)
+s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
 {
     u16 screen_coords[3];
-    void *list_item;
+    GroundTrailParticle *list_item;
     GroundTrailParticle *item_data;
     GameWork *render_context;
     DR_MODE *draw_mode;
@@ -389,7 +389,7 @@ s32 draw_jittered_triangle_trails(void *first_item)
     render_context = &g_game_work;
 
     do {
-        item_data = (GroundTrailParticle *)list_item;
+        item_data = list_item;
         point_index = 3;
         do {
             draw_mode = render_context->draw_buffer->packetCursor;

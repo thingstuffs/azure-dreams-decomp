@@ -3,6 +3,7 @@
 #include "dungeon/effect/motion.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
+#include "shared/dungeon_effect_views.h"
 
 
 /* Creates a child effect at a random offset from its source and stores the supplied control values. */
@@ -18,7 +19,7 @@ void spawn_jittered_child_effect(
     u32 saved_field_28 = field_28;
     s16 saved_field_52 = field_52;
     ObjectNodeHeader *object_cursor;
-    Row_818FECCC_S_818FECCC_0 *fields;
+    PointRecord *fields;
     s32 jitter_x;
     s32 jitter_y;
     s32 jitter_z;
@@ -62,9 +63,9 @@ void spawn_jittered_child_effect(
         bias_z = offset_z + 0x10;
         position_z += bias_z;
         dest_z->z.w.i = (s16)position_z;
-        fields->unk_14 = field_34;
-        fields->unk_32 = saved_field_52;
+        fields->direction = field_34;
+        fields->brightness = saved_field_52;
         register_node(object_cursor, init_data);
-        fields->unk_08 = saved_field_28;
+        fields->color = saved_field_28;
     }
 }

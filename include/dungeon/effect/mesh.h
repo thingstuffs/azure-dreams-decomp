@@ -20,6 +20,26 @@ typedef struct MeshEffectOrigin {
 /* The interpolated line publishes its three 16.16 coordinates to its mesh and sprite effects. */
 extern MeshEffectOrigin *effect_position_source;
 
+/* Body of the interpolated line from the placed effect spell to its target: endpoints, the moving origin it publishes,
+ * a twelfth of the span per step, and its own phase and tick count. */
+typedef struct InterpolatedLineBody {
+    PlacedEffectSpellBody *spell;
+    s32 x0;
+    s32 y0;
+    s32 z0;
+    u8 pad10[0xC];
+    s32 x1;
+    s32 y1;
+    s32 z1;
+    u8 pad28[0xC];
+    MeshEffectOrigin origin;
+    s32 step_x;
+    s32 step_y;
+    s32 step_z;
+    s16 phase;
+    s16 elapsed_ticks;
+} InterpolatedLineBody;
+
 /* One four-byte coordinate record in the mesh renderer's variable-length tile list. */
 typedef struct MeshEffectObjectBody {
     u8 x;
@@ -154,7 +174,7 @@ void raise_entity_to_ground(PointRecord *state, ObjectPosition *position);
 
 void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster);
 
-void create_interpolated_line_effect(s32 object_arg, ObjectPosition *start_pos, ObjectPosition *end_pos);
+void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos);
 
 void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value);
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
@@ -219,7 +239,8 @@ typedef struct TravelingSpriteEffectBody {
     u8 pad_04[0x6];
     u16 unk_0A;
     u16 unk_0C;
-    u8 pad_0E[0x2A];
+    u8 pad_0E[0x12];
+    SpritePartTexture parts[2]; /* the sprite's part commands (the sprite source points at the first); the strip child fills both */
     ActorRecord *owner;
     ActorRecord *target;
     TravelingSpellBody *parent;

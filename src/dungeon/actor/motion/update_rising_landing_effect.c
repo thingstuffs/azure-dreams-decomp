@@ -40,17 +40,7 @@ typedef struct S_FUNC_8197C800_BODY_2 {
     s32 unk_08;
 } S_FUNC_8197C800_BODY_2;   /* arg1 in update_directional_actor_effect */
 
-typedef struct S_FUNC_8197C800_BODY_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_FUNC_8197C800_BODY_3;   /* root in update_directional_actor_effect */
 
-typedef struct S_FUNC_8197C800_BODY_6 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_FUNC_8197C800_BODY_6;   /* src_position in update_directional_actor_effect */
 
 
 
@@ -67,20 +57,11 @@ typedef struct AnimationTrailParticleBody {
 
 
 
-typedef struct S_FUNC_8197C800_BODY_20 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_FUNC_8197C800_BODY_20;   /* ((S_FUNC_8197C800_BODY_3 *)root)->unk_08 in update_directional_actor_effect */
 
 typedef struct S_FUNC_8197C800_BODY_21 {
     u16 unk_00;
 } S_FUNC_8197C800_BODY_21;   /* ((S_FUNC_8197C800_BODY_0 *)arg0)->unk_04 in update_directional_actor_effect */
 
-typedef struct S_FUNC_8197C800_BODY_22 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_FUNC_8197C800_BODY_22;   /* ((S_FUNC_8197C800_BODY_3 *)root)->unk_0C in update_directional_actor_effect */
 
 
 #include "dungeon/effect/sprite/rising_entries.h"
@@ -121,12 +102,12 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     s16 offsets[3];
     s32 state;
     EntityRec *owner_data;
-    S_FUNC_8197C800_BODY_3 *owner;
+    ObjectNodeHeader *owner;
     void *particle_script;
     ActorRecord *scene;
     ObjectNodeHeader *particle;
     SpriteFrameState *sprite;
-    S_FUNC_8197C800_BODY_6 *src_position;
+    ObjectPosition *src_position;
     ObjectPosition *dst_position;
     ObjectPosition *dst_position_3;
     ObjectPosition *dst_position_2;
@@ -151,17 +132,17 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     state = ((s16)input->unk_0A);
     timer -= 1;
     input->unk_50 = timer;
-    owner = (S_FUNC_8197C800_BODY_3 *)((u8 *)owner_data - 0x20);
+    owner = NODE_HEADER(owner_data);
 
     switch (state) {
     case 0:
     ((PlayerRecord *)(primary_actor_record))->trail_sprite_source = 0;
     output->unk_00 =
-        ((S_FUNC_8197C800_BODY_20 *)(owner->unk_08))->unk_00;
+        owner->position->x.v;
     output->unk_04 =
-        ((S_FUNC_8197C800_BODY_20 *)(owner->unk_08))->unk_04;
+        owner->position->y.v;
     output->unk_08 =
-        ((S_FUNC_8197C800_BODY_20 *)(owner->unk_08))->unk_08;
+        owner->position->z.v;
     input->unk_0A += 1;
 
     case 1:
@@ -175,8 +156,8 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     (*(u8 *)&scene->unk_A8) = input->unk_08;
     particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (particle != 0) {
-        if (resolve_record_orientation_or_fallback(((S_FUNC_8197C800_BODY_22 *)(owner->unk_0C))->unk_08,
-                          owner->unk_0C, offsets, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner->sprite->source,
+                          owner->sprite, offsets, 0) == 0) {
             offsets[2] = 0;
             offsets[1] = 0;
             offsets[0] = 0;
@@ -187,21 +168,21 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
         random_value = 0x00800000u;
         sprite = particle->sprite;
         offset_index = offsets[0];
-        src_position = owner->unk_08;
+        src_position = owner->position;
         dst_position_2 = particle->position;
-        result = src_position->unk_00 + (offset_index << 16);
+        result = src_position->x.v + (offset_index << 16);
         output->unk_00 = result;
         dst_position_2->x.v = result;
         offset_index = offsets[1];
-        src_position = owner->unk_08;
+        src_position = owner->position;
         dst_position = particle->position;
-        result = src_position->unk_04 + (offset_index << 16);
+        result = src_position->y.v + (offset_index << 16);
         output->unk_04 = result;
         dst_position->y.v = result;
         offset_index = offsets[2];
-        src_position = owner->unk_08;
+        src_position = owner->position;
         dst_position_3 = particle->position;
-        result = src_position->unk_08 + (offset_index << 16);
+        result = src_position->z.v + (offset_index << 16);
         output->unk_08 = result;
         dst_position_3->z.v = result;
         sprite->scale_y = 0x800;

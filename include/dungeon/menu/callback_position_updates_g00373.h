@@ -21,16 +21,10 @@ typedef struct {
     s32 value;
 } GlobalState;
 
-typedef struct S_800DC724_0 {
-    u8 pad_00[0x3C];
-    void * unk_3C;
-    u8 pad_40[0x10];
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-} S_800DC724_0;
 
 /* arg0 in slide_menu_cursor_to_index */
+struct DungeonMenuSetupBody;
+
 typedef struct S_800DC724_1 {
     u16 unk_00;
     u16 unk_02;
@@ -41,14 +35,6 @@ typedef struct S_800DC724_2 {
     MenuDisplayBlock * unk_04;
 } S_800DC724_2;
 
-typedef struct S_800DC82C_0 {
-    u8 pad_00[0x38];
-    s32 * unk_38;
-    u8 pad_3C[0x18];
-    s32 unk_54;
-    u8 pad_58[0x4];
-    s32 unk_5C;
-} S_800DC82C_0;
 
 
 typedef void (*FinalFunc)(void *);
@@ -62,8 +48,8 @@ extern u8 menu_cursor_target_positions[];
 
 /* Functions defined in this translation unit. */
 void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y);
-void slide_menu_cursor_to_index(S_800DC724_0 *state);
-void update_state_activity_flags(S_800DC82C_0 *record);
+void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *state);
+void update_state_activity_flags(struct DungeonMenuSetupBody *record);
 void update_dungeon_menu_object(u8 *object);
 
 #endif

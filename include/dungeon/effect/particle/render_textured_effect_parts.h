@@ -58,7 +58,7 @@ typedef struct Pair16 {
 typedef struct PathBlock {
     Pair16 entries[8];
 } PathBlock;
-void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused, SpriteFrameState *update_data);
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z);

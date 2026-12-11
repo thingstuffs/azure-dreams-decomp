@@ -27,15 +27,6 @@
 
 
 
-typedef struct S_func_81856800_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_func_81856800_4;
-
 typedef struct S_func_81856800_6 {
     void * unk_00;
     union {
@@ -72,14 +63,6 @@ typedef struct S_func_81856800_6 {
     u16 unk_4A;
 } S_func_81856800_6;
 
-typedef struct S_func_81856800_7 {
-    void * unk_00;
-    u8 pad_04[0x44];
-    u16 unk_48;
-    u16 unk_4A;
-    u16 unk_4C;
-} S_func_81856800_7;
-
 typedef struct S_func_81856800_8 {
     u8 pad_00[0x4];
     void * unk_04;
@@ -109,7 +92,31 @@ typedef union SignedProduct {
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-extern void animate_jittering_five_point_effect();
+typedef struct {
+    u16 x;
+    u16 y;
+    u16 z;
+    u16 pad;
+} Point;
+
+typedef struct JitteringFivePointEffect {
+    FadingProjectileSpellBody *owner;
+    Point points[5];
+    u8 pad2C[8];
+    s32 value34;
+    s16 tex_u;
+    s16 tex_v;
+    s16 tex_width;
+    s16 tex_height;
+    s16 tpage;
+    s16 clut;
+    s16 delta44;
+    s16 width_divisor;
+    u16 timer48;
+    s16 state4A;
+} JitteringFivePointEffect;
+
+extern void animate_jittering_five_point_effect(JitteringFivePointEffect *effect);
 
 /* Native module entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
@@ -123,9 +130,9 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     ActorRecord *object;
     SpriteFrameState *owner;
     ObjectNodeHeader *object_base;
-    S_func_81856800_4 *effect;
+    ObjectNodeHeader *effect;
     S_func_81856800_6 *part;
-    S_func_81856800_7 *particle_data;
+    EffectRecord *particle_data;
     SpriteFrameState *model;
     S_func_81856800_11 *src_point;
     s16 coord_offset[3];
@@ -158,22 +165,22 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 
             index = 7;
             do {
-                effect = (S_func_81856800_4 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+                effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (effect != 0) {
-                    particle_data = (S_func_81856800_7 *)((u8 *)effect + 32);
-                    part = effect->unk_0C;
+                    particle_data = NODE_BODY(effect);
+                    part = (S_func_81856800_6 *)effect->sprite;
                     {
                         void *effect_type = advance_motion_and_fade_sprite;
 
-                        effect->unk_10 = effect_type;
+                        effect->update_callback = effect_type;
                     }
-                    (((ObjectPosition *)effect->unk_08))->x.v =
+                    effect->position->x.v =
                         motion_arg->x.v +
                         (((rand() & 0x1FF) - 255) << 13);
-                    (((ObjectPosition *)effect->unk_08))->y.v =
+                    effect->position->y.v =
                         motion_arg->y.v +
                         (((rand() & 0x1FF) - 255) << 13);
-                    (((ObjectPosition *)effect->unk_08))->z.v =
+                    effect->position->z.v =
                         motion_arg->z.v -
                         (((rand() & 0x1FF) - 255) << 14) +
                         (s32)0xFFE00000;
@@ -192,7 +199,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                             part->unk_0C = 0x00404040;
                         }
                         part->unk_00 = texture;
-                        particle_data->unk_4A = 16;
+                        particle_data->fade_step = 16;
                     } else {
 
                         {
@@ -208,7 +215,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                             part->unk_00 = texture;
                         }
                         part->unk_0C = 0x00282828;
-                        particle_data->unk_4A = 8;
+                        particle_data->fade_step = 8;
                     }
                     {
                         S_func_81856800_8 *texture_data;
@@ -219,10 +226,10 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                         part->unk_04.u8_05.unk_05 = 0;
                         part->unk_08.ptr_08 = texture_data;
                     }
-                    particle_data->unk_00 = action;
+                    particle_data->owner = action;
                     frame_index = rand() & 3;
-                    particle_data->unk_48 = frame_index;
-                    particle_data->unk_4C = 0;
+                    particle_data->timer = frame_index;
+                    particle_data->state = 0;
                 }
                 index--;
             } while (index >= 0);
@@ -341,16 +348,16 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         spawn_type = animate_jittering_five_point_effect;
 
 case2_spawn_loop:
-        effect = (S_func_81856800_4 *)allocate_list_node(0x201, (void *)(page_or_magic + 0x3498));
+        effect = allocate_list_node(0x201, (void *)(page_or_magic + 0x3498));
         if (effect != 0) {
-            part = (S_func_81856800_6 *)((u8 *)effect + 32);
-            effect->unk_10 = spawn_type;
+            part = NODE_BODY(effect);
+            effect->update_callback = spawn_type;
             part->unk_48 = index;
             part->unk_04.u16_04 = motion_arg->x.w.i;
             part->unk_06 = motion_arg->y.w.i;
             part->unk_08.u16_08 = motion_arg->z.w.i;
             part->unk_46 = 3;
-            effect->unk_20 = action;
+            ((JitteringFivePointEffect *)NODE_BODY(effect))->owner = action;
             part->unk_4A = 0;
         }
         index -= 4;
@@ -371,10 +378,10 @@ case2_spawn_loop:
         S_func_81856800_11 *dst_point;
 
         if ((s16)action->wait_ticks < 6) {
-            effect = (S_func_81856800_4 *)allocate_list_node(0x201, &scene_object_list_anchor.next);
+            effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (effect != 0) {
-                part = (S_func_81856800_6 *)((u8 *)effect + 32);
-                effect->unk_10 = fade_packed_object_color_to_zero;
+                part = NODE_BODY(effect);
+                effect->update_callback = fade_packed_object_color_to_zero;
                 register_node(effect, project_linked_shape_quads);
                 part->unk_04.u16_04 =
                     motion_arg->x.w.i + (rand() & 0x3F) - 32;
@@ -463,18 +470,18 @@ case2_spawn_loop:
 
     case 4:
     {
-        effect = (S_func_81856800_4 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+        effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
-            particle_data = (S_func_81856800_7 *)((u8 *)effect + 32);
-            part = effect->unk_0C;
-            effect->unk_10 = advance_motion_and_fade_sprite;
-            (((ObjectPosition *)effect->unk_08))->x.v =
+            particle_data = NODE_BODY(effect);
+            part = (S_func_81856800_6 *)effect->sprite;
+            effect->update_callback = advance_motion_and_fade_sprite;
+            effect->position->x.v =
                 motion_arg->x.v +
                 (((rand() & 0x1FF) - 255) << 13);
-            (((ObjectPosition *)effect->unk_08))->y.v =
+            effect->position->y.v =
                 motion_arg->y.v +
                 (((rand() & 0x1FF) - 255) << 13);
-            (((ObjectPosition *)effect->unk_08))->z.v =
+            effect->position->z.v =
                 motion_arg->z.v -
                 ((rand() & 0x1FF) << 12) + (s32)0xFFE00000;
             part->unk_1E = 3072;
@@ -483,7 +490,7 @@ case2_spawn_loop:
             part->unk_00 = moving_sprite_entries;
             part->unk_0C = 0x00808080;
             part->unk_14 |= 0xC;
-            particle_data->unk_4A = 8;
+            particle_data->fade_step = 8;
             {
                 S_func_81856800_8 *texture_data;
 
@@ -493,9 +500,9 @@ case2_spawn_loop:
                 part->unk_04.u8_05.unk_05 = 0;
                 part->unk_08.ptr_08 = texture_data;
             }
-            effect->unk_20 = action;
-            particle_data->unk_48 = rand() & 3;
-            particle_data->unk_4C = 0;
+            ((EffectRecord *)NODE_BODY(effect))->owner = action;
+            particle_data->timer = rand() & 3;
+            particle_data->state = 0;
         }
         timer = action->wait_ticks - 1;
         action->wait_ticks = timer;
@@ -721,82 +728,59 @@ s32 project_linked_shape_quads(void *shape_data)
     return 0;
 }
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} Point;
-
-typedef struct {
-    void *object;
-    Point points[5];
-    u8 pad2C[8];
-    s32 value34;
-    s16 tex_u;
-    s16 tex_v;
-    s16 tex_width;
-    s16 tex_height;
-    s16 tpage;
-    s16 clut;
-    s16 delta44;
-    s16 pad46;
-    u16 timer48;
-    s16 state4A;
-} Entity;
 
 
 /* Initializes, animates, and retires a jittering five-point effect. */
-void animate_jittering_five_point_effect(Entity *entity)
+void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
 {
     s32 point_index;
     s16 state;
     s32 jitter_coord;
     s16 random_value;
 
-    *(u16 *)((u8 *)entity->object + 0x52) |= 0x8000;
-    state = entity->state4A;
+    effect->owner->flags |= 0x8000;
+    state = effect->state4A;
     switch (state) {
     case 0:
-        entity->timer48--;
-        if ((s16)entity->timer48 > 0) {
+        effect->timer48--;
+        if ((s16)effect->timer48 > 0) {
             return;
         }
         {
             ObjectNodeHeader *entity_base;
-            entity_base = NODE_HEADER(entity);
+            entity_base = NODE_HEADER(effect);
             register_node(entity_base, project_linked_shape_quads);
         }
-        entity->value34 = 0x00C0C0C0;
-        entity->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        effect->value34 = 0x00C0C0C0;
+        effect->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         random_value = GetClut(0xA0, 0x1F7);
         point_index = 1;
         {
-            entity->clut = random_value;
-            entity->tex_height = 0x1F;
-            entity->tex_width = 0x1F;
-            entity->tex_u = 0x80;
-            entity->timer48 = 0;
-            entity->tex_v = 0;
-            entity->delta44 = -0x1C;
+            effect->clut = random_value;
+            effect->tex_height = 0x1F;
+            effect->tex_width = 0x1F;
+            effect->tex_u = 0x80;
+            effect->timer48 = 0;
+            effect->tex_v = 0;
+            effect->delta44 = -0x1C;
             do {
-                entity->points[point_index].x = entity->points[0].x;
-                entity->points[point_index].y = entity->points[0].y;
-                entity->points[point_index].z = entity->points[0].z + entity->delta44 * point_index;
+                effect->points[point_index].x = effect->points[0].x;
+                effect->points[point_index].y = effect->points[0].y;
+                effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
                 point_index++;
             } while (point_index < 5);
         }
-        state = (u16)entity->state4A + 1;
-        entity->state4A = state;
+        state = (u16)effect->state4A + 1;
+        effect->state4A = state;
         return;
     case 1:
         point_index = 1;
-        if ((s16)entity->timer48 < 6) {
+        if ((s16)effect->timer48 < 6) {
             do {
-                jitter_coord = entity->points[0].x + rand() % 95 - 0x30;
-                entity->points[point_index].x = jitter_coord;
-                jitter_coord = entity->points[0].y + rand() % 95 - 0x30;
-                entity->points[point_index].y = jitter_coord;
+                jitter_coord = effect->points[0].x + rand() % 95 - 0x30;
+                effect->points[point_index].x = jitter_coord;
+                jitter_coord = effect->points[0].y + rand() % 95 - 0x30;
+                effect->points[point_index].y = jitter_coord;
                 point_index++;
             } while (point_index < 5);
             point_index = 1;
@@ -807,35 +791,35 @@ void animate_jittering_five_point_effect(Entity *entity)
         }
         point_index = 1;
         do {
-            entity->points[point_index].z = entity->points[0].z + entity->delta44 * point_index;
+            effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
             point_index++;
         } while (point_index < 5);
         {
             s32 update_value;
             s32 timer_bits;
-            jitter_coord = entity->timer48;
-            update_value = (u16)entity->delta44;
+            jitter_coord = effect->timer48;
+            update_value = (u16)effect->delta44;
             jitter_coord++;
-            entity->timer48 = jitter_coord;
+            effect->timer48 = jitter_coord;
             jitter_coord <<= 1;
-            timer_bits = entity->timer48;
+            timer_bits = effect->timer48;
             update_value -= jitter_coord;
-            entity->delta44 = update_value;
-            entity->tex_u = ((timer_bits & 3) << 5) + 0x80;
-            entity->tex_v = ((s16)entity->timer48 >> 2) << 5;
-            if ((s16)entity->timer48 >= 8) {
-                entity->value34 = 0;
-                state = (u16)entity->state4A + 1;
-                entity->state4A = state;
+            effect->delta44 = update_value;
+            effect->tex_u = ((timer_bits & 3) << 5) + 0x80;
+            effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
+            if ((s16)effect->timer48 >= 8) {
+                effect->value34 = 0;
+                state = (u16)effect->state4A + 1;
+                effect->state4A = state;
                 return;
             }
             update_value = 0xFFEFEFF0;
-            entity->value34 += update_value;
+            effect->value34 += update_value;
             return;
         }
     case 2:
     {
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
         return;
@@ -843,7 +827,7 @@ void animate_jittering_five_point_effect(Entity *entity)
 }
 
 typedef struct S_80024F40_0 {
-    void * unk_00;
+    FadingProjectileSpellBody *unk_00;
     u8 pad_04[0x30];
     s32 unk_34;
     u8 pad_38[0xA];
@@ -852,21 +836,17 @@ typedef struct S_80024F40_0 {
     u16 unk_4A;
 } S_80024F40_0;   /* arg0 in fade_packed_object_color_to_zero */
 
-typedef struct S_80024F40_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_80024F40_1;
 
 
 /* Fades the object's packed color to zero, then sets completion flags. */
 void fade_packed_object_color_to_zero(void *object_arg) {
     S_80024F40_0 *object = object_arg;
     s16 fade_state;
-    S_80024F40_1 *linked_object;
+    FadingProjectileSpellBody *linked_object;
 
     linked_object = object->unk_00;
-    linked_object->unk_52 =
-        (u16)(linked_object->unk_52 | 0x8000);
+    linked_object->flags =
+        (u16)(linked_object->flags | 0x8000);
     object->unk_42 =
         GetClut((rand() & 0xF) * 0x10, 0x1F8);
     fade_state = object->unk_4A;

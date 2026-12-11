@@ -12,12 +12,12 @@
 #include "shared/dungeon_floor.h"
 
 /* Handle an item against a target using its type flags, decrementing the counter on fallback. */
-s32 feed_egg_to_monster(void *target, DungeonItemEntry *item) {
+s32 feed_egg_to_monster(ActorRecord *target, DungeonItemEntry *item) {
     u32 type_flags;
 
     if ((u32) target <= 0x9FFFFFFFU) {
         display_actor_item_status_message(target, item);
-        type_flags = entity_action_selectors[((u8 *) target)[0x13]];
+        type_flags = entity_action_selectors[target->species];
         if (feed_actor_restore_mp(target, (type_flags >> 2) & 3, 0) == 0) {
             place_actor_item(target, item);
             return 1;

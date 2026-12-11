@@ -22,6 +22,6 @@ struct ShuffledSpriteClearBody;
 void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *, ObjectPosition *, struct SpriteFrameState *);
 struct S_func_8190B2D0_0;
 void update_rising_capture_effect(struct S_func_8190B2D0_0 *,void *,void *);
-void draw_transformed_sprite_with_clip_rect(void *,void *,void *,s32,s32);
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern const u8 level_not_decreased_suffix[52];
 #endif

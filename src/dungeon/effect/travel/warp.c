@@ -27,9 +27,7 @@ void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_
 #include "shared/entity.h"
 
 typedef struct EventState {
-    void *source;
-    u8 pad04[6];
-    s16 state;
+    SpellEffectHeader spell;
     s32 result;
     u8 pad10[0xA];
     s16 timer1A;
@@ -54,7 +52,7 @@ void run_warp_effect_sequence(EventState *event) {
     s32 state;
 
     colors = &g_game_work;
-    state = event->state;
+    state = event->spell.phase;
     switch (state) {
     case 0:
     {
@@ -70,17 +68,17 @@ void run_warp_effect_sequence(EventState *event) {
         event_option = ((u8 *)event)[9];
         warp_position_phase = 0;
         warp_attack_option = event_option;
-        warp_attack_event = event->source;
+        warp_attack_event = event->spell.caster;
         ((PlayerRecord *)object)->trail_sprite_source = 0;
         (*(u8 *)&object->unk_A8) = ((u8 *)event)[8];
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
-        event->state++;
+        event->spell.phase++;
     }
     case 1:
         if ((**(u16 **)((u8 *)event + 4) & 0x80) == 0) {
             break;
         }
-        event->result = (s32)create_warp_phase_effect(*(void **)(*(u8 **)event - 0x18), event->source);
+        event->result = (s32)create_warp_phase_effect(*(void **)(*(u8 **)event - 0x18), event->spell.caster);
         if (event->result == 0) {
             break;
         }
@@ -88,7 +86,7 @@ void run_warp_effect_sequence(EventState *event) {
         event->timer22 = 0x20;
         event->timer1C = 0x10;
         primary_actor_record->unk_A4.halves.high--;
-        event->state++;
+        event->spell.phase++;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
@@ -102,14 +100,14 @@ void run_warp_effect_sequence(EventState *event) {
             break;
         }
     }
-        event->state++;
+        event->spell.phase++;
         break;
 
     case 3:
         D_800287A0 = 0;
         event->timer1A = 0x20;
         event->mode20 = 0;
-        event->state++;
+        event->spell.phase++;
         break;
 
     case 4:
@@ -126,7 +124,7 @@ void run_warp_effect_sequence(EventState *event) {
         colors->view.tint.parts.tint_b = 0x80;
         colors->view.tint.parts.tint_r = 0x80;
     }
-        event->state++;
+        event->spell.phase++;
         break;
 
     case 5:

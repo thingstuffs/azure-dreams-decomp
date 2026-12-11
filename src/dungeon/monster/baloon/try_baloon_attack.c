@@ -16,7 +16,7 @@
 
 typedef struct Ent Ent;
 
-Ent *prepare_directional_attack();
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
 
 /* Checks action readiness and initializes the actor state and directional animation. */

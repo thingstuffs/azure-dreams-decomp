@@ -16,22 +16,6 @@
 #include "dungeon/item/message.h"
 
 
-typedef struct Ctx {
-    u8 pad0[0xA2];
-    u16 flags;
-    u8 pad1[0x18];
-    void *link;
-    u8 pad2[0x3B];
-    u8 done;
-    s32 total;
-    s16 mode;
-} Ctx;
-
-typedef struct Unit {
-    u8 pad[0x88];
-    s16 id;
-} Unit;
-
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -41,7 +25,7 @@ typedef struct Unit {
 #include "engine/item.h"
 
 /* Picks up an item, applying special effects or moving it into inventory. */
-s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sprite, Unit *unit) {
+s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     GameWork *sys;
     s32 item_lookup;
     s16 item_id;
@@ -69,13 +53,13 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
     s32 item_kind;
 
     sys = &g_game_work;
-    item_lookup = find_floor_item_at_world_position(sprite->tile_x, sprite->tile_y, unit->id);
+    item_lookup = find_floor_item_at_world_position(sprite->tile_x, sprite->tile_y, stats_actor->ground_height);
     item_id = item_lookup;
     if (item_id < 0) {
-        if (ctx->mode < 0) {
+        if (player->trap_index < 0) {
             return 1;
         }
-        begin_player_trap_trigger(ctx, position, sprite, unit);
+        begin_player_trap_trigger(player, position, sprite, stats_actor);
         return 0;
     }
     message_handle = get_unused_text_buffer();
@@ -90,7 +74,7 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
     free_entry = find_and_clear_empty_item_slot();
     if ((GAME_STATE->log.head.flags & 1) == 0) {
         if ((sys->buttons & 0x20) != 0) {
-            append_packed_action_record(unit, 64, 0, 0);
+            append_packed_action_record(stats_actor, 64, 0, 0);
             clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
                 message))));
             display_text_with_fullwidth_adjustment(message_handle);
@@ -117,13 +101,13 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
             message = expand_text_control_codes(dungeon_ground_item_obtained_first_tail_message, message);
         }
         special_items = dungeon_ground_items;
-        ctx->flags |= 0x80;
+        player->actor.unk_A0.parts.high |= 0x80;
         special_item = &special_items[(s16) item_lookup];
         item_kind = special_item->kind;
         if (item_kind == 12) {
             message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(10,
                 message))));
-            ctx->done = 1;
+            player->familiar_slot_state[1] = 1;
             if (GAME_STATE->familiar_direction[0] != 3) {
                 GAME_STATE->familiar_direction[1] = 3;
             } else {
@@ -132,8 +116,8 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
             GAME_STATE->familiar_ai_mode[1] = 0;
         } else if (item_kind == ITEM_KIND_COIN) {
             pickup_value = get_scaled_byte_value(special_item);
-            ctx->total += pickup_value;
-            create_actor_value_popup(151, (ActorRecord *)unit, (s16) pickup_value, 1);
+            player->dungeon_money += pickup_value;
+            create_actor_value_popup(151, stats_actor, (s16) pickup_value, 1);
         }
         consumed_id = (s16) item_lookup;
         pickup_slot = &GAME_STATE->pickup_item;
@@ -144,7 +128,7 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
         consumed_item->subtype = 0;
         consumed_item->kind = ITEM_KIND_NONE;
         update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_id].x, dungeon_ground_item_positions[consumed_id].y, TILE_HAS_ITEM);
-        ctx->link = pickup_slot;
+        player->held_item = pickup_slot;
     } else {
         slot_index = free_slot;
         entry_index = free_entry;
@@ -159,11 +143,11 @@ s32 collect_ground_item(Ctx *ctx, ObjectPosition *position, SpriteFrameState *sp
             /* BYTES: Copy the four item bytes with a single word transfer. */
             *(u32 *)inventory_slot = *(u32 *)stored_item;
             GAME_STATE->item_list[entry_index] = inventory_slot;
-            ctx->flags |= 0x80;
+            player->actor.unk_A0.parts.high |= 0x80;
             stored_item->subtype = 0;
             stored_item->kind = ITEM_KIND_NONE;
             update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[stored_id].x, dungeon_ground_item_positions[stored_id].y, TILE_HAS_ITEM);
-            ctx->link = inventory_slot;
+            player->held_item = inventory_slot;
         }
     }
     clear_byte_and_advance(message);

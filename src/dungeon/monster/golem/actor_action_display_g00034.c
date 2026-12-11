@@ -88,7 +88,7 @@ void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_contex
             actor->accuracy = 0x7C;
             actor->attack_bonus = 4;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            prepare_directional_attack((Ent *)actor, (Pos *)sprite, actor->facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         }
     }
 }

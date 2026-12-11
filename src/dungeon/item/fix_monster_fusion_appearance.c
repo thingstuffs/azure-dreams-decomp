@@ -35,7 +35,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
     stored = 0;
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = data;
-        begin_deferred_item_action(entity, &view_reference_entity.x.v, &reference_tile_object, entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 

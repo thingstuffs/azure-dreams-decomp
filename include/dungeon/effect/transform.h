@@ -25,13 +25,15 @@ typedef struct Row_8189E934_Tail {
 
 
 /* Allocates an object, initializes its display data, and copies the input state. */
-typedef struct Row_8189EA64_S_80024264_0 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
+/* Body of the sprite create_randomized_transform_effect makes: the stage of its brightening growth, the updates
+ * counted in that stage and the stage length, and the owner whose update count it advances. */
+typedef struct TransformGrowthSpriteBody {
+    s16 stage;
+    s16 stage_ticks;
+    s16 stage_length;
     u8 pad_06[0x2];
-    void * unk_08;
-} Row_8189EA64_S_80024264_0;
+    void *owner;
+} TransformGrowthSpriteBody;
 
 typedef struct Row_8189EA64_S_80024264_1 {
     u8 pad_00[0x14];
@@ -41,13 +43,7 @@ typedef struct Row_8189EA64_S_80024264_1 {
 /* Advances the timed state sequence and updates the record channels and packed values. */
 
 
-typedef struct Row_8189EBBC_S_800243BC_1 {
-    s16 phase;
-    s16 unk_02;
-    s16 unk_04;
-    u8 pad_06[0x2];
-    void *unk_08;
-} Row_8189EBBC_S_800243BC_1;   /* temp_v1 in func_800243BC */
+
 
 
 
@@ -58,7 +54,7 @@ extern s32 D_80024264;
 extern s32 transform_effect_tag;
 extern SpriteSourceEntry ice_wall_sprite_source[];
 ObjectNodeHeader *allocate_display_object_and_copy_state(void *stored_value, ObjectPosition *input, s16 stored_tag);
-void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 unused,struct SpriteFrameState *record);
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, s32 unused,struct SpriteFrameState *record);
 ObjectNodeHeader *create_randomized_transform_effect(void *owner_id, ObjectPosition *transform);
 /* The callback body installed by create_actor_spell_effect for resource 24.
  * ObjectNodeHeader precedes it; position and sprite remain separate records. */

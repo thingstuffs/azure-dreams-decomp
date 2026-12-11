@@ -20,7 +20,7 @@ typedef struct S_80047784 S_80047784;
 
 
 struct SpriteFrameState;
-void *find_eligible_actor_at_tile_and_height();
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 #include "shared/gpu_packets.h"
 
 /* Starts an actor action and selects its directional sprite and adjacent target. */

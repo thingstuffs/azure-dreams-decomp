@@ -9,14 +9,8 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-typedef struct S_818BD52C_1 {
-    s32 unk_00;
-    u8 pad_04[0x14];
-    void * unk_18;
-} S_818BD52C_1;   /* arg0 in create_phase_colored_effect */
-
 typedef struct S_818BD52C_2 {
-    s32 unk_00;
+    void *owner;
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
@@ -32,7 +26,7 @@ typedef struct S_818BD52C_2 {
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an effect node with phase-based color, random rotation, and offset coordinates. */
-void *create_phase_colored_effect(S_818BD52C_1 *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param)
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param)
 {
     s32 scaled_color;
     s32 color_level;
@@ -51,11 +45,11 @@ void *create_phase_colored_effect(S_818BD52C_1 *owner, ObjectPosition *source_co
     if (node != 0) {
         node->update_callback = D_80024BB0;
         base = NODE_BODY(node);
-        base->unk_00 = owner->unk_00;
+        base->owner = owner->owner;
         base->unk_04 = 0;
         base->unk_06 = 0x10;
 
-        scaled_color = entity_height_offsets[((ActorRecord *)(owner->unk_18))->species] * 3;
+        scaled_color = entity_height_offsets[owner->target->species] * 3;
         if (scaled_color < 0) {
             scaled_color += 3;
         }

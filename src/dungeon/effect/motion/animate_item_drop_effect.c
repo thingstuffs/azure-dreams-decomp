@@ -45,7 +45,7 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
                       object->grid_y,
                       (s16)(((u16) motion->z.w.i) - 0x20),
                       &item_effect_descriptor,
-                      (u8 *)object + 0x98);
+                      &object->item);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;

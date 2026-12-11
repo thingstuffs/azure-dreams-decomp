@@ -47,19 +47,19 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(void *stored_value, Obj
 
 /* Advances sprite animation and three timed stages of grayscale brightening and horizontal or vertical
    growth. */
-void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 unused, SpriteFrameState *record)
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, s32 unused, SpriteFrameState *record)
 {
     s16 word_or_frame;
     s16 state;
     s32 next_high_word;
     Row_8189EA64_S_80024264_1 *owner;
 
-    owner = sequence->unk_08;
+    owner = growth->owner;
     owner->unk_14++;
-    sequence->unk_02++;
+    growth->stage_ticks++;
     advance_sprite_animation_and_textures(record);
 
-    state = sequence->unk_00;
+    state = growth->stage;
     switch (state) {
     case 0:
     {
@@ -77,11 +77,11 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->scale_y = word_or_frame;
         low_word += 0x100;
         record->scale_x = low_word;
-        if (sequence->unk_02 < sequence->unk_04) {
+        if (growth->stage_ticks < growth->stage_length) {
             return;
         }
-        sequence->unk_02 = 0;
-        sequence->unk_00++;
+        growth->stage_ticks = 0;
+        growth->stage++;
         return;
     }
     case 1:
@@ -97,13 +97,13 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->color.c.g = channel_value;
         record->color.c.r = channel_value;
         record->scale_x = low_word;
-        next_high_word = sequence->unk_02 << 8;
+        next_high_word = growth->stage_ticks << 8;
         record->scale_y = next_high_word;
-        if (sequence->unk_02 < sequence->unk_04) {
+        if (growth->stage_ticks < growth->stage_length) {
             return;
         }
-        sequence->unk_02 = 0;
-        sequence->unk_00++;
+        growth->stage_ticks = 0;
+        growth->stage++;
         return;
     }
     case 2:
@@ -114,15 +114,15 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->color.c.b = channel_value;
         record->color.c.g = channel_value;
         record->color.c.r = channel_value;
-        word_or_frame = sequence->unk_02;
+        word_or_frame = growth->stage_ticks;
 
         next_high_word = (word_or_frame + 0x10) << 8;
         record->scale_y = next_high_word;
-        if (sequence->unk_02 < sequence->unk_04) {
+        if (growth->stage_ticks < growth->stage_length) {
             return;
         }
-        sequence->unk_02 = 0;
-        sequence->unk_00++;
+        growth->stage_ticks = 0;
+        growth->stage++;
         return;
     }
     case 3:
@@ -141,17 +141,17 @@ ObjectNodeHeader *create_randomized_transform_effect(void *owner_id, ObjectPosit
     ObjectNodeHeader *return_value;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    Row_8189EBBC_S_800243BC_1 *state;
+    TransformGrowthSpriteBody *state;
     ObjectPosition *object_transform;
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         state = NODE_BODY(object);
         object->update_callback = &D_80024264;
-        state->unk_08 = owner_id;
-        state->phase = 0;
-        state->unk_02 = 0;
-        state->unk_04 = 0x10;
+        state->owner = owner_id;
+        state->stage = 0;
+        state->stage_ticks = 0;
+        state->stage_length = 0x10;
         sprite = object->sprite;
         sprite->clut = 0x7E02;
         sprite->color.c.b = 0;

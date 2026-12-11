@@ -27,7 +27,7 @@ typedef struct S_800956B8_2 {
 
 /* Reports unavailable familiar requests or resets the selected action state and saves the familiar
    selection. */
-void resolve_familiar_deployment_request(void *player_data, s32 unused_one, void *unused_two, struct DungeonItemEntry *selection_ptr)
+void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection_ptr)
 {
     PlayerRecord *player = player_data;
     DungeonItemEntry *selection = selection_ptr;

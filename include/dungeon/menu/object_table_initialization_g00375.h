@@ -17,10 +17,24 @@ typedef struct MenuTableSetup {
     s32 *record_lists;
 } MenuTableSetup;
 
+/* Body of the dungeon menu node create_dungeon_menu_object allocates (dungeon_menu_object); invalidate_hud_cache,
+ * the cursor slide and the activity flag update read it. */
 typedef struct DungeonMenuSetupBody {
-    u8 pad_00[0x38];
+    u8 pad_00[0x4];
+    s32 unk_04;
+    u8 pad_08[0x8];
+    s32 unk_10;
+    s32 unk_14;
+    u8 pad_18[0x18];
+    s32 unk_30;
+    u8 pad_34[0x4];
     s32 *cycle_index_ptr;
     MenuTableSetup tables;
+    u8 pad_4C[0x4];
+    s32 unk_50;
+    s32 unk_54;
+    s32 unk_58;
+    s32 unk_5C;
 } DungeonMenuSetupBody;
 
 /* extern */

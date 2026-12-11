@@ -3,7 +3,6 @@
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
 
-struct B32_818CF0E8_S_818CF0E8_9;
 
 #include "shared/entity.h"
 #include "common.h"
@@ -47,29 +46,6 @@ typedef struct {
     u8 bytes[12];
 } __attribute__((packed)) B32_818CFB74_PackedTemplate;
 typedef struct {
-    u8 pad0[2];
-    s16 step2;
-    s16 step4;
-    u8 pad6[2];
-    s16 active8;
-    u8 padA[0xB];
-    u8 ownerIndex15;
-    u16 variant16;
-    u8 pad18[8];
-    B32_818CFB74_PackedTemplate template20;
-    void *owner2C;
-    void *path30;
-    void *state34;
-    s16 startX38;
-    s16 startY3A;
-    s16 targetX3C;
-    s16 targetY3E;
-    u8 pad40[0xC];
-    s32 x4C;
-    s32 y50;
-    s32 dx54;
-} B32_818CFB74_SpawnData;
-typedef struct {
     SpellEffectHeader spell;
     u8 padC[0x72];
     u16 variant7E;
@@ -84,36 +60,37 @@ typedef struct {
     ObjectNodeHeader *spawnA8;
     ObjectPosition *savedPositionAC;
 } B32_818CFB74_State;
-typedef struct B32_818CF0E8_S_818CF0E8_0 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
+/* Body of the chasing star follow_entity_effect_and_cleanup spawns: its phase and a counter (the spawn
+ * distance, then the updates counted in each phase), the steps left while it flies without a target, the
+ * spell variant and direction it was spawned with, its sprite command template, the caster and its target,
+ * the spell state it reports its end to, the target's and the caster's tiles, and its velocity. */
+typedef struct ChasingStarMotionBody {
+    s16 phase;
+    s16 counter;
+    s16 steps_left;
     u8 pad_06[0x2];
-    s16 unk_08;
+    s16 has_target;
     u8 pad_0A[0xB];
-    u8 unk_15;
-    s16 unk_16;
-    u8 pad_18[0x14];
-    void * unk_2C;
-    void * unk_30;
-    struct B32_818CF0E8_S_818CF0E8_9 *unk_34;
-    s16 unk_38;
-    s16 unk_3A;
-    s16 unk_3C;
-    s16 unk_3E;
+    u8 spell_variant;
+    s16 direction;
+    u8 pad_18[0x8];
+    B32_818CFB74_PackedTemplate sprite_template;
+    void *caster;
+    void *target;
+    B32_818CFB74_State *spell_state;
+    s16 target_tile_x;
+    s16 target_tile_y;
+    s16 caster_tile_x;
+    s16 caster_tile_y;
     u8 pad_40[0xC];
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-} B32_818CF0E8_S_818CF0E8_0;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+} ChasingStarMotionBody;
 typedef struct B32_818CF0E8_S_818CF0E8_7 {
     u8 pad_00[0x60];
     struct ActorRecord *target; /* actor handed to the target-record effect trigger */
 } B32_818CF0E8_S_818CF0E8_7;
-typedef struct B32_818CF0E8_S_818CF0E8_9 {
-    u8 pad_00[0x86];
-    s16 unk_86;
-} B32_818CF0E8_S_818CF0E8_9;
 typedef struct {
     u16 h[6];
 } B32_818CF0E8_Vec12;
@@ -150,7 +127,7 @@ void create_jittered_terrain_seeking_point( void *source, s16 field_34, s32 fiel
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
 void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
-void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx);
+void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
 void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition *position, SpriteFrameState *graphic);
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);

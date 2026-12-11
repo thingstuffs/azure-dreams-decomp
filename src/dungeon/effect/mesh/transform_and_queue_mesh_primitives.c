@@ -1210,8 +1210,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 }
             }
             owner_sprite = NODE_HEADER(owner)->sprite;
-            effect->next_tile_x = owner_sprite->tile_x + *(u8 *)&dir_step_x[effect->direction];
-            effect->next_tile_y = owner_sprite->tile_y + *(u8 *)&dir_step_y[effect->direction];
+            effect->next_tile_x = owner_sprite->tile_x + (u8)dir_step_x[effect->direction];
+            effect->next_tile_y = owner_sprite->tile_y + (u8)dir_step_y[effect->direction];
             {
                 s32 grid;
                 tile_distance = owner->target_tile_x;

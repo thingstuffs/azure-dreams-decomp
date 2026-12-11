@@ -7,13 +7,13 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
-#include "shared/dungeon_effect_state.h"
+#include "dungeon/effect/orbit_burst_spell.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 
 
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
-s32 draw_shaded_textured_cylinder(B22_81893474_EffectState *unused_data, MovingPosition *center, s32 unused_value, s16 rotation,
+s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value, s16 rotation,
                   s32 height, s16 radius, u8 blend_mode, u8 brightness)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;

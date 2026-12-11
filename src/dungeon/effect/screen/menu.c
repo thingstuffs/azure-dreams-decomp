@@ -572,7 +572,7 @@ typedef struct {
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
-void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, Position *screen_pos, s32 clear_bg, s16 draw_flags)
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags)
 {
     Position draw_pos;
     GpuContext *context;
@@ -593,8 +593,8 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, P
     SetDrawArea(area_packet, draw_context);
     AddPrim(ordering_table, area_packet);
 
-    draw_pos.x = screen_pos->x;
-    y = screen_pos->y;
+    draw_pos.x = ((Position *)screen_pos)->x;
+    y = ((Position *)screen_pos)->y;
     {
         GpuContext **context_slot;
 
@@ -613,8 +613,8 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, P
             context->packetCursor = (u8 *)clear_packet + 0x10;
             clear_packet->code = 0x60000000;
             clear_packet->size = 3;
-            clear_packet->x = clip_rect->x;
-            y = clip_rect->y;
+            clear_packet->x = ((Position *)clip_rect)->x;
+            y = ((Position *)clip_rect)->y;
             if (shift_y) {
                 y -= 0xE0;
             }

@@ -8,29 +8,16 @@
 #define NULL 0
 #endif
 
-typedef struct S_80024578_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0x14];
-    s32 unk_28;
-} S_80024578_0;   /* object in create_screen_ellipse_effect */
-
-   /* part in create_screen_ellipse_effect */
-
-   /* arg0 in create_screen_ellipse_effect */
-
 #include "dungeon/effect/screen.h"
 extern struct DungeonParameters shared_effect_ellipse_parameters;
 
 /* Allocate and initialize an effect object from the supplied part data. */
-void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base) {
+ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_part, ActorRecord *caster) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;
     ObjectPosition *part;
     SpriteFrameState *effect;
-    void *result;
+    ScreenTransitionEffectBody *result;
 
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
@@ -48,7 +35,7 @@ void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base)
         effect->source = screen_ellipse_effect_sprite_commands;
         effect->scale_y = 0xC00;
         effect->scale_x = 0xC00;
-        ((S_80024578_0 *)object)->unk_28 = offset_base - 0x20;
+        ((ScreenTransitionEffectBody *)NODE_BODY(object))->owner = NODE_HEADER(caster);
     }
 
     result = NULL;

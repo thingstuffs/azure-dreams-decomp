@@ -43,24 +43,21 @@ typedef struct {
 } __attribute__((packed)) Row_818FF5B8_Copy12;
 
 typedef struct {
-    ActorRecord *actor;
-} MirroredSpriteOwner;
-typedef struct {
     u8 pad_00[0x20];
     Row_818FF5B8_Copy12 texture;
     ActorRecord *actor;
     void *target;
-    MirroredSpriteOwner *owner;
+    SpellEffectHeader *spell;
 } MirroredSpriteBody;
 
 /* Creates an owner-linked object with the supplied position and appearance. */
-void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
 extern Row_818FF19C_Rect8 D_80024028;
 extern Row_818FF19C_Rect8 tiled_fade_initial_tile_rect;
 extern Row_818FF5B8_Copy12 mirrored_sprite_commands_template;
 void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, SpriteFrameState *scale_data);
-void finish_timed_visual_effect(void *object);
+void finish_timed_visual_effect(MirroredSpriteBody *body);
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

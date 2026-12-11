@@ -10,7 +10,7 @@
 
 
 typedef struct Ent Ent;
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 extern u8 kewne_frame_set_3[];
 
 /* Clears the actor flag and conditionally updates its state and directional animation. */

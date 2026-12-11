@@ -1023,17 +1023,12 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
 }
 #include "shared/object_flags.h"
 
-typedef struct Actor {
-    u8 pad00[0x1A];
-    u16 timer;
-} Actor;
-
 
 /*
  * Integrates velocity with X/Y damping and Z acceleration 0x4000, fades each color channel by one
  * quarter, and advances animation. Flags removal when the signed 16-bit lifetime expires.
  */
-void update_falling_fading_sprite(Actor *actor, ObjectPosition *motion, SpriteFrameState *color)
+void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *color)
 {
     u16 *counter = &radial_sequence_frame_activity_count;
     u16 timer;
@@ -1059,10 +1054,10 @@ void update_falling_fading_sprite(Actor *actor, ObjectPosition *motion, SpriteFr
 
     advance_sprite_animation_and_textures(color);
 
-    timer = actor->timer - 1;
-    actor->timer = timer;
+    timer = body->ticks_left - 1;
+    body->ticks_left = timer;
     if ((s16)timer <= 0) {
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -1078,10 +1073,11 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     ObjectPosition *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
+    FallingFadingSpriteBody *body;
 
     effect = allocate_flagged_object_node(0x202);
     if (effect != NULL) {
-        effect->update_callback = (s32 *)update_falling_fading_sprite;
+        effect->update_callback = update_falling_fading_sprite;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         transform->x.w.i = x;
@@ -1097,7 +1093,8 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x20;
         sprite->flags = (u16) (sprite->flags | 0xC);
-        ((s16 *)NODE_BODY(effect))[0x1A / 2] = 0x10;
+        body = NODE_BODY(effect);
+        body->ticks_left = 0x10;
     }
 }
 

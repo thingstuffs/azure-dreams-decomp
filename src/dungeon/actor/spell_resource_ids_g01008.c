@@ -78,7 +78,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
     s32 effect_data;
     s32 text_context;
     void *new_text_context;
-    s32 direction_offset;
+    s32 direction_index;
     s32 effect_mode;
     u16 effect_flags;
     s32 global_flags;
@@ -149,10 +149,9 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
                 process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
                     ((ActorRecord *)actor)->ground_height, 8, 0x300);
             } else {
-                direction_offset = ((u16) dungeon_actor_ring_anchor->facing >> 8) & 0xE;
-                setup_object_within_planar_range(NODE_HEADER(actor), (map_state->tile_x << 6) + ((s32) (*(u16 *)((u8 *)direction_x_offsets + direction_offset)
-                    << 0x10) >> 0x11) + 0x20, (map_state->tile_y << 6) + ((s32) (*(u16 *)((u8 *)direction_y_offsets
-                    + direction_offset) << 0x10) >> 0x11) + 0x20, dungeon_actor_ring_anchor->ground_height, 8, 0x300);
+                direction_index = ((u16) dungeon_actor_ring_anchor->facing >> 9) & 7;
+                setup_object_within_planar_range(NODE_HEADER(actor), (map_state->tile_x << 6) + ((s32) (direction_x_offsets[direction_index]
+                    << 0x10) >> 0x11) + 0x20, (map_state->tile_y << 6) + ((s32) (direction_y_offsets[direction_index] << 0x10) >> 0x11) + 0x20, dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }
         if ((mode << 0x10) != 0) {

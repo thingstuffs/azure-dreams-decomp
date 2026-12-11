@@ -17,60 +17,41 @@ typedef long long s64;
 #define NULL 0
 #endif
 
-void * find_eligible_actor_at_tile_and_height();
-Ent *prepare_directional_attack();
-
-typedef struct S_8008C8BC_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x30];
-    struct ObjectNodeHeader *unk_5C;
-    void * unk_60;
-    u8 pad_64[0x24];
-    u16 unk_88;
-} S_8008C8BC_0;   /* held3 in begin_front_tile_attack */
-
-   /* held2 in begin_front_tile_attack */
-
-
-   /* state in begin_front_tile_attack */
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /* Selects a target in the facing direction and initializes the entity action state. */
-s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *position_arg, void *entity_arg) {
-    register S_8008C8BC_0 *entity = entity_arg;
+s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *position_arg, ActorRecord *actor_arg) {
+    register ActorRecord *actor = actor_arg;
     s32 direction;
-    u8 *page_or_entity;
     ActorRecord *target;
 
-    direction = ((u16) entity->unk_2A >> 9) & 7;
+    direction = ((u16) actor->facing >> 9) & 7;
     if ((check_diagonal_side_height(direction, position_arg->tile_x, position_arg->tile_y,
-        entity->unk_88 - 0x20) << 0x10) != 0) {
-        target = find_eligible_actor_at_tile_and_height(entity, (position_arg->tile_x
+        actor->ground_height - 0x20) << 0x10) != 0) {
+        target = find_eligible_actor_at_tile_and_height(actor, (position_arg->tile_x
             + (u16)dir_step_x[direction]) & 0xFFFF, (position_arg->tile_y
-            + (u16)dir_step_y[direction]) & 0xFFFF, (s16) entity->unk_88);
-        entity->unk_60 = target;
+            + (u16)dir_step_y[direction]) & 0xFFFF, (s16) actor->ground_height);
+        actor->target = target;
         if (!(GAME_STATE->log.head.flags & 1) && (target != 0)
             && (target->flags14 & 0x4000)
-            && (GAME_STATE->options.toggle_flags & 1) && !(entity->unk_1C & 0x410)) {
-            entity->unk_60 = NULL;
+            && (GAME_STATE->options.toggle_flags & 1) && !(actor->flags1C & 0x410)) {
+            actor->target = NULL;
             return 0;
         }
-        page_or_entity = (u8 *)entity;
-        prepare_directional_attack(page_or_entity, position_arg, (s16) entity->unk_2A, 1, 0);
+        prepare_directional_attack(actor, position_arg, (s16) actor->facing, 1, 0);
     } else {
-        entity->unk_60 = NULL;
+        actor->target = NULL;
     }
     body->action_id = 0x11;
     body->action_phase = 0;
     body->unk_8C.word = 0;
-    g_dungeon_status.active_actor = entity;
+    g_dungeon_status.active_actor = actor;
     body->unk_A4.halves.high = 0;
     body->action_state_flags = (u16) ((body->action_state_flags | 0x2000) & 0xEFFF);
     g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x400);
-    process_unflagged_linked_entries_alt(entity->unk_5C);
-    append_packed_action_record(entity, 0x18, 0, 0);
+    process_unflagged_linked_entries_alt(actor->next_actor_header);
+    append_packed_action_record(actor, 0x18, 0, 0);
     if (check_action_available_without_nearby_actor() != 0) {
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x80);
     }

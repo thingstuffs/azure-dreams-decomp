@@ -55,7 +55,7 @@ extern s16 sample_terrain_surface_height(s32, s32, s16);
 extern void update_actor_status_and_mp(ActorRecord *);
 extern void cycle_map_cell_flags(s16, s16, u16);
 extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
-extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
+extern s32 check_movement_clearance_and_height(u32, SpriteFrameState *, ActorRecord *, s16);
 
 /* Functions defined in this translation unit. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);

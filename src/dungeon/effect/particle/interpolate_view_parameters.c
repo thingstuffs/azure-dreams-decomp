@@ -26,7 +26,7 @@ const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Moves and animates an expanding sprite, removing it when its lifetime ends or its hidden flag is set. */
-void interpolate_view_parameters(B31_818C8824_EffectState *state, ObjectPosition *position, SpriteFrameState *object)
+void interpolate_view_parameters(ExpandingParticleBody *state, ObjectPosition *position, SpriteFrameState *object)
 {
     u16 life;
 
@@ -50,7 +50,7 @@ void interpolate_view_parameters(B31_818C8824_EffectState *state, ObjectPosition
 }
 
    /* Advance effect motion and lifetime, updating its object and marking completion. */
-void advance_accelerating_particle(B31_818C8924_EffectState *effect, ObjectPosition *position, SpriteFrameState *object)
+void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosition *position, SpriteFrameState *object)
 {
     u16 timer;
     u16 life;
@@ -108,7 +108,8 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
     SpriteFrameState *sprite;
     ObjectPosition *target_position;
     ObjectPosition *particle_pos;
-    B31_818C8A70_S_818C8A70_1 *particle_state;   /* retained from the base: holds the repeated particle-state role */
+    AcceleratingParticleBody *particle_state;
+    ExpandingParticleBody *expanding_state;
     ActorRecord *source;
     ObjectNodeHeader *particle;
 
@@ -118,7 +119,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         particle = allocate_flagged_object_node(0x212);
         particle_state = NODE_BODY(particle);
         if (particle != NULL) {
-            particle_state->unk_02 = 0x1A;
+            particle_state->life = 0x1A;
             particle->update_callback = advance_accelerating_particle;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
@@ -140,7 +141,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             coord -= 4;
             coord += random_value & 7;
             particle_pos->z.w.i = coord;
-            particle_state->unk_60 = (s32) (rand() + 0xFFFE0000);
+            particle_state->z = (s32) (rand() + 0xFFFE0000);
             sprite = particle->sprite;
             sprite->scale_x = 0x1000;
             sprite->scale_y = 0x1000;
@@ -183,7 +184,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             if (particle != NULL) {
                 u32 particle_z;
                 u16 particle_z_base;
-                particle_state->unk_02 = 0x1A;
+                particle_state->life = 0x1A;
                 particle->update_callback = advance_accelerating_particle;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
@@ -207,9 +208,9 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 random_value += 0x10;
                 particle_z = (u32)particle_z_base - random_value;
                 particle_pos->z.w.i = particle_z;
-                particle_state->unk_58 = (s32) (rand() - 0x8000);
-                particle_state->unk_5C = (s32) (rand() - 0x8000);
-                particle_state->unk_60 = (s32) ((rand() + 0xFFFC0000) * 2);
+                particle_state->x = (s32) (rand() - 0x8000);
+                particle_state->y = (s32) (rand() - 0x8000);
+                particle_state->z = (s32) ((rand() + 0xFFFC0000) * 2);
                 sprite = particle->sprite;
                 sprite->scale_x = 0x1000;
                 sprite->scale_y = 0x1000;
@@ -223,10 +224,10 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         }
         if ((effect->ticks & 3) == 2) {
             particle = allocate_flagged_object_node(0x212);
-            particle_state = NODE_BODY(particle);
+            expanding_state = NODE_BODY(particle);
             if (particle != NULL) {
                 s16 particle_z;
-                particle_state->unk_02 = 0x14;
+                expanding_state->life = 0x14;
                 particle->update_callback = interpolate_view_parameters;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
@@ -253,7 +254,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 sprite = particle->sprite;
                 sprite->scale_x = 0x800;
                 sprite->scale_y = 0x800;
-                particle_state->unk_60 = (s32) (rand() + 0xFFFE0000);
+                expanding_state->z = (s32) (rand() + 0xFFFE0000);
                 sprite->color.c.b = 0x80;
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;

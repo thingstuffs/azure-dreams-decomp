@@ -13,9 +13,11 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index);
 void show_fusion_need_two(void);
 void show_fusion_invalid_pair(void);
 void show_fusion_confirmation(void);
-void check_fusion_close_signal(void *body);
+struct CachedFusionMenu;
+void check_fusion_close_signal(struct CachedFusionMenu *menu);
 void schedule_fusion_close(ObjectNodeHeader *node);
-void poll_fusion_cancel(void *body);
+struct CachedFusionMenu;
+void poll_fusion_cancel(struct CachedFusionMenu *menu);
 
 typedef struct CachedFusionResult {
     StorageDisplayBlock blocks[4];
@@ -31,7 +33,7 @@ void shade_fusion_result(CachedFusionResult *result);
 void update_fusion_result(CachedFusionResult *result);
 s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count);
 void position_fusion_result(CachedFusionResult *result);
-void poll_fusion_confirmation(void *body);
+void poll_fusion_confirmation(struct CachedFusionMenu *menu);
 void schedule_fusion_cleanup(ObjectNodeHeader *node);
 
 ObjectNodeHeader *create_fusion_result(void);

@@ -11,7 +11,7 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/effect.h"
 
-extern struct Ent *prepare_directional_attack(void *, void *, s16, s32, void *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Starts Beldo's attack against a compatible neighbor within 64 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */

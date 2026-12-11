@@ -21,7 +21,7 @@ typedef struct S_8008F878_3 {
 } S_8008F878_3;
 
 /* Initializes an actor action and completes it when the action flags are set. */
-void update_put_down_carried_object(PlayerRecord *action, void *unused, SpriteFrameState *action_data, ActorRecord *actor) {
+void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *action_data, ActorRecord *actor) {
     u16 query_flags;
     s32 event_id;
     s32 state;

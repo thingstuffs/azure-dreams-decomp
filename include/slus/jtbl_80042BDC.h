@@ -37,7 +37,7 @@ typedef ActorRecord *(*Ctor_80042BDC)(int a0, int a1, int a2, int a3);
 extern void          *get_unused_text_buffer(void);
 #include "dungeon/item/message/text.h"
 extern void           refresh_actor_proximity_state(ActorRecord *ent);
-extern void           create_colored_effect_with_event(struct ObjectNodeHeader *p, int a1, int a2);
+extern void           create_colored_effect_with_event(struct ObjectNodeHeader *p, int a1, unsigned short a2);
 extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);
 extern void           update_map_cell_flags_with_item_limit(int a0, int a1, int a2);
 extern Ctor_80042BDC  load_monster_code_module(int a0, void *a1, int a2);

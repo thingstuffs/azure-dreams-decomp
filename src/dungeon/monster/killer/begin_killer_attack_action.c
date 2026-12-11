@@ -9,7 +9,7 @@
 #include "dungeon/player/object.h"
 
 typedef struct Ent Ent;
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/monster/killer.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"

@@ -37,7 +37,7 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
     memcpy(direction_table, direction_source, 0x20);
     effect_type = 0x212;
     global_state = ((&scene_object_list_anchor));
-    direction_state = (S_80921B2C_4 *)(NODE_BODY(global_state));
+    direction_state = NODE_BODY(global_state);
     effect = allocate_flagged_object_node(effect_type);
     if (effect != 0) {
         u8 *directions = direction_table;

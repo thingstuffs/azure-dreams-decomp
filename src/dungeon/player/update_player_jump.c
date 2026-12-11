@@ -17,35 +17,35 @@
 
    /* entity in update_player_jump */
 
-extern s32 measure_directional_stopping_distance(s16 a0, ObjectPosition *a1, void *a2, s32 a3);
+extern s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
 
 extern u8 player_throw_frame_set[8];
 
 
 /* Advance the entity action through its motion, animation, and linked-child effects. */
-void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *entity) {
+void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 effect_id;
     s32 entity_flags;
     s32 direction;
     u16 ticks;
     s32 phase;
     u8 *child;
-    u8 *anim_sprite;
+    SpriteFrameState *anim_sprite;
 
     phase = action[0x9B];
     switch (phase) {
     case 0:
-        if (*(u16 *)(sprite + 0x14) & 0x6000) {
+        if (sprite->flags & 0x6000) {
             motion->velocity_z.v = 0xFFEA0000;
-            if (*(s32 *)(entity + 0x1C) & 0x100000) {
-                *(u8 **)(sprite + 0x2C) = player_throw_frame_set;
+            if (entity->flags1C & 0x100000) {
+                sprite->frameTable = player_throw_frame_set;
             } else {
-                *(u8 **)(sprite + 0x2C) = player_jump_direction_frames;
+                sprite->frameTable = player_jump_direction_frames;
             }
             anim_sprite = sprite;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)(entity + 0x2A) + 0x100) >> 9) & 7;
-            set_sprite_animation_frame(anim_sprite, (*(u8 **)(anim_sprite + 0x2C))[direction], 0, 1);
+            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+            set_sprite_animation_frame(anim_sprite, ((u8 *)anim_sprite->frameTable)[direction], 0, 1);
             action[0x9B]++;
         }
         return;
@@ -58,26 +58,26 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
             s32 update_direction;
 
             motion->velocity_z.v = 0;
-            if (*(s32 *)(entity + 0x1C) & 0x100000) {
+            if (entity->flags1C & 0x100000) {
                 *(u8 **)(action + 0x8C) = handle_carrying_player_input;
             } else {
                 anim_sprite = sprite;
                 animations = player_throw_followup_frames;
-                *(u8 **)(anim_sprite + 0x2C) = animations;
-                update_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)(entity + 0x2A) + 0x100) >> 9) & 7;
+                anim_sprite->frameTable = animations;
+                update_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
                 set_sprite_animation_frame(anim_sprite, animations[update_direction], 0, 1);
             }
             action[0x9B]++;
             return;
         }
 
-        if ((*(s32 *)(entity + 0x1C) & 0x300000) == 0x100000) {
+        if ((entity->flags1C & 0x300000) == 0x100000) {
             if (!((GAME_STATE->log.head.flags) & 1)) {
-                effect_id = measure_directional_stopping_distance(*(s16 *)(entity + 0x2A), motion, sprite, 8);
+                effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
                 if ((effect_id << 16) != 0) {
                     child = *(u8 **)(action + 0x124);
                     *(s32 *)(child + 0x1C) |= 0x200000;
-                    *(s32 *)(entity + 0x1C) |= 0x200000;
+                    entity->flags1C |= 0x200000;
                     *(s16 *)(*(u8 **)(action + 0x124) + 0x8A) = effect_id;
                     *(*(u8 **)(action + 0x124) + 0x84) = 0x78;
                     *(*(u8 **)(action + 0x124) + 0x85) = 2;
@@ -88,13 +88,13 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
                         s32 angle;
                         s32 heading;
 
-                        ((ActorRecord *)entity)->flags1C &= 0xFFEFFFFF;
+                        entity->flags1C &= 0xFFEFFFFF;
                         saved_state = *(s32 *)&held_item_record;
                         *(s32 *)&held_item_record = 0;
                         g_dungeon_status.activity_counts.parts.pending_action_count++;
-                        *(u8 **)(sprite + 0x2C) = player_jump_frame_set;
+                        sprite->frameTable = player_jump_frame_set;
                         angle = g_game_work.view.camera_rotation.parts.viewAngle;
-                        heading = *(s16 *)(entity + 0x2A);
+                        heading = entity->facing;
                         saved_held_item_word = saved_state;
                         set_sprite_animation_frame(sprite, player_jump_frame_set[((angle + heading + 0x100) >> 9) & 7], 5, 1);
                     }
@@ -106,14 +106,14 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
         return;
     case 2:
         anim_sprite = sprite;
-        if ((*(u16 *)(anim_sprite + 0x14) & 0x6000) &&
+        if ((anim_sprite->flags & 0x6000) &&
             ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0)) {
-            entity_flags = *(s32 *)(entity + 0x1C);
+            entity_flags = entity->flags1C;
             if (entity_flags & 0x200000) {
-                *(s32 *)(entity + 0x1C) = entity_flags & 0xFFDFFFFF;
+                entity->flags1C = entity_flags & 0xFFDFFFFF;
                 g_dungeon_status.flags |= 0x412;
-                process_unflagged_linked_entries_alt(*(ObjectNodeHeader **)(entity + 0x5C));
-                process_unflagged_linked_entries(*(ObjectNodeHeader **)(entity + 0x5C));
+                process_unflagged_linked_entries_alt(entity->next_actor_header);
+                process_unflagged_linked_entries(entity->next_actor_header);
             }
             *(s32 **)(action + 0x8C) = handle_player_input;
         }

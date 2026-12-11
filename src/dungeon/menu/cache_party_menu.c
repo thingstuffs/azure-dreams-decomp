@@ -260,12 +260,12 @@ void schedule_party_menu_cleanup(ObjectNodeHeader *node)
     }
 }
 
-void check_party_menu_close_signal(void *body)
+void check_party_menu_close_signal(CachedPartyMenu *menu)
 {
     if (test_resident_bitmap_bit(sn_win_sw0) != 0) {
         clear_resident_bitmap_bit(sn_win_sw0);
-        schedule_party_menu_close(NODE_HEADER(body));
+        schedule_party_menu_close(NODE_HEADER(menu));
     } else {
-        poll_party_menu_cancel(body);
+        poll_party_menu_cancel(menu);
     }
 }

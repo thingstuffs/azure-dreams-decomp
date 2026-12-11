@@ -93,12 +93,14 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
 
 /* Creates an object with default rendering settings and copies its initial data. */
 
-typedef struct Row_81916F10_S_80024710_0 {
-    void * unk_00;
+/* Body of the trail sprite create_radial_effect_from_source places behind its source: the owner whose update
+ * count it advances (copied from the source's first word) and the two angles of the direction it moves in. */
+typedef struct OrbitTrailBody {
+    void *owner;
     u8 pad_04[0xA];
-    s16 unk_0E;
-    s16 unk_10;
-} Row_81916F10_S_80024710_0;
+    s16 polar_angle;
+    s16 heading;
+} OrbitTrailBody;
 
 typedef struct Row_81916F10_S_80024710_1 {
     u8 pad_00[0x14];
@@ -112,18 +114,12 @@ extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *mot
 #endif
 
 typedef struct Row_81917004_S_80024804_1 {
-    s32 unk_00;
+    void *unk_00;
     u8 pad_04[0xA];
     u16 unk_0E;
     u16 unk_10;
 } Row_81917004_S_80024804_1;   /* held_arg0 in func_80024804 */
 
-typedef struct Row_81917004_S_80024804_3 {
-    s32 unk_00;
-    u8 pad_04[0xA];
-    s16 unk_0E;
-    s16 unk_10;
-} Row_81917004_S_80024804_3;   /* work in func_80024804 */
 
 /* Creates an effect with scaled parts and offsets it from the origin using the source orientation. */
 typedef struct Row_81917234_S_80024A34_0 {
@@ -158,23 +154,6 @@ typedef struct Row_81917894_S_80025094_1 {
 } Row_81917894_S_80025094_1;   /* temp_v1 in func_80025094 */
 
 /* Advances the effect phase, brightness, scale, and position until its lifetime ends. */
-typedef struct Row_81917A70_Copy24 {
-    s32 word0;
-    s32 word4;
-    s32 word8;
-    s32 wordC;
-    s32 word10;
-    s32 word14;
-} Row_81917A70_Copy24;
-
-typedef struct Row_81917A70_S_80025270_0 {
-    u8 pad_00[0x8];
-    Row_81917A70_Copy24 * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81917A70_S_80025270_0;   /* temp_v0 in func_80025270 */
 
 
 /* State shared by the orbiting sprite and the directed effect it creates on expiry. */

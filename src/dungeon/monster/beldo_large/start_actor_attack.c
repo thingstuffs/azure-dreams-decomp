@@ -5,7 +5,7 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/player/object.h"
 
-struct Ent *prepare_directional_attack(void *ptr, void *value, s16 value_2, s32 value_3, void *value_4);
+ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /* Clear the entity flag and advance its action when both checks pass. */
 void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, SpriteFrameState *sprite, ActorRecord *entity) {

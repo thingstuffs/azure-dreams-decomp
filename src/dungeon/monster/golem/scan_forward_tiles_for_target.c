@@ -15,7 +15,7 @@ struct ObjectPosition;
 #include "dungeon/player/object/action_state.h"
 
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /* Scan up to eight tiles ahead for a valid target and update the entity action state. */
 s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

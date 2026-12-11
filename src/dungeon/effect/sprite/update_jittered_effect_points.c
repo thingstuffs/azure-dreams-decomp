@@ -22,14 +22,6 @@
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/spell_effect.h"
 
-typedef struct AttackSequenceController {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    s16 phase_timer;
-    u16 child_activity; /* every child update sets bit 0x8000; the last phase clears it and
-                                             * waits until a tick passes with it clear */
-} AttackSequenceController;
-
 
 
 

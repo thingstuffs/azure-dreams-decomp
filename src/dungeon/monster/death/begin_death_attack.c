@@ -8,7 +8,7 @@
 #include "dungeon/player/object.h"
 
 typedef struct Ent Ent;
-Ent *prepare_directional_attack(); /* extern */
+ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /* Clears an actor flag, applies a conditional effect, and updates its action state. */
 void begin_death_attack(ActorRecord *action_state, ObjectPosition *effect_context, SpriteFrameState *action_context, ActorRecord *actor) {

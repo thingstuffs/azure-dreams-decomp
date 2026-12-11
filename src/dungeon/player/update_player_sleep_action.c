@@ -18,11 +18,11 @@
 #endif
 
 /* Advances actor animation states, periodic events, and handler transitions. */
-void update_player_sleep_action(ActorRecord *controller, void *unused, SpriteAnimationTableView *animation, ActorRecord *actor) {
+void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteAnimationTableView *animation, ActorRecord *actor) {
     s32 event_code;
     GameWork *scene = &g_game_work;
 
-    (void)unused;
+    (void)unused_position;
     switch (controller->action_phase) {
     case 0:
         if (animation->flags & 0xE000) {

@@ -12,7 +12,7 @@ void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_cont
 s32 find_free_familiar_record_slot(void);
 s32 is_dungeon_action_enabled(void);
 void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s16 flag);
-void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, u32 actor_or_can);
+void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 

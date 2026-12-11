@@ -5,7 +5,25 @@
 #include "common.h"
 s32 check_action_available_without_nearby_actor(void);
 void clear_pending_action_event(void);
+/* Body of the node create_expanding_screen_rectangle allocates and registers with
+ * draw_expanding_screen_rectangle: the floor exit covers the screen with one quad whose right
+ * edge moves to 320; configure_shared_fade_primitive sets its color, texture page and depth. */
+typedef struct ExpandingScreenRectangleBody {
+    /* 0x00 */ s32 color; /* the quad's color word, stored whole before the packet's command byte is set */
+    /* 0x04 */ s32 tpage; /* texture page value passed to SetDrawMode (blend mode bits) */
+    /* 0x08 */ u16 frames_left; /* frames until the right edge reaches 320 */
+    /* 0x0A */ s16 right_x; /* the quad's right edge */
+    /* 0x0C */ s16 order_index; /* ordering table index of the quad and its draw mode */
+} ExpandingScreenRectangleBody;
 void * create_expanding_screen_rectangle(void);
+/* Body of the node create_fullscreen_grayscale_ramp allocates: advance_timed_intensity_ramp moves
+ * the gray level to 255 over the remaining ticks and draw_fullscreen_grayscale_quad draws it. */
+typedef struct GrayscaleRampBody {
+    /* 0x00 */ u8 pad_00[8];
+    /* 0x08 */ u16 ticks_left; /* ticks until the level reaches 255 */
+    /* 0x0A */ s16 intensity; /* gray level of the full-screen quad (all three color channels) */
+    /* 0x0C */ s16 order_index; /* ordering table index above GPU_ORDER_DEPTH_BASE, from the creator's argument */
+} GrayscaleRampBody;
 void *create_fullscreen_grayscale_ramp(s16 initialValue);
 void decrement_bounded_counter(void);
 void display_fixed_item_action_message(void);
@@ -23,7 +41,7 @@ void store_unique_text_record(char *text, s32 type, s32 value);
 s32 play_sound_if_enabled(s32 query_value);
 
 /* dungeon/system/util.c */
-void place_actor_item(void *object_context, struct DungeonItemEntry *target);
+void place_actor_item(struct ActorRecord *actor, struct DungeonItemEntry *target);
 
 s32 get_maximum_sampled_offset_value(s32 base_position, s32 offsets, s32 offset_count);
 s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, u16 x_c, u16 y_c, u16 x_d, u16 y_d);
@@ -55,7 +73,7 @@ void dispatch_packed_value_pairs(void *pairs, s32 pairCount);
 
 s32 select_status_text(void *object);
 
-void advance_timed_intensity_ramp(void *ramp);
+void advance_timed_intensity_ramp(GrayscaleRampBody *ramp);
 
 extern u8 dungeon_item_fed_first_infix_message[];
 extern u8 dungeon_item_fed_second_infix_message[];

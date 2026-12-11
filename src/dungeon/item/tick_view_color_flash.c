@@ -6,14 +6,12 @@
 #include "dungeon/item.h"
 
 /* Fades the color toward the target, then back to neutral, and marks completion. */
-void tick_view_color_flash(void *fade)
+void tick_view_color_flash(ViewColorFlashState *state)
 {
     GameView *color_state;
-    ViewColorFlashState *state;
     u16 frames_left;
 
     color_state = &g_game_work.view;
-    state = fade;
     if (state->phase == 0) {
         color_state->tint.parts.tint_r +=
             (state->target.c.r - color_state->tint.parts.tint_r) /
@@ -47,7 +45,7 @@ void tick_view_color_flash(void *fade)
             color_state->tint.parts.tint_g = 0x80;
             color_state->tint.parts.tint_b = 0x80;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(fade)->flags |= NODE_REMOVE;
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

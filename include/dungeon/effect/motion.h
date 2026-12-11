@@ -1,6 +1,6 @@
 #ifndef DUNGEON_EFFECT_MOTION_H
 #define DUNGEON_EFFECT_MOTION_H
-struct B22_81893474_EffectState;
+struct OrbitBurstSpell;
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -9,11 +9,11 @@ struct ColorEffectSource;
 struct ObjectPosition;
 void create_brief_positioned_color_effect(struct ColorEffectSource *source, s32 color);
 void * create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
-s32 draw_counter_rotating_cylinders(struct B22_81893474_EffectState *effect, MovingPosition *center, s32 unused_value);
+s32 draw_counter_rotating_cylinders(struct OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value);
 void spawn_jittered_child_effect( struct ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u32 variant);
-struct Row_81916F10_S_80024710_0;
-void update_orbit_projectile_trail(struct Row_81916F10_S_80024710_0 *object, ObjectPosition *position);
+struct OrbitTrailBody;
+void update_orbit_projectile_trail(struct OrbitTrailBody *trail, ObjectPosition *position);
 
 /* Position callback work shared by the motion and launcher camera setters. */
 typedef struct TrackedCameraWork {
@@ -36,7 +36,9 @@ typedef struct TrackedCameraWork {
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
 typedef struct ItemDropEffectBody {
-    u8 pad_00[0xA2];
+    u8 pad_00[0x98];
+    DungeonItemEntry item; /* the dropped item; placed on the floor when the drop lands */
+    u8 pad_9C[0x6];
     s16 state;
     u16 frames_left;
     u8 pad_A6[0xA];
@@ -78,8 +80,8 @@ typedef struct SpiralingEffectObjectBody {
 extern s16 particle_effect_active;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 draw_concentric_effect_layers(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
-s32 draw_static_cylinder_pair(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
+s32 draw_concentric_effect_layers(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
+s32 draw_static_cylinder_pair(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
 void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
 
 /* Both flight sprites keep the parent spell in their node body. */
@@ -146,7 +148,7 @@ void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, Object
 
 void *create_effect_sprite_at(struct ObjectPosition *source);
 void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
-s32 dispatch_effect_rendering(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
+s32 dispatch_effect_rendering(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
 
 extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];

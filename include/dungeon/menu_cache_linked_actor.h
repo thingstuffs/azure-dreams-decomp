@@ -54,8 +54,8 @@ extern CachedActorActionText cached_linked_actor_action_text[28];
 
 void show_cached_linked_actor_notice(void);
 void initialize_linked_actor_panel_packets(void *packets);
-void poll_cached_linked_actor_cancel(void *body);
-void check_cached_linked_actor_close_signal(void *body);
+void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu);
+void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu);
 void release_cached_linked_actor_children(CachedLinkedActorMenu *menu);
 void *ensure_cached_linked_actor_close(CachedMenuOwnerLink *link);
 void start_cached_linked_actor_close(CachedLinkedActorMenu *menu);

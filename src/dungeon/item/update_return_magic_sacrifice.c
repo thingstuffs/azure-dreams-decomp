@@ -82,7 +82,7 @@ typedef struct S_800C2824_16 {
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void draw_transformed_sprite_with_clip_rect();
+void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 void * create_five_point_effect(u8, u8, s16, void *, s32, s32, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/effect/tracked_sprite.h"
 extern s32 return_magic_begin_address(void);

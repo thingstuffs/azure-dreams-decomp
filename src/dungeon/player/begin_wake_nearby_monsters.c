@@ -9,7 +9,7 @@
 
 
 /* Starts action 0x24, clears linked action flags, doubles movement time, and selects its animation. */
-void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrameState *target_ptr, ActorRecord *angle_ptr) {
+void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_position, SpriteFrameState *target_ptr, ActorRecord *angle_ptr) {
     u16 flags;
     s32 index;
     u8 *table;

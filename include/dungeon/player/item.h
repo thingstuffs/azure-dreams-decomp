@@ -33,20 +33,18 @@ typedef struct HeldItemAttachment {
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position,
                                  struct SpriteFrameState *visual);
 
-void begin_deferred_item_action(ActorRecord *record_data, void *unused_position, void *unused_sprite, void *unused_actor);
-ObjectNodeHeader *begin_holding_item(void *actor, void *action, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
+void begin_deferred_item_action(ActorRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
 void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
 void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, void *unused_2, ActorRecord *actor);
 
 
 /* The final context is null for state 0x2D; a non-null context selects 0x2C. */
-void begin_mode_selected_item_action(ActorRecord *actor, void *unused_1, void *unused_2, ActorRecord *mode);
+void begin_mode_selected_item_action(ActorRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *mode);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct Ctx;
-struct Unit;
-s32 collect_ground_item(struct Ctx *ctx, ObjectPosition *position, struct SpriteFrameState *sprite, struct Unit *unit);
+s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
 
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id);
 

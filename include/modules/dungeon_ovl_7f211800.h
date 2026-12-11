@@ -19,7 +19,7 @@ struct ObjectNodeHeader;
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
-extern void set_or_clear_actor_status_slot();
+s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 extern void func_8016AA68(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 extern void func_8016AE94(void *actor_in, void *actor_data_in, SpriteFrameState *sprite_in, void *status_in);
 extern u8 viper_slot_f_idle_direction_frames[];

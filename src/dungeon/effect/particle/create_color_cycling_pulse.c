@@ -55,10 +55,10 @@ void create_color_cycling_pulse(ObjectPosition *origin)
         control->depth_bias = 0;
         control->flags = control->flags | 0x80;
 
-        (*(PackedCopy12 *)((u8 *)object + 0x48)) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0));
-        (*(PackedCopy12 *)((u8 *)object + 0x54)) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0xC));
-        (*(PackedCopy12 *)((u8 *)object + 0x60)) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x18));
-        (*(PackedCopy12 *)((u8 *)object + 0x6C)) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x24));
-        control->source = (u8 *)object + 0x48;
+        (*(PackedCopy12 *)&node->parts[0]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0));
+        (*(PackedCopy12 *)&node->parts[1]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0xC));
+        (*(PackedCopy12 *)&node->parts[2]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x18));
+        (*(PackedCopy12 *)&node->parts[3]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x24));
+        control->source = node->parts;
     }
 }

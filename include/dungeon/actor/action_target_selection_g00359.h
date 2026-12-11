@@ -26,7 +26,7 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *st
 void update_actor_status_and_mp(ActorRecord *entity);
 /* object in try_attack_target_tile */
 #include "dungeon/level/tile_flags.h"
-extern struct Ent *prepare_directional_attack(void *, void *, s32, s32, void *);
+extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 extern s32 get_actor_height_difference(s32, void *);
 extern s16 try_claim_dungeon_action_slot(void *);
 

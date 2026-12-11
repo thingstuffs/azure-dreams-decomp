@@ -7,7 +7,7 @@
 /* Marks the record when target flags are set, then processes the target. */
 void advance_sprite_removing_when_flagged(ActorRecord *record, ObjectPosition *unused, SpriteFrameState *target) {
     if (target->flags & 0x6000) {
-        u16 *record_flags = (u16 *)((u8 *)record - 2);
+        u16 *record_flags = &NODE_HEADER(record)->flags;
         *record_flags = (u16)(*record_flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }

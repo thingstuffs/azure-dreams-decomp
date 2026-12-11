@@ -12,7 +12,7 @@
 #include "dungeon/effect.h"
 
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "shared/dungeon_floor.h"
 extern u8 kewne_frame_set_3[];
 extern u8 kewne_frame_set[];

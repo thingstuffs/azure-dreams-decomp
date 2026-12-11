@@ -17,64 +17,17 @@
 #include "dungeon/level.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
-typedef struct Row_8191C848_S_8191C848_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_8191C848_S_8191C848_1;   /* temp_v1 in func_80024048 */
-
-
 
 /* Advance the motion counter, update status flags, and move the position. */
 #ifndef NULL
 #define NULL 0
 #endif
 
-typedef struct RandomizedSourceEffectBody {
-    void *source_context;
-    u16 unk_04;
-    u16 unk_06;
-    s16 heading;
-    s16 radius;
-} RandomizedSourceEffectBody;
-
-typedef struct Row_8191C938_S_8191C938_3 {
-    u8 pad_00[0x16];
-    u16 unk_16;
-    u8 pad_18[0x8];
-    ObjectPosition * unk_20;
-} Row_8191C938_S_8191C938_3;
-
-/* Allocate and initialize an object with randomized state and data copied from its source. */
-typedef struct Row_8191CA88_S_8191CA88_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_8191CA88_S_8191CA88_1;   /* inner in func_80024288 */
-
-
-
-/* Updates object motion and timers through movement, waiting, falling, and completion states. */
-typedef struct ScaledRotatingEffectBody {
-    void *context;
-    u8 pad_04[0xA];
-    u16 phase;
-    u16 timer;
-    s16 unk_12;
-    s16 move_frames;
-    s16 wait_frames;
-} ScaledRotatingEffectBody;
-
-typedef struct Row_8191CBCC_S_8191CBCC_2 {
-    u8 pad_00[0x10];
-    s16 unk_10;
-    u16 unk_12;
-} Row_8191CBCC_S_8191CBCC_2;   /* held_arg0 in func_800243CC */
-
-
-typedef struct { s32 w0, w1, w2, w3, w4, w5; } Blk24;
-
-/* Creates an effect with randomized appearance and a depth-adjusted copy of the source transform. */
-
-typedef struct Row_8191CD78_S_func_80024578_1 {
+/* Body of the spell effect that moves to its caster's target, lifts and spins the target and applies the
+   attack. The radial and rotating sprites it creates keep it as their parent: they read its timer, travel
+   frames, target height and target position, and count their updates in child_updates, which it clears
+   every frame and waits on before it ends. */
+typedef struct TargetLiftSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x2];
     u16 direction;
@@ -88,14 +41,30 @@ typedef struct Row_8191CD78_S_func_80024578_1 {
     ObjectPosition *target_position;
     SpriteFrameState *target_sprite;
     s32 saved_z;
-} Row_8191CD78_S_func_80024578_1;
+} TargetLiftSpellBody;
 
-typedef struct Row_8191CD78_S_func_80024578_4 {
-    u8 pad_00[0xC];
-    s32 color;
-    u8 pad_10[0xA];
-    u16 angle_z;
-} Row_8191CD78_S_func_80024578_4;
+typedef struct RandomizedSourceEffectBody {
+    TargetLiftSpellBody *parent;
+    u16 unk_04;
+    u16 unk_06;
+    s16 heading;
+    s16 radius;
+} RandomizedSourceEffectBody;
+
+/* Allocate and initialize an object with randomized state and data copied from its source. */
+
+/* Updates object motion and timers through movement, waiting, falling, and completion states. */
+typedef struct ScaledRotatingEffectBody {
+    TargetLiftSpellBody *parent;
+    u8 pad_04[0xA];
+    u16 phase;
+    u16 timer;
+    s16 unk_12;
+    s16 move_frames;
+    s16 wait_frames;
+} ScaledRotatingEffectBody;
+
+/* Creates an effect with randomized appearance and a depth-adjusted copy of the source transform. */
 
 typedef struct Row_8191CD78_S_func_80024578_5 {
     union {
@@ -123,7 +92,6 @@ typedef struct Row_8191CD78_S_func_80024578_5 {
     SpriteFrameState *unk_0C;
 } Row_8191CD78_S_func_80024578_5;
 
-
 typedef struct Row_8191CD78_S_func_80024578_7 {
     u8 pad_00[0x2];
     u16 x;
@@ -133,15 +101,11 @@ typedef struct Row_8191CD78_S_func_80024578_7 {
     u16 z;
 } Row_8191CD78_S_func_80024578_7;
 
-
 typedef struct Row_8191CD78_S_func_80024578_9 {
     u8 pad_00[0x18];
     s16 unk_18;
 } Row_8191CD78_S_func_80024578_9;
 
-typedef struct Row_8191CD78_S_func_80024578_10 {
-    u8 unk_00;
-} Row_8191CD78_S_func_80024578_10;
 
 /* Scratch storage for the orientation result and its movement deltas. */
 typedef struct RandomSourceMotionScratch {
@@ -162,8 +126,8 @@ extern M2C_UNK D_80024288;
 extern M2C_UNK scaled_rotating_effect_commands;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);
-void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source);
+void *create_randomized_source_effect(TargetLiftSpellBody *parent);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);
-void * create_scaled_rotating_effect(void *params_input, void *transform_input);
-void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, ObjectPosition *position, void *render_data);
+void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
+void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *render);
 #endif

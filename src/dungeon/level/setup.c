@@ -627,16 +627,18 @@ void initialize_dungeon_record_kinds(void)
     *((s32 *) type2_payload) = 0;
 }
 
+#include "dungeon/item/monster_resource_slots_g00325.h"
+
 /* Initializes resource cache slot kinds and sequential IDs, then clears the trailing record. */
 void initialize_dungeon_region_records(void) {
     s16 next_count;
     s16 count;
-    dungeon_setup_80283F70_S_80016F70_0 *record;
+    MonsterResourceSlot *record;
     s8 *id_ptr;
     s16 record_id;
     s8 record_type;
 
-    record = (dungeon_setup_80283F70_S_80016F70_0 *)&monster_resource_cache_slots;
+    record = (MonsterResourceSlot *)monster_resource_cache_slots;
     count = 0;
     record_id = count;
     record_type = 1;
@@ -644,7 +646,7 @@ void initialize_dungeon_region_records(void) {
         id_ptr = (s8 *)record + 3;
         next_count = count + 1;
         count = next_count;
-        record->unk_00 = record_type;
+        record->type = record_type;
         id_ptr[-2] = 0;
         id_ptr[-1] = 0;
         id_ptr[0] = record_id;
@@ -657,18 +659,18 @@ void initialize_dungeon_region_records(void) {
         id_ptr = (s8 *)record + 3;
         next_count = count + 1;
         count = next_count;
-        record->unk_00 = record_type;
+        record->type = record_type;
         id_ptr[-2] = 0;
         id_ptr[-1] = 0;
         id_ptr[0] = record_id;
         record_id += 1;
         record++;
     } while (next_count < 2);
-    record->unk_00 = 2;
-    record->unk_01 = 0;
-    record->unk_02 = 0;
-    record->unk_03 = record_id;
-    record->unk_04 = 0;
+    record->type = 2;
+    record->resource_id = 0;
+    record->count = 0;
+    record->cache_index = record_id;
+    record->factory = 0;
 }
 
 /* Clears seven bytes in the dungeon actor-anchor block starting at offset 0x24. */

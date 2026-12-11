@@ -27,23 +27,18 @@
 
 /* Move the position toward the selected target and update the blink flag. */
 
-typedef struct S_80025170_0 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void (*unk_10)(void *, ObjectPosition *, SpriteFrameState *);
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_80025170_0;   /* temp_v0 in func_80025170 */
 
 /* Allocates an object and initializes its sprite and user data. */
 
 
 
-typedef struct S_8002520C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    ObjectNodeHeader *side_slots[2];
-    void * unk_14;
+/* Body of the selection menu node (update_selection_menu_animation; render_three_by_three_terrain_grid draws it):
+ * the objects the controller allocates for it, then its state halfwords. */
+typedef struct Objects {
+    u8 pad0[8];
+    ObjectNodeHeader *main; /* the directional fade object's node */
+    ObjectNodeHeader *extra[2]; /* the two side preview objects' nodes */
+    ObjectNodeHeader *sprite; /* the blink sprite's node (create_selection_blink_sprite) */
     u8 pad_18[0x4];
     s16 unk_1C;
     s16 unk_1E;
@@ -51,7 +46,14 @@ typedef struct S_8002520C_0 {
     s16 unk_22;
     s16 unk_24;
     s16 unk_26;
-} S_8002520C_0;
+} Objects;
+
+/* Body of the selection blink sprite node: the menu it follows and the ticks left of its move. */
+typedef struct SelectionBlinkBody {
+    Objects *owner;
+    u8 pad_04[0x6];
+    s16 move_ticks;
+} SelectionBlinkBody;
 
 
 
@@ -97,10 +99,6 @@ typedef struct S_8002520C_17 {
     s32 unk_14A0;
 } S_8002520C_17;   /* slot_a2 in func_8002520C */
 
-typedef struct S_8002520C_18 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_8002520C_18;   /* (void *) slot_v1 in func_8002520C */
 
 typedef struct S_8002520C_19 {
     u8 pad_00[0x14A0];
@@ -167,8 +165,8 @@ typedef struct S_80025C94_1 {
 typedef MonsterFactory SpawnFunc;
 
 typedef struct S_80026190_0 {
-    S_8002520C_0 *unk_00;
-    void * unk_04;
+    Objects *unk_00;
+    struct MenuFadeRect *shade; /* body of the shade node the controller allocates (update_selection_menu_shade) */
     u8 pad_08[0x14];
     s16 unk_1C;
     u8 pad_1E[0x8];
@@ -177,27 +175,9 @@ typedef struct S_80026190_0 {
 
    /* status in func_80026190 */
 
-typedef struct S_80026190_3 {
-    u8 pad_00[0xE];
-    s16 unk_0E;
-} S_80026190_3;   /* early1 in func_80026190 */
 
-typedef struct S_80026190_4 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    u8 pad_14[0x64];
-    void * unk_78;
-} S_80026190_4;   /* (void *)role_s1 in func_80026190 */
 
-typedef struct S_80026190_9 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_80026190_9;   /* child_fail in func_80026190 */
 
-typedef struct S_80026190_13 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_80026190_13;   /* spawn_fail1 in func_80026190 */
 
 typedef struct S_80026190_15 {
     u8 pad_00[0x14A0];
@@ -289,12 +269,6 @@ typedef struct {
     u16 pad;
 } MenuMeshCell;
 
-typedef struct {
-    u8 pad0[8];
-    ObjectNodeHeader *main;
-    ObjectNodeHeader *extra[2];
-    ObjectNodeHeader *sprite;
-} Objects;
 
 typedef struct {
     u8 pad0[0x20];
@@ -327,8 +301,8 @@ typedef struct {
 
 /* Queues four shaded quadrants and a draw-mode packet for each linked rectangle. */
 
-void *create_selection_blink_sprite(s32 user_data);
-void update_selection_menu_animation(void *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
+ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
+void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
 void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
 void update_preview_monster_fade(void *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 void update_selection_menu_controller(S_80026190_0 *owner);

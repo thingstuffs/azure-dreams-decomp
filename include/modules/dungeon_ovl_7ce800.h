@@ -12,8 +12,7 @@ struct LitMeshSprite;
 #include "dungeon/level/scripted_boundary.h"
 extern void *active_action_object;
 #include "shared/sprite_source.h"
-struct DungeonObject;
-struct S807AF9A4;
+struct LinkedParticleEffectBody;
 
 struct S_807AFC9C_4;
 struct S_807B09A0_0;
@@ -47,8 +46,8 @@ void mark_selfi_actors(void);
 void lift_scripted_map_boundary(void *owner);
 void create_boundary_lift_updater(void);
 void mark_scripted_map_boundary(void);
-s32 draw_linked_particle_effect_primitives(struct DungeonObject *object, u16 *origin);
-void advance_linked_particle_effect_state(struct S807AF9A4 *data);
+s32 draw_linked_particle_effect_primitives(struct LinkedParticleEffectBody *object, u16 *origin);
+void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *data);
 void create_linked_particle_controller(void *sourceData);
 struct ConvergingColorParticleBody;
 void converge_particle_position_and_color(struct ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *color);
@@ -65,7 +64,7 @@ void finish_active_object_action(void);
 s32 move_actor_beside_player(void);
 void reset_active_object_action(void);
 void emit_scattered_animated_particles(struct S_807B09A0_0 *emitter);
-s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState *caller_a2);
+s32 render_particle_effect_object(struct S_807B09A0_0 *object, s32 caller_a1, SpriteFrameState *caller_a2);
 void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state);
 typedef struct {
     s32 projection_flag;

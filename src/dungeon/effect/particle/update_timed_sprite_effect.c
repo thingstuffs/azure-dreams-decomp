@@ -20,13 +20,13 @@
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_1858800_entry)(ProjectileState *, ObjectPosition *, SpriteFrameState *) =
+void (*const dungeon_1858800_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
     run_timed_sprite_projectile;
 
 /* Updates a projectile effect, spawning particles and moving toward its target before impact and cleanup. */
-void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
+void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
-    ProjectileActor *caster;
+    ActorRecord *caster;
     s32 probe_tile_y;
     ObjectNodeHeader *child;
     s32 sprite_or_x;
@@ -38,7 +38,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     s16 launch_offset[3];
     ObjectNodeHeader *caster_obj;
     SpriteFrameState *caster_sprite;
-    ProjectileActor *target;
+    ActorRecord *target;
     s32 step_x;
     s32 step_y;
     s32 world_x;
@@ -55,8 +55,8 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
 
     u8 *direction_x;
     s32 direction_offset;
-    caster = effect->caster;
-    target = (ProjectileActor *)(u16)caster->facing;
+    caster = effect->spell.caster;
+    target = (ActorRecord *)(u16)caster->facing;
     caster_obj = NODE_HEADER(caster);
     caster_sprite = NODE_HEADER(caster)->sprite;
     direction_offset = ((u32)target) >> 8;
@@ -64,7 +64,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     step_x = dir_step_x[direction_offset >> 1];
     step_y = dir_step_y[direction_offset >> 1];
 
-    if ((u32)((u16)effect->phase - 1) < 3) {
+    if ((u32)((u16)effect->spell.phase - 1) < 3) {
         index_or_x = 9;
         do {
             child = allocate_list_node(0x312, &scene_object_list_anchor.next);
@@ -77,7 +77,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                     motion->y.v + (((rand() & 0x3FF) - 511) << 9);
                 child->position->z.v =
                     motion->z.v + (((rand() & 0x3FF) - 511) << 9);
-                if (effect->phase == 2) {
+                if (effect->spell.phase == 2) {
                     child->position->velocity_x.v =
                         motion->velocity_x.v >> 2;
                     child->position->velocity_y.v =
@@ -117,10 +117,10 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     }
 
     effect->travel_ticks = effect->travel_ticks - 1;
-    state = effect->phase;
+    state = effect->spell.phase;
     switch (state) {
     case 0:
-        if ((((AnimationFlags *)effect->launch_context)->action_state_flags & 0x80) == 0) {
+        if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
         if (resolve_record_orientation_or_fallback(caster_obj->sprite->source,
@@ -138,10 +138,10 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
         range = (s16)get_spell_range(7);
         offset_y = caster_sprite->tile_x;
-        target = (ProjectileActor *)scan_actor_along_heading(caster, offset_y,
+        target = scan_actor_along_heading(caster, offset_y,
                                        caster_sprite->tile_y,
                                        caster->facing, range);
-        caster->target.p = target;
+        caster->target = target;
         if (target == 0) {
             distance = 0;
             tile_dy = distance;
@@ -159,7 +159,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 }
                 probe_tile_y = offset_y & 0xFFFF;
                 if ((s16)check_enabled_neighbor_height(sprite_or_x, probe_tile_y, ground_z, caster->facing,
-                                  caster->target.s) != 0) {
+                                  *(s32 *)&caster->target) != 0) {
                     break;
                 }
                 tile_dy += step_y;
@@ -171,7 +171,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         } else {
             sprite_or_x = (s32)NODE_HEADER(target)->sprite;
             if ((((ProjectileSprite *)sprite_or_x)->unk_14 & 0x8000) && (effect_sprite->flags & 0x8000)) {
-                effect->phase = 3;
+                effect->spell.phase = 3;
                 return;
             }
             caster->target_tile_x = ((ProjectileSprite *)sprite_or_x)->tile_x;
@@ -207,7 +207,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         effect->phase_ticks = 8;
         effect->travel_ticks = effect->travel_ticks + effect->phase_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect->phase = effect->phase + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 1:
@@ -216,7 +216,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
             return;
         }
         effect->phase_ticks = 12;
-        effect->phase = effect->phase + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 2:
@@ -244,7 +244,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         if (effect->travel_ticks > 0) {
             return;
         }
-        effect->phase = effect->phase + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         motion->velocity_x.v = step_x << 16;
         motion->velocity_y.v = step_y << 16;
         return;
@@ -253,12 +253,12 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (caster->target.s != 0) {
-            apply_attack_power_and_element_effects(caster->target.p, 10, effect->spell_variant, 1,
+        if (caster->target != 0) {
+            apply_attack_power_and_element_effects(caster->target, 10, effect->spell.variant, 1,
                           caster->facing, caster, 2);
         }
         effect->travel_ticks = 16;
-        effect->phase = effect->phase + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 4:
@@ -266,7 +266,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        effect->phase = effect->phase + 1;
+        effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 5:
@@ -391,7 +391,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     s32 timer;
     u16 sprite_scale;
     u8 green_blue;
-    ProjectileOwnerFlags *owner;
+    TimedSpriteSpellBody *owner;
 
     pos_x = motion->x.v;
     vel_x = motion->velocity_x.v;

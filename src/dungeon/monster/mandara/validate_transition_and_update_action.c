@@ -9,7 +9,7 @@
 
 
 
-extern struct Ent *prepare_directional_attack();
+extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
