@@ -7,23 +7,14 @@
 #include "engine/graphics.h"
 #include "town/shop.h"
 #include "town/menu.h"
-
-/* Sub-record living at offset 0x20 of the allocated node (same node type
- * allocated by func_8003FC64, size class 0x124 per src/w_8003FC64.c /
- * src/w_800511B4.c): a result pointer at 0xC8 and an input pointer at
- * 0xCC (both relative to the sub-record base). */
-typedef struct S_800B3D50_sub {
-    u8 pad0[0xC8];
-    void *result;   /* 0xC8 */
-    void *input;    /* 0xCC */
-} S_800B3D50_sub;
+#include "town/shop/shop_window_layout_g00610.h"
 
 typedef struct S_800B3D50_node {
     u8 pad0[0xC];
     void *field_0xC;        /* 0x0C */
     u8 pad10[0x1E - 0x10];
     u16 flags;               /* 0x1E */
-    S_800B3D50_sub sub;      /* 0x20 */
+    ShopWindow sub;          /* 0x20: the shop window body */
 } S_800B3D50_node;
 
 /* Allocate and initialize a paged item-list node, returning null on failure. */
@@ -31,13 +22,13 @@ void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index
     s32 display_mode)
 {
     S_800B3D50_node *node = (S_800B3D50_node *)allocate_flagged_object_node(0);
-    S_800B3D50_sub *sub;
+    ShopWindow *sub;
 
     if (node != 0) {
         sub = &node->sub;
         if (load_menu_display_resource(sub, 0x1F) != 0) {
             node->field_0xC = (u8 *)node + 0xDC;
-            sub->result = link_shop_nodes_in_configured_order(sub->input);
+            sub->chain = link_shop_nodes_in_configured_order(sub->widgets);
             setup_shop_window(sub, parent, selected_index, item_count, page_index, last_page, item_base, display_mode);
             register_node(node, (void *)draw_tinted_node_sprites_scratch);
             return node;

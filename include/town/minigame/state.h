@@ -99,7 +99,8 @@ void retire_tile_when_linked_removed(struct SceneTileObject *record);
 void retire_line_effect_on_linked_phase(RetiringLineEffectObject *record);
 
 /* retire_scene_label_after_completion_flag.c */
-void retire_scene_label_after_completion_flag(void *object);
+struct TownTextSpriteInit;
+void retire_scene_label_after_completion_flag(struct TownTextSpriteInit *label);
 
 /* retire_scene_text_after_terminal_phase.c */
 struct TownCollectionText;
@@ -113,7 +114,7 @@ void update_value_text_entry(TextEntryObject *text_entry);
 void toggle_gym_sprite_by_scene_phase(s16 **value_ptr, struct ObjectPosition *unused, SpriteFrameState *object);
 
 /* update_tile_row_position.c */
-void update_tile_row_position(void *object);
+void update_tile_row_position(struct SceneTileObject *object);
 
 /* update_object_state_and_size.c */
 void update_object_state_and_size(SceneTileObject *object);

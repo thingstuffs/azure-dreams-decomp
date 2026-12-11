@@ -53,7 +53,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
 /* Resets the handler when state flags are set, then invokes the base handler. */
 void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state) {
     if (state->flags & 0x6000) {
-        dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, handler_slot, state);
+        dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, state);
         handler_slot->action_callback = &update_actor_with_periodic_effect;
     }
     update_actor_with_periodic_effect(handler_slot, context, state);

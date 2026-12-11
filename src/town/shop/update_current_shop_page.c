@@ -15,6 +15,6 @@ void update_current_shop_page(struct ShopWindow *list) {
     }
 
     for (; slot < 5; slot++) {
-        list->widgets->rows[1][slot]->value.word = 0;
+        list->widgets->rows[1][slot]->handler = 0;
     }
 }

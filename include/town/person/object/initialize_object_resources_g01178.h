@@ -22,14 +22,6 @@ struct TownObjectRecord;
 /* arg1 in initialize_camera_chase_object */
 
 
-typedef struct S_800C5214_0 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xA8];
-    s32 unk_BC;
-} S_800C5214_0;
-
 /* extern */
 /* extern */
 extern M2C_UNK camera_chase_heading_entries;
@@ -38,7 +30,6 @@ extern M2C_UNK camera_chase_descriptor;
 extern M2C_UNK camera_chase_state_handlers;
 extern M2C_UNK camera_chase_script_action_handlers;
 extern Rec_D_80100D98 town_position_reference_state;
-extern void tcame_chase_fix(IntVector3 *chase_fix);
 extern IntVector3 camera_chase_override_target;
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 /* object in create_gray_sprite_user_object */
@@ -53,6 +44,5 @@ extern u8 dimmed_sprite_source[];
 #include "shared/town_object.h"
 
 /* Functions defined in this translation unit. */
-void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state);
 
 #endif

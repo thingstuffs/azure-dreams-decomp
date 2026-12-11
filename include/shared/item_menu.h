@@ -6,6 +6,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
+struct DungeonItemEntry;
+
 
 /* Exact access views shared across registered binary consumers. */
 /* Three signed parameters passed to the item-menu lifecycle handlers. */
@@ -56,7 +58,7 @@ typedef struct ItemMenuPart {
     struct ItemMenuPart *next; /* draw chain built by link_item_menu_object_entries */
 } ItemMenuPart;
 
-/* Leading words of the item-menu state that owns an item-menu object (the payload of the node
+/* The item-menu state that owns an item-menu object (the payload of the node
  * create_item_menu_object allocates; ItemMenuParameters views the same three leading words). */
 typedef struct ItemMenuState {
     struct ItemMenuObjectNode *menu_object; /* item-menu object node from create_item_menu_child_object */
@@ -67,7 +69,9 @@ typedef struct ItemMenuState {
     int last_page; /* (count - 1) / 10 */
     int position; /* selected entry index */
     int count; /* entry count */
-    void **entries; /* listed item records (4-byte id/kind records) */
+    struct DungeonItemEntry **entries; /* listed item records: the game state's town item list */
+    unsigned char pad_24[0x50];
+    ObjectNodeHeader **list_head; /* list the menu node was linked into, or null */
 } ItemMenuState;
 
 /* Node whose payload is an ItemMenuState (create_item_menu_object). */

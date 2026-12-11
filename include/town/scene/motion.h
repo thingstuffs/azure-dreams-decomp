@@ -8,6 +8,13 @@
 
 struct TownObjectSet;
 
+/* Body of a scattered seed node: spawn_scattered_seed_effect sets its tick count and installs
+ * advance_three_component_motion, which moves the node until the count runs out. */
+typedef struct ScatteredSeedEffectBody {
+    /* 0x00 */ u8 pad_00[0xE];
+    /* 0x0E */ u16 ticks;
+} ScatteredSeedEffectBody;
+
 struct MovingCollider;
 struct CollisionOverlap;
 struct CollisionScratch;
@@ -26,7 +33,7 @@ s32 nudge_scene_y_in_state_two(void);
 s32 shift_scene_position_in_state_three(void);
 
 /* advance_three_component_motion.c */
-void advance_three_component_motion(void *timer_state, ObjectPosition *motion);
+void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
 /* apply_entry_position.c */
 s32 apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *context, s32 selection);

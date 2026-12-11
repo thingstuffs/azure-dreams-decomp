@@ -10,8 +10,8 @@
 extern s32 D_800D00C0[];
 
 /* Selects the slot-six direction frames and installs update_countdown_and_fallback with count six. */
-void initialize_action_object_type_six(TownPlayerRecord *record, void *ptr, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(D_800D00C0, record, ptr2);
+void initialize_action_object_type_six(TownPlayerRecord *record, void *ptr, SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(D_800D00C0, record, sprite);
     record->action_callback = &update_countdown_and_fallback;
     record->timer = 6;
 }

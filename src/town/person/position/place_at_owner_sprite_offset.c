@@ -17,21 +17,17 @@ typedef struct S_800C52D0_7 {
 
 
 
-typedef struct S_800C52D0_0 {
-    u8 pad_00[0x9C];
-    void * unk_9C;
-} S_800C52D0_0;   /* arg0 in place_at_owner_sprite_offset */
 
 
 
 /* Computes an offset position and subtracts 0x20 from the output state. */
-void place_at_owner_sprite_offset(S_800C52D0_0 *object, ObjectPosition *out_pos, SpriteFrameState *state) {
+void place_at_owner_sprite_offset(GraySpriteUserBody *object, ObjectPosition *out_pos, SpriteFrameState *state) {
     s32 z_product;
     SpriteFrameState *offsets;
     ObjectPosition *base_pos;
     ObjectNodeHeader *owner;
 
-    owner = object->unk_9C;
+    owner = object->owner;
     base_pos = owner->position;
     offsets = owner->sprite;
     out_pos->y.v = base_pos->y.v;

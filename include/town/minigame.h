@@ -199,8 +199,14 @@ extern u8 mogura_horizontal_frames[];
 extern u8 mogura_vertical_frames[];
 
 extern TownRewardValues pickup_denomination_reward_units;
-extern TownRewardValues mogura_counter_label_texts;
-extern TownRewardValues D_800200A8;
+/* Three text addresses, one per column, that initialize_mole_minigame copies and stores into its column text
+ * sprites (refresh_mogura_counter_text writes the counters' digits into the second table's texts). */
+typedef struct MoleColumnTexts {
+    char *texts[3];
+} MoleColumnTexts;
+
+extern MoleColumnTexts mogura_counter_label_texts;
+extern MoleColumnTexts D_800200A8;
 extern TownRewardValues bouncing_pickup_after_hit_reward_units;
 
 extern u8 D_8002017C[];

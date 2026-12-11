@@ -3,20 +3,13 @@
 #include "shared/game_work.h"
 #include "town/shop/item.h"
 #include "town.h"
-
-typedef struct S_800B0490_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-} S_800B0490_1;   /* arg0 in handle_item_menu_input */
+#include "town/shop/item_menu_actions.h"
 
 
 extern void SD_Call();
 
 /* Handles menu actions and directional input with held-button repeat. */
-void handle_item_menu_input(S_800B0490_1 *menu)
+void handle_item_menu_input(ItemMenuInput *menu)
 {
     s32 direction;
     s32 move_mode;
@@ -37,7 +30,7 @@ void handle_item_menu_input(S_800B0490_1 *menu)
     pressed_buttons = pad_state->pressed_buttons;
     if (pressed_buttons & 0x20) {
         SD_Call(AUDIO_CANCEL, pad_state);
-        set_item_menu_secondary_handler(menu->unk_08);
+        set_item_menu_secondary_handler(menu->owner);
         return;
     }
 
@@ -52,17 +45,17 @@ void handle_item_menu_input(S_800B0490_1 *menu)
     }
 
     if (pressed_buttons & 0x4000) {
-        menu->unk_10 = 0;
+        menu->repeat_ticks = 0;
         move_mode = 4;
         direction = 1;
     } else if (pressed_buttons & 0x1000) {
-        menu->unk_10 = 0;
+        menu->repeat_ticks = 0;
         move_mode = 4;
         direction = -1;
     } else {
-        repeat_ticks = menu->unk_10;
+        repeat_ticks = menu->repeat_ticks;
         if (repeat_ticks >= 5) {
-            menu->unk_10 = repeat_ticks - 3;
+            menu->repeat_ticks = repeat_ticks - 3;
             repeat_buttons = pad_state->buttons;
             if (repeat_buttons & 0x4000) {
                 direction = 1;
@@ -72,7 +65,7 @@ void handle_item_menu_input(S_800B0490_1 *menu)
                 move_mode = 4;
             }
         } else {
-            menu->unk_10 = repeat_ticks + 1;
+            menu->repeat_ticks = repeat_ticks + 1;
         }
     }
 
@@ -80,7 +73,7 @@ void handle_item_menu_input(S_800B0490_1 *menu)
         return;
     }
     SD_Call(AUDIO_CURSOR_MOVE, pad_state);
-    change_item_menu_selection(menu->unk_04, direction, move_mode);
+    change_item_menu_selection(menu->object, direction, move_mode);
 
     return;
 }

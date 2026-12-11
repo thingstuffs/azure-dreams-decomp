@@ -10,18 +10,7 @@
 #include "shared/object_links.h"
 #include "town/shop/state.h"
 #include "shared/object_flags.h"
-
-typedef struct S_800B05DC_0 {
-    u8 entry_ids[4];
-    ObjectNodeHeader *child; /* 0x04 */
-    ItemMenuStateNode *owner; /* 0x08 */
-    void *init_config; /* 0x0C */
-    u8 pad_10[0x4];
-    s32 display_config; /* 0x14 */
-    s32 init_result; /* 0x18 */
-} S_800B05DC_0;
-
-/* the 0x2 bytes before arg0 in release_item_menu_display, addressed as arg0[-1] */
+#include "town/shop/item_menu_actions.h"
 
 void bzero(void *, s32);
 /* extern */

@@ -7,15 +7,15 @@
 #define NULL 0
 #endif
 
-extern void *create_town_effect_object(s32, s32, void *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void *create_town_effect_object(struct ObjectNodeHeader *parent, struct IntVector3 *position, void *update_callback, void *state_callback);
 #include "town/menu.h"
 
 /* Creates a white effect with scale 0x1800 and installs its fade-and-shrink callback. */
-void create_shrinking_white_fade_effect(s32 object_id) {
+void create_shrinking_white_fade_effect(struct IntVector3 *position) {
     SpriteFrameState *model;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, object_id, fade_effect_and_mark_cleanup, 0);
+    object = create_town_effect_object(0, position, fade_effect_and_mark_cleanup, 0);
     if (object != NULL) {
         model = object->sprite;
         initialize_sprite_defaults(NODE_BODY(object), model, 0x3A1);

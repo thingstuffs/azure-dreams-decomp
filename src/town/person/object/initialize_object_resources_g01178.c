@@ -21,7 +21,7 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
     display_state->flags = (u16) (display_state->flags | 0xC);
-    create_gray_sprite_user_object(((void *)object) - 0x20);
+    create_gray_sprite_user_object(NODE_HEADER(object));
     create_resource_display_object(0);
     create_resource_display_object(1);
     display_state->scale_y = 0x800;
@@ -95,12 +95,13 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *st
 }
 
 /* Allocates an object and initializes its display part and user data. */
-void *create_gray_sprite_user_object(s32 user_data)
+void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
 {
     SpriteFrameState *part;
-    S_800C5214_0 *object;
+    ObjectNodeHeader *object;
+    GraySpriteUserBody *body;
 
-    object = (S_800C5214_0 *)allocate_flagged_object_node(0x136);
+    object = allocate_flagged_object_node(0x136);
     if (object == NULL) {
         return NULL;
     }
@@ -110,9 +111,10 @@ void *create_gray_sprite_user_object(s32 user_data)
         register u16 flags;
         register s32 part_value;
 
-        object->unk_10 = place_at_owner_sprite_offset;
-        object->unk_BC = user_data;
-        part = object->unk_0C;
+        object->update_callback = place_at_owner_sprite_offset;
+        body = NODE_BODY(object);
+        body->owner = owner;
+        part = object->sprite;
         part->scale_y = 0x1800;
         part->scale_x = 0x1800;
         part->color.c.b = 0x4C;

@@ -8,7 +8,7 @@ typedef signed short s16;
 typedef unsigned int u32;
 typedef signed int s32;
 
-extern void dispatch_selected_entry_if_nonzero(s32 *a0, struct TownPlayerRecord *a1,void *a2);
+extern void dispatch_selected_entry_if_nonzero(s32 *a0, struct TownPlayerRecord *a1, struct SpriteFrameState *a2);
 
 /* Calls dispatch_selected_entry_if_nonzero with the input value and global context. */
 void apply_global_scene_value(void *value) {

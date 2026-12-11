@@ -2,26 +2,18 @@
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/town_object.h"
 #include "town/menu/object.h"
 #include "engine/node.h"
 
-typedef struct S_func_800A9F90 S_func_800A9F90;
-
-struct S_func_800A9F90 {
-    u8 pad00[0x50];
-    void (*callback)(S_func_800A9F90 *self);
-    u8 pad54[0x6C - 0x54];
-    u16 counter;
-};
-
 /* Decrement the counter and handle expiry or invoke the callback. */
-void decrement_callback_object_timer(S_func_800A9F90 *self, ObjectPosition *expiry_arg)
+void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *expiry_arg)
 {
-    void (*callback)(S_func_800A9F90 *self);
+    void (*callback)(TownObjectRecord *self);
     u16 counter;
 
-    counter = self->counter - 1;
-    self->counter = counter;
+    counter = (u16)self->timer - 1;
+    self->timer = counter;
     if ((counter << 16) <= 0) {
         unlink_node_if_registered(self);
         NODE_HEADER(self)->flags =
@@ -30,7 +22,7 @@ void decrement_callback_object_timer(S_func_800A9F90 *self, ObjectPosition *expi
         return;
     }
 
-    callback = self->callback;
+    callback = (void (*)(TownObjectRecord *))self->state_callback.as_pm;
     if (callback != 0) {
         callback(self);
     }

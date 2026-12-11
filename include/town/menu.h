@@ -29,7 +29,7 @@ struct func_8009F880_S_8009CFE0_0;
 struct ObjectPosition;
 s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 
-void initialize_sprite_defaults(void *body, SpriteFrameState *sprite, s32 mesh_index);
+void initialize_sprite_defaults(struct TownObjectRecord *body, SpriteFrameState *sprite, s32 mesh_index);
 
 void create_item_category_effect(s32 index, s32 kind);
 

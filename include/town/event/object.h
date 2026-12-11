@@ -15,7 +15,7 @@ struct SpriteFrameState;
 s32 check_object_type_and_data_tag(struct S_8009B120_0 *record);
 
 /* dispatch_object_event_or_retire.c */
-void dispatch_object_event_or_retire(void *object_arg, ObjectPosition *position, struct SpriteFrameState *sprite);
+void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_moving_object.c */
 void initialize_moving_object(TownObjectRecord *context, TownObjectRecord *object);

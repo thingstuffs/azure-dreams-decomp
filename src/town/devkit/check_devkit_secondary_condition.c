@@ -14,7 +14,7 @@ s32 check_devkit_secondary_condition(s32 value_index) {
     if (test_indexed_flag_bit(primary_values[value_index]) == 0) {
         passes = 0;
         if (test_indexed_flag_bit(primary_values[0]) == 0) {
-            passes = test_indexed_flag_bit(*(s16 *)(devkit_flag_ids + value_index * 2)) != 0;
+            passes = test_indexed_flag_bit(devkit_flag_ids[value_index]) != 0;
         }
     }
     return passes;

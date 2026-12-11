@@ -13,77 +13,40 @@ struct ObjectNodeHeader;
 #include "shared/object_flags.h"
 #include "shared/item_menu.h"
 
-typedef struct S_800B19F8_1 {
-    u8 pad_00[0x48];
-    void * unk_48;
-    void * unk_4C;
-    void * unk_50;
-    void * unk_54;
-} S_800B19F8_1;
-
-/* arg0 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_2 {
-    s32 unk_00;
-    void * unk_04;
-} S_800B19F8_2;
-
-/* ((S_800B19F8_1 *)arg0)->unk_48 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_3 {
-    s32 unk_00;
-    void * unk_04;
-} S_800B19F8_3;
-
-/* ((S_800B19F8_1 *)arg0)->unk_4C in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_4 {
-    s32 unk_00;
-    void * unk_04;
-} S_800B19F8_4;
-
-/* ((S_800B19F8_1 *)arg0)->unk_54 in initialize_panel_content_and_positions */
-typedef struct S_800B19F8_5 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800B19F8_5;
-
-typedef struct S_800B19F8_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    void * unk_0C;
-} S_800B19F8_0;
-
-typedef struct S_800B1B04_0 {
-    s32 unk_00;
-    s32 unk_04;
-} S_800B1B04_0;
+/* The floating number widget's node body (create_floating_number_widget allocates the node, the
+ * initializers below fill the body, lower_value_toward_target and refresh_money_display update it). Its display
+ * part and the four further parts are linked into one draw chain; every part shares the body's display vector. */
+typedef struct FloatingNumberWidgetBody {
+    s32 value; /* the creator's setup value */
+    s32 target_x; /* the x position the display part eases toward; lower_value_toward_target also reads its low half */
+    u8 *text_buffer; /* glyph buffer of the money text (refresh_money_display builds the glyphs at +0x48) */
+    void *label_buffer; /* glyph buffer of the decoded label text */
+    ItemMenuPartPosition display_position; /* 0x10: position block of display_part */
+    DisplayPositionWords display_vector; /* 0x20: the display vector of every part */
+    u8 pad_2C[0xC];
+    ItemMenuPart display_part; /* 0x38: the part the node's sprite slot points at; next heads the chain of parts */
+    ItemMenuPart *parts[4]; /* 0x48: the parts initialize_four_anchored_nodes links */
+    ItemMenuPart part_records[4]; /* 0x58 */
+    ItemMenuPartPosition part_positions[4]; /* 0x98 */
+} FloatingNumberWidgetBody;
 
 typedef struct Node { s32 unk0; void *data; void *anchor; s32 unkC; } Node;
 
-typedef struct S_800B1BEC_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x34];
-    void * unk_44;
-} S_800B1BEC_0;
-
-/* part in create_floating_number_widget */
-
-/* ((S_800B19F8_5 *)(((S_800B19F8_1 *)arg0)->unk_50))->unk_04 in initialize_panel_content_and_positions */
-extern void refresh_money_display(void *a0);
-extern void func_800B18F8(s32 a0);
+extern void refresh_money_display(FloatingNumberWidgetBody *widget);
+extern void func_800B18F8(u8 *text_buffer);
 extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
-void init_display_blocks_at_position(s32, s32, s32, s32, s32);
+void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
+                                     DisplayPositionWords *data, s32 x, s32 y);
 
-/* object in create_floating_number_widget */
-extern void lower_value_toward_target(struct ObjectNodeHeader *object);
+extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Functions defined in this translation unit. */
-void initialize_panel_content_and_positions(S_800B19F8_0 *panel);
-void store_pair_values(S_800B1B04_0 *pair, s32 first, s32 second);
-void initialize_floating_number_widget_part(s32 object_addr, s32 setup_value, s32 update_value_1, s32 update_value_2);
-void initialize_four_anchored_nodes(void *state);
+void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget);
+void store_pair_values(FloatingNumberWidgetBody *widget, s32 value, s32 target_x);
+void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, s32 setup_value, s32 x, s32 y);
+void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget);
 void *create_floating_number_widget(s32 setup_value, s32 x, s32 y);
 
 #endif

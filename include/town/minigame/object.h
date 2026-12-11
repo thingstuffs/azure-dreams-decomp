@@ -18,7 +18,37 @@ typedef struct GymMeshWork {
 } GymMeshWork;
 
 struct IndicatorChild;
-struct State8081A3D8;
+
+/* Body of the mole minigame's controller node: initialize_mole_minigame allocates it and installs
+ * update_spawn_controller, which spawns the moles; each mole (MoleActorBody.controller) counts its
+ * hits and emergences here, and the counter and fade elements read its flags. */
+typedef struct MoleGameController {
+    /* 0x00 */ s16 state;
+    /* 0x02 */ u16 timer;
+    /* 0x04 */ u16 phase; /* hole of the next mole (0-3) */
+    /* 0x06 */ s16 score; /* moles hit; compared with and stored as the best score */
+    /* 0x08 */ s16 rate; /* moles that emerged; shortens the spawn interval */
+    /* 0x0A */ s16 countdown; /* moles left to spawn */
+    /* 0x0C */ u16 flags;
+} MoleGameController;
+
+/* Body of a mole node: update_spawn_controller allocates it, stores its hole and the controller and
+ * installs update_actor_movement_animation_collision. */
+typedef struct MoleActorBody {
+    u8 pad0[0x48];
+    void *callback48;
+    u8 pad4C[0x68 - 0x4C];
+    s16 state68;
+    u8 pad6A[0x98 - 0x6A];
+    u8 *ptr98;
+    u8 pad9C[0xA0 - 0x9C];
+    s16 typeA0;
+    s16 timerA2;
+    u16 flagsA4;
+    s16 initialA6;
+    u8 padA8[0xAC - 0xA8];
+    MoleGameController *controller;
+} MoleActorBody;
 
 /* Body for the minigame target routine's phase, countdown, and setup value. */
 typedef struct ObjectStatePositionObject {
@@ -108,7 +138,7 @@ typedef struct GymSpriteObject {
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
 
 /* advance_object_spawning_displays_high.c */
-void update_spawn_controller(struct State8081A3D8 *controller);
+void update_spawn_controller(MoleGameController *controller);
 
 /* apply_minigame_object_tint.c */
 void apply_minigame_object_tint(struct IndicatorChild *state, ObjectPosition *position, SpriteFrameState *render_state);
@@ -122,7 +152,7 @@ typedef struct TownTextSpriteInit {
     s16 state;
     s16 delay;
     void *text;
-    void *value_source;
+    s16 *value_source;
     void *owner;
     u32 color;
     s16 x;
@@ -141,7 +171,7 @@ void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTex
 void create_menu_line_object(void *object_value, void *record);
 
 /* refresh_mogura_counter_text.c */
-void refresh_mogura_counter_text(void *entry);
+void refresh_mogura_counter_text(TownTextSpriteInit *entry);
 
 /* fade_linked_object_color.c */
 void fade_linked_object_color(struct SceneTileObject *fade);

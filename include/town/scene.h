@@ -132,6 +132,14 @@ typedef struct SlotMachineBody {
     /* 0x64 */ u16 bet; /* coins bet, 1 to 3 */
 } SlotMachineBody;
 
+/* Body of the gauge node create_town_hud creates with update callback animate_hud_gauge (installed through its
+ * code address D_8052DE94); the creator stores the slot machine at +0. */
+typedef struct SlotGaugeBody {
+    /* 0x00 */ SlotMachineBody *machine;
+    /* 0x04 */ s16 state; /* 0 waiting for the machine's reel start, 1 turning, 2 turning back */
+    /* 0x06 */ s16 ticks; /* decremented every update; set to 10 when turning starts, state 1 ends at zero */
+} SlotGaugeBody;
+
 /* Body of a reel node (created by create_town_hud with the reel callback D_8052D4B8). */
 typedef struct SlotReelBody {
     /* 0x00 */ SlotMachineBody *machine;

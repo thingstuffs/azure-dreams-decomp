@@ -12,6 +12,6 @@ void complete_player_action(TownPlayerRecord *actor_arg, ObjectPosition *motionS
     TownPlayerRecord *actor = actor_arg;
 
     unlink_node_if_registered(actor);
-    *(((actor->slot) * 8) + ((u8 *)object_index_slots)) = 0;
+    object_index_slots[actor->slot].motion_id = 0;
     initialize_record_with_handler_table(actor, motionState, sprite);
 }

@@ -12,6 +12,7 @@ struct ActorRecord;
 struct Copy4;
 struct ItemMenuTransition;
 struct AlternateStorageOwner;
+struct StorageMenuObject;
 struct S_800B1730_0;
 struct S_800B2CE8_0;
 
@@ -58,7 +59,7 @@ void initialize_storage_menu_slots(struct AlternateStorageOwner *object);
 void initialize_item_menu_object_slots(ItemMenuObject *object);
 
 /* initialize_storage_menu_resources.c */
-s32 initialize_storage_menu_resources(void *object, s32 resource_id);
+s32 initialize_storage_menu_resources(struct StorageMenuObject *menu, s32 resource_id);
 
 /* ease_paired_objects_to_presets.c */
 struct ItemMenuInputObject;

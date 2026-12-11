@@ -14,33 +14,17 @@
 #include "town/minigame/object.h"
 #include "town/data.h"
 
-typedef struct State8081A3D8 {
-    s16 state;
-    u16 timer;
-    u16 phase;
-    s16 threshold;
-    s16 rate;
-    s16 countdown;
-    u16 flags;
-} State8081A3D8;
-
 extern s32 text_sprite_builder_address[4];
 
 
 #include "slus.h"
 
-typedef struct S_800243D8_1 {
-    u8 pad_00[0xA0];
-    s16 unk_A0;
-    u8 pad_A2[0xA];
-    State8081A3D8 * unk_AC;
-} S_800243D8_1;   /* object_tail in update_spawn_controller */
 
 
    /* ((S_800243D8_0 *)object)->unk_08 in update_spawn_controller */
 
 /* Advances object spawning, result displays, and high-score handling. */
-void update_spawn_controller(State8081A3D8 *controller)
+void update_spawn_controller(MoleGameController *controller)
 {
     ObjectNodeHeader *object;
     SpawnDisplayObject *object_data;
@@ -78,7 +62,7 @@ void update_spawn_controller(State8081A3D8 *controller)
 
             object = allocate_list_node(0x136, &scene_object_list_anchor.next);
             if (object != 0) {
-                S_800243D8_1 *object_tail = NODE_BODY(object);
+                MoleActorBody *object_tail = NODE_BODY(object);
                 object->update_callback = D_80024B48;
                 register_node(object, project_sprite_chain);
                 inner_data = object->sprite;
@@ -87,8 +71,8 @@ void update_spawn_controller(State8081A3D8 *controller)
                 ((IntVector3 *)(*(u8 * *)&object->position))->z = 0xFFFC0000;
                 {
                     u16 object_phase = controller->phase;
-                    object_tail->unk_AC = controller;
-                    object_tail->unk_A0 = object_phase;
+                    object_tail->controller = controller;
+                    object_tail->typeA0 = object_phase;
                 }
                 inner_data->scale_y = 0x1000;
                 inner_data->scale_x = 0x1000;
@@ -194,14 +178,14 @@ void update_spawn_controller(State8081A3D8 *controller)
         clear_resident_bit(0xA4);
         best_score = GAME_STATE->high_display_best_score;
         GAME_STATE->high_display_best_score = best_score;
-        score_threshold = controller->threshold;
+        score_threshold = controller->score;
         dialog_zero = 0;
         if ((s16)best_score < score_threshold) {
             s32 dialog_id;
             dialog_id = 0x2C3D;
             sound_set_cd_cue_parameters(dialog_zero, dialog_id, 0x01000001, 0x01000271);
             SD_Call(0x300);
-            GAME_STATE->high_display_best_score = controller->threshold;
+            GAME_STATE->high_display_best_score = controller->score;
             set_resident_bit(0x553);
         } else {
             s32 dialog_id;

@@ -9,8 +9,8 @@
  * 0x74 and 0x78.
  */
 void position_shop_child_elements(ShopWindow *window) {
-    window->widgets->left_child->data->x = -0x5F;
-    window->widgets->left_child->data->y = 0x30;
-    window->widgets->right_child->data->x = 0x61;
-    window->widgets->right_child->data->y = 0x30;
+    window->widgets->left_child->position->x = -0x5F;
+    window->widgets->left_child->position->y = 0x30;
+    window->widgets->right_child->position->x = 0x61;
+    window->widgets->right_child->position->y = 0x30;
 }

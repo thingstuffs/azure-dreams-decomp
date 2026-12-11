@@ -12,8 +12,7 @@
 extern struct SpriteSourceEntry *random_wander_direction_sprite_sources[4];
 
 /* Initialize the object state, motion, and animation. */
-void init_random_wander_object(void *object_data, ObjectPosition *motion, struct SpriteFrameState *anim) {
-    TownWanderBody *object = object_data;
+void init_random_wander_object(TownWanderBody *object, ObjectPosition *motion, struct SpriteFrameState *anim) {
     NODE_HEADER(object)->update_callback = update_random_idle_wander;
     object->unk_50 = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);

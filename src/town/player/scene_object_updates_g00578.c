@@ -78,7 +78,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
     ((EntityCallback)entity->state_callback.as_pv)(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), (u8 *)entity);
+        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
 
         frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
         if ((s16)entity->direction_index.as_u16 != frame_index) {
@@ -96,17 +96,17 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
         if (position->y.v <= 0x06500000 && entity->unk_A0 > 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-            effect_pos.x = position->x.v;
-            effect_pos.y = 0x06400000;
-            effect_pos.z = position->z.v - 0x00280000;
-            create_colored_scaled_effect(&effect_pos);
+            effect_pos.position.x = position->x.v;
+            effect_pos.position.y = 0x06400000;
+            effect_pos.position.z = position->z.v - 0x00280000;
+            create_colored_scaled_effect(&effect_pos.position);
         } else if (position->y.v > 0x06500000 && entity->unk_A0 <= 0x06500000 &&
             entity->unk_A4 <= 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
-            effect_pos.x = position->x.v;
-            effect_pos.y = 0x06600000;
-            effect_pos.z = position->z.v - 0x00280000;
-            create_shrinking_white_fade_effect(&effect_pos);
+            effect_pos.position.x = position->x.v;
+            effect_pos.position.y = 0x06600000;
+            effect_pos.position.z = position->z.v - 0x00280000;
+            create_shrinking_white_fade_effect(&effect_pos.position);
         } else {
             height_or_shade = sprite->color.c.r - 8;
             sprite->color.c.r = height_or_shade;

@@ -38,7 +38,6 @@ typedef struct WhitePointScratch {
 
 struct TownRingProjection;
 struct GameWork;
-struct S_8008BA00_0;
 struct S_800A878C_2;
 struct YorozuMeshProp;
 struct ScratchQuad;
@@ -54,7 +53,7 @@ void adjust_record_fields(TownObjectRecord *unused, ObjectPosition *record, Spri
 void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s32 unused, s32 upload_arg);
 
 /* advance_town_map_countdown_callback.c */
-void advance_town_map_countdown_callback(struct S_8008BA00_0 *state, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_town_map_countdown_callback(struct TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* akichi_vivian_chk.c */
 u8 akichi_vivian_chk(void);

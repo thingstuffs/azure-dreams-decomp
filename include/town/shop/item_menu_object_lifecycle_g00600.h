@@ -9,19 +9,7 @@
 #include "shared/item_menu.h"
 #include "town/shop/item_menu_actions.h"
 
-typedef struct S_800AE324_0 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    u8 pad_0C[0x8];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    void * unk_20;
-    u8 pad_24[0x50];
-    s32 unk_74;
-} S_800AE324_0;
-
-extern ObjectNodeHeader *allocate_list_node(s32 flags, s32 list_head);
+extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "slus.h"
 extern s32 func_800B0718(void);
 extern void *create_floating_number_widget(void *setup_value, s32 x, s32 y);

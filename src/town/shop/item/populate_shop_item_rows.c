@@ -30,9 +30,9 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     item_index = page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
         item = (DungeonItemEntry *)(item_index * sizeof(*item) + (unsigned long)ctx->items);
-        ctx->widgets->rows[0][row]->value.pointer = lookup_item_category_mapped_value(item->kind, item->subtype);
+        ctx->widgets->rows[0][row]->handler = lookup_item_category_mapped_value(item->kind, item->subtype);
         widget_data = create_label_glyph_entries(select_item_data(&ctx->items[item_index], &item_info), item_info);
-        ctx->widgets->rows[2][row]->value.pointer = widget_data;
+        ctx->widgets->rows[2][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
             if (ctx->price_mode == 0) {
                 item_value = get_item_buy_money(&ctx->items[item_index]);
@@ -43,9 +43,9 @@ void populate_shop_item_rows(ShopWindow *ctx) {
             remap_flagged_string_bytes((u8 *)price_text);
             strcat(price_text, &shop_price_suffix_text);
             widget_data = alloc_parsed_string(price_text, 0);
-            ctx->widgets->rows[3][row]->value.pointer = widget_data;
+            ctx->widgets->rows[3][row]->handler = widget_data;
         }
-        ctx->widgets->rows[4][row]->value.pointer = allocate_and_initialize_shop_object(&ctx->items[item_index]);
+        ctx->widgets->rows[4][row]->handler = allocate_and_initialize_shop_object(&ctx->items[item_index]);
         row += 1;
         item_index += 1;
     }

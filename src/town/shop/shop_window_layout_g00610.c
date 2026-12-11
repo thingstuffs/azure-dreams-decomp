@@ -19,44 +19,44 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     void *header;
     ShopWindowWidgets *row_widgets;
 
-    ui->widgets->unk_00->value.pointer = &shop_window_sprite_commands;
+    ui->widgets->unk_00->handler = &shop_window_sprite_commands;
     header = ui->header_record;
-    ui->widgets->record_widget->value.pointer = header;
-    ui->widgets->record_widget->data->y = 0x2F;
+    ui->widgets->record_widget->handler = header;
+    ui->widgets->record_widget->position->y = 0x2F;
     build_shop_panel_records(header);
     position_shop_row_widgets(ui);
-    initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, &ui->widgets->cursor->value.word);
+    initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, (int *)&ui->widgets->cursor->handler);
     row = 4;
     lower_y = 0xC8;
     right_y = 0x55;
     left_y = 0x58;
-    ui->widgets->row_highlight->value.pointer = &shop_row_highlight_commands;
+    ui->widgets->row_highlight->handler = &shop_row_highlight_commands;
     do {
         row_offset = row * 4;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[0][0]->data->x = -0x50;
+        row_widgets->rows[0][0]->position->x = -0x50;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[0][0]->data->y = left_y;
+        row_widgets->rows[0][0]->position->y = left_y;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[1][0]->data->x = 0x56;
+        row_widgets->rows[1][0]->position->x = 0x56;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[1][0]->data->y = right_y;
+        row_widgets->rows[1][0]->position->y = right_y;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[2][0]->data->x = 0x3C;
+        row_widgets->rows[2][0]->position->x = 0x3C;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[2][0]->data->y = lower_y;
+        row_widgets->rows[2][0]->position->y = lower_y;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[3][0]->data->x = 0x8C;
+        row_widgets->rows[3][0]->position->x = 0x8C;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[3][0]->data->y = lower_y;
+        row_widgets->rows[3][0]->position->y = lower_y;
         row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[4][0]->data->x = 0x34;
+        row_widgets->rows[4][0]->position->x = 0x34;
         row -= 1;
         left_y -= 0x10;
         right_y -= 0x10;
         row_offset += (s32)ui->widgets;
         row_widgets = row_offset;
-        row_widgets->rows[4][0]->data->y = lower_y;
+        row_widgets->rows[4][0]->position->y = lower_y;
         lower_y -= 0x10;
     } while (row >= 0);
     position_shop_child_elements(ui);
@@ -79,11 +79,10 @@ void initialize_shop_window_state(void *record_data, ObjectNodeHeader *owner, s3
 }
 
 /* Configure the object, update its embedded records, and finalize it. */
-void setup_shop_window(void *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3,
+void setup_shop_window(ShopWindow *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3,
                    s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7) {
     initialize_shop_window_state(object, owner, setup_value_2, setup_value_3, setup_value_4, setup_value_5, items,
         setup_value_7);
-    initialize_shop_parts((u8 *)object + 0xBC, (u8 *)object + 0x94,
-                  (u8 *)object + 0xA4);
+    initialize_shop_parts(&object->links, &object->display, &object->position);
     initialize_shop_window_layout(object);
 }

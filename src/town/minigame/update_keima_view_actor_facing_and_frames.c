@@ -14,18 +14,11 @@
 #include "slus/data.h"
 
 
-   /* caller_obj in update_keima_view_actor_facing_and_frames */
-
-typedef struct {
-    s32 words[6];
-} Copy24;
-
 
 /* Updates entity state and selects direction-dependent table entries. */
-void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *output, SpriteFrameState *entity_data)
+void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPosition *position, SpriteFrameState *entity_data)
 {
     KeimaPathActor *caller_obj = object;
-    Copy24 *output_bytes = output;
     TownPlayerRecord *state_base = &scene_object_payload_alias;
     s32 state;
     s32 initial_magnitude;
@@ -33,7 +26,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
     u8 *direction_table;
 
     advance_sprite_animation_and_textures(entity_data);
-    *output_bytes = *(Copy24 *)((u8 *)(&view_reference_entity));
+    *position = view_reference_entity;
     object->facing =
         (0x1400 - state_base->facing) & 0xFFF;
 

@@ -13,44 +13,42 @@
  * positions the heading and value at Y zero/15 and the lower text at X 0x43/0x67, Y 0x88, and
  * refreshes both numeric displays.
  */
-void initialize_panel_content_and_positions(S_800B19F8_0 *panel)
+void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
 {
-    S_800B19F8_1 *content = (S_800B19F8_1 *)panel;
-    ((S_800B19F8_2 *)(content->unk_48))->unk_00 = (s32) money_panel_heading_sprite_commands;
-    ((ItemMenuPartPosition *)(((S_800B19F8_2 *)(content->unk_48))->unk_04))->x = 0;
-    ((ItemMenuPartPosition *)(((S_800B19F8_2 *)(content->unk_48))->unk_04))->y = 0;
+    widget->parts[0]->handler = money_panel_heading_sprite_commands;
+    widget->parts[0]->position->x = 0;
+    widget->parts[0]->position->y = 0;
 
-    ((S_800B19F8_3 *)(content->unk_4C))->unk_00 = panel->unk_08;
-    ((ItemMenuPartPosition *)(((S_800B19F8_3 *)(content->unk_4C))->unk_04))->x = 0;
-    ((ItemMenuPartPosition *)(((S_800B19F8_3 *)(content->unk_4C))->unk_04))->y = 0xF;
+    widget->parts[1]->handler = widget->text_buffer;
+    widget->parts[1]->position->x = 0;
+    widget->parts[1]->position->y = 0xF;
 
-    ((S_800B19F8_4 *)(content->unk_54))->unk_00 =
-        (s32) decode_fullwidth_text(panel->unk_0C, money_label_text, 0);
-    ((ItemMenuPartPosition *)(((S_800B19F8_4 *)(content->unk_54))->unk_04))->x = 0x43;
-    ((ItemMenuPartPosition *)(((S_800B19F8_4 *)(content->unk_54))->unk_04))->y = 0x88;
+    widget->parts[3]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text, 0);
+    widget->parts[3]->position->x = 0x43;
+    widget->parts[3]->position->y = 0x88;
 
-    ((ItemMenuPartPosition *)(((S_800B19F8_5 *)(content->unk_50))->unk_04))->x = 0x67;
-    ((ItemMenuPartPosition *)(((S_800B19F8_5 *)(content->unk_50))->unk_04))->y = 0x88;
+    widget->parts[2]->position->x = 0x67;
+    widget->parts[2]->position->y = 0x88;
 
-    refresh_money_display(panel);
-    func_800B18F8(panel->unk_08);
+    refresh_money_display(widget);
+    func_800B18F8(widget->text_buffer);
 }
 
-/* Stores the supplied first and second words in pair offsets 0 and 4. */
-void store_pair_values(S_800B1B04_0 *pair, s32 first, s32 second) {
-    pair->unk_00 = first;
-    pair->unk_04 = second;
+/* Stores the setup value and the target x position in the widget body. */
+void store_pair_values(FloatingNumberWidgetBody *widget, s32 value, s32 target_x) {
+    widget->value = value;
+    widget->target_x = target_x;
 }
 
 /* Set up the object, update its embedded records, and finalize it. */
-void initialize_floating_number_widget_part(s32 object_addr, s32 setup_value, s32 update_value_1, s32 update_value_2) {
-    store_pair_values((S_800B1B04_0 *)object_addr, setup_value, update_value_1);
-    init_display_blocks_at_position(object_addr + 0x38, object_addr + 0x10, object_addr + 0x20, update_value_1, update_value_2);
-    initialize_panel_content_and_positions((S_800B19F8_0 *)object_addr);
+void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, s32 setup_value, s32 x, s32 y) {
+    store_pair_values(widget, setup_value, x);
+    init_display_blocks_at_position(&widget->display_part, &widget->display_position, &widget->display_vector, x, y);
+    initialize_panel_content_and_positions(widget);
 }
 
 /* Initializes four nodes with a shared anchor and default data. */
-void initialize_four_anchored_nodes(void *state)
+void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 {
     s32 node_index;
     s32 data_offset;
@@ -63,16 +61,16 @@ void initialize_four_anchored_nodes(void *state)
     Node *node;
 
     node_index = 0;
-    anchor = (u8 *)state + 0x20;
+    anchor = (u8 *)widget + 0x20;
     do {
         default_data = display_block_defaults.words;
-        node_slot = (Node **)((u8 *)state + node_index * 4);
+        node_slot = (Node **)((u8 *)widget + node_index * 4);
         node_offset = 0x58 + node_index * 0x10;
         data_offset = 0x98 + node_index * 0x10;
-        data_row = (s32 *)((u8 *)state + node_index * 0x10);
-        node = (Node *)((u8 *)state + node_offset);
+        data_row = (s32 *)((u8 *)widget + node_index * 0x10);
+        node = (Node *)((u8 *)widget + node_offset);
         node_slot[0x12] = node;
-        node->data = (u8 *)state + data_offset;
+        node->data = (u8 *)widget + data_offset;
         node_slot[0x12]->anchor = (first_word = display_block_defaults.words[0], anchor);
         data_row[0x26] = first_word;
         data_row[0x27] = default_data[1];
@@ -86,28 +84,28 @@ void initialize_four_anchored_nodes(void *state)
 void *create_floating_number_widget(s32 setup_value, s32 x, s32 y)
 {
     ObjectNodeHeader *object;
-    S_800B1BEC_0 *part;
+    FloatingNumberWidgetBody *widget;
     void *second_buffer;
     u16 object_flags;
     u32 global_flags;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
-        part = (u8 *)object + 0x20;
-        part->unk_08 = allocate_node_body(0xCC);
+        widget = NODE_BODY(object);
+        widget->text_buffer = allocate_node_body(0xCC);
         second_buffer = allocate_node_body(0xCC);
-        part->unk_0C = second_buffer;
+        widget->label_buffer = second_buffer;
 
-        if (part->unk_08 != 0 && second_buffer != 0) {
+        if (widget->text_buffer != 0 && second_buffer != 0) {
             object->sprite = (u8 *)object + 0x58;
-            initialize_four_anchored_nodes(part);
-            part->unk_44 = link_save_heading_draw_nodes((u8 *)object + 0x68);
-            initialize_floating_number_widget_part((s32)part, setup_value, x, y);
+            initialize_four_anchored_nodes(widget);
+            widget->display_part.next = (ItemMenuPart *)link_save_heading_draw_nodes(widget->parts);
+            initialize_floating_number_widget_part(widget, setup_value, x, y);
             register_node(object, dungeon_menu_tag);
             object->update_callback = lower_value_toward_target;
         } else {
-            flag_object_for_removal(part->unk_08);
-            flag_object_for_removal(part->unk_0C);
+            flag_object_for_removal(widget->text_buffer);
+            flag_object_for_removal(widget->label_buffer);
             object_flags = object->flags | 0x8000;
             global_flags = ((u32)object_flag_block.flags) | 0x8000;
             object->flags = object_flags;

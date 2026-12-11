@@ -13,19 +13,19 @@ void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *positi
 
     if (((u32)state->pressed_buttons) & 0x40) {
         entity->timer = 4;
-        dispatch_selected_entry_if_nonzero((s32 *) timed_action_direction_frames, entity, sprite);
+        dispatch_selected_entry_if_nonzero(timed_action_direction_frames, entity, sprite);
         entity->sub_callback = advance_timed_action_handler;
     } else if ((((u32)state->pressed_buttons) & 0x1000) && ((adjustment = town_player_target_adjustment) >= 0)) {
         town_player_target_adjustment = adjustment - 1;
         entity->facing = 0x800;
         entity->timer = 4;
-        dispatch_selected_entry_if_nonzero((s32 *) player_interaction_handler_entries, entity, sprite);
+        dispatch_selected_entry_if_nonzero(player_interaction_handler_entries, entity, sprite);
         entity->sub_callback = advance_player_toward_target;
     } else if ((((u32)state->pressed_buttons) & 0x4000) && ((adjustment = town_player_target_adjustment) <= 0)) {
         town_player_target_adjustment = adjustment + 1;
         entity->facing = 0;
         entity->timer = 4;
-        dispatch_selected_entry_if_nonzero((s32 *) player_interaction_handler_entries, entity, sprite);
+        dispatch_selected_entry_if_nonzero(player_interaction_handler_entries, entity, sprite);
         entity->sub_callback = advance_player_toward_target;
     }
 }

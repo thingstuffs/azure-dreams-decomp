@@ -14,7 +14,7 @@ typedef struct S_800422DC_Other S_800422DC_Other;
 typedef struct S_800422DC_Self S_800422DC_Self;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 typedef struct S_800423C0_Src S_800423C0_Src;
-void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
 /* extern */
 /* extern */
 /* extern */

@@ -110,7 +110,7 @@ void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data,
 void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void accelerate_to_lower_limit(TownObjectRecord *context, ObjectPosition *record, SpriteFrameState *callback_arg);
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *state);
-void *create_gray_sprite_user_object(s32 user_data);
+void *create_gray_sprite_user_object(struct ObjectNodeHeader *owner);
 
 /* initialize_object_slot_and_display.c */
 

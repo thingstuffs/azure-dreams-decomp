@@ -24,6 +24,6 @@ extern u8 town_lit_mesh_collision_bounds[];
 
 /* Functions defined in this translation unit. */
 #include "town/map/object.h"
-void init_lit_mesh_object(void *object_id, ObjectPosition *object, struct LitMeshSprite *sprite);
+void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *sprite);
 
 #endif

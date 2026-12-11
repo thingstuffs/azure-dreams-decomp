@@ -9,7 +9,7 @@
 extern u8 nico_house_sero_repeat_response[];
 extern u8 D_8001A495[];
 
-extern void check_ready_or_run_followup(void);
+extern s32 check_ready_or_run_followup(void);
 
 /* Looks up an entry and applies special-case overrides for selectors 0xB and 0x1C. */
 void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_arg, s32 selector)

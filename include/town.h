@@ -3,6 +3,7 @@
 struct TownPlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
+struct IntVector3;
 struct TownObjectSet;
 
 #include "common.h"
@@ -21,11 +22,11 @@ void init_flagged_entity_action(struct TownPlayerRecord *record, struct ObjectPo
 void init_threshold_countdown_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 void init_timed_dispatch_action(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
-void initialize_action_object_type_six(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_action_object_type_six(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
 void initialize_action_object_with_counter(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
-void init_sound_threshold_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, s32 setup_value);
+void init_sound_threshold_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 
 
 void init_height_interpolation_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
@@ -54,7 +55,8 @@ void update_entry_resources_and_brightness(s32 entry_id);
 void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
 void clear_indexed_table_flag(struct DungeonItemEntry *record);
 s32 directional_buttons_to_angle(s32 buttons);
-void dispatch_item_menu_request_result(void *request);
+struct ItemMenuInput;
+void dispatch_item_menu_request_result(struct ItemMenuInput *request);
 #include "town/scene/grid_queries.h"
 s32 load_actor_display_resource(ItemMenuObject *object, s32 entry_count);
 void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -76,7 +78,7 @@ struct TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(struct TownFl
 
 s32 town_pair_table_has_first(s32 target_value);
 
-void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, s32 update_context);
+void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, struct SpriteFrameState *sprite);
 
 extern u8 D_80016114[];
 extern u8 D_80017454[];
@@ -129,6 +131,6 @@ extern s32 short_record_action_direction_frames;
 extern s32 extended_record_action_direction_frames;
 extern s16 devkit_slot_reset_flag_id[];
 
-void create_shrinking_white_fade_effect(s32 object_id);
+void create_shrinking_white_fade_effect(struct IntVector3 *position);
 
 #endif

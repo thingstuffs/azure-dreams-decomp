@@ -16,9 +16,8 @@
 
 
 /* Initializes the object with default data and updates its associated state. */
-void init_default_sprite_object(void *object_arg, ObjectPosition *init_arg, SpriteFrameState *state)
+void init_default_sprite_object(TownPropAnimationActor *object, ObjectPosition *init_arg, SpriteFrameState *state)
 {
-    TownPropAnimationActor *object = object_arg;
     state->flags |= 0x1C;
     NODE_HEADER(object)->update_callback = cycle_prop_animation_until_done;
     object->unk_50 = 0;

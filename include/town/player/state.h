@@ -70,7 +70,8 @@ void reset_player_slot_state(struct TownPlayerRecord *object, struct ObjectPosit
 /* run_action_with_flag_fallback.c */
 
 /* run_the_action_sequence_context_unless_flag_a_set.c */
-s32 create_item_menu_unless_minigame(s32 context);
+struct ObjectNodeHeader;
+s32 create_item_menu_unless_minigame(struct ObjectNodeHeader **list_head);
 
 /* select_next_item_state.c */
 void select_next_item_state(struct TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *context);
@@ -82,7 +83,7 @@ void set_handler_counter_and_clear_flag(struct TownPlayerRecord *state, ObjectPo
 void set_script_flag_bit(s32 bit_index);
 
 /* set_state_bytes_from_flags.c */
-void set_state_bytes_from_flags(s32 flags, u8 *state);
+void set_state_bytes_from_flags(s32 flags, struct TownObjectRecord *object);
 
 /* stop_scene_player_and_defer_action_setup.c */
 void stop_scene_player_and_defer_action_setup(void);
@@ -91,7 +92,7 @@ void stop_scene_player_and_defer_action_setup(void);
 void update_actor_action_state(struct TownPlayerRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_actor_and_dispatch_state.c */
-void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *record, s32 context);
+void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *record, struct SpriteFrameState *sprite);
 
 /* update_actor_with_interaction_state.c */
 void update_actor_with_interaction_state(struct TownPlayerRecord *controller, ObjectPosition *entity, SpriteFrameState *context);

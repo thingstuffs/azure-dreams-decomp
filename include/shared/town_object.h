@@ -46,7 +46,11 @@ typedef struct TownObjectRecord {
     /* 0x30 */ u16 move_target_x;
     /* 0x32 */ u16 move_target_y;
     /* 0x34 */ s16 move_target_z;
-    /* 0x36 */ u8 pad_36[0x8];
+    /* 0x36 */ u8 blocked_x_low; /* set to 1 when the position update stopped x moving toward smaller x (a bound or a blocking rectangle) */
+    /* 0x37 */ u8 blocked_x_high; /* x stopped moving toward larger x; set instead of blocked_x_low */
+    /* 0x38 */ u8 blocked_y_low; /* y stopped moving toward smaller y */
+    /* 0x39 */ u8 blocked_y_high; /* y stopped moving toward larger y; set instead of blocked_y_low */
+    /* 0x3A */ u8 pad_3A[0x4];
     /* 0x3E */ s16 step_sound_timer;
     /* 0x40 */ s32 index_slot;
     /* 0x44 */ s32 **handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */

@@ -38,7 +38,7 @@ void dispatch_status_triggered_handler(TownObjectRecord *object, ObjectPosition 
 /* dispatch_status_triggered_update.c */
 
 /* forward_flag_state_update.c */
-void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *context, void *update_data);
+void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
 
 /* increment_flag_object_counter.c */
 void increment_flag_object_counter(TownObjectRecord *object);

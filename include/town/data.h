@@ -63,7 +63,7 @@ extern u8 catalog_texture_request[ ];
 extern s32 *catalog_texture_resources[ ];
 extern u8 catalog_unavailable_marker[ 16 ];
 extern s32 devkit_cursor_state;
-extern u8 devkit_flag_ids[ ];
+extern s16 devkit_flag_ids[];
 extern s32 devkit_flag_test_result;
 extern SpriteSourceEntry emote_sprite_entries[ ];
 extern s32 gym_sprite_source;
@@ -179,7 +179,7 @@ extern s32 town_repeat_value_selected;
 extern s16 town_response_key_indices[ ];
 extern s32 town_secondary_price;
 extern s32 town_selected_valid_entry[ ];
-extern s32 town_service_fixed_position;
+extern IntVector3 town_service_fixed_position;
 extern s32 town_stored_amount;
 extern u8 town_wrapped_entry_order[ ];
 

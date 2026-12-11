@@ -22,11 +22,11 @@
 #define NULL 0
 #endif
 
-/* Stack position supplied to the bicycle crossing-effect spawners by update_entity_sprite_and_effects. */
+/* Stack position update_entity_sprite_and_effects passes to the bicycle crossing-effect spawners: the effect position
+ * create_town_effect_object copies, then two words the frame keeps after it (an IntVector3 local alone changes the
+ * frame). */
 typedef struct {
-    s32 x; /* effect X in 16.16 world units, copied from the bicycle position */
-    s32 y; /* effect Y in 16.16 world units, placed on one side of the crossing */
-    s32 z; /* effect height in 16.16 world units, bicycle height minus 40 world units */
+    IntVector3 position; /* bicycle x, a height on one side of the crossing, bicycle z minus 40 world units (16.16) */
     s32 padC;
     s32 pad10;
 } StackRecord;
@@ -56,8 +56,8 @@ extern s8 bicycle_fast_start_entries[];
 extern s32 town_movement_speed;
 extern void *D_80100E24_R;
 #include "town/player/state.h"
-extern void create_colored_scaled_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void create_shrinking_white_fade_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void create_colored_scaled_effect(IntVector3 *position);
+extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"
 

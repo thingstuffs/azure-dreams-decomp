@@ -4,7 +4,7 @@
 #include "engine/scene.h"
 #include "shared/dungeon_item_entries.h"
 
-extern void itm_mon_koyaw_set(s32, void *, void *, s8);
+void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Process kind 0x13 entries with nonnegative codes in their indexed records. */
 void refresh_monster_items_from_creature_records(void) {
@@ -24,8 +24,8 @@ void refresh_monster_items_from_creature_records(void) {
                 record_offset = (entry->flags & 0x1F) * 0x54;
                 record_code = *(s8 *)(record_offset + data_page + 0x333);
                 if (record_code >= 0) {
-                    itm_mon_koyaw_set(record_code & 0x3F, entry,
-                                      (void *)(record_offset + 0x800102F0), 1);
+                    itm_mon_koyaw_set(record_code & 0x3F, (u8 *)entry,
+                                      &GAME_STATE->item_monsters[entry->flags & 0x1F], 1);
                 }
             }
             cursor++;

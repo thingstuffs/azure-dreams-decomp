@@ -22,8 +22,8 @@ void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *
 }
 
 /* Initialize object state, scale, and color, then offset and configure the object. */
-void init_lit_mesh_object(void *object_id, ObjectPosition *object, LitMeshSprite *sprite) {
-    register_node(NODE_HEADER(object_id), lit_mesh_renderer_address);
+void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *sprite) {
+    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
 
     sprite->clut = 0;
     sprite->flags = 0;
@@ -40,9 +40,9 @@ void init_lit_mesh_object(void *object_id, ObjectPosition *object, LitMeshSprite
     sprite->color.c.r = g_game_work.view.tint.parts.tint_r;
     sprite->color.c.g = g_game_work.view.tint.parts.tint_g;
     sprite->color.c.b = g_game_work.view.tint.parts.tint_b;
-    object->z.v += 0x200000;
+    position->z.v += 0x200000;
 
-    init_scene_node_mode_3(object_id, object, town_lit_mesh_collision_bounds);
+    init_scene_node_mode_3(object, position, town_lit_mesh_collision_bounds);
 }
 
 /* Update the object and advance its state angle by 0x20 modulo 0x1000. */
@@ -70,7 +70,7 @@ void update_static_object(TownObjectRecord *object, ObjectPosition *position) {
 }
 
 /* Install the update handler and select mesh 30. */
-void init_static_object_long_delay(void *object, ObjectPosition *context, LitMeshSprite *state) {
+void init_static_object_long_delay(TownObjectRecord *object, ObjectPosition *context, LitMeshSprite *state) {
     NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 30;
@@ -86,7 +86,7 @@ void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *
 }
 
 /* Install the update handler and select mesh 14. */
-void init_static_object_short_delay(void *object, ObjectPosition *context, LitMeshSprite *state) {
+void init_static_object_short_delay(TownObjectRecord *object, ObjectPosition *context, LitMeshSprite *state) {
     NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 14;

@@ -13,7 +13,7 @@ struct SpriteFrameState;
 
 
 /* create_colored_scaled_effect.c */
-void create_colored_scaled_effect(s32 object_id);
+void create_colored_scaled_effect(IntVector3 *position);
 
 /* effect.c */
 #include "town/player/effect/random_spawns.h"

@@ -17,9 +17,8 @@
 
 
 /* Dispatches an object event or cleans up the object when the event check succeeds. */
-void dispatch_object_event_or_retire(void *object_arg, ObjectPosition *position, struct SpriteFrameState *sprite)
+void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
-    TownObjectRecord *object = object_arg;
     ObjectPosition *saved_position = position;
     struct SpriteFrameState *saved_sprite = sprite;
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
@@ -40,6 +39,6 @@ void dispatch_object_event_or_retire(void *object_arg, ObjectPosition *position,
     update = object->state_callback.as_pm;
     update(object, object, saved_position, saved_sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(saved_position), object_arg);
+        set_state_bytes_from_flags(update_object_and_clear_status_fields(saved_position), object);
     }
 }

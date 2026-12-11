@@ -9,13 +9,13 @@
 
 /*
  * Returns zero while F_minigame_tyu is set; otherwise plays sound 0x514, clears the two action
- * globals, and returns the created item-menu object.
+ * globals, and returns the created item-menu object, linked at list_head.
  */
-s32 create_item_menu_unless_minigame(s32 context) {
+s32 create_item_menu_unless_minigame(ObjectNodeHeader **list_head) {
     if (test_resident_bitmap_bit(F_minigame_tyu) != 0) {
         return 0;
     }
     SD_Call(AUDIO_ACCEPT);
     clear_action_globals();
-    return create_item_menu_object(context);
+    return create_item_menu_object(list_head);
 }

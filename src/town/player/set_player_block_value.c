@@ -9,7 +9,7 @@ struct TownPlayerRecord;
 #include "town/player/action_initializers.h"
 #include "town/map/door.h"
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 
 /* Set the block's 12-bit value and apply its header parameters. */

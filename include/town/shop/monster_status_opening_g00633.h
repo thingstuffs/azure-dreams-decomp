@@ -12,7 +12,7 @@ struct ShopFirstCallbackObject;
 
 /* extern */
 /* extern */
-s32 read_display_spacing_byte();
+s32 read_display_spacing_byte(s32 index);
 /* extern */
 /* extern */
 extern u8 monster_status_spacing_counts[];

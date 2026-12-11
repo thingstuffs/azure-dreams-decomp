@@ -24,6 +24,6 @@ void dispatch_actor_input_actions(struct TownPlayerRecord *actor, ObjectPosition
 void update_actor_input_and_interaction(struct TownPlayerRecord *action_state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void update_town_object_from_input(struct TownPlayerRecord *context, ObjectPosition *object, void *action_data);
+void update_town_object_from_input(struct TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *sprite);
 
 #endif

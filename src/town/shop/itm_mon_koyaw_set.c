@@ -1,12 +1,9 @@
 #include "common.h"
-
-typedef struct {
-    s32 words[21];
-} TownRecord;
+#include "shared/game_state.h"
 
 
 /* itm_mon_koyaw_set: Store slot flags and copy the monster record for type 0x13. */
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownRecord *record, s8 record_byte)
+void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte)
 {
     u8 *flags;
     u8 *copy_flags;
@@ -23,7 +20,7 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownRecord *record, s8 record_
     flags[0x983] = entry_flags[3];
 
     if (entry_flags[1] == 0x13) {
-        *(TownRecord *)((u8 *)0x80010A80 + (slot * 0x54)) = *record;
+        *(TownSlotSnapshot *)((u8 *)0x80010A80 + (slot * 0x54)) = *record;
         flags_offset = slot * 4;
         copy_page = (u8 *)0x80010000;
         copy_flags = copy_page + flags_offset;

@@ -52,8 +52,7 @@ void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition
 /* move_motion_value_halfway_toward.c */
 void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *motion);
 
-struct S_800AB5C0_1;
-void approach_person_sample(TownObjectRecord *state, struct S_800AB5C0_1 *coords);
+void approach_person_sample(TownObjectRecord *state, ObjectPosition *coords);
 
 /* move_person_toward_sample.c */
 void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *position);

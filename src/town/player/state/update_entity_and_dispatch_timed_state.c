@@ -26,7 +26,7 @@ void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectP
     if (countdown < 0) {
         clear_object_velocity(entity);
         sync_collision_motion_xyz(entity);
-        if (town_interaction_pending != 0 && create_item_menu_unless_minigame((s32)NODE_HEADER(state_arg)) != 0) {
+        if (town_interaction_pending != 0 && create_item_menu_unless_minigame(&NODE_HEADER(state_arg)->next) != 0) {
             dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state_arg, transition_arg);
             initialize_shared_scene_data(state_arg, entity, transition_arg);
             return;

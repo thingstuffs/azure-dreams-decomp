@@ -1,14 +1,9 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/item_menu.h"
+#include "shared/dungeon_item_entries.h"
 #include "engine/menu.h"
 #include "town/shop/item.h"
-
-/* Leading id and kind bytes of a listed item record. */
-typedef struct S_800AF520_2 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800AF520_2;
 
 /* Fill slots 6 through 15 from the current page of entries, then clear unused slots. */
 void populate_item_menu_lower_entries(ItemMenuObject *context) {
@@ -21,7 +16,7 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
     register s32 has_entry;
     s32 slot_index;
     s32 has_slot;
-    S_800AF520_2 *entry;
+    DungeonItemEntry *entry;
     ItemMenuPart *slot;
     ItemMenuState *entries;
     ItemMenuObject *ctx = context;
@@ -38,7 +33,7 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
             break;
         }
         entry = entries->entries[entry_index];
-        value = lookup_item_category_mapped_value(entry->unk_01, entry->unk_00);
+        value = lookup_item_category_mapped_value(entry->kind, entry->subtype);
         entry_index += 1;
         slots = ctx->parts;
         slot = slots[slot_index];

@@ -9,8 +9,8 @@
 
 
 /* Selects type_three_action_handler_table and installs D_80091F64 with action count 3. */
-void initialize_action_object_type_three(TownPlayerRecord *record, void *ptr, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, record, ptr2);
+void initialize_action_object_type_three(TownPlayerRecord *record, void *ptr, SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, record, sprite);
     record->action_callback = &D_80091F64;
     record->timer = 3;
 }

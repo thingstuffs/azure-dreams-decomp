@@ -3,24 +3,16 @@
 #include "town/map/resource.h"
 #include "town/map.h"
 
-
-
-typedef struct S_800B8170_0 {
-    u8 pad_00[0x10];
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s16 unk_20;
-    s16 unk_22;
-} S_800B8170_0;
-
-/* Allocate an object, set its data pointer, and clear its two halfword fields. */
+/* Allocate a building object, install the texture and palette update, and clear its tick and selection kind. */
 void create_building_resource_object(void) {
-    S_800B8170_0 *object;
+    ObjectNodeHeader *object;
+    BuildingSelectionHandlerBody *body;
 
-    object = (S_800B8170_0 *)allocate_flagged_object_node(0);
+    object = allocate_flagged_object_node(0);
     if (object != 0) {
-        object->unk_10 = advance_building_texture_and_palette;
-        object->unk_20 = 0;
-        object->unk_22 = 0;
+        body = NODE_BODY(object);
+        object->update_callback = advance_building_texture_and_palette;
+        body->animation_tick.s = 0;
+        body->selection_kind = 0;
     }
 }

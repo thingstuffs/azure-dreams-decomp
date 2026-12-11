@@ -1,59 +1,38 @@
 #include "common.h"
 #include "shared/menu_display.h"
-
-typedef struct S_8002E5D8 {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} S_8002E5D8;
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-} S_800B4200_a1;
-
-
-typedef struct {
-    s32 unk0;
-    S_800B4200_a1 *unk4;
-    DisplayPositionWords *unk8;
-} S_800B4200_a0;
+#include "shared/item_menu.h"
 
 typedef union {
     s32 value;
 } S_800B4200_arg4;
 
-/* Initialize the state and its buffers from templates, then set the position. */
-void init_display_blocks_at_position(S_800B4200_a0 *state, S_8002E5D8 *params,
+/* Initialize the part's position block and display vector from their templates, link them to the part, then set
+ * the position. The position block is written as the template's four words. */
+void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
                    DisplayPositionWords *data, s32 x, S_800B4200_arg4 y_arg) {
     s32 y = y_arg.value;
+    MenuDisplayBlock *params = (MenuDisplayBlock *)position;
     MenuDisplayBlock *params_template = &display_block_defaults;
     DisplayPositionWords *data_template = &display_vector_defaults;
     s32 *first_word;
 
-    params->unk0 = params_template->words[0];
+    params->words[0] = params_template->words[0];
     first_word = &data_template->unk0;
-    params->unk4 = params_template->words[1];
-    params->unk8 = params_template->words[2];
-    params->unkC = params_template->words[3];
+    params->words[1] = params_template->words[1];
+    params->words[2] = params_template->words[2];
+    params->words[3] = params_template->words[3];
 
     data->unk0 = *first_word;
     data->unk4 = data_template->unk4;
     data->unk8 = data_template->unk8;
 
 
-    state->unk4 = (S_800B4200_a1 *)params;
-    state->unk8 = data;
-    state->unk0 = 0;
+    part->position = position;
+    part->vector = data;
+    part->handler = 0;
 
-    state->unk4->unkF = 4;
-    state->unk4->unk8 = x + 0x80;
-    state->unk4->unkA = y;
-    state->unk4->unkC = 0x200;
+    part->position->mode = 4;
+    part->position->x = x + 0x80;
+    part->position->y = y;
+    part->position->depth = 0x200;
 }

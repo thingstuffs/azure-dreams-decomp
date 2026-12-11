@@ -22,7 +22,7 @@ void dispatch_devkit_callback_by_run_length(void) {
     s32 one;
 
     callbacks = *(TownCallbackTable *)(devkit_globals_page + 0xBC8);
-    flag_ids = (s16 *)(devkit_flag_ids + 8);
+    flag_ids = &devkit_flag_ids[4];
     matched_count = 0;
     if (*flag_ids != 0) {
         flag_words = devkit_state_slots[0];

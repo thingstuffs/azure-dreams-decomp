@@ -20,7 +20,7 @@ struct TownPlayerRecord;
 
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
-extern void init_unchanged_action_fallback(void *action_state, void *actor, s32 context);
+extern void init_unchanged_action_fallback(void *action_state, void *actor, void *handler_context);
 extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *action_state, ObjectPosition *position,void *context);
 extern void accelerate_toward_input_angle(ObjectPosition *context); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
@@ -108,7 +108,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     }
     action_result = estimate_vector_length(actor->velocity_x.v, actor->velocity_y.v);
     if (action_result > 0xFFFFF) {
-        init_unchanged_action_fallback(action_state, actor, (s32)sprite);
+        init_unchanged_action_fallback(action_state, actor, sprite);
         return;
     }
     initialize_scene_action_record(action_state, actor, sprite);

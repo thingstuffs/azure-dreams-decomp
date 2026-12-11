@@ -80,7 +80,6 @@ void start_person_target_move(TownObjectRecord *object, ObjectPosition *position
 
 
 
-void init_mia_person(TownObjectRecord *object, ObjectPosition *position_unused, struct SpriteFrameState *sprite_unused);
 void *create_owner_following_sprite(TownObjectRecord *linked_object);
 
 #include "town/person/state_updates.h"

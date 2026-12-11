@@ -22,18 +22,6 @@
 
    /* part in fukidasi_set */
 
-typedef struct S_800A75E4_4 {
-    u8 pad_00[0x50];
-    s32 unk_50;
-    u8 pad_54[0x18];
-    s16 unk_6C;
-    u8 pad_6E[0x22];
-    s16 unk_90;
-    u8 pad_92[0x3];
-    s8 unk_95;
-    s8 unk_96;
-} S_800A75E4_4;   /* body in fukidasi_set */
-
 
 extern s32 fukidasi_sprite_sources[];
 extern s32 fukidasi_callbacks[];
@@ -45,7 +33,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
     void *object_template;
     ObjectPayloadView *entry;
     ObjectNodeHeader *object;
-    S_800A75E4_4 *body;
+    TownObjectRecord *body;
     ObjectPosition *part;
     s32 *value_slot;
     SpriteFrameState *part_data;
@@ -70,10 +58,10 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         register_node_if_unregistered(body, project_sprite_chain);
         part->z.w.i = (u16)part->z.w.i - 0x62;
         body->unk_90 = 0xA;
-        body->unk_6C = body_value;
-        body->unk_95 = part_index;
-        body->unk_96 = body_index;
+        body->timer = body_value;
+        body->item_slot = part_index;
+        body->variant = body_index;
         value_slot = fukidasi_callbacks;
-        body->unk_50 = value_slot[body_index];
+        body->state_callback.as_s32 = value_slot[body_index];
     }
 }

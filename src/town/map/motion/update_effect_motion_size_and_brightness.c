@@ -9,8 +9,7 @@
 #include "town/map/motion.h"
 
 /* Update effect motion, size and brightness, then mark it finished. */
-void update_effect_motion_size_and_brightness(void *effect_fields, ObjectPosition *position, SpriteFrameState *sprite) {
-    TownBurstParticleBody *body = effect_fields;
+void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 state;
     s32 fade_end_state;
     s32 global_flags;

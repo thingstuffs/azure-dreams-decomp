@@ -31,9 +31,9 @@ void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *
 void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
 void init_spinning_object_long_delay(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *state);
 void update_static_object(TownObjectRecord *object, ObjectPosition *position);
-void init_static_object_long_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
+void init_static_object_long_delay(TownObjectRecord *object, ObjectPosition *context, struct LitMeshSprite *state);
 void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *state);
-void init_static_object_short_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
+void init_static_object_short_delay(TownObjectRecord *object, ObjectPosition *context, struct LitMeshSprite *state);
 
 /* copy_object_position_and_velocity.c */
 void copy_object_position_and_velocity(ObjectPosition *destination, ObjectPosition *source);
@@ -63,7 +63,7 @@ void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct Obj
 void select_title_handler_when_script_idle(struct MapSecondaryCallbackState *object);
 
 /* init_default_sprite_object.c */
-void init_default_sprite_object(void *object, ObjectPosition *init_arg, SpriteFrameState *state);
+void init_default_sprite_object(struct TownPropAnimationActor *object, ObjectPosition *init_arg, SpriteFrameState *state);
 
 /* select_camera_target.c */
 void select_camera_target(struct TownCameraState *object);

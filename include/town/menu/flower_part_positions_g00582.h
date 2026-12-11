@@ -34,6 +34,7 @@ typedef struct {
 
 /* Functions defined in this translation unit. */
 void present_flower_set(s32 initial_value);
-void update_linked_part_position(u16 *part, ObjectPosition *position, SpriteFrameState *unused);
+struct TownObjectRecord;
+void update_linked_part_position(struct TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused);
 
 #endif

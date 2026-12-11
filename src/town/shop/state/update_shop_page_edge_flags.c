@@ -10,7 +10,7 @@ void update_shop_page_edge_flags(ShopWindow *window) {
     if (window->page > 0) {
         s32 branch_flags;
 
-        window->widgets->left_child->value.pointer = item_menu_primary_page_data;
+        window->widgets->left_child->handler = item_menu_primary_page_data;
         branch_flags = window->page_edge_flags;
         branch_flags &= ~2;
         window->page_edge_flags = branch_flags;
@@ -28,7 +28,7 @@ void update_shop_page_edge_flags(ShopWindow *window) {
         clear_mask = ~1;
         window->page_edge_flags &= clear_mask;
 
-        window->widgets->right_child->value.pointer = card_selection_display_data;
+        window->widgets->right_child->handler = card_selection_display_data;
         return;
     }
 

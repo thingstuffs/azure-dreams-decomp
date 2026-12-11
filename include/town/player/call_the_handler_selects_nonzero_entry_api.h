@@ -5,7 +5,8 @@ struct TownPlayerRecord;
 #include "common.h"
 
 struct TownObjectRecord;
+struct SpriteFrameState;
 
-void dispatch_selected_entry_if_nonzero(s32 *, struct TownPlayerRecord *, void *);
+void dispatch_selected_entry_if_nonzero(s32 *, struct TownPlayerRecord *, struct SpriteFrameState *);
 
 #endif

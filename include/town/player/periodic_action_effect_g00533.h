@@ -26,7 +26,7 @@ void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosi
 void spawn_radial_effect_objects();
 extern u8 periodic_radial_effect_spread[];
 extern s32 periodic_effect_position;
-extern u8 periodic_action_direction_frames;
+extern s32 periodic_action_direction_frames[];
 
 /* Functions defined in this translation unit. */
 void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);

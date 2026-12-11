@@ -10,35 +10,12 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-typedef struct Owner {
-    u8 pad0[6];
-    u16 count6;
-    u16 count8;
-    s16 kindA;
-    u16 flagsC;
-} Owner;
-
-typedef struct Actor {
-    u8 pad0[0x48];
-    void *callback48;
-    u8 pad4C[0x68 - 0x4C];
-    s16 state68;
-    u8 pad6A[0x98 - 0x6A];
-    u8 *ptr98;
-    u8 pad9C[0xA0 - 0x9C];
-    s16 typeA0;
-    s16 timerA2;
-    u16 flagsA4;
-    s16 initialA6;
-    u8 padA8[0xAC - 0xA8];
-    Owner *ownerAC;
-} Actor;
 
 
 /* Updates actor movement, animation, and collision through its timed states. */
-void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *motion, SpriteFrameState *anim)
+void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
-    Owner *owner = actor->ownerAC;
+    MoleGameController *owner = actor->controller;
     HalfTable scale_x = mogura_hit_scale_x_table;
     HalfTable scale_y = mogura_hit_scale_y_table;
     s32 duration_roll;
@@ -47,22 +24,22 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     actor->timerA2--;
-    owner->flagsC |= 1;
+    owner->flags |= 1;
 
     switch (actor->state68) {
     case 0:
     {
         s32 duration;
         duration_roll = rand() & 0xF;
-        if (owner->kindA >= 25) {
+        if (owner->countdown >= 25) {
             duration_roll = rand() & 7;
-        } else if (owner->kindA >= 19) {
+        } else if (owner->countdown >= 19) {
             if (duration_roll < 3) {
                 duration_roll = -rand() & 3;
             } else if (duration_roll < 5) {
                 duration_roll = (rand() % 23) + 44;
             }
-        } else if (owner->kindA >= 7) {
+        } else if (owner->countdown >= 7) {
             if (duration_roll < 4) {
                 duration_roll = -rand() & 3;
             } else if (duration_roll < 8) {
@@ -172,7 +149,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             actor->callback48 = D_800200FC;
             actor->flagsA4 |= 2;
             init_scene_node_mode_1(actor, motion, minigame_actor_bounds);
-            owner->count8++;
+            owner->rate++;
         }
         if (actor->timerA2 == 3) {
             anim->frame_entry = minigame_sprite_entries;
@@ -212,7 +189,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
                 select_record_entry_and_value(anim, mogura_vertical_frames, 0);
             }
             actor->flagsA4 &= ~2;
-            owner->flagsC &= ~4;
+            owner->flags &= ~4;
             actor->timerA2 = 8;
             {
                 u16 actor_type = actor->typeA0;
@@ -266,7 +243,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        actor->ownerAC->count6++;
+        actor->controller->score++;
         actor->flagsA4 &= ~2;
         anim->frame_entry = minigame_sprite_entries;
         anim->source = minigame_sprite_entries[0].source;

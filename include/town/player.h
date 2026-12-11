@@ -26,7 +26,7 @@ void initialize_player_data_reference(struct TownPlayerRecord *record, struct Ob
 
 void set_no_op_scene_handler(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-void initialize_threshold_interaction_action(TownPlayerRecord *record, struct ObjectPosition *unused_entity, s32 unused_context);
+void initialize_threshold_interaction_action(TownPlayerRecord *record, struct ObjectPosition *unused_entity, struct SpriteFrameState *unused_sprite);
 
 /* Callback entry points. */
 s32 draw_entry_overlays(void);
@@ -144,7 +144,7 @@ void invoke_object_state_callback(struct TownPlayerRecord *object, struct Object
 void initialize_record_and_select_active_data(struct TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *sprite);
 void initialize_shared_scene_data(struct TownPlayerRecord *out_ptr, void *unused_position, struct SpriteFrameState *unused_sprite);
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
-void update_ground_countdown_unless_busy(struct TownPlayerRecord *state, ObjectPosition *object, s32 context);
+void update_ground_countdown_unless_busy(struct TownPlayerRecord *state, ObjectPosition *object, struct SpriteFrameState *sprite);
 
 extern s8 D_800CFCE9;
 extern s8 D_800CFCEB;

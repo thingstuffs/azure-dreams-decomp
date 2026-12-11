@@ -4,7 +4,7 @@
 
 #include "engine/town.h"
 
-extern void itm_mon_koyaw_set(s32, u8 *, u8 *, s32);
+void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Processes type-0x13 entries whose associated record code is nonnegative. */
 void clear_town_item_entries(void)
@@ -22,8 +22,7 @@ void clear_town_item_entries(void)
 
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,
-                                      (u8 *)(0x800102F0 +
-                                      (entry[3] & 0x1F) * 84), 0);
+                                      &GAME_STATE->item_monsters[entry[3] & 0x1F], 0);
                     del_t_item_w_ptr(*entry_slot);
                     continue;
                 }

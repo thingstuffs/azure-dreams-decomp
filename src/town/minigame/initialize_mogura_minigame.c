@@ -14,44 +14,16 @@
 #define NULL 0
 #endif
 
-typedef struct S_80024100_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x4];
-    s16 unk_0A;
-    u16 unk_0C;
-} S_80024100_1;   /* root in initialize_mole_minigame */
-
-typedef struct S_80024100_2 {
-    u8 pad_00[0x4];
-    union { s32 i; void * p; } unk_04;   /* accessed as both */
-    union { void * p; s32 i; } unk_08;   /* accessed as both */
-    union {
-        struct { void * v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_10;   /* overlapping accesses */
-    s16 unk_14;
-    u16 unk_16;
-    s16 unk_18;
-    s16 unk_1A;
-} S_80024100_2;   /* part in initialize_mole_minigame */
-
 extern s32 text_sprite_builder_address[4];
 
 /* Initializes shared state and three columns of linked display objects. */
 s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3)
 {
-    TownRewardValues primary_values;
-    TownRewardValues secondary_values;
-    S_80024100_1 *parent_state;
+    MoleColumnTexts primary_values;
+    MoleColumnTexts secondary_values;
+    MoleGameController *parent_state;
     ObjectNodeHeader *object;
-    S_80024100_2 *element;
+    TownTextSpriteInit *element;
     void *update_callback;
     void *render_data;
     void *value_ptr;
@@ -77,10 +49,10 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = &D_800243D8;
-        parent_state->unk_0A = 0x1E;
+        parent_state->countdown = 0x1E;
         random_value = rand();
-        parent_state->unk_04 = random_value & 3;
-        parent_state->unk_0C |= 4;
+        parent_state->phase = random_value & 3;
+        parent_state->flags |= 4;
     }
 
     column = 2;
@@ -92,13 +64,13 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
         if (object != NULL) {
             object->update_callback = update_callback;
             register_node(object, text_sprite_builder_address);
-            element->unk_16 = 0xB4;
-            element->unk_18 = 3;
-            element->unk_1A = 0x7C80;
-            element->unk_14 = x_first;
-            element->unk_10.at00.v = 0x808080;
-            element->unk_04.i = primary_values.values[column];
-            element->unk_0C.at00.v = parent_state;
+            element->y = 0xB4;
+            element->blend_mode = 3;
+            element->clut = 0x7C80;
+            element->x = x_first;
+            element->color = 0x808080;
+            element->text = primary_values.texts[column];
+            element->owner = parent_state;
         }
         column--;
         x_first -= 0x58;
@@ -113,24 +85,24 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
         if (object != NULL) {
             object->update_callback = update_callback;
             register_node(object, text_sprite_builder_address);
-            element->unk_16 = 0xC4;
-            element->unk_18 = 3;
-            element->unk_1A = 0x7C80;
-            element->unk_14 = x_second;
-            element->unk_10.at00.v = 0x808080;
-            element->unk_04.i = secondary_values.values[column];
+            element->y = 0xC4;
+            element->blend_mode = 3;
+            element->clut = 0x7C80;
+            element->x = x_second;
+            element->color = 0x808080;
+            element->text = secondary_values.texts[column];
             switch (column) {
             case 0:
-                element->unk_08.p = (u8 *)parent_state + 6;
+                element->value_source = &parent_state->score;
                 break;
             case 1:
-                element->unk_08.p = (u8 *)parent_state + 8;
+                element->value_source = &parent_state->rate;
                 break;
             case 2:
-                element->unk_08.p = (u8 *)parent_state + 0xA;
+                element->value_source = &parent_state->countdown;
                 break;
             }
-            element->unk_0C.at00.v = parent_state;
+            element->owner = parent_state;
         }
         column--;
         x_second -= 0x58;
@@ -142,21 +114,21 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
     do {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != NULL) {
-            S_80024100_2 *third_element;
+            SceneTileObject *third_element;
             render_data = build_menu_line_tile_packets;
             third_element = NODE_BODY(object);
             object->update_callback = update_callback;
             register_node(object, render_data);
-            element_flags = third_element->unk_16;
-            third_element->unk_0C.at02.v = 0xB0;
-            third_element->unk_10.at00u.v = 0x50;
-            third_element->unk_10.at02.v = 0x20;
-            third_element->unk_0C.at00u.v = x_third;
-            third_element->unk_14 = 2;
-            third_element->unk_08.i = 0x404040;
-            third_element->unk_04.p = parent_state;
+            element_flags = third_element->panel.flags;
+            third_element->panel.y = 0xB0;
+            third_element->panel.width = 0x50;
+            third_element->panel.height = 0x20;
+            third_element->panel.x = x_third;
+            third_element->panel.blend_mode = 2;
+            third_element->panel.color = 0x404040;
+            third_element->linked = parent_state;
             element_flags |= 1;
-            third_element->unk_16 = element_flags;
+            third_element->panel.flags = element_flags;
         }
         column--;
         x_third -= 0x58;

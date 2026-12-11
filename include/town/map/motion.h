@@ -13,6 +13,7 @@
 struct SpriteFrameState;
 struct TownPlayerRecord;
 struct ShortLivedParticleBody;
+struct TownBurstParticleBody;
 
 typedef struct FadingEffectMotionObject {
     u8 pad_00[0x2];
@@ -41,13 +42,13 @@ typedef struct TownWanderBody {
 } TownWanderBody;
 
 /* init_random_wander_object.c */
-void init_random_wander_object(void *object_data, ObjectPosition *motion, struct SpriteFrameState *anim);
+void init_random_wander_object(TownWanderBody *object, ObjectPosition *motion, struct SpriteFrameState *anim);
 
 /* update_effect_motion_and_fade.c */
 void update_effect_motion_and_fade(struct ShortLivedParticleBody *effect, ObjectPosition *motion_data, SpriteFrameState *display_data);
 
 /* update_effect_motion_size_and_brightness.c */
-void update_effect_motion_size_and_brightness(void *effect_fields, ObjectPosition *position, SpriteFrameState *sprite);
+void update_effect_motion_size_and_brightness(struct TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_fading_effect_motion.c */
 void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *primitive);

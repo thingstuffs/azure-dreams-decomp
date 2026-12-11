@@ -17,7 +17,6 @@ extern u8 town_map_packed_pixels[0x2000];
 extern void *town_map_processor[];
 extern s32 D_8008C304[];
 
-void pack_map_row_into_table(s32 entry_index);
 void upload_town_movie_pixels(void);
 void create_town_map_entry_processor(void);
 

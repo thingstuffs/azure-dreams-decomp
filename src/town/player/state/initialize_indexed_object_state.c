@@ -12,7 +12,7 @@
 
 /* Initializes object state and resets global state before processing the supplied context. */
 void initialize_indexed_object_state(TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero((s32 *) D_800D01C8, object, sprite);
+    dispatch_selected_entry_if_nonzero(D_800D01C8, object, sprite);
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
     object->sub_callback = tick_countdown_and_initialize_target;

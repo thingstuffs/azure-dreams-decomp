@@ -73,7 +73,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         }
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame((s32)NODE_HEADER(actor)) != 0) {
+        if (create_item_menu_unless_minigame(&NODE_HEADER(actor)->next) != 0) {
             set_no_op_scene_handler(actor, position, context);
             town_player_action_callback = &begin_town_actor_interaction;
             return;

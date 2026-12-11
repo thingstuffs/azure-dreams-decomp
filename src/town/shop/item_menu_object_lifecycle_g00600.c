@@ -7,16 +7,16 @@
 #include "town/shop/item.h"
 #include "shared/game_state.h"
 
-/* Create an object and initialize its state, releasing the state if setup fails. */
-void * create_item_menu_object(s32 selector) {
+/* Create an object (linked at list_head when one is given) and initialize its state, releasing the state if setup fails. */
+void * create_item_menu_object(ObjectNodeHeader **list_head) {
     void *object;
-    S_800AE324_0 *state;
+    ItemMenuState *state;
     DungeonItemEntry **initializer;
     s32 count;
     void *result;
 
-    if (selector != 0) {
-        object = allocate_list_node(0, selector);
+    if (list_head != 0) {
+        object = allocate_list_node(0, list_head);
     } else {
         object = allocate_flagged_object_node(0);
     }
@@ -24,20 +24,20 @@ void * create_item_menu_object(s32 selector) {
     if (object != 0) {
         initializer = GAME_STATE->item_list;
         state = NODE_BODY(object);
-        state->unk_20 = initializer;
-        state->unk_1C = func_800B0718();
-        state->unk_74 = selector;
-        count = state->unk_1C;
+        state->entries = initializer;
+        state->count = func_800B0718();
+        state->list_head = list_head;
+        count = state->count;
         if (count != 0) {
-            state->unk_14 = (count - 1) / 10;
+            state->last_page = (count - 1) / 10;
         }
         set_message_mode(1);
         call_message_mode_handler();
         result = create_item_menu_child_object(object);
-        ((ItemMenuParameters *)state)->menu_object = result;
+        state->menu_object = (ItemMenuObjectNode *)result;
         if (result != 0) {
             result = create_floating_number_widget(object, 0x48, -0x5C);
-            state->unk_08 = result;
+            state->dual_buffer_object = result;
         }
     }
     if (object == 0 || result != 0) {

@@ -20,7 +20,7 @@ void present_flower_set(s32 initial_value) {
     SpriteFrameState *callback_data;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, 0, (s32)(&update_linked_part_position), 0);
+    object = create_town_effect_object(0, 0, update_linked_part_position, 0);
     if (object != 0) {
         position = object->position;
         callback_data = object->sprite;
@@ -28,14 +28,14 @@ void present_flower_set(s32 initial_value) {
         state->slot = initial_value;
         callback_data->source = lookup_item_category_mapped_value(0xB, 2);
         register_node_if_unregistered(state, project_sprite_chain);
-        update_linked_part_position((u16 *)state, position, callback_data);
+        update_linked_part_position(state, position, callback_data);
     }
 }
 
 /* Place the part's follow coordinates: when the mode query is off, detach it and raise its busy flags; otherwise offset the output from the anchor object's position by the anchor's angle. */
-void update_linked_part_position(u16 *part, ObjectPosition *position, SpriteFrameState *unused)
+void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused)
 {
-    u8 index = ((u8 *)part)[0x60];
+    u8 index = part->slot;
     Object *object;
     Inner *inner;
     u16 *coords;

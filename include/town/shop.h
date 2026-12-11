@@ -21,16 +21,9 @@ void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, Dunge
 
 struct ItemMenuPart;
 struct ItemMenuObject;
+struct ShopWindow;
 
 
-typedef struct ShopEmbeddedDataObject {
-    u8 pad_00[0x1C];
-    s32 flags_1C;
-    u8 embedded_stream_storage[0xA0];
-    void *subrecord_data;
-    u8 pad_C4[0x8];
-    void *embedded_data;
-} ShopEmbeddedDataObject;
 
 typedef struct ShopRecordResetObject {
     void *owner_body;
@@ -48,7 +41,8 @@ typedef struct ShopRecordResetObject {
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 is_map_state_in_special_range(void);
 
-void * create_item_menu_object(s32 selector);
+struct ObjectNodeHeader;
+void * create_item_menu_object(struct ObjectNodeHeader **list_head);
 
 s32 advance_shop_entry_index_107(s32 index);
 s32 count_free_item_slots(void);
@@ -72,7 +66,7 @@ void handle_twin_shop_input(GridMenuObject *menu);
 void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table);
 void populate_display_row(DungeonItemEntry *entry, ItemMenuPart **parts, s32 row);
 void populate_action_display_row(void *entry_data, ItemMenuPart **parts, s32 row_index);
-void fade_shop_change_indicators(ShopEmbeddedDataObject *record);
+void fade_shop_change_indicators(struct ShopWindow *window);
 s32 select_choice_from_input_flags(s32 *choice_values);
 void set_shop_slot_colors(struct TownObject *object, s32 index);
 void set_shop_page_and_selection(struct ObjectNodeHeader *node, s32 value_10, s32 value_08);
@@ -84,8 +78,8 @@ struct ItemMenuTransition;
 void animate_item_menu_cursor_transition(struct ItemMenuTransition *state);
 s32 check_shop_entry_type_and_flags(DungeonItemEntry *entry);
 s32 count_nonzero_entries(DungeonItemEntry **entries);
-struct S_800B05DC_0;
-void release_item_menu_display(struct S_800B05DC_0 *record);
+struct ItemMenuInput;
+void release_item_menu_display(struct ItemMenuInput *record);
 void reset_five_shop_slots(Rec_func_800B15B8_arg0 *owner);
 struct ShopWindow;
 void update_current_shop_page(struct ShopWindow *list);
@@ -121,7 +115,7 @@ void set_alternate_menu_node_coordinates(ObjectNodeHeader *node);
 struct ShopMenu;
 struct ItemMenuInputObject;
 void close_item_move_menu(struct ItemMenuInputObject *record);
-void setup_shop_window(void *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3, s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7);
+void setup_shop_window(struct ShopWindow *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3, s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7);
 s32 get_mode_value_or_default(s32 mode);
 void close_shop(struct ShopMenu *shop);
 void fade_menu_side_indicators(struct ShopRecordResetObject *object);

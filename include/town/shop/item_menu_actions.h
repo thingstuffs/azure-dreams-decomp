@@ -4,12 +4,16 @@
 #include "common.h"
 #include "shared/item_menu.h"
 
+/* Body of the item-menu display controller node: create_item_menu_display_controller fills it and installs
+ * handle_item_menu_input on it; release_item_menu_display retires it. */
 typedef struct ItemMenuInput {
-    u8 pad_00[4];
-    ObjectNodeHeader *object;
+    u8 entry_ids[4]; /* entry flags set when the controller is created */
+    ObjectNodeHeader *object; /* child display object from create_item_menu_child_at_position */
     ItemMenuStateNode *owner;
-    s32 callback_arg;
-    s32 repeat_ticks;
+    void *callback_arg; /* the creator's configuration address, passed as the entry callbacks' argument */
+    s32 repeat_ticks; /* held-direction repeat counter */
+    s32 display_config;
+    s32 init_result;
 } ItemMenuInput;
 
 void release_item_menu_object(ItemMenuParameters *parameters);

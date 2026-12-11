@@ -8,7 +8,7 @@
 
 /* Initialize the town object, clear its slot flags, and apply its coordinates. */
 void initialize_object_slot_and_position(TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero((s32 *) D_800D01C0, object, sprite);
+    dispatch_selected_entry_if_nonzero(D_800D01C0, object, sprite);
     object_index_slots[1].motion_id = 0;
     object->sub_callback = forward_state_callback_dispatch;
     object_index_slots[1].active = 0;

@@ -13,7 +13,6 @@
 
 struct Rec_D_80082D58;
 struct DoorProjectionChild;
-struct S_func_800A9F90;
 struct SpriteFrameState;
 struct TownObject;
 struct DoorDisplayBody;
@@ -64,7 +63,7 @@ ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
 void create_timed_effect_object(struct TownObjectRecord *owner, ObjectPosition *position, struct SpriteFrameState *source);
 
 /* decrement_callback_object_timer.c */
-void decrement_callback_object_timer(struct S_func_800A9F90 *self, ObjectPosition *expiry_arg);
+void decrement_callback_object_timer(struct TownObjectRecord *self, ObjectPosition *expiry_arg);
 
 /* retire_object_on_check_or_timeout.c */
 void retire_object_on_check_or_timeout(struct TownObjectRecord *object, ObjectPosition *position);

@@ -7,7 +7,7 @@
 #include "town/player/approach_player_angle_target_g01125.h"
 
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 
 

@@ -55,7 +55,7 @@
 
 
 /* Initializes an object with default transform and global state values. */
-void initialize_sprite_defaults(void *body, SpriteFrameState *sprite, s32 mesh_index)
+void initialize_sprite_defaults(TownObjectRecord *body, SpriteFrameState *sprite, s32 mesh_index)
 {
     LitMeshSprite *object = (LitMeshSprite *)sprite;
 
@@ -659,13 +659,12 @@ void set_window_sprite_for_mode(void *owner, SpriteFrameState *object, s32 mode,
 }
 
 /* Cleans up an object when its state check succeeds, or dispatches its callback and updates it. */
-void retire_or_run_record_callback(void *object_arg, ObjectPosition *position, SpriteFrameState *sprite) {
-    TownObjectRecord *object = object_arg;
+void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 *status_ptr;
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
     if (classify_record_by_state_and_position(object, position) != 0) {
-        unlink_scene_list_node(object_arg);
+        unlink_scene_list_node(object);
         status_ptr = object->spawn_active;
         if (status_ptr != NULL) {
             *status_ptr = 0;
@@ -678,7 +677,7 @@ void retire_or_run_record_callback(void *object_arg, ObjectPosition *position, S
     update = object->state_callback.as_pm;
     update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object_arg);
+        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object);
         if (object->item_kind == 0x13) {
             advance_sprite_animation_and_textures(sprite);
         }

@@ -8,30 +8,21 @@
 #include "shared/timed_stream.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_item_entries.h"
+#include "shared/item_menu.h"
 
-/* Five pointer planes begin at +0x10, +0x24, +0x38, +0x4C and +0x60.
+/* The shop window's display part table: pointers to item-menu display parts (the 16-byte part records
+ * whose handler, position block and colour fade_color_to_gray and the layout routines write).
+ * Five pointer planes begin at +0x10, +0x24, +0x38, +0x4C and +0x60.
  * The layout routine positions all five rows; the population routine stores
  * each row's lookup result, text handle and item handle through those pointers. */
-typedef struct ShopWidgetData {
-    s32 color; /* packed colour word: set_shop_slot_colors and set_shop_change_indicator_color write it */
-    u8 pad_04[4];
-    s16 x;
-    s16 y;
-} ShopWidgetData;
-
-typedef struct ShopWidget {
-    union { s32 word; void *pointer; } value;
-    ShopWidgetData *data;
-} ShopWidget;
-
 typedef struct ShopWindowWidgets {
-    /* 0x00 */ ShopWidget *unk_00;
-    /* 0x04 */ ShopWidget *record_widget;
-    /* 0x08 */ ShopWidget *cursor;
-    /* 0x0C */ ShopWidget *row_highlight;
-    /* 0x10 */ ShopWidget *rows[5][5];
-    /* 0x74 */ ShopWidget *left_child;
-    /* 0x78 */ ShopWidget *right_child;
+    /* 0x00 */ ItemMenuPart *unk_00;
+    /* 0x04 */ ItemMenuPart *record_widget;
+    /* 0x08 */ ItemMenuPart *cursor;
+    /* 0x0C */ ItemMenuPart *row_highlight;
+    /* 0x10 */ ItemMenuPart *rows[5][5];
+    /* 0x74 */ ItemMenuPart *left_child;
+    /* 0x78 */ ItemMenuPart *right_child;
 } ShopWindowWidgets;
 
 /* Shop window state passed by the setup routine to its positioning and row
@@ -48,8 +39,14 @@ typedef struct ShopWindow {
     /* 0x20 */ ObjectNodeHeader *owner;
     /* 0x24 */ DungeonItemEntry *items; /* five four-byte entries per displayed page */
     /* 0x28 */ FrameState cursor_record; /* cursor stream initialize_shop_window_layout starts on the cursor widget */
-    /* 0x34 */ u8 header_record[0x98];
-    /* 0xCC */ ShopWindowWidgets *widgets;
+    /* 0x34 */ u8 header_record[0x60]; /* the header panel's command list (ShopPanelCommands, build_shop_panel_records) */
+    /* 0x94 */ ItemMenuDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
+    /* 0xA4 */ ItemMenuDisplayPosition position;
+    /* 0xB0 */ DisplayPositionWords vector; /* the parts' shared display vector (load_menu_display_resource) */
+    /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
+    /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
+    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */
+    /* 0xD0 */ s32 part_buffer; /* first word of the buffer list the pool fills (released by the creator on failure) */
 } ShopWindow;
 
 extern M2C_UNK shop_window_sprite_commands;

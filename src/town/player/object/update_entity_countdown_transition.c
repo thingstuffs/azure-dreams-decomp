@@ -24,7 +24,7 @@ void update_entity_countdown_transition(TownPlayerRecord *record_arg, ObjectPosi
         (state_words->buttons & 0x80)) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame((u8 *)record_arg - 0x20) != 0) {
+        if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {
             initialize_shared_scene_data(record_arg, position, sprite);
         }
     }

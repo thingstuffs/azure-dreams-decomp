@@ -9,11 +9,11 @@ struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town/shop.h"
 
-extern void install_actor_interaction_handler(void *state, void *object, s32 context);
+extern void install_actor_interaction_handler(void *state, void *object, struct SpriteFrameState *sprite);
 
 
 /* Update the object, handle its value threshold, and advance the countdown. */
-void update_ground_countdown_unless_busy(TownPlayerRecord *state, ObjectPosition *object, s32 context) {
+void update_ground_countdown_unless_busy(TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *sprite) {
     s16 target_value;
     u16 countdown;
 
@@ -23,7 +23,7 @@ void update_ground_countdown_unless_busy(TownPlayerRecord *state, ObjectPosition
         target_value = query_capped_surface_height(object, &position_query_scratch);
         if (target_value - object->z.w.i >= 4) {
             if (town_actor_control.collider.pending_flags[1] == 0) {
-                initialize_action_object(state, object, context);
+                initialize_action_object(state, object, sprite);
                 return;
             }
         } else {
@@ -36,6 +36,6 @@ void update_ground_countdown_unless_busy(TownPlayerRecord *state, ObjectPosition
     countdown = state->timer - 1;
     state->timer = countdown;
     if ((s16)countdown < 0) {
-        install_actor_interaction_handler(state, object, context);
+        install_actor_interaction_handler(state, object, sprite);
     }
 }

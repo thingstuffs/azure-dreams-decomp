@@ -9,7 +9,7 @@
 void set_shop_change_indicator_color(ShopWindow *window, s32 target_value) {
     ShopWindowWidgets *widgets;
     s32 current_value;
-    ShopWidget **indicator_entry;
+    ItemMenuPart **indicator_entry;
 
     current_value = window->page;
     if (current_value != target_value) {
@@ -19,7 +19,7 @@ void set_shop_change_indicator_color(ShopWindow *window, s32 target_value) {
         } else {
             indicator_entry = &widgets->right_child;
         }
-        (*indicator_entry)->data->color = 0xE0E0E0;
+        (*indicator_entry)->position->color.word = 0xE0E0E0;
     }
 }
 

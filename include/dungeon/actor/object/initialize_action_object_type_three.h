@@ -15,7 +15,7 @@ void dispatch_selected_entry_if_nonzero();
 extern void update_movement_and_expire_state(void);
 extern s32 type_three_action_handler_table[];
 void play_sound_by_height_range(void);
-extern void update_actor_and_dispatch_state(struct TownPlayerRecord *, ObjectPosition *, s32);
+extern void update_actor_and_dispatch_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern s32 action_state_direction_frames[];
 extern void update_airborne_object_with_land_timer(struct TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context);
 extern void update_countdown_and_fallback(struct TownPlayerRecord *, ObjectPosition *, SpriteFrameState *);
@@ -33,12 +33,12 @@ extern void update_actor_with_interaction_state(struct TownPlayerRecord *control
 extern s32 counted_action_handler_table[];
 #include "town/player/interaction_updates.h"
 extern s32 position_interaction_direction_frames[];
-extern void update_town_object_from_input(void *context, ObjectPosition *object, void *action_data);
+extern void update_town_object_from_input(struct TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *sprite);
 extern s32 input_object_direction_frames[];
 extern u8 D_800D0148[];
 extern void update_threshold_object_with_interaction(void);
-extern void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, s32 update_context);
-extern void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s32 context);
+extern void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, struct SpriteFrameState *sprite);
+extern void update_ground_countdown_unless_busy(struct TownPlayerRecord *state, ObjectPosition *object, struct SpriteFrameState *sprite);
 extern void update_actor_interaction_actions(void *self_arg, ObjectPosition *target_arg, SpriteFrameState *sprite);
 void initialize_action_object_type_three(TownObjectRecord *object);
 void initialize_actor_action_state(TownObjectRecord *object, EntityRec *state, s32 setupArg);

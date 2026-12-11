@@ -13,6 +13,7 @@ void spawn_scattered_seed_effect(ObjectPosition *seed) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *slot;
+    ScatteredSeedEffectBody *effect;
 
     slot = func_800373DC(0x136);
     if (slot != 0) {
@@ -29,7 +30,8 @@ void spawn_scattered_seed_effect(ObjectPosition *seed) {
         motion->velocity_x.v = seed->velocity_x.v;
         motion->velocity_z.v =
             ((func_80071494() & 0x1FF) - 0x100) * 0x400;
-        (*(s16 *)((u8 *)slot + 0x2E)) = 3;
+        effect = NODE_BODY(slot);
+        effect->ticks = 3;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->source = func_8028E170;

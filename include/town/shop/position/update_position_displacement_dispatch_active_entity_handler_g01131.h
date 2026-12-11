@@ -94,7 +94,7 @@ extern void D_800935BC();
 #include "engine/node.h"
 extern void D_8009F2A8();
 /* extern */
-void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
 /* extern */
 void func_8003E188(s32 field_index, s32 flag);
 /* extern */

@@ -31,15 +31,17 @@ struct S_800814A0 {
 
 /* the 0x2 bytes before arg0 in update_timed_object_to_height_limit, addressed as arg0[-1] */
 
-typedef struct S_8009C648_0 {
-    s32 unk_00;
-    s32 unk_04;
-} S_8009C648_0;
+/* One part's pair in randomized_effect_part_callbacks: the node update callback and the body's secondary
+ * callback, both passed to create_town_effect_object. */
+typedef struct EffectPartCallbacks {
+    void *update_callback;
+    void *state_callback;
+} EffectPartCallbacks;
 
 extern u8 D_8009C4E8[];
 extern u8 D_8009C5D8[];
 extern u8 randomized_effect_part_source_indices[8];
-extern M2C_UNK randomized_effect_part_callbacks[3];
+extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern void unlink_node_if_registered(void *block_data);

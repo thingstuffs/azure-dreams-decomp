@@ -33,7 +33,7 @@ void clear_item_menu_entry_groups(ItemMenuPart **parts);
 void init_item_menu_sub_record_pair(void *data);
 
 /* dispatch_item_menu_entry_callback.c */
-s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, s32 callback_arg);
+s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, void *callback_arg);
 
 /* find_item_by_key_pair.c */
 struct DungeonItemEntry *find_item_by_key_pair(s32 first_key, s32 second_key);
@@ -66,7 +66,7 @@ void initialize_item_menu_record_fields(ItemMenuTransition *record, ObjectNodeHe
 s32 initialize_item_menu_scene_value(s32 value);
 
 /* invoke_item_menu_object_callback.c */
-s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, s32 callback_arg);
+s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, void *callback_arg);
 
 /* item_menu_no_op.c */
 void item_menu_no_op(struct ItemMenuPart **parts, struct ItemMenuObject *object);

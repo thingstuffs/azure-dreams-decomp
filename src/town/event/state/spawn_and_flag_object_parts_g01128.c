@@ -14,13 +14,13 @@
 #include "town/shop.h"
 
 /* Process an object action and set the object and global 0x8000 flags. */
-void spawn_and_flag_object_parts(unsigned short *object, s32 unused, s32 action_id)
+void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, s32 action_id)
 {
     SD_Call(0x600);
     spawn_randomized_effect_parts(object, action_id);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
-    object[-1] |= 0x8000;
+    NODE_HEADER(object)->flags |= 0x8000;
     (*((struct S_800814A0 *)D_800814A0)).v |= 0x8000;
     spawn_queued_item_object(action_id);
 }
@@ -37,7 +37,7 @@ void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unus
 }
 
 /* Creates a type 0x116 object with an optional parent and position, and initializes its rendering. */
-void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, s32 object_value, s32 state_value) {
+void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback) {
     TownObjectRecord *state;
     ObjectPosition *object_position;
     SpriteFrameState *render;
@@ -55,8 +55,8 @@ void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, 
     }
     object_position = object->position;
     render = object->sprite;
-    object->update_callback = object_value;
-    state->state_callback.as_s32 = state_value;
+    object->update_callback = update_callback;
+    state->state_callback.as_pv = state_callback;
     if (parent != 0) {
         state->parent = NODE_BODY(parent);
     }
@@ -138,10 +138,10 @@ void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *prim
 }
 
 /* Spawns up to six parts with source-selected data and randomized motion. */
-void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
+void spawn_randomized_effect_parts(TownObjectRecord *source_data, s32 spawn_arg) {
     s8 part_indices[6];
     s32 velocity_bias;
-    s32 *part_params;
+    EffectPartCallbacks *part_params;
     s32 part_index;
     ObjectPosition *velocity;
     TownObjectRecord *part_data;
@@ -156,21 +156,21 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
     part_params = randomized_effect_part_callbacks;
     do {
         source_node = NODE_HEADER(source_data);
-        part_object = create_town_effect_object(source_node, spawn_arg, ((S_8009C648_0 *)part_params)->unk_00,
-            ((S_8009C648_0 *)part_params)->unk_04);
+        part_object = create_town_effect_object(source_node, spawn_arg, part_params->update_callback,
+            part_params->state_callback);
         if (part_object == NULL) {
             break;
         }
         velocity = part_object->position;
         part_data = NODE_BODY(part_object);
         part_object->sprite->source =
-            ((TownObjectRecord *)source_data)->descriptor->entries[part_indices[part_index]];
+            source_data->descriptor->entries[part_indices[part_index]];
         part_data->slot = part_index;
         velocity->velocity_x.v = ((rand() * 0x10) + velocity_bias);
         velocity->velocity_y.v = ((rand() * 0x10) + velocity_bias);
         random_z = rand();
         motion = velocity;
-        part_params += 2;
+        part_params += 1;
         motion->velocity_z.v = (0xFFF00000 - (random_z * 0x10));
         motion->x.v =
             (s32)(motion->x.v + (motion->velocity_x.v * 8));

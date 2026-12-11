@@ -11,11 +11,11 @@
 
 
 /* Creates an object and initializes its model scale, color, and flags. */
-void create_colored_scaled_effect(s32 object_id) {
+void create_colored_scaled_effect(IntVector3 *position) {
     SpriteFrameState *model;
     ObjectNodeHeader *object;
 
-    object = create_town_effect_object(0, object_id, fade_and_grow_effect, 0);
+    object = create_town_effect_object(0, position, fade_and_grow_effect, 0);
     if (object != NULL) {
         model = object->sprite;
         initialize_sprite_defaults(NODE_BODY(object), model, 0x3A1);

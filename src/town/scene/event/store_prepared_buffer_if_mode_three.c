@@ -13,7 +13,7 @@ typedef struct TownStateEntryTable {
     TownStateEntry *entries;
 } TownStateEntryTable;
 
-extern s32 prepare_selected_entry_buffer(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern s32 prepare_selected_entry_buffer(s32 entry_index); /* The result is stored in an integer member; the definition returns a pointer. */
 
 /* In selection mode three, stores the buffer prepared for town_event_state->saved_entry in the indexed entry and returns zero. Otherwise returns one. */
 s32 store_prepared_buffer_if_mode_three(TownStateEntryTable *table, s32 index) {
