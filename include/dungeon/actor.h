@@ -33,7 +33,7 @@ extern void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition
 s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor);
 s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target);
 void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *status, EntityRec *event_state);
+void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *status, ActorRecord *stats_actor);
 void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource);
 void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord *search_state);
 void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, SpriteFrameState *map_entity, ActorRecord *actor);

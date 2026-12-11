@@ -40,7 +40,7 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
                     if (entity_flags & 0x20000000) {
                         entity->flags14 = entity_flags | 0x400000;
                         actor->unk_AC.parts.action_marker = 0;
-                        begin_actor_flagged_action(actor, update_arg1, update_arg2, (EntityRec *)entity);
+                        begin_actor_flagged_action(actor, update_arg1, update_arg2, entity);
                         return;
                     }
                     entity->flags14 = entity_flags & 0xFFBFFFFF;

@@ -94,7 +94,8 @@ typedef struct LinkedCounterSpriteBody {
 
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
-void advance_delayed_sprite_animation(void *state, ObjectPosition *unused, SpriteFrameState *sprite);
+struct DelayedSpellSprite;
+void advance_delayed_sprite_animation(struct DelayedSpellSprite *state_data, ObjectPosition *unused, SpriteFrameState *sprite);
 void advance_linked_object_counter(LinkedCounterSpriteBody *entry, ObjectPosition *unused, SpriteFrameState *target);
 
 void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index);

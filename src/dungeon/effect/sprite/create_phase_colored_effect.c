@@ -9,14 +9,6 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-typedef struct S_818BD52C_2 {
-    void *owner;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-} S_818BD52C_2;   /* base in create_phase_colored_effect */
 
    /* coords in create_phase_colored_effect */
 
@@ -36,7 +28,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
     s16 phase_bit;
     s16 phase_half_s16;
     SpriteFrameState *part;
-    S_818BD52C_2 *base;
+    PhaseColoredOrbitBody *base;
     ObjectPosition *coords;
     ObjectNodeHeader *node;
     s32 end_z;
@@ -46,8 +38,8 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         node->update_callback = D_80024BB0;
         base = NODE_BODY(node);
         base->owner = owner->owner;
-        base->unk_04 = 0;
-        base->unk_06 = 0x10;
+        base->elapsed_ticks = 0;
+        base->lifetime = 0x10;
 
         scaled_color = entity_height_offsets[owner->target->species] * 3;
         if (scaled_color < 0) {
@@ -55,9 +47,9 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         }
         phase = (s16)(phase_index + 1);
         color_level = scaled_color >> 2;
-        base->unk_0A = color_level;
-        base->unk_08 = color_level;
-        base->unk_0C = effect_param;
+        base->orbit_scale = color_level;
+        base->wave_offset = color_level;
+        base->angle = effect_param;
 
         part = node->sprite;
         part->color.c.r = (phase / 4) * 0x80;
@@ -84,7 +76,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         coords->velocity_x.v = coords->x.v;
         coords->velocity_y.v = coords->y.v;
         coords->velocity_z.v = coords->z.v;
-        end_z = coords->velocity_z.v + ((u32)base->unk_0A << 16);
+        end_z = coords->velocity_z.v + ((u32)base->orbit_scale << 16);
         coords->velocity_z.v = end_z;
         return node;
     }

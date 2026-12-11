@@ -19,7 +19,6 @@
 #include "dungeon/level/direction_offsets.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80083160.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor/object.h"
 #include "dungeon/effect/screen.h"

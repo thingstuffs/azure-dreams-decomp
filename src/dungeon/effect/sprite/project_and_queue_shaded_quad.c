@@ -142,14 +142,14 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPositi
 
 /* Draws a shaded quad for each linked effect node using that node's position and appearance. */
 s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance) {
-    Row_81922E70_GapNode *node;
+    ObjectNodeHeader *node;
     for (;;) {
         project_and_queue_shaded_quad(state, position, appearance, 0);
-        node = *(Row_81922E70_GapNode **)((u8 *)state - 8);
-        state = (u8 *)node + 0x20;
+        node = NODE_HEADER(state)->chain_next;
+        state = NODE_BODY(node);
         if (node == 0) break;
         position = node->position;
-        appearance = node->appearance;
+        appearance = node->sprite;
     }
     return 0;
 }
@@ -320,7 +320,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosit
         render_state->color.c.r = 0x50;
         render_state->scale_y = 0;
         render_state->scale_x = 0;
-        *(Row_819232EC_U12 *)&effect_state->part = *(Row_819232EC_U12 *)&positioned_effect_sprite_commands_template;
+        effect_state->part = positioned_effect_sprite_commands_template;
         render_state->source = &effect_state->part;
     }
 }
@@ -684,7 +684,7 @@ update_impact:
         end_frame = effect->phase_timer;
         completion_state = 1;
         if (end_frame == 1) {
-            create_attached_effect((Rec_func_800247B8_arg0 *)effect, motion, sprite);
+            create_attached_effect(effect, motion, sprite);
             end_frame = effect->phase_timer;
         }
         if (end_frame >= 0x1B) {

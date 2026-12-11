@@ -413,8 +413,8 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
 
    /* env in update_chasing_star_effect */
 
-extern B32_818CF0E8_Vec12 chasing_star_first_trail_sprite_command;
-extern B32_818CF0E8_Vec12 chasing_star_second_sparkle_sprite_commands;
+extern SpritePartTexture chasing_star_first_trail_sprite_command;
+extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */
@@ -782,8 +782,8 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         sprite->color.c.b = gfx->color.c.b;
         hi = rand() & 0xFFF;
         sprite->angle_z = hi;
-        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_first_trail_sprite_command;
-        sprite->source = (u8 *)obj + 0x40;
+        countdown->part = chasing_star_first_trail_sprite_command;
+        sprite->source = &countdown->part;
     }
     obj = allocate_flagged_object_node(0x12);
     if (obj != 0) {
@@ -808,8 +808,8 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         sprite->color.c.b = gfx->color.c.b;
         hi = rand() & 0xFFF;
         sprite->angle_z = hi;
-        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_second_sparkle_sprite_commands;
-        sprite->source = (u8 *)obj + 0x40;
+        countdown->part = chasing_star_second_sparkle_sprite_commands;
+        sprite->source = &countdown->part;
     }
     gfx->angle_z = rand() & 0xFFF;
 }

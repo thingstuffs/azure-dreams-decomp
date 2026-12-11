@@ -19,7 +19,7 @@ void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, Objec
     pos->z.v += dz;
     advance_sprite_animation_and_textures(handle);
     advance_sprite_animation_and_textures(handle);
-    timer = (u16)state->ticks_remaining - 1;
+    timer = state->ticks_remaining - 1;
     state->ticks_remaining = timer;
     if ((timer << 16) <= 0) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;

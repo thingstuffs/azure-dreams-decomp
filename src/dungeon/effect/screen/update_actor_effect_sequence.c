@@ -35,6 +35,7 @@ ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_
         effect->source = screen_ellipse_effect_sprite_commands;
         effect->scale_y = 0xC00;
         effect->scale_x = 0xC00;
+        /* the node body is the flash record this creator returns; the allocator hands back the bare node */
         ((ScreenTransitionEffectBody *)NODE_BODY(object))->owner = NODE_HEADER(caster);
     }
 

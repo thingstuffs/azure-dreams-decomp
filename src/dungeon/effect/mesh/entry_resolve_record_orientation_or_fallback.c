@@ -12,23 +12,11 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 
-typedef struct S_81976850_0 {
-    void * unk_00;
-    void * unk_04;
-    void * unk_08;
-    u16 unk_0C;
-    s16 unk_0E;
-    u16 unk_10;
-} S_81976850_0;
 
 
 
    /* coords in func_81976850 */
 
-typedef struct S_81976850_5 {
-    s32 unk_00;
-    s32 unk_04;
-} S_81976850_5;   /* target in func_81976850 */
 
 typedef struct S_81976850_7 {
     void * unk_00;
@@ -40,12 +28,12 @@ typedef struct S_81976850_7 {
 #include "dungeon/player/actor_sprite_sources.h"
 
 /* Follow the source, then brighten and move to the target over ten frames. */
-void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, SpriteFrameState *visual)
+void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual)
 {
     SVECTOR delta;
     SpriteFrameState *source;
     ObjectPosition *source_pos;
-    S_81976850_5 *target_pos;
+    ObjectPosition *target_pos;
     ActorRecord *scene;
     void *object;
     s32 z_offset;
@@ -55,19 +43,19 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
     u16 source_z;
     u8 brightness;
 
-    state = effect->unk_0C;
+    state = effect->phase;
     switch (state) {
     case 0:
         object = NODE_HEADER(effect);
         register_node(object, project_sprite_chain);
-        effect->unk_0C++;
+        effect->phase++;
         /* Fall through to follow the source on the initialization frame. */
 
     case 1:
-        source = ((ObjectNodeHeader *)(effect->unk_00))->sprite;
+        source = effect->source_node->sprite;
         if ((source->flags & 0x8000) ||
             resolve_record_orientation_or_fallback(source->source, source, &delta, 0)) {
-            source_pos = ((ObjectNodeHeader *)(effect->unk_00))->position;
+            source_pos = effect->source_node->position;
             motion->x.w.i = source_pos->x.w.i;
             motion->y.w.i = source_pos->y.w.i;
             source_z = source_pos->z.w.i;
@@ -82,9 +70,9 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
             }
         }
 
-        if (((ObjectPosition *)(effect->unk_08))->x.w.frac & 0x80) {
-            effect->unk_0E = 10;
-            effect->unk_0C++;
+        if (*effect->spell_context & 0x80) {
+            effect->frames_left = 10;
+            effect->phase++;
         }
         break;
 
@@ -94,9 +82,9 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         visual->color.c.g = brightness;
         visual->color.c.r = brightness;
 
-        target_pos = ((SpriteFrameState *)(effect->unk_04))->source;
-        motion->velocity_x.v = target_pos->unk_00;
-        (motion->velocity_y.v) = target_pos->unk_04;
+        target_pos = effect->target_node->position;
+        motion->velocity_x.v = target_pos->x.v;
+        (motion->velocity_y.v) = target_pos->y.v;
 
         scene = primary_actor_record;
         motion->velocity_z.v =
@@ -116,19 +104,19 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
 
         motion->x.v +=
             (motion->velocity_x.v - motion->x.v) /
-            effect->unk_0E;
+            effect->frames_left;
 
         motion->y.v +=
             (motion->velocity_y.v - motion->y.v) /
-            effect->unk_0E;
+            effect->frames_left;
 
-        z_offset = rsin(effect->unk_0E * 0xAA) << 7;
+        z_offset = rsin(effect->frames_left * 0xAA) << 7;
         motion->z.v +=
             (motion->velocity_z.v - motion->z.v) /
-            effect->unk_0E - z_offset;
+            effect->frames_left - z_offset;
 
-        frames_left = effect->unk_0E - 1;
-        effect->unk_0E = frames_left;
+        frames_left = effect->frames_left - 1;
+        effect->frames_left = frames_left;
         if (frames_left <= 0) {
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;
@@ -142,6 +130,6 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
     default:
         break;
     }
-    effect->unk_10++;
+    effect->updates++;
     visual->angle_z += 0x300;
 }

@@ -30,28 +30,6 @@ typedef struct RadialHeightSpriteBody {
     u16 origin_x, origin_y, origin_z;
 } RadialHeightSpriteBody;
 
-typedef struct ovl_18d0850_818B11B4_S_818B11B4_1 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} ovl_18d0850_818B11B4_S_818B11B4_1;
-typedef struct ovl_18d0850_818B1334_S_818B1334_0 {
-    s32 unk_00;
-    u8 pad_04[0x40];
-    s32 unk_44;
-} ovl_18d0850_818B1334_S_818B1334_0;
-typedef struct ovl_18d0850_818B1334_S_818B1334_2 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} ovl_18d0850_818B1334_S_818B1334_2;
-typedef struct ovl_18d0850_818B1484_S_818B1484_0 {
-    s32 unk_00;
-    u8 pad_04[0x40];
-    s32 unk_44;
-} ovl_18d0850_818B1484_S_818B1484_0;
-typedef struct ovl_18d0850_818B1484_S_818B1484_2 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} ovl_18d0850_818B1484_S_818B1484_2;
 #define M2C_FIELD(expr, type_ptr, offset)      (*(type_ptr)((s8 *)(expr) + (offset)))
 struct S_818B11B4_0;
 struct S_818B11B4_2;
@@ -75,7 +53,7 @@ typedef struct RadialTargetSpellBody {
     s16 child_updates;
     s16 timer2;
     s16 angleStep;
-    s16 angles[8];
+    s16 ring_heights[8];
     s16 pad2A;
     ObjectNodeHeader *effects[10];
 } RadialTargetSpellBody;

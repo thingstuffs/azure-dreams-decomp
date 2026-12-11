@@ -23,21 +23,18 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-/* State installed by allocate_effect_and_initialize_sprite and advanced by its callback. */
+/* State installed by allocate_effect_and_initialize_sprite and advanced by its callback: the node it follows
+ * (the caster's), the node it arcs to and the spell's context word, whose bit 0x80 starts the arc. */
 
 typedef struct EffectAndInitializeSpriteBody {
-    void *source_node;
-    void *target_node;
-    void *spell_context;
+    ObjectNodeHeader *source_node;
+    ObjectNodeHeader *target_node;
+    u16 *spell_context;
     u16 phase;
     u8 pad_0E[0x2];
     u16 unk_10;
     u16 unk_12;
 } EffectAndInitializeSpriteBody;
-
-typedef struct Row_8194C8F0_S_800240F0_7 {
-    u16 unk_00;
-} Row_8194C8F0_S_800240F0_7;
 
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
 /* Allocate an effect and initialize its state and sprite. */

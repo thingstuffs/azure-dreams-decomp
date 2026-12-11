@@ -8,6 +8,7 @@
 
 #include "common.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/particle.h"
 
 typedef s32 M2C_UNK;
 
@@ -23,7 +24,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsig
     s32 effect_color;
     SpriteFrameState *render_setup;
     SpriteFrameState *render_data;
-    void *effect_data;
+    TimedParticleEmitter *effect_data;
     void *render_params;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
@@ -31,9 +32,9 @@ void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsig
     effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
-        *((void **) (((u8 *) effect_data) + 0x24)) = source;
+        effect_data->anchor = source;
         effect->update_callback = &emit_randomized_relative_particles;
-        *((s16 *) (((u8 *) effect_data) + 0x1E)) = 0x32;
+        effect_data->lifetime = 0x32;
         render_setup = effect->sprite;
         render_setup->tpage_abr = 0x20;
         render_setup->flags = (u16) (render_setup->flags | 0xC);
@@ -49,7 +50,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsig
         render_data->scale_y = ONE;
         render_data->scale_x = ONE;
         render_data->color.word = effect_color;
-        *((s32 *) (((u8 *) effect_data) + 0xC)) = effect_color;
+        effect_data->color = effect_color;
         render_data->clut = 0x7DCE;
         render_params = fading_sprite_entries;
         render_data->flags = (u16) (render_data->flags | 0x100);

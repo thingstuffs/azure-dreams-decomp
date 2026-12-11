@@ -17,7 +17,7 @@ void func_8002418C(void *object_ref, void *unused, void *state);
 #include "dungeon/effect/sprite/rising_entries.h"
 
 /* Creates and initializes an effect with a randomized offset from the source position. */
-void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source_pos)
+void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos)
 {
     s32 random_offset;
     SpriteFrameState *sprite;
@@ -29,7 +29,7 @@ void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source
     if (effect != 0) {
         effect->update_callback = &func_8002418C;
         sprite = effect->sprite;
-        *((s32 *)(NODE_BODY(effect))) = effect_param;
+        ((GrowingSparkBody *)NODE_BODY(effect))->owner = owner;
         color = 0x80;
         sprite->color.c.b = color;
         sprite->color.c.g = color;

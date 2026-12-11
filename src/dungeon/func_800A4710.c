@@ -109,7 +109,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                     entity->flags1C &= 0xFFBFFFFF;
                     if (entity_flags & 0x20000000) {
                         entity->flags14 = entity_flags | 0x400000;
-                        begin_actor_flagged_action(anim, position, sprite, (EntityRec *)entity);
+                        begin_actor_flagged_action(anim, position, sprite, entity);
                         return 0;
                     }
                     entity->flags14 = entity_flags & 0xFFBFFFFF;

@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
-#include "records/Rec_func_800243C4_arg1.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/screen.h"
 #include "engine/node.h"

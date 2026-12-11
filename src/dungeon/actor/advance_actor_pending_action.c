@@ -13,7 +13,7 @@ s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *actio
         return 0;
     }
     if (actor->flags14 & 0x20000000) {
-        begin_actor_flagged_action(actor_state, action, status, (EntityRec *)actor);
+        begin_actor_flagged_action(actor_state, action, status, actor);
         return 1;
     }
     if (!(actor->flags1C & 8)) {

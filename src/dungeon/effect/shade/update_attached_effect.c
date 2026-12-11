@@ -24,13 +24,13 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
     appearance->color.c.g = 0x28;
     appearance->color.c.r = 0x28;
     appearance->angle_z = appearance->angle_z + 0x190;
-    if (effect->channel_flags & 1) {
+    if (effect->unk_5A & 1) {
         appearance->color.c.r = 0x64;
     }
-    if (effect->channel_flags & 2) {
+    if (effect->unk_5A & 2) {
         appearance->color.c.g = 0x64;
     }
-    if (effect->channel_flags & 4) {
+    if (effect->unk_5A & 4) {
         appearance->color.c.b = 0x64;
     }
     if (appearance->scale_x < 0x1800U) {

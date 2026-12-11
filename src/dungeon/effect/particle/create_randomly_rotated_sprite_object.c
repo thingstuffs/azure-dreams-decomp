@@ -3,7 +3,6 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu.h"
 #include "common.h"
-#include "shared/dungeon_effect_state.h"
 #include "shared/object_node.h"
 #include "shared/audio_commands.h"
 /* Rotating sprites, vertical motion, ring rendering, and staged particle bursts and impacts. */
@@ -14,14 +13,14 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 #include "dungeon/data.h"
-void (*const dungeon_18b2800_entry)(B22_81893474_EffectState *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
+void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 #include "shared/object_flags.h"
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
 void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *aux) {
     s16 timer;
 
-    spin->spell->field_14++;
+    spin->spell->active_children++;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     if (spin->timer < 8) {
@@ -42,7 +41,7 @@ void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPo
 
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value)
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context, ObjectPosition *src_data, s16 state_value)
 {
     ObjectNodeHeader *obj;
     AcceleratingSpinSpriteBody *state;
@@ -80,12 +79,12 @@ void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, O
 /* Advance the accumulation step, update the target, and flag completion past the final step. */
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target)
 {
-    B22_81893474_EffectState *owner;
+    LaunchedProjectileSpellBody *owner;
     s32 total;
     s32 increment;
 
     owner = step_state->target;
-    owner->field_14 += 1;
+    owner->active_children += 1;
     step_state->update_count++;
 
     total = accumulator->z.v;
@@ -112,7 +111,7 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
 #endif
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
-void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, ObjectPosition *source_transform, s16 variant) {
+void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant) {
     ObjectPosition *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -146,10 +145,10 @@ void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, Objec
    /* Increment both counters and set completion flags when the count reaches its limit. */
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
     u16 incrementedCount;
-    B22_81893474_EffectState *linkedCounter;
+    LaunchedProjectileSpellBody *linkedCounter;
 
     linkedCounter = counter_state->linked_counter;
-    linkedCounter->field_14 = (u16) (linkedCounter->field_14 + 1);
+    linkedCounter->active_children = (u16) (linkedCounter->active_children + 1);
     incrementedCount = counter_state->frame + 1;
     counter_state->frame = incrementedCount;
     if ((s16) incrementedCount >= counter_state->frame_limit) {
@@ -304,7 +303,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
 }
 
 /* Creates an object with copied data, an adjusted field, and initialized arguments. */
-void *create_timed_transform_copy_effect(B22_81893474_EffectState *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta) {
+void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta) {
     ObjectNodeHeader *object;
     TimedTransformCopyEffectBody *body;
     ObjectPosition *data;
@@ -329,10 +328,10 @@ void *create_timed_transform_copy_effect(B22_81893474_EffectState *object_arg, O
    /* Advance the object counters, apply the initial frame offset, and flag completion. */
 void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context) {
     s16 frame;
-    B22_81893474_EffectState *object;
+    LaunchedProjectileSpellBody *object;
 
     object = state->counter_state;
-    object->field_14 = (u16) (object->field_14 + 1);
+    object->active_children = (u16) (object->active_children + 1);
     state->update_count = (u16) (state->update_count + 1);
     advance_sprite_animation_and_textures(update_context);
     frame = (s16) state->update_count;
@@ -351,10 +350,10 @@ void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPositi
  * status.
  */
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosition *source, SpriteFrameState *target) {
-    B22_81893474_EffectState *counter_state;
+    LaunchedProjectileSpellBody *counter_state;
 
     counter_state = entry->counter_state;
-    counter_state->field_14 = (u16) (counter_state->field_14 + 1);
+    counter_state->active_children = (u16) (counter_state->active_children + 1);
     source->z.w.i = (u16) (source->z.w.i - 4);
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
@@ -364,7 +363,7 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosi
 }
 
 /* Spawns a primary effect and eight randomly offset particles from the supplied data. */
-void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param) {
+void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *initial_data, s16 status_param) {
     SpriteFrameState *sprite;
     ObjectPosition *payload;
     ObjectNodeHeader *effect;
@@ -429,9 +428,9 @@ void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPositi
 #define map_flags scratch.map_flags
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
-void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
+void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
 {
-    B22_81893474_EffectState *state;
+    LaunchedProjectileSpellBody *state;
     ObjectPosition *motion;
     SpriteFrameState *part;
     ActorRecord *owner;
@@ -450,9 +449,9 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
 
     state = effect_state;
     motion = effect_motion;
-    state->timer.s++;
-    state_id = state->state;
-    owner = state->owner;
+    state->timer++;
+    state_id = state->spell.phase;
+    owner = state->spell.caster;
     part = color_part;
     switch (state_id) {
     case 0:
@@ -466,8 +465,8 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
                 origin->tile_x + dir_step_x[offset >> 1],
                 origin->tile_y + dir_step_y[offset >> 1], &result);
         }
-        state->timer.s = 0;
-        state->state++;
+        state->timer = 0;
+        state->spell.phase++;
         state->direction = (owner->facing >> 9) & 7;
         state->status = 0;
         part->color.word = 0x00808080;
@@ -492,7 +491,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->image & 0x80)) {
+        if (!(*state->spell.context & 0x80)) {
             break;
         }
         target_pos = &scratch.work;
@@ -535,14 +534,14 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             (target_z = target_pos->z.w.i) > 0x200 ||
             (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0 ||
             (increment_bounded_counter() << 16) == 0) {
-            state->state = 7;
+            state->spell.phase = 7;
         } else {
             if ((owner_data->flags | 0x2000) == 0) {
                 state->status = 2;
             } else {
                 state->status = 1;
             }
-            state->state++;
+            state->spell.phase++;
         }
         {
             s32 delta_x;
@@ -572,42 +571,42 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         create_randomly_rotated_sprite_object(state, motion, state->duration);
         create_randomly_rotated_sprite_object(state, motion, state->duration);
         create_randomly_rotated_sprite_object(state, motion, state->duration);
-        state->timer.s = 0;
+        state->timer = 0;
         break;
 
     case 2:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (state->timer.s < state->duration) {
+        if (state->timer < state->duration) {
             break;
         }
         create_vertical_acceleration_sprite(state, motion, 12);
-        state->timer.s = 0;
-        state->state++;
+        state->timer = 0;
+        state->spell.phase++;
         break;
 
     case 3:
-        if (state->timer.s < 8) {
+        if (state->timer < 8) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state->timer.s = 0;
-        state->state++;
+        state->timer = 0;
+        state->spell.phase++;
         break;
 
     case 4:
-        if (state->timer.s < 5) {
+        if (state->timer < 5) {
             break;
         }
         create_animated_sprite_burst(state, motion, 16);
         initialize_timed_motion_step(8, 36);
-        state->timer.s = 0;
-        state->state++;
+        state->timer = 0;
+        state->spell.phase++;
         break;
 
     case 5:
-        if (state->timer.s < 0x11) {
+        if (state->timer < 0x11) {
             break;
         }
         if (state->status != 0) {
@@ -619,7 +618,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             spawned_effect = create_actor_at_tile(state->status, state->x, state->y, state->z);
             func_80042640(spawned_effect, 51);
             variation = generate_random_value();
-            effect_id = state->id;
+            effect_id = state->spell.variant;
             strength = effect_id >> 1;
             strength += effect_id << 1;
             strength += variation & 3;
@@ -631,12 +630,12 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             spawned_effect->hp = clamped_strength;
             spawned_effect->max_hp = clamped_strength;
         }
-        state->timer.s = 0;
-        state->state++;
+        state->timer = 0;
+        state->spell.phase++;
         break;
 
     case 6:
-        if ((s16)state->field_14 != 0) {
+        if ((s16)state->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -647,11 +646,11 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
     case 7:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        if (state->timer.s >= state->duration) {
-            state->state = 6;
-            state->timer.s = 0;
+        if (state->timer >= state->duration) {
+            state->spell.phase = 6;
+            state->timer = 0;
         }
     }
 
-    state->field_14 = 0;
+    state->active_children = 0;
 }

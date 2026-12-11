@@ -1211,7 +1211,7 @@ typedef struct OwnerFollowingWork {
     u16 move_ticks;
     u16 anim_ticks;
     s16 entry_step;
-    u8 pad_36[2];
+    u16 spawn_angle; /* the angle its creator spawned it at */
     s16 max_index;
     s16 min_index;
     u8 pad_3C[0x14];
@@ -1405,39 +1405,15 @@ typedef struct {
     Copy8 third;
 } __attribute__((packed)) Copy32;
 
-typedef struct {
-    u8 pad0[8];
-    void *part8;
-    void *partC;
-    void *part10;
-} Object;
-
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 
 s32 draw_linked_model_chain(void *, s32, void *);
-
-typedef struct S_80025CE8_0 {
-    s16 unk_00;
-    u16 unk_02;
-    u8 pad_04[0x1C];
-    Object * unk_20;
-    u8 pad_24[0xC];
-    s16 unk_30;
-    u8 pad_32[0x4];
-    u16 unk_36;
-    s16 unk_38;
-    s16 unk_3A;
-} S_80025CE8_0;   /* entry in func_80025CE8 */
 
 typedef struct S_80025CE8_3_pre {
     void * unk_00;
     u8 pad_04[0x79CC];
 } S_80025CE8_3_pre;   /* the 0x79D0 bytes before alloc_page in func_80025CE8, addressed as alloc_page[-1] */
 
-typedef struct S_80025CE8_4 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_80025CE8_4;   /* cleanup in func_80025CE8 */
 
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
 s32 func_80025CE8(x, y, z, angle)
@@ -1446,20 +1422,20 @@ u16 y;
 u16 z;
 u16 angle;
 {
-    Object *objects[21];
+    ObjectNodeHeader *objects[21];
     Copy32 direction_offsets;
     u8 *table_page;
     u32 object_index;
-    Object **slot;
+    ObjectNodeHeader **slot;
     ObjectNodeHeader *new_object;
-    Object *cleanup_object;
-    Object *current_object;
+    ObjectNodeHeader *cleanup_object;
+    ObjectNodeHeader *current_object;
     ObjectPosition *position;
     SpriteFrameState *render;
     s32 x_offset;
     u16 y_offset;
-    S_80025CE8_0 *data_entry;
-    S_80025CE8_0 *data_entry_2;
+    OwnerFollowingWork *data_entry;
+    OffsetPair *data_entry_2;
 
     s32 slot_offset;
 
@@ -1483,23 +1459,23 @@ u16 angle;
         } else {
             alloc_parent = (uptr)&scene_object_list_anchor;
         }
-        new_object = allocate_list_node(0x12, (Object *)alloc_parent);
+        new_object = allocate_list_node(0x12, (ObjectNodeHeader *)alloc_parent);
         index_offset = ((s32)(s16)object_index) << 2;
-        slot = (Object **)((uptr)index_offset + (uptr)objects);
+        slot = (ObjectNodeHeader **)((uptr)index_offset + (uptr)objects);
         *slot = new_object;
         if (new_object != 0) {
             color = 0x800000;
             new_object->update_callback = update_owner_following_effect;
             color |= 0x8080;
-            data_entry_2 = (S_80025CE8_0 *)((u8 *)&direction_offsets + ((angle >> 7) & 0x1C));
-            x_offset = data_entry_2->unk_00;
-            position = (*slot)->part8;
+            data_entry_2 = (OffsetPair *)((u8 *)&direction_offsets + ((angle >> 7) & 0x1C));
+            x_offset = data_entry_2->x;
+            position = (*slot)->position;
             position->x.w.i = x + (x_offset << 7);
-            y_offset = data_entry_2->unk_02;
+            y_offset = data_entry_2->y;
             position->z.w.i = z - 0x90;
             position->y.w.i = y + (((s32)y_offset << 16) >> 9);
 
-            render = (*slot)->partC;
+            render = (*slot)->sprite;
             asset_offset = (s32)(s16)object_index * 0x10;
             render->angle_z = angle - 0x400;
             render->angle_x = 0x400;
@@ -1517,7 +1493,7 @@ u16 angle;
             current_object = *slot;
             data_entry = NODE_BODY(current_object);
             if ((s16)object_index != 0) {
-                data_entry->unk_20 = objects[0];
+                data_entry->owner = objects[0];
             } else {
                 alloc_page = (u8 *)&D_80028630 + 0x79D0;
                 ((S_80025CE8_3_pre *)alloc_page)[-1].unk_00 = position;
@@ -1525,10 +1501,10 @@ u16 angle;
             render->scale_y = 0;
             render->scale_x = 0;
             render->offset_x = 0;
-            data_entry->unk_30 = 0x3C;
-            data_entry->unk_36 = angle;
-            data_entry->unk_3A = 0;
-            data_entry->unk_38 = 0xF;
+            data_entry->move_ticks = 0x3C;
+            data_entry->spawn_angle = angle;
+            data_entry->min_index = 0;
+            data_entry->max_index = 0xF;
         } else {
             failure_index = object_index - 1;
             failure_test = failure_index << 16;
@@ -1543,13 +1519,13 @@ u16 angle;
                     slot_offset >>= 14;
                     alloc_page = (u8 *)((uptr)slot_offset + (uptr)objects);
                     alloc_parent = predecessor_test;
-                    cleanup_object = *(Object **)alloc_page;
-                    cleanup_flags = ((S_80025CE8_4 *)cleanup_object)->unk_1E;
+                    cleanup_object = *(ObjectNodeHeader **)alloc_page;
+                    cleanup_flags = cleanup_object->flags;
                     flag_work = object_flag_block.flags;
                     flag_work |= 0x8000;
                     object_flag_block.flags = flag_work;
                     cleanup_flags |= 0x8000;
-                    ((S_80025CE8_4 *)cleanup_object)->unk_1E = cleanup_flags;
+                    cleanup_object->flags = cleanup_flags;
                 } while ((s32)alloc_parent >= 0);
             }
             return 0;

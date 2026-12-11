@@ -13,7 +13,7 @@ typedef struct OrbitBurstSpell {
     s16 direction;
     s16 timer;
     s16 duration;
-    s16 age;
+    u16 age;
     s16 busy;
     ObjectNodeHeader *core;
     ObjectNodeHeader *orbs[32];

@@ -136,8 +136,19 @@ typedef struct LinkedEffectControllerBody {
 
 
 
-struct S_81976850_0;
-void follow_source_then_seek_target(struct S_81976850_0 *effect, ObjectPosition *motion, SpriteFrameState *visual);
+/* Body of the sprite create_random_angle_sprite_effect spawns (its update is follow_source_then_seek_target): the node
+ * it follows, the node whose position it seeks, the context word whose bit 0x80 starts the seek, its phase, the
+ * frames left in the seek and the updates done. */
+typedef struct FollowSeekSpriteBody {
+    struct ObjectNodeHeader *source_node;
+    struct ObjectNodeHeader *target_node;
+    u16 *spell_context;
+    u16 phase;
+    s16 frames_left;
+    u16 updates;
+} FollowSeekSpriteBody;
+
+void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Work passed to the target-tint sequence. The elapsed counter advances on
@@ -257,6 +268,20 @@ typedef struct StripScreenPoint {
     u16 x;
     s16 y;
 } StripScreenPoint __attribute__((packed));
+
+/* Body of the shaded rotating vertex strip (create_particle_burst_effect's node): a word copied from the
+ * creator's source, the strip's shade type, index and step, and three parallel 30-entry tables, one radius,
+ * angle and height per strip point (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5
+ * and 6). */
+typedef struct ShadedVertexStripRecord {
+    s32 unk_00;
+    s16 type;
+    s16 index;
+    s16 add;
+    s16 radius[30];
+    s16 angle[30];
+    s16 height[30];
+} ShadedVertexStripRecord;
 
 /* Per-update attachment, clipping and directional step work. */
 typedef struct TravelingStripWorkspace {

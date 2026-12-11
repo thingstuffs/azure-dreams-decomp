@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_800287A4.h"
-#include "records/Rec_D_80083160.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"

@@ -47,7 +47,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
     s32 spawn_index;
     u16 age;
     u16 lifetime;
-    ColorEffectSource *parent;
+    ObjectNodeHeader *parent;
     S_7FFE89B0_4 *particle_state;
     S_7FFE89B0_3 *particle;
 

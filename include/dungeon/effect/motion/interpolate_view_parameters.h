@@ -16,7 +16,6 @@ struct SpriteFrameState;
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_80024600_arg1.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"

@@ -79,7 +79,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
         if (object->flags14 & 0x20000000) {
             object->flags1C |= 0x10000;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
-                                       NODE_HEADER(object)->sprite, (EntityRec *)object);
+                                       NODE_HEADER(object)->sprite, object);
             return;
         }
     }

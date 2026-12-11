@@ -10,7 +10,6 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_func_800247B8_arg0.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
 #include "sdk/libc.h"
@@ -42,7 +41,6 @@ typedef struct Row_81922998_S_80024198_6 {
 } Row_81922998_S_80024198_6;
 
 /* Projects a shaded quad and adds it to the ordering table when visible. */
-typedef struct Row_81922E70_GapNode { u8 pad[8]; ObjectPosition *position; SpriteFrameState *appearance; } Row_81922E70_GapNode;
 
 /* Apply the renderer to each node in the linked object chain. */
 typedef struct {
@@ -98,10 +96,6 @@ typedef struct Row_81922FB8_S_800247B8_0 {
 /* Creates an effect at the supplied position with randomized color and radial offsets. */
 
 /* Update effect values and flags, then mark the object when its countdown expires. */
-typedef struct {
-    u8 bytes[12];
-} Row_819232EC_U12;
-
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * update_effect_values_and_expire, which counts ticks_left down to removal. */
@@ -184,7 +178,7 @@ extern s32 D_80024670[];
 extern s32 D_800246C4[];
 
 extern M2C_UNK D_800249FC;
-extern M2C_UNK positioned_effect_sprite_commands_template;
+extern SpritePartTexture positioned_effect_sprite_commands_template;
 
 extern u8 D_80024C0C[16];
 #include "dungeon/data.h"

@@ -55,9 +55,6 @@ typedef struct S_func_800B1364_11 {
     u8 unk_01;
 } S_func_800B1364_11;
 
-typedef struct S_func_800B1364_15 {
-    s32 unk_00;
-} S_func_800B1364_15;
 
 
 #include "engine/graphics.h"
@@ -274,7 +271,7 @@ void advance_item_interaction_and_save_creature(
         clear_item_slot(&held_item_record);
         {
             void *callback = handle_player_input;
-            event_flags = ((S_func_800B1364_15 *)&dungeon_floor_flags)->unk_00 & 0xFFDFFFFF;
+            event_flags = dungeon_floor_flags & 0xFFDFFFFF;
             action->actor.unk_8C.address = callback;
             (*&dungeon_floor_flags) = event_flags;
         }

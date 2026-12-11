@@ -7,7 +7,6 @@
 #include "shared/dungeon_status.h"
 
 #include "common.h"
-#include "records/Rec_func_800D4BD4_arg1.h"
 
 typedef s32 M2C_UNK;
 
@@ -16,6 +15,7 @@ typedef s32 M2C_UNK;
 
 /* Creates a colored effect at the source position and optionally plays a sound. */
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/particle.h"
 
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id)
 {
@@ -25,7 +25,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
     s32 packed_color;
     SpriteFrameState *render_flags;
     SpriteFrameState *render_data;
-    Rec_func_800D4BD4_arg1 *effect_data;
+    TimedParticleEmitter *effect_data;
     void *sprite_data;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
@@ -33,9 +33,9 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
     effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
-        effect_data->unk_24 = source;
+        effect_data->anchor = source;
         effect->update_callback = &emit_particles_until_expired;
-        effect_data->unk_1E = 0x1E;
+        effect_data->lifetime = 0x1E;
         render_flags = effect->sprite;
         render_flags->tpage_abr = 0x20;
         render_flags->flags = (u16) (render_flags->flags | 0xC);
@@ -51,7 +51,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
         render_data->scale_y = ONE;
         render_data->scale_x = ONE;
         render_data->color.word = packed_color;
-        effect_data->unk_0C = packed_color;
+        effect_data->color = packed_color;
         render_data->clut = 0x7DCE;
         sprite_data = fading_sprite_entries;
         render_data->flags = (u16) (render_data->flags | 0x100);

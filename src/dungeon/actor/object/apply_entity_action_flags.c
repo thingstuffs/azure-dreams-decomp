@@ -115,7 +115,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
         func_8003E188(0x2E, 0);
         if (object->flags14 & 0x20000000) {
             begin_actor_flagged_action(object, NODE_HEADER(object)->position, NODE_HEADER(object)->sprite,
-                (EntityRec *)object);
+                object);
             return;
         }
         reset_actor_animation_state(object);

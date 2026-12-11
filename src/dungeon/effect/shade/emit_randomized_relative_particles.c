@@ -4,18 +4,18 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800D4BD4_arg1.h"
 #include "shared/dungeon_moving_views.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/particle.h"
 
 
 
 
 
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
-void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 spawn_context) {
+void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     s32 particle_index;
     u16 tick_or_offset;
     u16 life_left;
@@ -27,15 +27,15 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
     ObjectNodeHeader *particle;
     FadingMotionParticleBody *particle_state;
 
-    parent = emitter->unk_24;
+    parent = emitter->anchor;
     position->x.w.i = (s16) (parent->position->x.w.i
-        + emitter->unk_3C);
+        + emitter->offset_x);
     position->y.w.i = (s16) (parent->position->y.w.i
-        + emitter->unk_3E);
+        + emitter->offset_y);
     position->z.w.i = (s16) (parent->position->z.w.i
-        + emitter->unk_40);
-    tick_or_offset = emitter->unk_16 + 1;
-    emitter->unk_16 = tick_or_offset;
+        + emitter->offset_z);
+    tick_or_offset = emitter->age + 1;
+    emitter->age = tick_or_offset;
     if ((s16) tick_or_offset < 0x14) {
         particle_index = 0;
         particle_size = 0x20;
@@ -64,8 +64,8 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
             particle_index += 1;
         } while (particle_index < 4);
     }
-    life_left = emitter->unk_1E - 1;
-    emitter->unk_1E = life_left;
+    life_left = emitter->lifetime - 1;
+    emitter->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(emitter)->flags = (u16) (NODE_HEADER(emitter)->flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

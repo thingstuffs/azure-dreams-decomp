@@ -10,7 +10,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-#include "records/Rec_func_800243B8_arg0.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"

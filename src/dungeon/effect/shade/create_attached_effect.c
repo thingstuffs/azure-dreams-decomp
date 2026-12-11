@@ -3,24 +3,21 @@
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_func_800247B8_arg0.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/sprite/project_and_queue_shaded_quad.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
 #define UNALIGNED32(expr) (expr)
 
-typedef struct {
-    u8 bytes[12];
-} Block12;
 
 
-extern Block12 attached_effect_sprite_source;
+extern SpritePartTexture attached_effect_sprite_source;
 
 
 /* Creates an effect linked to the owner with an offset position and initialized render data. */
-void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
+void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
@@ -30,16 +27,16 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unuse
     effect = allocate_flagged_object_node(0x12);
     effect_state = NODE_BODY(effect);
     if (effect != 0) {
-        effect_state->channel_flags = 0x78;
+        effect_state->unk_5A = 0x78;
         effect_state->unk_5C = 0x78;
-        effect_state->target = owner->unk_88;
+        effect_state->target = owner->target;
         effect->update_callback = update_attached_effect;
         register_node(effect, project_sprite_chain);
         render_data = effect->sprite;
         render_data->tpage_abr = 0x60;
         render_data->depth_bias = 0;
         render_data->flags = render_data->flags | 0xC;
-        source_position = NODE_HEADER(owner->unk_88)->position;
+        source_position = NODE_HEADER(owner->target)->position;
         position = effect->position;
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;
@@ -50,7 +47,7 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unuse
         render_data->color.c.r = 0x80;
         render_data->scale_y = 0;
         render_data->scale_x = 0;
-        (*(Block12 *)&effect_state->part) = attached_effect_sprite_source;
+        effect_state->part = attached_effect_sprite_source;
         render_data->source = &effect_state->part;
     }
 }

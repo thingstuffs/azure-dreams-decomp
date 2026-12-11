@@ -588,7 +588,7 @@ void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, Obj
 }
 
 /* Per-frame update for the four-phase spark effect: drift, tint ramp, hold, then flag itself for removal once its animation ends. */
-void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosition *motion, SpriteFrameState *gfx) {
+void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *gfx) {
     s32 variant_index;
     s16 fade;
     s16 next_tick;
@@ -609,21 +609,21 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
     s32 variant;
     s32 tick;
     u16 phase_value;
-    B28_818B78E8_S818B78E8_Child *child;
+    ReachableTileTravelBody *owner;
 
-    child = obj->child;
-    child->field14 = (u16) (child->field14 + 1);
-    tick = obj->field12;
+    owner = obj->owner;
+    owner->active_children = (u16) (owner->active_children + 1);
+    tick = obj->variant;
     next_tick = tick + 1;
-    obj->field10 = (u16) (obj->field10 + 1);
-    obj->field12 = (u16) next_tick;
+    obj->elapsed_ticks = (u16) (obj->elapsed_ticks + 1);
+    obj->variant = (u16) next_tick;
     shifted = next_tick << 0x10;
     variant = shifted >> 0x10;
     variant %= 7;
     variant_index = variant + 1;
     advance_sprite_animation_and_textures(gfx);
     gfx->angle_z = (u16) (gfx->angle_z + 0x300);
-    phase = obj->state;
+    phase = obj->phase;
     switch (phase) {
     case 0:
         vec_x10 = motion->velocity_y.v;
@@ -631,12 +631,12 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
         motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v + vec_x10);
         motion->z.v = (s32) (motion->z.v + vec_x14);
-        elapsed = (s16) obj->field10;
-        limit = obj->field14;
+        elapsed = (s16) obj->elapsed_ticks;
+        limit = obj->duration;
         if (elapsed >= limit) {
-            phase_value = (u16) obj->state;
-            obj->field10 = 0U;
-            obj->state = (s16) (phase_value + 1);
+            phase_value = (u16) obj->phase;
+            obj->elapsed_ticks = 0U;
+            obj->phase = (s16) (phase_value + 1);
         }
         break;
 
@@ -651,22 +651,22 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
         half_variant = variant_s16 / 2;
         red >>= 2;
         red <<= 7;
-        fade_offset = ((s16) obj->field10 * 8) - 0x80;
+        fade_offset = ((s16) obj->elapsed_ticks * 8) - 0x80;
 
         red -= fade_offset;
         gfx->color.c.r = (s8) red;
-        gfx->color.c.g = (s8) (((s32) (((s16) half_variant - (((s32) ((s16) half_variant + ((u32) (half_variant << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) - (s16) (((s16) obj->field10 * 8) - 0x80));
-        gfx->color.c.b = (s8) (((s32) ((variant_s16 - (half_variant * 2)) << 0x10) >> 9) - (s16) (((s16) obj->field10 * 8) - 0x80));
-        elapsed_now = obj->field10;
+        gfx->color.c.g = (s8) (((s32) (((s16) half_variant - (((s32) ((s16) half_variant + ((u32) (half_variant << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) - (s16) (((s16) obj->elapsed_ticks * 8) - 0x80));
+        gfx->color.c.b = (s8) (((s32) ((variant_s16 - (half_variant * 2)) << 0x10) >> 9) - (s16) (((s16) obj->elapsed_ticks * 8) - 0x80));
+        elapsed_now = obj->elapsed_ticks;
 
         fade = (0x19 - elapsed_now) << 8;
         gfx->scale_y = fade;
         gfx->scale_x = fade;
-        if ((s16) obj->field10 >= 0x10) {
+        if ((s16) obj->elapsed_ticks >= 0x10) {
             create_randomized_radial_band_effect((void *)obj, motion);
-            phase_value = (u16) obj->state;
-            obj->field10 = 0U;
-            obj->state = (s16) (phase_value + 1);
+            phase_value = (u16) obj->phase;
+            obj->elapsed_ticks = 0U;
+            obj->phase = (s16) (phase_value + 1);
         }
         break;
 
@@ -681,10 +681,10 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
         blue_component = (s32) ((variant_s16 - (half_variant_b * 2)) << 0x10) >> 9;
         gfx->color.c.g = (s8) ((s32) (((s16) half_variant_b - (((s32) ((s16) half_variant_b + ((u32) (half_variant_b << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9);
         gfx->color.c.b = (s8) blue_component;
-        if ((s16) obj->field10 >= 0x20) {
-            phase_value = (u16) obj->state;
-            obj->field10 = 0U;
-            obj->state = (s16) (phase_value + 1);
+        if ((s16) obj->elapsed_ticks >= 0x20) {
+            phase_value = (u16) obj->phase;
+            obj->elapsed_ticks = 0U;
+            obj->phase = (s16) (phase_value + 1);
         }
         break;
 
@@ -715,7 +715,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
     void *model;
     void *update_handler;
     SpriteFrameState *render;
-    B28_818B7BD0_S_818B7BD0_1 *part;
+    SevenColorSparkBody *part;
     ObjectNodeHeader *obj;
     ObjectPosition *dst;
 
@@ -724,14 +724,14 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         update_handler = update_seven_color_spark_effect;
         part = NODE_BODY(obj);
         obj->update_callback = update_handler;
-        part->unk_00 = owner;
-        part->unk_0E = 0;
-        part->unk_10 = 0;
+        part->owner = owner;
+        part->phase = 0;
+        part->elapsed_ticks = 0;
         roll = rand();
         model = &seven_color_sprite_data;
-        part->unk_12 = (s16)(roll % 7);
-        part->unk_14 = owner->travel_ticks;
-        part->unk_18 = (s32) owner->target;
+        part->variant = (s16)(roll % 7);
+        part->duration = owner->travel_ticks;
+        part->target = owner->target;
         render = obj->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;

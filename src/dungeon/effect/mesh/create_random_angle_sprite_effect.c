@@ -5,34 +5,26 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-typedef struct S_81976BC0_1 {
-    ObjectNodeHeader *unk_00;
-    void * unk_04;
-    s32 unk_08;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-} S_81976BC0_1;   /* fields in create_random_angle_sprite_effect */
 
 
 /* Create an object and initialize its fields and randomized child state. */
-void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, s32 field_value)
+void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spell_context)
 {
     s32 random_value;
     SpriteFrameState *child;
     ObjectNodeHeader *object;
-    S_81976BC0_1 *fields;
+    FollowSeekSpriteBody *fields;
 
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = D_80024050;
         fields = NODE_BODY(object);
-        fields->unk_0C = 0;
-        fields->unk_0E = 0;
-        fields->unk_10 = 0;
-        fields->unk_00 = object_value;
-        fields->unk_04 = ((&scene_object_list_anchor));
-        fields->unk_08 = field_value;
+        fields->phase = 0;
+        fields->frames_left = 0;
+        fields->updates = 0;
+        fields->source_node = object_value;
+        fields->target_node = &scene_object_list_anchor;
+        fields->spell_context = spell_context;
         child = object->sprite;
         child->source = random_angle_sprite_sources[0];
         child->color.c.b = 0x40;

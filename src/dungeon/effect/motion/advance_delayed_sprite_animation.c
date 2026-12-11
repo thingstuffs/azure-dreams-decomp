@@ -10,8 +10,7 @@
 #include "dungeon/effect/spell_effect.h"
 
 /* Advance a timed two-state action and propagate target status flags. */
-void advance_delayed_sprite_animation(void *state_data_arg, ObjectPosition *unused, SpriteFrameState *target) {
-    DelayedSpellSprite *state_data = (DelayedSpellSprite *)state_data_arg;
+void advance_delayed_sprite_animation(DelayedSpellSprite *state_data, ObjectPosition *unused, SpriteFrameState *target) {
     s16 state;
     u16 timer;
     u16 ticks_left;
@@ -28,7 +27,7 @@ void advance_delayed_sprite_animation(void *state_data_arg, ObjectPosition *unus
         ticks_left = state_data->delay - 1;
         state_data->delay = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
-            register_node(state_data_arg - 0x20, project_sprite_chain);
+            register_node(NODE_HEADER(state_data), project_sprite_chain);
             old_state = state_data->phase;
             interval = state_data->interval;
             state_data->delay = interval;

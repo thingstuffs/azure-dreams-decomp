@@ -6,9 +6,10 @@
 
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "shared/entity.h"
+#include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 
 /* Advance and damp motion, flagging completion when the timer expires or motion slows. */
-void advance_damped_motion(void *actor, ObjectPosition *motion) {
+void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     s32 x_velocity;
     s32 y_velocity;
     s32 speed;
@@ -24,9 +25,9 @@ void advance_damped_motion(void *actor, ObjectPosition *motion) {
     motion->velocity_x.v = x_velocity - ((x_velocity >> 3) + (x_velocity >> 4));
     motion->velocity_y.v = y_velocity - ((y_velocity >> 3) + (y_velocity >> 4));
 
-    timer = *(u16 *)((u8 *)actor + 0x30) - 1;
+    timer = spark->ticks_left - 1;
     counter = sprite_effect_update_count + 1;
-    ((u16 *)actor)[24] = timer;
+    spark->ticks_left = timer;
     sprite_effect_update_count = counter;
 
     if ((s16)timer > 0) {
@@ -39,6 +40,6 @@ void advance_damped_motion(void *actor, ObjectPosition *motion) {
         }
     }
 
-    NODE_HEADER(actor)->flags |= NODE_REMOVE;
+    NODE_HEADER(spark)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

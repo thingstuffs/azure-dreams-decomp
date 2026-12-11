@@ -203,7 +203,7 @@ typedef struct TransitionParticlePayload {
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
  */
 void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive) {
-    u16 ticks_left = (u16)particle->lifetime;
+    u16 ticks_left = particle->lifetime;
 
     parent_effect_update_flag = 1;
     ticks_left -= 1;

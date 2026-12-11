@@ -25,22 +25,13 @@ typedef struct S_81977B40_1 {
 
 
 
-typedef struct S_81977B40_2 {
-    s32 unk_00;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A[30];
-    s16 unk_46[30];
-    s16 unk_82[30];
-} S_81977B40_2;   /* object data in create_particle_burst_effect */
 
 /* Creates an object with 30 randomized entries spread across six angular directions. */
 void create_particle_burst_effect(void *source_data)
 {
     s32 entry_index;
     ObjectNodeHeader *object;
-    S_81977B40_2 *data;
+    ShadedVertexStripRecord *data;
 
     object = allocate_list_node(0x212, &scene_object_list_anchor.next);
     entry_index = 0;
@@ -48,13 +39,13 @@ void create_particle_burst_effect(void *source_data)
         object->update_callback = D_800251E8;
         data = NODE_BODY(object);
         data->unk_00 = ((S_81977B40_1 *)source_data)->unk_20;
-        data->unk_04 = 0;
-        data->unk_06 = 0;
-        data->unk_08 = 0;
+        data->type = 0;
+        data->index = 0;
+        data->add = 0;
         do {
-            data->unk_0A[entry_index] = 0;
-            data->unk_46[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;
-            data->unk_82[entry_index] = (rand() % 9) - 4;
+            data->radius[entry_index] = 0;
+            data->angle[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;
+            data->height[entry_index] = (rand() % 9) - 4;
             entry_index++;
         } while (entry_index < 0x1E);
         register_node(object, D_80024D84);

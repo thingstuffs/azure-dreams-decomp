@@ -122,6 +122,18 @@ typedef struct FacingTravelSpell {
 
 void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initial_data);
 
+/* Body of the phase-coloured orbiting spark create_phase_colored_effect spawns (its update is
+ * update_orbital_motion_effect): the travel spell whose child count the update raises each tick, the updates
+ * done and its lifetime, its height wave, the orbit's scale and its angle. */
+typedef struct PhaseColoredOrbitBody {
+    FacingTravelSpell *owner;
+    u16 elapsed_ticks;
+    s16 lifetime;
+    s16 wave_offset;
+    s16 orbit_scale;
+    u16 angle;
+} PhaseColoredOrbitBody;
+
 /* The moving child cycles its colors, shrinks, then emits the next effect. */
 typedef struct ColorCyclingShrinkEffect {
     FacingTravelSpell *owner;
@@ -171,6 +183,12 @@ typedef struct SpiralEffectController {
     s16 cell_x;
     s16 cell_y;
 } SpiralEffectController;
+
+/* Body of the growing spark create_random_offset_sprite_effect spawns beside the expanding spiral: the spiral
+ * controller whose active count the spark's update raises each tick. */
+typedef struct GrowingSparkBody {
+    SpiralEffectController *owner;
+} GrowingSparkBody;
 
 /* Starting point and progression shared by the spiral's two update phases. */
 typedef struct ExpandingSpiralBody {
@@ -371,7 +389,7 @@ void update_tiled_fade_effect(struct ParticleCleanupEffectBody *effect, ObjectPo
 void expire_effect_at_unit_scale(struct ParticleCleanupEffectBody *state_data, ObjectPosition *unused, SpriteFrameState *scale_data);
 
 void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
-void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source_pos);
+void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos);
 void *spawn_ring_sparks(s16 x, s16 y, s16 z);
 
 /* Body of the node installed by create_radial_effect_controller. */

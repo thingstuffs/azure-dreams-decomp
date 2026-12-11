@@ -7,7 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_D_80083160.h"
 #include "engine/graphics.h"
 #include "dungeon/item/message.h"
 #include "dungeon/item/state.h"
@@ -105,7 +104,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
             familiar = (ActorRecord *)((ActorRecord *)message_text)->unk_AC.address;
             if ((familiar->flags14 & slot_value) != 0) {
                 begin_actor_flagged_action(familiar, NODE_HEADER(familiar)->position,
-                    NODE_HEADER(familiar)->sprite, (EntityRec *)familiar);
+                    NODE_HEADER(familiar)->sprite, familiar);
             }
             object_index_m++;
             message_text += 4;

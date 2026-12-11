@@ -13,18 +13,13 @@ typedef void (*Callback)(s32, void *, void *, void *);
 
    /* global_page->table[0] in transform_sprite_parts_to_quads */
 
-typedef struct S_800D07C8_4 {
-    u8 unk_00;
-} S_800D07C8_4;
-
-   /* table[0] in transform_sprite_parts_to_quads */
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
 void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     u8 *part_uv;
-    u8 *part;
+    SpritePartCommand *part;
     POLY_GT4 *packet;
     s16 vertex_x;
     s16 vertex_y;
@@ -70,16 +65,16 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
     SetTransMatrix(&scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
 
-    part = *(u8 * *)&sprite->source;
+    part = (SpritePartCommand *)sprite->source;
     scratch->sprite_flags = sprite->flags;
     for (;;) {
-        part_uv = part + 8;
-        if (!(((S_800D07C8_4 *)part)->unk_00 & 0x20)) {
+        part_uv = &part->data.texture.u0;
+        if (!(part->flags & 0x20)) {
             scratch->uv_u_start = (*(part_uv + 0));
             scratch->uv_v_start = (*(part_uv + 1));
             scratch->uv_u_extent = (*(part_uv + 2));
             scratch->uv_v_extent = (*(part_uv + 3));
-            if ((((S_800D07C8_4 *)part)->unk_00 ^ scratch->sprite_flags) & 1) {
+            if ((part->flags ^ scratch->sprite_flags) & 1) {
                 vertex_x = (0 - (s8)(*(part_uv + -6))) - scratch->extent_x;
                 scratch->vertices[2].vx = vertex_x;
                 scratch->vertices[0].vx = vertex_x;
@@ -94,7 +89,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                 scratch->vertices[3].vx = vertex_x;
                 scratch->vertices[1].vx = vertex_x;
             }
-            if ((((S_800D07C8_4 *)part)->unk_00 ^ scratch->sprite_flags) & 2) {
+            if ((part->flags ^ scratch->sprite_flags) & 2) {
                 vertex_y = (0 - (s8)(*(part_uv + -5))) - scratch->extent_y;
                 scratch->vertices[1].vy = vertex_y;
                 scratch->vertices[0].vy = vertex_y;
@@ -227,8 +222,8 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
             }
         }
 
-        if ((s8)((S_800D07C8_4 *)part)->unk_00 >= 0) {
-            part += 0xC;
+        if ((s8)part->flags >= 0) {
+            part++;
         } else {
             break;
         }

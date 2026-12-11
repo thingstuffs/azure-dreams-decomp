@@ -132,7 +132,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     actor_flags = actor->flags14;
     if (actor_flags & 0x20000000) {
         actor->flags14 = actor_flags | 0x400000;
-        begin_actor_flagged_action(state, unused_context, visual, (EntityRec *)actor);
+        begin_actor_flagged_action(state, unused_context, visual, actor);
         return 0;
     }
 

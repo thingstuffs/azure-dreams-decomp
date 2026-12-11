@@ -4,15 +4,15 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_func_800D4BD4_arg1.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/particle.h"
 #include "engine/node.h"
 #include "slus.h"
 
 
 /* Initialize object state and rendering data from the source and position. */
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4BD4_arg1 *source, ObjectPosition *position, s32 unused_spawn_context)
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *source, ObjectPosition *position, s32 unused_spawn_context)
 {
     SpriteFrameState *render_config;
     SpriteFrameState *render_data;
@@ -34,8 +34,8 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4B
     render_data = object->sprite;
     render_data->scale_y = 0x800;
     render_data->scale_x = 0x800;
-    state->color.word = source->unk_0C;
-    source_value = source->unk_0C;
+    state->color.word = source->color;
+    source_value = source->color;
     flags = render_data->flags;
     render_data->clut = 0x7DCF;
     flags |= 0x100;

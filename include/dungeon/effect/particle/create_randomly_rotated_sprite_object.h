@@ -1,7 +1,7 @@
 #ifndef DUNGEON_OVL_18B2800_H
 #define DUNGEON_OVL_18B2800_H
-struct B22_81893474_EffectState;
 #include "common.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
@@ -16,6 +16,22 @@ struct B22_81893474_EffectState;
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+
+/* Body of the launched projectile spell (the module entry update_launched_projectile_effect): the spell header,
+ * its direction, the updates counted in a phase and the phase's length, the child sprites alive (each child's
+ * update raises it every tick), the target point and a status byte. */
+typedef struct LaunchedProjectileSpellBody {
+    SpellEffectHeader spell;
+    u16 unk_0C;
+    s16 direction;
+    s16 timer;
+    s16 duration;
+    u16 active_children;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 status;
+} LaunchedProjectileSpellBody;
 
 /* Target coordinates passed to terrain helpers; the original work area is
  * sixteen bytes, followed by the independent orientation probe and flags. */
@@ -32,17 +48,17 @@ typedef struct B22_81893474_Scratch {
     u16 map_flags;
 } B22_81893474_Scratch;
 typedef struct AnimatedSpriteBurstBody {
-    struct B22_81893474_EffectState *counter_state;
+    LaunchedProjectileSpellBody *counter_state;
     u16 update_count;
     s16 update_limit;
 } AnimatedSpriteBurstBody;
 typedef struct VerticalAccelerationSpriteBody {
-    struct B22_81893474_EffectState *target;
+    LaunchedProjectileSpellBody *target;
     s16 update_count;
     s16 update_limit;
 } VerticalAccelerationSpriteBody;
 typedef struct TimedTransformCopyEffectBody {
-    struct B22_81893474_EffectState *linked_counter;
+    LaunchedProjectileSpellBody *linked_counter;
     s16 frame;
     s16 frame_limit;
 } TimedTransformCopyEffectBody;
@@ -64,21 +80,21 @@ typedef struct B22_81892C5C_S_81892C5C_4 {
  * advances, and the updates counted against the limit at which it is removed. */
 typedef struct AcceleratingSpinSpriteBody {
     u8 pad_00[0xC];
-    struct B22_81893474_EffectState *spell;
+    LaunchedProjectileSpellBody *spell;
     s16 timer;
     s16 limit;
 } AcceleratingSpinSpriteBody;
 void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *aux);
-void *create_randomly_rotated_sprite_object(struct B22_81893474_EffectState *context, ObjectPosition *src_data, s16 state_value);
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context, ObjectPosition *src_data, s16 state_value);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target);
-void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, ObjectPosition *source_transform, s16 variant);
+void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center);
-void *create_timed_transform_copy_effect(struct B22_81893474_EffectState *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);
+void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);
 void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context);
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosition *source, SpriteFrameState *target);
-void create_animated_sprite_burst(struct B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param);
-void update_launched_projectile_effect(struct B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
+void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *initial_data, s16 status_param);
+void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 extern s32 generate_random_value(void);
 extern void func_80042640(void *, s32);

@@ -7,20 +7,6 @@
 #include "slus.h"
 #include "dungeon/effect/sprite.h"
 
-typedef struct S_818BD3B0_0 {
-    struct S_818BD3B0_1 * owner; /* 0x00 */
-    u16 elapsed_ticks; /* 0x04 */
-    s16 lifetime; /* 0x06 */
-    s16 wave_offset; /* 0x08 */
-    s16 orbit_scale; /* 0x0A */
-    u16 angle; /* 0x0C */
-} S_818BD3B0_0;   /* arg0 in update_orbital_motion_effect */
-
-typedef struct S_818BD3B0_1 {
-    u8 pad_00[0x14];
-    u16 ticks; /* 0x14 */
-} S_818BD3B0_1;
-
 typedef struct S_818BD3B0_2 {
     s32 x; /* 0x00 */
     s32 y; /* 0x04 */
@@ -33,15 +19,15 @@ typedef struct S_818BD3B0_2 {
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Advance orbital motion, expire it at its duration, and update the object. */
-void update_orbital_motion_effect(S_818BD3B0_0 *motion, S_818BD3B0_2 *position, SpriteFrameState *object) {
+void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, S_818BD3B0_2 *position, SpriteFrameState *object) {
     s16 angle;
     s32 radius_product;
     s32 height_offset;
     u16 tick;
-    S_818BD3B0_1 *owner;
+    FacingTravelSpell *owner;
 
     owner = motion->owner;
-    owner->ticks = (u16) (owner->ticks + 1);
+    owner->active_child_count = (u16) (owner->active_child_count + 1);
     tick = motion->elapsed_ticks + 1;
     motion->elapsed_ticks = tick;
     if (motion->lifetime < (s16) tick) {

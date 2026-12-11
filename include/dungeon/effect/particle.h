@@ -263,7 +263,7 @@ typedef struct ShortLivedRedSparkBody {
     u8 pad_00[0x14];
     s16 unk_14;
     u8 pad_16[0x1C];
-    s16 ticks_remaining;
+    u16 ticks_remaining;
     s16 total_ticks;
     u8 pad_36[0xC];
     u16 origin_x;
@@ -354,15 +354,18 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
 
 void scatter_landing_sparks_on_grid(struct ObjectNodeHeader *source);
 
-/* Emitter callback state. The callbacks increment age and decrement lifetime. */
+/* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
+ * the node it follows, the colour and the lifetime): the callbacks increment age and decrement lifetime. */
 typedef struct TimedParticleEmitter {
     void *source;
-    u8 pad_04[0x12];
+    u8 pad_04[0x8];
+    s32 color; /* the colour its particles take */
+    u8 pad_10[0x6];
     u16 age;
     u8 pad_18[6];
     u16 lifetime;
     u8 pad_20[4];
-    struct ColorEffectSource *anchor; /* node the emitter follows; the colored-effect creators store their source here */
+    struct ObjectNodeHeader *anchor; /* node the emitter follows; the colored-effect creators store their source here */
     u8 pad_28[0x14];
     u16 offset_x; /* integer offsets from the anchor's position */
     u16 offset_y;

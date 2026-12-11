@@ -10,12 +10,6 @@
 
 extern M2C_UNK D_80025528;
 
-typedef struct S_81959E04_2 {
-    RectangleCopy copy;
-    u8 pad_08[0x28];
-    s16 unk_30;
-} S_81959E04_2;   /* info in spawn_ring_sparks */
-
 /* Spawn a ring of 32 spark objects around (x, y, z), each with the velocity of its angle step. */
 void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
     ObjectPosition *part;
@@ -23,7 +17,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
     s32 i;
     s32 scale;
     s32 sign_bits;
-    S_81959E04_2 *info;
+    RingSparkBody *info;
 
     i = 0;
     sign_bits = -0x800;
@@ -47,7 +41,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
             info->copy.height = scale;
             info->copy.delta_x = 1;
             info->copy.delta_y = 0;
-            info->unk_30 = scale;
+            info->ticks_left = scale;
         }
         i += 1;
     } while (i < 0x20);

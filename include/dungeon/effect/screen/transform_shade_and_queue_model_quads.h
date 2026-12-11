@@ -23,6 +23,14 @@ typedef struct MotionRecord {
     s16 direction;      /* 0x36 */
 } MotionRecord;
 
+/* Body of a ring spark (spawn_ring_sparks): the copy rectangle the drawer queues, and the updates left before
+ * its damped motion removes it. */
+typedef struct RingSparkBody {
+    RectangleCopy copy;
+    u8 pad_08[0x28];
+    u16 ticks_left;
+} RingSparkBody;
+
 struct ShadedModelQuad;
 struct SVECTOR;
 /* The first three words of a model source select its face, position and normal arrays. */

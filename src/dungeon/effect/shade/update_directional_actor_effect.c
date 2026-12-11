@@ -54,13 +54,13 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     case 1:
     {
         SpriteFrameState *source;
-        source = ((ObjectNodeHeader *)(effect->source_node))->sprite;
+        source = effect->source_node->sprite;
         if ((source->flags & 0x8000) ||
             resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
             ObjectPosition *position;
             u16 source_z;
 
-            position = ((ObjectNodeHeader *)(effect->source_node))->position;
+            position = effect->source_node->position;
             motion->x.w.i = position->x.w.i;
             motion->y.w.i = position->y.w.i;
             source_z = position->z.w.i;
@@ -79,7 +79,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         }
     }
 
-        if (((Row_8194C8F0_S_800240F0_7 *)(effect->spell_context))->unk_00 & 0x80) {
+        if (*effect->spell_context & 0x80) {
             u16 travel_frames;
 
             travel_frames = 10;
@@ -97,7 +97,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     }
         {
             ObjectPosition *position;
-            position = ((ObjectNodeHeader *)(effect->target_node))->position;
+            position = effect->target_node->position;
             motion->velocity_x.v = position->x.v;
             motion->velocity_y.v = position->y.v;
         }
@@ -185,7 +185,7 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         state->phase = 0;
         *((s16 *) (((s8 *) state) + 0xE)) = 0;
         state->source_node = effect_data;
-        state->target_node = &scene_object_list_anchor.next;
+        state->target_node = &scene_object_list_anchor;
         state->spell_context = effect_param;
         sprite = effect->sprite;
         sprite->color.c.b = color;

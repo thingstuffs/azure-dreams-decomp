@@ -329,7 +329,6 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *hei
     s32 segment_index;
     s32 segment_limit;
     u16 height;
-    void *height_cursor;
     void *segment_source;
 
     trig_buffer = trig_table;
@@ -351,19 +350,17 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *hei
 
     segment_index = 0;
     if (segment_limit > 0) {
-        height_cursor = source;
         do {
             phase = source->timer - segment_index;
             biased_phase = phase;
             angle = (rsin((phase - ((biased_phase / 16) * 0x10)) << 9) >> 9) + 0x20;
             rcos(segment_index << 9);
             segment_source = source;
-            height = ((ovl_18d0850_818B11B4_S_818B11B4_1 *)height_cursor)->unk_1A;
+            height = source->ring_heights[segment_index];
             scaled_segment = segment_index << 0x11;
             queue_shaded_line_segments(segment_source, height_ref, context, angle,
                          (u32)(s16)(height_ref->z.w.i - height),
                          trig_buffer, 0xFF, scaled_segment >> 0x10);
-            height_cursor = (u8 *)height_cursor + 2;
             segment_index++;
         } while (segment_index < segment_limit);
     }
@@ -385,7 +382,6 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *tar
     s32 circle_index;
     s32 entry_index;
     u16 angle_offset;
-    void *offset_cursor;
     void *source_arg;
 
     circle_table = circle_values;
@@ -394,22 +390,20 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *tar
     do {
         index_bias = circle_index;
         circle_angle = (circle_index - ((index_bias / 16) * 0x10)) << 8;
-        ((ovl_18d0850_818B1334_S_818B1334_0 *)circle_entry)->unk_00 = (s32) (rsin(circle_angle) >> 4);
-        ((ovl_18d0850_818B1334_S_818B1334_0 *)circle_entry)->unk_44 = (s32) (rcos(circle_angle) >> 4);
+        circle_entry[0] = rsin(circle_angle) >> 4;
+        circle_entry[17] = rcos(circle_angle) >> 4;
         circle_entry -= 1;
     } while (--circle_index >= 0);
     entry_index = 0;
-    offset_cursor = source;
     do {
         phase = source->timer - entry_index;
         phase_bias = phase;
         radius = (rsin((phase - ((phase_bias / 16) * 0x10)) << 9) >> 9) + 0x20;
         rcos(entry_index << 0xA);
         source_arg = source;
-        angle_offset = ((ovl_18d0850_818B1334_S_818B1334_2 *)offset_cursor)->unk_1A;
+        angle_offset = source->ring_heights[entry_index];
         entry_angle = entry_index << 0x11;
         queue_shaded_line_segments(source_arg, target, context, radius, (s32) (s16) (target->z.w.i - angle_offset), circle_table, 0xFF, entry_angle >> 0x10);
-        offset_cursor += 2;
         entry_index += 1;
     } while (entry_index < 8);
     return 0;
@@ -431,7 +425,6 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *t
     s32 sample_index;
     s32 entry_index;
     u16 entry_offset;
-    void *entry_ptr;
 
     table_ptr = wave_table;
     sample_index = 0x10;
@@ -439,25 +432,23 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *t
     do {
         index_rounded = sample_index;
         sample_angle = (sample_index - ((index_rounded / 16) * 0x10)) << 8;
-        ((ovl_18d0850_818B1484_S_818B1484_0 *)sample_ptr)->unk_00 = (u32) (rsin(sample_angle) >> 4);
-        ((ovl_18d0850_818B1484_S_818B1484_0 *)sample_ptr)->unk_44 = (s32) (rcos(sample_angle) >> 4);
+        sample_ptr[0] = rsin(sample_angle) >> 4;
+        sample_ptr[17] = rcos(sample_angle) >> 4;
         sample_ptr--;
     } while (--sample_index >= 0);
     entry_index = ((s32) ((u16)effect->timer2 << 0x10) >> 0x12) + 1;
     if (entry_index < 8) {
-        entry_ptr = (void *) ((entry_index << 1) + (unsigned long)effect);
         do {
             phase = effect->timer - entry_index;
             phase_rounded = phase;
             entry_scale = (rsin((phase - ((phase_rounded / 16) * 0x10)) << 9) >> 9) + 0x20;
             rcos(entry_index << 9);
             effect_arg = effect;
-            entry_offset = ((ovl_18d0850_818B1484_S_818B1484_2 *)entry_ptr)->unk_1A;
+            entry_offset = effect->ring_heights[entry_index];
             entry_arg = entry_index << 0x11;
             queue_shaded_line_segments(effect_arg, target, context, entry_scale,
                          (s32) (s16) (target->z.w.i - entry_offset),
                          table_ptr, 0xFF, entry_arg >> 0x10);
-            entry_ptr += 2;
             entry_index += 1;
         } while (entry_index < 8);
     }
@@ -768,11 +759,11 @@ loop_0:
         index = 7;
         angle = 16;
         do {
-            state_arg->angles[index] = angle;
+            state_arg->ring_heights[index] = angle;
             angle += 16;
             index--;
         } while (index > 0);
-        state_arg->angles[0] = 0;
+        state_arg->ring_heights[0] = 0;
 
         index = 9;
         effect_create = (ObjectNodeHeader **)((u8 *)state_arg + 36);

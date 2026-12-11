@@ -1,18 +1,7 @@
 #include "common.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/travel/cycle_seven_color_fade.h"
-
-/* Shaded rotating vertex strip: three parallel 30-entry tables, one radius, angle and height per strip point
- * (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5 and 6). */
-typedef struct {
-    s16 u0[2];
-    s16 type;
-    s16 index;
-    s16 add;
-    s16 radius[30];
-    s16 angle[30];
-    s16 height[30];
-} ShadedVertexStripRecord;
+#include "dungeon/effect/mesh.h"
 
 extern void func_80024770(s32, s32, s32);
 extern void fade_scene_tile_after_completion_flag(s32, s32, s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */

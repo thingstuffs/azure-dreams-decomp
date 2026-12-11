@@ -10,6 +10,7 @@ struct Obj;
 void apply_random_value_gain(ActorRecord *target, int amount_param, ActorRecord *record);
 void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, ActorRecord *record);
 struct ColorEffectSource;
+struct TimedParticleEmitter;
 void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int color);
 
 
@@ -51,7 +52,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, 
  * actor's position and removes the glow when the actor's damage guard ends. */
 typedef struct AttachedEffectBody {
     u8 pad_00[0x5A];
-    u16 channel_flags; /* bits 1, 2 and 4 raise the red, green and blue channel */
+    u16 unk_5A; /* update_attached_effect raises the red, green and blue channel on bits 1, 2 and 4; the one creator stores 0x78 */
     s16 unk_5C;
     u8 pad_5E[0x18];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
@@ -59,12 +60,11 @@ typedef struct AttachedEffectBody {
     void *target; /* the guarded actor's body */
 } AttachedEffectBody;
 
-#include "records/Rec_func_800247B8_arg0.h"
-void create_attached_effect(Rec_func_800247B8_arg0 *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
+struct ResolvedItemProjectile;
+void create_attached_effect(struct ResolvedItemProjectile *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite);
 
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id);
 
-#include "records/Rec_func_800D4BD4_arg1.h"
 #include "sdk/libgte_matrix.h"
 
 /* Color and countdown shared by the damped and jittering particles. */
@@ -75,12 +75,12 @@ typedef struct FadingMotionParticleBody {
     s16 remaining_ticks;
     s16 initial_ticks;
     u8 pad_22[0x2];
-    struct Rec_func_800D4BD4_arg1 *source_emitter;
+    struct TimedParticleEmitter *source_emitter;
 } FadingMotionParticleBody;
 
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4BD4_arg1 *source, ObjectPosition *position, s32 unused_spawn_context);
-void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 spawn_context);
-void emit_particles_until_expired(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 init_param);
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *source, ObjectPosition *position, s32 unused_spawn_context);
+void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
+void emit_particles_until_expired(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param);
 void *create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction);
 void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsigned short event_id);
 

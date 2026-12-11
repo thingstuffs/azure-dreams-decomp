@@ -4,7 +4,6 @@
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800243C4_arg1.h"
 #include "sdk/libgte.h"
 
 extern struct DungeonParameters shared_effect_ellipse_parameters;

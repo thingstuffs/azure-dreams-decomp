@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80083160.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/shade.h"
 #include "sdk/libgpu.h"

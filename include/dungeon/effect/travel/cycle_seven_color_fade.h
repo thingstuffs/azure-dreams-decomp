@@ -54,32 +54,20 @@ typedef struct {
     u8 pad12[2];
     s16 limit;
 } B28_818B7D3C_OwnerState;
-typedef struct B28_818B7BD0_S_818B7BD0_1 {
-    void * unk_00;
-    u8 pad_04[0x8];
-    u8 unk_0C;
-    u8 unk_0D;
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
+/* Body of the seven-colour spark spawn_owner_random_variant_effect spawns for the reachable tile travel spell
+ * (its update is update_seven_color_spark_effect): the spell whose child count the update raises each tick, the
+ * spark's phase, the updates counted in the phase, its colour variant, its drift duration and the spell's
+ * target. */
+typedef struct SevenColorSparkBody {
+    ReachableTileTravelBody *owner;
+    u8 pad_04[0xA];
+    s16 phase;
+    s16 elapsed_ticks;
+    u16 variant;
+    s16 duration;
     u8 pad_16[0x2];
-    s32 unk_18;
-    s16 unk_1C;
-    s16 unk_1E;
-} B28_818B7BD0_S_818B7BD0_1;
-typedef struct {
-    u8 pad[0x14];
-    u16 field14;
-} B28_818B78E8_S818B78E8_Child;
-typedef struct {
-    B28_818B78E8_S818B78E8_Child *child;
-    u8 pad04[0xA];
-    s16 state;
-    s16 field10;
-    u16 field12;
-    s16 field14;
-} B28_818B78E8_S818B78E8_Obj;
+    void *target;
+} SevenColorSparkBody;
 typedef struct {
     s32 unk0;
     s16 unk4;
@@ -143,7 +131,7 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
 s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source);
 s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPosition *center, SpriteFrameState *draw_arg);
 void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, ObjectPosition *payload);
-void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosition *motion, SpriteFrameState *gfx);
+void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *gfx);
 s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
 void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity);
 s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *source);

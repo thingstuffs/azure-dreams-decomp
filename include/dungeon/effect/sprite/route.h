@@ -16,11 +16,16 @@
 #include "shared/object_flags.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_node.h"
+#include "shared/sprite_part_command.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+/* Body of the chasing star's trailing sparkle: the countdown its update ticks, and the sprite part command its sprite
+ * source points at. */
 typedef struct ChasingStarEffectBody {
     u8 pad_00[2];
     u16 remaining;
+    u8 pad_04[0x1C];
+    SpritePartTexture part;
 } ChasingStarEffectBody;
 typedef struct GrowingTimedSpriteBody {
     u8 pad_00[2];
@@ -91,9 +96,6 @@ typedef struct B32_818CF0E8_S_818CF0E8_7 {
     u8 pad_00[0x60];
     struct ActorRecord *target; /* actor handed to the target-record effect trigger */
 } B32_818CF0E8_S_818CF0E8_7;
-typedef struct {
-    u16 h[6];
-} B32_818CF0E8_Vec12;
 typedef struct SlidingGroundSpriteBody {
     u8 pad_00[0x2];
     u16 ticks_left;
