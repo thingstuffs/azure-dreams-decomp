@@ -159,7 +159,7 @@
 "create_moving_fading_particle.c":[500,{"<global>":[4,1],"create_moving_fading_particle#1":[496,0,0,0,0,0,5]}],
 "decrement_flagged_item_parameters.c":[884,{"decrement_flagged_item_parameters#1":[878,0,0,0,0,0,4,1]}],
 "directional_actor.c":[1670,{"update_directional_actor_effect#1":[1296,0,0,0,0,0,1]}],
-"dispatch.c":[10479,{"<global>":[315,5,1],"apply_camera_offset_and_select_target#1":[305,0,0,0,0,0,1],"blend_entity_toward_target_state#1":[423,0,0,0,0,0,1],"create_central_and_child_effects#1":[592,0,0,0,0,0,1],"dispatch_action_callback_by_opcode#1":[2301,0,0,0,3,0,44],"draw_sprite_parts_as_quad_grid#1":[2511,0,0,0,0,0,17],"prepare_quarter_damage_return#1":[301,0,0,0,0,0,1],"select_nearby_target_and_initialize_slot#1":[275,0,0,0,0,0,3],"transform_mesh_and_append_draw_packets#1":[1225,0,1,0,0,0,11]}],
+"dispatch.c":[10495,{"<global>":[315,5,1],"apply_camera_offset_and_select_target#1":[305,0,0,0,0,0,1],"blend_entity_toward_target_state#1":[423,0,0,0,0,0,1],"create_central_and_child_effects#1":[592,0,0,0,0,0,1],"dispatch_action_callback_by_opcode#1":[2317,0,0,0,3,0,44],"draw_sprite_parts_as_quad_grid#1":[2511,0,0,0,0,0,17],"prepare_quarter_damage_return#1":[301,0,0,0,0,0,1],"select_nearby_target_and_initialize_slot#1":[275,0,0,0,0,0,3],"transform_mesh_and_append_draw_packets#1":[1225,0,1,0,0,0,11]}],
 "dispatch_target_action.c":[403,{"<global>":[17,1]}],
 "entity_sprite_initialization_g00339.c":[498,{"create_actor_node_at_tile#1":[300,0,0,0,1]}],
 "expiring_sprite_effect_g00370.c":[785,{"create_offset_sprite_effect#1":[356,0,1]}],

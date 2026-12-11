@@ -53,10 +53,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     SpriteFrameState *child_sprite;
     u32 *money;
 
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_808146C8). */
-    do {
-        root = obj_held->root;
-    } while (0);
+    root = obj_held->root;
     root->flags |= 1;
     root_obj = root->score;
     sprite = incoming;

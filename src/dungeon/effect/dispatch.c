@@ -612,8 +612,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         }
         play_sound_if_enabled(0x818);
         initialize_timed_motion_step(0x20, 8);
-        /* BYTES: This spelling writes the message step before reading the update flags. A plain member store is scheduled after the flag read. */
-        *(u16 *) &w->message_step = w->message_step + 1;
+        w->message_step = w->message_step + 1;
         sys = GAME_STATE;
         if (!(sys->log.head.flags & 1)) {
             ic = *(u16 *)((u8 *) st + 10);
@@ -661,8 +660,7 @@ L_found:
         goto L_zero;
 L_third:
         r = expand_text_control_codes(floor_collapse_third_warning_text, hnd);
-        /* BYTES: as at message_step, a plain struct store is scheduled after the system_update_flags load; retail stores first */
-        *(u16 *) &w->message_delay = 0;
+        w->message_delay = 0;
         if (!(sys->log.head.flags & 1)) {
             r = write_text_byte_and_advance(0x11, r);
             r = write_text_byte_and_advance(0x4C, r);

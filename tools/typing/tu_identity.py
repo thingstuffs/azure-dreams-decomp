@@ -81,16 +81,28 @@ def _mm(args):
     return rel, sorted(set(deps) - {rel})
 
 
-def proof_set(root, edited, physical, workers=6):
-    """Registered physical TUs that see any edited path."""
+def proof_sets(root, edited, physical, workers=6):
+    """Per-path quoted and compiled dependency closures, with one dependency scan."""
     from layout_dependencies import consumer_paths, include_parents
     edited = set(edited)
-    quoted = consumer_paths(root, edited, parents=include_parents(root)) & set(physical)
-    closure = set()
+    if not edited:
+        return {}, {}
+    parents = include_parents(root)
+    quoted = {p: consumer_paths(root, {p}, parents=parents) & physical.keys() for p in edited}
+    closure = {p: set() for p in edited}
     with ProcessPoolExecutor(max_workers=workers) as ex:
         for rel, deps in ex.map(_mm, [(str(root), p, physical[p]) for p in sorted(physical)], chunksize=32):
-            if rel in edited or edited & {os.path.normpath(d) for d in deps}:
-                closure.add(rel)
+            paths = {os.path.normpath(d) for d in deps}
+            for p in edited & (paths | {rel}):
+                closure[p].add(rel)
+    return quoted, closure
+
+
+def proof_set(root, edited, physical, workers=6):
+    """Registered physical TUs that see any edited path."""
+    by_quoted, by_compiled = proof_sets(root, edited, physical, workers)
+    quoted = set().union(*by_quoted.values())
+    closure = set().union(*by_compiled.values())
     return sorted(quoted | closure), sorted(quoted ^ closure)
 
 
@@ -115,6 +127,10 @@ def verdict(before, after, ignore_local_labels=False):
         rec['error'] = after.get('error') or before.get('error')
         return rec, False
     rec['raw_equal'] = after['raw_sha256'] == before['raw_sha256']
+    variants = 'variant_raw_sha256'
+    if variants in before or variants in after:
+        rec['variant_raw_equal'] = before.get(variants) == after.get(variants)
+        rec['raw_equal'] &= rec['variant_raw_equal']
     rec['canonical_assembly_equal'] = after['canonical_assembly_sha256'] == before['canonical_assembly_sha256']
     rec['canonical_object_equal'] = after['canonical_object_sha256'] == before['canonical_object_sha256']
     rec['after_raw_sha256'] = after['raw_sha256']

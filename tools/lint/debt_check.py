@@ -286,8 +286,8 @@ def end_of_site(tokens, pairs, start):
     return i
 
 
-def exemptions(text, tokens, pairs):
-    """Map exact BYTES comments to token spans; trailing comments bind backwards."""
+def exemption_markers(text, tokens, pairs):
+    """Map exact BYTES comment matches to token spans; trailing comments bind backwards."""
     spans, errors = [], []
     positions = [t.pos for t in tokens]
     from bisect import bisect_left
@@ -321,12 +321,18 @@ def exemptions(text, tokens, pairs):
             end = following
         else:
             start = following
-            end = end_of_site(tokens, pairs, start)
+            end = end_of_site(tokens, pairs, start) if start < len(tokens) else start
         if start == end:
             errors.append('BYTES marker has no adjacent code site')
         else:
-            spans.append((start, end))
+            spans.append((m, start, end))
     return spans, errors
+
+
+def exemptions(text, tokens, pairs):
+    """Return the token spans covered by BYTES comments."""
+    markers, errors = exemption_markers(text, tokens, pairs)
+    return [(start, end) for _, start, end in markers], errors
 
 
 def declaration_sites(tokens, pairs, definitions):

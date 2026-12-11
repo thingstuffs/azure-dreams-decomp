@@ -19,10 +19,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {
-            /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_80AC7330). */
-            do {
-                entity->unk_8C.word_ptr = &saber_behavior_entry;
-            } while (0);
+            entity->unk_8C.word_ptr = &saber_behavior_entry;
             entity->height_offset.value = 0;
         }
     }

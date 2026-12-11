@@ -34,19 +34,16 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     state = self->state;
     switch (state) {
     case 0:
-        /* BYTES: reorg mostly_true_jump: LOOP_BEG before the join label decides a delay-slot fill (ledger/onetrip_loadbearing.jsonl: town/func_800C1A68). */
-        do {
-            entry_index = 0;
-            if (GAME_STATE->storage_items[0].kind != 0) {
+        entry_index = 0;
+        if (GAME_STATE->storage_items[0].kind != 0) {
+            entry_index = 1;
+        } else {
+            counter_value = GAME_STATE->town_money;
+            if ((u32)counter_value >= 0x1388U) {
                 entry_index = 1;
-            } else {
-                counter_value = GAME_STATE->town_money;
-                if ((u32)counter_value >= 0x1388U) {
-                    entry_index = 1;
-                }
             }
-            MoveImage(&entries.entries[entry_index], 0x188, 0x180);
-        } while (0);
+        }
+        MoveImage(&entries.entries[entry_index], 0x188, 0x180);
     case 3:
     {
         x_range_check = 0x3FFFFF;

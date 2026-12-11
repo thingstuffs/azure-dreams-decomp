@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-11T19:03:15Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-11T21:07:10Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -183,7 +183,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 |---|---|---|
 | oddities (zero-byte fences retail needs) | 0 | `ledger/oddities.jsonl` |
 | one-trip barrier rows | 2 | `ledger/onetrip_barrier_rows.jsonl` |
-| load-bearing one-trip rows | 85 | `ledger/onetrip_loadbearing.jsonl` |
+| load-bearing one-trip rows | 77 | `ledger/onetrip_loadbearing.jsonl` |
 | carve debt: composite rows | 0 statements in 0 rows | `tools/pin_census.py composite_asm_spans` |
 | hidden scaffolding (not pins) | 8 sites (6 symbol aliases) | `pin_census.hidden_asm` |
 | per-row optimization flags | 2,043 rows with one, 0 with two or more | `ledger/rows.jsonl` |
@@ -198,7 +198,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 
 <details><summary>full descriptions</summary>
 
-Tracked, not pins (owner 2026-10-06): oddities 0 (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, not removal targets: -); one-trip barrier rows 2 (ledger/onetrip_barrier_rows.jsonl); load-bearing one-trip rows 85 (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{}while(0) row above).
+Tracked, not pins (owner 2026-10-06): oddities 0 (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, not removal targets: -); one-trip barrier rows 2 (ledger/onetrip_barrier_rows.jsonl); load-bearing one-trip rows 77 (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{}while(0) row above).
 Carve debt - composite rows (r95 decisions item 8 kept the spelling for bytes; r99: it is an artifact of one-row-per-function carving, owned by module placement): the `asm("func_X")` data prefix (another function's jump table / overlay data that retail places before this row's code) and its `.globl/.type/.size func_X` stamp (`pin_census.composite_asm_spans`), 0 statements in 0 rows - counted here, not in the inline-asm row above; still L5 `inline_asm` residue in levels.py until the module TU owns the data.
 Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 6 (a second typed name for one symbol: a missing type); file-scope asm directives 2; file-scope global register variables 0 (`register T g asm("$R")`).
 

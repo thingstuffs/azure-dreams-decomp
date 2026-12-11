@@ -16,10 +16,7 @@ void begin_action_33_and_dispatch(ActorRecord *object_arg, ObjectPosition *unuse
     object->action_id = action;
     object->action_phase = 0;
     object->unk_8C.word = 0;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_80091258). */
-    do {
-        saved_target = target;
-    } while (0);
+    saved_target = target;
 
     if ((GAME_STATE->log.head.flags & 2) || ((g_game_work.buttons & 0x20) && check_action_available_without_nearby_actor())) {
         g_dungeon_status.flags |= 0x80;

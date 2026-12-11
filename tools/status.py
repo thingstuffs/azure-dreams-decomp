@@ -567,7 +567,8 @@ def main():
     _onetrip_tracked = set()
     for _lf in ("ledger/onetrip_barrier_rows.jsonl", "ledger/onetrip_loadbearing.jsonl"):
         if (ROOT / _lf).exists():
-            _onetrip_tracked |= {json.loads(l)["id"] for l in open(ROOT / _lf) if l.strip()}
+            _onetrip_tracked |= {r["id"] for r in map(json.loads, filter(str.strip, open(ROOT / _lf)))
+                                 if r.get("status") != "retired"}   # a retired row's block is gone
     with cache.phase("dependencies"):
         facts = FactInputs(ROOT, _levels)
     def cur_facts(r):
@@ -652,7 +653,8 @@ def main():
     for c in live.values(): hid.update(c["hidden"])
     _odd = [json.loads(l) for l in open(ROOT / "ledger/oddities.jsonl")] if (ROOT / "ledger/oddities.jsonl").exists() else []
     _ot = [json.loads(l) for l in open(ROOT / "ledger/onetrip_barrier_rows.jsonl")] if (ROOT / "ledger/onetrip_barrier_rows.jsonl").exists() else []
-    _otl = [json.loads(l) for l in open(ROOT / "ledger/onetrip_loadbearing.jsonl") if l.strip()] if (ROOT / "ledger/onetrip_loadbearing.jsonl").exists() else []
+    _otl = [r for r in map(json.loads, filter(str.strip, open(ROOT / "ledger/onetrip_loadbearing.jsonl")))
+            if r.get("status") != "retired"] if (ROOT / "ledger/onetrip_loadbearing.jsonl").exists() else []   # retired rows: wrapper removed
     trade_tab += [("oddities (zero-byte fences retail needs)", f"{len(_odd)}", "ledger/oddities.jsonl"),
                   ("one-trip barrier rows", f"{len(_ot)}", "ledger/onetrip_barrier_rows.jsonl"),
                   ("load-bearing one-trip rows", f"{len(_otl)}", "ledger/onetrip_loadbearing.jsonl")]

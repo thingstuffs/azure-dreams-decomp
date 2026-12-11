@@ -26,10 +26,7 @@ void finish_beldo_tile_move(void *entity_ptr, ObjectPosition *motion, SpriteFram
         if ((check_actor_floor_trap(check_value, actor) << 0x10) <= 0) {
             return;
         }
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_81252C74). */
-        do {
-            entity->unk_8C = update_beldo_turn_action;
-        } while (0);
+        entity->unk_8C = update_beldo_turn_action;
     }
     if (g_dungeon_status.flags & 0x80) {
         entity->unk_92 = -0x20;

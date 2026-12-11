@@ -16,11 +16,8 @@ s32 clear_ghosh_flag_and_set_data(void) {
 
     clear_script_flag_bit(F_gosh0000);
     root = town_scene_root;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_806F1A08). */
-    do {
-        value = &D_80017D64;
-        position = root->position;
-    } while (0);
+    value = &D_80017D64;
+    position = root->position;
     position->default_script = value;
     return 0;
 }

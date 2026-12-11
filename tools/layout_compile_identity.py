@@ -204,7 +204,8 @@ def production_compiles(root, rel, recipe):
     return list(out.values())
 
 
-def capture_one(root, rel, recipe):
+def capture_one(root, rel, recipe, *, observe_object=None):
+    """Compile and hash a TU. Optionally pass each raw object to an in-memory observer."""
     root = Path(root).resolve()
     source = root / rel
     if not source.is_file():
@@ -226,6 +227,8 @@ def capture_one(root, rel, recipe):
             raw = out.read_bytes()
             stream = (out.parent / 'a.proc.s').read_bytes()
             asflags, evidence, variants, others = recipe['asflags'], {}, None, []
+            if observe_object is not None:
+                observe_object(None, raw)
         else:
             # The build's own compiles of this source (cell, cc flags, maspsx flags and evidence tables of each
             # linked production recipe): proving a different object than the one linked proves nothing.
@@ -250,6 +253,8 @@ def capture_one(root, rel, recipe):
                 # identity; the scoped gate remains responsible for retail MATCH.
                 reassemble(root, streams[key], raw_dir, recipe['container'], c['asflags'], c['evidence'])
                 objects[n] = (raw_dir / 'canonical.o').read_bytes()
+                if observe_object is not None:
+                    observe_object(c['id'], objects[n])
             primary = compiles[0]
             stream, raw = streams[(primary['cell'], tuple(primary['flags']))], objects[0]
             asflags, evidence = primary['asflags'], primary['evidence']

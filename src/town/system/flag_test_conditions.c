@@ -22,11 +22,8 @@ s32 apply_flag_test_entry(S_800165E4_0 *tableOwner, s32 entryIndex) {
     u32 entryAddress;
     s16 entryValue;
 
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_806D2DE4). */
-    do {
-        entryIndex *= 0x10;
-        entryAddress = entryIndex + tableOwner->unk_10;
-    } while (0);
+    entryIndex *= 0x10;
+    entryAddress = entryIndex + tableOwner->unk_10;
     entryValue = ((S_800165E4_1 *)((void *)entryAddress))->unk_0C;
     if (entryValue != 0 && check_flag_test_record(tableOwner) != 0) {
         set_object_bitmap_bit(entryValue);
