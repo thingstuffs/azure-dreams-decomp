@@ -1,3 +1,5 @@
+#include "dungeon/player/input.h"
+#include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
 #include "dungeon/player.h"
@@ -21,50 +23,14 @@
 typedef struct S_80041E28_Dst S_80041E28_Dst;
 typedef struct S_80041E28_Src S_80041E28_Src;
 
-struct S_800E3E48 {
-    u8 pad00[0x14];
-    s32 unk14;
-    u8 pad18[0x1C - 0x18];
-    s32 unk1C;
-    u8 pad20[0x8C - 0x20];
-};
-typedef struct S_800E3E48 S_800E3E48;
-
-typedef struct {
-    u8 bytes[4];
-} Unaligned4;
 
 extern s32 familiar_record_slots[];
-extern S_800E3E48 familiar_record_storage[];
-extern s32 familiar_turn_counters_alias;
 
 extern s32 get_entity_class(ActorRecord *);
 
 
-typedef struct S_80094988_1 {
-    u8 pad_00[0xF8];
-    u16 unk_F8;
-    u8 pad_FA[0x2];
-    s32 unk_FC;
-} S_80094988_1;   /* dungeon in restore_inventory_and_familiars */
-
-typedef struct S_80094988_5 {
-    u8 pad_00[0x2D52];
-    u8 unk_2D52;
-} S_80094988_5;
-
-   /* cursor in restore_inventory_and_familiars */
-
-typedef struct S_80094988_12 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-    u8 pad_B0[0x20];
-    DungeonItemEntry * unk_D0;
-} S_80094988_12;   /* slot_rec in restore_inventory_and_familiars */
-
-
 /* Rebuild the dungeon's slot tables from the 0x80010000 save page: relink each of the 0x14 entries with its 0x8C record, re-point the two dispatch slots, then spawn and register an actor for every flagged party member. */
-void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, u16 base_x, u16 base_y) {
+void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, u16 base_x, u16 base_y) {
     s16 place_x;
     s16 place_y;
     u8 rand_x;
@@ -73,44 +39,42 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     u16 spawn_y;
     u16 flag_was_set;
     u8 *page_base;
+    u8 *save_page;
     void *kind;
     u32 scratch;
     s32 slot_i;
     s32 i;
     DungeonItemEntry *slot_ptr;
-    S_80094988_12 *slot_rec;
+    FamiliarItemSlotView *slot_rec;
     ActorRecord *spawned;
     void *cursor;
     GameState *state;
-    u8 *cursor_ptr;
+    u8 item_index;
     s16 entry_idx;
     u32 entry_idx32;
-    u8 *save_page;
-    DungeonItemEntry *dispatch_table;
     s32 ff2;
     s32 sign_shift;
     s32 slot_index;
     s32 slot_offset;
 
     state = GAME_STATE;
-    cursor_ptr = (u8 *)state;
     flag_was_set = GAME_STATE->log.head.flags & 2;
     GAME_STATE->log.head.flags = GAME_STATE->log.head.flags | 2;
     spawn_x = base_x;
     spawn_y = base_y;
     restore_marked_item_flags();
     restore_actor_stats_from_snapshot(actor, (S_80041E28_Src *)&GAME_STATE->carry.player);
-    dungeon->unk_F8 = GAME_STATE->carry.player_F8;
-    dungeon->unk_FC = GAME_STATE->carry.dungeon_money;
+    *(u16 *)dungeon->pad_F8 = GAME_STATE->carry.player_F8;
+    dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
     i = 0;
     do {
-        *(Unaligned4 *)(cursor_ptr + 0x248 + i * 4) = *(Unaligned4 *)(cursor_ptr + 0x21E8 + i * 4);
+        state->items[i] = state->carry.items[i];
         if (state->carry.item_list[i] != 0xFF) {
-            *(s32 *)(cursor_ptr + 0x29C + i * 4) = (s32)((void **)GAME_STATE->items + state->carry.item_list[i]);
+            state->item_list[i] = &GAME_STATE->items[state->carry.item_list[i]];
         } else {
-            *(s32 *)(cursor_ptr + 0x29C + i * 4) = 0;
+            state->item_list[i] = 0;
         }
-        familiar_record_storage[i] = *(S_800E3E48 *)(cursor_ptr + 0x2260 + i * 0x8C);
+        familiar_record_storage[i] = ((D_800E3E48_Entry *)state->carry.familiar_records)[i];
         entry_idx = state->carry.familiar_slots[i];
         if (entry_idx != 0xFF) {
             entry_idx32 = entry_idx;
@@ -126,15 +90,13 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     i = 0;
     page_base = save_page;
     ff2 = 0xFF;
-    dispatch_table = GAME_STATE->items;
     do {
-        entry_idx32 = (s32)((u8 *)(i + (unsigned long)page_base));
-        cursor_ptr = (u8 *)(((S_80094988_5 *)(u8 *)entry_idx32)->unk_2D52);
-        if (((u8)cursor_ptr) != ff2) {
-            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item_address =
-            (s32)((((u8)cursor_ptr) * 4) + (u32)dispatch_table);
+        entry_idx32 = i + (unsigned long)page_base;
+        item_index = ((GameState *)entry_idx32)->carry.familiar_items[0];
+        if (item_index != ff2) {
+            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item = &GAME_STATE->items[item_index];
         } else {
-            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item_address = 0;
+            ((FamiliarItemSlotView *)((u8 *)dungeon + i * 4))->item = 0;
         }
         i += 1;
     } while (i < 2);
@@ -160,7 +122,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                 scratch = 0;
                 cursor = dungeon;
                 do {
-                    if (((FamiliarItemSlotView *)cursor)->item_address == slot_ptr) {
+                    if (((FamiliarItemSlotView *)cursor)->item == slot_ptr) {
                         scratch = i + 1;
                     }
                     i += 1;
@@ -185,17 +147,17 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                         slot_offset = slot_index * 4;
                         slot_rec = (void *)((u32)slot_offset +
                                             (unsigned long)dungeon);
-                        slot_rec->unk_AC = spawned;
+                        slot_rec->familiar = spawned;
                         if (spawned != 0) {
                             func_80042640(spawned,
                                           spawned->species);
                             apply_actor_template_and_class(spawned,
                                           spawned->species,
                                           slot_ptr);
-                            slot_rec->unk_D0 = slot_ptr;
+                            slot_rec->item = slot_ptr;
                             slot_ptr->flags =
                                 (u8)(slot_ptr->flags | 0x20);
-                            (&familiar_turn_counters_alias)[slot_index] = 0;
+                            familiar_turn_counters_alias[slot_index] = 0;
                             if (spawned->mp == 0) {
                                 spawned->flags1C =
                                     (spawned->flags1C | ACTOR_MP_EMPTY);

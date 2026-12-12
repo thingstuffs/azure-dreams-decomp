@@ -40,7 +40,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
 s32 interpolate_actor_to_terrain_tile(struct ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, struct ActorRecord *height_state);
 
 /* move_actor_to_destination_tile.c */
-void move_actor_to_destination_tile(Rec_func_8008ACDC_arg0 *actor, ObjectPosition *motion, SpriteFrameState *destination, void *context);
+void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *destination, void *context);
 
 /* update_actor_movement_to_tile.c */
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);

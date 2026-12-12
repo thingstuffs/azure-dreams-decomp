@@ -42,13 +42,13 @@ s32 sum_resource_bytes(s32 entry_count) {
 /* Finds the cache entry matching a three-part key, or returns the end index with bit 31 set. */
 s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_value) {
     s32 entry_index;
-    s8 *entry_table;
-    s8 *entry;
+    ResourceCacheEntry *entry_table;
+    ResourceCacheEntry *entry;
 
     entry_table = resource_cache_records;
-    for (entry_index = 0; entry_table[entry_index * 8 + 1] != -1; entry_index++) {
-        entry = &entry_table[entry_index * 8];
-        if ((first_byte == entry[0]) && (second_byte == entry[1]) && (halfword_value == *(s16 *)(entry + 2))) {
+    for (entry_index = 0; entry_table[entry_index].group != -1; entry_index++) {
+        entry = &entry_table[entry_index];
+        if ((first_byte == entry->kind) && (second_byte == entry->group) && (halfword_value == entry->id)) {
             return entry_index;
         }
     }
@@ -61,8 +61,8 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
     s32 record_value;
     s32 src_index;
     s32 dst_index;
-    ovl_d54c_7FFED630_Record *dst_record;
-    ovl_d54c_7FFED630_Record *src_record;
+    ResourceCacheEntry *dst_record;
+    ResourceCacheEntry *src_record;
     long records_base;
     DungeonCacheState *state;
 
@@ -71,14 +71,14 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
         records_base = (long)resource_cache_records;
         state = &town_resource_context;
         do {
-            dst_record = (ovl_d54c_7FFED630_Record *)(dst_index * 8 + records_base);
+            dst_record = (ResourceCacheEntry *)(dst_index * 8 + records_base);
             src_index = dst_index - 1;
-            src_record = (ovl_d54c_7FFED630_Record *)(src_index * 8 + records_base);
-            dst_record->b0 = src_record->b0;
-            dst_record->b1 = src_record->b1;
-            dst_record->h2 = src_record->h2;
-            record_value = src_record->w4;
-            dst_record->w4 = record_value;
+            src_record = (ResourceCacheEntry *)(src_index * 8 + records_base);
+            dst_record->kind = src_record->kind;
+            dst_record->group = src_record->group;
+            dst_record->id = src_record->id;
+            record_value = src_record->size;
+            dst_record->size = record_value;
             data_addr = state->cache_data + sum_resource_bytes(src_index);
             copy_words_backward_from_offset(data_addr + data_offset, data_addr, record_value);
             dst_index = src_index;
@@ -123,7 +123,7 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
     u32 low_mask;
 
     entry = packed_resource_descriptor_table_pointer;
-    if (((ovl_d54c_7FFED7CC_S_8008AF2C_0 *)entry)->unk_04 != 0) {
+    if (entry[1] != 0) {
         high_mask = 0x3F000000;
         low_mask = 0x007F0000;
         value_ptr = entry + 1;
@@ -146,7 +146,7 @@ s32 install_resource_descriptor_at_front(s32 resource_kind, s32 resource_group, 
     u32 *resource;
     s32 alloc_size;
     register s32 free_bytes;
-    s8 *entry_ptr;
+    ResourceCacheEntry *entry_ptr;
     s32 block_count;
     register s32 capacity;
     s32 used_bytes;
@@ -165,15 +165,14 @@ s32 install_resource_descriptor_at_front(s32 resource_kind, s32 resource_group, 
         entry = 0;
         func_8008AC84(entry);
     } else if (free_bytes < alloc_size) {
-        s8 *entries = (s8 *)resource_cache_records;
-        u32 entry_offset = entry << 3;
-        entry_ptr = entries + entry_offset;
-        free_bytes += ((s32 *)entry_ptr)[1];
+        ResourceCacheEntry *entries = resource_cache_records;
+        entry_ptr = entries + entry;
+        free_bytes += entry_ptr->size;
         func_8008AC84(entry);
         while (free_bytes < alloc_size) {
-            entry_ptr -= 8;
+            entry_ptr--;
             entry--;
-            free_bytes += ((s32 *)entry_ptr)[1];
+            free_bytes += entry_ptr->size;
             func_8008AC84(entry);
         }
     }
@@ -244,21 +243,18 @@ void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object) {
  * Walks eight-byte resource descriptors until their second word is zero, extracts the
  * flag/group/ID bit fields, and ensures each resource is at the cache front.
  */
-void ensure_packed_resource_list(u8 *entries_in) {
-    u8 *entries;
+void ensure_packed_resource_list(ResourceListEntry *entries) {
     u32 packed_fields;
-    entries = entries_in;
 
-    entries_in = entries;
-    if (((ovl_d54c_7FFEDADC_S_8008B23C_0 *)entries_in)->unk_04 != 0) {
+    if (entries->value != 0) {
         do {
-            packed_fields = ((ovl_d54c_7FFEDADC_S_8008B23C_0 *)entries_in)->unk_00;
+            packed_fields = entries->packed_key;
             ensure_resource_at_front(
                 (packed_fields >> 0x17) & 1,
                 (u32)(packed_fields & 0x3F000000) >> 0x18,
                 (u32)(packed_fields & 0x7F0000) >> 0x10
                 );
-            entries_in += 8;
-        } while (((ovl_d54c_7FFEDADC_S_8008B23C_0 *)entries_in)->unk_04 != 0);
+            entries++;
+        } while (entries->value != 0);
     }
 }

@@ -14,14 +14,13 @@ struct ItemViewBody;
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-typedef struct {
-    u8 bytes[0x13];
-} ovl_1831cd8_81812008_Entry19;
+
 typedef struct ovl_1831cd8_818123E4_S_800273E4_0 {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
 } ovl_1831cd8_818123E4_S_800273E4_0;
+
 /* The resource name combines a shared prefix and a row-specific suffix. */
 typedef struct MenuRowName {
     s32 prefix;
@@ -38,15 +37,6 @@ typedef struct MenuPanelParts {
 } MenuPanelParts;
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-} ovl_1831cd8_81813050_Record0;
-typedef struct {
     s16 unk0;
     s16 fade_value;
     s16 unk4;
@@ -55,7 +45,7 @@ typedef struct {
 } MenuFadeTransform;
 typedef struct {
     s32 unk0;
-    ovl_1831cd8_81813050_Record0 *unk4;
+    MenuDisplayBlock *block;
     MenuFadeTransform *fade;
 } MenuDisplayBinding;
 
@@ -90,7 +80,7 @@ typedef struct MenuProgressState {
     ObjectNodeHeader *parent;
     struct ItemViewBody *parent_body;
     MenuProgressCommands *commands;
-    u8 pad50[0x10];
+    MenuDisplayBlock display_block;
     MenuFadeTransform fade_storage;
     DisplayPositionWords display_position;
     MenuDisplayBinding display_binding;
@@ -99,39 +89,20 @@ typedef struct MenuProgressState {
 } MenuProgressState;
 typedef struct S_800491F4 S_800491F4;
 typedef struct ListNode ListNode;
-typedef struct UnalignedBlock12 UnalignedBlock12;
 
-
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} ovl_1831cd8_81813050_Template0;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} ovl_1831cd8_81813050_Template1;
 /* The allocated panel adds its buffer list after the shared progress work. */
 typedef struct MenuPanelBody {
     MenuProgressState progress;
     s32 buffers[7];
 } MenuPanelBody;
-typedef struct ovl_1831cd8_81813620_S_80028620_0 {
-    u8 pad_00[0x20];
-    s32 unk_20;
-    u8 pad_24[0x64];
-    MenuPanelParts *unk_88;
-} ovl_1831cd8_81813620_S_80028620_0;
-typedef struct { u8 pad[0x40]; s32 ready; } ovl_1831cd8_81813648_ReadyState;
+
+/* The two line commands are copied with unaligned loads and stores. */
 typedef struct {
-    s32 words[3];
-} __attribute__((packed)) ovl_1831cd8_81813774_UnalignedBlock12;
+    ColorCommand command;
+} __attribute__((packed)) PackedMenuLine;
 typedef struct {
-    ovl_1831cd8_81813774_UnalignedBlock12 chunks[2];
-} ovl_1831cd8_81813774_UnalignedBlock24;
+    PackedMenuLine lines[2];
+} MenuLineTemplate;
 extern M2C_UNK D_800789B8;
 extern char *name_entry_character_pages[];
 char *copy_indexed_menu_string(char *resource, s32 index, s32 unused_data, s32 unused_size);
@@ -140,9 +111,8 @@ extern u8 name_entry_preset_names[];
 char * func_80069E88();
 u32 get_indexed_string_half_length(s32 string_index);
 void flag_object_for_removal(unsigned short *object);
-void reset_object_to_default_data();
+void reset_object_to_default_data(ObjectNodeHeader *object);
 short SD_Call(int flags);
-extern void *get_second_work_value(void *);
 extern void set_item_state_from_object(ObjectNodeHeader *object);
 typedef void (*MenuProgressCallback)(MenuProgressState *state);
 extern MenuProgressCallback menu_enabled_callbacks[2];
@@ -173,7 +143,7 @@ extern int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg,
 extern int func_8004CAA0(void *object, int unused, void *data);
 extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;
-extern ovl_1831cd8_81813774_UnalignedBlock24 menu_record_template;
+extern MenuLineTemplate menu_record_template;
 void clear_menu_state_values(MenuPanelParts *parts);
 void set_entry_destination_and_value(MenuPanelParts *parts, ColorCommand *commands);
 void position_menu_grid_entries(MenuPanelParts *parts, s32 cell_index);
@@ -199,7 +169,7 @@ void advance_enabled_menu_stream(MenuProgressState *record);
 void draw_menu_progress_bar(MenuProgressState *state, s32 current, s32 maximum);
 void store_scaled_menu_ratio(MenuPanelParts *parts, s32 numerator, s32 denominator);
 void position_scaled_entries(MenuPanelParts *parts, s32 scale_numerator, s32 scale_denominator);
-void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names);
+void refresh_menu_entry_resources(MenuPanelParts *parts, char *resource_names);
 void update_menu_object_data(MenuProgressState *object);
 void update_menu_progress_bar(MenuProgressState *state);
 void dispatch_menu_update_callback(MenuProgressState *state);
@@ -209,15 +179,15 @@ void advance_menu_value_fade(MenuProgressState *progress);
 S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
 void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
-void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b);
+void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, MenuDisplayBlock *block, MenuFadeTransform *fade);
 void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
-void initialize_menu_record_range(MenuProgressState *progress, s32 range_start, s32 value);
+void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader *parent, s32 value);
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);
 s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
-void install_menu_object_handler(s32 object_addr);
+void install_menu_object_handler(struct ObjectNodeHeader *node);
 void clear_menu_value_objects(void *state);
 void clear_menu_embedded_state(ObjectNodeHeader *node);
-void mark_menu_object_ready(ovl_1831cd8_81813648_ReadyState *state);
-void *build_menu_draw_packets(void *packet, void *coords);
-ovl_1831cd8_81813774_UnalignedBlock12 *copy_menu_record_template(ovl_1831cd8_81813774_UnalignedBlock12 *dest);
+void mark_menu_object_ready(ObjectNodeHeader *node);
+ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords);
+PackedMenuLine *copy_menu_record_template(PackedMenuLine *dest);
 #endif

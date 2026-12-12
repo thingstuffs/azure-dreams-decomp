@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "common.h"
 #include "dungeon/actor/object.h"
 #include "shared/record_ptrs.h"
@@ -12,15 +13,15 @@ s32 has_anchor_linked_object_flag(void *object_data) {
     ActorRecord *object = object_data;
 
     s32 slot_index;
-    void *linked_object;
+    ActorRecord *linked_object;
     void *slot_base;
 
     if (object->flags14 & 0x4000) {
         slot_index = 1;
         slot_base = (u8 *)dungeon_actor_ring_anchor + 4;
         do {
-            linked_object = *(void **)((u8 *)slot_base + 0xAC);
-            if ((linked_object != NULL) && (*(s32 *)((u8 *)linked_object + 0x54) & 0x10000)) {
+            linked_object = ((FamiliarItemSlotView *)slot_base)->familiar;
+            if ((linked_object != NULL) && (linked_object->status_flags & 0x10000)) {
                 return 1;
             }
             slot_index -= 1;

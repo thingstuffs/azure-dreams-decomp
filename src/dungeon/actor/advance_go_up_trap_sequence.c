@@ -1,3 +1,4 @@
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/game_state.h"
 #include "shared/dungeon_floor.h"
@@ -19,12 +20,6 @@
 #include "dungeon/player/object.h"
 struct EntityLinkNode;
 extern u8 resident_globals_page[];
-
-
-typedef struct S_800CB9DC_7 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800CB9DC_7;   /* page14 in advance_go_up_trap_sequence */
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -91,19 +86,19 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
             detach_record_and_update_slot_state(actor);
             unlink_entity_node((struct EntityLinkNode *)actor);
             {
-                S_800CB9DC_7 *status_page;
+                DungeonObjectFlagPage *status_page;
                 DungeonGlobalStatus *actor_counts;
                 s32 global_flags;
                 u16 actor_count;
 
-                /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-                status_page = (S_800CB9DC_7 *)0x80080000;
+                /* BYTES: Keep the page base for the object flag word. */
+                status_page = (DungeonObjectFlagPage *)0x80080000;
                 actor_counts = &g_dungeon_status;
                 NODE_HEADER(actor)->flags |= NODE_REMOVE;
-                global_flags = status_page->unk_14A0 | 0x8000;
+                global_flags = status_page->objects.flags | 0x8000;
                 actor_count = actor_counts->activity_counts.parts.pending_action_count;
                 actor_count--;
-                status_page->unk_14A0 = global_flags;
+                status_page->objects.flags = global_flags;
                 actor_counts->activity_counts.parts.pending_action_count = actor_count;
             }
         }

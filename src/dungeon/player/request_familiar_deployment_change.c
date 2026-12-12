@@ -8,12 +8,6 @@
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 
-typedef struct S_80094270_4 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-} S_80094270_4;
-
-
 extern void *familiar_record_slots[];
 s16 check_familiar_deployment_placement(); /* extern */
 extern u8 dungeon_familiar_red_collar_label_message[15];
@@ -41,8 +35,8 @@ s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position
             return 1;
         }
         entry = (void *) ((player->actor.unk_8A * 4) + (unsigned long)player);
-        if ((unsigned long)entry->item_address == (unsigned long)item) {
-            if (!(((ActorRecord *)(((S_80094270_4 *)entry)->unk_AC))->flags1C & 0x20000)) {
+        if (entry->item == item) {
+            if (!(entry->familiar->flags1C & 0x20000)) {
                 /* Format the selected outcome, then terminate the message. */
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);

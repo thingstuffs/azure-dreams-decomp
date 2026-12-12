@@ -20,13 +20,7 @@
 #define NULL 0
 #endif
 
-typedef struct EntityCopyBlock {
-    s32 words[4];
-} EntityCopyBlock;
-
-typedef struct EntityCopyTail {
-    s32 words[3];
-} EntityCopyTail;
+#include "dungeon/actor/entity_copy.h"
 
 typedef struct Table4Entry {
     u8 value;
@@ -47,31 +41,7 @@ typedef struct TablePage {
 
 typedef MonsterFactory SpawnFunc;
 
-/* entity in advance_staged_entity_load */
-typedef struct S_800A504C_2_pre {
-    s16 unk_00;
-    u8 pad_02[0x30A0];
-} S_800A504C_2_pre;
-
-/* the 0x30A2 bytes before role1 in advance_staged_entity_load, addressed as role1[-1] */
-
-/* spawned in advance_staged_entity_load */
-typedef struct S_800A504C_5 {
-    u8 pad_00[0xAC];
-    u8 * unk_AC;
-    u8 pad_B0[0x20];
-    u8 * unk_D0;
-} S_800A504C_5;
-
-/* record in advance_staged_entity_load */
-/* global_page in advance_staged_entity_load */
-typedef struct S_800A504C_7_pre {
-    s16 unk_00;
-    u8 pad_02[0x30A0];
-} S_800A504C_7_pre;
-
 extern s32 generate_random_value(void);
-/* the 0x30A2 bytes before D_800E0000 in advance_staged_entity_load, addressed as D_800E0000[-1] */
 extern s32 func_8003E188();
 extern s32 Control_CD();
 extern void replay_actor_status_slots();
@@ -90,12 +60,12 @@ extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern u8 resource_queue_image_buffer[];
 extern u8 D_80023000[]; /* the dungeon engine's spelling: this address is another object there */
 extern s32 loaded_entity_sprite_resource;
-extern u8 familiar_record_slots[];
+extern void *familiar_record_slots[];
+extern u8 D_800E0000[];
 #include "dungeon/actor/entity_resource_read_complete.h"
 #include "shared/dungeon_image_buffer.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-extern u8 D_800E0000[];
 
 /* Functions defined in this translation unit. */
 

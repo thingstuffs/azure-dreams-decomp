@@ -1,12 +1,7 @@
 #include "common.h"
+#include "shared/item_menu.h"
 #include "dungeon/menu.h"
 #include "town/menu/catalog_frame_data.h"
-
-typedef struct {
-    u8 pad_0[8];
-    u16 value_8;
-    u16 value_A;
-} SlotPart4;
 
 typedef struct {
     u8 pad_0[6];
@@ -16,7 +11,7 @@ typedef struct {
 
 typedef struct {
     s32 part_0;
-    SlotPart4 *part_4;
+    ItemMenuPartPosition *position;
     SlotPart8 *part_8;
 } Slot;
 
@@ -44,8 +39,8 @@ void initialize_catalog_slot_records(void) {
     for (; slot_index < 14; slot_index++) {
         record = &catalog_frame_layout[slot_index];
         (*slot)->part_0 = 0;
-        (*slot)->part_4->value_8 = record->x;
-        (*slot)->part_4->value_A = record->y;
+        (*slot)->position->x = record->x;
+        (*slot)->position->y = record->y;
         (*slot)->part_8->value_6 = default_6;
         (*slot)->part_8->value_8 = default_8;
         slot += 1;

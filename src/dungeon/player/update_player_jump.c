@@ -15,8 +15,6 @@
 #include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
 
-   /* entity in update_player_jump */
-
 extern s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
 
@@ -24,16 +22,16 @@ extern u8 player_throw_frame_set[8];
 
 
 /* Advance the entity action through its motion, animation, and linked-child effects. */
-void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 effect_id;
     s32 entity_flags;
     s32 direction;
     u16 ticks;
     s32 phase;
-    u8 *child;
+    CarriedThrowParameters *child;
     SpriteFrameState *anim_sprite;
 
-    phase = action[0x9B];
+    phase = action->actor.action_phase;
     switch (phase) {
     case 0:
         if (sprite->flags & 0x6000) {
@@ -46,20 +44,20 @@ void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sp
             anim_sprite = sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
             set_sprite_animation_frame(anim_sprite, ((u8 *)anim_sprite->frameTable)[direction], 0, 1);
-            action[0x9B]++;
+            action->actor.action_phase++;
         }
         return;
     case 1:
-        ticks = *(u16 *)(action + 0x96) + 1;
-        *(u16 *)(action + 0x96) = ticks;
-        if ((*(u16 *)(action + 0xA2) & 0x10) && ((s16)ticks >= 4)) {
+        ticks = action->actor.action_timer + 1;
+        action->actor.action_timer = ticks;
+        if ((action->actor.unk_A0.parts.high & 0x10) && ((s16)ticks >= 4)) {
             u8 *animations;
             s32 heading;
             s32 update_direction;
 
             motion->velocity_z.v = 0;
             if (entity->flags1C & 0x100000) {
-                *(u8 **)(action + 0x8C) = handle_carrying_player_input;
+                action->actor.unk_8C.handler = handle_carrying_player_input;
             } else {
                 anim_sprite = sprite;
                 animations = player_throw_followup_frames;
@@ -67,7 +65,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sp
                 update_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
                 set_sprite_animation_frame(anim_sprite, animations[update_direction], 0, 1);
             }
-            action[0x9B]++;
+            action->actor.action_phase++;
             return;
         }
 
@@ -75,13 +73,13 @@ void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sp
             if (!((GAME_STATE->log.head.flags) & 1)) {
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
                 if ((effect_id << 16) != 0) {
-                    child = *(u8 **)(action + 0x124);
-                    *(s32 *)(child + 0x1C) |= 0x200000;
+                    child = action->unk_124;
+                    child->state_flags |= 0x200000;
                     entity->flags1C |= 0x200000;
-                    *(s16 *)(*(u8 **)(action + 0x124) + 0x8A) = effect_id;
-                    *(*(u8 **)(action + 0x124) + 0x84) = 0x78;
-                    *(*(u8 **)(action + 0x124) + 0x85) = 2;
-                    append_packed_action_record(entity, 0x30, *(s16 *)(action + 0x96), 0);
+                    ((CarriedThrowParameters *)action->unk_124)->travel_steps = effect_id;
+                    ((CarriedThrowParameters *)action->unk_124)->unk_84 = 0x78;
+                    ((CarriedThrowParameters *)action->unk_124)->unk_85 = 2;
+                    append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
 
                     {
                         s32 saved_state;
@@ -115,7 +113,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, SpriteFrameState *sp
                 process_unflagged_linked_entries_alt(entity->next_actor_header);
                 process_unflagged_linked_entries(entity->next_actor_header);
             }
-            *(s32 **)(action + 0x8C) = handle_player_input;
+            action->actor.unk_8C.handler = handle_player_input;
         }
     }
 }

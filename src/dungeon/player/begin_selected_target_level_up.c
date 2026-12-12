@@ -25,7 +25,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *act
         actor_state->action_id = 9;
         actor_state->action_phase = 0;
         actor_state->unk_8C.word = 0;
-        select_nearby_target_and_initialize_slot((char *)actor_state - 0x20, action_arg, 8, 0x300);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), action_arg, 8, 0x300);
         if (!(target->flags1C & 0x100000)) {
             sprite->frameTable = return_magic_frames;
             set_sprite_animation_frame(sprite, return_magic_frames[((g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100)

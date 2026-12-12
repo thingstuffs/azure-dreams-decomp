@@ -1,3 +1,5 @@
+#include "dungeon/actor/attachment_frames.h"
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/data.h"
 #include "dungeon/player/saved_held_item_data.h"
 #include "shared/game_state.h"
@@ -166,15 +168,15 @@ s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z) {
 
 /* Returns the first entry index with a zero second byte among 64 entries, or -1. */
 s32 find_first_empty_floor_item_slot(void) {
-    u8 *entry;
+    DungeonItemEntry *entry;
     s32 entry_index;
 
     entry_index = 0;
-    entry = ((u8 *)dungeon_ground_items);
+    entry = dungeon_ground_items;
     do {
-        if (entry[1] != 0) {
+        if (entry->kind != 0) {
             entry_index++;
-            entry += 4;
+            entry++;
             continue;
         }
         return (s16)entry_index;
@@ -574,7 +576,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
     camera_angles.c = ((u16)(render_state->view.camera_rotation.parts.viewAngle));
 
     do {
-        if (((DungeonItemEntry *)((entity_index * 4) + (s32)((dungeon_ground_items))))->kind != 0) {
+        if (dungeon_ground_items[entity_index].kind != 0) {
             entities = (FloorItemPosition *)dungeon_ground_item_positions;
             entity = entities + entity_index;
             scratch->position.vx = (entity->tile_x << 6) + 0x20;
@@ -819,7 +821,7 @@ void compact_item_entry_table(s32 entry_index) {
         state->item_list[entry_index] = 0;
     }
 }
-#include "modules/dungeon_engine_entity_effects_fragment_c2fbc.h"
+#include "dungeon/item/category.h"
 
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
@@ -828,43 +830,6 @@ void compact_item_entry_table(s32 entry_index) {
 
 
    /* &sp18[2] in update_dropped_object_motion */
-
-typedef struct S_800A871C_15 {
-    u8 pad_00[0x3D7C];
-    void * unk_3D7C;
-} S_800A871C_15;
-
-typedef struct S_800A871C_17 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x28];
-    s32 unk_48;
-} S_800A871C_17;
-
-   /* ((S_800A871C_1 *)r_arg0)->unk_8C in update_dropped_object_motion */
-
-typedef struct S_800A871C_22 {
-    u8 pad_00[0x124];
-    s32 unk_124;
-} S_800A871C_22;
-
-
-typedef struct DropFrameSelection {
-    u8 pad_00[2];
-    u8 index;
-} DropFrameSelection;
-
-typedef struct DropFrame {
-    u8 pad_00[4];
-    struct SpriteAttachmentEntry *attachments;
-} DropFrame;
-
-typedef struct DropSpriteFrames {
-    DropFrame **frames;
-} DropSpriteFrames;
 
 /* Updates an object's launch, movement, collisions, and landing. */
 void update_dropped_object_motion(DroppedObjectMotionBody *object, register ObjectPosition *motion, SpriteFrameState *tile) {
@@ -890,11 +855,11 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     DropSpriteFrames **resource;
     DropFrameSelection *selection;
     SpriteFrameState *drop_sprite;
-    S_800A871C_17 *hit_object;
+    ActorRecord *hit_object;
     ActorRecord *drop_source;
     s32 target_height;
     s32 height_delta;
-    S_800A871C_15 *world_page;
+    DungeonActorPage *world_page;
     ActorRecord *height_source;
     s32 source_height;
     s32 dungeon_flags;
@@ -964,7 +929,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
             object_data->ground_height = height_source->ground_height;
         } else if (object->carried != 0) {
             if (object_data->state_flags & 0x80000) {
-                world_page = (S_800A871C_15 *)0x800E0000;
+                world_page = (DungeonActorPage *)0x800E0000;
                 goto check_completion;
             }
             {
@@ -996,9 +961,9 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
         } else {
             return;
         }
-        world_page = (S_800A871C_15 *)0x800E0000;
+        world_page = (DungeonActorPage *)0x800E0000;
 check_completion:
-        if (((S_800A871C_22 *)(world_page->unk_3D7C))->unk_124 == 0) {
+        if (world_page->player->unk_124 == 0) {
             s32 floor_flags;
             NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
             floor_flags = object_flag_block.flags;
@@ -1031,9 +996,9 @@ check_completion:
         hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, tile->tile_x, tile->tile_y,
             object_data->ground_height);
         if (hit_object != NULL) {
-            if ((hit_object->unk_13 == MONSTER_BARONG) && !(hit_object->unk_1C & 0x228) && (thrown_item_barong_catch != 0)) {
-                hit_object->unk_14 = (s32) (hit_object->unk_14 | 0x800000);
-                hit_object->unk_48 = *object->item;
+            if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & 0x228) && (thrown_item_barong_catch != 0)) {
+                hit_object->flags14 = (s32) (hit_object->flags14 | 0x800000);
+                *(s32 *)&hit_object->carried_item = *object->item;
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((struct EntityLinkNode *)object_data);
@@ -1144,7 +1109,7 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
 
 /* Sets flag 0x400 and bitmap bits for items without flag 0x200 in selected item categories. */
 void mark_category_items(s32 group_bit) {
-    DungeonGroup *group;
+    ItemCategory *group;
     s32 item_index;
     s32 item_offset;
     s32 group_index;
@@ -1155,7 +1120,7 @@ void mark_category_items(s32 group_bit) {
     s32 bit_index;
     u16 *item_flags;
     u16 flags;
-    void *bitset_base;
+    u8 *bitset_base;
 
     group_index = 0;
     /* BYTES: The item mark bitmap is reached through a local page base; naming it through GAME_STATE->item_mark_bits changes the compiled unit. */
@@ -1163,23 +1128,23 @@ void mark_category_items(s32 group_bit) {
     bit_mask = 1;
     do {
         group = &item_category_groups[group_index];
-        if (((s32)*((u8 *)group + 1) >> group_bit) & 1) {
+        if (((s32)group->flags >> group_bit) & 1) {
             item_index = 0;
             if (group->count != 0) {
                 group_bitset_offset = group_index * 8;
                 item_offset = 0;
                 do {
-                    item_flags = (u16 *)(item_offset + (s32)group->entries);
+                    item_flags = (u16 *)(item_offset + (s32)group->records);
                     flags = *item_flags;
                     if (!(flags & 0x200)) {
                         *item_flags = flags | 0x400;
                         byte_index_bias = item_index;
-                        bitset_base = (void *)(group_bitset_offset + (byte_index_bias / 8) + ram_base);
+                        bitset_base = (u8 *)(group_bitset_offset + (byte_index_bias / 8) + ram_base);
                         bit_index = item_index & 7;
-                        *((u8 *) bitset_base + 0x5720) = (u8) (*((u8 *) bitset_base + 0x5720) | (bit_mask
+                        bitset_base[0x5720] = (u8) (bitset_base[0x5720] | (bit_mask
                             << bit_index));
                     }
-                    item_offset += sizeof(DungeonItem);
+                    item_offset += sizeof(ItemRecord);
                 } while (++item_index < (s32)group->count);
             }
         }
@@ -1191,31 +1156,23 @@ void mark_category_items(s32 group_bit) {
 void unmark_selected_item(void *selection)
 {
     u8 *key = selection;
+    ItemRecord *records;
 
     item_clear_recorded_category_pair(key[1], key[0]);
-    item_category_groups[key[1]].entries[key[0]].flags &= 0xFBFF;
+    records = item_category_groups[key[1]].records;
+    records[key[0]].flags &= 0xFBFF;
 }
-
-typedef struct S_800A9160_0 {
-    u8 pad_00[0x5720];
-    u8 unk_5720;
-} S_800A9160_0;
 
 typedef struct S_800A9160_1 {
     u8 pad_00[0x5720];
     u8 unk_5720;
 } S_800A9160_1;
 
-typedef struct {
-    u8 pad00[0x5720];
-    u8 bits[1];
-} RamPage;
-
 /* Packs item flag 0x400 into a RAM bitset for each item category. */
 void snapshot_item_flag_bitmap(u16 unused_saved_setting)
 {
-    DungeonGroup *item_category;
-    DungeonGroup *cell_group;
+    ItemCategory *item_category;
+    ItemCategory *cell_group;
     s32 group_bits_offset;
     s32 set_index;
     s32 bit_index;
@@ -1225,11 +1182,11 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
     s32 clear_index;
     s32 one = 0;
     S_800A9160_1 *bit_byte;
-    RamPage *ram;
+    GameState *ram;
 
     group_index = 0;
     /* BYTES: The item mark bitmap is reached through a local page base; naming it through GAME_STATE->item_mark_bits changes the compiled unit. */
-    ram = (RamPage *)0x80010000;
+    ram = GAME_STATE;
     item_category = item_category_groups;
     do {
         cell_index = 0;
@@ -1240,9 +1197,9 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
             do {
                 if (!(cell_index & 7)) {
                     clear_index = cell_index;
-                    ((S_800A9160_0 *)(group_bits_offset + (clear_index / 8) + (s32)ram))->unk_5720 = 0;
+                    ((u8 *)ram)[group_bits_offset + (clear_index / 8) + 0x5720] = 0;
                 }
-                if (*(u16 *)(cell_offset + (s32)cell_group->entries) & 0x400) {
+                if (*(u16 *)(cell_offset + (s32)cell_group->records) & 0x400) {
                     set_index = cell_index;
                     bit_byte = group_bits_offset + (set_index / 8) + (s32)ram;
                     bit_index = cell_index & 7;
@@ -1251,7 +1208,7 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
                         bit_byte->unk_5720 |
                         (one << bit_index);
                 }
-                cell_offset += sizeof(DungeonCell);
+                cell_offset += sizeof(ItemRecord);
             } while (++cell_index < (s32)cell_group->count);
         }
         group_index += 1;
@@ -1274,8 +1231,8 @@ s32 select_random_eligible_item_entry(void *actor)
     s32 result;
     s32 state;
     s32 index;
-    u8 *base;
-    u8 *entry;
+    DungeonItemEntry *base;
+    DungeonItemEntry *entry;
     u8 kind;
 
     result = 0;
@@ -1310,9 +1267,9 @@ s32 select_random_eligible_item_entry(void *actor)
     }
 
     index = random_dungeon_range_16(1, 0x1F) & 0xFFFF;
-    base = ((u8 *)dungeon_ground_items);
-    entry = &base[index * 4];
-    kind = entry[1];
+    base = dungeon_ground_items;
+    entry = &base[index];
+    kind = entry->kind;
     if (kind == 0) {
         return result;
     }
@@ -1322,7 +1279,7 @@ s32 select_random_eligible_item_entry(void *actor)
     if (kind != 1) {
         return result;
     }
-    if (entry[0] != 8) {
+    if (entry->subtype != 8) {
         return result;
     }
     result = *(s32 *)entry;

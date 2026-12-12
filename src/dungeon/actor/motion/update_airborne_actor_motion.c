@@ -1,5 +1,6 @@
 
 struct ObjectPosition;
+#include "dungeon/player/actor_sprite_sources.h"
 #include "common.h"
 #include "slus.h"
 #include "dungeon/actor/motion.h"
@@ -14,9 +15,6 @@ struct ObjectPosition;
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
 
-extern void *actor_default_frames[];
-extern u8 actor_alternate_frames[8];
-
 /* Updates airborne movement, landing animation, and alignment to the actor's tile. */
 void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_offset;
@@ -30,11 +28,11 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
     case 0:
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
         sprite->frameTable = actor_alternate_frames;
-        select_record_entry_and_value(sprite, *(void **)(actor_alternate_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 7) & 0x1C)), 0);
-        dir_offset = (actor->facing >> 8) & 0xE;
-        motion->velocity_x.v = (dir_step_x[dir_offset >> 1] << 0x11);
-        dir_y = dir_step_y[dir_offset >> 1];
+        select_record_entry_and_value(sprite,
+            actor_alternate_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        dir_offset = (actor->facing >> 9) & 7;
+        motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
+        dir_y = dir_step_y[dir_offset];
         motion->velocity_z.v = 0xFFEBC000;
         motion->velocity_y.v = (dir_y << 0x11);
         body->action_timer = 3U;
@@ -63,8 +61,9 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         if (body->action_timer <= 0) {
             if (sprite->flags & 0xE000) {
                 sprite->frameTable = actor_default_frames;
-                select_record_entry_and_value(sprite, *(void **)((u8 *)actor_default_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 7) & 0x1C)), 0);
+                select_record_entry_and_value(sprite,
+                    actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                                           actor->facing + 0x100) >> 9) & 7], 0);
                 body->action_phase = (u8) (body->action_phase + 1);
             }
         }
@@ -79,8 +78,9 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
         sprite->frameTable = actor_default_frames;
-        select_record_entry_and_value(sprite, *(void **)((u8 *)actor_default_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 7) & 0x1C)), 0);
+        select_record_entry_and_value(sprite,
+            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                                   actor->facing + 0x100) >> 9) & 7], 0);
         body->action_phase = 3U;
         return;
     case 3:

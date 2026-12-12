@@ -21,8 +21,8 @@
 s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action) {
     ActorRecord *user = actor;
     s16 entry_index;
-    void *message_handle;
-    s32 saved_handle;
+    u8 *message_handle;
+    void *saved_handle;
     ObjectNodeHeader *object_addr;
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *sprite;

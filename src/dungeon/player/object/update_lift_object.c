@@ -12,6 +12,7 @@
 #include "dungeon/item.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
+#include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/system.h"
 #include "dungeon/globals.h"
@@ -51,7 +52,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
 
             lift_jitter_offsets[0] = 0;
             lift_jitter_offsets[1] = 0;
-            entity_flags = ((ActorRecord *)(effect_state->unk_124))->flags1C;
+            entity_flags = ((CarriedThrowParameters *)effect_state->unk_124)->state_flags;
             effect_target = animation;
             if (!(entity_flags & 0x2000)) {
                 if (!(entity_flags & 0x228)) {
@@ -64,7 +65,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
                     }
                 }
             }
-            effect_state->actor.unk_8C.address = handle_carrying_player_input;
+            effect_state->actor.unk_8C.handler = handle_carrying_player_input;
             effect_target->frameTable = player_carry_frames;
             set_sprite_animation_frame(effect_target,
                 player_carry_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],

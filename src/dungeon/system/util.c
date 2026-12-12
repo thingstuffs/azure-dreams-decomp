@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "common.h"
@@ -642,14 +643,6 @@ s32 select_status_text(void *object) {
     return selected_value;
 }
 
-typedef struct S_800A6620_2 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-    u8 pad_B0[0x20];
-    s32 unk_D0;
-} S_800A6620_2;   /* entry in release_entity_slot_and_update_flags */
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -664,7 +657,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     void **object_slot;
     void **object_table;
     ActorRecord *object;
-    S_800A6620_2 *state_entry;
+    FamiliarItemSlotView *state_entry;
     SpriteFrameState *owner;
     u8 sound_x;
     u8 sound_y;
@@ -678,15 +671,15 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
 
     if (index < 0x40) {
         object->unk_44 = 0;
-        build_entity_slot_snapshot((void *)(0x80010A80 + index * 0x54), (struct S_800422DC_Other *)object);
+        build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], (struct S_800422DC_Other *)object);
     }
 
     if (handle->flags & 0x20) {
         index = (s16)find_linked_object_slot_index(object);
         if (index >= 0) {
             state_entry = (void *)(index * 4 + ((long)dungeon_actor_ring_anchor));
-            state_entry->unk_AC = 0;
-            state_entry->unk_D0 = 0;
+            state_entry->familiar = 0;
+            state_entry->item = 0;
         }
 
         if ((get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
@@ -771,8 +764,6 @@ void restore_actor_blind_flag(void) {
 
 /* Count the 20 table entries whose first halfword matches the packed input bytes. */
 s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
-    u8 *entry_cursor;
-    u32 table_page;
     s32 match_count;
     s32 entry_index;
     s32 packed_value;
@@ -781,14 +772,11 @@ s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
     match_count = 0;
     entry_index = 0x13;
     packed_value &= 0xFFFF;
-    table_page = 0x80010000;
-    entry_cursor = (u8 *)(table_page | 0x4C);
     do {
-        if (*(u16 *)*(u32 *)(entry_cursor + 0x29C) == packed_value) {
+        if (*(u16 *)GAME_STATE->item_list[entry_index] == packed_value) {
             match_count++;
         }
         entry_index--;
-        entry_cursor -= 4;
     } while (entry_index >= 0);
     return match_count;
 }
@@ -850,37 +838,17 @@ void clear_fixed_item_mark_flag(void) {
     unmark_selected_item(&command[0]);
 }
 
-typedef struct {
-    u16 flags;
-    u8 pad2[18];
-} DungeonItem;
-
-typedef struct {
-    u8 pad0[2];
-    u8 count;
-    u8 pad3[9];
-    DungeonItem *entries;
-    u8 pad10[4];
-} DungeonGroup;
-
-extern DungeonGroup item_category_groups[];
+#include "dungeon/item/category.h"
 
 typedef struct {
     u8 pad[0x5720];
     u8 data[1];
 } RamPage;
 
-typedef struct S_800A6A9C_0 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-    u8 pad_03[0x9];
-    DungeonItem * unk_0C;
-} S_800A6A9C_0;
-
 /* Restores item flag 0x400 across the item category table from the RAM bitmap, then calls clear_fixed_item_mark_flag. */
 void restore_marked_item_flags(void)
 {
-    S_800A6A9C_0 *group;
+    ItemCategory *group;
     s32 bitmap_byte;
     s32 item_index;
     s32 item_offset;
@@ -896,24 +864,24 @@ void restore_marked_item_flags(void)
     /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     ram_page = (RamPage *)0x80010000;
     do {
-        group = (S_800A6A9C_0 *)((u8 *)item_category_groups + group_index * sizeof(DungeonGroup));
+        group = &item_category_groups[group_index];
         item_index = 0;
-        if (group->unk_02 != 0) {
+        if (group->count != 0) {
             bitmap_offset = group_index * 8;
             item_offset = 0;
             do {
                 item_flags = (s16 *)(item_offset +
-                    (s32)group->unk_0C);
+                    (s32)group->records);
                 *item_flags = *item_flags & clear_flag_mask;
                 bitmap_byte = item_index / 8;
                 if (((s32)*(u8 *)(bitmap_offset + bitmap_byte + (long)ram_page + 0x5720) >>
                      (item_index & 7)) & 1) {
                     marked_flags = (s16 *)(item_offset +
-                        (s32)group->unk_0C);
+                        (s32)group->records);
                     *marked_flags |= 0x400;
                 }
-                item_offset += 0x14;
-            } while (++item_index < (s32)group->unk_02);
+                item_offset += sizeof(ItemRecord);
+            } while (++item_index < (s32)group->count);
         }
         group_index += 1;
     } while (group_index < 0x13);

@@ -50,7 +50,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
                 animation->frame_table = return_magic_frames;
                 set_sprite_animation_frame(animation, return_magic_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0, 1);
-                controller->unk_8C.address = NULL;
+                controller->unk_8C.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 controller->action_phase += 1;
             } else {
@@ -67,7 +67,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             g_dungeon_status.flags |= 0x812;
-            controller->unk_8C.address =handle_player_input;
+            controller->unk_8C.handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         }
         break;

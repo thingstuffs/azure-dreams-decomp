@@ -22,25 +22,8 @@
 #include "dungeon/data.h"
 
 
-typedef struct S_8008ACDC_6 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_8008ACDC_6;
 
-typedef struct S_8008ACDC_7 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-} S_8008ACDC_7;   /* (void *) case50_bits in handle_player_input */
 
-   /* (void *) case88_index in handle_player_input */
-
-typedef struct S_8008ACDC_9 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_8008ACDC_9;
-
-s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot); /* extern */
 #include "dungeon/player/input.h"
 #include "dungeon/player/menu_action_data.h"
 #include "slus.h"
@@ -82,7 +65,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     u8 order_cmd;
     u8 item_cmd;
     u8 action_state;
-    S_8008ACDC_6 *command;
+    ActionLogEntry *command;
     DungeonItemEntry *target;
     void *action_actor;
     ActorRecord *call_actor;
@@ -164,14 +147,14 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     if (command == NULL) {
                         return;
                     }
-                    normalized = command->unk_01 & 7;
+                    normalized = command->action & 7;
                     old_angle = (stats->facing);
                 } else {
                     command = advance_monster_timed_sequence();
                     if (command == NULL) {
                         return;
                     }
-                    normalized = command->unk_01 & 7;
+                    normalized = command->action & 7;
                     old_angle = (stats->facing);
                 }
                 normalized &= 0xFF;
@@ -216,7 +199,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     stats->facing = next_angle;
                     read_monster_script_entry();
                 } else {
-                    active_actor_command_code = (u8) (command->unk_01 & 0xF8);
+                    active_actor_command_code = (u8) (command->action & 0xF8);
                     switch (active_actor_command_code) {
                     default:
                         return;
@@ -241,8 +224,8 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         begin_player_jump(actor, motion, sprite, stats);
                         return;
                     case 0x48:
-                        if ((s16) dispatch_selected_item_use((PlayerRecord *)actor, command->unk_00 & 0x1F,
-                            command->unk_02 & 0x1F) < 0) {
+                        if ((s16) dispatch_selected_item_use((PlayerRecord *)actor, command->payload & 0x1F,
+                            command[1].payload & 0x1F) < 0) {
                             read_monster_script_entry();
                             return;
                         }
@@ -253,15 +236,14 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         u8 target_cmd;
                         s32 target_slot_addr;
                         s32 action_kind;
-                        void *slot_target;
 
-                        target_cmd = command->unk_00;
+                        target_cmd = command->payload;
                         target_slot_addr = target_cmd & 0x60;
                         command = (void *) ((u32) target_slot_addr >> 5);
 
                         action_kind = 0x15;
 
-                        if (dispatch_dungeon_category_action(((S_8008ACDC_7 *)((((s32)command << 2) + (long)actor)))->unk_AC,
+                        if (dispatch_dungeon_category_action(((FamiliarItemSlotView *)(((s32)command << 2) + (long)actor))->familiar,
                             select_item_record_pointer(target_cmd & 0x1F), action_kind, 0) >= 0) {
                             return;
                         }
@@ -269,14 +251,14 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         read_monster_script_entry();
                         return;
                     case 0x58:
-                        begin_holding_item(actor, motion, sprite, select_item_record_pointer(command->unk_00 & 0x1F));
+                        begin_holding_item(actor, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
                         return;
                     case 0x68:
-                        selected_target = select_item_record_pointer(command->unk_00 & 0x1F);
+                        selected_target = select_item_record_pointer(command->payload & 0x1F);
                         call_actor = actor;
                         call_motion = motion;
                         call_sprite = sprite;
-                        angle_bits = (s32)(command->unk_00);
+                        angle_bits = (s32)(command->payload);
                         target = selected_target;
                         angle_bits = (s32)(((u32)angle_bits) & (0x60));
                         angle_bits = (s32)(((u32)angle_bits) >> (5));
@@ -284,35 +266,35 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         return;
                     case 0x88:
                         call_actor = actor;
-                        angle_bits = command->unk_00;
+                        angle_bits = command->payload;
                         angle_bits &= 0x60;
                         angle_bits = (u32)angle_bits >> 5;
                         call_motion = motion;
                         slot_addr = (u32)angle_bits << 2;
                         slot_addr = slot_addr + (s32) call_actor;
-                        target = (DungeonItemEntry *) ((FamiliarItemSlotView *)((void *) slot_addr))->item_address;
+                        target = ((FamiliarItemSlotView *)((void *) slot_addr))->item;
                         call_sprite = sprite;
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, (u32)angle_bits);
                         return;
                     case 0x70:
-                        mode_cmd = command->unk_00;
+                        mode_cmd = command->payload;
                         set_linked_actor_octant_facing((u32) (mode_cmd & 0x60) >> 5, mode_cmd & 7);
                         return;
                     case 0x78:
-                        item_cmd = command->unk_00;
+                        item_cmd = command->payload;
                         set_linked_actor_code_and_mirror((u32) (item_cmd & 0x60) >> 5, item_cmd & 0x1F);
                         return;
                     case 0x80:
-                        spell_cmd = command->unk_00;
+                        spell_cmd = command->payload;
                         set_linked_actor_pending_value((u32) (spell_cmd & 0x60) >> 5, spell_cmd & 0x1F);
                         return;
                     case 0x90:
-                        order_cmd = command->unk_00;
+                        order_cmd = command->payload;
                         set_familiar_formation_offset((u32) (order_cmd & 0x60) >> 5, order_cmd & 7);
                         return;
                     case 0x98:
-                        target = select_item_record_pointer(command->unk_00 & 0x1F, old_angle);
-                        if (((S_8008ACDC_9 *)target)->unk_03 & 0x20) {
+                        target = select_item_record_pointer(command->payload & 0x1F, old_angle);
+                        if (target->flags & 0x20) {
                             resolve_familiar_deployment_request(actor, motion, sprite, target);
                         } else {
                             begin_familiar_summoning(actor, motion, sprite, target);
@@ -323,11 +305,11 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         return;
                     case 0xC8:
                         actor->action_timer =
-                            command->unk_00 & 0x7F;
+                            command->payload & 0x7F;
                         begin_parameterized_actor_action(actor, motion, sprite, player_facing_camera_direction_frames, 2);
                         return;
                     case 0xD8:
-                        actor_command_handlers[command->unk_00 & 0x7F]();
+                        actor_command_handlers[command->payload & 0x7F]();
                         return;
                     }
                 }
@@ -361,8 +343,8 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     if ((((u32)input->buttons) & 0x10) || !(((u32)input->buttons) & 3)
                         || (begin_familiar_command_selection((PlayerRecord *)actor, motion, sprite, (((u32) ((u32)input->buttons) >> 1) ^ 1) & 1, 0)
                         == 0)) {
-                        input_angle = resolve_player_input_facing((actor->unk_9E), (u16 *)&actor->unk_A0.parts.high,
-                            (u16 *)&stats->facing);
+                        input_angle = resolve_player_input_facing((actor->unk_9E), &actor->unk_A0.parts.high,
+                            &stats->facing);
                         if (input_angle != 0xFFF) {
                             stats->facing = input_angle;
                             if (!(((u32)input->buttons) & 0x10)) {

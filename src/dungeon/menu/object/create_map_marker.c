@@ -20,11 +20,11 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
     MapMarkerRevealBody *state;
     SpriteQuadScratch *scratchpad;
     MapGrid *view_config;
-    u8 *camera_config;
+    GameView *camera_config;
 
     alloc_flags = 2;
     view_config = &g_game_work.map;
-    camera_config = (u8 *)view_config - 0x1C4;
+    camera_config = &g_game_work.view;
     scratchpad = SPRITE_SCRATCH;
     if (mode != 0) {
         alloc_flags = 0x202;
@@ -38,7 +38,7 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
         scratchpad->input.vy = 0x1800;
         scratchpad->input.vx = 0x1800;
         scratchpad->input.vz = 0;
-        scratchpad->rotated[0].vz = *(u16 *)(camera_config + 0xB0);
+        scratchpad->rotated[0].vz = camera_config->camera_rotation.parts.viewAngle;
         RotMatrix(&SPRITE_SCRATCH->rotated[0], &SPRITE_SCRATCH->matrix_D0);
         ScaleMatrix(&SPRITE_SCRATCH->matrix_D0, &SPRITE_SCRATCH->input);
         scratchpad->matrix_D0.t[0] = 0;

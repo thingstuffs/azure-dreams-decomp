@@ -17,89 +17,11 @@ struct ObjectNodeHeader;
 #include "town/map/state_ids_data.h"
 #include "town/map/link_slots_data.h"
 #include "town/scene/resource_request_data.h"
-typedef void (*Callback)(void *);
-typedef struct town_map_7FFEE2A0_Struct_7FFEE2A0 {
-    char pad0[0x64];
-    s16 unk64;
-    void (*unk68)(void *state, void *position, void *sprite);
-    void (*unk6C)(void *state, void *position, void *sprite);
-} town_map_7FFEE2A0_Struct_7FFEE2A0;
-typedef struct town_map_7FFEE2E4_S_8008BA44_0 {
-    void * unk_00;
-    u8 pad_04[0x60];
-    s16 town_map_7FFEE2E4_unk_64;
-    s16 unk_66;
-    M2C_UNK * unk_68;
-    s32 unk_6C;
-} town_map_7FFEE2E4_S_8008BA44_0;
-typedef struct town_map_7FFEE2E4_S_8008BA44_1 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} town_map_7FFEE2E4_S_8008BA44_1;
-typedef struct town_map_7FFEE2E4_S_8008BA44_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} town_map_7FFEE2E4_S_8008BA44_2;
-typedef struct {
-    u16 pad0[5];
-    u16 unkA;
-} town_map_7FFEE36C_SubStruct;
-typedef struct {
-    town_map_7FFEE36C_SubStruct *sub;
-    u8 pad4[96];
-    s16 timer;
-    s16 type_id;
-    void *update;
-    void *next_update;
-} town_map_7FFEE36C_MainStruct;
-typedef struct town_map_7FFEE3F0_SubStruct {
-    u8 pad0[8];
-    u16 rotation_x;
-} town_map_7FFEE3F0_SubStruct;
-typedef struct town_map_7FFEE3F0_Actor {
-    town_map_7FFEE3F0_SubStruct *sub;
-    u8 pad4[0x64 - 4];
-    s16 timer;
-    s16 type_id;
-    void *update;
-    s32 next_update;
-} town_map_7FFEE3F0_Actor;
-typedef struct town_map_7FFEE474_SubStruct {
-    u8 pad0[8];
-    u16 unk8;
-} town_map_7FFEE474_SubStruct;
-typedef struct town_map_7FFEE474_MainStruct {
-    town_map_7FFEE474_SubStruct *sub;
-    u8 pad4[0x60];
-    s16 timer;
-    s16 type_id;
-    void *update;
-    s32 next_update;
-} town_map_7FFEE474_MainStruct;
-typedef struct town_map_7FFEE4F8_S_8008BC58_0 {
-    u8 pad_00[0x64];
-    u16 unk_64;
-    s16 unk_66;
-    void * unk_68;
-    u8 pad_6C[0x8];
-    s32 unk_74;
-    s32 unk_78;
-    u8 * unk_7C;
-} town_map_7FFEE4F8_S_8008BC58_0;
-typedef struct town_map_7FFEE4F8_S_8008BC58_3 {
-    u8 pad_00[0x30];
-    s32 unk_30;
-    s32 unk_34;
-} town_map_7FFEE4F8_S_8008BC58_3;
-typedef struct town_map_7FFEE778_S_8008BED8_0 {
-    u8 pad_00[0x68];
-    M2C_UNK * unk_68;
-} town_map_7FFEE778_S_8008BED8_0;
 extern s32 town_resource_descriptors[218];
 extern u8 town_resource_command[12];
 #include "town/data.h"
 extern void *find_free_pool_record(void);
-extern void init_unit_scale_record(void *, s32);
+extern void init_unit_scale_record(Rec_D_80081FDC *, s32);
 extern void clear_word(s32 *value);
 extern void unlink_active_node(ObjectNodeHeader *node);
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
@@ -117,22 +39,22 @@ extern u32 D_800CFB74[];
 extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
-extern s32 town_map_state_values[];
+extern void *town_map_state_values[];
 extern u8 town_map_cancel_script[];
 extern u8 town_map_confirm_script[];
 void process_pending_resource_load(void);
 void write_resource_command(s32 value, s32 command);
 void write_town_map_resource_command(s32 entry_index);
-s32 town_map_set(s32 value_7c, s32 value_78);
+s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
 void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object);
 void run_map_object_callback(TownMapBody *object, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_town_map_countdown_callback(town_map_7FFEE2A0_Struct_7FFEE2A0 *state, ObjectPosition *position, SpriteFrameState *sprite);
-void lower_town_map_object_value_to_input(town_map_7FFEE2E4_S_8008BA44_0 *state);
-void lower_town_map_value_to_input(town_map_7FFEE36C_MainStruct *state);
-void raise_town_map_value_to_input(town_map_7FFEE3F0_Actor *actor);
-void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object);
-void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, SpriteFrameState *update_context);
-void restore_town_map_input_state(town_map_7FFEE778_S_8008BED8_0 *state);
+void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+void lower_town_map_object_value_to_input(TownMapBody *state);
+void lower_town_map_value_to_input(TownMapBody *state);
+void raise_town_map_value_to_input(TownMapBody *actor);
+void lower_town_map_value_and_resume_input(TownMapBody *object);
+void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, SpriteFrameState *update_context);
+void restore_town_map_input_state(TownMapBody *state);
 #endif

@@ -18,10 +18,6 @@ extern u8 dungeon_familiar_blue_collar_label_message[];
 
 
 
-typedef struct S_800956B8_2 {
-    u8 pad_00[0xAC];
-    ActorRecord * unk_AC;
-} S_800956B8_2;   /* (u8 *)arg0 + index * 4 in resolve_familiar_deployment_request */
 
 
 
@@ -75,7 +71,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
     index = (s16)find_actor_ring_slot_by_value(object);
     if (index >= 0) {
-        object = ((S_800956B8_2 *)((u8 *)player + index * 4))->unk_AC;
+        object = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
         if (object->flags14 & 0x20000000) {
             object->flags1C |= 0x10000;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
@@ -90,7 +86,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
 
         if (index >= 0) {
             void *tail_selected;
-            tail_selected = ((S_800956B8_2 *)((u8 *)player + index * 4))->unk_AC;
+            tail_selected = ((FamiliarItemSlotView *)((u8 *)player + index * 4))->familiar;
             st = tail_selected;
             st->action_id = 2;
         } else {

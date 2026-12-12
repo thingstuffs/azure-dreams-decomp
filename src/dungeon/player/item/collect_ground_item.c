@@ -43,7 +43,7 @@ s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     DungeonItemEntry *consumed_item;
     s32 unused_three;
     DungeonItemEntry *inventory_slot;
-    u8 *active_effect;
+    ActionLogEntry *active_effect;
     s32 consumed_id;
     s16 stored_id;
     DungeonItemEntry *pickup_slot;
@@ -83,7 +83,7 @@ s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     } else {
         active_effect = advance_monster_timed_sequence();
         if (active_effect != 0) {
-            if ((active_effect[1] & 0xF8) == 0x40) {
+            if ((active_effect->action & 0xF8) == 0x40) {
                 return 1;
             }
             read_monster_script_entry();

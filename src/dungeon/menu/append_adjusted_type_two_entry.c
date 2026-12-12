@@ -15,9 +15,8 @@ typedef struct Inner {
 
 
 // Append a single-dot tile at the offset map position with the given color and submit it.
-void append_map_dot_tile(s32 x, s32 y, void *color_data, void *submissionTarget)
+void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, void *submissionTarget)
 {
-    s32 *entryValue = color_data;
     s32 maskedY = y & 0xFFFF;
     s32 adjustedY = maskedY + 0xC0;
     GpuContext *state = g_game_work.draw_buffer;
@@ -31,6 +30,6 @@ void append_map_dot_tile(s32 x, s32 y, void *color_data, void *submissionTarget)
         adjustedY = maskedY - 0x20;
     }
     entry->valA = (s16)adjustedY;
-    entry->val4 = *entryValue;
+    entry->val4 = color_data->word;
     AddPrim(submissionTarget, entry);
 }

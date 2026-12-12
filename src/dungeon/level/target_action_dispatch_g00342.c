@@ -36,7 +36,7 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     dungeon_floor_object_positions[slot].height = z;
     dungeon_floor_object_positions[slot].flags = 0;
     dungeon_floor_object_positions[slot].attached_node = attached_node;
-    dungeon_floor_object_positions[slot].sprite_source_word = *(s32 *)(((s32) (entry_type << 0x10) >> 0xE) + (u8 *)floor_object_sprite_sources);
+    dungeon_floor_object_positions[slot].sprite_source_word = floor_object_sprite_sources[(s16)entry_type];
     return slot;
 }
 

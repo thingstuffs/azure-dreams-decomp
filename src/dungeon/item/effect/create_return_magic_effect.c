@@ -4,21 +4,16 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item/effect.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    void *field10;
-    u8 pad14[0x0C];
-    ActorRecord *field20;
-} S_800BD51C_node;
-
 /* Create an object holding the actor record and increment the global object count. */
 void *create_return_magic_effect(ActorRecord *actor) {
-    S_800BD51C_node *object;
+    ObjectNodeHeader *object;
+    ReturnMagicEffectBody *body;
 
-    object = (S_800BD51C_node *)allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(2);
     if (object != 0) {
-        object->field10 = update_return_magic_sacrifice;
-        object->field20 = actor;
+        object->update_callback = update_return_magic_sacrifice;
+        body = NODE_BODY(object);
+        body->actor = actor;
         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     }
     return object;

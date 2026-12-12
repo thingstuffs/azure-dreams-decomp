@@ -6,8 +6,7 @@
 #include "shared/dungeon_status.h"
 #include "sdk/libgte.h"
 
-extern u8 monster_spawn_records[];
-extern u8 lower_draw_context[0x1C];
+#include "modules/dungeon_dungeon_setup.h"
 
 static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y) {
     view_state->light_matrix.m[0][0] = x;

@@ -1,3 +1,4 @@
+#include "dungeon/player/actor_sprite_sources.h"
 #include "dungeon/item/message.h"
 #include "dungeon/effect/screen/menu.h"
 #include "slus.h"
@@ -24,37 +25,16 @@
 #include "dungeon/player/position.h"
 #include "engine/graphics.h"
 
-typedef struct S_80090C10_1 {
-    union { s32 s; void * (*u)(s32, s32); } unk_00;   /* accessed as both */
-    s32 unk_04;
-    s32 unk_08;
-} S_80090C10_1;   /* &D_800E4938 in process_dungeon_menu_selection */
-
-
-
-typedef struct S_80090C10_11 {
-    void * unk_00;
-    u8 pad_04[0x4];
-    u16 unk_08;
-} S_80090C10_11;   /* case_base in process_dungeon_menu_selection */
-
-
-
-
 #include "dungeon/actor/state.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
-s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot); /* extern */
 extern M2C_UNK dungeon_menu_item_bag_full_lead_text;
 extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 extern s8 spell_effect_selector_cache;
 extern u8 player_carry_frames[];
-extern u8 actor_default_frames[];
 extern void *familiar_record_slots[];
-extern void *dungeon_menu_action_state[];
-
 enum DungeonItemMenuPhase {
     ITEM_MENU_INIT = 0,
     ITEM_MENU_OPEN = 1,
@@ -77,7 +57,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     s32 phase;
     u8 companion_flags;
     s32 companion_value;
-    void *menu;
+    DungeonMenuAction *menu_action;
+    ObjectNodeHeader *menu;
     ActorRecord *companion;
 
     phase = state->actor.action_phase;
@@ -85,11 +66,13 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     case ITEM_MENU_INIT:
         spell_effect_selector_cache = -1;
         read_vram_blocks_to_buffer();
-        if (((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_00.s != &D_8004F5F4) {
+        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        if (menu_action->open != (void *(*)(void *, void *))&D_8004F5F4) {
             if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
                 sprite->frameTable = actor_default_frames;
-                select_record_entry_and_value(sprite, *(void **)(actor_default_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                    >> 7) & 0x1C)), 0);
+                select_record_entry_and_value(sprite,
+                    actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                                           actor->facing + 0x100) >> 9) & 7], 0);
             } else {
                 if (actor->flags1C & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;
@@ -103,8 +86,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         }
         state->actor.action_phase = state->actor.action_phase + 1;
     case ITEM_MENU_OPEN:
-        menu = ((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_00.u(((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_04,
-            ((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_08);
+        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu = menu_action->open(menu_action->owner, menu_action->argument);
         state->wait_object = menu;
         if (menu == NULL) {
             return;
@@ -237,7 +220,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             selected_companion->target = NULL;
         }
     }
-        if (((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_00.s == &familiar_menu_action_data) {
+        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        if (menu_action->open == (void *)&familiar_menu_action_data) {
             selected_item_action_alias = 0;
             break;
         }
@@ -274,10 +258,9 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     case 6:
     case 7:
     {
-        S_80090C10_11 *action_data = (S_80090C10_11 *)&selected_item_record_alias;
-        action_index = action_data->unk_08 - 6;
+        action_index = selected_item_record_alias.request - 6;
         actor->unk_8A = action_index;
-        if (request_familiar_deployment_change(state, position, sprite, action_data->unk_00, (s32) action_index) == 0) {
+        if (request_familiar_deployment_change(state, position, sprite, selected_item_record_alias.item, (s32) action_index) == 0) {
             return;
         }
         selected_item_action_alias = 0;

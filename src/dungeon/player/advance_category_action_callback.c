@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 #include "dungeon/player.h"
@@ -6,7 +7,8 @@
 
 /* Runs a banked callback and advances the object state when it completes. */
 void advance_category_action_callback(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *context) {
-    u8 *callback_data;
+    PlayerRecord *player = (PlayerRecord *)object;
+    DungeonItemEntry *callback_data;
     u8 state;
     u32 **callback_table;
     u32 *callback_row;
@@ -18,9 +20,9 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
 
     state = object->action_phase;
     if (state == 0 || state == 16) {
-        callback_data = *(u8 **)((u8 *)object + 0x110);
-        row_index = callback_data[1] - 1;
-        entry_index = callback_data[0] - 1;
+        callback_data = player->pending_item_action;
+        row_index = callback_data->kind - 1;
+        entry_index = callback_data->subtype - 1;
         callback_table = dungeon_category_action_handlers;
         callback_row = callback_table[row_index];
         callback_entry = callback_row[entry_index];
@@ -30,7 +32,7 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
             bank_selector_no_op(--bank);
         }
         if (callback((s32)context | 0xA0000000, callback_data, 0, 0) != 0) {
-            *(void **)((u8 *)object + 0x110) = 0;
+            player->pending_item_action = 0;
             object->action_phase += 1;
             return;
         }

@@ -53,7 +53,8 @@ s32 find_and_clear_empty_item_slot(void);
 s32 find_last_zero_entry_run_start(void);
 
 void *allocate_item_without_data_override(void *owner, s32 context, s32 mode, void *descriptor);
-void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descriptor, s32 setup_arg);
+struct ItemViewDescriptor;
+void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, struct ItemViewDescriptor *descriptor, s32 setup_arg);
 s32 check_action_boundary_and_set_flag(void);
 void *create_item_view(s32 context, s32 related_context, s32 mode, void *descriptor, s32 item_data);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
@@ -64,12 +65,26 @@ void load_indexed_item_module(s32 entry_index);
 #include "shared/entity.h"
 void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos);
 
-void call_indexed_handler_and_clear(s32 *record);
+struct ItemViewBody;
+void call_indexed_handler_and_clear(struct ItemViewBody *record);
 s16 count_floor_items_at_tile(s16 first_key, s16 second_key);
 s32 find_slot_by_item_group(struct ActorRecord *entry, s16 target);
 s32 get_random_scaled_value(s16 input_value);
 
-void dispatch_packed_value_pairs(void *pairs, s32 pairCount);
+typedef s32 (*IndexedCallback)(void *, s32);
+
+typedef struct IndexedCallbackEntry {
+    IndexedCallback callback;
+    u8 pad_04[12];
+} IndexedCallbackEntry;
+
+/* Both arguments are delivered to the same service in order. */
+typedef struct CallbackArgumentPair {
+    s16 first;
+    s16 second;
+} CallbackArgumentPair;
+
+void dispatch_packed_value_pairs(CallbackArgumentPair *pairs, s32 pairCount);
 
 s32 select_status_text(void *object);
 

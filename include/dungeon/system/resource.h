@@ -6,16 +6,6 @@
 #include "engine/resource.h"
 #include "m2c_compat.h"
 typedef struct {
-    u8 b0;
-    u8 b1;
-    u16 h2;
-    s32 w4;
-} ovl_d54c_7FFED630_Record;
-typedef struct ovl_d54c_7FFED7CC_S_8008AF2C_0 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} ovl_d54c_7FFED7CC_S_8008AF2C_0;
-typedef struct {
     u8 pad0[8];
     u32 flags0;
     u32 flags1;
@@ -28,10 +18,11 @@ typedef struct {
     u8 pad64[0x34];
     ovl_d54c_7FFED9F8_Item *item98;
 } ovl_d54c_7FFED9F8_Object;
-typedef struct ovl_d54c_7FFEDADC_S_8008B23C_0 {
-    u32 unk_00;
-    s32 unk_04;
-} ovl_d54c_7FFEDADC_S_8008B23C_0;
+/* List supplied by the scene. The second word terminates the walk when zero. */
+typedef struct ResourceListEntry {
+    u32 packed_key;
+    s32 value;
+} ResourceListEntry;
 typedef struct {
     s32 value0, value4, value8, valueC, value10, value14;
     u8 pad18[0x14];
@@ -50,5 +41,5 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low);
 s32 install_resource_descriptor_at_front(s32 resource_kind, s32 resource_group, s32 resource_id, s32 entry_index);
 void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resource_id);
 void submit_object_resource_data(ovl_d54c_7FFED9F8_Object *object);
-void ensure_packed_resource_list(u8 *entries_in);
+void ensure_packed_resource_list(ResourceListEntry *entries);
 #endif

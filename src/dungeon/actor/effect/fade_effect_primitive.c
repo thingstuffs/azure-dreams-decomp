@@ -12,6 +12,7 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
     u8 blue;
     SpriteFrameState *source_primitive;
     ActorRecord *source_actor;
+    ObjectNodeHeader *source_node;
 
     advance_sprite_animation_and_textures(primitive);
     if (effect->copy_position != 0) {
@@ -30,10 +31,12 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
     } else {
         source_actor = NODE_BODY(effect->source_node);
         primitive->color.word = source_actor->unk_AC.value;
-        source_primitive = ((ObjectNodeHeader *)effect->source_node)->sprite;
+        source_node = effect->source_node;
+        source_primitive = source_node->sprite;
         primitive->scale_x = (u16) source_primitive->scale_x;
         primitive->scale_y = (u16) source_primitive->scale_y;
-        if (!(((ObjectNodeHeader *)effect->source_node)->flags & 0x8000)) {
+        source_node = effect->source_node;
+        if (!(source_node->flags & 0x8000)) {
             return;
         }
     }

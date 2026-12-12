@@ -4,7 +4,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "dungeon/player/position.h"
@@ -19,7 +18,7 @@
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
 /* Checks the next tile and updates the actor's movement state and directional animation. */
-void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
+void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state) {
     s16 state;
     s32 direction_offset;
@@ -32,9 +31,9 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, 
 
     sprite->frameTable = player_push_frames;
     state = move_state;
-    action->unk_9A = 0x18;
-    action->unk_9B = 0;
-    action->unk_8C.as_s32 = 0;
+    action->action_id = 0x18;
+    action->action_phase = 0;
+    action->unk_8C.word = 0;
 
     if ((s16)state != -2) {
         direction_offset = ((actor->facing >> 8) & 0xE);
@@ -47,7 +46,7 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, 
         if (target != 0) {
             if ((can_push_adjacent_actor(actor, target, (s16)next_x, (s16)next_y,
                                actor->ground_height) << 16) != 0) {
-                action->unk_124 = target;
+                ((PlayerRecord *)action)->unk_124 = target;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, 0x300);
                 sprite->tile_x =
@@ -60,17 +59,17 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, 
                 actor->flags1C |= 0x40000000;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= 8;
-                action->unk_9B = 0x10;
+                action->action_phase = 0x10;
                 sprite->frameTable = player_push_start_frames;
-                action->unk_96 = 4;
+                action->action_timer = 4;
                 append_packed_action_record(actor, 8, 0, 0);
                 play_sound_if_enabled(0x50B);
-                check_tile_entry_at_adjusted_height((ActorRecord *)action, context, sprite, actor);
+                check_tile_entry_at_adjusted_height(action, context, sprite, actor);
             }
         }
     }
 
-    frames = (u8 *)sprite->frameTable;
+    frames = sprite->frameTable;
     set_sprite_animation_frame(
         sprite,
         frames

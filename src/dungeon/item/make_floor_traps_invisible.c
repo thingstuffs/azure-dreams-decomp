@@ -23,7 +23,7 @@
 s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type, void *event_arg) {
     void *message_arg;
     DungeonItemEntry *slot;
-    u8 *event_state;
+    DungeonGlobalStatus *event_state;
     u16 *pending_count;
     void *message_buf;
     void *message_end;
@@ -68,8 +68,8 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
         }
         display_text_with_fullwidth_adjustment(message_buf);
     }
-    event_state = (u8 *)&g_dungeon_status.turn_scale;
-    pending_count = (u16 *)(event_state + 0xA);
+    event_state = &g_dungeon_status;
+    pending_count = &event_state->activity_counts.parts.pending_action_count;
     *pending_count = *pending_count - 1;
     clear_item_slot(event);
     return 1;

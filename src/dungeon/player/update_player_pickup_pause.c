@@ -28,7 +28,7 @@ void update_player_pickup_pause(ActorRecord *object) {
             }
         }
         *(s32 *)((u8 *)object + 0x124) = 0;
-        object->unk_8C.address = handle_player_input;
+        object->unk_8C.handler = handle_player_input;
         break;
     }
 }

@@ -48,14 +48,14 @@ void write_town_map_resource_command(s32 entry_index) {
 }
 
 /* Allocates and links 11 map objects with runtime slots, returning 0 when setup cannot complete. */
-s32 town_map_set(s32 value_7c, s32 value_78) {
+s32 town_map_set(u8 *entries, s32 entry_count) {
     register s32 count;
-    void *objects[11];
-    void *resources[11];
-    void **object_cursor;
-    void **resource_cursor;
-    void *object;
-    void *resource;
+    ObjectNodeHeader *objects[11];
+    Rec_D_80081FDC *resources[11];
+    ObjectNodeHeader **object_cursor;
+    Rec_D_80081FDC **resource_cursor;
+    ObjectNodeHeader *object;
+    Rec_D_80081FDC *resource;
     count = 0;
     object_cursor = objects;
     resource_cursor = resources;
@@ -89,7 +89,7 @@ s32 town_map_set(s32 value_7c, s32 value_78) {
         if (resource_cursor != resources) {
             do {
                 --resource_cursor;
-                clear_word(*resource_cursor);
+                clear_word(&(*resource_cursor)->unk_00);
             } while (resource_cursor != resources);
         }
         return 0;
@@ -109,15 +109,10 @@ s32 town_map_set(s32 value_7c, s32 value_78) {
                 linked_data = NODE_BODY(objects[linked_slot]);
             }
             {
-                struct object_data {
-                    u8 pad[0x74];
-                    s32 field_74;
-                    s32 field_78;
-                    s32 field_7c;
-                } *payload = NODE_BODY(*object_cursor);
-                payload->field_74 = 0;
-                payload->field_78 = value_78;
-                payload->field_7c = value_7c;
+                TownMapBody *payload = NODE_BODY(*object_cursor);
+                payload->selection = 0;
+                payload->entry_count = entry_count;
+                payload->entries = entries;
                 initialize_town_map_object_state(count++, linked_data, *object_cursor++, *resource_cursor++);
             }
             if (count >= 11) {
@@ -192,7 +187,7 @@ void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *ini
         town_map_selection = *record->entries;
     }
     record->update = advance_town_map_countdown_callback;
-    *(s16 *)&record->timer = (s16)(s8)town_map_countdown_ticks[mode];
+    record->timer = (s16)(s8)town_map_countdown_ticks[mode];
     record->next_update = D_800CFC44[mode];
     if (mode == 9) {
         unlink_node_if_registered(record);
@@ -205,31 +200,31 @@ void run_map_object_callback(TownMapBody *object, ObjectPosition *position, Spri
     update(object, position, sprite);
 }
 
-void advance_town_map_countdown_callback(town_map_7FFEE2A0_Struct_7FFEE2A0 *state, ObjectPosition *position, SpriteFrameState *sprite) {
-    state->unk64--;
-    if (state->unk64 < 0) {
-        void (*next_callback)(void *, void *, void *) = state->unk6C;
-        state->unk68 = next_callback;
+void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
+    state->timer--;
+    if (state->timer < 0) {
+        TownMapUpdate next_callback = state->next_update;
+        state->update = next_callback;
         next_callback(state, position, sprite);
     }
 }
 
 /* Reduces the map object's field at 0x0A by 256 until zero, then installs its input handler. */
-void lower_town_map_object_value_to_input(town_map_7FFEE2E4_S_8008BA44_0 *state) {
-    town_map_7FFEE2E4_S_8008BA44_1 *object;
-    town_map_7FFEE2E4_S_8008BA44_2 *checked_object;
-    s32 next_value;
+void lower_town_map_object_value_to_input(TownMapBody *state) {
+    Rec_D_80081FDC *object;
+    Rec_D_80081FDC *checked_object;
+    void *next_value;
 
-    object = state->unk_00;
+    object = state->context;
     object->unk_0A = (u16) (object->unk_0A - 0x100);
-    checked_object = state->unk_00;
+    checked_object = state->context;
     if ((s16) checked_object->unk_0A < 0) {
         checked_object->unk_0A = 0U;
-        state->unk_68 = (s32 *)handle_town_map_input;
-        state->town_map_7FFEE2E4_unk_64 = (s16) (s8) town_map_state_ids[state->unk_66];
-        next_value = town_map_state_values[state->unk_66];
-        state->town_map_7FFEE2E4_unk_64 = 0x16;
-        state->unk_6C = next_value;
+        state->update = handle_town_map_input;
+        state->timer = (s16) (s8) town_map_state_ids[state->type_id];
+        next_value = town_map_state_values[state->type_id];
+        state->timer = 0x16;
+        state->next_update = next_value;
     }
 }
 
@@ -237,11 +232,11 @@ void lower_town_map_object_value_to_input(town_map_7FFEE2E4_S_8008BA44_0 *state)
  * Subtracts 0x200 from the inner field at offset 0x0A; once negative, clamps it to zero and
  * restores indexed town-map input state.
  */
-void lower_town_map_value_to_input(town_map_7FFEE36C_MainStruct *state) {
-    state->sub->unkA -= 0x200;
-    if ((s16)state->sub->unkA < 0) {
-        state->sub->unkA = 0;
-        state->update = (void *)handle_town_map_input;
+void lower_town_map_value_to_input(TownMapBody *state) {
+    state->context->unk_0A -= 0x200;
+    if ((s16)state->context->unk_0A < 0) {
+        state->context->unk_0A = 0;
+        state->update = handle_town_map_input;
         state->timer = (s8)town_map_state_ids[state->type_id];
         state->next_update = town_map_state_values[state->type_id];
     }
@@ -251,13 +246,13 @@ void lower_town_map_value_to_input(town_map_7FFEE36C_MainStruct *state) {
  * Adds 0x200 to the inner field at offset 8; once positive, clamps it to zero and restores indexed
  * town-map input state.
  */
-void raise_town_map_value_to_input(town_map_7FFEE3F0_Actor *actor) {
-    town_map_7FFEE3F0_SubStruct *sub = actor->sub;
+void raise_town_map_value_to_input(TownMapBody *actor) {
+    Rec_D_80081FDC *sub = actor->context;
 
     sub->rotation_x += 0x200;
-    if ((s16)actor->sub->rotation_x > 0) {
-        actor->sub->rotation_x = 0;
-        actor->update = (void *)handle_town_map_input;
+    if ((s16)actor->context->rotation_x > 0) {
+        actor->context->rotation_x = 0;
+        actor->update = handle_town_map_input;
         actor->timer = town_map_state_ids[actor->type_id];
         actor->next_update = town_map_state_values[actor->type_id];
     }
@@ -267,11 +262,11 @@ void raise_town_map_value_to_input(town_map_7FFEE3F0_Actor *actor) {
  * Subtracts 0x200 from the inner field at offset 8; once negative, clamps it to zero and restores
  * indexed town-map input state.
  */
-void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object) {
-    object->sub->unk8 -= 0x200;
-    if ((s16)object->sub->unk8 < 0) {
-        object->sub->unk8 = 0;
-        object->update = (void *)handle_town_map_input;
+void lower_town_map_value_and_resume_input(TownMapBody *object) {
+    object->context->rotation_x -= 0x200;
+    if ((s16)object->context->rotation_x < 0) {
+        object->context->rotation_x = 0;
+        object->update = handle_town_map_input;
         object->timer = (s8)town_map_state_ids[object->type_id];
         object->next_update = town_map_state_values[object->type_id];
     }
@@ -279,27 +274,27 @@ void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object)
 
 /* Handles map confirm and cancel actions, zoom changes, player marker updates, and wrapped building
    selection. */
-void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, SpriteFrameState *update_context)
+void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, SpriteFrameState *update_context)
 {
     GameWork *input = &g_game_work;
-    u8 *selection_ids = object->unk_7C;
-    town_map_7FFEE4F8_S_8008BC58_3 *display_record;
+    u8 *selection_ids = object->entries;
+    Rec_D_80081FDC *display_record;
     s16 state;
 
     if (town_map_status != 0) {
-        object->unk_68 = (void *)restore_town_map_input_state;
+        object->update = restore_town_map_input_state;
         return;
     }
 
-    state = object->unk_66;
+    state = object->type_id;
     if (state == 0) {
         u16 input_delay;
         s32 buttons;
 
-        input_delay = object->unk_64 - 1;
-        object->unk_64 = input_delay;
+        input_delay = object->timer - 1;
+        object->timer = input_delay;
         if ((input_delay << 16) <= 0) {
-            object->unk_64 = 0;
+            object->timer = 0;
             if ((input->pressed_buttons) & 0x10000000) {
                 view_params->z.w.i += 0x10;
             }
@@ -325,10 +320,10 @@ void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPositio
         s32 y;
 
         advance_sprite_animation_and_textures(update_context);
-        display_record = *(town_map_7FFEE4F8_S_8008BC58_3 **)object;
+        display_record = object->context;
         x = view_reference_entity.x.w.i / 64 - 0x18;
         display_record->unk_30 = x;
-        display_record = *(town_map_7FFEE4F8_S_8008BC58_3 **)object;
+        display_record = object->context;
         y = view_reference_entity.y.w.i / 64 - 0x40;
         display_record->unk_34 = y;
         return;
@@ -346,33 +341,33 @@ void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPositio
         advance_sprite_animation_and_textures(update_context);
         buttons = (input->pressed_buttons);
         if (buttons & 0x6000) {
-            selection_index = object->unk_74 + 1;
-            object->unk_74 = selection_index;
-            if (selection_index >= object->unk_78) {
-                object->unk_74 = 0;
+            selection_index = object->selection + 1;
+            object->selection = selection_index;
+            if (selection_index >= object->entry_count) {
+                object->selection = 0;
             }
-            write_town_map_resource_command(selection_ids[object->unk_74]);
+            write_town_map_resource_command(selection_ids[object->selection]);
         } else if (buttons & 0x9000) {
-            selection_index_2 = object->unk_74 - 1;
-            object->unk_74 = selection_index_2;
+            selection_index_2 = object->selection - 1;
+            object->selection = selection_index_2;
             if (selection_index_2 < 0) {
-                selection_index_3 = object->unk_78 - 1;
-                object->unk_74 = selection_index_3;
+                selection_index_3 = object->entry_count - 1;
+                object->selection = selection_index_3;
             }
-            write_town_map_resource_command(selection_ids[object->unk_74]);
+            write_town_map_resource_command(selection_ids[object->selection]);
         }
 
-        selection_index_4 = object->unk_74;
+        selection_index_4 = object->selection;
         selection_positions = town_building_slot_rectangles;
         selection_id = selection_ids[selection_index_4];
-        (*(town_map_7FFEE4F8_S_8008BC58_3 **)object)->unk_30 = selection_positions[selection_id].x - 0x18;
+        object->context->unk_30 = selection_positions[selection_id].x - 0x18;
 
-        selection_index_5 = object->unk_74;
+        selection_index_5 = object->selection;
         selection_id = selection_ids[selection_index_5];
-        display_record = *(town_map_7FFEE4F8_S_8008BC58_3 **)object;
+        display_record = object->context;
         display_record->unk_34 = selection_positions[selection_id].y - 0x40;
 
-        selection_index_6 = object->unk_74;
+        selection_index_6 = object->selection;
         selection_id = selection_ids[selection_index_6];
         town_map_selection = selection_id;
     }
@@ -384,18 +379,18 @@ void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPositio
  * Selects the countdown callback for map status 0xFF or the input handler for status zero; leaves
  * other statuses unchanged.
  */
-void restore_town_map_input_state(town_map_7FFEE778_S_8008BED8_0 *state) {
-    s32 *handler;
+void restore_town_map_input_state(TownMapBody *state) {
+    TownMapUpdate handler;
     u32 status = town_map_status;
 
     if (status == 0xFF) {
-        handler = (s32 *)advance_town_map_countdown_callback;
+        handler = advance_town_map_countdown_callback;
     } else if (status == 0) {
-        handler = (s32 *)handle_town_map_input;
+        handler = handle_town_map_input;
     } else {
         return;
     }
-    state->unk_68 = handler;
+    state->update = handler;
 }
 
 /* Clears the referenced runtime record and callback, then sets local and global removal flags. */

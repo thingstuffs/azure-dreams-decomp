@@ -27,7 +27,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
 
     actor->action_id = 0x23;
     actor->action_phase = 0;
-    actor->unk_8C.address = NULL;
+    actor->unk_8C.handler = 0;
 
     flags = actor->unk_A0.parts.high;
     actor->unk_A0.parts.high = flags & 0xFF7F;
@@ -62,5 +62,5 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
         actor->action_flags = 0;
         return;
     }
-    actor->unk_8C.address = handle_player_input;
+    actor->unk_8C.handler = handle_player_input;
 }

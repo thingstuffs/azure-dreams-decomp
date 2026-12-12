@@ -24,7 +24,6 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-s32 request_familiar_deployment_change(void *, void *, void *, s32, u32); /* extern */
 
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player/object/action_state.h"
@@ -32,14 +31,6 @@ extern u8 player_carry_frames[];
 extern s32 (*actor_command_handlers[])(s32, u16);
 extern u8 active_actor_command_code;
 extern s32 menu_action_argument;
-
-
-typedef struct S_8008EAC8_6 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_8008EAC8_6;
-
 
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */
@@ -66,7 +57,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
     void *move_state;
     s32 tail_data_flags;
     SpriteFrameState *call_arg;
-    S_8008EAC8_6 *record;
+    ActionLogEntry *record;
     DungeonItemEntry *looked_up;
 
     if (object->action_id != 0xE) {
@@ -109,9 +100,9 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
     if (!(flags1C & ACTOR_CARRYING)) {
         call_arg = sprite;
         {
-            void *callback = handle_player_input;
+            ActorActionHandler callback = handle_player_input;
             u8 *table = (u8 *) &player_wait_frames;
-            object->unk_8C.address = callback;
+            object->unk_8C.handler = callback;
             call_arg->frameTable = table;
             set_sprite_animation_frame(call_arg, *((u8 *) (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (entity->facing)
                 + 0x100) >> 9) & 7) + (u32) table), 0, 1);
@@ -142,7 +133,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                 }
                 record = advance_monster_timed_sequence();
                 if (record != NULL) {
-                    direction = record->unk_01 & 7;
+                    direction = record->action & 7;
                     facing = (entity->facing);
                     expected_facing = (u8)direction;
                     target_facing = direction << 9;
@@ -199,22 +190,22 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                             + (entity->facing) + 0x100) >> 9) & 7) + (u32) player_carry_frames), 0, 1);
                         return;
                     }
-                    active_actor_command_code = (s8) (record->unk_01 & 0xF8);
+                    active_actor_command_code = (s8) (record->action & 0xF8);
                     code = active_actor_command_code;
                     switch (code) {
                     case 0x10:
                         begin_player_wait_turn(object, aux_entity, sprite, entity);
                         return;
                     case 0x48:
-                        if (dispatch_selected_item_use((PlayerRecord *)object, record->unk_00 & 0x1F,
-                            record->unk_02 & 0x1F) >= 0) {
+                        if (dispatch_selected_item_use((PlayerRecord *)object, record->payload & 0x1F,
+                            record[1].payload & 0x1F) >= 0) {
                             initialize_monster_script_counter();
                             return;
                         }
                         read_monster_script_entry();
                         return;
                     case 0x50:
-                        data_50 = record->unk_00;
+                        data_50 = record->payload;
                         record = (void *) ((u32) (data_50 & 0x60) >> 5);
                         looked_up = select_item_record_pointer(data_50 & 0x1F);
                         if (dispatch_dungeon_category_action((&object->unk_AC.value)[(u32)record], looked_up, 0x15,
@@ -224,40 +215,40 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         }
                         return;
                     case 0x68:
-                        looked_up = select_item_record_pointer(record->unk_00 & 0x1F);
-                        slot = record->unk_00;
+                        looked_up = select_item_record_pointer(record->payload & 0x1F);
+                        slot = record->payload;
                         slot &= 0x60;
                         slot >>= 5;
-                        request_familiar_deployment_change(object, aux_entity, sprite, (s32) looked_up, slot);
+                        request_familiar_deployment_change(object, aux_entity, sprite, looked_up, slot);
                         return;
                     case 0x88:
-                        slot = record->unk_00;
+                        slot = record->payload;
                         slot &= 0x60;
                         slot >>= 5;
                         {
-                            s32 fourth;
-                            fourth = ((FamiliarItemSlotView *)(((slot * 4) + (u8 *)object)))->item_address;
+                            DungeonItemEntry *fourth;
+                            fourth = ((FamiliarItemSlotView *)(((slot * 4) + (u8 *)object)))->item;
                             request_familiar_deployment_change(object, aux_entity, sprite, fourth, slot);
                         }
                         return;
                     case 0x70:
-                        data_70 = record->unk_00;
+                        data_70 = record->payload;
                         set_linked_actor_octant_facing((u32) (data_70 & 0x60) >> 5, data_70 & 7);
                         return;
                     case 0x78:
-                        data_78 = record->unk_00;
+                        data_78 = record->payload;
                         set_linked_actor_code_and_mirror((u32) (data_78 & 0x60) >> 5, data_78 & 0x1F);
                         return;
                     case 0x80:
-                        data_80 = record->unk_00;
+                        data_80 = record->payload;
                         set_linked_actor_pending_value((u32) (data_80 & 0x60) >> 5, data_80 & 0x1F);
                         return;
                     case 0x90:
-                        data_90 = record->unk_00;
+                        data_90 = record->payload;
                         set_familiar_formation_offset((u32) (data_90 & 0x60) >> 5, data_90 & 7);
                         return;
                     case 0x98:
-                        looked_up = select_item_record_pointer(record->unk_00 & 0x1F);
+                        looked_up = select_item_record_pointer(record->payload & 0x1F);
                         if (looked_up->flags & 0x20) {
                             resolve_familiar_deployment_request(object, aux_entity, sprite, looked_up);
                             return;
@@ -268,7 +259,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                         begin_targeted_player_action(object, aux_entity, sprite, entity);
                         return;
                     case 0xD8:
-                        actor_command_handlers[record->unk_00 & 0x7F](target_facing, facing);
+                        actor_command_handlers[record->payload & 0x7F](target_facing, facing);
                         return;
                     case 8:
                         move_state = object;
@@ -307,8 +298,8 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
                 if ((((u32)held_D_80083160->buttons) & 0x10) || !(((u32)held_D_80083160->buttons) & 3)
                     || (begin_familiar_command_selection((PlayerRecord *)object, aux_entity, sprite, (((u32) ((u32)held_D_80083160->buttons) >> 1) ^ 1) & 1, 0)
                     == 0)) {
-                    new_facing = resolve_player_input_facing(object->unk_9E, (u16 *)&object->unk_A0.parts.high,
-                        (u16 *)&entity->facing);
+                    new_facing = resolve_player_input_facing(object->unk_9E, &object->unk_A0.parts.high,
+                        &entity->facing);
                     if (new_facing != 0xFFF) {
                         entity->facing = new_facing;
                         if (!(((u32)held_D_80083160->buttons) & 0x10)) {

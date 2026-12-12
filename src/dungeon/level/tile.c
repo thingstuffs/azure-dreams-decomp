@@ -251,7 +251,7 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction) {
     s32 tile_y;
     s32 result;
     GameWork *dungeon;
-    u8 *tile;
+    TerrainMapCell *tile;
 
     dungeon = &g_game_work;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
@@ -260,13 +260,13 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction) {
     tile_index = origin_x + dir_step_x[(s16)direction];
     tile_y = origin_y + dir_step_y[(s16)direction];
     tile_index += tile_y << dungeon->map.shiftX;
-    tile = ((u8 *)dungeon->map.cells) + tile_index * 6;
-    result = *(u16 *)(tile + 4) & 0xF320;
+    tile = &((TerrainMapCell *)dungeon->map.cells)[tile_index];
+    result = tile->flags & 0xF320;
     if (result != 0) {
         result = 1;
         return result;
     }
-    result = *(u16 *)tile;
+    result = tile->face_index;
     if (result != 0) {
         result = 0;
         return result;
@@ -384,7 +384,7 @@ s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height
 s32 check_movement_clearance_and_height(u32 move_flags, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset) {
     s16 offset_or_height;
     s32 call_direction;
-    s16 *x_table;
+    u16 *x_table;
     u16 flags;
     u16 *flags_out;
     s32 direction;
@@ -413,7 +413,7 @@ s32 check_movement_clearance_and_height(u32 move_flags, SpriteFrameState *sprite
         call_direction = direction;
         flags_out = &flags;
         x_table = direction_x_offsets;
-        x_pos = (u16)x_table[call_direction] + x_base;
+        x_pos = x_table[call_direction] + x_base;
         y_pos = direction_y_offsets[call_direction] + y_base;
         if ((get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, call_direction, flags_out) << 16) == 0) {
             return 0;
@@ -510,7 +510,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
     s16 direction_or_x;
     s32 tile_coord;
     s32 y_or_direction;
-    u8 * collision_out;
+    u16 *collision_out;
     u16 tile_x8;
     u16 tile_y8;
 
@@ -552,7 +552,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
                                            coord_or_height) << 0x10;
                     if (result != 0) {
                         y_or_direction = direction;
-                        collision_out = (u8 *)(&collision.value);
+                        collision_out = &collision.value;
                         {
                             u16 *pa = &direction_x_offsets[step_index];
                             u16 *pb = &direction_y_offsets[step_index];
@@ -560,7 +560,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
                             coord_work = *pb + center_y;
                         }
                         get_offset_map_cell_value_and_flags(sprite_or_height->tile_x, sprite_or_height->tile_y,
-                                     y_or_direction, (u16 *)collision_out);
+                                     y_or_direction, collision_out);
                         if ((collision.value & 0x8002) != 0) {
                             result = 0;
                             return 0;
@@ -766,23 +766,10 @@ s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 t
 
 s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                        /* extern */
 
-typedef struct S_8009AF18_2 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} S_8009AF18_2;
-
-typedef struct S_8009AF18_3 {
-    u8 pad_00[0x124];
-    void * unk_124;
-} S_8009AF18_3;   /* dungeon_actor_ring_anchor in measure_directional_stopping_distance */
-
 typedef struct S_8009AF18_4 {
     u8 pad_00[0x13];
     s8 unk_13;
-} S_8009AF18_4;   /* ((S_8009AF18_3 *)dungeon_actor_ring_anchor)->unk_124 in measure_directional_stopping_distance */
+} S_8009AF18_4;   /* Signed species test for either kind of lift target. */
 
 /* Checks successive tiles in a direction and returns the stopping distance. */
 s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps) {
@@ -796,7 +783,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
     s32 world_x;
     s32 tile_x;
     s32 tile_y;
-    S_8009AF18_2 *occupant;
+    ActorRecord *occupant;
 
     step = 1;
     thrown_item_barong_catch = 0;
@@ -823,11 +810,11 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                         occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->ground_height);
                     }
                     if (occupant != NULL) {
-                        if (occupant->unk_13 == 0x1F) {
-                            if (!(occupant->unk_1C & 0x228)) {
-                                if (((S_8009AF18_4 *)(((S_8009AF18_3 *)(void *)dungeon_actor_ring_anchor)->unk_124))->unk_13 < 0) {
+                        if (occupant->species == 0x1F) {
+                            if (!(occupant->flags1C & 0x228)) {
+                                if (((S_8009AF18_4 *)(((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124))->unk_13 < 0) {
                                     thrown_item_barong_catch = 1;
-                                    occupant->unk_14 |= 0x800000;
+                                    occupant->flags14 |= 0x800000;
                                 }
                             }
                         }

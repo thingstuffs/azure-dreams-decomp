@@ -25,7 +25,7 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     s32 group_index;
     ObjectNodeHeader *effect;
     ObjectPosition *positions;
-    u8 *effect_state;
+    AngularSegmentBody *effect_state;
     SpriteFrameState *sprite;
     void *data;
     void *callback = advance_effect_positions_and_fade;
@@ -58,9 +58,9 @@ spawn:
         positions->velocity_z.w.i = pos_z;
         sample_angle = sample_index << 7;
         effect_state = NODE_BODY(effect);
-        *(s32 *)(effect_state + 0xC) = (rcos(motion_angle) * rcos(sample_angle)) >> scale_shift;
-        *(s32 *)(effect_state + 0x10) = (rsin(motion_angle) * rcos(sample_angle)) >> scale_shift;
-        *(s32 *)(effect_state + 0x14) = rsin(sample_angle) << ((group_index >> 1) + 7);
+        effect_state->step_x = (rcos(motion_angle) * rcos(sample_angle)) >> scale_shift;
+        effect_state->step_y = (rsin(motion_angle) * rcos(sample_angle)) >> scale_shift;
+        effect_state->step_z = rsin(sample_angle) << ((group_index >> 1) + 7);
         sprite = effect->sprite;
         data = (void *)0x808080;
         sprite->scale_y = 0x400;
@@ -69,8 +69,8 @@ spawn:
         sprite->tpage_abr = 0x20;
         sprite->color.word = (s32)data;
         sprite->flags |= 0xC;
-        *(s16 *)(effect_state + 0x66) = 0xC;
-        *(u16 *)(effect_state + 0x74) = facing;
+        effect_state->fade_ticks = 0xC;
+        effect_state->facing = facing;
     }
     sample_index++;
     if (sample_index < 0x20) {

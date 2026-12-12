@@ -1,3 +1,4 @@
+#include "dungeon/player/familiar_record_entry.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/game_state.h"
 #include "shared/gpu_packets.h"
@@ -7,6 +8,7 @@
 #include "shared/actor_status_ids.h"
 /* Dungeon entry state, floor setup, player initialization, and opening camera movement. */
 #include "shared/sprite_frame_state.h"
+#include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/menu/state.h"
 #include "modules/dungeon_dungeon_setup.h"
 #include "dungeon/item.h"
@@ -142,8 +144,9 @@ void reset_dungeon_runtime_state(void) {
             D_80012D60 = (s32) progress_stats->floor_number;
         }
     }
+    /* The signed latch is sprite_bundle_loaded. Its direct symbol changes the page load. */
     init_flag_page = (u8 *)0x800E0000;
-    if (((dungeon_setup_8028325C_S_8001625C_3 *)(init_flag_page - 0x30B2))->unk_00 == 0) {
+    if (((s8 *)init_flag_page)[-0x30B2] == 0) {
         file_load_com(&D_80080AE0);
         file_load_com(&D_80080AE8);
         file_load_com(&D_80080E18);
@@ -151,7 +154,7 @@ void reset_dungeon_runtime_state(void) {
         file_load_com(&D_80080EE8);
         file_load_com(&D_80080E30);
         loaded_sprite_bundle_attributes = load_dungeon_sprite_bundle();
-        ((dungeon_setup_8028325C_S_8001625C_3 *)(init_flag_page - 0x30B2))->unk_00 = 1;
+        ((s8 *)init_flag_page)[-0x30B2] = 1;
     }
 }
 
@@ -228,17 +231,18 @@ void initialize_dungeon_actor(void) {
     ObjectPosition *actor_storage;
     ObjectPosition *actor;
     ObjectPosition *call_target;
-    u8 *state;
-    u8 *obj;
-    u8 *entity;
+    SpriteFrameState *state;
+    PlayerRecord *player;
+    ActorRecord *entity;
     RuntimeDispatchState *room;
     u8 first_height;
     s16 height;
     s16 *delta_x;
-    u8 *delta_page;
+    u16 action_bits;
     s16 *delta_y;
     s32 height_diff;
     s32 entry_index;
+    GameState *game;
     s32 offset_index;
     s32 sample_x;
     s32 sample_y;
@@ -252,7 +256,7 @@ void initialize_dungeon_actor(void) {
     DungeonCameraTargets *display_state;
     s32 bind_count;
     DungeonGlobalStatus *bind_state;
-    u8 *bind_angle;
+    s16 *bind_angle;
     u16 init_flags;
     s32 neutral_color;
     s32 object_color;
@@ -269,13 +273,13 @@ void initialize_dungeon_actor(void) {
     allocation->position = actor_storage;
     actor = actor_storage;
     zero_words(actor, 6);
-    state = ((u8 *)(&reference_tile_object));
+    state = &reference_tile_object;
     allocation->sprite = state;
     zero_words(state, 0xC);
-    primary_actor_record = obj = NODE_BODY(allocation);
-    dungeon_actor_ring_anchor = obj;
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_13 = 0;
-    entity = obj;
+    primary_actor_record = &(player = NODE_BODY(allocation))->actor;
+    dungeon_actor_ring_anchor = &player->actor;
+    player->actor.species = 0;
+    entity = &player->actor;
     room = &runtime_dispatch_state;
 
     do {
@@ -340,8 +344,8 @@ retry_position:
 
         setup_x = pos_x;
         setup_y = pos_y;
-        ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_24 = setup_x;
-        ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_25 = setup_y;
+        state->tile_x = setup_x;
+        state->tile_y = setup_y;
         set_record_integer_tile_center(call_target, setup_x, setup_y);
     }
     cycle_map_cell_flags(pos_x, pos_y, 0x300);
@@ -349,21 +353,22 @@ retry_position:
     actor_x = pos_x;
     actor_y = pos_y;
     actor->z.w.i = height;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_88 = height;
-    (*(s16 *)(entity + 0x8A)) = height;
-    delta_page = (u8 *)(((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_A2);
-    ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_0C = 0x2C808080;
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_A2 = (s32)delta_page | 0x10;
+    entity->ground_height = height;
+    /* Store through the halfword address to keep the two tile argument loads in place. */
+    *(s16 *)&entity->unk_8A = height;
+    action_bits = player->actor.unk_A0.parts.high;
+    state->color.word = 0x2C808080;
+    player->actor.unk_A0.parts.high = action_bits | 0x10;
     state_config = loaded_sprite_bundle_attributes;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_5C = allocation;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_58 = allocation;
-    ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_1E = 0x1000;
-    ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_1C = 0x1000;
-    ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_28 = state_config;
-    restore_inventory_and_familiars(obj, entity, actor_x, actor_y);
+    entity->next_actor_header = allocation;
+    entity->previous_actor_header = allocation;
+    state->scale_y = 0x1000;
+    state->scale_x = 0x1000;
+    state->animation_resource = state_config;
+    restore_inventory_and_familiars(player, entity, actor_x, actor_y);
 
     entity_mask = 0xFFEFFFFF;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_14 &= entity_mask;
+    entity->flags14 &= entity_mask;
     do {
         dungeon_setup_802835B8_S_800165B8_3 *sprite = (dungeon_setup_802835B8_S_800165B8_3 *)state;
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, (&player_attack_frame_groups)[entry_index], 0, 0);
@@ -377,50 +382,46 @@ retry_position:
     actor_direction_sprites = unequipped_actor_sprite_sources;
 
     if ((get_entity_effect_value(entity, STATUS_FROG) << 16) != 0) {
-        (*(void **)(state + 0x2C)) = actor_default_frames;
+        state->frameTable = actor_default_frames;
         select_record_entry_and_value(state,
-            *(void **)((u8 *)actor_default_frames +
-                (((g_game_work.view.camera_rotation.parts.viewAngle + (*(s16 *)(entity + 0x2A)) + 0x100) >> 7) & 0x1C)),
+            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
     } else {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, 0xB0, 0, 1);
-        ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_2C = player_wait_frames;
+        state->frameTable = player_wait_frames;
     }
     bind_count = 1;
-    bind_angle = obj + 0x2A;
-    (*(s16 *)(obj + 0x94)) = -1;
-    (*(s16 *)(obj + 0x118)) = 0;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_2A = 0x400 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
-    create_tracked_effect(&scene_object_list_anchor, bind_count, state + 0x2C, bind_angle);
+    bind_angle = &player->actor.facing;
+    player->actor.sprite_direction = -1;
+    *(s16 *)player->pad_118 = 0;
+    entity->facing = 0x400 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
+    create_tracked_effect(&scene_object_list_anchor, bind_count, &state->frameTable, bind_angle);
     {
         s32 clear_flag_mask;
 
         clear_flag_mask = 0xFFEFFFFF;
-        ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_9A = 0xFF;
-        ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_1C &= clear_flag_mask;
+        player->actor.action_id = 0xFF;
+        entity->flags1C &= clear_flag_mask;
     }
-    restore_player_control_callback(obj, entity);
-    ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_14 |= 0x8000;
+    restore_player_control_callback(player, entity);
+    state->flags |= 0x8000;
     for (entry_index = 0; entry_index < 2; entry_index++) {
         tile = GAME_STATE->carry_player_FA[entry_index];
-        ((dungeon_setup_802835B8_S_800165B8_6 *)(obj + entry_index))->unk_FA = tile;
+        player->familiar_slot_state[entry_index] = tile;
         if (tile == 2) {
-            ((dungeon_setup_802835B8_S_800165B8_6 *)(obj + entry_index))->unk_FA = 1;
+            player->familiar_slot_state[entry_index] = 1;
         }
     }
 
     object_color = 0x2C808080;
-    entry_index = (s32)0x80010000;
-    delta_page = (u8 *)(((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_A2);
-    delta_page = (u8 *)(((s32)delta_page) | (0x10));
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_A2 = (s32)delta_page;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_14 |= ACTOR_PARTY_MEMBER;
-    bind_state = (DungeonGlobalStatus *)(0x8001020C);
-    *(dungeon_setup_802835B8_Copy13 *)(entity + 0x34) = *(dungeon_setup_802835B8_Copy13 *)(u32)bind_state;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_42 = 0;
-    ((dungeon_setup_802835B8_S_800165B8_5 *)entity)->unk_41 = 0;
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_DC = object_color;
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_E0 = object_color;
+    game = GAME_STATE;
+    player->actor.unk_A0.parts.high |= 0x10;
+    entity->flags14 |= ACTOR_PARTY_MEMBER;
+    *(dungeon_setup_802835B8_Copy13 *)entity->name = *(dungeon_setup_802835B8_Copy13 *)game->player_name;
+    entity->pending_experience_low = 0;
+    entity->pending_experience_high = 0;
+    *(s32 *)&player->pad_DC[0] = object_color;
+    *(s32 *)&player->pad_DC[4] = object_color;
 
     {
         u32 tile_y;
@@ -430,15 +431,15 @@ retry_position:
         u16 display_value;
 
         s16 *display_table = camera_pitch_presets;
-        tile_x = ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_24;
-        display_index = *(u16 *)((u8 *)entry_index + 0x20A2);
-        tile_y = ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_25;
-        display_setting = *(u16 *)((u8 *)display_table + (s16)display_index * 2);
+        tile_x = state->tile_x;
+        display_index = game->camera_pitch_index;
+        tile_y = state->tile_y;
+        display_setting = (u16)display_table[(s16)display_index];
         bind_state = &g_dungeon_status;
         table_base->view.camera_rotation.parts.camera_rotation_x = display_setting;
-        height_index = *(u16 *)((u8 *)entry_index + 0x20A0);
+        height_index = game->camera_depth_index;
         dungeon_camera_targets.rotation.x = display_setting;
-        lift_height = *(u16 *)((u8 *)camera_depth_presets + (s16)height_index * 2);
+        lift_height = (u16)camera_depth_presets[(s16)height_index];
         display_value = ((u16)table_base->view.camera_rotation.parts.camera_rotation_y);
         display_state = &dungeon_camera_targets;
         display_state->rotation.z = 0;
@@ -450,10 +451,10 @@ retry_position:
         final_flags |= 2;
         bind_state->flags = final_flags;
         display_state->depth = lift_height;
-        ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_26 =
+        state->room_index =
             find_active_rect_containing_point(tile_x, tile_y, bind_state, lift_height);
     }
-    ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_9C = -2;
+    player->actor.route_room = -2;
     process_global_buffer_and_submit();
     {
         s32 actor_lift;
@@ -465,7 +466,7 @@ retry_position:
         *(u32 *)&temporary_item_record = 0;
         initialize_random_effect_position(call_target, actor_lift);
     }
-    init_flags = ((dungeon_setup_802835B8_S_800165B8_10 *)(u8 *)entry_index)->unk_3714;
+    init_flags = game->log.head.flags;
     D_80082A3B = -0x24;
     if (init_flags & 4) {
         create_pulsing_effect_object();
@@ -579,62 +580,53 @@ void initialize_dungeon_record_kinds(void)
 {
     s16 next_type1_count;
     s16 next_type3_count;
-    u8 *type2_payload;
     s16 type1_count;
     s16 type3_count;
-    u8 *record;
-    u8 *type1_payload;
-    u8 *type3_payload;
+    MonsterResourceSlot *record;
     short record_index;
     s32 record_kind;
-    record = monster_resource_cache_slots;
+    record = (MonsterResourceSlot *)monster_resource_cache_slots;
     type1_count = 0;
     record_index = 0;
     record_kind = 1;
     do {
-        type1_payload = record + 4;
         next_type1_count = type1_count + 1;
         type1_count = next_type1_count;
-        *record = record_kind;
-        *((s8 *) (type1_payload + (-1))) = record_index;
+        record->type = record_kind;
+        record->cache_index = record_index;
         record_index += 1;
-        *((s8 *) (type1_payload + (-3))) = 0;
-        *((s8 *) (type1_payload + (-2))) = 0;
-        *((s32 *) (type1_payload + 0)) = 0;
-        record += 8;
+        record->resource_id = 0;
+        record->count = 0;
+        record->factory = 0;
+        record++;
     }
     while (next_type1_count < 4);
     type3_count = 0;
     record_kind = 3;
     do {
-        type3_payload = record + 4;
         next_type3_count = type3_count + 1;
         type3_count = next_type3_count;
-        *record = record_kind;
-        *((s8 *) (type3_payload + (-1))) = record_index;
+        record->type = record_kind;
+        record->cache_index = record_index;
         record_index += 1;
-        *((s8 *) (type3_payload + (-3))) = 0;
-        *((s8 *) (type3_payload + (-2))) = 0;
-        *((s32 *) (type3_payload + 0)) = 0;
-        record += 8;
+        record->resource_id = 0;
+        record->count = 0;
+        record->factory = 0;
+        record++;
     }
     while (next_type3_count < 2);
-    *((s8 *) (record + 0)) = 2;
-    *((s8 *) (record + 1)) = 0;
-    *((s8 *) (record + 2)) = 0;
-    type2_payload = record + 4;
-    *((s8 *) (record + 3)) = record_index;
-    *((s32 *) type2_payload) = 0;
+    record->type = 2;
+    record->resource_id = 0;
+    record->count = 0;
+    record->cache_index = record_index;
+    record->factory = 0;
 }
-
-#include "dungeon/item/monster_resource_slots_g00325.h"
 
 /* Initializes resource cache slot kinds and sequential IDs, then clears the trailing record. */
 void initialize_dungeon_region_records(void) {
     s16 next_count;
     s16 count;
     MonsterResourceSlot *record;
-    s8 *id_ptr;
     s16 record_id;
     s8 record_type;
 
@@ -643,26 +635,24 @@ void initialize_dungeon_region_records(void) {
     record_id = count;
     record_type = 1;
     do {
-        id_ptr = (s8 *)record + 3;
         next_count = count + 1;
         count = next_count;
         record->type = record_type;
-        id_ptr[-2] = 0;
-        id_ptr[-1] = 0;
-        id_ptr[0] = record_id;
+        record->resource_id = 0;
+        record->count = 0;
+        record->cache_index = record_id;
         record_id += 1;
         record++;
     } while (next_count < 4);
     count = 0;
     record_type = 3;
     do {
-        id_ptr = (s8 *)record + 3;
         next_count = count + 1;
         count = next_count;
         record->type = record_type;
-        id_ptr[-2] = 0;
-        id_ptr[-1] = 0;
-        id_ptr[0] = record_id;
+        record->resource_id = 0;
+        record->count = 0;
+        record->cache_index = record_id;
         record_id += 1;
         record++;
     } while (next_count < 2);
@@ -685,19 +675,19 @@ void clear_dungeon_state_bytes(void) {
     } while (byte_index >= 0);
 }
 
-/* Clears the eight words of saved view vectors. */
+/* Clear x and y together and z separately, leaving each vector's pad intact. */
 void clear_shared_state_values(void) {
-    dungeon_setup_8028403C_S_8001703C_1 *state;
+    struct S_80083178Vector *vectors = saved_view_vectors.v;
+    s32 *words = (s32 *)vectors;
 
-    ((dungeon_setup_8028403C_S_8001703C_0 *)(&saved_view_vectors))->unk_00 = 0;
-    state = (dungeon_setup_8028403C_S_8001703C_1 *)&saved_view_vectors;
-    state->unk_04 = 0;
-    state->unk_08 = 0;
-    state->unk_0C = 0;
-    state->unk_10 = 0;
-    state->unk_14 = 0;
-    state->unk_18 = 0;
-    state->unk_1C = 0;
+    words[0] = 0;
+    vectors[0].z = 0;
+    words[2] = 0;
+    vectors[1].z = 0;
+    words[4] = 0;
+    vectors[2].z = 0;
+    words[6] = 0;
+    vectors[3].z = 0;
 }
 
 /* Sets initial player properties and restores familiar records, inventory links, and saved entry tables. */
@@ -706,8 +696,8 @@ void init_koh_properties_and_entry_tables(void)
     s32 slot_index;
     volatile u8 *clear_ptr;
     s32 source_offset;
-    dungeon_setup_80284068_Entry *init_entry;
-    dungeon_setup_80284068_Entry **table_slot;
+    D_800E3E48_Entry *init_entry;
+    D_800E3E48_Entry **table_slot;
     int entry_page_offset;
     u8 *table_base;
     u8 *entries_base;
@@ -748,8 +738,8 @@ void init_koh_properties_and_entry_tables(void)
         state->carry.player.f50 = 0;
     }
     do {
-    init_entry = &((dungeon_setup_80284068_Entry *)familiar_record_storage)[slot_index];
-    table_slot = &((dungeon_setup_80284068_Entry **)familiar_record_slots)[slot_index];
+    init_entry = &((D_800E3E48_Entry *)familiar_record_storage)[slot_index];
+    table_slot = &((D_800E3E48_Entry **)familiar_record_slots)[slot_index];
     source_offset = slot_index * 0x54;
     restore_actor_stats_from_snapshot(init_entry, (void *) (0x800102F0 + source_offset));
 
@@ -758,11 +748,11 @@ void init_koh_properties_and_entry_tables(void)
     slot_index = 19;
     {
         volatile u8 *index_ptr = (u8 *) 0x80010013;
-        u8 *copy_table_base = familiar_record_slots;
-        dungeon_setup_80284068_Entry **copy_table_slot = (dungeon_setup_80284068_Entry **) (copy_table_base + 0x4C);
+        D_800E3E48_Entry **copy_table_base = (D_800E3E48_Entry **)familiar_record_slots;
+        D_800E3E48_Entry **copy_table_slot = &copy_table_base[19];
         u8 *ram_page = (u8 *) 0x800E0000;
-        u8 *copy_entries_base = ram_page + entry_page_offset;
-        dungeon_setup_80284068_Entry *copy_entry = (dungeon_setup_80284068_Entry *) (copy_entries_base + 0xA64);
+        D_800E3E48_Entry *copy_entries_base = (D_800E3E48_Entry *)(ram_page + entry_page_offset);
+        D_800E3E48_Entry *copy_entry = &copy_entries_base[19];
         u8 *copy_dest;
         dungeon_setup_80284068_CursorPtr word_cursor;
         copy_dest = (u8 *) 0x80010A64;
@@ -771,7 +761,7 @@ void init_koh_properties_and_entry_tables(void)
             word_cursor.entry->dest = word_cursor.entry->src;
             index_ptr[0x2238] = get_bounded_stride_index((unsigned long)word_cursor.entry->arg,
                                                          (unsigned long)GAME_STATE->items, 4, 20);
-            *((dungeon_setup_80284068_Entry *) (copy_dest + 0x2260)) = *copy_entry;
+            *((D_800E3E48_Entry *) (copy_dest + 0x2260)) = *copy_entry;
             index_ptr[0x224C] = get_bounded_stride_index((unsigned long)*copy_table_slot,
                                                          (unsigned long)(ram_page + 0x3E48), 0x8C, 20);
             copy_table_slot--;
@@ -802,28 +792,28 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
     GameView *state;
     DungeonOpeningCameraWork *effect;
     s32 random_angle;
-    GameWork *bounds;
+    MapGrid *bounds;
     s16 rotation_step;
     s32 random_bits;
 
     state = &g_game_work.view;
-    bounds = (u8 *)state + 0x1C4;
+    bounds = &g_game_work.map;
     effect = (DungeonOpeningCameraWork *)&state->slot[0].unk_04;
     random_angle = (rand() & 0x1FFF) - 0x1000;
-    if (!((u16) *((s16 *)&system_update_flags) & 2)) {
+    if (!(system_update_flags & 2)) {
         position_x = ((u16)(source->x.w.i)) + (rcos(random_angle) * 2);
         state->camera_position.camera_position_x = position_x;
         if (position_x < 0) {
             state->camera_position.camera_position_x = 0;
-        } else if (position_x >= bounds->view.clip_width) {
-            state->camera_position.camera_position_x = (s16) ((u16) bounds->view.clip_width - 1);
+        } else if (position_x >= bounds->spanX) {
+            state->camera_position.camera_position_x = (s16) ((u16) bounds->spanX - 1);
         }
         position_y = ((u16)(source->y.w.i)) + (rsin(random_angle) * 2);
         state->camera_position.camera_position_y = position_y;
         if (position_y < 0) {
             state->camera_position.camera_position_y = 0;
-        } else if (position_y >= bounds->view.clip_height) {
-            state->camera_position.camera_position_y = (s16) ((u16) bounds->view.clip_height - 1);
+        } else if (position_y >= bounds->spanY) {
+            state->camera_position.camera_position_y = (s16) ((u16) bounds->spanY - 1);
         }
         state_offset = (s16) (((u16)(source->z.w.i)) - 0x400);
         state->camera_rotation.parts.camera_rotation_x = 0;

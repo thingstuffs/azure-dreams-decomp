@@ -1,3 +1,4 @@
+#include "dungeon/actor/actor_page.h"
 #include "shared/object_node.h"
 #include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
@@ -30,11 +31,11 @@ s32 check_scaled_value_threshold(ActorRecord *state) {
 }
 
 /* Return the first of three slots with a matching entry kind, or -1. */
-s32 find_slot_by_definition_kind(u8 *slots, u8 kind) {
+s32 find_slot_by_definition_kind(ActorRecord *actor, u8 kind) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 3; slot_index++) {
-        if (slots[slot_index * 3 + 8] != 0 && item_action_definitions[slots[slot_index * 3 + 8]].status_effect_id == kind) {
+        if (actor->abilities[slot_index].id != 0 && item_action_definitions[actor->abilities[slot_index].id].status_effect_id == kind) {
             return (s16)slot_index;
         }
     }
@@ -44,10 +45,7 @@ s32 find_slot_by_definition_kind(u8 *slots, u8 kind) {
 /* Returns the table field selected by the byte at offset 8 of a three-byte entry. */
 s32 get_action_slot_range(ActorRecord *actor, s32 entry_index) {
     DefEntry *lookup_table = item_action_definitions;
-    u8 *entry_addr = (u8 *)actor;
-
-    entry_addr = entry_addr + entry_index * 3;
-    return lookup_table[entry_addr[8]].range;
+    return lookup_table[actor->abilities[entry_index].id].range;
 }
 
 /* Computes a signed cyclic comparison score for two three-bit masks. */
@@ -130,7 +128,7 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
     s16 check_height;
 
     source_pos = NODE_HEADER(source)->sprite;
-    target_pos = ((ObjectNodeHeader *)target - 1)->sprite;
+    target_pos = NODE_HEADER(target)->sprite;
     step_x = source_pos->tile_x - target_pos->tile_x;
     check_param = (u16)source->facing;
     if (step_x != 0) {
@@ -329,7 +327,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
     ActorRecord *special;
     s16 special_score;
     s16 best_score;
-    S_800A3D18_3 *global_page;
+    DungeonActorPage *global_page;
     SpriteFrameState *candidate_owner;
     ObjectNodeHeader *next_link;
     s32 score;
@@ -354,7 +352,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
     next_link = candidate->next_actor_header;
     candidate = NODE_BODY(next_link);
     if (candidate != base) {
-        global_page = (S_800A3D18_3 *)0x800e0000;
+        global_page = (DungeonActorPage *)0x800e0000;
         while (candidate != base) {
             ObjectNodeHeader *entry_link;
             if ((s16)check_entity_interaction_compatibility(base, candidate) != 0 && (s16)check_entity_eligibility(candidate) != 0) {
@@ -362,7 +360,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
                 if ((owner_arg->room_index) == (candidate_owner->room_index)) {
                     score = get_tile_chebyshev_distance(candidate_owner, owner_arg);
                     if ((s16)score < best_score) {
-                        if (candidate == global_page->unk_3D7C) {
+                        if (candidate == &global_page->player->actor) {
                             special = candidate;
                             special_score = score;
                         } else {
@@ -376,7 +374,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
                                               candidate_owner->tile_x,
                                               candidate_owner->tile_y,
                                               candidate->ground_height) != 0) {
-                    if (candidate == global_page->unk_3D7C) {
+                    if (candidate == &global_page->player->actor) {
                         special = candidate;
                         special_score = 1;
                     } else {
@@ -402,7 +400,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
         if (special_cmp == best_cmp) {
             if (best->flags1C & 8) {
                 best = special;
-            } else if (!((((PlayerRecord *)((u8 *)dungeon_actor_ring_anchor))->turn_random + (u8)candidate->town_monster_slot) & 3)) {
+            } else if (!((((PlayerRecord *)dungeon_actor_ring_anchor)->turn_random + (u8)candidate->town_monster_slot) & 3)) {
                 best = special;
             }
         } else if (special_cmp < best_cmp) {
@@ -606,9 +604,9 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
     ActorRecord *owner;
     u32 map_index_bits, floor_index_bits;
     DungeonItemEntry *map_base;
-    u8 *floor_base;
     s16 floor_index, map_index;
-    u8 *floor_entry;
+    DungeonItemEntry *floor_entry;
+    DungeonItemEntry *floor_base;
     DungeonItemEntry *map_entry;
 
     lookup_code = lookup_definition_pair_value(entity->tile_x, entity->tile_y);
@@ -638,8 +636,8 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
                                               search_state->ground_height) << 16;
         floor_index = (s16)((s32)floor_index_bits >> 16);
         if (floor_index >= 0) {
-            floor_base = ((u8 *)dungeon_ground_items);
-            floor_entry = floor_base + floor_index * 4;
+            floor_base = dungeon_ground_items;
+            floor_entry = &floor_base[floor_index];
             *(u32 *)&temporary_item_record = *(u32 *)floor_entry;
             ((PlayerRecord *)primary_actor_record)->selected_floor_entry = floor_entry;
             return;
@@ -648,7 +646,7 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
         owner = primary_actor_record;
         *(u32 *)&temporary_item_record = 0;
     }
-    ((S_800A4300_2 *)owner)->unk_F0 = 0;
+    ((PlayerRecord *)owner)->selected_floor_entry = 0;
 }
 
 /* Return the stored pointer when available, otherwise the fallback data buffer. */
@@ -695,12 +693,8 @@ s32 check_layer_offset_height(x, y, height, flags)
     s16 floor_height;
     s16 offset_height;
     s32 probe_height;
-    s32 layer_index;
     u16 offset_cell_x;
     u16 offset_cell_y;
-    short *x_offsets;
-    short *layer_x_offset;
-    short *layer_y_offset;
     s16 saved_height;
     u32 cell_x;
     u32 cell_y;
@@ -723,12 +717,8 @@ s32 check_layer_offset_height(x, y, height, flags)
     }
 
     probe_height = (s16)(saved_height - 0x20);
-    x_offsets = dir_step_x;
-    layer_index = layer;
-    layer_x_offset = x_offsets + layer_index;
-    layer_y_offset = &dir_step_y[layer_index];
-    offset_cell_x = *layer_x_offset + cell_x;
-    offset_cell_y = *layer_y_offset + cell_y;
+    offset_cell_x = dir_step_x[layer] + cell_x;
+    offset_cell_y = dir_step_y[layer] + cell_y;
     offset_height = sample_terrain_surface_height(
         ((((offset_cell_x) & 0xFFFF) << 6) + 0x20) & 0xFFE0,
         ((((offset_cell_y) & 0xFFFF) << 6) + 0x20) & 0xFFE0,

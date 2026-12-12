@@ -10,10 +10,10 @@ void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 y
     RECT record;
     char first_buf[16];
     char second_buf[16];
-    u8 *cursor;
+    char *cursor;
     s16 padding_mode;
 
-    cursor = (u8 *)first_buf;
+    cursor = first_buf;
     format_reversed_decimal_space_padded(first_number, width, first_buf);
     format_reversed_decimal_space_padded(second_number, width, second_buf);
     if (first_buf[0] != 0) {

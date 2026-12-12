@@ -78,21 +78,21 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
  * Moves the selection backward through the item count and applies the resulting index to the
  * linked entry offset.
  */
-void move_text_editor_selection_back(s32 object_addr) {
+void move_text_editor_selection_back(ObjectNodeHeader *node) {
     s32 updated_value;
-    ovl_1831370_81811508_S_80026508_0 *state;
+    TextEditorChild *state;
 
-    state = object_addr + 0x20;
-    updated_value = wrap_text_editor_selection(-1, state->unk_08, state->unk_10);
-    state->unk_08 = updated_value;
-    position_text_editor_cursor(state->unk_70, updated_value);
+    state = NODE_BODY(node);
+    updated_value = wrap_text_editor_selection(-1, state->selection, state->list_index);
+    state->selection = updated_value;
+    position_text_editor_cursor(state->parts, updated_value);
 }
 
 /*
  * Clears the text buffer using the indexed pair limit, rebinds the entry address, and resets both
  * selection and linked entry offset to zero.
  */
-void clear_object_buffer_and_state(void *objectAddress)
+void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
 {
     TextEditorChild *objectState;
 
@@ -108,12 +108,12 @@ void clear_object_buffer_and_state(void *objectAddress)
  * Writes a character pair at the current selection, rebinds the entry address, and advances the
  * selection and linked entry offset.
  */
-void write_text_and_advance_selection(ObjectNodeHeader *node, u8 *text) {
+void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
     s32 updatedValue;
     TextEditorChild *state;
 
     state = NODE_BODY(node);
-    write_char_pair((u8 *)state->text, (char *)text, state->selection);
+    write_char_pair((u8 *)state->text, text, state->selection);
     rebuild_label_glyphs(state->parts, state->text);
     updatedValue = wrap_text_editor_selection(1, state->selection, state->list_index);
     state->selection = updatedValue;
@@ -124,8 +124,8 @@ void write_text_and_advance_selection(ObjectNodeHeader *node, u8 *text) {
  * Clears the text buffer using the indexed pair limit, copies the supplied string, and rebinds the
  * current entry address.
  */
-void copy_string_to_object_buffer(s8 *object, char *source) {
-    TextEditorChild *textData = (TextEditorChild *)(object + 0x20);
+void copy_string_to_object_buffer(ObjectNodeHeader *object, char *source) {
+    TextEditorChild *textData = NODE_BODY(object);
 
     memset(textData->text, 0, (text_editor_pair_limits[textData->list_index] << 1) | 1);
     strcpy(textData->text, source);
@@ -146,43 +146,42 @@ void step_menu_open_animation(TextEditorChild *step) {
     step->open_step += 1;
     if (step->open_step >= 5) {
         step->open_step = 0;
-        NODE_HEADER(step)->update_callback = (void *)update_text_editor_selection;
+        NODE_HEADER(step)->update_callback = update_text_editor_selection;
     }
     update_menu_selection_from_input(step);
 }
 
 /* Initializes a selection sprite descriptor, choosing its width from the variant and setting its end bit. */
-void *initialize_variant_packet(ovl_1831370_81811708_Packet *packet, s32 variant) {
+ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
     s32 payload;
 
-    packet->unk1 = 0x28;
+    packet->code = 0x28;
     payload = text_editor_packet_payload;
-    packet->unk2 = -0x21;
-    packet->unk3 = 5;
-    packet->unk4 = payload;
-    packet->unkA = (variant == 1) ? 0x42 : 0x5A;
-    packet->unkB = 0x16;
-    packet->unk0 = 0x80;
+    packet->x = -0x21;
+    packet->y = 5;
+    packet->color = payload;
+    packet->width = (variant == 1) ? 0x42 : 0x5A;
+    packet->height = 0x16;
+    packet->flags = 0x80;
     return packet;
 }
 
 /* Sets the selection marker descriptor's geometry and payload 0x8040F0, preserving flags and setting
    its end bit. */
-void set_descriptor_fields_and_flag(void *descriptor)
+void set_descriptor_fields_and_flag(ColorCommand *packet)
 {
-    ovl_1831370_81811708_Packet *packet = (ovl_1831370_81811708_Packet *)descriptor;
     s32 saved_settings;
     s32 settings;
 
     saved_settings = 0x8040F0;
-    packet->unk1 = 0x28;
+    packet->code = 0x28;
     settings = *&saved_settings;
-    packet->unk3 = 0x18;
-    packet->unkA = 7;
-    packet->unk2 = 0;
-    packet->unkB = 2;
-    packet->unk4 = settings;
-    packet->unk0 |= 0x80;
+    packet->y = 0x18;
+    packet->width = 7;
+    packet->x = 0;
+    packet->height = 2;
+    packet->color = settings;
+    packet->flags |= 0x80;
 }
 
 /*
@@ -254,9 +253,7 @@ void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *p
  * Initializes object phase data, binds its three embedded owner blocks, and fills the linked
  * destination fields.
  */
-void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text) {
-    TextEditorChild *child = (TextEditorChild *)state;
-
+void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text) {
     initialize_selection_child_type(child, parent, type, text);
     copy_display_defaults_to_menu_parts(child, &child->display, &child->block, &child->vector);
     initialize_object_destination_fields(child, child->parts);
@@ -280,7 +277,7 @@ s32 allocate_menu_part_handle(TextEditorChild *child)
 }
 
 /* Creates a selection menu child with widget data and drawing, marking failed allocations for removal. */
-void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, char *text) {
+ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, char *text) {
     ObjectNodeHeader *object;
     TextEditorChild *state;
 

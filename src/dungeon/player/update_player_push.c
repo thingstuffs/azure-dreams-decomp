@@ -21,7 +21,7 @@
 s32 has_action_input_without_modifier(); /* Unprototyped: zero or one argument; retail replaces all incoming argument registers. */
 
 /* Updates actor movement and animation through the action states. */
-void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *model) {
+void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats) {
     s16 settle_frames;
     s16 move_frames_left;
     s32 heading_or_coord;
@@ -36,18 +36,18 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
     switch (action_state) {
     case 0:
         if (sprite->flags & 0xE000) {
-            if (*(u8 * *)&sprite->frameTable != player_push_loop_frames) {
+            if (sprite->frameTable != player_push_loop_frames) {
                 sprite->frameTable = player_push_loop_frames;
-                set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100)
+                set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100)
                     >> 9) & 7) + player_push_loop_frames), 0, 1);
                 return;
             }
         } else {
-            heading_or_coord = resolve_player_input_facing((actor->unk_9E), ((void *)actor) + 0xA2, ((void *)model) + 0x2A) << 0x10;
+            heading_or_coord = resolve_player_input_facing((actor->unk_9E), &actor->unk_A0.parts.high, &stats->facing) << 0x10;
             if ((heading_or_coord >> 0x10) == 0xFFF) {
                 return;
             }
-            if (((model->facing >> 9) & 7) == ((heading_or_coord >> 0x19) & 7)) {
+            if (((stats->facing >> 9) & 7) == ((heading_or_coord >> 0x19) & 7)) {
                 return;
             }
             if ((has_action_input_without_modifier(heading_or_coord) << 0x10) == 0) {
@@ -57,26 +57,26 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         actor->unk_8C.handler = handle_player_input;
         return;
     case 16:
-        motion->velocity_x.w.i = dir_step_x[(model->facing >> 9) & 7] * 8;
-        motion->velocity_y.w.i = dir_step_y[(model->facing >> 9) & 7] * 8;
+        motion->velocity_x.w.i = dir_step_x[(stats->facing >> 9) & 7] * 8;
+        motion->velocity_y.w.i = dir_step_y[(stats->facing >> 9) & 7] * 8;
         start_frames_left = actor->action_timer - 1;
         actor->action_timer = start_frames_left;
         if ((start_frames_left << 0x10) > 0) {
             return;
         }
         sprite->frameTable = player_push_frames;
-        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100) >> 9) & 7)
+        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7)
             + player_push_frames), 0, 1);
         attachment = ((PlayerRecord *)actor)->unk_124;
         attachment->flags1C = (attachment->flags1C | 0x100);
-        ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->movement_facing = model->facing;
-        ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->target = model;
+        ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->movement_facing = stats->facing;
+        ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->target = stats;
         actor->action_phase = (u8) (actor->action_phase + 1);
         return;
     case 17:
         if (sprite->flags & 0xE000) {
             sprite->frameTable = player_push_move_direction_frames;
-            set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100)
+            set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100)
                 >> 9) & 7) + player_push_move_direction_frames), 0, 1);
             actor->action_phase = (u8) (actor->action_phase + 1);
         }
@@ -88,7 +88,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
                 s32 delta;
                 s32 direction_offset;
                 delta = sprite->tile_x << 6;
-                direction_offset = dir_step_x[(model->facing >> 9) & 7] * 0x10;
+                direction_offset = dir_step_x[(stats->facing >> 9) & 7] * 0x10;
                 direction_offset += 0x20;
                 delta += direction_offset;
                 delta -= heading_or_coord;
@@ -100,7 +100,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
                 s32 delta;
                 s32 direction_offset;
                 delta = sprite->tile_y << 6;
-                direction_offset = dir_step_y[(model->facing >> 9) & 7] * 0x10;
+                direction_offset = dir_step_y[(stats->facing >> 9) & 7] * 0x10;
                 direction_offset += 0x20;
                 delta += direction_offset;
                 delta -= heading_or_coord;
@@ -109,7 +109,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
             }
         }
         if (!((u16) move_state->movement_frames_left & 3)) {
-            spawn_opposite_offset_effect(motion, model->facing);
+            spawn_opposite_offset_effect(motion, stats->facing);
         }
         move_frames_left = (u16) move_state->movement_frames_left - 1;
         move_state->movement_frames_left = move_frames_left;
@@ -121,7 +121,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         sprite->frameTable = player_push_loop_frames;
-        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100) >> 9) & 7)
+        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7)
             + player_push_loop_frames), 0, 1);
         actor->action_timer = 2U;
         actor->action_phase = 0x13U;
@@ -170,8 +170,8 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        process_unflagged_linked_entries_alt(model->next_actor_header);
-        process_unflagged_linked_entries(model->next_actor_header);
+        process_unflagged_linked_entries_alt(stats->next_actor_header);
+        process_unflagged_linked_entries(stats->next_actor_header);
         {
             DungeonGlobalStatus *action_status = &g_dungeon_status;
             u16 action_flags;

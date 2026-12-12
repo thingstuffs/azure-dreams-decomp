@@ -38,8 +38,8 @@ typedef struct SpriteChainEffectBody {
  * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
  * transform_linked_quad_batches, which reads the first three members as its batch head. */
 typedef struct FloatingNumberWidget {
-    void *field00;
-    void *field04;
+    void **command_list;
+    u32 *tint_list;
     u16 projection_mode;
     s16 field0A;
     s16 field0C;
@@ -53,9 +53,7 @@ typedef struct FloatingNumberWidget {
     s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
     u16 fade_in_delay; /* frames before the fade-in starts */
     void *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
-    u32 icon_tint_color;
-    u32 field3C;
-    u8 pad40[0x10];
+    u32 tints[6]; /* One tint per slot, starting with the icon when present. */
     void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
 } FloatingNumberWidget;
 

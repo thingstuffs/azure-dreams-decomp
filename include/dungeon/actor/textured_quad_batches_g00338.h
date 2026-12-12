@@ -4,73 +4,54 @@
 
 #include "common.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "shared/entity.h"
 #include "shared/game_work.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu.h"
-#include "sdk/libgte_matrix.h"
+#include "sdk/libgte.h"
 
+/* Both projection callbacks set the screen origin and depth before the
+ * batch renderer replaces the depth with its ordering table bucket. */
 typedef struct S_800B06F0_0 {
     u8 pad_00[0x20];
     u32 *ordering_table; /* the current draw context's depth buckets */
-    u8 pad_24[0xC];
+    u8 pad_24[4];
+    SVECTOR position;
     VECTOR scale;
     u8 pad_40[0x30];
     SVECTOR vertices[4];
     s32 depth_cue; /* RotTransPers4 depth-cue output */
     s32 gte_flag; /* RotTransPers4 GTE flag output */
     u8 pad_98[0x20];
-    u16 screen_offset_x;
-    u16 screen_offset_y;
+    SpriteScratchScreenPoint screen_origin;
     u8 pad_BC[0x4];
     union { u32 depth; u32 *bucket; } unk_C0; /* Callback depth, then the resolved bucket. */
     u8 pad_C4[0xC];
     MATRIX transform;
     SpriteScratchScreenPoint projected_vertices[4];
     SVECTOR rotation;
-} S_800B06F0_0;
+} QuadBatchScratch;
 
-/* scratch in transform_linked_quad_batches */
-typedef struct S_800B06F0_2_pre {
-    u8 * unk_00;
-    u8 pad_04[0x4];
-} S_800B06F0_2_pre;
+/* Actor status panels, floating number widgets and sine pulses register this
+ * drawer. Each body starts with parallel command and tint lists. */
+typedef struct QuadBatch {
+    struct DisplayCommand **commands;
+    u32 *tints;
+    u16 projection_mode;
+} QuadBatch;
 
-/* the 0x8 bytes before arg0_r in transform_linked_quad_batches, addressed as arg0_r[-1] */
-typedef struct S_800B06F0_2 {
-    struct DisplayCommand ** unk_00;
-    u8 * unk_04;
-    u16 unk_08;
-} S_800B06F0_2;
+extern void (*quad_batch_callbacks[2])(ObjectPosition *, SpriteFrameState *, QuadBatchScratch *);
 
-/* arg0_r in transform_linked_quad_batches */
-
-/* current in transform_linked_quad_batches */
-
-/* object in transform_linked_quad_batches */
-typedef struct S_800B06F0_6 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 * unk_0C;
-} S_800B06F0_6;
-
-extern s32 PushMatrix();
-struct MATRIX *ScaleMatrix(void *, void *);
-void SetRotMatrix(void *);
-void SetTransMatrix(void *);
-extern s32 NormalClip();
-s32 RotTransPers4(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *,
-                 s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
-struct MATRIX *RotMatrix(void *, void *);
-/* extern */
-
-extern s32 (*quad_batch_callbacks[])(s32, void *, void *);
+void project_position_to_screen(ObjectPosition *position, SpriteFrameState *sprite, QuadBatchScratch *scratch);
+void copy_position_with_z_offset(ObjectPosition *position, SpriteFrameState *sprite, QuadBatchScratch *scratch);
 
 struct POLY_FT4;
+struct TexturedCommand;
 
 /* Functions defined in this translation unit. */
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
-                           struct DisplayCommand **texture_cursor, struct POLY_FT4 *packet);
+                           struct TexturedCommand **texture_cursor, struct POLY_FT4 *packet);
 
 #endif

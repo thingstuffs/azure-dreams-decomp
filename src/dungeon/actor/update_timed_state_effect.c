@@ -1,13 +1,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
-
-typedef struct S_800251E8_0 {
-    void * unk_00;
-    u16 unk_04;
-    s16 unk_06;
-    u16 unk_08;
-} S_800251E8_0;   /* object in func_800251E8 */
+#include "dungeon/effect/mesh.h"
 
 typedef struct S_800251E8_1 {
     u8 pad_00[0x1A];
@@ -15,53 +9,50 @@ typedef struct S_800251E8_1 {
 } S_800251E8_1;   /* linked in func_800251E8 */
 
 /* Advances the object's timed state and updates its 30 entries. */
-void update_timed_particle_arrays(void *object_data)
+void update_timed_particle_arrays(ShadedVertexStripRecord *object)
 {
-    S_800251E8_0 *object;
     S_800251E8_1 *linked;
     s32 state;
     s32 entry_index;
-    u32 entry_offset;
     u16 accumulated_value;
     u16 increment;
     u16 counter;
     s32 signed_value;
     s32 adjusted_value;
 
-    object = object_data;
-    linked = object->unk_00;
+    linked = *(S_800251E8_1 **)&object->unk_00;
     linked->unk_1A++;
-    object->unk_06++;
-    state = ((s16)object->unk_04);
+    object->index++;
+    state = object->type;
     switch (state) {
     case 0:
-        object->unk_08 -= 0xC0;
-        if (object->unk_06 < 8) {
+        object->add -= 0xC0;
+        if (object->index < 8) {
             break;
         }
-        object->unk_06 = 0;
-        object->unk_04++;
+        object->index = 0;
+        object->type++;
         break;
     case 1:
-        if (object->unk_06 < 12) {
+        if (object->index < 12) {
             break;
         }
-        object->unk_06 = 0;
-        object->unk_04++;
+        object->index = 0;
+        object->type++;
         break;
     case 2:
-        if (object->unk_06 < 4) {
+        if (object->index < 4) {
             break;
         }
-        object->unk_06 = 0;
-        object->unk_04++;
+        object->index = 0;
+        object->type++;
         break;
     case 3:
-        if (object->unk_06 < 8) {
+        if (object->index < 8) {
             break;
         }
-        object->unk_06 = 0;
-        object->unk_04++;
+        object->index = 0;
+        object->type++;
         break;
     case 4:
         NODE_HEADER(object)->flags |= 0x8000;
@@ -71,27 +62,25 @@ void update_timed_particle_arrays(void *object_data)
 
     entry_index = 0;
 
-    entry_offset = 0;
     do {
-        accumulated_value = ((u16 *)object)[entry_offset + 0x23];
-        increment = object->unk_08;
-        counter = ((u16 *)object)[entry_offset + 5];
+        accumulated_value = (u16)object->angle[entry_index];
+        increment = (u16)object->add;
+        counter = (u16)object->radius[entry_index];
         counter++;
-        ((u16 *)object)[entry_offset + 0x23] = accumulated_value + increment;
+        object->angle[entry_index] = accumulated_value + increment;
         counter += entry_index / 6;
-        ((u16 *)object)[entry_offset + 5] = counter;
+        object->radius[entry_index] = counter;
         if (entry_index >= 6) {
-            signed_value = ((s16 *)object)[entry_offset + 0x41];
+            signed_value = object->height[entry_index];
             if (entry_index < 24) {
                 adjusted_value = signed_value + 5;
                 adjusted_value -= entry_index;
             } else {
                 adjusted_value = signed_value - 19;
             }
-            ((s16 *)object)[entry_offset + 0x41] = adjusted_value;
+            object->height[entry_index] = adjusted_value;
         }
         entry_index++;
-        entry_offset++;
     } while (entry_index < 30);
 
     return;

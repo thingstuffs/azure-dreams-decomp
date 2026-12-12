@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 
 /* Append two bytes selected by the sign of the value, or nothing for zero. */
-void *append_value_sign(s32 value, u8 *buffer) {
+u8 *append_value_sign(s32 value, u8 *buffer) {
     u8 *dst;
 
     dst = buffer;

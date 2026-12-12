@@ -1,15 +1,12 @@
 #include "common.h"
+#include "shared/object_node.h"
+#include "dungeon/menu/state.h"
 #include "dungeon/system.h"
 
-typedef struct S_80025598_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(s32 *);
-    u8 pad_14[0x18];
-    s32 unk_2C;
-} S_80025598_0;   /* arg0 in reset_object_to_default_data */
-
 /* Clear the object's state and install its default update callback. */
-void reset_object_to_default_data(S_80025598_0 *object) {
-    object->unk_2C = 0;
-    object->unk_10 = &call_indexed_handler_and_clear;
+void reset_object_to_default_data(ObjectNodeHeader *object) {
+    ItemViewBody *view = NODE_BODY(object);
+
+    view->child_index = ITEM_VIEW_WINDOW;
+    object->update_callback = &call_indexed_handler_and_clear;
 }

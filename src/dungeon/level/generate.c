@@ -1,3 +1,5 @@
+#include "dungeon/actor/actor_page.h"
+#include "dungeon/item/category.h"
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 #include "shared/monster_ids.h"
@@ -646,7 +648,7 @@ void load_dungeon_layout(s16 layout_number)
     DungeonGenerationCell *map;
     DungeonItemPosition *placed_record;
     u8 *data;
-    u8 *data_2;
+    FloorLayoutHeader *layout_data;
     u16 *room_header;
     s32 entry_index;
     s16 layout_index;
@@ -657,8 +659,8 @@ void load_dungeon_layout(s16 layout_number)
     u16 shift_y;
 
     layout_index = layout_number - 1;
-    data_2 = ((SpriteFrameState *)gpu_scratch_buffer_base)->frame_entry;
-    (*(u8 **)gpu_scratch_write_pointer) = data_2;
+    layout_data = *(FloorLayoutHeader **)&gpu_scratch_buffer_base;
+    *(FloorLayoutHeader **)&gpu_scratch_write_pointer = layout_data;
     layout_id = floor_layout_resource_descriptors[layout_index];
     cfg = &g_game_work.map;
     map = (DungeonGenerationCell *)cfg->cells;
@@ -666,10 +668,10 @@ void load_dungeon_layout(s16 layout_number)
     drain_cd_command_queue();
     entry_index = 0;
 
-    room_header = (u16 *)(data_2 + 4);
-    cfg->shiftX = ((u16 *)data_2)[0];
+    room_header = (u16 *)(layout_data + 1);
+    cfg->shiftX = layout_data->shift_x;
     cfg->maskX = (1 << cfg->shiftX) - 1;
-    shift_y = ((u16 *)data_2)[1];
+    shift_y = layout_data->shift_y;
     cfg->spanX = 64 << cfg->shiftX;
     cfg->shiftY = shift_y;
     cfg->maskY = (1 << cfg->shiftY) - 1;
@@ -799,10 +801,10 @@ void load_dungeon_layout(s16 layout_number)
 
 /* Seeds floor generation, loads a fixed or random layout, and places elevators and border tiles. */
 void build_dungeon_floor(void) {
-    floor_generate_isolated_80285A70_State13710 *state;
+    ActionLog *log;
     GameState *state_page;
-    floor_generate_isolated_80285A70_TrackRecord *track;
-    s16 *clearp;
+    FloorTrackConfiguration *track;
+    DungeonFloorMarker *marker;
     s32 value;
     s32 track_no;
     s32 action;
@@ -811,44 +813,45 @@ void build_dungeon_floor(void) {
         GameWork *xor_base;
         u16 entry_flags;
 
-        state = (floor_generate_isolated_80285A70_State13710 *)&GAME_STATE->log;
-        entry_flags = state->flags;
+        log = &GAME_STATE->log;
+        entry_flags = log->head.flags;
         xor_base = &g_game_work;
 
         if (entry_flags & 2) {
             u32 r;
             u16 fl;
 
-            restore_dungeon_random_seed(state->seed);
+            restore_dungeon_random_seed(log->head.seed);
             r = generate_random_value();
-            state->field8 = 0;
-            state->fieldA = 0;
-            state->field6 = 0;
-            state->seed += r & 0xFFFF;
-            floor_generation_state.seed = state->seed;
-            fl = state->flags;
+            log->head.repeat = 0;
+            log->head.cursor = 0;
+            log->head.length = 0;
+            log->head.seed += r & 0xFFFF;
+            floor_generation_state.seed = log->head.seed;
+            fl = log->head.flags;
             floor_generation_state.floor_number = (u16)GAME_STATE->dungeon_floor;
             fl &= 0xFFFC;
-            state->flags = fl;
+            log->head.flags = fl;
             bind_view_triplet_source(((&view_reference_entity)));
             bzero(GAME_STATE->log_data, 0x2000);
         } else if (entry_flags & 1) {
-            state->field8 = 0;
-            state->fieldA = 0;
-            floor_generation_state.seed = state->seed;
+            log->head.repeat = 0;
+            log->head.cursor = 0;
+            floor_generation_state.seed = log->head.seed;
             floor_generation_state.floor_number = (u16)GAME_STATE->dungeon_floor;
             bind_view_triplet_source(((&view_reference_entity)));
         } else {
             u32 hi;
 
-            state->flags = 0;
+            log->head.flags = 0;
             value = rand();
             hi = rand();
-            state->field8 = 0;
-            state->field6 = 0;
-            state->field11 = 0;
-            state->field10 = 0;
-            state->seed = floor_generation_state.seed = (value | (hi << 16)) ^ xor_base->frame_counter;
+            log->head.repeat = 0;
+            log->head.length = 0;
+            /* The log data immediately follows the ActionLog in GameState. */
+            ((u8 *)(log + 1))[1] = 0;
+            ((u8 *)(log + 1))[0] = 0;
+            log->head.seed = floor_generation_state.seed = (value | (hi << 16)) ^ xor_base->frame_counter;
             bind_view_triplet_source(((&view_reference_entity)));
             bzero(GAME_STATE->log_data, 0x2000);
         }
@@ -863,12 +866,12 @@ void build_dungeon_floor(void) {
     clear_dungeon_cell_entries();
 
     i = 3;
-    clearp = ((s16 *)dungeon_floor_marker_entries);
-    clearp += 12;
+    marker = dungeon_floor_marker_entries;
+    marker += 3;
     do {
-        *clearp = 0;
+        marker->kind = 0;
         i--;
-        clearp -= 4;
+        marker--;
     } while (i >= 0);
 
     state_page = GAME_STATE;
@@ -878,7 +881,7 @@ void build_dungeon_floor(void) {
 
     track_no = setup_dungeon_floor_encounters();
     if (track_no != 0) {
-        floor_generate_isolated_80285A70_TrackRecord *tracks;
+        FloorTrackConfiguration *tracks;
 
         track_no--;
         clear_thirty_six_table_fields();
@@ -889,14 +892,14 @@ void build_dungeon_floor(void) {
         runtime_load_packed_resource_chunks(track->kind, floor_resource_buffer);
         clear_generation_cell_grid();
         clear_generation_region_entries();
-        if (track->arg != 0) {
-            load_dungeon_layout(track->arg);
+        if (track->layout != 0) {
+            load_dungeon_layout(track->layout);
         }
         if (track->special == 0) {
-            ((floor_generate_isolated_80285A70_Page800E *)0x800E0000)->flags &= ~0x20000000;
+            ((DungeonActorPage *)0x800E0000)->floor_flags &= ~0x20000000;
         } else {
             run_indexed_callback_list(track->special - 1);
-            ((floor_generate_isolated_80285A70_Page800E *)0x800E0000)->flags &= ~0x20000000;
+            ((DungeonActorPage *)0x800E0000)->floor_flags &= ~0x20000000;
         }
     } else {
         if (state_page->dungeon_mode_state != 2) {
@@ -912,7 +915,7 @@ void build_dungeon_floor(void) {
         }
 
         file_load_com(action);
-        ((floor_generate_isolated_80285A70_Page800E *)0x800E0000)->flags |= 0x20000000;
+        ((DungeonActorPage *)0x800E0000)->floor_flags |= 0x20000000;
         runtime_load_packed_resource_chunks(0x29, floor_resource_buffer);
         create_wrapped_texture_scroll(2);
 
@@ -1058,12 +1061,12 @@ s32 setup_dungeon_floor_encounters(void)
                         }
                         i = 0;
                         ds = &g_dungeon_status;
-                        base = ((u8 (*)[8])floor_species_pool)[0];
+                        base = &floor_species_pool[0];
                         even_ids = base;
                         odd_ids = even_ids + 1;
                         do {
-                            (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i].value = monster_id;
-                            (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i].level = level;
+                            ((FloorMonsterSpawn *)ds->monster_spawn_table)[i].species = monster_id;
+                            ((FloorMonsterSpawn *)ds->monster_spawn_table)[i].level = level;
                             i++;
                             *odd_ids = monster_id;
                             *even_ids = monster_id;
@@ -1085,12 +1088,12 @@ s32 setup_dungeon_floor_encounters(void)
                         }
                         i = 0;
                         ds = &g_dungeon_status;
-                        base = ((u8 (*)[8])floor_species_pool)[1];
+                        base = &floor_species_pool[8];
                         even_ids = base;
                         odd_ids = even_ids + 1;
                         do {
-                            (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i + 4].value = monster_id;
-                            (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i + 4].level = level;
+                            ((FloorMonsterSpawn *)ds->monster_spawn_table)[i + 4].species = monster_id;
+                            ((FloorMonsterSpawn *)ds->monster_spawn_table)[i + 4].level = level;
                             i++;
                             *odd_ids = monster_id;
                             *even_ids = monster_id;
@@ -1099,10 +1102,10 @@ s32 setup_dungeon_floor_encounters(void)
                         } while (i < 4);
                     }
                 } else {
-                    *(floor_generate_isolated_80285E80_Packed16_80285E80 *)*&g_dungeon_status.monster_spawn_table =
-                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)(*&g_dungeon_status.monster_spawn_table + 0x10);
-                    *(floor_generate_isolated_80285E80_Packed16_80285E80 *)((u8 (*)[8])floor_species_pool)[0] =
-                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)((u8 (*)[8])floor_species_pool)[2];
+                    *(floor_generate_isolated_80285E80_Packed16_80285E80 *)g_dungeon_status.monster_spawn_table =
+                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)(g_dungeon_status.monster_spawn_table + 0x10);
+                    *(floor_generate_isolated_80285E80_Packed16_80285E80 *)&floor_species_pool[0] =
+                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)&floor_species_pool[16];
                 }
 
                 {
@@ -1123,8 +1126,8 @@ s32 setup_dungeon_floor_encounters(void)
                     final_floor = current_dungeon_floor;
                     level = final_floor + level_bonus;
                     do {
-                        (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i_m + 8].value = monster_id;
-                        (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i_m + 8].level = level;
+                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i_m + 8].species = monster_id;
+                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i_m + 8].level = level;
                         i_m++;
                         *odd_ids = monster_id;
                         *even_ids = monster_id;
@@ -1150,8 +1153,8 @@ s32 setup_dungeon_floor_encounters(void)
                     final_floor = current_dungeon_floor;
                     level = final_floor + level_bonus;
                     do {
-                        (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i_m + 12].value = monster_id;
-                        (*(floor_generate_isolated_80285E80_DungeonRecord80285E80 **)&ds->monster_spawn_table)[i_m + 12].level = level;
+                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i_m + 12].species = monster_id;
+                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i_m + 12].level = level;
                         i_m++;
                         *odd_ids = monster_id;
                         *even_ids = monster_id;
@@ -1178,7 +1181,7 @@ void load_floor_spawn_tables(s16 resource_index)
     pack_tagged_resource_descriptor(1, resource_data, &load_result, resource_index + 0x3F5E);
     Control_CD(6, &load_result, 0);
     drain_cd_command_queue();
-    *(floor_generate_isolated_802864C4_Copy32 *)*&g_dungeon_status.monster_spawn_table = *(floor_generate_isolated_802864C4_Copy32 *)dungeon_resource_buffer;
+    *(floor_generate_isolated_802864C4_Copy32 *)g_dungeon_status.monster_spawn_table = *(floor_generate_isolated_802864C4_Copy32 *)dungeon_resource_buffer;
     (*(floor_generate_isolated_802864C4_Copy32 *)floor_species_pool) = *(floor_generate_isolated_802864C4_Copy32 *)(resource_data + 0x20);
     floor_generation_track_variant = resource_data[0x40];
 }
@@ -1321,11 +1324,11 @@ s32 load_dungeon_sound_effect_bank(s16 resource_index) {
     DrawSync(0);
     VSync(0);
     cd_data = resource->header_read;
-    (*(s32 *)gpu_scratch_write_pointer) = ((Rec_D_80082E80 *)(&*(s32 *)&((SpriteFrameState *)gpu_scratch_buffer_base)->frame_entry))->unk_00;
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     Control_CD(6, cd_data, 0);
     Control_CD(6, resource->body_read, 0);
     drain_cd_command_queue();
-    set_sound_payload_slot(*(s32 *)&((SpriteFrameState *)gpu_scratch_buffer_base)->frame_entry);
+    set_sound_payload_slot(gpu_scratch_buffer_base);
     SD_Call(((2 << slot_index) | 0x10) & 0xFFFF);
     drain_audio_commands_and_service_channels();
     do {
@@ -1335,20 +1338,20 @@ s32 load_dungeon_sound_effect_bank(s16 resource_index) {
 
 /* Adds the marker at tile (8, 8) on floor 2 when the saved flag and matching entry allow it. */
 s32 try_add_second_tower_entry(s16 entry_index) {
-    u8 *entry;
-    u8 *entries;
+    DungeonFloorMarker *entry;
+    DungeonFloorMarker *entries;
 
     if (dungeon_mode_state == 0) {
         if (current_dungeon_floor == 2) {
             if (test_resident_bit(0xA2) != 0) {
                 if ((count_matching_packed_entity_keys(0xC, 8) << 0x10) != 0) {
-                    entries = (u8 *)((s16 *)dungeon_floor_marker_entries);
+                    entries = dungeon_floor_marker_entries;
                     entry = entries;
-                    entry += ((entry_index << 0x10) >> 0xD);
-                    *(s16 *)(entry + 0) = 4;
-                    *(s16 *)(entry + 2) = 8;
-                    *(s16 *)(entry + 4) = 8;
-                    *(s16 *)(entry + 6) = 0;
+                    entry += entry_index;
+                    entry->kind = 4;
+                    entry->x = 8;
+                    entry->y = 8;
+                    entry->height = 0;
                     cycle_map_cell_flags(8, 8, TILE_HAS_OBJECT);
                     return 1;
                 }
@@ -1860,10 +1863,10 @@ s32 has_generation_link_within_pair(s16 value_a, s16 value_b)
 }
 
 /* Connects two rooms with a two-cell-wide corridor, returning 1 when the height changes cannot fit. */
-s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, u8 *room_marks) {
-    floor_generate_isolated_80287C4C_Pos start;
-    floor_generate_isolated_80287C4C_Pos end;
-    floor_generate_isolated_80287C4C_Pos side_start;
+s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks) {
+    CorridorEndpoint start;
+    CorridorEndpoint end;
+    CorridorEndpoint side_start;
     s16 src_offset_x;
     s16 src_offset_y;
     s16 dest_offset_x;
@@ -2151,7 +2154,7 @@ failed:
 }
 
 /* Chooses or reuses corridor bends, marks its route, and returns the number of steps. */
-s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *start, floor_generate_isolated_8028906C_Pos *dest, s16 rnd, s16 *outX, s16 *outY) {
+s32 choose_next_step_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *outX, s16 *outY) {
     s16 count;
     s16 cx;
     s16 cy;
@@ -2285,7 +2288,7 @@ s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *st
 }
 
 /* Writes stepped corridor heights along the route, returning -1 for a height mismatch over 32. */
-s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *start, floor_generate_isolated_802895E4_Pos *dest, s16 rnd, s16 *out_x, s16 *out_y,
+s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *out_x, s16 *out_y,
                   UFixed1616 *walker, s32 *cost) {
     s16 count;
     s16 cx;
@@ -2637,7 +2640,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
     s32 slot_index;
     u32 kind_roll;
     u16 item_flags;
-    floor_generate_isolated_8028A0F4_DungeonGroup *item_category_table;
+    ItemCategory *item_category_table;
     u32 x_offset;
     u32 y_offset;
 
@@ -2670,10 +2673,12 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                 if (special_roll == 0) {
                     floor_objects[slot_index].subtype = 7;
                 } else {
+                    u8 *trap_records;
+
                     kind_roll = generate_random_value() & 0xFFFF;
                     item_kind = (kind_roll % 19) + 1;
-                    item_flags = *(u16 *)(item_category_table[21].entries +
-                                          ((s16)item_kind * 12));
+                    trap_records = item_category_table[21].records;
+                    item_flags = *(u16 *)(trap_records + (s16)item_kind * 12);
                     stored_kind = item_kind;
                     if ((item_flags & 0x3000) == 0x3000) {
                         continue;
@@ -2870,9 +2875,9 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
     }
     patch_count = size_sum >> 2;
     {
-        floor_generate_isolated_8028A5D8_DungeonPage *level_page = (floor_generate_isolated_8028A5D8_DungeonPage *)resident_globals_page;
+        DungeonObjectFlagPage *level_page = (DungeonObjectFlagPage *)resident_globals_page;
 
-        if (level_page->level < 5) {
+        if (level_page->room_count < 5) {
             patch_count = size_sum >> 4;
         }
     }

@@ -1,3 +1,4 @@
+#include "dungeon/player/input.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item/message.h"
@@ -35,38 +36,15 @@ void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 fram
 struct Entity;
 struct EntityLinkNode;
 extern s32 loaded_entity_sprite_resource;
-extern struct S_8009345C_4 familiar_deployment_slots;
+extern s16 familiar_deployment_slots;
 extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
-extern s32 familiar_turn_counters_alias[];
 extern void *familiar_record_slots[];
 
 typedef union ScratchS1 {
     void *text;
     DungeonItemEntry **base;
 } ScratchS1;
-
-   /* entity in update_familiar_deployment_change */
-
-
-
-typedef struct S_8009345C_4 {
-    s16 slot;
-} S_8009345C_4;   /* &D_800DD262 in update_familiar_deployment_change */
-
-   /* 0x2-byte header immediately before the payload. */
-
-
-
-
-   /* map in update_familiar_deployment_change */
-
-typedef struct S_8009345C_14 {
-    u8 pad_00[0xD0];
-    void * unk_D0;
-} S_8009345C_14;
-
-
 
 /* Advances the object replacement sequence, including animation, messages, and cleanup. */
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context) {
@@ -82,13 +60,12 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     u16 start_ticks;
     u16 end_ticks;
     u16 entity_flags;
-    u16 slot_bits;
     s16 selected_slot;
     s32 object_slot;
     u8 state;
     u8 next_state;
     ActorRecord *new_object;
-    void *selected_object;
+    ActorRecord *selected_object;
     ActorRecord *old_object;
     ActorRecord *removed_object;
     SpriteFrameState *object_scale;
@@ -111,9 +88,8 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         entity->flags = (u16) (entity_flags | 0x200);
         actor->action_timer = 0x10U;
         selected_slot = context->unk_8A;
-        slot_bits = context->unk_8A;
-        selected_object = ((ActorRecord *)(((selected_slot * 4) + (u8 *)actor)))->unk_AC.address;
-        (*(u16 *)&familiar_deployment_slots.slot) = slot_bits;
+        selected_object = ((FamiliarItemSlotView *)((selected_slot * 4) + (u8 *)actor))->familiar;
+        familiar_deployment_slots = selected_slot;
         context->target = selected_object;
         actor->action_phase++;
         return;
@@ -136,7 +112,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         }
         message_or_list.text = get_unused_text_buffer();
         remove_message = write_text_byte_and_advance(8, message_or_list.text);
-        if (familiar_deployment_slots.slot != 0) {
+        if (familiar_deployment_slots != 0) {
             remove_text = dungeon_familiar_blue_collar_label_message;
         } else {
             remove_text = dungeon_familiar_red_collar_label_message;
@@ -147,7 +123,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         old_object = context->target;
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
-        ((ActorRecord *)(((familiar_deployment_slots.slot * 4) + (u8 *)actor)))->unk_AC.value = 0;
+        ((FamiliarItemSlotView *)((familiar_deployment_slots * 4) + (u8 *)actor))->familiar = 0;
         decrement_monster_entry_count(context->target->species, 3);
         unlink_entity_node((struct EntityLinkNode *)context->target);
         removed_object = context->target;
@@ -193,7 +169,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 context->target_tile_x, context->target_tile_y,
                 (s16) (context->ground_height - 0x20));
             if (new_object != NULL) {
-                (*(void **)((((familiar_deployment_slots.slot * 4) + (u8 *)actor)) + (0xAC))) = new_object;
+                *(ActorRecord **)((familiar_deployment_slots * 4) + (u8 *)actor + 0xAC) = new_object;
                 familiar_record_slots[(*message_or_list.base)->flags & 0x1F] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
                 object_scale->scale_y = 0x800;
@@ -205,16 +181,16 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 func_80042640(new_object, new_object->species);
                 apply_actor_template_and_class(new_object, new_object->species, *message_or_list.base);
                 object_flags = new_object->flags1C;
-                object_slot = familiar_deployment_slots.slot;
+                object_slot = familiar_deployment_slots;
                 new_object->flags1C = object_flags | 0x02000000;
-                ((S_8009345C_14 *)(((object_slot * 4) + (u8 *)actor)))->unk_D0 = selected_item_record_alias.item;
+                ((FamiliarItemSlotView *)(((object_slot * 4) + (u8 *)actor)))->item = selected_item_record_alias.item;
                 selected_item_record_alias.item->flags = (u8) (selected_item_record_alias.item->flags | 0x20);
                 message_or_list.text = get_unused_text_buffer();
                 create_message = message_or_list.text;
                 if (familiar_removed_during_change == 0) {
                     create_message = write_text_byte_and_advance(8, create_message);
                 }
-                if (familiar_deployment_slots.slot != 0) {
+                if (familiar_deployment_slots != 0) {
                     create_text = dungeon_familiar_blue_collar_label_message;
                 } else {
                     create_text = dungeon_familiar_red_collar_label_message;
@@ -222,7 +198,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_taken_out_tail_message, append_entity_display_text(new_object, expand_text_control_codes(create_text,
                     create_message))));
                 display_text_with_fullwidth_adjustment(message_or_list.text);
-                cleanup_slot = familiar_deployment_slots.slot;
+                cleanup_slot = familiar_deployment_slots;
                 familiar_turn_counters_alias[cleanup_slot] = 0;
                 retain_spawn_resource(selected_item_record_alias.item->subtype, 3);
                 replay_actor_status_slots(new_object);

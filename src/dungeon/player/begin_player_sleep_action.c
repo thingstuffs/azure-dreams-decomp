@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
@@ -8,18 +7,18 @@
 
 /* Resets the player's sleep action state and installs the directional sleep animation. */
 void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *entity) {
-        Rec_func_8008ACDC_arg0 *record = record_arg;
-        /* MATCH: Keep the shared data pointer in a0 after the first call. */
+    ActorRecord *record = record_arg;
+    /* MATCH: Keep the shared data pointer in a0 after the first call. */
     u8 *data;
     s32 mask;
 
-    record->unk_9A = 0xD;
-    record->unk_9B = 0;
-    record->unk_8C.as_s32 = 0;
-    record->unk_96 = 0;
+    record->action_id = 0xD;
+    record->action_phase = 0;
+    record->unk_8C.word = 0;
+    record->action_timer = 0;
     clear_player_linked_action_flags();
     mask = ~0x20;
-         /* MATCH: Emit the mask before loading the data pointer. */
+    /* MATCH: Emit the mask before loading the data pointer. */
     data = &player_sleep_direction_frames;
     entity->flags1C = (entity->flags1C & mask);
     object->frameTable = data;

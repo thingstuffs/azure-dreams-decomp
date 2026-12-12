@@ -42,8 +42,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     if ((u32)target <= 0x9FFFFFFF) {
         display_item_status_message(target, source, effect_mode);
         feed_result = feed_actor_restore_mp(target,
-                          (*(u16 *)(((u8 *)entity_action_selectors) +
-                                    target->species * 2) >> 6) & 3,
+                          (entity_action_selectors[target->species] >> 6) & 3,
                           source);
         if (feed_result == 0) {
             place_actor_item(target, source);

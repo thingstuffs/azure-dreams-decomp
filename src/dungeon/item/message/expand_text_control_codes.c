@@ -34,10 +34,12 @@ u8 *expand_text_control_codes(const u8 *src, u8 *dst)
 
         byte_test = byte_test < 0x80;
         if (table_mode != 0) {
+            u8 **glyph_pairs = (u8 **)(table_page - 0x30A0);
+
             index = *src;
-            *dst++ = (*(u8 **)(table_page - 0x30A0))[(index * 2) - 2];
+            *dst++ = (*glyph_pairs)[(index * 2) - 2];
             src++;
-            *dst++ = (*(u8 **)(table_page - 0x30A0))[(index * 2) - 1];
+            *dst++ = (*glyph_pairs)[(index * 2) - 1];
         } else {
             if (!byte_test) {
                 *dst = raw_byte;

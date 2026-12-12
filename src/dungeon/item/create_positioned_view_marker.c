@@ -1,6 +1,7 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "slus/stream_cue.h"
 #include "sdk/libgpu_packets.h"
+#include "sdk/libgpu_types.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
@@ -71,13 +72,13 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 
+void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
+s32 read_sound_mode_blocking_status(s32 mode);
+
 typedef struct S_807AE960_6 {
     u8 pad_00[0x4];
     u16 unk_04;
-} S_807AE960_6;   /* entry in update_view_marker_rotation */
-
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-s32 read_sound_mode_blocking_status(s32 mode);
+} S_807AE960_6;
 
 /* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
 void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *position, LitMeshSprite *target) {
@@ -281,38 +282,12 @@ void trigger_view_marker_rotation(void *data)
  * both pointers advance through their entries. */
 #include "shared/runtime_dispatch.h"
 #include "shared/sys_flags.h"
-typedef struct S_800F65CC_0 {
-    u8 pad_00[0x10];
-    s32 * unk_10;
-    u8 pad_14[0x10];
-    s16 unk_24;
-} S_800F65CC_0;
+extern u8 view_marker_transition_log_script[];
 
 typedef struct S_800F65CC_2 {
     u8 pad_00[0x4];
     u16 unk_04;
 } S_800F65CC_2;
-
-struct S_8003E2D8 {
-    u8 pad0[0x1DC];
-    s32 *field_1DC;
-    s16 pad_1E0[8];
-    s16 field_1F0;
-};
-typedef struct S_8003E2D8 S_8003E2D8;
-struct S_80082E60 {
-    u8 pad0[0x10];
-    s16 field_10;
-    s16 field_12;
-    s16 field_14;
-    s16 field_16;
-};
-typedef struct S_80082E60 S_80082E60;
-
-extern u8 view_marker_transition_log_script[];
-struct S_10 {
-    u8 data[10];
-};
 
 /* Initializes effect state and sets the high flag bit on three adjacent entries. */
 void start_view_marker_transition(void) {
@@ -326,7 +301,7 @@ void start_view_marker_transition(void) {
     SlotViewMarkerBody **state_table;
     s32 state_code;
     u16 entry_flags;
-    S_800F65CC_0 *effect;
+    ObjectNodeHeader *effect;
     S_800F65CC_2 *entry;
 
     world_state = &g_game_work;
@@ -348,15 +323,16 @@ void start_view_marker_transition(void) {
         index -= 1;
         state_slot -= 1;
     } while (index >= 0);
-    effect = (S_800F65CC_0 *)allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
         GameState *status;
+        MarkerTransitionBody *transition = NODE_BODY(effect);
 
-        effect->unk_10 = (void *)trigger_view_marker_rotation;
-        effect->unk_24 = 0x38;
+        effect->update_callback = trigger_view_marker_rotation;
+        transition->unk_04 = 0x38;
         status = GAME_STATE;
         if (!(status->log.head.flags & 1)) {
-            *(struct S_10 *)((u32)0x80010000 | 0x3720) = *(struct S_10 *)view_marker_transition_log_script;
+            __builtin_memcpy(status->log_data, view_marker_transition_log_script, 10);
             status->log.head.cursor = 0;
             status->log.head.repeat = 0;
             status->log.head.length = 4;
@@ -415,8 +391,8 @@ void lift_scripted_map_boundary(void *owner) {
     TerrainMapCell *edge_tile;
     TerrainMapCell *edge_tile_b;
     GameState *state_page;
-    u8 *objects;
-    u8 *object;
+    ActorRecord *player;
+    ActorRecord *object;
     u16 flags;
     s16 mode;
     s32 i;
@@ -492,14 +468,13 @@ void lift_scripted_map_boundary(void *owner) {
     i = 0;
     NODE_HEADER(owner)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    objects = primary_actor_record;
+    player = primary_actor_record;
     do {
-        object = *(u8 **)(objects + 0xAC);
+        object = ((ActorRecord **)&player->unk_AC.address)[i];
         if (object != 0) {
-            *(u16 *)(object + 0x46) &= 0x7FFF;
+            object->action_flags &= 0x7FFF;
         }
         i++;
-        objects += 4;
     } while (i < 2);
     scripted_boundary_active = 0;
 }
@@ -643,7 +618,8 @@ extern s16 func_80069EF8(void);
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
 s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16 *origin) {
     GpuContext *dungeon = g_game_work.draw_buffer;
-    u8 *packet_cursor = dungeon->packetCursor;
+    void *packet_cursor = dungeon->packetCursor;
+    POLY_G4 *quad;
     GameWork *root_slot = &g_game_work;
     Scratch *scratch;
     s16 particle_index = 0;
@@ -671,7 +647,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
         {
             s32 particle_offset = particle_index;
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                quad = packet_cursor;
                 *(u32 *)&quad->red0 = 0;
                 *(u32 *)&quad->red1 = 0;
             }
@@ -694,7 +670,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
                     intensity = intensity / (16 - level);
                 }
                 {
-                    POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                    quad = packet_cursor;
                     quad->red2 = (*(s32 *)((u8 *)object->owner + 0x14) & 1) ? intensity : 0;
                     quad->red3 = quad->red2;
                     quad->green2 = (*(s32 *)((u8 *)object->owner + 0x14) & 4) ? intensity : 0;
@@ -704,23 +680,23 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
                 }
             }
 
-            scratch->length = RotTransPers(&scratch->x70, (s32 *)&((POLY_G4 *)packet_cursor)->x0,
+            scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
                 projection_param, projection_flags);
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                quad = packet_cursor;
                 *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
                 quad->x1 += 4;
             }
-            scratch->length += RotTransPers(&scratch->x78, (s32 *)&((POLY_G4 *)packet_cursor)->x2,
+            scratch->length += RotTransPers(&scratch->x78, (s32 *)&quad->x2,
                 projection_param, projection_flags);
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                quad = packet_cursor;
                 *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
                 quad->x3 += 2;
             }
             scratch->length >>= 1;
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                quad = packet_cursor;
                 ((GpuLinkTag *)&quad->tag)->len = 8;
                 quad->code = 58;
             }
@@ -729,7 +705,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
                     packet_cursor);
                 packet_cursor += sizeof(POLY_G4);
             }
-            SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
+            SetDrawMode(packet_cursor, 0, 0, 96, 0);
             AddPrim(scratch->ordering_table + scratch->length,
                 packet_cursor);
             {
@@ -810,14 +786,6 @@ void create_linked_particle_controller(void *sourceData) {
 
 
 
-typedef struct S_807AFB48_5 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} S_807AFB48_5;   /* channel-source flags linked by the particle creator */
-
-
-
-
 /* Advances position and selected color channels toward their targets and flags completion. */
 void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *color) {
     s16 steps_left;
@@ -835,13 +803,13 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
         - position->z.w.i) / transition->steps_left));
     color_bits = color->color.c.b | (color->color.c.r | color->color.c.g);
     next_level = color_bits + ((s32) (0xC0 - color_bits) / transition->steps_left);
-    if (((S_807AFB48_5 *)(transition->channel_source))->unk_14 & 1) {
+    if (transition->channel_source->channel_flags & 1) {
         color->color.c.r = next_level;
     }
-    if (((S_807AFB48_5 *)(transition->channel_source))->unk_14 & 2) {
+    if (transition->channel_source->channel_flags & 2) {
         color->color.c.b = next_level;
     }
-    if (((S_807AFB48_5 *)(transition->channel_source))->unk_14 & 4) {
+    if (transition->channel_source->channel_flags & 4) {
         color->color.c.g = next_level;
     }
     steps_left = (u16) transition->steps_left - 1;
@@ -861,14 +829,8 @@ extern M2C_UNK view_marker_sprite_data;
 
 
 
-typedef struct S_807AFC9C_4 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} S_807AFC9C_4;
-
-
 /* Spawns an effect near the origin with color channels selected by the source flags. */
-void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPosition *origin, S_807AFC9C_4 *source) {
+void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPosition *origin, ParticleColorSource *source) {
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
@@ -884,13 +846,13 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
         position->z.w.i = (s16) ((origin->z.w.i + (rand() & 0x3F)) - 0x20);
         sprite = effect->sprite;
         sprite->source = &view_marker_sprite_data;
-        if (source->unk_14 & 1) {
+        if (source->channel_flags & 1) {
             sprite->color.c.r = 0x20;
         }
-        if (source->unk_14 & 2) {
+        if (source->channel_flags & 2) {
             sprite->color.c.b = 0x20;
         }
-        if (source->unk_14 & 4) {
+        if (source->channel_flags & 4) {
             sprite->color.c.g = 0x20;
         }
         sprite->scale_y = 0x1000;
@@ -904,6 +866,7 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
     }
 }
 #include "dungeon/item/owner_attached_color_effect.h"
+#include "dungeon/item/converging_color_particle.h"
 #include "shared/object_flags.h"
 
 typedef struct {
@@ -914,12 +877,6 @@ typedef struct {
 
 
 
-
-
-typedef struct S_807AFDEC_1 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} S_807AFDEC_1;   /* owner channel flags used by the tint updater */
 
 /* Position the effect and fade its selected color channels in, then out. */
 void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *tint)
@@ -945,13 +902,13 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
         intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
         intensity += (0xC0 - intensity) / (s16)effect->ticks_left;
 
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 1) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 1) {
             tint->color.c.r = intensity;
         }
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 4) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 4) {
             tint->color.c.g = intensity;
         }
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 2) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 2) {
             tint->color.c.b = intensity;
         }
 
@@ -976,13 +933,13 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
         intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
         intensity += -intensity / (s16)effect->ticks_left;
 
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 1) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 1) {
             tint->color.c.r = intensity;
         }
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 4) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 4) {
             tint->color.c.g = intensity;
         }
-        if (((S_807AFDEC_1 *)(effect->owner))->unk_14 & 2) {
+        if (((ParticleColorSource *)effect->owner)->channel_flags & 2) {
             tint->color.c.b = intensity;
         }
 
@@ -999,11 +956,6 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
 
 
 
-typedef struct S_807B004C_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_807B004C_3;
-
 /* Creates a child object, initializes its state, and loads its graphics. */
 void create_owner_attached_color_effect(void *parent_data) {
     GpuRectBuffer texture_rect;
@@ -1013,6 +965,7 @@ void create_owner_attached_color_effect(void *parent_data) {
     ObjectNodeHeader *child;
     SpriteFrameState *render_state;
     OwnerAttachedColorBody *child_data;
+    ParticleColorSource *source = parent_data;
 
     child = allocate_list_node(2, &NODE_HEADER(parent_data)->next);
     if (child != 0) {
@@ -1027,7 +980,7 @@ void create_owner_attached_color_effect(void *parent_data) {
         render_state->scale_y = 0x800;
         child_data = NODE_BODY(child);
         child_data->owner = parent_data;
-        child_data->unk_0A = ((S_807B004C_3 *)parent_data)->unk_2A;
+        child_data->unk_0A = source->owner_halfword;
         child_data->ticks_left = 0x30;
         texture_rect.words[1] = rect_size;
         texture_rect.words[0] = rect_origin;
@@ -1091,7 +1044,9 @@ extern s8 spell_effect_selector_cache;
 
 /* Set the current entity state to one, reset the global status, increment the counter, and set flag 8. */
 void begin_active_object_action(void) {
-    *((s8 *)active_action_object + 0xD8) = 1;
+    ActorRecord *actor = NODE_BODY(active_action_object);
+
+    actor->unk_B8 = 1;
     spell_effect_selector_cache = -1;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     GAME_STATE->log.head.flags |= 8;
@@ -1102,33 +1057,16 @@ void fade_cd_audio_fast(void) {
     play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 }
 
-typedef struct {
-    u8 pad0[0x71];
-    u8 flags;
-    u8 pad1[0x46];
-    u8 state;
-} Entity;
-
 /* Set the current entity state to three, decrement the counter, and clear the global and entity flags. */
 void finish_active_object_action(void) {
-    Entity *entity;
+    ActorRecord *entity = NODE_BODY(active_action_object);
 
-    entity = (Entity *)((u8 *)active_action_object + 0x20);
-    entity->state = 3;
+    entity->unk_B8 = 3;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     system_update_flags &= 0xFFF7;
-    entity->flags &= 0x7F;
+    entity->movement_queue_state &= 0x7F;
 }
 
-
-typedef struct S_807B040C_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0xE];
-    u16 unk_16;
-} S_807B040C_7;   /* motion in move_actor_beside_player */
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -1137,9 +1075,9 @@ typedef struct S_807B040C_7 {
 s32 move_actor_beside_player(void) {
     DirectionOffsets offsets = dungeon_7ce800_directions;
     u16 collision_flags;
-    ObjectNodeHeader *root = (u8 *)active_action_object;
+    ObjectNodeHeader *root = active_action_object;
     ActorRecord *entity = NODE_BODY(root);
-    s32 *motion = *(s32 * *)&root->position;
+    ObjectPosition *motion = root->position;
     s32 entity_flags;
     s32 state = entity->action_phase;
     SpriteFrameState *target = root->sprite;
@@ -1192,7 +1130,7 @@ s32 move_actor_beside_player(void) {
         }
 
         entity->action_phase++;
-        direction = get_direction_toward_target_position(motion);
+        direction = get_direction_toward_target_position((s16 *)motion);
         direction += 4;
         if (direction >= 8) {
             direction -= 8;
@@ -1268,25 +1206,25 @@ s32 move_actor_beside_player(void) {
         world_x = entity->unk_AA;
         world_x <<= 6;
         world_x += 0x20;
-        motion[3] = ((world_x << 16) - motion[0]) /
+        motion->velocity_x.v = ((world_x << 16) - motion->x.v) /
                     entity->action_timer;
-        motion[4] = ((((entity->unk_AC.halves.high << 6) + 0x20) << 16) -
-                     motion[1]) /
+        motion->velocity_y.v = ((((entity->unk_AC.halves.high << 6) + 0x20) << 16) -
+                     motion->y.v) /
                     entity->action_timer;
-        motion[5] = (((s16)ground_height - entity_aux->ground_height) << 16) /
+        motion->velocity_z.v = (((s16)ground_height - entity_aux->ground_height) << 16) /
                     entity->action_timer;
         entity_aux->ground_height =
-            entity_aux->ground_height + ((S_807B040C_7 *)motion)->unk_16;
+            entity_aux->ground_height + (u16)motion->velocity_z.w.i;
 
-        dx = motion[3];
-        motion[5] = 0;
+        dx = motion->velocity_x.v;
+        motion->velocity_z.v = 0;
         if (dx == 0) {
             direction = 6;
-            if (motion[4] > 0) {
+            if (motion->velocity_y.v > 0) {
                 direction = 2;
             }
         } else {
-            dy = motion[4];
+            dy = motion->velocity_y.v;
             if (dy == 0) {
                 direction = (dx < 1) << 2;
             } else {
@@ -1314,13 +1252,13 @@ s32 move_actor_beside_player(void) {
     case 2:
         target->tile_x = entity->unk_AA;
         target->tile_y = entity->unk_AC.halves.high;
-        motion[0] = ((target->tile_x << 6) + 0x20) << 16;
-        motion[1] = ((target->tile_y << 6) + 0x20) << 16;
-        motion[5] = 0;
-        motion[4] = 0;
-        motion[3] = 0;
-        entity->ground_height = (s16)sample_terrain_surface_height(*(u16 *)&((ObjectPosition *)motion)->x.w.i,
-                                                 *(u16 *)&((ObjectPosition *)motion)->y.w.i, -0x400);
+        motion->x.v = ((target->tile_x << 6) + 0x20) << 16;
+        motion->y.v = ((target->tile_y << 6) + 0x20) << 16;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        entity->ground_height = (s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                                                 (u16)motion->y.w.i, -0x400);
         set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
         {
 
@@ -1346,7 +1284,7 @@ s32 move_actor_beside_player(void) {
 void reset_active_object_action(void) {
     ActorRecord *state;
 
-    state = active_action_object + 0x20;
+    state = NODE_BODY(active_action_object);
     state->action_timer = 0;
     state->action_phase = 0;
 }
@@ -1415,193 +1353,86 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
         }
     }
 }
-/* The root-pointer member at D_80083150 + 0x10. */
-typedef struct { u8 *root; } RenderRootSlot;
-
-typedef struct S_807B0B3C_2 {
-    u16 unk_00;
-    u16 unk_02;
-    u8 pad_04[0x4];
-    u16 unk_08;
-} S_807B0B3C_2;   /* a3p in render_particle_effect_object */
-
-typedef struct S_807B0B3C_3 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} S_807B0B3C_3;   /* a0p in render_particle_effect_object */
-
-typedef struct S_807B0B3C_4 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x6];
-    u16 unk_0C;
-} S_807B0B3C_4;   /* (u8 *)a2v in render_particle_effect_object */
-
-typedef struct S_807B0B3C_5 {
-    u16 unk_00;
-    u16 unk_02;
-    s16 unk_04;
-    u8 pad_06[0x2];
-    u16 unk_08;
-} S_807B0B3C_5;   /* (u8 *)a2p in render_particle_effect_object */
-
-typedef struct S_807B0B3C_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u16 unk_04;
-} S_807B0B3C_6;   /* the bucket_ptr_m view in render_particle_effect_object */
-
-typedef struct S_807B0B3C_7 {
-    u32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    union { struct { s8 v; } at00; struct { s32 v; } at00u; struct { u8 pad[0x1]; s8 v; } at01; struct { u8 pad[0x2]; s16 v; } at02; } unk_0C;   /* overlapping accesses */
-    s32 unk_10;
-    s32 unk_14;
-    union { struct { s8 v; } at00; struct { s32 v; } at00u; struct { u8 pad[0x1]; s8 v; } at01; struct { u8 pad[0x2]; s16 v; } at02; } unk_18;   /* overlapping accesses */
-    s32 unk_1C;
-    s32 unk_20;
-    s8 unk_24;
-    s8 unk_25;
-    u8 pad_26[0x2];
-    s32 unk_28;
-    s32 unk_2C;
-    s8 unk_30;
-    s8 unk_31;
-} S_807B0B3C_7;   /* prim in render_particle_effect_object */
-
-typedef struct S_807B0B3C_8 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-} S_807B0B3C_8;   /* verts in render_particle_effect_object */
-
-   /* rootp in render_particle_effect_object */
-
-typedef struct S_807B0B3C_10 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_807B0B3C_10;   /* entryp in render_particle_effect_object */
-
-typedef struct S_807B0B3C_11 {
-    s8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-} S_807B0B3C_11;   /* a1p in render_particle_effect_object */
-
-typedef struct S_807B0B3C_12 {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-    u32 unk_0C;
-} S_807B0B3C_12;   /* colors in render_particle_effect_object */
-
-typedef struct S_807B0B3C_13 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_807B0B3C_13;   /* dst in render_particle_effect_object */
-
-typedef struct S_807B0B3C_14 {
-    u16 unk_00;
-    u16 unk_02;
-    u8 pad_04[0x4];
-    u16 unk_08;
-    u16 unk_0A;
-    u8 pad_0C[0x4];
-    u16 unk_10;
-    u8 pad_12[0x6];
-    u16 unk_18;
-} S_807B0B3C_14;   /* scratch in render_particle_effect_object */
-
-typedef struct S_807B0B3C_15 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_807B0B3C_15;   /* (u8 *)offset in render_particle_effect_object */
-
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
 s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller_a1, SpriteFrameState *caller_a2) {
-    u8 *scratch;
-    S_807B0B3C_12 *colors;
-    S_807B0B3C_8 *verts;
+    SVECTOR *scratch;
+    SpriteColor *colors;
+    s32 *verts;
     TerrainParticleEmitterBody *effect;
-    s16 saved_a1 = caller_a1;
-    void *saved_a2 = caller_a2;
     ParticleProjectionWork stack;
     u32 draw_value;
     s32 vertex_index;
     s32 frame_remainder;
     s32 pair_addr;
+    SVECTOR *pair;
     s32 depth;
     s32 bucket_offset;
     s32 gray;
     void *prim_arg;
     s32 tex_coord;
     s32 tex_left;
-    u8 *world_vertex;
-    u8 *screen_vertex;
-    S_807B0B3C_7 *prim;
-    S_807B0B3C_7 *shaded_prim;
-    u8 *draw_prim;
-    u8 *next_object;
+    POLY_GT4 *prim;
+    POLY_G4 *shaded_prim;
+    DR_MODE *draw_prim;
     u16 component;
     u16 component_2;
     u16 component_3;
     u16 component_4;
     u16 component_5;
     s32 coord;
-    RenderRootSlot *global_slot;
-    S_807B0B3C_10 *render_state_m;
-    u8 *bucket_ptr_m;
+    GameWork *global_slot;
+    u32 *bucket_base;
+    s32 coordinate;
+    void *work;
 
-    scratch = (u8 *)0x1F800000;
-    colors = (S_807B0B3C_12 *)scratch;
-    verts = (S_807B0B3C_8 *)scratch;
-    colors = (S_807B0B3C_12 *)((u32)colors | 0x40);
-    verts = (S_807B0B3C_8 *)((u32)verts | 0x80);
+    scratch = (SVECTOR *)0x1F800000;
+    /* Four vertices at the scratchpad base, packed colors at +0x40 and screen words at +0x80. */
+    colors = (SpriteColor *)(scratch + 8);
+    verts = (s32 *)(scratch + 16);
     do {
-        global_slot = (RenderRootSlot *)(D_80083150 + 0x10);
+        /* D_80083150 + 0x10 is g_game_work. Keep the original relocation. */
+        global_slot = (GameWork *)(D_80083150 + 0x10);
         effect = object;
         if ((object->facing >> 10) & 1) {
-            S_807B0B3C_2 *vertex_pair;
-            S_807B0B3C_3 *vertex_ptr;
+            SVECTOR *vertex_pair;
+            SVECTOR *vertex_ptr;
             s32 coord_half;
 
             for (vertex_index = 0; vertex_index < 2; vertex_index++) {
-                vertex_pair = (S_807B0B3C_2 *)(scratch + vertex_index * 0x10);
-                bucket_ptr_m = (u8 *)(vertex_index * 2);
+                vertex_pair = &scratch[vertex_index * 2];
+                coordinate = vertex_index * 2;
                 coord_half = effect->origin_x;
-                stack.projection_flag = (s32)bucket_ptr_m;
-                vertex_pair->unk_08 = coord_half;
-                vertex_pair->unk_00 = coord_half;
-                vertex_ptr = (S_807B0B3C_3 *)((u8 *)vertex_pair + 8);
-                bucket_ptr_m = (u8 *)((s16)effect->origin_y);
+                stack.projection_flag = coordinate;
+                vertex_pair[1].vx = coord_half;
+                vertex_pair->vx = coord_half;
+                vertex_ptr = vertex_pair + 1;
+                coordinate = (s16)effect->origin_y;
                 if (vertex_index < 2) {
-                    coord_half = (s32)bucket_ptr_m - 0x20;
-                    vertex_ptr->unk_02 = coord_half;
+                    coord_half = coordinate - 0x20;
+                    vertex_ptr->vy = coord_half;
                 } else {
-                    coord_half = (s32)bucket_ptr_m + 0x20;
-                    vertex_ptr->unk_02 = coord_half;
+                    coord_half = coordinate + 0x20;
+                    vertex_ptr->vy = coord_half;
                 }
                 pair_addr = stack.projection_flag;
-                coord_half = vertex_ptr->unk_02;
+                coord_half = (u16)vertex_ptr->vy;
                 pair_addr <<= 3;
-                vertex_pair->unk_02 = coord_half;
+                vertex_pair->vy = coord_half;
                 draw_value = (u32)(effect->height);
                 pair_addr += (u32)scratch;
-                ((S_807B0B3C_4 *)((u8 *)pair_addr))->unk_0C = (s32)draw_value;
+                pair = (SVECTOR *)pair_addr;
+                pair[1].vz = (s32)draw_value;
                 coord_half = effect->tick_count.u16;
                 frame_remainder = (s16)coord_half;
                 frame_remainder %= 5;
                 draw_value += frame_remainder;
                 draw_value -= 0x36;
-                ((S_807B0B3C_4 *)((u8 *)pair_addr))->unk_04 = (s32)draw_value;
+                pair[0].vz = (s32)draw_value;
             }
         } else {
-            u8 *vertex_ptr;
+            SVECTOR *vertex_ptr;
             s32 second_pair;
             s32 pairs_end;
 
@@ -1609,29 +1440,29 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             second_pair = (s32)scratch + 0x10;
             pairs_end = (s32)scratch + 0x20;
     build_x_pairs:
-            bucket_ptr_m = (u8 *)((s16)effect->origin_x);
-            vertex_ptr = (u8 *)pair_addr + 8;
+            coordinate = (s16)effect->origin_x;
+            vertex_ptr = (SVECTOR *)pair_addr + 1;
             if (pair_addr < second_pair) {
-                caller_a1 = (s32)bucket_ptr_m - 0x20;
-                ((S_807B0B3C_5 *)((u8 *)pair_addr))->unk_08 = caller_a1;
+                caller_a1 = coordinate - 0x20;
+                vertex_ptr->vx = caller_a1;
             } else {
-                caller_a1 = (s32)bucket_ptr_m + 0x20;
-                ((S_807B0B3C_5 *)((u8 *)pair_addr))->unk_08 = caller_a1;
+                caller_a1 = coordinate + 0x20;
+                vertex_ptr->vx = caller_a1;
             }
-            caller_a1 = ((S_807B0B3C_3 *)vertex_ptr)->unk_00;
-            ((S_807B0B3C_5 *)((u8 *)pair_addr))->unk_00 = caller_a1;
+            caller_a1 = (u16)vertex_ptr->vx;
+            ((SVECTOR *)pair_addr)->vx = caller_a1;
             caller_a1 = effect->origin_y;
-            bucket_ptr_m = (u8 *)((s32)((u32)8 + (u32)pair_addr));
-            ((S_807B0B3C_6 *)((u8 *)(s32)bucket_ptr_m))->unk_02 = caller_a1;
-            ((S_807B0B3C_5 *)((u8 *)pair_addr))->unk_02 = caller_a1;
+            work = (u8 *)((s32)((u32)8 + (u32)pair_addr));
+            ((SVECTOR *)work)->vy = caller_a1;
+            ((SVECTOR *)pair_addr)->vy = caller_a1;
             draw_value = (u32)(effect->height);
-            ((S_807B0B3C_6 *)((u8 *)(s32)bucket_ptr_m))->unk_04 = (s32)draw_value;
+            ((SVECTOR *)work)->vz = (s32)draw_value;
             caller_a1 = effect->tick_count.u16;
             frame_remainder = (s16)caller_a1;
             frame_remainder %= 5;
             draw_value += frame_remainder;
             draw_value -= 0x36;
-            ((S_807B0B3C_5 *)((u8 *)pair_addr))->unk_04 = draw_value;
+            ((SVECTOR *)pair_addr)->vz = draw_value;
             pair_addr += 0x10;
             if (pair_addr < pairs_end) goto build_x_pairs;
         }
@@ -1639,9 +1470,9 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         depth = 0;
 
         for (vertex_index = 0; vertex_index < 4; vertex_index++) {
-            s32 vertex_depth = RotTransPers(scratch + vertex_index * 8, (u8 *)verts + vertex_index * 4, &stack.projection_flag, &stack.projection_flag);
-            bucket_ptr_m = (u8 *)(depth - 8);
-            depth = (s32)bucket_ptr_m + vertex_depth;
+            s32 vertex_depth = RotTransPers(&scratch[vertex_index], &verts[vertex_index], &stack.projection_flag, &stack.projection_flag);
+            work = (u8 *)(depth - 8);
+            depth = (s32)work + vertex_depth;
         }
 
         {
@@ -1652,32 +1483,32 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         }
 
         {
-            u8 *render_state;
+            GpuContext *render_state;
 
-            render_state = global_slot->root;
-            prim = (S_807B0B3C_7 *)*(u8 **)(render_state + 0x8D0);
+            render_state = global_slot->draw_buffer;
+            prim = render_state->packetCursor;
             prim_arg = prim;
-            *(u8 **)(render_state + 0x8D0) = (u8 *)prim + 0x34;
+            render_state->packetCursor = prim + 1;
         }
         gray = 0xA0A0A0;
-        prim->unk_1C = 0;
-        prim->unk_04 = 0;
-        prim->unk_28 = gray;
-        prim->unk_10 = gray;
+        *(u32 *)&prim->r2 = 0;
+        *(u32 *)&prim->r0 = 0;
+        *(u32 *)&prim->r3 = gray;
+        *(u32 *)&prim->r1 = gray;
         SetPolyGT4(prim_arg);
         SetSemiTrans(prim, 1);
-        prim->unk_18.at02.v = GetTPage(0, 1, 0x280, 0x100);
+        prim->tpage = GetTPage(0, 1, 0x280, 0x100);
         {
             u16 clut;
 
             clut = GetClut(0x90, 0x1F7);
-            tex_left = verts->unk_00;
-            prim->unk_0C.at02.v = clut;
-            prim->unk_08 = tex_left;
+            tex_left = verts[0];
+            prim->clut = clut;
+            *(u32 *)&prim->x0 = tex_left;
         }
-        prim->unk_14 = verts->unk_04;
-        prim->unk_20 = verts->unk_08;
-        prim->unk_2C = verts->unk_0C;
+        *(u32 *)&prim->x1 = verts[1];
+        *(u32 *)&prim->x2 = verts[2];
+        *(u32 *)&prim->x3 = verts[3];
 
         draw_value = effect->tick_count.u16;
         draw_value &= 7;
@@ -1686,18 +1517,19 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         tex_coord -= 0x61;
         draw_value >>= 2;
         draw_value <<= 5;
-        prim->unk_30 = tex_coord;
-        prim->unk_24 = tex_coord;
+        prim->u3 = tex_coord;
+        prim->u2 = tex_coord;
         tex_coord = draw_value - 0x40;
         draw_value -= 0x21;
-        prim->unk_31 = tex_coord;
-        prim->unk_18.at01.v = tex_coord;
-        prim->unk_18.at00.v = tex_left;
-        prim->unk_0C.at00.v = tex_left;
-        prim->unk_25 = draw_value;
-        prim->unk_0C.at01.v = draw_value;
+        prim->v3 = tex_coord;
+        prim->v1 = tex_coord;
+        prim->u1 = tex_left;
+        prim->u0 = tex_left;
+        prim->v2 = draw_value;
+        prim->v0 = draw_value;
 
         if ((u32)depth < 0x1E0U) {
+            /* The first bucket here is orderTag[16], at byte offset 0xB0. */
             s32 textured_offset;
 
             {
@@ -1705,97 +1537,97 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 u32 bucket_tag;
 
                 textured_offset = depth * 4;
-                prim_tag = prim->unk_00;
-                render_state_m = (S_807B0B3C_10 *)((u32)textured_offset + (u32)global_slot->root);
+                prim_tag = prim->tag;
+                bucket_base = (u32 *)((u32)textured_offset + (u32)global_slot->draw_buffer);
                 prim_tag &= 0xFF000000U;
 
-                bucket_tag = render_state_m->unk_B0;
+                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-                prim->unk_00 = prim_tag | (bucket_tag & 0xFFFFFFU);
+                prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
             }
             {
-                u8 *render_state;
-                S_807B0B3C_10 *bucket_ptr;
+                GpuContext *render_state;
+                u32 *bucket_ptr;
 
-                render_state = global_slot->root;
+                render_state = global_slot->draw_buffer;
 
-                bucket_ptr = (S_807B0B3C_10 *)((u32)textured_offset + (unsigned long)render_state);
-                bucket_ptr->unk_B0 =
-                    (bucket_ptr->unk_B0 & 0xFF000000U) |
+                bucket_ptr = (u32 *)((u32)textured_offset + (u32)render_state);
+                bucket_ptr[0xB0 / sizeof(u32)] =
+                    (bucket_ptr[0xB0 / sizeof(u32)] & 0xFF000000U) |
                     ((u32)prim & 0xFFFFFFU);
             }
         }
 
         {
-            S_807B0B3C_3 *vertex_ptr;
-            S_807B0B3C_11 *color_ptr;
+            SVECTOR *vertex_ptr;
+            SpriteColor *color_ptr;
 
             for (vertex_index = 3; vertex_index >= 0; vertex_index--) {
-                vertex_ptr = (S_807B0B3C_3 *)(scratch + vertex_index * 8);
-                color_ptr = (S_807B0B3C_11 *)((u8 *)colors + vertex_index * 4);
+                vertex_ptr = &scratch[vertex_index];
+                color_ptr = &colors[vertex_index];
                 coord = (s16)effect->origin_x;
                 if (vertex_index < 2) {
-                    vertex_ptr->unk_00 = coord - 0x20;
+                    vertex_ptr->vx = coord - 0x20;
                 } else {
-                    vertex_ptr->unk_00 = coord + 0x20;
+                    vertex_ptr->vx = coord + 0x20;
                 }
                 coord = (s16)effect->origin_y;
                 if (vertex_index & 1) {
-                    vertex_ptr->unk_02 = coord + 0x20;
+                    vertex_ptr->vy = coord + 0x20;
                 } else {
-                    vertex_ptr->unk_02 = coord - 0x20;
+                    vertex_ptr->vy = coord - 0x20;
                 }
-                vertex_ptr->unk_04 = effect->height;
+                vertex_ptr->vz = effect->height;
                 tex_coord = (effect->tick_count.u8 & 3) * 8;
-                color_ptr->unk_02 = tex_coord;
-                color_ptr->unk_01 = tex_coord;
-                color_ptr->unk_00 = tex_coord;
+                color_ptr->c.b = tex_coord;
+                color_ptr->c.g = tex_coord;
+                color_ptr->c.r = tex_coord;
             }
         }
 
         coord = effect->facing;
         switch (coord) {
         case 0:
-            colors->unk_08 = 0x808080;
-            colors->unk_00 = 0x808080;
+            colors[2].word = 0x808080;
+            colors[0].word = 0x808080;
             component = effect->origin_y;
             {
-                u8 *vertex_ptr;
+                SVECTOR *vertex_ptr;
 
-                vertex_ptr = scratch + 0x10;
-                ((S_807B0B3C_13 *)vertex_ptr)->unk_02 = component;
+                vertex_ptr = scratch + 2;
+                vertex_ptr->vy = component;
             }
-            ((S_807B0B3C_14 *)scratch)->unk_02 = component;
+            scratch[0].vy = component;
             break;
         case 0x400:
             component_2 = effect->origin_x;
-            colors->unk_0C = 0x808080;
-            colors->unk_08 = 0x808080;
-            ((S_807B0B3C_14 *)scratch)->unk_18 = component_2;
-            ((S_807B0B3C_14 *)scratch)->unk_10 = component_2;
+            colors[3].word = 0x808080;
+            colors[2].word = 0x808080;
+            scratch[3].vx = component_2;
+            scratch[2].vx = component_2;
             break;
         case 0x800:
-            colors->unk_0C = 0x808080;
-            colors->unk_04 = 0x808080;
+            colors[3].word = 0x808080;
+            colors[1].word = 0x808080;
             component_3 = effect->origin_y;
             {
-                u8 *vertex_ptr;
+                SVECTOR *vertex_ptr;
 
-                vertex_ptr = scratch + 0x18;
-                (*(u16 *)(vertex_ptr + 2)) = component_3;
+                vertex_ptr = scratch + 3;
+                vertex_ptr->vy = component_3;
             }
-            ((S_807B0B3C_14 *)scratch)->unk_0A = component_3;
+            scratch[1].vy = component_3;
             break;
         case 0xC00:
             component_4 = effect->origin_x;
-            colors->unk_04 = 0x808080;
-            colors->unk_00 = 0x808080;
-            ((S_807B0B3C_14 *)scratch)->unk_08 = component_4;
-            ((S_807B0B3C_14 *)scratch)->unk_00 = component_4;
+            colors[1].word = 0x808080;
+            colors[0].word = 0x808080;
+            scratch[1].vx = component_4;
+            scratch[0].vx = component_4;
             break;
         }
         for (vertex_index = 3; vertex_index >= 0; vertex_index--) {
-            RotTransPers(scratch + vertex_index * 8, (u8 *)verts + vertex_index * 4, &stack.projection_flag, &stack.projection_flag);
+            RotTransPers(&scratch[vertex_index], &verts[vertex_index], &stack.projection_flag, &stack.projection_flag);
         }
 
         if ((u32)depth < 0x1E0U) {
@@ -1804,21 +1636,21 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             s32 page_y;
 
             {
-                u8 *render_state;
+                GpuContext *render_state;
 
-                render_state = global_slot->root;
-                shaded_prim = (S_807B0B3C_7 *)*(u8 **)(render_state + 0x8D0);
+                render_state = global_slot->draw_buffer;
+                shaded_prim = render_state->packetCursor;
                 {
                     s32 first_color;
 
-                    first_color = colors->unk_00;
-                    *(u8 **)(render_state + 0x8D0) = (u8 *)shaded_prim + 0x24;
-                    shaded_prim->unk_04 = first_color;
+                    first_color = colors[0].word;
+                    render_state->packetCursor = shaded_prim + 1;
+                    *(u32 *)&shaded_prim->red0 = first_color;
                 }
             }
-            shaded_prim->unk_0C.at00u.v = colors->unk_04;
-            shaded_prim->unk_14 = colors->unk_08;
-            shaded_prim->unk_1C = colors->unk_0C;
+            *(u32 *)&shaded_prim->red1 = colors[1].word;
+            *(u32 *)&shaded_prim->red2 = colors[2].word;
+            *(u32 *)&shaded_prim->red3 = colors[3].word;
             SetPolyG4(shaded_prim);
             SetSemiTrans(shaded_prim, 1);
             {
@@ -1826,40 +1658,40 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 u32 prim_tag;
                 u32 bucket_tag;
 
-                vertex = verts->unk_00;
-                prim_tag = shaded_prim->unk_00;
+                vertex = verts[0];
+                prim_tag = shaded_prim->tag;
 
-                shaded_prim->unk_08 = vertex;
-                vertex = verts->unk_04;
+                *(u32 *)&shaded_prim->x0 = vertex;
+                vertex = verts[1];
                 bucket_offset = depth * 4;
-                shaded_prim->unk_10 = vertex;
-                vertex = verts->unk_08;
+                *(u32 *)&shaded_prim->x1 = vertex;
+                vertex = verts[2];
                 draw_value = 0;
-                shaded_prim->unk_18.at00u.v = vertex;
-                vertex = verts->unk_0C;
+                *(u32 *)&shaded_prim->x2 = vertex;
+                vertex = verts[3];
                 blend_mode = 1;
-                shaded_prim->unk_20 = vertex;
+                *(u32 *)&shaded_prim->x3 = vertex;
                 prim_tag &= 0xFF000000U;
 
-                render_state_m = (S_807B0B3C_10 *)((u32)bucket_offset + (u32)global_slot->root);
-                bucket_tag = render_state_m->unk_B0;
+                bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
+                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-                shaded_prim->unk_00 = prim_tag | (bucket_tag & 0xFFFFFFU);
+                shaded_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
             }
             {
                 u32 bucket_tag;
-                S_807B0B3C_10 *bucket;
+                u32 *bucket;
 
-                bucket = (S_807B0B3C_10 *)((u32)bucket_offset + (u32)global_slot->root);
-                bucket_tag = bucket->unk_B0 & 0xFF000000U;
+                bucket = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
+                bucket_tag = bucket[0xB0 / sizeof(u32)] & 0xFF000000U;
                 bucket_tag |= (u32)shaded_prim & 0xFFFFFFU;
 
-                (bucket->unk_B0) = bucket_tag;
-                bucket_ptr_m = global_slot->root;
+                (bucket[0xB0 / sizeof(u32)]) = bucket_tag;
+                work = global_slot->draw_buffer;
                 page_x = draw_value;
-                draw_prim = *(u8 **)(bucket_ptr_m + 0x8D0);
+                draw_prim = ((GpuContext *)work)->packetCursor;
                 page_y = draw_value;
-                *(u8 **)(bucket_ptr_m + 0x8D0) = draw_prim + 0xC;
+                ((GpuContext *)work)->packetCursor = draw_prim + 1;
             }
             component_5 = GetTPage(draw_value, blend_mode, page_x, page_y);
             {
@@ -1875,22 +1707,22 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 u32 prim_tag;
                 u32 bucket_tag;
 
-                prim_tag = ((S_807B0B3C_7 *)draw_prim)->unk_00;
-                render_state_m = (S_807B0B3C_10 *)((u32)bucket_offset + (u32)global_slot->root);
+                prim_tag = draw_prim->tag;
+                bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
                 prim_tag &= 0xFF000000U;
 
-                bucket_tag = render_state_m->unk_B0;
+                bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-                ((S_807B0B3C_7 *)draw_prim)->unk_00 = prim_tag | (bucket_tag & 0xFFFFFFU);
+                draw_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
             }
             {
-                u8 *render_state;
+                GpuContext *render_state;
 
-                render_state = global_slot->root;
+                render_state = global_slot->draw_buffer;
 
                 bucket_offset += (s32)render_state;
-                ((S_807B0B3C_15 *)((u8 *)bucket_offset))->unk_B0 =
-                    (((S_807B0B3C_15 *)((u8 *)bucket_offset))->unk_B0 & 0xFF000000U) |
+                ((u32 *)bucket_offset)[0xB0 / sizeof(u32)] =
+                    (((u32 *)bucket_offset)[0xB0 / sizeof(u32)] & 0xFF000000U) |
                     ((u32)draw_prim & 0xFFFFFFU);
             }
         }

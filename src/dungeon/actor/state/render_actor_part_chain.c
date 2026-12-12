@@ -6,9 +6,9 @@ extern void render_actor_sprite_parts(void *unused, void *position, SpriteFrameS
 
 /* Draw callback: draws the sprite parts of every unflagged sprite on this callback's registration chain,
  * starting at the body the dispatcher passes and following each node header's chain_next. */
-s32 render_actor_part_chain(void *body, ObjectPosition *position, SpriteFrameState *sprite)
+s32 render_actor_part_chain(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    void *state = body;
+    ActorRecord *state = body;
     ObjectNodeHeader *node;
 
     for (;;) {

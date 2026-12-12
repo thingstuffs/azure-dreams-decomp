@@ -8,16 +8,29 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
-/* Sparse view of the player's familiar-item address slots. Input and recall
- * paths form player_base + slot * 4 before reading +0xD0. Restore writes the
- * corresponding save-page item address, and detachment clears that word.
- * Preserve the signed integer address representation and all byte indexing;
- * this projection is not an array element or the complete PlayerRecord tail. */
+/* Add four bytes per slot to the player base before applying this view.
+ * Deployment stores the active actor and its inventory entry together. */
 typedef struct FamiliarItemSlotView {
-    u8 pad_00[0xD0];
-    s32 item_address;
+    u8 pad_00[0xAC];
+    ActorRecord *familiar;
+    u8 pad_B0[0x20];
+    DungeonItemEntry *item;
 } FamiliarItemSlotView;
 
+/* get_lift_target_at_tile returns either an actor or a dropped item.
+ * During a throw both bodies receive these flags, bytes and step count.
+ * The player's link itself also holds unrelated objects in other actions. */
+typedef struct CarriedThrowParameters {
+    u8 pad_00[0x1C];
+    u32 state_flags;
+    u8 pad_20[0x64];
+    u8 unk_84;
+    u8 unk_85;
+    u8 pad_86[4];
+    s16 travel_steps;
+} CarriedThrowParameters;
+
+s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
 s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *motion);
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *context, SpriteFrameState *display, s32 target_index, s32 action_mode);
@@ -42,8 +55,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
 
 
 
-struct Rec_func_8008ACDC_arg0;
-void begin_player_push(struct Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
+void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state);
 void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

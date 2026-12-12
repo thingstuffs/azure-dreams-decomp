@@ -1,3 +1,4 @@
+#include "dungeon/level/monster_spawn.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "common.h"
 #include "dungeon/level/experience_data.h"
@@ -28,7 +29,8 @@ struct EntityLinkNode;
 
 /* Places a monster from the spawn table and raises it to the selected level. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {
-    void *monster;
+    MonsterResourceSlot *resource_slot;
+    ActorRecord *monster;
     s32 monster_type;
     s32 mode;
     s32 spawn_level;
@@ -45,7 +47,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     u32 *limits = 0;
     u32 *next_limits;
     SpawnFunc spawn_monster;
-    void *level_monster; /* MATCH: Both threshold arms supply the call argument in the branch delay slot. */
+    ActorRecord *level_monster; /* MATCH: Both threshold arms supply the call argument in the branch delay slot. */
 
     distance = 0x100;
     if (dungeon_floor_flags & 0x10000000) {
@@ -77,32 +79,32 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
 
         {
             s16 entry_offset;
-            u8 *spawn_entry;
+            FloorMonsterSpawn *spawn_entry;
 
             entry_offset = (mode < 2) ?
                              ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
             {
-                u8 **spawn_table_addr = (u8 **)((u8 *)(&g_dungeon_status.monster_spawn_table));
+                u8 **spawn_table_addr = &g_dungeon_status.monster_spawn_table;
                 s32 signed_entry_offset = entry_offset;
                 u8 *spawn_table = *spawn_table_addr;
-                spawn_entry = (u8 *)(signed_entry_offset + (unsigned long)spawn_table);
+                spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)spawn_table);
             }
-            raw_variant = spawn_entry[1];
+            raw_variant = spawn_entry->level;
             spawn_level = raw_variant;
             entity_spawn_variant_code = raw_variant;
-            monster_type = spawn_entry[0];
+            monster_type = spawn_entry->species;
         }
 
         if (monster_type == 0) {
             return;
         }
-        monster = find_or_retain_sprite_resource_slot(monster_type, 1);
-        if (monster == 0) {
+        resource_slot = (MonsterResourceSlot *)find_or_retain_sprite_resource_slot(monster_type, 1);
+        if (resource_slot == 0) {
             continue;
         }
 
         spawn_height = sample_terrain_surface_height((tile_x << 6) | 0x20, (tile_y << 6) | 0x20, -0x400);
-        spawn_monster = load_monster_code_module(monster_type, monster, 1);
+        spawn_monster = load_monster_code_module(monster_type, resource_slot, 1);
         monster = spawn_monster(0, tile_x, tile_y, (s16)spawn_height);
         if (monster == 0) {
             return;
@@ -110,23 +112,23 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
 
         retain_spawn_resource(monster_type, 1);
         init_monster_from_stats(monster, monster_type);
-        ((u8 *)monster)[0x43] = generate_random_value();
-        ((u8 *)monster)[0x12] = 0;
+        monster->town_monster_slot = generate_random_value();
+        monster->ai_mode = 0;
 
         if (mode >= 2) {
             SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
             update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, 0x3000);
             detach_record_and_update_slot_state(monster);
-            unlink_entity_node(monster);
+            unlink_entity_node((struct EntityLinkNode *)monster);
             NODE_HEADER(monster)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
 
         limits = level_experience_table;
-        ((u32 *)((u8 *)monster + 0x18))[0] = limits[spawn_level];
+        monster->experience = limits[spawn_level];
         next_limits = limits + 1;
-        if (*(u32 *)((u8 *)monster + 0x18) >= next_limits[((u8 *)monster)[0x11]]) {
+        if ((u32)monster->experience >= next_limits[monster->level]) {
             u32 *level_thresholds;
             u32 next_level_exp;
             level_thresholds = next_limits;
@@ -138,14 +140,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
                  * (adrando.com/guide/bugs.html).
                  */
                 raise_entity_level(monster, 0);
-                next_level_exp = level_thresholds[((u8 *)monster)[0x11]];
-            } while (*(u32 *)((u8 *)monster + 0x18) >= next_level_exp);
+                next_level_exp = level_thresholds[monster->level];
+            } while ((u32)monster->experience >= next_level_exp);
         }
         level_monster = monster;
-        if (((u8 *)level_monster)[0x49] != 0) {
+        if (level_monster->carried_item.kind != 0) {
             return;
         }
-        *(s32 *)((u8 *)monster + 0x48) = select_random_eligible_item_entry(monster);
+        *(s32 *)&monster->carried_item = select_random_eligible_item_entry(monster);
         return;
     }
 }

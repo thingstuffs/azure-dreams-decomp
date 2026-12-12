@@ -16,46 +16,17 @@ struct ObjectNodeHeader;
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 
-typedef struct S_800CB82C_4 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-    u8 unk_09;
-    u8 pad_0A[0x9];
-    u8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    u8 unk_72;
-    u8 unk_73;
-    u8 pad_74[0x14];
-    u16 unk_88;
-    u8 pad_8A[0x6];
-    s32 unk_90;
-} S_800CB82C_4;
-
-typedef struct S_800CB82C_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_800CB82C_5;   /* &D_800E3CC8 in create_owner_linked_pulsing_effect */
-
-   /* the 0x14 bytes before arg2 in create_owner_linked_pulsing_effect, addressed as arg2[-1] */
-
-
 extern M2C_UNK pulsing_effect_sprite_source;
-extern u8 active_spell_parameters;
+extern u8 active_spell_parameters[];
 
 /* Create and register an object using the spawn position, source state, and owner. */
-void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, void *owner) {
+void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, void *owner_arg) {
+    Rec_D_800287A4 *owner = owner_arg;
     ObjectPosition *spawn_pos = spawn_pos_arg;
     u16 object_flags;
     s32 global_flags;
     SpriteFrameState *map_data;
-    S_800CB82C_4 *object_state;
+    OwnerLinkedPulseBody *object_state;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     SpriteFrameState *owner_map;
@@ -75,20 +46,20 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         map_data->tile_x = (s8) ((u16) position->x.w.i >> 6);
         map_data->tile_y = (s8) ((u16) position->y.w.i >> 6);
         object_state = NODE_BODY(object);
-        (*(s16 *)((u8 *)object_state + 0x96)) = 0x10;
-        object_state->unk_08 = (u8) active_spell_parameters;
-        object_state->unk_09 = (u8) ((S_800CB82C_5 *)(&active_spell_parameters))->unk_01;
-        object_state->unk_60 = owner;
+        object_state->scale_ticks = 0x10;
+        object_state->spell_id = active_spell_parameters[0];
+        object_state->variant = active_spell_parameters[1];
+        object_state->owner = owner;
         owner_map = NODE_HEADER(owner)->sprite;
-        object_state->unk_72 = (u8) owner_map->tile_x;
-        object_state->unk_73 = (u8) owner_map->tile_y;
-        object_state->unk_88 = source_state->ground_height;
-        object_state->unk_13 = 0xFF;
-        object_state->unk_14 = source_state->flags14;
-        object_state->unk_1C = source_state->flags1C;
-        object_state->unk_2A = (s16) (((Rec_D_800287A4 *)owner)->unk_2A - 0x800);
-        object_state->unk_90 = (s32) spawn_pos->z.v;
-        if (create_actor_spell_effect(object_state, ((void *)object) + 0x28, 0, ((void *)object) + 0xB8) == 0) {
+        object_state->owner_tile_x = (u8) owner_map->tile_x;
+        object_state->owner_tile_y = (u8) owner_map->tile_y;
+        object_state->ground_height = source_state->ground_height;
+        object_state->species = 0xFF;
+        object_state->property_flags = source_state->flags14;
+        object_state->state_flags = source_state->flags1C;
+        object_state->facing = (s16) (owner->unk_2A - 0x800);
+        object_state->start_z.v = (s32) spawn_pos->z.v;
+        if (create_actor_spell_effect(object_state, &object_state->spell_id, 0, &object_state->action_flags) == 0) {
             object_flags = object->flags | 0x8000;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;

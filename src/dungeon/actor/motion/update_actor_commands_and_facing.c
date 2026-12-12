@@ -1,3 +1,4 @@
+#include "dungeon/player/actor_sprite_sources.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
 #include "slus.h"
@@ -15,7 +16,6 @@ struct SpriteFrameState;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -30,15 +30,9 @@ struct SpriteFrameState;
 #include "dungeon/player/menu_action_data.h"
 
 
-extern void *actor_default_frames[];
 extern void (*actor_command_handlers[])();
 extern u8 active_actor_command_code[];
 extern s32 menu_action_argument[];
-
-typedef struct S_80096384_5 {
-    u8 unk_00;
-    u8 unk_01;
-} S_80096384_5;   /* temp_v0_2 in update_actor_commands_and_facing */
 
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
@@ -62,8 +56,8 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
     u16 actor_flags;
     u16 move_flags;
     u16 tail_flags;
-    u8 *flags_ptr;
-    S_80096384_5 *command;
+    s16 *flags_ptr;
+    ActionLogEntry *command;
     GameWork *input = &g_game_work;
     s32 command_flags;
     s32 idle_state = 0x32; /* MATCH: preserve retail register allocation after sharing the internal tails. */
@@ -72,10 +66,8 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
     if (actor->action_id != idle_state) {
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            *(void **)((u8 *)actor_default_frames +
-                ((((s32)(input->view.camera_rotation.parts.viewAngle +
-                    actor_data->facing + 0x100)) >> 7) & 0x1C)),
-            0);
+            actor_default_frames[((input->view.camera_rotation.parts.viewAngle +
+                                   actor_data->facing + 0x100) >> 9) & 7], 0);
         actor->action_id = idle_state;
         actor->unk_A0.parts.high &= 0xFEFF;
         sprite->flags &= 0xF7FF;
@@ -126,7 +118,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
             command = advance_monster_timed_sequence();
             if (command != 0) {
                 struct { signed int value : 24; } target_angle = {0};
-                direction = command->unk_01 & 7;
+                direction = command->action & 7;
                 old_angle = actor_data->facing;
                 if ((s8)direction < 0) {
                     direction = -direction;
@@ -176,7 +168,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                     actor_data->facing = next_angle;
                     read_monster_script_entry();
                 } else {
-                    active_actor_command_code[0] = command->unk_01 & 0xF8;
+                    active_actor_command_code[0] = command->action & 0xF8;
                     command_state = active_actor_command_code[0];
                     switch (command_state) {
                     case 8:
@@ -189,7 +181,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                         begin_actor_attack(actor, motion, sprite, actor_data);
                         break;
                     case 0xD8:
-                        actor_command_handlers[command->unk_00 & 0x7F]();
+                        actor_command_handlers[command->payload & 0x7F]();
                         break;
                     }
                 }
@@ -222,19 +214,19 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                 menu_action_argument[0] = 2;
                 begin_player_menu_action(actor, motion, sprite, D_8004F5F4);
                 selected_item_record_alias.item = NULL;
-                ((Rec_func_8008ACDC_arg0 *)actor)->unk_C8 = 0;
-                ((Rec_func_8008ACDC_arg0 *)actor)->unk_104 = 0;
+                ((PlayerRecord *)actor)->wait_object = 0;
+                ((PlayerRecord *)actor)->selected_familiar = 0;
                 return;
             }
 
-            flags_ptr = (u8 *)actor + 0xA2;
+            flags_ptr = &actor->unk_A0.parts.high;
             if (input->buttons & 3) {
                 play_sound_if_enabled(0x506);
                 return;
             }
 
             input_angle = resolve_player_input_facing((actor->unk_9E),
-                flags_ptr, (u8 *)actor_data + 0x2A);
+                flags_ptr, &actor_data->facing);
             if (input_angle != 0xFFF) {
                 actor_data->facing = input_angle;
                 if (!(input->buttons & 0x10)) {
@@ -288,9 +280,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
         actor->unk_A0.parts.high = tail_flags & 0xFFFE;
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            *(void **)((u8 *)actor_default_frames +
-                ((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing +
-                    0x100)) >> 7) & 0x1C)),
-            0);
+            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                                   actor_data->facing + 0x100) >> 9) & 7], 0);
     }
 }

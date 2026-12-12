@@ -28,9 +28,9 @@ struct DungeonItemEntry;
 /* Applies an entity action to a target and updates the pending count. */
 s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, s16 action, void *context) {
     u8 *entity_value;
-    void *event_value;
-    void *external_entity_value;
-    void *external_event_value;
+    u8 *event_value;
+    u8 *external_entity_value;
+    u8 *external_event_value;
     u8 *compare_ptr;
     void *script;
     ObjectPosition *position;
@@ -70,16 +70,16 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
         {
             u8 *node_offset;
-            void *result;
+            u8 *result;
 
             external_entity_value = append_value_seven_suffix(event_value);
             result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = (u8 *)(external_entity_value - 2);
+            node_offset = external_entity_value - 2;
             external_entity_value = result;
             result = append_item_name_with_value(target, external_entity_value);
             {
 
-                entity_value = (u8 *)external_entity_value;
+                entity_value = external_entity_value;
                 external_entity_value = result;
                 copy_fullwidth_vowel_bytes(node_offset, entity_value);
             }
@@ -93,16 +93,16 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         external_event_value = expand_text_control_codes(monster_equipment_other_target_lead_text, external_entity_value);
         {
             u8 *node_offset;
-            void *result;
+            u8 *result;
 
             external_entity_value = append_value_seven_suffix(external_event_value);
             result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = (u8 *)(external_entity_value - 2);
+            node_offset = external_entity_value - 2;
             external_entity_value = result;
             result = append_item_name_with_value(target, external_entity_value);
             {
 
-                entity_value = (u8 *)external_entity_value;
+                entity_value = external_entity_value;
                 external_entity_value = result;
                 copy_fullwidth_vowel_bytes(node_offset, entity_value);
             }

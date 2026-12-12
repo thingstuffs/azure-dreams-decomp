@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
@@ -16,7 +17,7 @@ s32 check_entity_flag_4000(ActorRecord *entity) {
         slot_index = 1;
         slot_cursor = (((u8 *)dungeon_actor_ring_anchor) + 4);
         do {
-            linked_entity = ((ActorRecord *)slot_cursor)->unk_AC.address;
+            linked_entity = ((FamiliarItemSlotView *)slot_cursor)->familiar;
             if ((linked_entity != 0) && ((linked_entity->status_flags & 0x4000) != 0)) {
                 return 1;
             }

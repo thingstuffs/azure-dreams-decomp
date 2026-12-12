@@ -1,3 +1,4 @@
+#include "dungeon/actor/actor_page.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
@@ -17,22 +18,23 @@
 
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
-extern void teleport_familiar_near_player(s32, s16); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/item.h"
+#include "dungeon/player.h"
 
 /* Applies a target action or processes occupied player slots and updates the action count. */
 s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 action_type, s32 action_arg) {
     s32 slot;
     void *message_end;
     void *message_start;
-    s32 slot_entry;
-    u8 *global_page;
+    ActorRecord *slot_entry;
+    DungeonActorPage *global_page;
 
     if (action_type == 0xD) {
         return resolve_item_attack(action, action_arg);
     }
 
-    global_page = (u8 *)0x800E0000;
-    if (target == *(u8 **)(global_page + 0x3D7C)) {
+    global_page = (DungeonActorPage *)0x800E0000;
+    if (target == &global_page->player->actor) {
         ((PlayerRecord *)target)->pending_item_action = action;
         begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
         return 0;
@@ -47,14 +49,14 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
     } else {
         message_start = get_unused_text_buffer();
         message_end = message_start;
-        if ((*(s32 *)(*(u8 **)(global_page + 0x3D7C) + 0xAC) != 0) ||
-            (*(s32 *)(*(u8 **)(global_page + 0x3D7C) + 0xB0) != 0)) {
+        if ((global_page->player->actor.unk_AC.address != 0) ||
+            (global_page->player->actor.unk_B0.address != 0)) {
             if (has_enough_available_nodes(4) == 0) {
                 return 0;
             }
             slot = 0;
             do {
-                slot_entry = *(s32 *)(*(u8 **)(global_page + 0x3D7C) + 0xAC + slot * 4);
+                slot_entry = ((FamiliarItemSlotView *)((u8 *)global_page->player + slot * 4))->familiar;
                 if (slot_entry != 0) {
                     teleport_familiar_near_player(slot_entry, (s16)slot);
                 }

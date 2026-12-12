@@ -9,6 +9,41 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
+
+struct Rec_D_800287A4;
+
+/* The spell caster joins the actor list for the active phase of the pulse. */
+typedef struct OwnerLinkedPulseBody {
+    u8 pad_00[8];
+    u8 spell_id;
+    u8 variant;
+    u8 pad_0A[9];
+    u8 species;
+    s32 property_flags;
+    u8 pad_18[4];
+    s32 state_flags;
+    u8 pad_20[0xA];
+    s16 facing;
+    u8 pad_2C[0x2C];
+    ObjectNodeHeader *previous_actor_header;
+    ObjectNodeHeader *next_actor_header;
+    struct Rec_D_800287A4 *owner;
+    u8 pad_64[0xE];
+    u8 owner_tile_x;
+    u8 owner_tile_y;
+    u8 pad_74[0x14];
+    u16 ground_height;
+    s16 height_offset;
+    u8 pad_8C[4];
+    UFixed1616 start_z;
+    u16 brightness;
+    u16 scale_ticks;
+    u16 action_flags;
+    u8 phase;
+    u8 pad_9B[2];
+    u8 pulse_tick;
+} OwnerLinkedPulseBody;
+
 void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, void *owner);
 
 
@@ -67,7 +102,19 @@ typedef struct OffsetSpritePulseBody {
 void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused,
                                         SpriteFrameState *output);
 
-void advance_effect_positions_and_fade(void *effect, ObjectPosition *positions, SpriteFrameState *color);
+/* The two endpoints move by the full step and half the step respectively. */
+typedef struct AngularSegmentBody {
+    u8 pad_00[0xC];
+    s32 step_x;
+    s32 step_y;
+    s32 step_z;
+    u8 pad_18[0x4E];
+    s16 fade_ticks;
+    u8 pad_68[0xC];
+    u16 facing;
+} AngularSegmentBody;
+
+void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *color);
 
 void unmark_selected_item(void *selection);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
@@ -101,8 +148,9 @@ void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 struct SourceLinkedFadeEffectBody;
 void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
 void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
-s32 render_actor_sprite_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *entry);
-void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance);
+struct StatusLinkedRenderBody;
+s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *context, SpriteFrameState *entry);
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *appearance);
 
 extern u8 blind_failed_message[];
 extern u8 blinded_message[];

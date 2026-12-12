@@ -1,3 +1,4 @@
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
@@ -18,11 +19,6 @@
 typedef struct S_func_8009E038_3 {
     s32 unk_00;
 } S_func_8009E038_3;
-
-typedef struct S_func_8009E038_6 {
-    u8 pad_00[0x296C];
-    s32 unk_296C;
-} S_func_8009E038_6;
 
 enum ViewportState {
     VIEWPORT_RESET = 0,
@@ -66,7 +62,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
     u8 brightness;
     u8 next_brightness;
     SpriteFrameState *render;
-    S_func_8009E038_6 *flags_page;
+    DungeonActorPage *flags_page;
     s32 left_step;
     s32 shared_flags;
 
@@ -170,13 +166,13 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         }
         flags_mask = FLOOR_MAP_VIEW_HOLD_CLEAR_MASK;
         shared_flags = 8;
-        flags_page = (S_func_8009E038_6 *)0x800E0000;
+        flags_page = (DungeonActorPage *)0x800E0000;
         transition->frames_left = shared_flags;
-        shared_flags = flags_page->unk_296C;
+        shared_flags = flags_page->floor_flags;
         state = VIEWPORT_FOLLOW;
         transition->state = state;
         shared_flags &= flags_mask;
-        flags_page->unk_296C = shared_flags;
+        flags_page->floor_flags = shared_flags;
         break;
     case VIEWPORT_FOLLOW:
         move_frames = transition->frames_left;
@@ -249,14 +245,14 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         }
         clear_pending_action_event();
         flags_mask = 0xFEFFFFFF;
-        flags_page = (S_func_8009E038_6 *)0x800E0000;
-        shared_flags = flags_page->unk_296C;
+        flags_page = (DungeonActorPage *)0x800E0000;
+        shared_flags = flags_page->floor_flags;
         transition->idle_frames = 0U;
         transition->state = VIEWPORT_RESET;
         state = 1;
         transition->frames_left = state;
         shared_flags &= flags_mask;
-        flags_page->unk_296C = shared_flags;
+        flags_page->floor_flags = shared_flags;
         break;
     case VIEWPORT_SHRINK:
         shrink_scale = render->scale_y;

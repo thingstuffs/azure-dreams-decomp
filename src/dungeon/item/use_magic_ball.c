@@ -39,7 +39,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
     ActorRecord *search_actor;
     void *search_body;
     ObjectPosition *callback;
-    u8 *message_table;
+    const DefEntry *message_table;
     void *message_start;
     s32 slot;
     s32 scan_slot;
@@ -91,15 +91,15 @@ scan_next:
 
                     slot_count = data->amount;
                     slot_count /= 10;
-                    ((ActorRecord *)slot_scan)->abilities[0].stored_level = slot_count;
-                    ((ActorRecord *)slot_scan)->abilities[0].effective_level = slot_count;
+                    ((ActorAbility *)(slot_scan + 8))->stored_level = slot_count;
+                    ((ActorAbility *)(slot_scan + 8))->effective_level = slot_count;
 
                     if (object->flags14 & 0x4000) {
                         message_start = get_unused_text_buffer();
                         message_end = append_entity_display_text(object, message_start);
                         message_end = expand_text_control_codes(magic_ball_effect_lead_text, message_end);
                         message_end = expand_text_control_codes(
-                            *(void **)(message_table + (slot_scan[8] * 20)), message_end);
+                            message_table[slot_scan[8]].normal_name, message_end);
                         message_end = expand_text_control_codes(magic_ball_effect_suffix_text, message_end);
                         clear_byte_and_advance(message_end);
                         display_text_with_fullwidth_adjustment(message_start);

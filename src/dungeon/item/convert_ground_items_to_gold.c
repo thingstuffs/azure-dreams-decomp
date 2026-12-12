@@ -10,11 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-typedef struct S_800C4030_1 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_800C4030_1;   /* state in convert_ground_items_to_gold */
-
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
@@ -31,16 +26,14 @@ extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped:
 /* Handles a target or active-slot update and decrements the shared count on completion. */
 s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_type, s32 action_param)
 {
-    s32 result;
     s32 slot_index;
     DungeonItemPosition *slot_data;
     DungeonItemEntry *slot_state;
     u8 *table_base;
-    u8 *table_base_2;
+    DungeonGlobalStatus *status;
     s32 first_arg;
-    s32 second_arg;
-    void *second_arg_2;
-    s32 scratch_value;
+    u8 *cursor;
+    u8 *buffer;
     void *saved_context;
 
     if (action_type == 0xD) {
@@ -54,23 +47,19 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
     }
 
     if ((u32)target <= 0x9FFFFFFF) {
-        result = get_unused_text_buffer();
+        cursor = get_unused_text_buffer();
         first_arg = action;
-        second_arg_2 = result;
-        saved_context = second_arg_2;
-        result = append_item_name_with_value(first_arg, second_arg_2);
-        result = expand_text_control_codes(ground_item_to_gold_middle_text, result);
-        result = append_entity_display_text(target, result);
-        result = expand_text_control_codes(ground_item_to_gold_period, result);
-        result = write_status_prefix_bytes(result);
-        clear_byte_and_advance(result);
+        buffer = cursor;
+        saved_context = buffer;
+        cursor = append_item_name_with_value(first_arg, buffer);
+        cursor = expand_text_control_codes(ground_item_to_gold_middle_text, cursor);
+        cursor = append_entity_display_text(target, cursor);
+        cursor = expand_text_control_codes(ground_item_to_gold_period, cursor);
+        cursor = write_status_prefix_bytes(cursor);
+        clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(saved_context);
 
-        table_base = (u8 *)0x800E0000;
-        scratch_value = target->species;
-        table_base_2 = (u8 *)entity_action_selectors;
-        second_arg = ((u16 *)table_base_2)[scratch_value];
-        first_arg = second_arg & 3;
+        first_arg = entity_action_selectors[target->species] & 3;
         if (feed_actor_restore_mp(target, first_arg, action) == 0) {
             place_actor_item(target, action);
             return 1;
@@ -96,12 +85,9 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
         /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         table_base = (u8 *)0x80080000;
     }
-    table_base += 0x3460;
-    result = ((S_800C4030_1 *)table_base)->unk_0A;
-    first_arg = action;
-    result--;
-    ((S_800C4030_1 *)table_base)->unk_0A = result;
-    clear_item_slot(first_arg);
+    status = (DungeonGlobalStatus *)(table_base + 0x3460);
+    status->activity_counts.parts.pending_action_count--;
+    clear_item_slot(action);
     return 1;
 
 }

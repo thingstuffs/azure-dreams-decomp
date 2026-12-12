@@ -13,7 +13,7 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
     u8 player_state;
 
     if (((has_pending_dungeon_activity(entity) << 16) == 0) &&
-        ((*(u16 *)((u8 *)actor - 2) & NODE_REMOVE) == 0) &&
+        ((NODE_HEADER(actor)->flags & NODE_REMOVE) == 0) &&
         ((entity->flags1C & 0x80000) == 0) &&
         ((entity->flags14 & 0x100000) == 0) &&
         ((player_state = primary_actor_record->action_id) != 0x18) &&

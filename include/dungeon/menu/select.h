@@ -55,43 +55,6 @@ typedef struct SelectionBlinkBody {
     s16 move_ticks;
 } SelectionBlinkBody;
 
-
-
-   /* state_base in func_8002520C */
-
-typedef struct S_8002520C_5 {
-    u8 pad_00[0x96];
-    s16 unk_96;
-} S_8002520C_5;   /* dest in func_8002520C */
-
-
-typedef struct S_8002520C_9 {
-    u8 pad_00[0x3D7C];
-    s32 unk_3D7C;
-} S_8002520C_9;   /* world_page in func_8002520C */
-
-typedef struct S_8002520C_10 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_8002520C_10;   /* world_node in func_8002520C */
-
-typedef struct S_8002520C_11 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-} S_8002520C_11;   /* (void *) world_off in func_8002520C */
-
-   /* world_cell in func_8002520C */
-
-typedef struct S_8002520C_14 {
-    u8 pad_00[0x45];
-    s8 unk_45;
-} S_8002520C_14;   /* temp_s1_2 in func_8002520C */
-
-typedef struct S_8002520C_16 {
-    u8 pad_00[0xB6];
-    s16 unk_B6;
-} S_8002520C_16;   /* temp_v0_4 in func_8002520C */
-
 typedef struct S_8002520C_17 {
     u8 pad_00[0xC];
     void * unk_0C;
@@ -111,73 +74,52 @@ typedef struct S_8002520C_21 {
     s32 unk_14A0;
 } S_8002520C_21;   /* (s32 *) slot_v0 in func_8002520C */
 
-/* Update the selection menu animation, side positions, and facing directions. */
-
-typedef struct S_80025A14_0 {
+/* Body of the main sprite node, linked to the selection menu at +0x58. */
+typedef struct DirectionalPreview {
     u8 pad_00[0x46];
-    s16 unk_46;
+    s16 direction;
     u8 pad_48[0x10];
-    void * unk_58;
+    Objects *owner;
     u8 pad_5C[0x16];
-    s8 unk_72;
-    s8 unk_73;
-} S_80025A14_0;   /* state in func_80025A14 */
+    s8 phase;
+    s8 fade_ticks;
+} DirectionalPreview;
 
-
-
-   /* template in func_80025A14 */
-
-/* Updates the object fade and selects its animation and render flags by direction. */
-
-typedef struct S_80025C94_0 {
+/* Once detached from the actor list, the preview reuses the links for its menu
+ * and saved update callback. The preview passes its body in both actor slots. */
+typedef struct SelectionPreview {
     u8 pad_00[0x14];
-    s32 unk_14;
+    u32 flags14;
     u8 pad_18[0x12];
-    s16 unk_2A;
+    s16 draw_scale;
     u8 pad_2C[0x2C];
-    void * unk_58;
-    M2C_UNK (*unk_5C)(void *, void *, void *, void *);
+    Objects *owner;
+    M2C_UNK (*draw)(void *, void *, void *, void *);
     u8 pad_60[0xA];
-    s16 unk_6A;
+    s16 slot;
     u8 pad_6C[0x6];
-    s8 unk_72;
-    s8 unk_73;
+    s8 phase;
+    s8 fade_ticks;
     u8 pad_74[0x14];
-    s16 unk_88;
-} S_80025C94_0;   /* temp_s0 in func_80025C94 */
-
-typedef struct S_80025C94_1 {
-    u8 pad_00[0x92];
-    s16 unk_92;
+    s16 ground_height;
+    u8 pad_8A[0x8];
+    s16 height;
     u8 pad_94[0x2];
-    s16 unk_96;
+    s16 move_ticks;
     u8 pad_98[0x5];
-    s8 unk_9D;
-} S_80025C94_1;   /* temp_a3 in func_80025C94 */
-
-
-   /* temp_s5 in func_80025C94 */
-
-/* Updates an object's fade and position, draws it, and restores its color. */
-
-/* Update the active index and reset the previous entry's state and offsets. */
+    s8 fall_ticks;
+} SelectionPreview;
 
 typedef MonsterFactory SpawnFunc;
 
-typedef struct S_80026190_0 {
-    Objects *unk_00;
+typedef struct SelectionController {
+    Objects *menu;
     struct MenuFadeRect *shade; /* body of the shade node the controller allocates (update_selection_menu_shade) */
     u8 pad_08[0x14];
-    s16 unk_1C;
+    s16 state;
     u8 pad_1E[0x8];
-    s16 unk_26;
-} S_80026190_0;   /* owner in func_80026190 */
-
-   /* status in func_80026190 */
-
-
-
-
+    s16 selected;
+} SelectionController;
 
 typedef struct S_80026190_15 {
     u8 pad_00[0x14A0];
@@ -227,21 +169,6 @@ typedef struct {
     u16 height;
 } RenderParams;
 
-typedef struct {
-    u8 pad0[0xB0];
-    u8 ot[0x820];
-    POLY_FT4 *prim;
-} DrawBuffer;
-
-typedef struct {
-    DrawBuffer *draw_buffer;
-    u8 pad0[0xA4];
-    CVECTOR blend; /* the view tint (GameWork view.tint) NormalColorCol shades each face normal with */
-    u8 pad_AC[8];
-    u16 position[3];
-    u8 pad1[0xA];
-    u16 rotation[3];
-} RenderState;
 
 typedef struct {
     u16 i0;
@@ -272,7 +199,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x20];
-    s32 ot;
+    u32 *ot;
     u8 pad1[0xC];
     s32 view_w;
     s32 view_h;
@@ -303,9 +230,9 @@ typedef struct {
 
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
 void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
-void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
-void update_preview_monster_fade(void *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
-void update_selection_menu_controller(S_80026190_0 *owner);
+void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
+void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
+void update_selection_menu_controller(SelectionController *owner);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {
     s16 x;

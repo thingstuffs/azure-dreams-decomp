@@ -127,7 +127,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             effect_position->y.w.i = (u16) actor_position->y.w.i;
             effect_position->z.w.i = (u16) actor_position->z.w.i;
             text_context = rand();
-            if (!((u16) *((s16 *)&system_update_flags) & 1)) {
+            if (!(system_update_flags & 1)) {
                 linked_object = ((ActorRecord *)actor)->target;
                 if (linked_object != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
@@ -150,8 +150,10 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
                     ((ActorRecord *)actor)->ground_height, 8, 0x300);
             } else {
                 direction_index = ((u16) dungeon_actor_ring_anchor->facing >> 9) & 7;
-                setup_object_within_planar_range(NODE_HEADER(actor), (map_state->tile_x << 6) + ((s32) (direction_x_offsets[direction_index]
-                    << 0x10) >> 0x11) + 0x20, (map_state->tile_y << 6) + ((s32) (direction_y_offsets[direction_index] << 0x10) >> 0x11) + 0x20, dungeon_actor_ring_anchor->ground_height, 8, 0x300);
+                setup_object_within_planar_range(NODE_HEADER(actor),
+                    (map_state->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
+                    (map_state->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                    dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }
         if ((mode << 0x10) != 0) {

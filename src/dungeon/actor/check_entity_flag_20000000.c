@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/actor.h"
@@ -7,17 +8,17 @@
 s32 check_entity_flag_20000000(ActorRecord *entity) {
     s32 slot_index;
     u32 state_mask;
-    unsigned long slots_base;
-    unsigned long slot;
+    u8 *slots_base;
+    u8 *slot;
     ActorRecord *candidate;
 
     if (entity->flags14 & 0x4000) {
         slot_index = 1;
-        slots_base = (unsigned long)*(u8 **)(&dungeon_actor_ring_anchor);
+        slots_base = (u8 *)dungeon_actor_ring_anchor;
         state_mask = 0x20000000;
         slot = slots_base + 4;
         while (slot_index >= 0) {
-            candidate = *(ActorRecord **)(slot + 0xAC);
+            candidate = ((FamiliarItemSlotView *)slot)->familiar;
             if (candidate != 0 && (candidate->status_flags & state_mask)) {
                 return 1;
             }

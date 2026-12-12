@@ -14,14 +14,8 @@
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/effect.h"
-
-
-
-u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value);
+#include "dungeon/item.h"
 #include "dungeon/data.h"
-
-   /* call_arg in update_player_eating_action */
-
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
 void update_player_eating_action(ActorRecord *controller, ObjectPosition *target_position, SpriteFrameState *actor, ActorRecord *transform) {
@@ -81,7 +75,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             spawned_state->visibility = 2;
             spawned_state->source_sprite = actor;
             spawned_state->target_position = target_position;
-            spawned_state->item = (DungeonItemEntry *)(((void *)controller) + 0x108);
+            spawned_state->item = (DungeonItemEntry *)player->pad_108;
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
             text_cursor = write_text_byte_and_advance(8, text_cursor);
@@ -107,7 +101,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             begin_deferred_player_item_effect(controller, target_position, actor, transform);
             return;
         }
-        controller->unk_8C.address = handle_player_input;
+        controller->unk_8C.handler = handle_player_input;
         break;
     }
 }

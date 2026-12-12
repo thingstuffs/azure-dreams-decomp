@@ -3,7 +3,6 @@
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
@@ -15,7 +14,8 @@ extern u8 player_damage_frames_2[];
 /* Initialize directional animation and reset the actor action state. */
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *direction_table;
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_10C = (s16) (((Rec_func_8008ACDC_arg0 *)action)->unk_10C & 0xFFFE);
+    ActorRecord *record;
+    ((PlayerRecord *)action)->damage_reaction_flags &= 0xFFFE;
     {
         s32 mode_mask = 0x20000000;
         if (actor->flags1C & mode_mask) {
@@ -30,9 +30,10 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
         direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
         set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
     }
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_9A = 7;
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_9B = 0;
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_8C.as_s32 = 0;
+    record = action;
+    record->action_id = 7;
+    record->action_phase = 0;
+    record->unk_8C.word = 0;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
         clear_slots_of_type(actor, STATUS_SLEEP);
@@ -42,7 +43,7 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
     {
         s32 mode_mask = 0x20000000;
         if (actor->flags1C & mode_mask) {
-            ((Rec_func_8008ACDC_arg0 *)action)->unk_96 = pending_player_damage_kind;
+            record->action_timer = pending_player_damage_kind;
         }
     }
 }

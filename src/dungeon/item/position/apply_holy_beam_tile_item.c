@@ -35,7 +35,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
     CentralChildEffectState *placed_effect;
     DungeonFloorObjectPosition *entries;
     ObjectNodeHeader *node;
-    s32 text;
+    u8 *text;
     void *handle;
     s16 entry_index;
 

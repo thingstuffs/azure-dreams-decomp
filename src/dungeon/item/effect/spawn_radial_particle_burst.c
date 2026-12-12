@@ -20,12 +20,6 @@ extern void register_node(void *, u8 *, s32, void *);
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/item_callbacks_api.h"
 
-
-typedef struct S_80099C58_3 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_80099C58_3;   /* v1 in spawn_radial_particle_burst */
-
 /* Spawns a central particle and sixteen particles moving radially from the given position. */
 void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
 {
@@ -33,8 +27,9 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
     ObjectPosition *motion;
     RadialParticleBurstBody *effect_state;
     SpriteFrameState *sprite;
-    S_80099C58_3 *texture_data;
-    void *texture;
+    SpriteSourceEntry *frame;
+    void *texture_data;
+    SpriteSourceEntry *texture;
     s32 spokes_left;
     s32 angle;
     s32 color;
@@ -57,7 +52,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             sprite->frame_entry = texture;
             color = 0x808080;
         } else if (flags & 4) {
-            texture = &moving_sprite_entries;
+            texture = moving_sprite_entries;
             sprite->frame_entry = texture;
             color = 0x808080;
         } else {
@@ -65,8 +60,8 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             sprite->frame_entry = texture;
             color = 0x808080;
         }
-        texture_data = sprite->frame_entry;
-        texture_data = texture_data->unk_04;
+        frame = sprite->frame_entry;
+        texture_data = frame->source;
         sprite->flags |= 0x8C;
         sprite->tpage_abr = 0x20;
         sprite->color.word = color;
@@ -99,7 +94,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
                 sprite->frame_entry = texture;
                 color = 0x808080;
             } else if (flags & 4) {
-                texture = &moving_sprite_entries;
+                texture = moving_sprite_entries;
                 sprite->frame_entry = texture;
                 color = 0x808080;
             } else {
@@ -107,8 +102,8 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
                 sprite->frame_entry = texture;
                 color = 0x808080;
             }
-            texture_data = sprite->frame_entry;
-            texture_data = texture_data->unk_04;
+            frame = sprite->frame_entry;
+            texture_data = frame->source;
             sprite->flags |= 0x8C;
             sprite->tpage_abr = 0x20;
             sprite->color.word = color;

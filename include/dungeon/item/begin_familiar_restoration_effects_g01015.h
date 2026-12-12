@@ -22,47 +22,18 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    u8 pad00[0x1c];
-    s32 flags;
-    u8 pad20[4];
-    s8 byte24;
-    u8 byte25;
-    u8 byte26;
-    u8 byte27;
-    u8 pad28[0x20];
+/* The restoration sprite grows, restores both familiars, then emits an
+ * orbiting ring as the color fades. */
+typedef struct FamiliarRestorationBody {
+    u8 pad_00[0x48];
     s16 orbit_radius_shift;
     s16 mode;
     s16 count;
     u16 orbit_angle;
     s16 particle_height;
-    u8 pad52[6];
-    s16 field58;
-    u8 pad5a[0xa];
-    s16 field64;
-    u8 byte66;
-    u8 pad67;
-    u8 byte68;
-    u8 byte69;
-} DungeonState;
-
-typedef struct {
-    u8 pad00[2];
-    s16 x;
-    u8 pad04[2];
-    s16 y;
-    u8 pad08[2];
-    s16 z;
-} RenderSource;
-
-
-
-typedef struct S_800C1A44_3 {
-    u8 pad_00[0x48];
-    s16 unk_48;
-    u8 pad_4A[0x2];
-    s16 unk_4C;
-} S_800C1A44_3;
+    u8 pad_52[6];
+    s16 angle_delta;
+} FamiliarRestorationBody;
 
 extern u8 D_800C152C[];
 extern u8 full_recovery_circle_sprite_sources[];
@@ -83,7 +54,7 @@ extern s32 D_800C1718[4];
 /* Functions defined in this translation unit. */
 s32 begin_familiar_restoration_effects(void);
 s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, struct DungeonItemEntry *action_id, s16 action_type, s32 action_arg);
-void update_familiar_restoration_effect(DungeonState *state, RenderSource *render_source, SpriteFrameState *effect_data);
+void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPosition *render_source, SpriteFrameState *effect_data);
 void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z);
 
 #endif

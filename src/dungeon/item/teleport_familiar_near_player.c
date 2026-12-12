@@ -2,7 +2,6 @@
 #include "common.h"
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "dungeon/item/effect.h"
@@ -44,7 +43,7 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
         task_data = NODE_BODY(task);
         old_x = position->tile_x;
         old_y = position->tile_y;
-        if (((Rec_D_80082E80 *)object)->unk_1C.at00_u32.v & 0x2000) {
+        if (object->flags1C & 0x2000) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
@@ -57,7 +56,7 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
         } else {
             target_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
                                           ((tile_y << 6) + 0x20) & 0xFFE0,
-                                          ((Rec_D_80082E80 *)object)->unk_88 - 0x20);
+                                          object->ground_height - 0x20);
             task_data->height = target_height;
             if ((s16)target_height >= 0x201) {
                 task_data->height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
@@ -67,7 +66,7 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
         }
         position->tile_x = (u8)tile_x;
         position->tile_y = (u8)tile_y;
-        ((Rec_D_80082E80 *)object)->unk_88 = task_data->height;
+        object->ground_height = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = object;
         task_data->remaining_ticks = 0x20;

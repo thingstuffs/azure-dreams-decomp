@@ -1,5 +1,9 @@
-#include "common.h"
+#include "dungeon/menu.h"
+#include "dungeon/menu/state.h"
+#include "shared/object_node.h"
 
-typedef struct { u8 pad[0x44]; s32 value; } Work;
-/* Returns the current value of work->value. */
-s32 get_work_value(Work *work) { return work->value; }
+ObjectNodeHeader *get_work_value(ObjectNodeHeader *parent) {
+    ItemViewBody *view = NODE_BODY(parent);
+
+    return view->children[ITEM_VIEW_MENU];
+}

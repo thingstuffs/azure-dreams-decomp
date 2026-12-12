@@ -15,14 +15,10 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     ObjectNodeHeader *linked_obj;
     ActorTrailWork *linked_data;
     SpriteFrameState *room;
-    void *history_src;
-    void *history_dst;
-    ActorTrailWork *history_src_work;
-    ActorTrailWork *history_dst_work;
     s16 *x_adjust;
     s16 *y_adjust;
     s32 history_index;
-    s32 direction_offset;
+    s32 direction;
     s32 shade;
     SpriteFrameState *linked_rgb;
     s32 raw_shade;
@@ -39,13 +35,9 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     obj->previous.z.parts.whole.u = obj->history[1].z;
 
     for (history_index = 1; history_index > 0; history_index--) {
-        history_dst = (u8 *)obj + history_index * 8;
-        history_src = (u8 *)obj + (history_index - 1) * 8;
-        history_dst_work = history_dst;
-        history_src_work = history_src;
-        history_dst_work->history[0].x = history_src_work->history[0].x;
-        history_dst_work->history[0].y = history_src_work->history[0].y;
-        history_dst_work->history[0].z = history_src_work->history[0].z;
+        obj->history[history_index].x = obj->history[history_index - 1].x;
+        obj->history[history_index].y = obj->history[history_index - 1].y;
+        obj->history[history_index].z = obj->history[history_index - 1].z;
     }
 
     final_z = obj->position.y.parts.whole.u;
@@ -58,9 +50,9 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     if (linked_obj == 0) {
         switch (obj->state.s) {
         case 0:
-            direction_offset = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 8) & 0xE;
+            direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
             room = &reference_tile_object;
-            x_adjust = &dir_step_x[direction_offset >> 1];
+            x_adjust = &dir_step_x[direction];
             {
                 s32 x_target;
                 s32 x_current;
@@ -69,7 +61,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 x_current = obj->position.x.parts.whole.s - 0x20;
                 obj->position.x.parts.whole.u += (x_target - x_current) / obj->timer.s;
             }
-            y_adjust = (s16 *)(((u8 *)dir_step_y) + direction_offset);
+            y_adjust = &dir_step_y[direction];
             {
                 s32 y_target;
                 s32 y_current;

@@ -10,31 +10,13 @@
 
 void unlink_entity_node(void *node);
 
-
-
-typedef struct S_800CB600_0 {
-    u8 pad_00[0x8A];
-    u16 unk_8A;
-    u8 pad_8C[0x6];
-    u16 unk_92;
-    u16 unk_94;
-    u16 unk_96;
-    u16 unk_98;
-    u8 unk_9A;
-    u8 pad_9B[0x2];
-    u8 unk_9D;
-} S_800CB600_0;   /* arg0 in update_owner_linked_pulsing_effect */
-
-
-
 typedef struct S_800CB600_3 {
     u8 pad_00[0x10];
     s32 unk_10;
 } S_800CB600_3;
 
 /* Updates a pulsing effect through growth, activation, and shrinkage before marking it for removal. */
-void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance) {
-    S_800CB600_0 *effect = effect_arg;
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *appearance) {
     u16 next_brightness;
     u16 height_offset;
     u16 frames_left;
@@ -49,44 +31,44 @@ void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *positi
     u16 shrunk_scale;
     S_800CB600_3 *owner;
 
-    next_brightness = effect->unk_94 + 1;
-    effect->unk_94 = next_brightness;
+    next_brightness = effect->brightness + 1;
+    effect->brightness = next_brightness;
     if ((s16)next_brightness >= 0x41) {
-        effect->unk_94 = 0x40;
+        effect->brightness = 0x40;
     }
 
-    pulse_boost = ((s16)effect->unk_94) * 2;
-    pulse_boost *= effect->unk_9D & 1;
-    brightness = (u8)effect->unk_94 + pulse_boost;
+    pulse_boost = ((s16)effect->brightness) * 2;
+    pulse_boost *= effect->pulse_tick & 1;
+    brightness = (u8)effect->brightness + pulse_boost;
     appearance->color.c.r = brightness;
     appearance->color.c.b = brightness;
     appearance->color.c.g = brightness;
 
-    phase = effect->unk_9A;
-    effect->unk_9D = effect->unk_9D + 1;
+    phase = effect->phase;
+    effect->pulse_tick = effect->pulse_tick + 1;
     if (phase == 0) {
-        height_offset = effect->unk_8A - 8;
-        effect->unk_8A = height_offset;
+        height_offset = effect->height_offset - 8;
+        effect->height_offset = height_offset;
         if ((s16)height_offset < -0x80) {
-            (*(s16 *)&effect->unk_8A) = -0x80;
+            effect->height_offset = -0x80;
         }
 
         position->z.w.i =
-            (s16)(effect->unk_92 + effect->unk_8A);
+            (s16)(effect->start_z.w.i + effect->height_offset);
 
         old_scale = appearance->scale_x;
-        grow_frames = ((s16)effect->unk_96);
+        grow_frames = ((s16)effect->scale_ticks);
         grown_scale = old_scale + ((0x1000 - old_scale) / grow_frames);
         appearance->scale_x = grown_scale;
         appearance->scale_y = grown_scale;
 
-        frames_left = effect->unk_96 - 1;
-        effect->unk_96 = frames_left;
+        frames_left = effect->scale_ticks - 1;
+        effect->scale_ticks = frames_left;
         if ((s16)frames_left > 0) {
             return;
         }
 
-        effect->unk_96 = 0;
+        effect->scale_ticks = 0;
         if (g_dungeon_status.active_actor != 0) {
             return;
         }
@@ -98,8 +80,8 @@ void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *positi
         }
 
         g_dungeon_status.active_actor = effect;
-        effect->unk_98 |= 0x80;
-        effect->unk_9A++;
+        effect->action_flags |= 0x80;
+        effect->phase++;
         return;
     }
 
@@ -111,20 +93,20 @@ void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *positi
         unlink_entity_node(effect);
         owner = (u8 *)effect - 0x20;
         owner->unk_10 |= 0x80000000;
-        effect->unk_96 = 0x10;
-        effect->unk_9A++;
+        effect->scale_ticks = 0x10;
+        effect->phase++;
         return;
     }
 
     shrunk_scale = appearance->scale_x;
-    shrink_frames = ((s16)effect->unk_96);
+    shrink_frames = ((s16)effect->scale_ticks);
     scale_step = shrunk_scale / shrink_frames;
     shrunk_scale -= scale_step;
     appearance->scale_x = shrunk_scale;
     appearance->scale_y = shrunk_scale;
 
-    frames_left = effect->unk_96 - 1;
-    effect->unk_96 = frames_left;
+    frames_left = effect->scale_ticks - 1;
+    effect->scale_ticks = frames_left;
     if ((s16)frames_left > 0) {
         return;
     }

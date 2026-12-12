@@ -5,8 +5,6 @@
 #include "dungeon/system.h"
 #include "dungeon/item/itemwin.h"
 
-s32 get_work_value();                             /* extern */
-
 /* Processes the record header and its resolved value, then returns success. */
 s32 clear_inventory_object_and_init_menu(ItemWindowBody *window) {
     disable_item_window(NODE_HEADER(window));

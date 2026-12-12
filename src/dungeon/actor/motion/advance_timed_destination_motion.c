@@ -2,7 +2,6 @@
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
@@ -11,20 +10,20 @@
 #include "dungeon/system.h"
 
 /* Advances timed movement toward a destination and handles completion. */
-void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosition *motion, SpriteFrameState *destination, ActorRecord *actor) {
+void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *destination, ActorRecord *actor) {
     u16 delay;
     u8 state;
     s32 vertical_speed;
-    state = action->unk_9B;
+    state = action->actor.action_phase;
     switch (state) {
     case 0:
     case 8:
     case 10:
-        delay = action->unk_96 - 1;
-        action->unk_96 = delay;
+        delay = action->actor.action_timer - 1;
+        action->actor.action_timer = delay;
         if ((s16)delay > 0)
             return;
-        state = action->unk_9B;
+        state = action->actor.action_phase;
         vertical_speed = 8;
         if (state == 0) {
             vertical_speed = 0xFFF00000;
@@ -37,8 +36,8 @@ void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosi
         process_unflagged_linked_entries_alt(actor->next_actor_header);
         process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags |= 0x812;
-        action->unk_98 &= 0xFFF3;
-        action->unk_9B++;
+        action->actor.action_state_flags &= 0xFFF3;
+        action->actor.action_phase++;
         play_sound_if_enabled(0x50A);
         return;
     case 1:
@@ -59,25 +58,25 @@ void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosi
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
-        if (action->unk_9B >= 10) {
+        if (action->actor.action_phase >= 10) {
             g_dungeon_status.movement_frames_left = 1;
-            action->unk_9B++;
+            action->actor.action_phase++;
             return;
         }
-        if (action->unk_100 >= 0) {
+        if (action->trap_index >= 0) {
             begin_player_trap_trigger(action, motion, destination, actor);
             return;
         }
-        action->unk_8C.as_pv = update_actor_commands_and_facing;
+        action->actor.unk_8C.handler = update_actor_commands_and_facing;
         return;
     case 12:
         if (destination->flags & 0x6000) {
             g_dungeon_status.movement_frames_left = 0;
-            if (action->unk_100 >= 0) {
+            if (action->trap_index >= 0) {
                 begin_player_trap_trigger(action, motion, destination, actor);
                 return;
             }
-            action->unk_8C.as_pv = update_actor_commands_and_facing;
+            action->actor.unk_8C.handler = update_actor_commands_and_facing;
         }
         return;
     default:

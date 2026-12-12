@@ -4,7 +4,7 @@
 #include "dungeon/player/motion.h"
 
 /* Converts directional input to an angle, optionally stepping from the current angle, and updates flags. */
-s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle) {
+s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
     s32 current_angle;
     s16 result_angle;
     s32 direction_mask;
@@ -27,7 +27,7 @@ s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle) {
     input_direction = input_state >> 0xC;
     switch (input_direction) {
     case 2:
-        if (!(*flags & direction_mask)) {
+        if (!((u16)*flags & direction_mask)) {
             s32 offset_angle;
             s32 relative_angle;
             offset_angle = ((s32) (direction_offset << 0x10) >> 7);
@@ -45,7 +45,7 @@ s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle) {
     }
     case 4:
         input_state = (u32)direction_offset << 16;
-        if (!(*flags & direction_mask)) {
+        if (!((u16)*flags & direction_mask)) {
             direction_or_angle = (s32)input_state >> 16;
             direction_result = 2;
             direction_result = direction_result - direction_or_angle;
@@ -62,7 +62,7 @@ s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle) {
     }
     case 8:
         input_state = (u32)direction_offset << 16;
-        if (!(*flags & direction_mask)) {
+        if (!((u16)*flags & direction_mask)) {
             direction_or_angle = (s32)input_state >> 16;
             direction_result = 4;
             direction_result = direction_result - direction_or_angle;
@@ -79,7 +79,7 @@ s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle) {
     }
     case 1:
         input_state = (u32)direction_offset << 16;
-        if (!(*flags & direction_mask)) {
+        if (!((u16)*flags & direction_mask)) {
             direction_or_angle = (s32)input_state >> 16;
             direction_result = 6;
             direction_result = direction_result - direction_or_angle;

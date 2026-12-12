@@ -4,10 +4,10 @@
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 
-// Processes the source object's value, sets global flags, and assigns the destination object's data.
-void resume_actor_after_linked_entries(void *destinationObject, void *unused1, void *unused2, void *sourceObject) {
-    process_unflagged_linked_entries_alt(*(ObjectNodeHeader **)((u8 *)sourceObject + 0x5C));
-    process_unflagged_linked_entries(*(ObjectNodeHeader **)((u8 *)sourceObject + 0x5C));
+/* Resume the player handler after both lists have processed the linked actors. */
+void resume_actor_after_linked_entries(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *source) {
+    process_unflagged_linked_entries_alt(source->next_actor_header);
+    process_unflagged_linked_entries(source->next_actor_header);
     g_dungeon_status.flags |= 0x812;
-    *(void **)((u8 *)destinationObject + 0x8C) = update_actor_commands_and_facing;
+    actor->unk_8C.handler = update_actor_commands_and_facing;
 }

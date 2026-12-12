@@ -5,7 +5,6 @@
 #include "shared/dungeon_floor.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
@@ -38,7 +37,7 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_y.v = (rsin((actor->movement_facing)) << 9);
         body->action_timer = 0xCU;
     }
-    if (((Rec_func_8008ACDC_arg0 *)body)->unk_10C & 1) {
+    if (((PlayerRecord *)body)->damage_reaction_flags & 1) {
         begin_player_damage_reaction(body, motion, sprite, actor);
         return;
     }
@@ -89,7 +88,7 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         next_timer = 8U;
         body->action_timer = next_timer;
-        body->unk_8C.address = handle_player_input;
+        body->unk_8C.handler = handle_player_input;
     }
 }
 

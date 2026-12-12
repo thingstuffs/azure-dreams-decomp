@@ -1,3 +1,7 @@
+#include "dungeon/actor/entity_copy.h"
+#include "dungeon/actor/actor_page.h"
+#include "dungeon/player/familiar_record.h"
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object/experience.h"
@@ -30,9 +34,8 @@ extern u8 D_800E0000[];
 s32 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
     s32 *exp_table;
-    u8 *exp_entry;
+    s32 *exp_entry;
     u8 level;
-    u16 table_offset;
     ActorRecord *actor = entity;
 
     if ((s8)actor->species < 0) {
@@ -55,7 +58,7 @@ s32 can_entity_gain_level(struct ActorRecord *entity) {
     }
     if (actor->species == 0) {
         /* BYTES: native module import inventory pins D_800E0000 as base symbol for dungeon_actor_ring_anchor (+0x3D7C). */
-        if ((*(ActorRecord **)(D_800E0000 + 0x3D7C))->action_id == 0x22) {
+        if (((DungeonActorPage *)D_800E0000)->player->actor.action_id == 0x22) {
             return can_level_up;
         }
     }
@@ -64,11 +67,10 @@ s32 can_entity_gain_level(struct ActorRecord *entity) {
     }
          /* Required for byte-exact code generation. */
     level = actor->level;
-    table_offset = level << 2;
     exp_table = entity_level_thresholds;
-    exp_entry = (u8 *)exp_table + table_offset;
+    exp_entry = &exp_table[level];
          /* Required for byte-exact code generation. */
-    if (*(u32 *)exp_entry <= (u32)actor->experience) {
+    if ((u32)*exp_entry <= (u32)actor->experience) {
         can_level_up++;
     }
     return can_level_up;
@@ -85,7 +87,7 @@ extern void apply_entity_effects(void *entity); /* Slot contract: loading images
 s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
     u8 ability_gained[3];
     u8 *stat_growth;
-    u8 *initial_stats;
+    const MonsterInitialStats *initial_stats;
     s32 level;
     s32 prev_level;
     s32 species_id;
@@ -103,7 +105,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         actor->level = level + 1;
         stat_growth = species_growth_table[species_id].growth;
         prev_level = level - 1;
-        initial_stats = species_base_stats + (species_id * 0x18);
+        initial_stats = &((const MonsterInitialStats *)species_base_stats)[species_id];
 
         {
             s32 old_base;
@@ -119,7 +121,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             s32 stat;
             s32 old_value;
             curve_value = SquareRoot12((prev_level * stat_growth[5]) << 0xB);
-            old_base = initial_stats[5];
+            old_base = initial_stats->hp;
             old_linear = stat_growth[5] * prev_level;
             if (old_linear < 0) {
                 old_linear += 0xF;
@@ -130,7 +132,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
 
             level_product = level * stat_growth[5];
             curve_value = SquareRoot12(level_product << 0xB);
-            new_base = *(initial_stats + 5);
+            new_base = initial_stats->hp;
             new_linear = stat_growth[5] * level;
             if (new_linear < 0) {
                 new_linear += 0xF;
@@ -168,7 +170,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             {
                 s32 base_stat;
                 old_scaled = stat_growth[4];
-                base_stat = initial_stats[4];
+                base_stat = initial_stats->mp;
                 slot = old_scaled * base_stat;
                 old_scaled = slot * prev_level;
             }
@@ -176,8 +178,8 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
                 old_scaled += 0x3FF;
             }
             new_scaled = slot * level;
-            old_stat = initial_stats[4] + (old_scaled >> 0xA);
-            new_stat = initial_stats[4] + (new_scaled / 1024);
+            old_stat = initial_stats->mp + (old_scaled >> 0xA);
+            new_stat = initial_stats->mp + (new_scaled / 1024);
             stat = actor->level_max_mp;
             old_value = stat;
             stat += new_stat - old_stat;
@@ -196,7 +198,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             s32 stat;
             s32 old_value;
             old_scaled = stat_growth[0];
-            base_stat = initial_stats[0];
+            base_stat = initial_stats->attack;
             slot = old_scaled * base_stat;
             old_scaled = slot * prev_level;
             stat = actor->attack;
@@ -205,11 +207,11 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
                 old_scaled += 0x3F;
             }
             stat_gain_m = slot * level;
-            old_stat = initial_stats[0] + (old_scaled >> 6);
+            old_stat = initial_stats->attack + (old_scaled >> 6);
             if (stat_gain_m < 0) {
                 stat_gain_m += 0x3F;
             }
-            new_stat = initial_stats[0] + (stat_gain_m >> 6);
+            new_stat = initial_stats->attack + (stat_gain_m >> 6);
             stat += new_stat - old_stat;
             if ((u32) stat >= 0x100) {
                 stat = 0xFF;
@@ -233,7 +235,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             prev_step = level - 1;
 
             old_scaled = stat_growth[1];
-            base_stat = initial_stats[1];
+            base_stat = initial_stats->defense;
             slot = old_scaled * base_stat;
             old_scaled = slot * prev_step;
             stat = actor->defense;
@@ -261,7 +263,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             actor->current_defense += stat_gain_m;
 
             old_scaled = stat_growth[2];
-            base_stat = initial_stats[2];
+            base_stat = initial_stats->agility;
             slot = old_scaled * base_stat;
             old_scaled = slot * prev_step;
             stat = actor->agility;
@@ -282,7 +284,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             actor->agility = stat;
 
             old_scaled = stat_growth[3];
-            base_stat = initial_stats[3];
+            base_stat = initial_stats->luck;
             slot = old_scaled * base_stat;
             old_scaled = slot * prev_step;
             stat = actor->luck;
@@ -311,7 +313,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             s32 growth_product;
             u32 xp_given;
 
-            base_xp = *(s16 *)(initial_stats + 6);
+            base_xp = initial_stats->exp_reward;
             linear_word = level * base_xp;
             word_growth = stat_growth[6] * level;
             level_product_2 = level * level;
@@ -431,7 +433,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     u8 spell_lowered[3];
     u8 *entity;
     u8 *stat_growth;
-    u8 *initial_stats;
+    const MonsterInitialStats *initial_stats;
     s32 level;
     s32 level_offset;
     s32 monster_id;
@@ -459,7 +461,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     body->experience = xp_table[level] - 1;
     stat_growth = species_growth_table[monster_id].growth;
     level_offset = level - 1;
-    initial_stats = species_base_stats + (monster_id * 0x18);
+    initial_stats = &((const MonsterInitialStats *)species_base_stats)[monster_id];
 
     {
         s32 base_hp;
@@ -473,7 +475,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         s32 lower_hp_base;
         s32 stat_value;
         hp_curve = SquareRoot12((level_offset * stat_growth[5]) << 0xB);
-        base_hp = *(initial_stats + 5);
+        base_hp = initial_stats->hp;
         temp = stat_growth[5];
         lower_hp_growth = temp * level_offset;
         if (lower_hp_growth < 0) {
@@ -487,7 +489,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         lower_stat = lower_hp_base + (lower_hp_curve >> 0xF);
 
         hp_curve = SquareRoot12((level * temp) << 0xB);
-        lower_hp_curve = *(initial_stats + 5);
+        lower_hp_curve = initial_stats->hp;
         upper_hp_growth = stat_growth[5] * level;
         if (upper_hp_growth < 0) {
             upper_hp_growth += 0xF;
@@ -510,7 +512,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         {
             s32 base_stat;
             lower_growth = stat_growth[4];
-            base_stat = initial_stats[4];
+            base_stat = initial_stats->mp;
             lower_stat = lower_growth * base_stat;
             lower_growth = lower_stat * level_offset;
         }
@@ -518,11 +520,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
             lower_growth += 0x3FF;
         }
         stat_value = lower_stat * level;
-        lower_stat = initial_stats[4] + (lower_growth >> 0xA);
+        lower_stat = initial_stats->mp + (lower_growth >> 0xA);
         if (stat_value < 0) {
             stat_value += 0x3FF;
         }
-        upper_stat = initial_stats[4] + (stat_value >> 0xA);
+        upper_stat = initial_stats->mp + (stat_value >> 0xA);
         stat_value = body->level_max_mp + (lower_stat - upper_stat);
         if (stat_value == 0) {
             stat_value = 1;
@@ -536,7 +538,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         s32 upper_stat;
         s32 stat_value;
         lower_growth = stat_growth[0];
-        base_stat = initial_stats[0];
+        base_stat = initial_stats->attack;
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * level_offset;
         stat_value = body->attack;
@@ -544,11 +546,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
             lower_growth += 0x3F;
         }
         temp = spell_index * level;
-        lower_stat = initial_stats[0] + (lower_growth >> 6);
+        lower_stat = initial_stats->attack + (lower_growth >> 6);
         if (temp < 0) {
             temp += 0x3F;
         }
-        upper_stat = initial_stats[0] + (temp >> 6);
+        upper_stat = initial_stats->attack + (temp >> 6);
         stat_value += lower_stat - upper_stat;
         if (stat_value == 0) {
             stat_value = 1;
@@ -564,7 +566,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         s32 stat_value;
         stat_level_offset = level - 1;
         lower_growth = stat_growth[1];
-        base_stat = initial_stats[1];
+        base_stat = initial_stats->defense;
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
         stat_value = body->defense;
@@ -584,7 +586,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         body->defense = stat_value;
 
         lower_growth = stat_growth[2];
-        base_stat = initial_stats[2];
+        base_stat = initial_stats->agility;
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
         stat_value = body->agility;
@@ -604,7 +606,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         body->agility = stat_value;
 
         lower_growth = stat_growth[3];
-        base_stat = initial_stats[3];
+        base_stat = initial_stats->luck;
         spell_index = lower_growth * base_stat;
         lower_growth = spell_index * stat_level_offset;
         stat_value = body->luck;
@@ -632,7 +634,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         s32 growth_product;
         u32 xp_given;
 
-        base_xp = *(s16 *)(initial_stats + 6);
+        base_xp = initial_stats->exp_reward;
         linear_xp = level * base_xp;
         xp_growth = stat_growth[6] * level;
         level_term_2 = level * level;
@@ -861,10 +863,6 @@ void accumulate_experience_award(ActorRecord *record, u16 amount)
 
 
 
-typedef struct S_800A2DB8_6 {
-    u8 pad_00[0x3D7C];
-    void * unk_3D7C;
-} S_800A2DB8_6;   /* global_page in distribute_experience_awards */
 
 
 /* Award experience to the target or its party and display experience popups. */
@@ -876,7 +874,7 @@ s32 distribute_experience_awards(ActorRecord *source)
     ActorRecord *global_member;
     ActorRecord *member;
     u8 *member_slot;
-    S_800A2DB8_6 *global_page;
+    DungeonActorPage *global_page;
     s32 recipient_count;
     s32 member_index;
     s32 level_delta;
@@ -907,7 +905,7 @@ s32 distribute_experience_awards(ActorRecord *source)
         member_index = recipient_count;
         member_slot = (u8 *)dungeon_actor_ring_anchor + 4;
         do {
-            member = ((ActorRecord *)member_slot)->unk_AC.address;
+            member = ((FamiliarItemSlotView *)member_slot)->familiar;
             if ((member != NULL) && (member->hp != 0)) {
                 recipient_count++;
             }
@@ -946,8 +944,8 @@ s32 distribute_experience_awards(ActorRecord *source)
                 member_index--;
             } while (member_index >= 0);
 
-            global_page = (S_800A2DB8_6 *)0x800E0000;
-            global_member = global_page->unk_3D7C;
+            global_page = (DungeonActorPage *)0x800E0000;
+            global_member = &global_page->player->actor;
             if (global_member->hp == 0) {
                 return 0;
             }
@@ -968,7 +966,7 @@ s32 distribute_experience_awards(ActorRecord *source)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & 0xFFFF);
-            create_actor_value_popup(0x82, (ActorRecord *)global_page->unk_3D7C, (s16)award, 1);
+            create_actor_value_popup(0x82, &global_page->player->actor, (s16)award, 1);
             return award;
         }
 
@@ -1087,45 +1085,11 @@ typedef struct S_800A32A4_1 {
     s32 unk_14A8;
 } S_800A32A4_1;   /* page_base in detach_record_and_update_slot_state */
 
-typedef struct S_800A32A4_2 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-    u8 pad_B0[0x20];
-    void * unk_D0;
-} S_800A32A4_2;
-
-typedef struct S_800A32A4_3 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_800A32A4_3;
-
-   /* computed_dest in detach_record_and_update_slot_state */
-
-typedef struct S_800A32A4_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_800A32A4_5;
-
-struct S_800E3E48 {
-    u8 pad00[0x14];
-    s32 unk14;
-    u8 pad18[0x1C - 0x18];
-    s32 unk1C;
-    u8 pad20[0x8C - 0x20];
-};
-struct S_16 {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-};
-typedef struct S_800E3E48 S_800E3E48;
-extern S_800E3E48 familiar_record_storage[];
-extern s32 familiar_record_slots[];
+extern void *familiar_record_slots[];
 
 /* Detach a record from its slot, preserve its data, and update its count and state. */
-void * detach_record_and_update_slot_state(void *record) {
+void * detach_record_and_update_slot_state(void *record_arg) {
+    ActorRecord *record = record_arg;
     s16 update_mode;
     DungeonGlobalStatus *counter_base;
     s32 slot_offset;
@@ -1137,14 +1101,16 @@ void * detach_record_and_update_slot_state(void *record) {
     s32 *tail_src;
     s32 slot_index;
     FamiliarItemSlotView *dest_base;
-    S_800A32A4_2 *slot;
-    S_800A32A4_3 *entry;
-    void *copy_dst;
+    FamiliarItemSlotView *slot;
+    DungeonItemEntry *entry;
+    EntityCopyBlock *copy_dst;
+    EntityCopyTail *tail_dst;
+    D_800E3E48_Entry *saved;
     void *copy_src;
     S_800A32A4_1 *page_base;
     u8 *status_page;
-    S_800E3E48 *copy_base;
-    s32 *registry;
+    D_800E3E48_Entry *copy_base;
+    void **registry;
     void *copy_end;
 
     update_mode = 0;
@@ -1152,53 +1118,54 @@ void * detach_record_and_update_slot_state(void *record) {
     clear_slots_of_type(record, 0x1A);
     clear_slots_of_type(record, 0x1C);
     clear_slots_of_type(record, STATUS_DAMAGE_GUARD);
-    if (!(((EntityRec *)record)->flags14 & 0x20000000)) {
-        mark_owned_linked_actor_actions((ActorRecord *)record);
+    if (!(record->flags14 & 0x20000000)) {
+        mark_owned_linked_actor_actions(record);
         slot_index = 0;
         page_base = (S_800A32A4_1 *)0x80080000;
         copy_src = (void *)~0x4000;
         registry = familiar_record_slots;
         copy_base = familiar_record_storage;
-        copy_end = record + 0x80;
+        copy_end = (u8 *)record + 0x80;
 scan_slots:
         slot_offset = slot_index * 4;
         slot = slot_offset + page_base->unk_14A8;
         slot_index += 1;
-        if (slot->unk_AC == record) {
-            ((EntityRec *)record)->flags14 = (s32)(((EntityRec *)record)->flags14 & (s32)copy_src);
-            slot->unk_AC = 0;
-            state_flags = ((EntityRec *)record)->flags1C;
+        if (slot->familiar == record) {
+            record->flags14 = (s32)(record->flags14 & (s32)copy_src);
+            slot->familiar = 0;
+            state_flags = record->flags1C;
             state_flags |= 0x04000000;
             state_flags |= 0x00020000;
-            ((EntityRec *)record)->flags1C = state_flags;
-            entry = slot->unk_D0;
-            entry->unk_03 = (u8)(entry->unk_03 & 0xDF);
+            record->flags1C = state_flags;
+            entry = slot->item;
+            entry->flags = (u8)(entry->flags & 0xDF);
             dest_base = (void *)((u32)slot_offset + page_base->unk_14A8);
-            dest_base->item_address = 0;
+            dest_base->item = 0;
             update_mode = 3;
             copy_src = record;
-            record_index = entry->unk_03 & 0x1F;
-            dest_base = (void *)((record_index * sizeof(*copy_base)) + (s32)copy_base);
-            registry[record_index] = (s32)dest_base;
-            copy_dst = dest_base;
+            record_index = entry->flags & 0x1F;
+            saved = (void *)((record_index * sizeof(*copy_base)) + (s32)copy_base);
+            registry[record_index] = saved;
+            copy_dst = (EntityCopyBlock *)saved;
             do {
-                *(struct S_16 *)copy_dst = *(struct S_16 *)copy_src;
+                *copy_dst = *(EntityCopyBlock *)copy_src;
                 copy_src += 0x10;
-                copy_dst += 0x10;
+                copy_dst++;
             } while (copy_src != copy_end);
+            tail_dst = (EntityCopyTail *)copy_dst;
             tail_src = copy_src;
             tail_w0 = tail_src[0];
             tail_w4 = tail_src[1];
             tail_w8 = tail_src[2];
-            ((S_800A32A4_5 *)copy_dst)->unk_00 = tail_w0;
-            ((S_800A32A4_5 *)copy_dst)->unk_04 = tail_w4;
-            ((S_800A32A4_5 *)copy_dst)->unk_08 = tail_w8;
+            tail_dst->words[0] = tail_w0;
+            tail_dst->words[1] = tail_w4;
+            tail_dst->words[2] = tail_w8;
         } else if (slot_index < 4) {
             goto scan_slots;
         }
     }
     if (update_mode == 0) {
-        state_flags = ((EntityRec *)record)->flags14;
+        state_flags = record->flags14;
         update_mode = 3;
         if (!(state_flags & 0x4000)) {
             status_page = (u8 *)(state_flags & 0x2000);
@@ -1218,8 +1185,8 @@ scan_slots:
             }
         }
     }
-    if (!(((EntityRec *)record)->flags14 & 0x20000000)) {
-        decrement_monster_entry_count((*((u8 *)&((EntityRec *)record)->unk_10 + 3)), update_mode);
+    if (!(record->flags14 & 0x20000000)) {
+        decrement_monster_entry_count(record->species, update_mode);
     }
     return entry;
 }

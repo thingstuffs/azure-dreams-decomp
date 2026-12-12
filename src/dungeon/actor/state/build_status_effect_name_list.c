@@ -6,10 +6,10 @@
 /* Build the status-effect name list for the actor's status flag word, comma-separated; returns the fallback when no flag is set. */
 void *build_status_effect_name_list(ActorRecord *actor, void *fallback)
 {
-    void *text;
+    u8 *text;
     s32 count;
-    void *result;
-    void *saved_fallback;
+    u8 *result;
+    u8 *saved_fallback;
     count = 0;
     saved_fallback = fallback;
     text = expand_text_control_codes(ability_list_heading_text, fallback);

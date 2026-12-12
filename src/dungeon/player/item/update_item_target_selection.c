@@ -37,9 +37,9 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
     case ITEM_TARGET_RESTORE_INPUT:
         selected_item_record_alias.request = 0;
         if (context->flags1C & 0x100000) {
-            state->actor.unk_8C.address = handle_carrying_player_input;
+            state->actor.unk_8C.handler = handle_carrying_player_input;
         } else {
-            state->actor.unk_8C.address = handle_player_input;
+            state->actor.unk_8C.handler = handle_player_input;
         }
         break;
     }

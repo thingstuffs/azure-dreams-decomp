@@ -21,18 +21,18 @@ extern s16 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082
 
 /* Services pending redraw flags, then draws map markers for nearby monsters, dropped items, and large map entries. */
 void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
-    u8 colour[4];
+    SpriteColor colour;
     ActorRecord *head;
-    u8 *entry;
+    ActorRecord *entry;
     long playerAndIndex;
-    u8 *player;
+    SpriteFrameState *player;
     GameWork *system;
     DungeonItemPosition *mapEntry;
     DungeonFloorMarker *objectEntry;
     DungeonItemEntry *info;
     DungeonFloorObjectPosition *position;
     s32 brightness;
-    u8 *firstColour;
+    SpriteColor *firstColour;
     void *firstContext;
     s32 distance;
 
@@ -61,34 +61,34 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     }
 
     brightness = (rsin(system->frame_counter << 8) >> 6) + 0x80;
-    firstColour = colour;
+    firstColour = &colour;
     if (brightness >= 0x100) {
         brightness = 0xff;
     }
     firstContext = ordering_table;
-    player = (u8 *)&reference_tile_object;
-    colour[3] = 0x68;
-    colour[2] = 0;
-    colour[1] = brightness;
-    colour[0] = brightness;
-    append_map_dot_tile(player[0x24], player[0x25], firstColour, firstContext);
+    player = &reference_tile_object;
+    colour.c.code = 0x68;
+    colour.c.b = 0;
+    colour.c.g = brightness;
+    colour.c.r = brightness;
+    append_map_dot_tile(player->tile_x, player->tile_y, firstColour, firstContext);
 
     entry = NODE_BODY(head->next_actor_header);
-    colour[1] = 0;
+    colour.c.g = 0;
     if (entry != head) {
-        for (; entry != head; entry = *(u8 **)(entry + 0x5c) + 0x20) {
+        for (; entry != head; entry = NODE_BODY(entry->next_actor_header)) {
             union { s32 value; } entryFlag = {0};
             union { s32 value; } entryType = {0};
             union { long value; } markerKind = {0};
             union { long value; } kind = {0};
-            union { u8 * value; } object = {0};
-            if (*(s8 *)(entry + 0x13) > 0) {
-                object.value = *(u8 * *)&((ObjectNodeHeader *)(entry - 0x20))->sprite;
+            union { SpriteFrameState *value; } object = {0};
+            if ((s8)entry->species > 0) {
+                object.value = NODE_HEADER(entry)->sprite;
                 if (!(dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
-                    if (*(s8 *)(object.value + 0x26) < 0 ||
-                        *(s8 *)(object.value + 0x26) != reference_tile_object.room_index) {
-                        distance = get_tile_chebyshev_distance(object.value,
-                                                 (u8 *)&reference_tile_object);
+                    if (object.value->room_index < 0 ||
+                        object.value->room_index != reference_tile_object.room_index) {
+                        distance = get_tile_chebyshev_distance((Rec_D_80082E80 *)object.value,
+                                                 (Rec_D_80082E80 *)&reference_tile_object);
                         if ((s16)distance >= 4) {
                             continue;
                         }
@@ -96,14 +96,14 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                 }
 
                 kind.value = 0;
-                if ((entryType.value = entry[0x13]) == MONSTER_MANOEVA) {
-                    if ((entryFlag.value = entry[0xad]) != 0) {
+                if ((entryType.value = entry->species) == MONSTER_MANOEVA) {
+                    if ((entryFlag.value = (u8)entry->unk_AC.parts.action_marker) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;
                     }
-                } else if ((entryType.value = entry[0x13]) != MONSTER_STEALTH ||
-                           (*(s16 *)(entry + 0xa6)) == 0 ||
+                } else if ((entryType.value = entry->species) != MONSTER_STEALTH ||
+                           ((s16 *)&entry->unk_A4.value)[1] == 0 ||
                            (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     kind.value = 1;
                 }
@@ -111,13 +111,13 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                 markerKind.value = kind.value;
                 if (markerKind.value != 0) {
                     if (markerKind.value == 2) {
-                        colour[2] = brightness;
-                        colour[0] = 0;
+                        colour.c.b = brightness;
+                        colour.c.r = 0;
                     }
-                    append_map_dot_tile(object.value[0x24], object.value[0x25], colour, ordering_table);
+                    append_map_dot_tile(object.value->tile_x, object.value->tile_y, &colour, ordering_table);
                     if (markerKind.value == 2) {
-                        colour[2] = 0;
-                        colour[0] = brightness;
+                        colour.c.b = 0;
+                        colour.c.r = brightness;
                     }
                 }
             }
@@ -126,15 +126,15 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     playerAndIndex = 0;
     mapEntry = dungeon_ground_item_positions;
     info = dungeon_ground_items;
-    colour[2] = brightness;
-    colour[0] = 0;
+    colour.c.b = brightness;
+    colour.c.r = 0;
     do {
         if (info[playerAndIndex].kind != 0) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
                 get_packed_tile_height(mapEntry[playerAndIndex].x,
                               mapEntry[playerAndIndex].y)) {
                 append_map_dot_tile(mapEntry[playerAndIndex].x,
-                              mapEntry[playerAndIndex].y, colour, ordering_table);
+                              mapEntry[playerAndIndex].y, &colour, ordering_table);
             }
         }
         playerAndIndex++;
@@ -142,23 +142,23 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 
     playerAndIndex = 0;
     objectEntry = dungeon_floor_marker_entries;
-    colour[2] = 0;
-    colour[1] = brightness;
+    colour.c.b = 0;
+    colour.c.g = brightness;
     for (; playerAndIndex < 4 && objectEntry[playerAndIndex].kind == 2; playerAndIndex++) {
         if ((dungeon_floor_flags & FLOOR_ELEVATOR_VISIBLE) ||
             get_packed_tile_height(objectEntry[playerAndIndex].x,
                           objectEntry[playerAndIndex].y)) {
             append_map_dot_tile((u16)objectEntry[playerAndIndex].x,
-                          (u16)objectEntry[playerAndIndex].y, colour, ordering_table);
+                          (u16)objectEntry[playerAndIndex].y, &colour, ordering_table);
         }
     }
 
     playerAndIndex = 0;
     position = dungeon_floor_object_positions;
     info = floor_objects;
-    colour[1] = 0x20;
-    colour[2] = brightness;
-    colour[0] = brightness;
+    colour.c.g = 0x20;
+    colour.c.b = brightness;
+    colour.c.r = brightness;
     do {
         if (info[playerAndIndex].kind != 0 &&
             info[playerAndIndex].subtype != 0 &&
@@ -168,7 +168,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                  get_packed_tile_height(position[playerAndIndex].x,
                                position[playerAndIndex].y))) {
                 append_map_dot_tile(position[playerAndIndex].x,
-                              position[playerAndIndex].y, colour, ordering_table);
+                              position[playerAndIndex].y, &colour, ordering_table);
             }
         }
         playerAndIndex++;

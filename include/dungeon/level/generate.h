@@ -8,6 +8,8 @@
 #include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
+#include "shared/game_state.h"
+#include "dungeon/level/monster_spawn.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/dir_step.h"
@@ -15,7 +17,7 @@
 #include "shared/sound_stream_resource.h"
 #include "shared/entity_objects.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_D_80082E80.h"
+#include "slus/gpu_scratch_data.h"
 #include "shared/record_ptrs.h"
 #include "sdk/bzero.h"
 #include "sdk/libc.h"
@@ -26,30 +28,12 @@
 #include "shared/dungeon_image_buffer.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 typedef struct {
-    s32 seed;
-    u16 flags;
-    s16 field6;
-    s16 field8;
-    s16 fieldA;
-    u8 padC[4];
-    s8 field10;
-    s8 field11;
-} floor_generate_isolated_80285A70_State13710;
-typedef struct {
     u8 kind;
-    u8 arg;
+    u8 layout;
     u8 track;
     u8 table_index;
     u8 special;
-} floor_generate_isolated_80285A70_TrackRecord;
-typedef struct {
-    u8 pad0000[0x296C];
-    u32 flags;
-} floor_generate_isolated_80285A70_Page800E;
-typedef struct floor_generate_isolated_80285E80_DungeonRecord80285E80 {
-    u8 value;
-    u8 level;
-} floor_generate_isolated_80285E80_DungeonRecord80285E80;
+} FloorTrackConfiguration;
 typedef struct floor_generate_isolated_80285E80_Packed16_80285E80 {
     s32 w0;
     s32 w4;
@@ -66,34 +50,22 @@ typedef struct DungeonRoomLink {
     u8 from_room;
     u8 to_room;
 } DungeonRoomLink;
-typedef struct {
+/* Both corridor passes use the endpoints selected from the room edges. */
+typedef struct CorridorEndpoint {
     s16 x;
     s16 y;
-    s16 unk4;
+    u8 pad_04[2];
     s16 dir;
-} floor_generate_isolated_80287C4C_Pos;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 unk4;
-    s16 dir;
-} floor_generate_isolated_8028906C_Pos;
+} CorridorEndpoint;
 typedef u32 CoordPair __attribute__((aligned(2)));
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 unk4;
-    s16 dir;
-} floor_generate_isolated_802895E4_Pos;
-typedef struct {
-    u8 pad0[12];
-    u8 *entries;
-    u8 pad10[4];
-} floor_generate_isolated_8028A0F4_DungeonGroup;
-typedef struct {
-    u8 unused[0x146E];
-    s16 level;
-} floor_generate_isolated_8028A5D8_DungeonPage;
+
+/* A floor layout begins with two shifts. Each room rectangle is followed by
+ * a variable-length entry list. A zero width ends the rectangle sequence. */
+typedef struct FloorLayoutHeader {
+    u16 shift_x;
+    u16 shift_y;
+} FloorLayoutHeader;
+
 #define M2C_SYNC() 0
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
@@ -110,7 +82,7 @@ extern void apply_state_index_tile_masks(void);
 extern void bind_view_triplet_source(void *state);
 extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 extern void file_load_com();
-extern floor_generate_isolated_80285A70_TrackRecord floor_track_configuration_records[];
+extern FloorTrackConfiguration floor_track_configuration_records[];
 extern s32 floor_track_resource_descriptors[];
 extern u8 floor_generation_track_variant;
 extern s32 floor_variant_resource_descriptors[];
@@ -143,7 +115,6 @@ extern u16 generation_unflagged_room_count;
 extern u8 generation_search_forward_limit;
 extern s8 generation_search_turn_offsets[];
 extern void save_or_restore_random_seed(s32);
-extern floor_generate_isolated_8028A0F4_DungeonGroup item_category_groups[];
 extern u8 D_800E3549[];
 extern s32 generation_special_feature_placed;
 extern u8 resident_globals_page[];
@@ -178,9 +149,9 @@ void reset_generation_link_scratch(void);
 s16 search_outward_for_eligible_tile(u16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, s32 search_arg, s32 radius,
                   s32 filter_arg);
 s32 has_generation_link_within_pair(s16 value_a, s16 value_b);
-s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, u8 *room_marks);
-s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *start, floor_generate_isolated_8028906C_Pos *dest, s16 rnd, s16 *outX, s16 *outY);
-s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *start, floor_generate_isolated_802895E4_Pos *dest, s16 rnd, s16 *out_x, s16 *out_y,
+s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks);
+s32 choose_next_step_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *outX, s16 *outY);
+s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *out_x, s16 *out_y,
                   UFixed1616 *walker, s32 *cost);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
@@ -198,8 +169,6 @@ void retreat_generation_step_pair(DungeonGenerationCell *step_state, s32 update_
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);
 void update_active_area_tiles(void);
 extern u8 scene_geometry[];
-extern u8 gpu_scratch_buffer_base[];
-extern u8 gpu_scratch_write_pointer[];
 extern u8 floor_species_pool[];
 extern s16 generation_room_link_count[];
 extern DungeonRoomLink generation_room_link_pairs[];

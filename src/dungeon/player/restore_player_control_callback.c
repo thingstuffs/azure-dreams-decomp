@@ -16,7 +16,7 @@ void restore_player_control_callback(void *target_data, void *source) {
         s32 type_match;
         type_match = get_entity_effect_value(source_actor, STATUS_FROG) << 16;
         if (type_match != 0) {
-            target->unk_8C.address = update_actor_commands_and_facing;
+            target->unk_8C.handler = update_actor_commands_and_facing;
         } else {
 
             {
@@ -24,7 +24,7 @@ void restore_player_control_callback(void *target_data, void *source) {
                 source_flags = source_actor->flags1C;
                 source_flags &= 0x100000;
                 if (source_flags != 0) {
-                    target->unk_8C.address = handle_carrying_player_input;
+                    target->unk_8C.handler = handle_carrying_player_input;
                 } else {
 
                     {

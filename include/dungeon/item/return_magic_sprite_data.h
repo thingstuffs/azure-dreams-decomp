@@ -4,6 +4,8 @@
 #include "common.h"
 
 struct ObjectNodeHeader;
+struct ActorRecord;
+extern struct ActorRecord *return_magic_effect_object;
 extern struct ObjectNodeHeader *return_magic_fade_object;
 
 /* Sprite source installed by the return magic actor effects. */

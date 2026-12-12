@@ -83,7 +83,7 @@ s32 check_entity_flag_20000000(struct ActorRecord *entity);
 ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit);
 void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *context);
 s32 find_matching_initial_stat_slot(u8 *record);
-s32 find_slot_by_definition_kind(u8 *slots, u8 kind);
+s32 find_slot_by_definition_kind(ActorRecord *actor, u8 kind);
 s32 find_familiar_slot_index(struct DungeonSlot *targetSlot);
 void finish_actor_parent_motion(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 has_paralysis_protection(ActorRecord *entity);
@@ -126,7 +126,8 @@ void fade_counted_actor_to_removal(ActorRecord *actor, ObjectPosition *position,
 
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused);
 
-s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, SpriteFrameState *initial_params);
+struct QuadBatch;
+s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPosition *initial_position, SpriteFrameState *initial_params);
 
 s16 get_shield_defense_bonus(ActorRecord *entity);
 

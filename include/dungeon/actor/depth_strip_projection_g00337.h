@@ -7,85 +7,35 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "sdk/libgte.h"
 
-typedef struct Arg0_800AFBFC {
-    char pad0[6];
-    u8 value;
-} Arg0_800AFBFC;
+#include "dungeon/actor/phase_body.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
+#include "shared/vector.h"
+#include "sdk/libgte_matrix.h"
 
-typedef struct Arg2_800AFBFC {
-    char pad0[8];
-    void *temp;
-    char padc[3];
-    u8 byte;
-    char pade[4];
-    u16 flags;
-} Arg2_800AFBFC;
-
-typedef struct ScratchHeader_800AFBFC {
-    u8 pad0[0x20];
-    void *state_data;
-    u8 pad24[0xf4];
-    void *segment_data;
-} ScratchHeader_800AFBFC;
-
-typedef struct S_800AFFB4_0 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} S_800AFFB4_0;
-
-/* arg0 in project_depth_strips_and_quads */
-typedef struct S_800AFFB4_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    u8 pad_18[0x8];
-    s32 unk_20;
-    u8 pad_24[0x50];
-    u16 unk_74;
-    u8 pad_76[0x6];
-    u16 unk_7C;
-    u8 pad_7E[0x6];
-    u16 unk_84;
-    u8 pad_86[0x6];
-    u16 unk_8C;
-    u8 pad_8E[0x2];
-    s32 unk_90;
-    u8 pad_94[0x5C];
-    union {
-        struct { u16 v; } at00;
-        struct { s32 v; } at00u;
-        struct { s16 v; } at00p;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_F0;   /* overlapping accesses */
-    union {
-        struct { u16 v; } at00;
-        struct { s32 v; } at00u;
-        struct { s16 v; } at00p;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_F4;   /* overlapping accesses */
-    union {
-        struct { u16 v; } at00;
-        struct { s32 v; } at00u;
-        struct { s16 v; } at00p;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_F8;   /* overlapping accesses */
-    union {
-        struct { u16 v; } at00;
-        struct { s32 v; } at00u;
-        struct { s16 v; } at00p;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_FC;   /* overlapping accesses */
+/* The circular segment drawer fills the four vertices and hands this
+ * scratchpad block to the strip projector on each step. */
+typedef struct DepthStripScratch {
+    u8 pad_00[8];
+    s32 texture_u;
+    s32 texture_v;
+    s32 right;
+    s32 bottom;
+    u8 pad_18[8];
+    u32 *order_tags;
+    u8 pad_24[0x4C];
+    SVECTOR vertices[4];
+    s32 depth_step;
+    s32 projection_94;
+    u8 pad_98[0x28];
+    s32 projection_C0;
+    u8 pad_C4[0x2C];
+    ScreenPoint16 screen[4];
     u8 pad_100[0x18];
-    s32 unk_118;
-} S_800AFFB4_1;
+    SpritePartCommand *parts;
+} DepthStripScratch;
 
-/* arg2 in project_depth_strips_and_quads */
+/* Geometry and colors of the two adjacent textured quads. */
 typedef struct S_800AFFB4_2_pre {
     s8 unk_00;
     s8 unk_01;
@@ -163,28 +113,12 @@ typedef struct StripQuad {
     union { s16 half; struct { u8 u; u8 v; } b; } uv3;   /* accessed as both */
 } StripQuad;
 
-/* one 0x34-byte quad of the strip packet */
-typedef struct S_800AFFB4_3 {
-    s16 unk_00;
-    u16 unk_02;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 unk_07;
-    u8 pad_08[0x4];
-} S_800AFFB4_3;
-
-/* texture entry data, 4 bytes into a TwelveByteEntry */
-typedef struct TwelveByteEntry {
-    u8 bytes[12];
-} TwelveByteEntry;
-
 extern s32 func_80065610();
 extern void AddPrim();
 void SetPolyGT4(void *);
 
 /* Functions defined in this translation unit. */
-s32 process_circular_segments(Arg0_800AFBFC *shape, struct ObjectPosition *unused, Arg2_800AFBFC *segment);
-u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB4_1 *render_data_in, u8 *packet_buffer, s16 texture_arg);
+s32 process_circular_segments(ObjectPhaseBody *shape, struct ObjectPosition *unused, SpriteFrameState *segment);
+u8 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused, DepthStripScratch *scratch, u8 *packet_buffer, s16 texture_arg);
 
 #endif

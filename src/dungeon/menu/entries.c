@@ -186,7 +186,7 @@ s32 pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count
     s32 copied_count;
     register s32 write_ptr;
     s32 copy_count;
-    ovl_1831cd8_81812008_Entry19 *entries;
+    TextRecord *entries;
 
     entry_index = position;
     entry_index /= 72;
@@ -201,7 +201,7 @@ s32 pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count
         entry_index = find_menu_entry_occurrence(held_entry_set, start_entry);
         copied_count = 0;
         if (copy_count > 0) {
-            entries = (ovl_1831cd8_81812008_Entry19 *)GAME_STATE->text_records;
+            entries = GAME_STATE->text_records;
             write_ptr = buffer;
             do {
                 strncpy(write_ptr,
@@ -383,7 +383,7 @@ void handle_menu_grid_input(MenuProgressState *menu) {
         dispatch_menu_state_update(&menu->resource.kind, menu->mode,
                       (menu->cell_index / 72) * 72, menu->resource_argument);
         write_text_and_advance_selection(get_second_work_value(menu->parent),
-                      (u8 *)menu->resource.names + ((menu->cell_index % 72) * 2));
+                      (char *)menu->resource.names + ((menu->cell_index % 72) * 2));
         if (menu->mode == 1 ||
             has_available_object(menu->parent_body->children[ITEM_VIEW_SELECTION]) != 0) {
             reset_menu_countdown_object(menu);
@@ -608,7 +608,7 @@ void position_scaled_entries(MenuPanelParts *parts, s32 scale_numerator, s32 sca
 }
 
 /* Loads row text resources as their objects enter the display range and retires them when they leave. */
-void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names)
+void refresh_menu_entry_resources(MenuPanelParts *parts, char *resource_names)
 {
     MenuRowName name_buffer;
     s32 name_offset;
@@ -626,7 +626,7 @@ void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names)
 
         if (row_y >= 0x79) {
             if (entry->handler == 0) {
-                strncat(&name_buffer, (u8 *)resource_names + name_offset, 0x12);
+                strncat(&name_buffer, resource_names + name_offset, 0x12);
                 (*entry_slot)->handler = func_8004DC14((char *)&name_buffer, 1);
             }
         } else if (entry->handler != 0) {
@@ -746,7 +746,7 @@ S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes) { return build_reverse_in
  * returning the command list.
  */
 void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode) {
-    copy_menu_record_template((ovl_1831cd8_81813774_UnalignedBlock12 *)object->lines);
+    copy_menu_record_template((PackedMenuLine *)object->lines);
     if (mode == 1) {
         object->lines[0].x = -0x31;
         object->lines[1].x = -0x31;
@@ -757,31 +757,32 @@ void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode) {
 }
 
 /* Copies default header records, links their buffers, and sets menu position and display fields. */
-void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b) {
+void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, MenuDisplayBlock *block, MenuFadeTransform *fade) {
     MenuDisplayBlock *defaults_a = &display_block_defaults;
     DisplayPositionWords *defaults_b = &display_vector_defaults;
+    DisplayPositionWords *words = (DisplayPositionWords *)fade;
     s32 *first_word;
 
-    record_a->unk0 = defaults_a->words[0];
+    block->words[0] = defaults_a->words[0];
     first_word = &defaults_b->unk0;
-    record_a->unk4 = defaults_a->words[1];
-    record_a->unk8 = defaults_a->words[2];
-    record_a->unkC = defaults_a->words[3];
+    block->words[1] = defaults_a->words[1];
+    block->words[2] = defaults_a->words[2];
+    block->words[3] = defaults_a->words[3];
 
-    ((ovl_1831cd8_81813050_Template1 *)record_b)->unk0 = *first_word;
-    ((ovl_1831cd8_81813050_Template1 *)record_b)->unk4 = defaults_b->unk4;
-    record_b->unk8 = defaults_b->unk8;
+    words->unk0 = *first_word;
+    words->unk4 = defaults_b->unk4;
+    words->unk8 = defaults_b->unk8;
 
-    header->unk4 = (ovl_1831cd8_81813050_Record0 *)record_a;
-    header->fade = record_b;
+    header->block = block;
+    header->fade = fade;
     header->unk0 = 0;
 
-    header->unk4->unk8 = -0x58;
-    header->unk4->unkA = -0x40;
-    header->unk4->unkC = 0x200;
+    header->block->fields.x = -0x58;
+    header->block->fields.y = -0x40;
+    header->block->fields.depth = 0x200;
     header->fade->fade_value = 0x400;
     header->fade->unk6 = -0x50;
-    header->unk4->unkF = 4;
+    header->block->fields.mode = 4;
 }
 
 /* Assigns panel widgets, initializes the progress bar, and positions eight text rows. */
@@ -822,11 +823,10 @@ void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts)
  * Stores the parent node and body, sets the fade limit and clears the count. Installs the
  * value-fade callback.
  */
-void initialize_menu_record_range(MenuProgressState *progress, s32 range_start, s32 value) {
-    progress->parent = (ObjectNodeHeader *)(unsigned long)range_start;
-    range_start += sizeof(ObjectNodeHeader);
+void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader *parent, s32 value) {
+    progress->parent = parent;
+    progress->parent_body = NODE_BODY(parent);
     progress->maximum = 4;
-    progress->parent_body = (ItemViewBody *)(unsigned long)range_start;
     progress->initial_resource_kind = value;
     progress->current = 0;
     NODE_HEADER(progress)->update_callback = (void *)advance_menu_value_fade;
@@ -837,9 +837,9 @@ void initialize_menu_record_range(MenuProgressState *progress, s32 range_start, 
  * panel rows through the linked entry pointer.
  */
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind) {
-    initialize_menu_record_range(panel, (s32)(unsigned long)parent, initial_resource_kind);
+    initialize_menu_record_range(panel, parent, initial_resource_kind);
     initialize_menu_header_records(panel, &panel->display_binding,
-        (ovl_1831cd8_81813050_Template0 *)((u8 *)panel + 0x50), &panel->fade_storage);
+        &panel->display_block, &panel->fade_storage);
     initialize_menu_panel_rows(panel, panel->entries);
 }
 
@@ -869,10 +869,10 @@ s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param)
 }
 
 /* Resets menu selection, builds its entry links, clears row resources, and installs the update callback. */
-void initialize_menu_object_state(s32 object_addr, s32 initial_value) {
+void initialize_menu_object_state(ObjectNodeHeader *node, s32 initial_value) {
     MenuProgressState *state;
 
-    state = (MenuProgressState *)(unsigned long)(object_addr + 0x20);
+    state = NODE_BODY(node);
     state->mode = 0;
     state->display_binding.fade->fade_value = 0;
     state->resource.kind = initial_value;
@@ -881,15 +881,15 @@ void initialize_menu_object_state(s32 object_addr, s32 initial_value) {
     initialize_menu_record_for_mode(state->commands, state->mode);
     state->linked_parts = link_menu_record_nodes((S_800491F4 **)state->entries);
     clear_menu_value_objects(state->entries);
-    mark_menu_object_ready(object_addr);
+    mark_menu_object_ready(node);
     NODE_HEADER(state)->update_callback = (void *)dispatch_menu_update_callback;
 }
 
 /* Initializes menu mode 1, builds its entry links, clears row resources, and installs the update callback. */
-void install_menu_object_handler(s32 object_addr) {
+void install_menu_object_handler(ObjectNodeHeader *node) {
     MenuProgressState *object_state;
 
-    object_state = (MenuProgressState *)(unsigned long)(object_addr + 0x20);
+    object_state = NODE_BODY(node);
     object_state->mode = 1;
     object_state->display_binding.fade->fade_value = 0;
     object_state->cell_index = 0;
@@ -900,7 +900,7 @@ void install_menu_object_handler(s32 object_addr) {
     initialize_menu_record_for_mode(object_state->commands, object_state->mode);
     object_state->linked_parts = link_menu_record_nodes((S_800491F4 **)object_state->entries);
     clear_menu_value_objects(object_state->entries);
-    mark_menu_object_ready(object_addr);
+    mark_menu_object_ready(node);
     NODE_HEADER(object_state)->update_callback = (void *)dispatch_menu_update_callback;
 }
 
@@ -915,7 +915,7 @@ void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
     if (obj != 0) {
         sub = NODE_BODY(obj);
         if (allocate_menu_object_buffers(sub, 15) != 0) {
-            obj->sprite = (struct SpriteFrameState *)((u8 *)obj + 0x98);
+            obj->sprite = (struct SpriteFrameState *)&sub->progress.display_binding;
             sub->progress.linked_parts = build_menu_entry_chain((S_800491F4 **)sub->progress.entries);
             initialize_menu_object_from_data(&sub->progress, parent, descriptor_value);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
@@ -967,63 +967,66 @@ void retire_menu_object(ObjectNodeHeader *header)
 
 /* Clear the panel state and hide its cursor and decoration. */
 void clear_menu_embedded_state(ObjectNodeHeader *node) {
-    ovl_1831cd8_81813620_S_80028620_0 *state;
+    MenuProgressState *state;
 
     state = NODE_BODY(node);
-    state->unk_20 = 0;
-    clear_menu_state_values(state->unk_88);
+    state->enabled = 0;
+    clear_menu_state_values(state->entries);
 }
 
 /* Sets the menu ready flag to one. */
-void mark_menu_object_ready(ovl_1831cd8_81813648_ReadyState *state) { state->ready = 1; }
+void mark_menu_object_ready(ObjectNodeHeader *node) {
+    MenuProgressState *state = NODE_BODY(node);
+    state->enabled = 1;
+}
 
 /* Writes four 12-byte packets from two templates and the supplied coordinates, including offset copies. */
-void *build_menu_draw_packets(void *packet, void *coords) {
+ColorCommand *build_menu_draw_packets(ColorCommand *packet, void *coords) {
     u32 packet_type;
     u8 *coord_bytes = coords;
 
-    *(u32 *)((u8 *)packet + 4) = menu_line_dark_color;
-    *((u8 *)packet + 1) = 0x48;
-    *((u8 *)packet + 2) = coord_bytes[0];
-    *((u8 *)packet + 3) = coord_bytes[2];
-    *((u8 *)packet + 0xA) = coord_bytes[4];
-    *((u8 *)packet + 0xB) = coord_bytes[6];
+    packet->color = menu_line_dark_color;
+    packet->code = 0x48;
+    packet->x = coord_bytes[0];
+    packet->y = coord_bytes[2];
+    packet->width = coord_bytes[4];
+    packet->height = coord_bytes[6];
 
-    packet = (u8 *)packet + 0xC;
+    packet++;
 
-    *(u32 *)((u8 *)packet + 4) = menu_line_dark_color;
-    *((u8 *)packet + 1) = 0x48;
-    *((u8 *)packet + 2) = coord_bytes[0];
-    *((u8 *)packet + 3) = coord_bytes[2];
-    *((u8 *)packet + 0xA) = coord_bytes[4] + 1;
-    *((u8 *)packet + 0xB) = coord_bytes[6] + 1;
+    packet->color = menu_line_dark_color;
+    packet->code = 0x48;
+    packet->x = coord_bytes[0];
+    packet->y = coord_bytes[2];
+    packet->width = coord_bytes[4] + 1;
+    packet->height = coord_bytes[6] + 1;
 
-    packet = (u8 *)packet + 0xC;
+    packet++;
 
-    *(u32 *)((u8 *)packet + 4) = menu_line_light_color;
-    *((u8 *)packet + 1) = 0x48;
-    *((u8 *)packet + 2) = coord_bytes[0];
-    *((u8 *)packet + 3) = coord_bytes[2];
-    *((u8 *)packet + 0xA) = coord_bytes[4];
-    *((u8 *)packet + 0xB) = coord_bytes[6];
+    packet->color = menu_line_light_color;
+    packet->code = 0x48;
+    packet->x = coord_bytes[0];
+    packet->y = coord_bytes[2];
+    packet->width = coord_bytes[4];
+    packet->height = coord_bytes[6];
     packet_type = 3;
-    *((u8 *)packet + 0) = packet_type;
+    packet->flags = packet_type;
 
-    packet = (u8 *)packet + 0xC;
+    packet++;
 
-    *(u32 *)((u8 *)packet + 4) = menu_line_light_color;
-    *((u8 *)packet + 1) = 0x48;
-    *((u8 *)packet + 2) = coord_bytes[0];
-    *((u8 *)packet + 3) = coord_bytes[2];
-    *((u8 *)packet + 0xA) = coord_bytes[4] + 1;
-    *((u8 *)packet + 0xB) = coord_bytes[6] + 1;
-    *((u8 *)packet + 0) = packet_type;
+    packet->color = menu_line_light_color;
+    packet->code = 0x48;
+    packet->x = coord_bytes[0];
+    packet->y = coord_bytes[2];
+    packet->width = coord_bytes[4] + 1;
+    packet->height = coord_bytes[6] + 1;
+    packet->flags = packet_type;
     return packet;
 }
 
-/* Copies both unaligned chunks of menu_record_template to the destination and returns it. */
-ovl_1831cd8_81813774_UnalignedBlock12 *copy_menu_record_template(ovl_1831cd8_81813774_UnalignedBlock12 *dest) {
-    dest[0] = menu_record_template.chunks[0];
-    dest[1] = menu_record_template.chunks[1];
+/* Copies the two line commands and returns their destination. */
+PackedMenuLine *copy_menu_record_template(PackedMenuLine *dest) {
+    dest[0] = menu_record_template.lines[0];
+    dest[1] = menu_record_template.lines[1];
     return dest;
 }

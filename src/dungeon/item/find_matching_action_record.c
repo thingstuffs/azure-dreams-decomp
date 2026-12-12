@@ -3,13 +3,8 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 payload;
-    u8 action;
-} ActionLogEntry;
-
 /* Scan backward through special entry kinds for a matching kind and flag bit. */
-void *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
+ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
     s32 entry_index;
     s32 kind_group;
     s32 group_70;

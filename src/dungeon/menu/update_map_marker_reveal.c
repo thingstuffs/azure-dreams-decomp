@@ -8,17 +8,11 @@
 #include "engine/node.h"
 #include "dungeon/system.h"
 
-typedef struct {
-    s32 first;
-    u8 pad04[0x2968];
-    s32 last;
-} E296C;
-
 /* Interpolate target values after a delay, then reduce its counter to zero and update flags. */
 void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused, SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 target_counter;
-    E296C *global_state;
+    s32 *global_state;
     s32 *status_flags;
     s32 prior_flags;
     s32 state_flags;
@@ -54,17 +48,17 @@ void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused
         ticks_left = state->ticks_left - 1;
         state->ticks_left = ticks_left;
         if ((s16)ticks_left <= 0) {
-            global_state = ((E296C *)&dungeon_floor_flags);
-            prior_flags = global_state->first;
+            global_state = &dungeon_floor_flags;
+            prior_flags = *global_state;
             state_flags = state->floor_flags;
             merged_flags = prior_flags | state_flags;
-            global_state->first = merged_flags;
+            *global_state = merged_flags;
             *(u16 *)((u8 *)state - 2) |= 0x8000;
             status_flags = ((s32 *)(&object_flag_block));
             status_flags[0] |= 0x8000;
             if (state->mode == 0) {
                 cleared_flags = merged_flags & 0xFFFBFFFF;
-                global_state->first = cleared_flags;
+                *global_state = cleared_flags;
             }
         }
     }

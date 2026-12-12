@@ -1,3 +1,4 @@
+#include "dungeon/player/actor_sprite_sources.h"
 #include "shared/actor_status_ids.h"
 #include "slus.h"
 #include "common.h"
@@ -13,7 +14,6 @@
 #include "engine/entity.h"
 
 
-extern void *actor_default_frames[8];
 
 /* Refresh the directional sprite and advance the actor state when sprite flags are set. */
 void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -49,6 +49,6 @@ void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, Sprit
         }
 
         state->action_timer = 8;
-        state->unk_8C.address = update_actor_commands_and_facing;
+        state->unk_8C.handler = update_actor_commands_and_facing;
     }
 }

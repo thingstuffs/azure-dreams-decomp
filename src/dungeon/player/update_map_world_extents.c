@@ -71,19 +71,19 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         {
             s32 base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
             s32 signed_angle = actor->facing;
-            s32 angle_or_sprite;
+            s32 angle;
             s32 next_angle;
 
                            /* Pin: removal changes the callee-saved set / frame layout. */
-            angle_or_sprite = ((u16)actor->facing);
+            angle = ((u16)actor->facing);
             if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
-                angle_or_sprite = (s32)sprite;
+                SpriteFrameState *anim_sprite = sprite;
                 {
                     u8 *anim_table = player_carry_frames;   /* Pin: removal changes the instruction count (a copy retail keeps is dropped or added). */
 
-                    ((SpriteAnimationTableView *)((void *)angle_or_sprite))->frame_table = anim_table;
+                    anim_sprite->frameTable = anim_table;
                     set_sprite_animation_frame(
-                        (void *)angle_or_sprite,
+                        anim_sprite,
                         anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
                                 actor->facing + 0x100) >> 9) & 7],
                         0,
@@ -93,7 +93,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 }
             }
 
-            next_angle = angle_or_sprite + 0x200;
+            next_angle = angle + 0x200;
             actor->facing = next_angle;
         }
         return;
@@ -131,7 +131,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 effect->visibility = 2;
                 effect->source_sprite = sprite;
                 effect->target_position = target_position;
-                effect->item = (DungeonItemEntry *)((u8 *)body + 0x108);
+                effect->item = (DungeonItemEntry *)body->pad_108;
 
                 entity = body->pending_item_action;
                 if (entity != 0 && entity->kind == ITEM_KIND_BALL &&

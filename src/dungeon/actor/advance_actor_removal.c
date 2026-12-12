@@ -1,3 +1,5 @@
+#include "dungeon/player/familiar_record.h"
+#include "dungeon/actor/actor_page.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/object_flags.h"
 #include "shared/actor_status_ids.h"
@@ -11,69 +13,12 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player.h"
 #include "dungeon/item/message.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "engine/scene.h"
-
-typedef struct S_800AB778_22 {
-    u8 pad_00[0x110];
-    void * unk_110;
-} S_800AB778_22;   /* ((S_800AB778_19 *)page4)->unk_3D7C in advance_actor_removal */
-
-typedef struct S_800AB778_23 {
-    u8 pad_00[0x110];
-    void * unk_110;
-} S_800AB778_23;   /* ((S_800AB778_20 *)page16)->unk_3D7C in advance_actor_removal */
-
-
-
-
-
-
-typedef struct S_800AB778_6 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-    u8 pad_B0[0x20];
-    s32 unk_D0;
-} S_800AB778_6;
-
-
-typedef struct S_800AB778_8 {
-    u8 pad_00[0x3D7C];
-    void * unk_3D7C;
-} S_800AB778_8;   /* page4 in advance_actor_removal */
-
-typedef struct S_800AB778_9 {
-    u8 pad_00[0x110];
-    void * unk_110;
-} S_800AB778_9;   /* page_obj4 in advance_actor_removal */
-
-typedef struct S_800AB778_12 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-    u8 pad_B0[0x20];
-    s32 unk_D0;
-} S_800AB778_12;
-
-
-typedef struct S_800AB778_14 {
-    u8 pad_00[0x3D7C];
-    void * unk_3D7C;
-} S_800AB778_14;   /* page16 in advance_actor_removal */
-
-typedef struct S_800AB778_15 {
-    u8 pad_00[0x110];
-    void * unk_110;
-} S_800AB778_15;   /* page_obj16 in advance_actor_removal */
-
-typedef struct {
-    u8 pad00[0x13];
-    s8 field13;
-    u8 pad14[0x78];
-} D_800E3E48_Entry;
+#include "shared/game_state.h"
 
 s32 get_entity_class(ActorRecord *actor);
 struct DungeonItemEntry;
@@ -91,7 +36,6 @@ struct EntityLinkNode;
 extern M2C_UNK summoned_creature_removed_message;
 extern M2C_UNK egg_bomb_monster_removed_message;
 extern void *familiar_record_slots[];
-extern D_800E3E48_Entry familiar_record_storage[];
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
 s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor) {
@@ -114,14 +58,14 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     u8 effect_y;
     void **object_slot16;
     void **object_slot4;
-    S_800AB778_12 *actor_entry16;
-    S_800AB778_6 *actor_entry4;
+    FamiliarItemSlotView *actor_entry16;
+    FamiliarItemSlotView *actor_entry4;
     s16 template_index;
-    u32 template_base;
-    S_800AB778_8 *globals_page4;
-    S_800AB778_14 *globals_page16;
-    S_800AB778_9 *globals4;
-    S_800AB778_15 *globals16;
+    TownSlotSnapshot *template_base;
+    DungeonActorPage *globals_page4;
+    DungeonActorPage *globals_page16;
+    PlayerRecord *globals4;
+    PlayerRecord *globals16;
     s32 *update_flags;
     void *state4_owner;
     s32 effect_actor_flags;
@@ -231,20 +175,20 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
 
             actor_base4 = dungeon_actor_ring_anchor;
             actor_entry4 = (void *)((actor_slot4 * 4) + (unsigned long)actor_base4);
-            actor_entry4->unk_AC = 0;
-            actor_entry4->unk_D0 = 0;
+            actor_entry4->familiar = 0;
+            actor_entry4->item = 0;
         }
         globals_page4 = (void *)0x800E0000;
-        if (((S_800AB778_22 *)globals_page4->unk_3D7C)->unk_110 != NULL) {
+        if (globals_page4->player->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->species, 3);
             object_id4 =
-                ((DungeonItemEntry *)(((S_800AB778_22 *)globals_page4->unk_3D7C)->unk_110))->flags & 0x1F;
+                globals_page4->player->pending_item_action->flags & 0x1F;
             object_slot4 = &familiar_record_slots[object_id4];
             ((ActorRecord *)(*object_slot4))->species = 0;
-            familiar_record_storage[object_id4].field13 = 0;
-            globals4 = globals_page4->unk_3D7C;
+            familiar_record_storage[object_id4].species = 0;
+            globals4 = globals_page4->player;
             *object_slot4 = NULL;
-            clear_item_slot(globals4->unk_110);
+            clear_item_slot(globals4->pending_item_action);
         } else {
             decrement_monster_entry_count(actor->species, 2);
         }
@@ -288,11 +232,11 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         actor_type = actor->town_monster_slot;
         actor->unk_44 = 0;
         if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-            actor->species = ((Rec_D_80082E80 *)actor)->unk_A8;
+            actor->species = actor->unk_A8;
         }
-        template_base = 0x80010A80;
+        template_base = GAME_STATE->town_monsters;
         template_index = actor_type;
-        build_entity_slot_snapshot(&((u8 *)template_base)[template_index * 0x54], (struct S_800422DC_Other *)actor);
+        build_entity_slot_snapshot(&template_base[template_index], (struct S_800422DC_Other *)actor);
         decrement_monster_entry_count(actor->species, 3);
         actor_slot16 = find_linked_object_slot_index(actor);
         if (actor_slot16 >= 0) {
@@ -300,18 +244,18 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
 
             actor_base16 = dungeon_actor_ring_anchor;
             actor_entry16 = (void *)((actor_slot16 * 4) + (unsigned long)actor_base16);
-            actor_entry16->unk_AC = 0;
-            actor_entry16->unk_D0 = 0;
+            actor_entry16->familiar = 0;
+            actor_entry16->item = 0;
         }
         globals_page16 = (void *)0x800E0000;
         object_id16 =
-            ((DungeonItemEntry *)(((S_800AB778_23 *)globals_page16->unk_3D7C)->unk_110))->flags & 0x1F;
+            globals_page16->player->pending_item_action->flags & 0x1F;
         object_slot16 = &familiar_record_slots[object_id16];
         ((ActorRecord *)(*object_slot16))->species = 0;
-        familiar_record_storage[object_id16].field13 = 0;
-        globals16 = globals_page16->unk_3D7C;
+        familiar_record_storage[object_id16].species = 0;
+        globals16 = globals_page16->player;
         *object_slot16 = NULL;
-        clear_item_slot(globals16->unk_110);
+        clear_item_slot(globals16->pending_item_action);
         if ((get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;

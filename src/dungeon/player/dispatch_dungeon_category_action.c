@@ -59,7 +59,7 @@ s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mod
             result = get_item_slot_number(action);
             if (result != 0x15) {
                 if (result == 0x16) {
-                    *(*(s32 **)((u8 *)dungeon_actor_ring_anchor + 0xF0)) = 0;
+                    *(s32 *)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry = 0;
                 } else {
                     clear_player_linked_action_flags();
                 }

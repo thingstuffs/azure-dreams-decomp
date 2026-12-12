@@ -7,7 +7,16 @@
 #include "shared/sprite_frame_state.h"
 
 /* Four words copied from the previous dungeon turn status. */
-extern s32 previous_dungeon_activity_snapshot[4];
+typedef struct DungeonActivitySnapshot {
+    u32 activity_counts;
+    void *active_actor;
+    void *pending_display_owner;
+    s16 pending_trap_count;
+    s16 pad_0E;
+} DungeonActivitySnapshot;
+
+extern DungeonActivitySnapshot previous_dungeon_activity_snapshot;
+extern s32 familiar_turn_counters_alias[2];
 
 
 

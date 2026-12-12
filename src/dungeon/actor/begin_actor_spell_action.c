@@ -17,16 +17,6 @@ struct ObjectPosition;
 #include "dungeon/player/object.h"
 
 
-typedef struct S_800AAF00_2 {
-    u8 pad_00[0x98];
-    s32 unk_98;
-    u8 pad_9C[0xA];
-    u16 unk_A6;
-    u8 pad_A8[0x74];
-    void * unk_11C;
-} S_800AAF00_2;   /* D_800E3D7C in begin_actor_spell_action */
-
-
 struct ActorRecord;
 
 /* Updates the object action state and applies direction data to its target. */
@@ -50,7 +40,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
         if ((object->flags1C & ACTOR_PLAYER_SIDE) &&
             ((((s16)object->action_flags) & 0x3FFF) >= 5)) {
             special_action = 1;
-            if (((((S_800AAF00_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_98 & 0x3000) == 0x2000) &&
+            if (((*(s32 *)&dungeon_actor_ring_anchor->action_state_flags & 0x3000) == 0x2000) &&
                 ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 0)) {
                 dungeon_actor_ring_anchor->action_state_flags |= 0x1000;
                 dungeon_actor_ring_anchor->unk_A4.halves.high++;

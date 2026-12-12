@@ -16,7 +16,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 #include "shared/tile_object.h"
-#include "modules/dungeon_engine_entity_effects_fragment_c2fbc.h"
 #include "modules/dungeon_engine_entity_effects_abi_views.h"
 #include "modules/dungeon_engine_entity_effects_storage.h"
 

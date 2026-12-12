@@ -110,12 +110,11 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
                             break;
                         }
                         if (kind & 0xF0) {
-                            u32 next_offset = ((kind >> 4) * 3 * 8) + 24;
-                            primitive = (Primitive *)((u8 *)primitive + next_offset);
+                            primitive += (kind >> 4) + 1;
                             continue;
                         }
                     }
-                    primitive = (Primitive *)((u8 *)primitive + 24);
+                    primitive++;
                 }
             }
         }
@@ -129,7 +128,7 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
 }
 
 /* True unless the quad's corner angles are laid out so that one of its successive turns exceeds half a revolution. */
-s32 is_point_in_quad(S_800BCE7C_0 *poly) {
+s32 is_point_in_quad(Work *poly) {
     s32 delta_3;
     s32 angle_1;
     s32 delta_1;
@@ -140,14 +139,14 @@ s32 is_point_in_quad(S_800BCE7C_0 *poly) {
     s32 turn_2;
     s32 turn_3;
 
-    if (poly->unk_154.at00.v == 0) {
+    if (poly->p0.word == 0) {
         return 1;
     }
-    if (poly->unk_160.at00.v == 0) {
+    if (poly->p3.word == 0) {
         return 1;
     }
-    poly->turn.angles[0] = ratan2(poly->unk_154.at02.v, (s16) poly->unk_154.at00.v);
-    angle_1 = ratan2(poly->unk_160.at02.v, (s16) poly->unk_160.at00.v);
+    poly->turn.angles[0] = ratan2((s16)poly->p0.half.y, (s16) poly->p0.word);
+    angle_1 = ratan2((s16)poly->p3.half.y, (s16) poly->p3.word);
     poly->turn.angles[3] = angle_1;
     delta_1 = angle_1 - poly->turn.angles[0];
     turn_1 = (0x1000 - delta_1) & 0xFFF;
@@ -156,10 +155,10 @@ s32 is_point_in_quad(S_800BCE7C_0 *poly) {
     if (turn_1 >= 0x801) {
         return 0;
     }
-    if (poly->unk_15C.at00.v == 0) {
+    if (poly->p2.word == 0) {
         return 1;
     }
-    angle_2 = ratan2(poly->unk_15C.at02.v, (s16) poly->unk_15C.at00.v);
+    angle_2 = ratan2((s16)poly->p2.half.y, (s16) poly->p2.word);
     poly->turn.angles[2] = angle_2;
     delta_2 = angle_2 - poly->turn.angles[0];
     turn_2 = (poly->turn.angles[3] - delta_2) & 0xFFF;
@@ -168,10 +167,10 @@ s32 is_point_in_quad(S_800BCE7C_0 *poly) {
     if (turn_2 >= 0x801) {
         return 0;
     }
-    if (poly->unk_158.at00.v == 0) {
+    if (poly->p1.word == 0) {
         return 1;
     }
-    angle_3 = ratan2(poly->unk_158.at02.v, (s16) poly->unk_158.at00.v);
+    angle_3 = ratan2((s16)poly->p1.half.y, (s16) poly->p1.word);
     poly->turn.angles[1] = angle_3;
     delta_3 = (angle_3 - poly->turn.angles[0]) & 0xFFF;
     poly->turn.angles[1] = delta_3;

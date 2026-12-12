@@ -151,7 +151,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                                   actor->facing + 0x100) >> 9) & 7],
                 0, 1);
         }
-        move_state->unk_8C.address =handle_player_input;
+        move_state->unk_8C.handler = handle_player_input;
         return;
     }
     actor_flags = actor->flags1C | update_mask;

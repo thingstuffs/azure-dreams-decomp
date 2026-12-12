@@ -1,10 +1,10 @@
+#include "dungeon/item/category.h"
 /* Inventory action menu input, item text editing, and widget allocation and layout. */
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
 #include "dungeon/item/itemwin.h"
 #include "dungeon/menu/state.h"
-#include "records/Rec_func_80025D28_arg0.h"
 #include "shared/item_ids.h"
 #include "shared/item_menu.h"
 #include "shared/object_flags.h"
@@ -50,10 +50,11 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
     subobject = NODE_BODY(object->owner);
     if (category != ITEM_KIND_FAMILIAR) {
         if (subobject->fallback_text != 0) {
+            ItemRecord *records;
+
             free_item_data_slot(category, subobject->item_index);
-            item_category_groups[object->item_kind]
-            .records[subobject->item_index].value =
-                (s32)(unsigned long)subobject->fallback_text;
+            records = item_category_groups[object->item_kind].records;
+            records[subobject->item_index].data = subobject->fallback_text;
             return;
         }
     }
@@ -174,59 +175,57 @@ void set_item_window_entry_default_data(struct ItemMenuPart **parts) {
 
 /* Initializes five 12-byte sprite entries at 16-pixel intervals and marks the last entry as the
    terminator. */
-void *init_action_row_sprites(void *entryBuffer) {
+ColorCommand *init_action_row_sprites(ColorCommand *entries) {
     s32 entryIndex;
     s32 sharedEntryValue;
-    ovl_1830850_81810C6C_Entry *entries;
 
     entryIndex = 0;
-    entries = entryBuffer;
     do {
-        entries[entryIndex].f1 = 40;
+        entries[entryIndex].code = 40;
         sharedEntryValue = inventory_shared_entry_value;
-        entries[entryIndex].f3 = (entryIndex * 16) - 62;
-        entries[entryIndex].f2 = 2;
-        entries[entryIndex].f10 = 12;
-        entries[entryIndex].f11 = 12;
-        entries[entryIndex].f4 = sharedEntryValue;
+        entries[entryIndex].y = (entryIndex * 16) - 62;
+        entries[entryIndex].x = 2;
+        entries[entryIndex].width = 12;
+        entries[entryIndex].height = 12;
+        entries[entryIndex].color = sharedEntryValue;
         entryIndex += 1;
     } while (entryIndex < 5);
-    ((ovl_1830850_81810C6C_Entry *)((entryIndex * 12) + entryBuffer))[-1].f0 = 128;
-    return entryBuffer;
+    entries[entryIndex - 1].flags = 128;
+    return entries;
 }
 
 /* Initializes the large inventory sprite descriptor with a zero payload and sets its end bit. */
-void init_large_editor_descriptor(ovl_1830850_81810CD8_S_80025CD8_0 *packet) {
+void init_large_editor_descriptor(ColorCommand *packet) {
     s32 zero;
     s32 payload;
 
     zero = 0;
-    packet->unk_01 = 0x28;
+    packet->code = 0x28;
     payload = *&zero;
-    packet->unk_02 = -0x18;
-    packet->unk_03 = 4;
-    packet->unk_0A = 0x30;
-    packet->unk_0B = 0x58;
-    packet->unk_04 = payload;
-    packet->unk_00 |= 0x80;
+    packet->x = -0x18;
+    packet->y = 4;
+    packet->width = 0x30;
+    packet->height = 0x58;
+    packet->color = payload;
+    packet->flags |= 0x80;
 }
 
 /* Initializes the small inventory sprite descriptor with payload 0xB8C8 and sets its end bit. */
-void init_small_editor_descriptor(Rec_func_80025D28_arg0 *packet) {
+void init_small_editor_descriptor(ColorCommand *packet) {
     s32 initial_payload;
     s32 payload;
     u8 flags;
 
     initial_payload = 0xB8C8;
-    packet->unk_01 = 0x28;
+    packet->code = 0x28;
     payload = *&initial_payload;
-    flags = packet->unk_00;
-    packet->unk_02 = 2;
-    packet->unk_03 = 2;
-    packet->unk_0A = 0xC;
-    packet->unk_0B = 0xC;
-    packet->unk_04 = payload;
-    packet->unk_00 = (u8)(flags | 0x80);
+    flags = packet->flags;
+    packet->x = 2;
+    packet->y = 2;
+    packet->width = 0xC;
+    packet->height = 0xC;
+    packet->color = payload;
+    packet->flags = (u8)(flags | 0x80);
 }
 
 /*
@@ -277,15 +276,15 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
     owners[1]->handler = D_800789B8;
     owners[1]->position->x = -20;
 
-    owners[2]->handler = source->commands + 12;
+    owners[2]->handler = &source->commands[1];
     owners[2]->position->x = -20;
     set_item_window_cursor_row(owners, 0);
 
     owners[3]->handler = source->commands;
     owners[3]->position->y = -64;
-    init_action_row_sprites(source->commands + 24);
+    init_action_row_sprites(&source->commands[2]);
 
-    owners[4]->handler = source->commands + 24;
+    owners[4]->handler = &source->commands[2];
     owners[4]->position->x = -20;
     owners[4]->position->y = 8;
 
@@ -308,10 +307,8 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
    opening update. */
 void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text)
 {
-    u8 *data = (u8 *)window;
-
-    init_large_editor_descriptor(*(s32 *)(data + 0x74));
-    init_small_editor_descriptor(*(s32 *)(data + 0x74) + 0xC);
+    init_large_editor_descriptor(&window->commands[0]);
+    init_small_editor_descriptor(&window->commands[1]);
     window->item_kind = initial_value;
     window->owner = owner;
     window->owner_body = NODE_BODY(owner);
@@ -366,10 +363,10 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value
             obj->sprite = (SpriteFrameState *)&state->draw_root;
             state->draw_root.next = create_item_window_chain(state->parts);
             init_item_window_object(state, parent, initial_value, text);
-            register_node(obj, (void *)draw_tinted_node_sprites_scratch);
+            register_node(obj, draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
-            release_null_terminated_entries(state->buffers);
+            release_null_terminated_entries((u16 **)state->buffers);
             obj->flags |= 0x8000;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -394,11 +391,11 @@ void close_item_window(void *object)
     s32 global_flags;
 
     if (object != 0) {
-        ObjectNodeHeader *node = (ObjectNodeHeader *)object;
+        ObjectNodeHeader *node = object;
         ItemWindowBody *body = NODE_BODY(node);
 
         release_item_window_handle(body->parts);
-        release_null_terminated_entries(body->buffers);
+        release_null_terminated_entries((u16 **)body->buffers);
         object_flags = node->flags;
         global_flags = object_flag_block.flags;
         node->flags = object_flags | 0x8000;

@@ -1,3 +1,5 @@
+#include "dungeon/actor/actor_page.h"
+#include "dungeon/item/category.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/dungeon_floor.h"
@@ -45,7 +47,7 @@ void populate_floor_item_records(void)
     s32 spawn_index;
     s32 special_flag;
     s32 spawn_check;
-    floor_spawns_isolated_8028B18C_DungeonGroup *item_category_table;
+    ItemCategory *item_category_table;
     DungeonItemPosition *item_record;
     DungeonItemEntry *item_state;
     DungeonItemPosition *saved_record;
@@ -125,7 +127,7 @@ void populate_floor_item_records(void)
     count = 0;
     /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
     spawn_check = (s32)((u8 *)0x80010000);
-    item_category_table = ((floor_spawns_isolated_8028B18C_DungeonGroup *)item_category_groups);
+    item_category_table = item_category_groups;
     item_state = dungeon_ground_items;
     item_record = dungeon_ground_item_positions;
 main_loop:
@@ -152,12 +154,14 @@ main_loop:
                     special_flag = category18_pending;
                     if (special_flag != 0) {
                         u32 item_flags;
+                        ItemRecord *eggs;
 
                         item_category = ITEM_KIND_EGG;
                         item_subtype = floor_species_pool[generate_random_value() & 0x1F];
-                        item_flags = item_category_table[ITEM_KIND_EGG].entries[item_subtype].flags;
+                        eggs = item_category_table[ITEM_KIND_EGG].records;
+                        item_flags = eggs[item_subtype].flags;
                         if ((item_flags & 0x10) != 0 &&
-                            (item_category_table[ITEM_KIND_FAMILIAR].entries[item_subtype].flags & 0x80) != 0 &&
+                            (((ItemRecord *)item_category_table[ITEM_KIND_FAMILIAR].records)[item_subtype].flags & 0x80) != 0 &&
                             item_subtype >= 2) {
                             item_subtype++;
                         }
@@ -231,7 +235,7 @@ s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 u
 
     if ((special_selected == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == 0)) {
         if (current_dungeon_floor == 12) {
-            if (((floor_spawns_isolated_8028B660_S_8001E660_0 *)(dungeon_actor_ring_anchor))->unk_FB == 0) {
+            if (((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[1] == 0) {
                 *out_group = 12;
                 *out_index = ITEM_BLUE_COLLAR;
                 floor_special_item_selected[0] = 1;
@@ -340,19 +344,25 @@ void build_cumulative_item_weights(void)
     s32 item_flags;
     s32 item_weight;
     s32 weight_bits;
+    ItemCategory *weight_group;
+    ItemRecord *records;
     s32 weight_kind;
 
     total_weight = 0;
     for (category_index = 1; category_index < 0x13; category_index++) {
-        for (item_index = 1; item_index < ((floor_spawns_isolated_8028B994_DungeonGroup *)item_category_groups)[category_index].count; item_index++) {
-            item_flags = ((floor_spawns_isolated_8028B994_DungeonGroup *)item_category_groups)[category_index].entries[item_index].flags;
+        for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
+            records = item_category_groups[category_index].records;
+            item_flags = records[item_index].flags;
             if (item_flags & 0x10) {
                 continue;
             }
             if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2) {
                 continue;
             }
-            weight_bits = ((floor_spawns_isolated_8028B994_DungeonGroup *)((u8 *)((floor_spawns_isolated_8028B994_DungeonGroup *)item_category_groups) + (((category_index << 3) + (category_index << 1)) << 1)))->entries[item_index].flags & 0x3000;
+            weight_group = (ItemCategory *)((u8 *)item_category_groups +
+                ((category_index << 3) + (category_index << 1)) * 2);
+            records = weight_group->records;
+            weight_bits = records[item_index].flags & 0x3000;
             weight_kind = (weight_bits / 0x1000) & 3;
             item_weight = 0x80;
             if (weight_kind != 0) {
@@ -377,7 +387,7 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     s32 selected_category;
     s32 rarity;
     s32 category_scale_or_weight;
-    u8 *table_cursor_or_item_offset;
+    ItemCategory *category;
     s32 item_index;
     s32 scan_value;
     u16 *category_threshold;
@@ -389,7 +399,8 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     u16 random_weight;
     unsigned long table_base_or_mode;
     u8 *item_category_table;
-    u8 *category_entry;
+    ItemCategory *category_entry;
+    u16 *threshold_base;
     u8 *item_offset;
 
     rng_result = generate_random_value();
@@ -397,8 +408,8 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     random_weight = thresholds[19];
     random_weight = (rng_result & 0xFFFF) % random_weight;
     category_index = 1;
-    item_offset = (u8 *)thresholds;
-    category_threshold = (u16 *)(item_offset + 2);
+    threshold_base = thresholds;
+    category_threshold = threshold_base + 1;
     category_scale_or_weight = random_weight & 0xFFFF;
     /*
      * BUG: equality selects the preceding category, but its item scan uses an exclusive upper bound. A roll at
@@ -417,18 +428,18 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
         }
     }
     category_scale_or_weight = category_index * 4;
-    entry = &((u16 *)item_offset)[category_index];
+    entry = &threshold_base[category_index];
     table_base_or_mode = (unsigned long)item_category_groups;
     scan_value = category_scale_or_weight + category_index;
     scan_value *= 4;
-    table_cursor_or_item_offset = (u8 *)(scan_value + table_base_or_mode);
+    category = (ItemCategory *)(scan_value + table_base_or_mode);
     entry--;
     cumulative_weight = *entry;
-    if (item_index < table_cursor_or_item_offset[2]) {
+    if (item_index < category->count) {
         scan_value = category_index << 16;
         item_category_table = (u8 *)table_base_or_mode;
         table_base_or_mode = 2;
-        category_entry = table_cursor_or_item_offset;
+        category_entry = category;
         selected_category = scan_value >> 16;
         item_offset = (u8 *)0x14;
 loop_6:
@@ -486,7 +497,7 @@ loop_6:
             scan_value = item_category_table[((category_scale_or_weight + category_index) * 4) + 2];
         }
         item_index += 1;
-        item_offset += 0x14;
+        item_offset += sizeof(ItemRecord);
         if (item_index < scan_value) {
             goto loop_6;
         }
@@ -514,12 +525,12 @@ void generate_random_dungeon_item_drops(void)
     u8 *mode_page;
     s32 entry_state;
     DungeonItemEntry *entry;
-    floor_spawns_isolated_8028BC54_DungeonCell *cell;
+    DungeonItemPosition *cell;
     DungeonItemEntry *entry_scan;
     DungeonItemPosition *cell_scan;
     DungeonItemEntry *entry_base;
-    u8 *cell_page;
-    floor_spawns_isolated_8028BC54_DungeonCell *cell_base = 0;
+    DungeonActorPage *cell_page;
+    DungeonItemPosition *cell_base = 0;
 
     mode_page = D_80010000;
     if (*(s32 *)(mode_page + 0x2090) == 2) {
@@ -544,7 +555,7 @@ void generate_random_dungeon_item_drops(void)
 
     if (budget >= 0) {
         entry_base = dungeon_ground_items;
-        cell_page = (u8 *)0x800E0000;
+        cell_page = (DungeonActorPage *)0x800E0000;
         do {
         cell_index = (s16)find_first_empty_floor_item_slot();
         if (cell_index < 0) {
@@ -583,19 +594,19 @@ void generate_random_dungeon_item_drops(void)
 
         if (index == 64) {
             entry = (DungeonItemEntry *)((cell_index << 2) + (unsigned long)entry_base);
-            cell_base = (floor_spawns_isolated_8028BC54_DungeonCell *)(cell_page + 0x36C8);
+            cell_base = cell_page->ground_item_positions;
             entry->subtype = type;
             entry->kind = ITEM_KIND_COIN;
             entry->flags = flag;
             entry->amount = amount;
-            cell = (floor_spawns_isolated_8028BC54_DungeonCell *)((cell_index * 12) +
+            cell = (DungeonItemPosition *)((cell_index * 12) +
                                             (unsigned long)cell_base);
             cell->x = x;
             cell->y = y;
-            cell->height = get_surface_height_at_coordinates((x << 6) | 32, (y << 6) | 32);
-            cell->flag7 = 0;
+            cell->ground_height = get_surface_height_at_coordinates((x << 6) | 32, (y << 6) | 32);
+            cell->field_07 = 0;
             cycle_map_cell_flags(x, y, TILE_HAS_ITEM);
-            cell->object = get_item_sprite_source(entry);
+            cell->sprite_source_word = get_item_sprite_source(entry);
         }
 
         budget -= decrement;

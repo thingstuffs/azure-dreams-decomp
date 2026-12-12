@@ -12,23 +12,13 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_salam_particles */
-
 extern M2C_UNK salam_particle_sprite_source;
-
-
-typedef struct S_800CAFDC_3 {
-    u8 pad_00[0x96];
-    s16 unk_96;
-    u8 pad_98[0x18];
-    s16 unk_B0;
-} S_800CAFDC_3;
 
 /* Spawns two salam particles near the source with randomized positions and velocities. */
 void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param) {
     s16 angle;
     s32 remaining;
-    S_800CAFDC_3 *effect_state;
+    SalamParticleBody *effect_state;
     ObjectPosition *motion;
     ObjectNodeHeader *particle;
     SpriteFrameState *render;
@@ -60,8 +50,8 @@ void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 rende
             render->source = &salam_particle_sprite_source;
             render->color.word = render_param;
             render->depth_bias = 8;
-            effect_state->unk_B0 = effect_param;
-            effect_state->unk_96 = (s16) ((rand() & 0xFF) | 0x80);
+            effect_state->effect_param = effect_param;
+            effect_state->lifetime = (u16) ((rand() & 0xFF) | 0x80);
         }
         remaining -= 1;
     } while (remaining > 0);

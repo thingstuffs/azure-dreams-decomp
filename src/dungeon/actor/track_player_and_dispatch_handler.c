@@ -5,7 +5,7 @@
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082D58.h"
+#include "shared/town_object.h"
 #include "engine/script.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
@@ -20,19 +20,7 @@
 #include "town/event/motion.h"
 #include "town.h"
 
-
-typedef void (*DispatchFn)(void *, void *, void *, s32);
-
-
-
-typedef struct S_7FFFE25C_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    void * unk_14;
-} S_7FFFE25C_4;   /* ((Rec_D_80082D58 *)arg0)->unk_58 in track_player_and_dispatch_handler */
-
+typedef void (*DispatchFn)(TownObjectRecord *, MovingCollider *, ObjectPosition *, s32);
 
 extern CollisionBounds view_reference_bounds;
 
@@ -42,7 +30,7 @@ extern s32 check_object_type_and_data_tag(void *);
 #include "town/map.h"
 
 /* Adjusts the position and dispatches the current state handler for the owner. */
-void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
+void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
 {
     TownPlayerRecord *state = &scene_object_payload_alias;
     CollisionBounds *offset = &view_reference_bounds;
@@ -69,29 +57,33 @@ void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *
     dispatched = 1;
 
     {
-        void *dispatch_context;
-        void *dispatch_owner;
-        void *dispatch_pos;
-        void *handler;
+        TownObjectRecord *dispatch_context;
+        MovingCollider *dispatch_owner;
+        ObjectPosition *dispatch_pos;
+        DispatchFn *handlers;
+        DispatchFn handler;
 
         if (current == update_actor_interaction_actions || current == update_airborne_object_until_ground) {
             dispatch_context = context;
             dispatch_owner = owner;
-            handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_08;
+            handlers = context->state_handlers;
+            handler = handlers[2];
             dispatch_pos = adjusted_pos;
-            ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
+            handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
         } else if (current == update_input_motion_and_action) {
             dispatch_context = context;
             dispatch_owner = owner;
-            handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_14;
+            handlers = context->state_handlers;
+            handler = handlers[5];
             dispatch_pos = adjusted_pos;
-            ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
+            handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
         } else if (current == update_entity_and_dispatch_timed_state) {
             dispatch_context = context;
             dispatch_owner = owner;
-            handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_0C;
+            handlers = context->state_handlers;
+            handler = handlers[3];
             dispatch_pos = adjusted_pos;
-            ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
+            handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
         } else if (current == dispatch_fallback_request) {
             unlink_and_remove_scene_object(context, owner, adjusted_pos, dispatch_param);
         } else if (!(current == update_actor_with_interaction_state || current == update_actor_movement_and_interaction ||
@@ -101,14 +93,15 @@ void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *
             current == no_op_scene_callback_b || service_script_controller() != 0) || previous_owner != owner) {
             dispatch_context = context;
             dispatch_owner = owner;
-            handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_10;
+            handlers = context->state_handlers;
+            handler = handlers[4];
             dispatch_pos = adjusted_pos;
-            ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
+            handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
         } else {
             dispatched = 0;
         }
     }
-    if (dispatched != 0 && check_object_type_and_data_tag((u8 *)context + 0x4C) != 0) {
+    if (dispatched != 0 && check_object_type_and_data_tag(&context->item_subtype) != 0) {
         retry_sound_sequence_when_ready();
     }
 }

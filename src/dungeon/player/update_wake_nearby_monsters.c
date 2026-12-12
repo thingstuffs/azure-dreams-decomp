@@ -20,15 +20,6 @@
 
 #include "shared/gpu_packets.h"
 
-
-
-
-typedef struct S_80092E90_7 {
-    u8 pad_00[0x5C];
-    void * unk_5C;
-} S_80092E90_7;   /* node in update_wake_nearby_monsters */
-
-
 /* Move toward the target tile, process matching list entries, and advance the effect state. */
 void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entry)
 {
@@ -41,7 +32,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
     u16 frame_count;
     u8 state;
     DungeonGlobalStatus *count_state;
-    void *node;
+    ActorRecord *node;
 
     move_frames = g_dungeon_status.movement_frames_left;
     if (move_frames != 0) {
@@ -88,7 +79,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
 
         found_match = 0;
         if (!((GAME_STATE->log.head.flags) & 8)) {
-            node = (u8 *)entry->next_actor_header + 0x20;
+            node = NODE_BODY(entry->next_actor_header);
             do {
                 if ((reference_tile_object.room_index ==
                      (NODE_HEADER(node)->sprite->room_index)) &&
@@ -96,7 +87,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
                     clear_slots_of_type(node, STATUS_SLEEP);
                     found_match = 1;
                 }
-                node = (u8 *)((S_80092E90_7 *)node)->unk_5C + 0x20;
+                node = NODE_BODY(node->next_actor_header);
             } while (node != entry);
 
             match_result = found_match;
@@ -115,7 +106,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        controller->unk_8C.address = handle_player_input;
+        controller->unk_8C.handler = handle_player_input;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     default:
         return;

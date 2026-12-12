@@ -24,19 +24,6 @@ extern M2C_UNK D_80021268;
 
 extern u8 resident_globals_page[];
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_C8 in update_floor_exit_transition */
-
-
-typedef struct S_800930F0_5 {
-    union { s32 * s; void * (*u)(s32, s32); } unk_00;   /* accessed as both */
-    s32 unk_04;
-    s32 unk_08;
-} S_800930F0_5;   /* &D_800E4938 in update_floor_exit_transition */
-
-typedef struct S_800930F0_6 {
-    s32 unk_00;
-} S_800930F0_6;   /* &D_800E296C in update_floor_exit_transition */
-
 typedef struct S_800930F0_8 {
     u8 pad_00[0x3CD0];
     u8 unk_3CD0;
@@ -55,8 +42,6 @@ typedef struct {
     s32 unk8;
 } __attribute__((packed)) UnalignedCopy3;
 
-extern void *dungeon_menu_action_state[];
-
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
                                   SpriteFrameState *tile, ActorRecord *actor)
@@ -68,7 +53,8 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
     void *load_status;
     u16 wait_ticks;
     u8 phase;
-    void *created_object;
+    DungeonMenuAction *menu_action;
+    ObjectNodeHeader *created_object;
     s16 *type_values;
 
     phase = state->actor.action_phase;
@@ -81,7 +67,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         slot_cursor = (s32 *)state + 1;
         actor->flags1C = (actor->flags1C | 0x40000000);
         do {
-            slot_object = (ActorRecord *)((ActorRecord *)slot_cursor)->unk_AC.address;
+            slot_object = ((ActorRecord *)slot_cursor)->unk_AC.address;
             if (slot_object != 0) {
                 create_orbiting_teleport_effect(slot_object, type_values[get_entity_class(slot_object)], (s16)slot_index, 0);
             }
@@ -131,9 +117,10 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
             GAME_STATE->dungeon_floor = GAME_STATE->dungeon_floor + 1;
         }
         play_sound_if_enabled(0x514);
-        ((S_800930F0_5 *)(&dungeon_menu_action_state))->unk_00.s = &D_80021268;
+        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu_action->open = (void *)&D_80021268;
         selected_item_record_alias.request = 0;
-        (*&dungeon_floor_flags) = (s32) (((S_800930F0_6 *)(&dungeon_floor_flags))->unk_00 | 0x2000);
+        dungeon_floor_flags |= 0x2000;
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;
     case 2:
@@ -145,8 +132,8 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;
     case 3:
-        created_object = ((S_800930F0_5 *)(&dungeon_menu_action_state))->unk_00.u(((S_800930F0_5 *)(&dungeon_menu_action_state))->unk_04,
-            ((S_800930F0_5 *)(&dungeon_menu_action_state))->unk_08);
+        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        created_object = menu_action->open(menu_action->owner, menu_action->argument);
         state->wait_object = created_object;
         if (created_object == NULL) {
             return;
@@ -197,6 +184,6 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
     }
     g_game_work.view.slot[0].callback = 0;
     g_game_work.view.slot[2].callback = 0;
-    (*&dungeon_floor_flags) = (s32) (((S_800930F0_6 *)(&dungeon_floor_flags))->unk_00 | 0x40000);
+    dungeon_floor_flags |= 0x40000;
     return;
 }

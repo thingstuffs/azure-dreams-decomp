@@ -16,25 +16,14 @@
 extern s32 resolve_item_attack(struct DungeonItemEntry *request, s32 record_data); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-typedef struct {
-    s16 flags;
-    u8 pad2[18];
-} DungeonItem;
-
-typedef struct {
-    u8 pad0[12];
-    DungeonItem *entries;
-    u8 pad10[4];
-} DungeonGroup;
-
-extern DungeonGroup item_category_groups[];
+#include "dungeon/item/category.h"
 #include "shared/dungeon_floor.h"
 
 /* Dispatch an item action using its category flags and target selector, then decrement the counter. */
 s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16 action_type, s32 action_value) {
     s32 item_index;
     s32 category_index;
-    DungeonItem *item_entries;
+    ItemRecord *item_entries;
     u16 *selector_table;
     s32 selector;
     s16 item_flags;
@@ -52,7 +41,7 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
         display_actor_item_status_message(target, item);
         category_index = item->kind;
         item_index = item->subtype;
-        item_entries = item_category_groups[category_index].entries;
+        item_entries = item_category_groups[category_index].records;
         item_flags = item_entries[item_index].flags;
         if (!(item_flags & 0x8000)) {
             selector = entity_action_selectors[target->species] & 3;

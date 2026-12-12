@@ -1,14 +1,16 @@
 #include "common.h"
+#include "shared/object_node.h"
+#include "dungeon/menu/state.h"
 #include "dungeon/system.h"
 
-typedef void (*Func)(u32);
+typedef void (*ItemChildHandler)(ObjectNodeHeader *);
 
-extern Func indexed_record_clear_callbacks[];
+extern ItemChildHandler indexed_record_clear_callbacks[ITEM_VIEW_CHILD_COUNT];
 
-/* Calls the indexed handler with its record argument and clears the record state. */
-void call_indexed_handler_and_clear(s32 *record) {
-    s32 handler_index = record[3];
+/* Notify the selected child, then clear the parent update callback. */
+void call_indexed_handler_and_clear(ItemViewBody *record) {
+    s32 handler_index = record->child_index;
 
-    indexed_record_clear_callbacks[handler_index](record[handler_index + 8]);
-    record[-4] = 0;
+    indexed_record_clear_callbacks[handler_index](record->children[handler_index]);
+    NODE_HEADER(record)->update_callback = 0;
 }

@@ -29,7 +29,8 @@ typedef struct S_800DC724_1 {
 typedef void (*FinalFunc)(void *);
 
 extern Func dungeon_menu_slot_callbacks[];
-extern void set_object_value_and_negation(void *, s32);
+struct MenuTableSetup;
+void set_object_value_and_negation(struct MenuTableSetup *object, s32 value);
 extern short SD_Call(int flags);
 extern u8 menu_cursor_target_positions[];
 

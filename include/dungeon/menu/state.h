@@ -5,6 +5,16 @@
 #include "common.h"
 struct DungeonItemEntry;
 
+/* Setup supplies the player node and the second argument. The selected menu
+ * or exit callback returns the node whose removal the player waits for. */
+typedef struct DungeonMenuAction {
+    void *(*open)(void *, void *);
+    struct ObjectNodeHeader *owner;
+    void *argument;
+} DungeonMenuAction;
+
+extern void *dungeon_menu_action_state[];
+
 /* Item selection at the tail of the reference tile object. Request 12 uses
  * the item word to pass a familiar slot index to the player dispatcher. */
 typedef struct DungeonMenuItemSelection {
@@ -35,8 +45,8 @@ typedef struct ItemViewDescriptor {
 typedef struct ItemViewBody {
     s32 view_context;
     char *item_text;
-    const char *fallback_text;
-    u8 reserved_0c[4];
+    char *fallback_text;
+    s32 child_index;
     s32 callback_context;
     s32 item_category;
     s32 view_mode;

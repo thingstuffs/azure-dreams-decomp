@@ -8,18 +8,12 @@
 #include "engine/node.h"
 #include "engine/scene.h"
 #include "dungeon/actor/depth_strip_projection_g00337.h"
-struct Arg0_800AFBFC;
-struct Arg2_800AFBFC;
-
-typedef s32 M2C_UNK;
 
 #ifndef NULL
 #define NULL 0
 #endif
 
-   /* obj in create_circular_segment_object */
-
-extern M2C_UNK circular_segment_sprite_source;
+extern SpritePartCommand circular_segment_sprite_source[];
 
 /* Update the current state and create an object with default color, scale, and mode flags. */
 void create_circular_segment_object(s16 new_state) {
@@ -39,7 +33,7 @@ void create_circular_segment_object(s16 new_state) {
     if (obj != NULL) {
         obj->update_callback = &advance_object_phase_counters;
         register_node(obj, &process_circular_segments);
-        obj->sprite->source = &circular_segment_sprite_source;
+        obj->sprite->source = circular_segment_sprite_source;
         color = obj->sprite;
         color->color.c.b = 0xE0;
         color->color.c.g = 0xE0;

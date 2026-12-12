@@ -29,7 +29,7 @@ s32 use_item_to_restore_eyesight(ActorRecord *entity_arg, DungeonItemEntry *item
     void *selected_id;
 
     if (entity_arg == dungeon_actor_ring_anchor) {
-        *(DungeonItemEntry **)((u8 *)entity_arg + 0x110) = item;
+        ((PlayerRecord *)entity_arg)->pending_item_action = item;
         begin_deferred_item_action(((entity_arg)), ((&view_reference_entity)), ((&reference_tile_object)), ((entity_arg)));
         return 0;
     }

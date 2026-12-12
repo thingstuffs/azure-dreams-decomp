@@ -6,7 +6,7 @@
 
 
 /* Update damped motion with gravity, clamp to the floor, and flag expiration. */
-void advance_particle_motion_with_floor_collision(void *object, ObjectPosition *motion) {
+void advance_particle_motion_with_floor_collision(SalamParticleBody *object, ObjectPosition *motion) {
     s16 floor_height;
     u16 lifetime;
 
@@ -21,8 +21,8 @@ void advance_particle_motion_with_floor_collision(void *object, ObjectPosition *
     } else {
         motion->z.w.i = floor_height;
     }
-    lifetime = ((u16 *)object)[0x4B] - 8;
-    ((u16 *)object)[0x4B] = lifetime;
+    lifetime = object->lifetime - 8;
+    object->lifetime = lifetime;
     if ((lifetime << 16) <= 0) {
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

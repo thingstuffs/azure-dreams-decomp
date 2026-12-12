@@ -87,7 +87,7 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
         actor->frameTable = player_carry_frames;
         direction_index = ((dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
         set_sprite_animation_frame(actor, player_carry_frames[direction_index], 0, 1);
-        controller->unk_8C.address = handle_carrying_player_input;
+        controller->unk_8C.handler = handle_carrying_player_input;
         return;
     }
 

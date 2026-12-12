@@ -21,7 +21,6 @@
  * src/dungeon/item/apply_genus_change_item.c and func_800940E4.c).  Evidence:
  * docs/evidence/r121_rem_opus.md. */
 extern s16 set_or_clear_actor_status_slot(void *, s8, s8);
-typedef struct { s32 w[12]; } Packet48;
 typedef struct { s16 x; u16 y; } DirectionPair;
 typedef struct { DirectionPair v[8]; } DirectionTable;
 extern DirectionTable resolved_item_direction_table;
@@ -50,7 +49,6 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
     s16 phase;
     s32 done_flag;
     u16 direction;
-    s32 source_packet_end;
     u16 next_frame;
     u16 frame;
     ResolvedItemProjectile *spawn_state;
@@ -63,8 +61,6 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
     ObjectNodeHeader *spawned;
     ObjectPosition *spawn_motion;
     ObjectPosition *follow_motion;
-    void *packet_source;
-    void *packet_destination;
 
     owner = effect_state->owner;
     directions = resolved_item_direction_table;
@@ -117,23 +113,19 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
                 (spawn_state->has_target) = 1;
                 (spawn_state->phase_timer) = 0;
                 set_or_clear_actor_status_slot((owner->target), STATUS_DAMAGE_GUARD, (s8) ((effect_state->kind >> 2) + 3 + (generate_random_value() & 3)));
-                packet_source = source_sprite;
             } else {
                 (spawn_state->range) = 0x20;
                 (spawn_state->phase_timer) = 0;
                 (spawn_state->has_target) = 0;
-                packet_source = source_sprite;
             }
-            source_packet_end = packet_source + 0x30;
             effect_state->complete = 0;
             spawn_sprite = (spawned->sprite);
-            packet_destination = spawn_sprite;
             spawn_sprite->color.c.b = 0x80;
             spawn_sprite->color.c.g = 0x80;
             spawn_sprite->color.c.r = 0x80;
             spawn_sprite->scale_y = 0x1000;
             spawn_sprite->scale_x = 0x1000;
-            *(Packet48 *)spawn_sprite = *(Packet48 *)source_sprite;
+            *spawn_sprite = *source_sprite;
             spawn_sprite->tpage_abr = 0x20;
             spawn_sprite->flags = (u16) (spawn_sprite->flags | 0xC);
             (spawned->update_callback) = ((u32)D_80024E5C);

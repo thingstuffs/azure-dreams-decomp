@@ -4,7 +4,7 @@
 #include "dungeon/actor.h"
 
 /* Processes circular segments in both directions and saves the last successful result. */
-s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2_800AFBFC *segment) {
+s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused, SpriteFrameState *segment) {
     u8 *last_result = 0;
     u8 *cursor;
     s32 result;
@@ -14,11 +14,11 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
     s16 start_x;
     s32 end_y;
     s16 coord;
-    s16 *scratch = (s16 *)0x1F800000;
+    DepthStripScratch *scratch = (DepthStripScratch *)0x1F800000;
     GameWork *gw = &g_game_work;
     GpuContext *state;
     s16 start_angle;
-    void *segment_data;
+    SpritePartCommand *segment_data;
     s32 rotation;
     u16 flags;
     s32 segment_byte;
@@ -27,23 +27,23 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
 
     state = gw->draw_buffer;
     last_result = state->packetCursor;
-    ((ScratchHeader_800AFBFC *)scratch)->state_data = &state->orderTag[528];
-    segment_data = segment->temp;
-    ((ScratchHeader_800AFBFC *)scratch)->segment_data = segment_data;
+    scratch->order_tags = &state->orderTag[528];
+    segment_data = segment->source;
+    scratch->parts = segment_data;
     offset_x = ((u16)gw->view.view_offset.parts.view_offset_x);
     offset_y = ((u16)gw->view.view_offset.parts.view_offset_y);
-    segment_byte = ((u8 *)segment_data)[1];
+    segment_byte = segment_data->code;
     flags = segment->flags;
-    segment->byte = segment_byte;
+    segment->color.c.code = segment_byte;
     if (flags & 8) {
         if (flags & 4) {
-            segment->byte = segment_byte | 2;
+            segment->color.c.code = segment_byte | 2;
         } else {
-            segment->byte = segment_byte & 0xfd;
+            segment->color.c.code = segment_byte & 0xfd;
         }
     }
 
-    angle = shape->value;
+    angle = (u8)shape->offset;
     rotation = ((u16)gw->view.camera_rotation.parts.viewAngle);
     angle += 0xc00;
     angle -= (rotation + 0x80) & 0xf00;
@@ -53,9 +53,6 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
     {
         s32 raw_x;
         s32 raw_y;
-        s32 call_value;
-        void *call_segment;
-        s16 *call_scratch;
         s32 scaled_coord;
         s32 end_x;
         start_x = rcos(angle) * 6 - offset_x;
@@ -65,40 +62,36 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
             next_angle = angle_step;
             next_angle += 0x80;
             angle = next_angle;
-            scratch[0x80 / 2] = start_x;
-            scratch[0x70 / 2] = start_x;
-            scratch[0x82 / 2] = coord;
-            scratch[0x72 / 2] = coord;
+            scratch->vertices[2].vx = start_x;
+            scratch->vertices[0].vx = start_x;
+            scratch->vertices[2].vy = coord;
+            scratch->vertices[0].vy = coord;
             raw_x = rcos(angle);
-            call_value = angle;
             coord = (raw_x * 6) - offset_x;
-            raw_y = rsin(call_value);
-            call_scratch = scratch;
-            call_value = (s32)shape;
-            call_segment = segment;
+            raw_y = rsin(angle);
             end_y = (raw_y * 6) - offset_y;
-            scratch[0x88 / 2] = coord;
-            scratch[0x78 / 2] = coord;
-            scratch[0x8a / 2] = end_y;
-            scratch[0x7a / 2] = end_y;
-            cursor = project_depth_strips_and_quads((void *)call_value, call_segment, call_scratch, last_result, 0);
+            scratch->vertices[3].vx = coord;
+            scratch->vertices[1].vx = coord;
+            scratch->vertices[3].vy = end_y;
+            scratch->vertices[1].vy = end_y;
+            cursor = project_depth_strips_and_quads(shape, segment, scratch, last_result, 0);
             next_angle += 0x80;
             if (cursor == 0)
                 break;
             last_result = cursor;
             angle_step = next_angle;
-            scratch[0x80 / 2] = coord;
-            scratch[0x70 / 2] = coord;
-            scratch[0x82 / 2] = end_y;
-            scratch[0x72 / 2] = end_y;
+            scratch->vertices[2].vx = coord;
+            scratch->vertices[0].vx = coord;
+            scratch->vertices[2].vy = end_y;
+            scratch->vertices[0].vy = end_y;
             end_x = rcos(next_angle) * 6 - offset_x;
             start_x = end_x;
             scaled_coord = rsin(next_angle) * 6 - offset_y;
             coord = scaled_coord;
-            scratch[0x88 / 2] = end_x;
-            scratch[0x78 / 2] = end_x;
-            scratch[0x8a / 2] = scaled_coord;
-            scratch[0x7a / 2] = scaled_coord;
+            scratch->vertices[3].vx = end_x;
+            scratch->vertices[1].vx = end_x;
+            scratch->vertices[3].vy = scaled_coord;
+            scratch->vertices[1].vy = scaled_coord;
             cursor = project_depth_strips_and_quads(shape, segment, scratch, last_result, 1);
             if (cursor == 0)
                 break;
@@ -109,9 +102,6 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
     {
         s32 raw_x;
         s32 raw_y;
-        s32 call_value;
-        void *call_segment;
-        s16 *call_scratch;
         u8 *call_previous;
         s32 scaled_coord;
         s32 end_x;
@@ -124,48 +114,41 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
             next_angle = start_angle;
             next_angle -= 0x80;
             angle = next_angle;
-            scratch[0x88 / 2] = start_x;
-            scratch[0x78 / 2] = start_x;
-            scratch[0x8a / 2] = coord;
-            scratch[0x7a / 2] = coord;
+            scratch->vertices[3].vx = start_x;
+            scratch->vertices[1].vx = start_x;
+            scratch->vertices[3].vy = coord;
+            scratch->vertices[1].vy = coord;
             raw_x = rcos(angle);
-            call_value = angle;
             coord = raw_x * 6 - offset_x;
-            raw_y = rsin(call_value);
-            call_scratch = scratch;
+            raw_y = rsin(angle);
             call_previous = last_result;
             scaled_coord = raw_y * 6;
             segment_end_y = scaled_coord - offset_y;
-            call_value = (s32)shape;
-            call_segment = segment;
-            scratch[0x80 / 2] = coord;
-            scratch[0x70 / 2] = coord;
-            scratch[0x82 / 2] = segment_end_y;
-            scratch[0x72 / 2] = segment_end_y;
-            cursor = project_depth_strips_and_quads((void *)call_value, call_segment, call_scratch, call_previous, 1);
+            scratch->vertices[2].vx = coord;
+            scratch->vertices[0].vx = coord;
+            scratch->vertices[2].vy = segment_end_y;
+            scratch->vertices[0].vy = segment_end_y;
+            cursor = project_depth_strips_and_quads(shape, segment, scratch, call_previous, 1);
             next_angle -= 0x80;
             if (cursor == 0)
                 break;
             last_result = cursor;
             start_angle = next_angle;
-            scratch[0x88 / 2] = coord;
-            scratch[0x78 / 2] = coord;
-            scratch[0x8a / 2] = segment_end_y;
-            scratch[0x7a / 2] = segment_end_y;
+            scratch->vertices[3].vx = coord;
+            scratch->vertices[1].vx = coord;
+            scratch->vertices[3].vy = segment_end_y;
+            scratch->vertices[1].vy = segment_end_y;
             end_x = rcos(next_angle) * 6 - offset_x;
             start_x = end_x;
             scaled_coord = rsin(next_angle) * 6 - offset_y;
             coord = scaled_coord;
-            call_scratch = scratch;
-            call_value = (s32)shape;
-            call_segment = segment;
             call_previous = last_result;
-            scratch[0x80 / 2] = end_x;
-            scratch[0x70 / 2] = end_x;
-            scratch[0x82 / 2] = scaled_coord;
-            scratch[0x72 / 2] = scaled_coord;
+            scratch->vertices[2].vx = end_x;
+            scratch->vertices[0].vx = end_x;
+            scratch->vertices[2].vy = scaled_coord;
+            scratch->vertices[0].vy = scaled_coord;
             next_angle = 0;
-            cursor = project_depth_strips_and_quads((void *)call_value, call_segment, call_scratch, call_previous, next_angle);
+            cursor = project_depth_strips_and_quads(shape, segment, scratch, call_previous, next_angle);
             if (cursor == 0)
                 break;
             last_result = cursor;
@@ -181,7 +164,7 @@ s32 process_circular_segments(Arg0_800AFBFC *shape, ObjectPosition *unused, Arg2
 }
 
 /* Projects depth strips and queues visible textured quad pairs with distance shading. */
-u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB4_1 *render_data_in, u8 *packet_buffer, s16 texture_arg) {
+u8 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused, DepthStripScratch *scratch, u8 *packet_buffer, s16 texture_arg) {
     s32 depth_step;
     u32 cached_v;
     s32 shade_uv;
@@ -202,7 +185,7 @@ u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB
     s32 visible_left;
     s32 visible_near;
     s32 visible_strips;
-    TwelveByteEntry *texture_entry;
+    SpritePartCommand *texture_entry;
     s32 quad_index;
     s32 strip_index;
     s32 visible_right;
@@ -213,87 +196,87 @@ u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB
     (void)unused;
     visible_strips = 0;
     texture_index = texture_arg;
-    shade_offset = origin->unk_08 >= 0xE00;
-    entry_v = (u16)origin->unk_08;
+    shade_offset = (s16)origin->phase >= 0xE00;
+    entry_v = origin->phase;
     coord_bits = entry_v - 0x6200;
     vertex_value = entry_v - 0x5400;
-    render_data_in->unk_7C = coord_bits;
-    render_data_in->unk_74 = coord_bits;
-    render_data_in->unk_8C = vertex_value;
-    render_data_in->unk_84 = vertex_value;
+    scratch->vertices[1].vz = coord_bits;
+    scratch->vertices[0].vz = coord_bits;
+    scratch->vertices[3].vz = vertex_value;
+    scratch->vertices[2].vz = vertex_value;
     for (strip_index = 0; strip_index < 0xE; strip_index++) {
-        render_data_in->unk_74 += 0xE00;
-        render_data_in->unk_7C += 0xE00;
-        render_data_in->unk_84 += 0xE00;
-        render_data_in->unk_8C += 0xE00;
-        if (func_80065610((u8 *)render_data_in + 0x70, (u8 *)render_data_in + 0x78,
-                (u8 *)render_data_in + 0x80, (u8 *)render_data_in + 0x88,
-                (u8 *)render_data_in + 0xF0, (u8 *)render_data_in + 0xF4,
-                (u8 *)render_data_in + 0xF8, (u8 *)render_data_in + 0xFC,
-                (u8 *)render_data_in + 0x90, (u8 *)render_data_in + 0xC0,
-                (u8 *)render_data_in + 0x94) > 0) {
+        scratch->vertices[0].vz += 0xE00;
+        scratch->vertices[1].vz += 0xE00;
+        scratch->vertices[2].vz += 0xE00;
+        scratch->vertices[3].vz += 0xE00;
+        if (func_80065610(&scratch->vertices[0], &scratch->vertices[1],
+                &scratch->vertices[2], &scratch->vertices[3],
+                &scratch->screen[0], &scratch->screen[1],
+                &scratch->screen[2], &scratch->screen[3],
+                &scratch->depth_step, &scratch->projection_C0,
+                &scratch->projection_94) > 0) {
             visible_near = 0;
-            if ((u32)((render_data_in->unk_F0.at00.v + 0x20) & 0xFFFF) < 0x181U) {
-                screen_y = render_data_in->unk_F0.at02.v + 0x20;
+            if ((u32)(((u16)scratch->screen[0].vx + 0x20) & 0xFFFF) < 0x181U) {
+                screen_y = (u16)scratch->screen[0].vy + 0x20;
                 visible_near = screen_y < 0x121U;
             }
             visible_right = 0;
-            if ((u32)((render_data_in->unk_F4.at00.v + 0x20) & 0xFFFF) < 0x181U) {
-                screen_y = render_data_in->unk_F4.at02.v + 0x20;
+            if ((u32)(((u16)scratch->screen[1].vx + 0x20) & 0xFFFF) < 0x181U) {
+                screen_y = (u16)scratch->screen[1].vy + 0x20;
                 visible_right = screen_y < 0x121U;
             }
             visible_left = 0;
-            x_in_bounds = (u32)((render_data_in->unk_F8.at00.v + 0x20) & 0xFFFF) < 0x181U;
+            x_in_bounds = (u32)(((u16)scratch->screen[2].vx + 0x20) & 0xFFFF) < 0x181U;
             visible_near |= visible_right;
             if (x_in_bounds) {
-                screen_y = render_data_in->unk_F8.at02.v + 0x20;
+                screen_y = (u16)scratch->screen[2].vy + 0x20;
                 visible_left = screen_y < 0x121U;
             }
             visible_right = 0;
-            x_in_bounds = (u32)((render_data_in->unk_FC.at00.v + 0x20) & 0xFFFF) < 0x181U;
+            x_in_bounds = (u32)(((u16)scratch->screen[3].vx + 0x20) & 0xFFFF) < 0x181U;
             shade_uv_2 = visible_near | visible_left;
             visible_left = shade_uv_2;
             if (x_in_bounds) {
-                screen_y = render_data_in->unk_FC.at02.v + 0x20;
+                screen_y = (u16)scratch->screen[3].vy + 0x20;
                 visible_right = screen_y < 0x121U;
             }
             if ((visible_left | visible_right) != 0) {
                 {
                     StripPacket *geometry_view = (StripPacket *)packet_buffer;
-                    geometry_view->near_quad.unk_04 = render_data_in->unk_F0.at00u.v;
-                    geometry_view->near_quad.unk_1C = render_data_in->unk_F8.at00u.v;
-                    geometry_view->near_quad.unk_44 = render_data_in->unk_F4.at00u.v;
-                    geometry_view->far_quad.unk_10 = render_data_in->unk_FC.at00u.v;
-                    near_mid_x = (render_data_in->unk_F0.at00p.v
-                        + render_data_in->unk_F4.at00p.v) >> 1;
+                    geometry_view->near_quad.unk_04 = *(s32 *)&scratch->screen[0];
+                    geometry_view->near_quad.unk_1C = *(s32 *)&scratch->screen[2];
+                    geometry_view->near_quad.unk_44 = *(s32 *)&scratch->screen[1];
+                    geometry_view->far_quad.unk_10 = *(s32 *)&scratch->screen[3];
+                    near_mid_x = (scratch->screen[0].vx
+                        + scratch->screen[1].vx) >> 1;
                     geometry_view->near_quad.unk_38 = near_mid_x;
                     geometry_view->near_quad.unk_10 = near_mid_x;
-                    far_mid_x = (render_data_in->unk_F8.at00p.v
-                        + render_data_in->unk_FC.at00p.v) >> 1;
+                    far_mid_x = (scratch->screen[2].vx
+                        + scratch->screen[3].vx) >> 1;
                     geometry_view->far_quad.unk_04 = far_mid_x;
                     geometry_view->near_quad.unk_28 = far_mid_x;
-                    near_mid_y = (render_data_in->unk_F0.at02u.v
-                        + render_data_in->unk_F4.at02u.v) >> 1;
+                    near_mid_y = (scratch->screen[0].vy
+                        + scratch->screen[1].vy) >> 1;
                     geometry_view->near_quad.unk_3A = near_mid_y;
                     geometry_view->near_quad.unk_12 = near_mid_y;
-                    far_mid_y = (render_data_in->unk_F8.at02u.v
-                        + render_data_in->unk_FC.at02u.v) >> 1;
+                    far_mid_y = (scratch->screen[2].vy
+                        + scratch->screen[3].vy) >> 1;
                     geometry_view->far_quad.unk_06 = far_mid_y;
                     geometry_view->near_quad.unk_2A = far_mid_y;
                 }
-                depth_step = (s16)render_data_in->unk_74 % 3584;
-                render_data_in->unk_90 = depth_step;
+                depth_step = (s16)scratch->vertices[0].vz % 3584;
+                scratch->depth_step = depth_step;
                 if (depth_step < 0) {
                     depth_step += 0xFF;
                 }
                 depth_step >>= 8;
-                render_data_in->unk_90 = depth_step;
+                scratch->depth_step = depth_step;
                 screen_y = shade_offset;
                 if (screen_y != 0) {
-                    render_data_in->unk_90 = depth_step + 0x10;
+                    scratch->depth_step = depth_step + 0x10;
                 }
                 shade_uv = 0x80;
-                vertex_value = (u16) render_data_in->unk_90;
+                vertex_value = (u16) scratch->depth_step;
                 coord_bits = strip_index << 4;
                 vertex_value += coord_bits;
                 shade_u = 0xE0 - vertex_value;
@@ -347,51 +330,50 @@ u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB
                     clamp_view->far_quad.unk_0C = clamp_vertex;
                     clamp_view->far_quad.unk_00 = clamp_vertex;
                 }
-                texture_entry = (TwelveByteEntry *)render_data_in->unk_118 + (((strip_index & 1) << 1) + ((s16)texture_index << 2));
+                texture_entry = scratch->parts + (((strip_index & 1) << 1) + ((s16)texture_index << 2));
                 do {
                     StripQuad *quad_view = (StripQuad *)packet_buffer;
                     SetPolyGT4(packet_buffer);
-                    info_byte = texture_entry->bytes[8];
-                    render_data_in->unk_08 = info_byte;
-                    info_byte = texture_entry->bytes[9];
-                    render_data_in->unk_0C = info_byte;
-                    shade_u = render_data_in->unk_08;
-                    info_byte = texture_entry->bytes[10];
-                    render_data_in->unk_10 = info_byte;
-                    cached_v = render_data_in->unk_0C;
+                    info_byte = texture_entry->data.texture.u0;
+                    scratch->texture_u = info_byte;
+                    info_byte = texture_entry->data.texture.v0;
+                    scratch->texture_v = info_byte;
+                    shade_u = scratch->texture_u;
+                    info_byte = texture_entry->data.texture.width;
+                    scratch->right = info_byte;
+                    cached_v = scratch->texture_v;
                     shade_uv = cached_v;
-                    info_byte = texture_entry->bytes[11];
-                    render_data_in->unk_14 = info_byte;
+                    info_byte = texture_entry->data.texture.height;
+                    scratch->bottom = info_byte;
                     vertex_value = cached_v;
                     shade_uv <<= 8;
-                    render_data_in->unk_0C = shade_uv;
-                    texture_height = render_data_in->unk_14;
-                    texture_right = render_data_in->unk_10 + shade_u;
+                    scratch->texture_v = shade_uv;
+                    texture_height = scratch->bottom;
+                    texture_right = scratch->right + shade_u;
                     vertex_value += texture_height;
                     vertex_value <<= 8;
-                    render_data_in->unk_14 = vertex_value;
-                    vertex_value = render_data_in->unk_08;
-                    shade_u = (s32)packet_buffer;
-                    render_data_in->unk_10 = texture_right;
-                    coord_bits = ((S_800AFFB4_3 *)((u8 *)texture_entry + 4))->unk_02;
+                    scratch->bottom = vertex_value;
+                    vertex_value = scratch->texture_u;
+                    scratch->right = texture_right;
+                    coord_bits = texture_entry->clut;
                     shade_uv += vertex_value;
                     coord_bits <<= 0x10;
                     shade_uv |= coord_bits;
                     quad_view->uv0 = shade_uv;
-                    coord_bits = render_data_in->unk_0C;
-                    shade_uv = render_data_in->unk_10;
-                    vertex_value = ((S_800AFFB4_3 *)((u8 *)texture_entry + 4))->unk_00;
+                    coord_bits = scratch->texture_v;
+                    shade_uv = scratch->right;
+                    vertex_value = (s16)texture_entry->tpage;
                     coord_bits += shade_uv;
                     vertex_value <<= 0x10;
                     coord_bits |= vertex_value;
                     quad_view->uv1.word = coord_bits;
-                    coord_bits = (u16) render_data_in->unk_14;
-                    vertex_value = (u16) render_data_in->unk_08;
+                    coord_bits = (u16) scratch->bottom;
+                    vertex_value = (u16) scratch->texture_u;
                     coord_bits += vertex_value;
                     quad_view->uv2.half = coord_bits;
-                    vertex_value = (u16) render_data_in->unk_14;
+                    vertex_value = (u16) scratch->bottom;
                     coord_bits = quad_view->uv1.u;
-                    shade_uv = (u16) render_data_in->unk_10;
+                    shade_uv = (u16) scratch->right;
                     coord_bits -= 1;
                     vertex_value += shade_uv;
                     quad_view->uv1.u = coord_bits;
@@ -405,10 +387,10 @@ u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB
                     coord_bits = quad_view->uv3.b.v;
                     coord_bits -= 1;
                     quad_view->uv3.b.v = coord_bits;
-                    shade_uv = (u32)(texture_entry - (TwelveByteEntry *)render_data_in->unk_118) / 12;
+                    shade_uv = (u32)(texture_entry - scratch->parts) / 12;
                     texture_entry += 1;
-                    AddPrim(render_data_in->unk_20 + ((u32)shade_uv * 4),
-                        (void *)shade_u, texture_height);
+                    AddPrim(scratch->order_tags + (u32)shade_uv,
+                        packet_buffer, texture_height);
                     packet_buffer += 0x34;
                     quad_index += 1;
                 } while (quad_index < 2);

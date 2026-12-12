@@ -39,31 +39,11 @@ typedef struct {
     u8 pad12[2];
 } DungeonEntry;
 
-
-
-/* Global actor-ring anchor reached by the eligibility search. */
-typedef struct S_800A3D18_3 {
-    u8 pad_00[0x3D7C];
-    struct ActorRecord *unk_3D7C;
-} S_800A3D18_3;
-
-/* the 0x14 bytes before current in find_eligible_nearby_entry, addressed as current[-1] */
-
-/* current in find_eligible_nearby_entry */
-
 typedef struct DungeonSlot {
     s8 pad_00[0x13];
     u8 field_13;
     u8 pad_14[0x54 - 0x14];
 } DungeonSlot;
-
-typedef struct S_800A4300_2 {
-    u8 pad_00[0xF0];
-    s32 unk_F0;
-} S_800A4300_2;
-
-
-
 
 typedef struct S_800A4A9C_0 {
     u8 pad_00[0x2C];

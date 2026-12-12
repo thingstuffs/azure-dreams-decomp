@@ -1,56 +1,22 @@
+#include "dungeon/actor/attachment_frames.h"
 #include "common.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "engine/scene.h"
 #include "dungeon/actor.h"
 
-typedef struct LocalResult {
-    s32 unk0;
-    s16 value;
-} LocalResult;
-
-
-typedef struct S_800AACA4_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x2];
-    void * unk_28;
-    void * unk_2C;
-} S_800AACA4_3;   /* object in begin_actor_throw_from_attachment */
-
-typedef struct S_800AACA4_4 {
-    void * unk_00;
-} S_800AACA4_4;   /* table in begin_actor_throw_from_attachment */
-
-typedef struct S_800AACA4_5 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800AACA4_5;   /* entry in begin_actor_throw_from_attachment */
-
-
-typedef struct S_800AACA4_9 {
-    void * unk_00;
-} S_800AACA4_9;   /* ((S_800AACA4_3 *)object)->unk_28 in begin_actor_throw_from_attachment */
-
-typedef struct S_800AACA4_10 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_800AACA4_10;   /* ((S_800AACA4_3 *)object)->unk_2C in begin_actor_throw_from_attachment */
-
-
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
 void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
-    LocalResult height_adjustment;
-    S_800AACA4_3 *source_object;
+    SVECTOR height_adjustment;
+    SpriteFrameState *source_object;
     ActorRecord *entity_data;
-    S_800AACA4_4 *resource_table;
-    S_800AACA4_5 *resource_entry;
+    DropSpriteFrames **resource;
+    DropFrameSelection *selection;
+    DropFrame *resource_entry;
     u32 target_offset;
     s16 travel_steps;
     s32 target_height;
@@ -66,18 +32,18 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
     state->action_timer = 2;
 
     entity_data = entity->target;
-    source_object = (S_800AACA4_3 *)NODE_HEADER(entity_data)->sprite;
-    resource_table = ((S_800AACA4_9 *)(source_object->unk_28))->unk_00;
-    resource_entry = (*(void * *)((u8 *)(resource_table->unk_00)
-        + ((S_800AACA4_10 *)(source_object->unk_2C))->unk_02 * 4));
-    if (resolve_record_orientation_or_fallback(resource_entry->unk_04, source_object, &height_adjustment, 0) == 0) {
-        height_adjustment.value = -0x60;
+    source_object = NODE_HEADER(entity_data)->sprite;
+    resource = *(DropSpriteFrames ***)&source_object->animation_resource;
+    selection = source_object->frameTable;
+    resource_entry = (*resource)->frames[selection->index];
+    if (resolve_record_orientation_or_fallback(resource_entry->attachments, source_object, &height_adjustment, 0) == 0) {
+        height_adjustment.vz = -0x60;
     }
 
     entity_data = entity->target;
-    motion->z.w.i = NODE_HEADER(entity_data)->position->z.w.i + height_adjustment.value;
-    tile->tile_x = source_object->unk_24;
-    tile->tile_y = source_object->unk_25;
+    motion->z.w.i = NODE_HEADER(entity_data)->position->z.w.i + height_adjustment.vz;
+    tile->tile_x = source_object->tile_x;
+    tile->tile_y = source_object->tile_y;
     set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
 
     travel_steps = entity->unk_8A;

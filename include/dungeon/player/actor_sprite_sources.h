@@ -13,4 +13,8 @@ extern s32 *actor_direction_sprites;
 extern SpriteSourceEntry *actor_movement_frames[8];
 extern SpriteSourceEntry *actor_action_frames[8];
 
+/* Default frames have a second group of eight directions at byte offset 0x20. */
+extern void *actor_default_frames[];
+extern void *actor_alternate_frames[8];
+
 #endif

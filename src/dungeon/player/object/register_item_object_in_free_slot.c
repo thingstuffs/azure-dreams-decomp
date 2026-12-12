@@ -34,7 +34,7 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
 
     if (target == &held_item_record ||
         target == &temporary_item_record ||
-        target == *(void **)((u8 *)primary_actor_record + 0xF0)) {
+        target == ((PlayerRecord *)primary_actor_record)->selected_floor_entry) {
     first = find_last_zero_entry_run_start();
     second = find_and_clear_empty_item_slot();
     index = (s16)first;
@@ -76,7 +76,7 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
         } else {
             ((u32 *)GAME_STATE->items)[index] = *(u32 *)&temporary_item_record;
         }
-        *(s32 *)*(void **)((u8 *)primary_actor_record + 0xF0) = 0;
+        *(s32 *)((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
     }
     entry_base = (u8 *)GAME_STATE->items;
     narrowed = first << 16;

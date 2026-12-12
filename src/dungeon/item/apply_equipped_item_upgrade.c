@@ -23,9 +23,9 @@ struct DungeonItemEntry;
 s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type, void *effect_value) {
     ActorRecord *actor;
     u8 *text_target;
-    register void *text_cursor;
+    register u8 *text_cursor;
     DungeonItemEntry *linked_item;
-    register void *text_start;
+    register u8 *text_start;
 
 
     if (effect_type == 0xD) {
@@ -71,11 +71,11 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
         }
 
         {
-            void *text_end;
+            u8 *text_end;
             u8 *message_end;
 
             if (!(linked_item->flags & 0x40)) {
-                void *next_cursor;
+                u8 *next_cursor;
 
                 text_start = get_unused_text_buffer();
                 text_cursor = append_item_name_with_affixes(linked_item, text_start);
@@ -87,7 +87,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
                 text_target = text_cursor - 2;
                 text_cursor = next_cursor;
                 next_cursor = append_item_name_with_value(linked_item, text_cursor);
-                message_end = (u8 *)text_cursor;
+                message_end = text_cursor;
                 text_cursor = next_cursor;
                 copy_fullwidth_vowel_bytes(text_target, message_end);
                 clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_period, text_cursor));

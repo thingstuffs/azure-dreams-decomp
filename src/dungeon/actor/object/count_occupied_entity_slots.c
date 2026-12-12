@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "m2c_compat.h"
@@ -23,7 +24,7 @@ s32 count_occupied_entity_slots(void *entity) {
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((((ActorRecord *)slot_base)->unk_AC.value != 0) && (((ActorRecord *)entity)->status_flags & 8)) {
+            if ((((FamiliarItemSlotView *)slot_base)->familiar != 0) && (((ActorRecord *)entity)->status_flags & 8)) {
                 active_count += 1;
             }
             slot_index -= 1;

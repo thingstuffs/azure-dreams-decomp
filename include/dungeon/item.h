@@ -42,7 +42,7 @@ typedef struct ViewColorFlashState {
     s16 frames_remaining;
 } ViewColorFlashState;
 
-void *append_value_sign(s32 value, u8 *buffer);
+u8 *append_value_sign(s32 value, u8 *buffer);
 struct ItemMenuPart;
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts);
 struct DungeonItemEntry;
@@ -52,6 +52,13 @@ void *find_pulunpa_in_ring(ActorRecord *entity);
 s32 find_padded_rectangle(s32 pos_x, s32 pos_y);
 s32 get_direction_toward_target_position(s16 *target_pos);
 void initialize_monster_script_counter(void);
+/* Recorded actions and timed scripts use pairs of bytes. Some commands
+ * carry an extra payload in the following entry. */
+typedef struct ActionLogEntry {
+    u8 payload;
+    u8 action;
+} ActionLogEntry;
+
 void *advance_monster_timed_sequence(void);
 s16 *read_monster_script_entry(void);
 void disable_item_window(struct ObjectNodeHeader *node);
@@ -75,9 +82,13 @@ void adjust_source_value_and_finalize(void *context, const void *source);
 
 /* Callback entry points. */
 s32 begin_return_magic_for_player_and_familiars(void);
-struct S_800C2824_0;
-struct S_800C2824_3;
-void update_return_magic_sacrifice(struct S_800C2824_0 *effect, struct S_800C2824_3 *vertices, SpriteFrameState *sprite);
+/* The return effect borrows the actor until it releases or retires it. */
+typedef struct ReturnMagicEffectBody {
+    ActorRecord *actor;
+    s16 phase;
+    s16 ticks_left;
+} ReturnMagicEffectBody;
+void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
@@ -86,7 +97,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 star
 
 void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte);
 
-void *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
+ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
 u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
 s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
@@ -114,7 +125,7 @@ void store_random_nibble(void);
 void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
-void *append_value_seven_suffix(u8 *dst);
+u8 *append_value_seven_suffix(u8 *dst);
 void spawn_floor_monster_from_table(s32 spawn_mode);
 void tick_view_color_flash(ViewColorFlashState *state);
 
@@ -209,7 +220,7 @@ extern u8 trap_reveal_message[];
 extern u8 uncurse_first_equipment_message[];
 extern u8 uncurse_nothing_cursed_message[];
 extern u8 uncurse_second_equipment_message[];
-extern s32 unseen_actor_name_pointer;
+extern const u8 *unseen_actor_name_pointer;
 extern u8 *value_sign_text_pointer[];
 extern u8 wake_actor_fallback_message[];
 extern u8 weapon_upgrade_cursed_item_message[];

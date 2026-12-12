@@ -1,41 +1,15 @@
-#include "common.h"
-#include "m2c_compat.h"
+#include "dungeon/menu/object_table_initialization_g00375.h"
+#include "dungeon/menu/callback_position_updates_g00373.h"
+#include "shared/item_menu.h"
 
-typedef struct S_800DC628_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_800DC628_2;   /* arg0 in set_object_value_and_negation */
+/* Rotate the linked menu parts, reversing the second member of the pair. */
+void set_object_value_and_negation(MenuTableSetup *object, s32 value) {
+    s16 (*angles)[6];
 
-typedef struct S_800DC628_3 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-} S_800DC628_3;   /* ((S_800DC628_2 *)arg0)->unk_08 in set_object_value_and_negation */
-
-
-typedef struct S_800DC628_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_800DC628_0;   /* arg0 in set_object_value_and_negation */
-
-typedef struct S_800DC628_1 {
-    u8 pad_00[0xE];
-    s16 unk_0E;
-    u8 pad_10[0x18];
-    s16 unk_28;
-    u8 pad_2A[0xA];
-    s16 unk_34;
-    u8 pad_36[0x22];
-    s16 unk_58;
-} S_800DC628_1;
-
-/* Sets four fields in the object's data to a value and a fifth to its negation. */
-void set_object_value_and_negation(S_800DC628_0 *object, s16 value) {
-    S_800DC628_1 *data;
-
-    data = object->unk_08;
-    data->unk_58 = value;
-    data->unk_34 = value;
-    data->unk_28 = value;
-    data->unk_0E = value;
-    ((S_800DC628_3 *)object->unk_08)->unk_1A = (s16) (0 - value);
+    angles = (s16 (*)[6])object->vectors;
+    angles[7][2] = value;
+    angles[4][2] = value;
+    angles[3][2] = value;
+    angles[1][1] = value;
+    ((ItemMenuDisplayPosition *)object->vectors)[2].position.rotation_y = (s16) (0 - value);
 }

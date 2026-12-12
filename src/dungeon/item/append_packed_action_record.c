@@ -5,13 +5,13 @@
 
 /* Records an object action in the dungeon buffer, combining compatible entries. */
 void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte) {
-    u8 *object = object_ptr;
+    ActorRecord *object = object_ptr;
     ActionLog *state = &GAME_STATE->log;
     u16 saved_action = action_code;
     s32 saved_payload = payload;
     s8 saved_extra = extra_byte;
-    u8 *entry;
-    u8 *old_entry;
+    ActionLogEntry *entry;
+    ActionLogEntry *old_entry;
     s32 compare_kind;
     s32 kind;
     u8 kind_byte;
@@ -32,22 +32,22 @@ void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload,
         return;
     }
 
-    entry = state->data + state->head.length * 2;
-    compare_kind = (*(u16 *)(object + 0x2A) >> 9) & 7;
+    entry = (ActionLogEntry *)state->data + state->head.length;
+    compare_kind = ((u16)object->facing >> 9) & 7;
     kind_byte = compare_kind;
     kind = kind_byte;
 
-    if (entry[1] != 0) {
-        if ((entry[1] & 7) != compare_kind ||
+    if (entry->action != 0) {
+        if ((entry->action & 7) != compare_kind ||
             (shifted_action = (s16)action_code,
-             entry_action = entry[1],
+             entry_action = entry->action,
              entry_action &= 0xF8,
              entry_action != shifted_action) ||
-            entry[0] >= 0x7F) {
+            entry->payload >= 0x7F) {
             state->head.length++;
-            entry += 2;
-            entry[1] = 0;
-            entry[0] = 0;
+            entry++;
+            entry->action = 0;
+            entry->payload = 0;
         }
     }
 
@@ -60,22 +60,22 @@ void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload,
     case 24:
     case 32:
     case 88:
-        entry[1] = saved_action | kind;
-        entry[0] = entry[0] + 1;
+        entry->action = saved_action | kind;
+        entry->payload = entry->payload + 1;
         break;
     case 40:
     case 56:
     case 160:
-        entry[1] = saved_action | kind;
-        entry[0] = saved_payload | 0x80;
+        entry->action = saved_action | kind;
+        entry->payload = saved_payload | 0x80;
         break;
     case 64:
-        entry[1] = saved_action | kind;
-        entry[0] = saved_payload | 0x80;
-        entry[2] = saved_extra;
-        entry[3] = 0;
+        entry->action = saved_action | kind;
+        entry->payload = saved_payload | 0x80;
+        entry[1].payload = saved_extra;
+        entry[1].action = 0;
         state->head.length += 2;
-        entry += 2;
+        entry++;
         break;
     case 104:
     case 112:
@@ -87,8 +87,8 @@ void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload,
         flag_bit = (saved_payload & 1) << 5;
         if (old_entry != entry) {
             state->head.length--;
-            entry[1] = entry_tag;
-            entry[0] = flag_bit | -0x80 | (saved_extra & 0x1F);
+            entry->action = entry_tag;
+            entry->payload = flag_bit | -0x80 | (saved_extra & 0x1F);
             return;
         }
                 /* fall through */
@@ -98,13 +98,13 @@ void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload,
     case 128:
     case 144:
     case 152:
-        entry[1] = saved_action | kind;
-        entry[0] = ((saved_payload & 1) << 5) | -0x80 | (saved_extra & 0x1F);
+        entry->action = saved_action | kind;
+        entry->payload = ((saved_payload & 1) << 5) | -0x80 | (saved_extra & 0x1F);
         break;
     default:
         break;
     }
 
-    entry[3] = 0;
-    entry[2] = 0;
+    entry[1].action = 0;
+    entry[1].payload = 0;
 }

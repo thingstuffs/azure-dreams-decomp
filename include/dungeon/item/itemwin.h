@@ -6,41 +6,12 @@ struct ItemViewBody;
 struct DisplayPositionWords;
 #include "common.h"
 #include "shared/menu_display.h"
+#include "slus/display_commands.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 typedef void (*DispatchFunc)(void *context, void *self);
-typedef struct {
-    u8 pad0[0xC];
-    s32 value;
-    u8 pad10[4];
-} ovl_1830850_818108B8_ItemRecord;
-typedef struct {
-    u8 pad0[0xC];
-    ovl_1830850_818108B8_ItemRecord *records;
-    u8 pad10[4];
-} ovl_1830850_818108B8_ItemCategory;
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    s8 f3;
-    s32 f4;
-    u8 pad[2];
-    u8 f10;
-    u8 f11;
-} ovl_1830850_81810C6C_Entry;
-typedef struct ovl_1830850_81810CD8_S_80025CD8_0 {
-    u8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-    s8 unk_03;
-    s32 unk_04;
-    u8 pad_08[0x2];
-    s8 unk_0A;
-    s8 unk_0B;
-} ovl_1830850_81810CD8_S_80025CD8_0;
 typedef struct S_800491F4 S_800491F4;
 /* The head places the whole chain. The linked parts each supply their own position. */
 typedef struct ItemWindowDrawRoot {
@@ -65,12 +36,11 @@ typedef struct ItemWindowBody {
     ItemWindowDrawRoot draw_root;
     struct ItemMenuPart **parts;
     s32 buffers[7];
-    u8 *commands;
+    ColorCommand *commands;
     char text_backup[16];
     char *item_text;
 } ItemWindowBody;
 extern DispatchFunc inventory_menu_handlers[];
-extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
 extern u8 inventory_default_entry_data[];
 extern void SD_Call(s32 value);
@@ -88,7 +58,6 @@ extern void *func_8004DC14(void *, s32);
 #include "engine/sprite.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern s32 register_node(struct ObjectNodeHeader *, void *);
-extern void release_null_terminated_entries(void *);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 void flag_optional_object_for_removal(void *object);
@@ -104,8 +73,9 @@ void update_inventory_menu(void *menu);
 void step_inventory_open_animation(ItemWindowBody *entity);
 void clear_item_window_entry_data(struct ItemMenuPart **parts);
 void set_item_window_entry_default_data(struct ItemMenuPart **parts);
-void *init_action_row_sprites(void *entryBuffer);
-void init_large_editor_descriptor(ovl_1830850_81810CD8_S_80025CD8_0 *packet);
+ColorCommand *init_action_row_sprites(ColorCommand *entries);
+void init_large_editor_descriptor(ColorCommand *packet);
+void init_small_editor_descriptor(ColorCommand *packet);
 void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
                                        DisplayPositionWords *state);
 void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners);

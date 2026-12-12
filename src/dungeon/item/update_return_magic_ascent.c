@@ -20,14 +20,7 @@
 #include "dungeon/effect/particle/create_display_spawner_effect.h"
 
 
-typedef struct {
-    u8 pad0[4];
-    s32 color_code;
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-} Primitive;
+#include "engine/graphics/line_packet.h"
 
 typedef struct {
     s32 clip_origin_xy;
@@ -47,7 +40,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     GpuContext **render_state_slot;
     GpuContext *render_state;
     GpuContext *call_state;
-    Primitive *prim;
+    DR_AREA *area;
     u32 *prim_list;
     s32 index_or_phase;
     s32 area_origin;
@@ -57,22 +50,22 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     draw_data.clip_extent_wh = 0x00400040;
     render_state_slot = &g_game_work.draw_buffer;
     render_state = g_game_work.draw_buffer;
-    prim = render_state->packetCursor;
-    render_state->packetCursor = (u8 *)prim + 0xC;
+    area = render_state->packetCursor;
+    render_state->packetCursor = area + 1;
     buffer_diff = (u32)render_state ^ (u32)upper_draw_context;
     prim_list = &render_state->orderTag[528];
     call_state = g_game_work.draw_buffer;
     use_alt_buffer = buffer_diff != 0;
-    SetDrawArea(prim, call_state, render_state);
-    AddPrim(prim_list, prim);
+    SetDrawArea(area, call_state, render_state);
+    AddPrim(prim_list, area);
 
     if (obj->streak_count > 0) {
         index_or_phase = 0;
         do {
-            GpuContext *streak_state;
-            streak_state = *render_state_slot;
+            GpuContext *streak_state = *render_state_slot;
+            ShadedLinePacket *prim;
             prim = streak_state->packetCursor;
-            streak_state->packetCursor = (u8 *)prim + 0x10;
+            streak_state->packetCursor = prim + 1;
             prim->x1 = (rand() & 0x3F) + 0x340;
             prim->x0 = prim->x1;
             {
@@ -90,7 +83,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
                     prim->y0 -= 0xE0;
                 }
             }
-            prim->color_code = 0;
+            *(s32 *)&prim->r0 = 0;
             SetLineF2(prim);
             AddPrim(prim_list, prim);
             index_or_phase += 1;
@@ -104,10 +97,10 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     {
         GpuContext *area_state;
         area_state = *render_state_slot;
-        prim = area_state->packetCursor;
-        area_state->packetCursor = (u8 *)prim + 0xC;
-        SetDrawArea(prim, &draw_data.clip_origin_xy);
-        AddPrim(prim_list, prim);
+        area = area_state->packetCursor;
+        area_state->packetCursor = area + 1;
+        SetDrawArea(area, &draw_data.clip_origin_xy);
+        AddPrim(prim_list, area);
     }
     draw_data.screen_x = 0x360;
     draw_data.screen_y = 0x1B8;

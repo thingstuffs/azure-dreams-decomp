@@ -1,6 +1,7 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "dungeon/menu.h"
+#include "town/menu/catalog.h"
 #include "town/menu.h"
 #include "town/menu/catalog_glyph_data.h"
 #include "sdk/libgpu.h"
@@ -9,13 +10,8 @@
 
 extern M2C_UNK D_8011ACD8;
 
-typedef struct S_80123A60_0 {
-    u8 pad_00[0xF];
-    u8 unk_0F;
-} S_80123A60_0;   /* arg0 in draw_catalog_entry_page */
-
 /* Draws available entries for the selected group at fixed screen positions. */
-void draw_catalog_entry_page(S_80123A60_0 *state) {
+void draw_catalog_entry_page(CatalogDisplay *state) {
     RECT draw_rect;
     CatalogGlyphEntry *entry;
     CatalogGlyphEntry *entry_table;
@@ -33,10 +29,10 @@ void draw_catalog_entry_page(S_80123A60_0 *state) {
     draw_cached_catalog_text(&D_8011ACD8, 0x192, 0xD0);
     DrawSync(0);
     slot = 0;
-    if (state->unk_0F == 3) {
+    if (state->page_index == 3) {
         s32 page;
 
-        page = state->unk_0F;
+        page = state->page_index;
         entry_id = page * 0x10;
         if (is_catalog_entry_available(entry_id & 0xF0) & 0xFF) {
             entry_table = catalog_glyphs;
@@ -50,7 +46,7 @@ void draw_catalog_entry_page(S_80123A60_0 *state) {
         DrawSync(0);
         return;
     }
-    group = state->unk_0F;
+    group = state->page_index;
     entry_id = group * 0x10;
     entry_table_3 = catalog_glyphs;
     entry = &entry_table_3[entry_id];

@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "shared/object_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/dungeon_floor.h"
@@ -75,6 +76,9 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     return result;
 }
 
+/* actor_action_reset_value at 0x800DCF5E is addressed relative to 0x800E0000. */
+enum { LOAD_PHASE_OFFSET = -0x30A2, LOAD_PHASE_INDEX = LOAD_PHASE_OFFSET / 2 };
+
 /* Advances staged entity loading and replaces the entity while transferring its state. */
 s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
 {
@@ -93,7 +97,7 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     s32 update_flags;
     s32 update_flags_2;
     s32 flags_result;
-    u8 *copy_call_entity;
+    ActorRecord *copy_call_entity;
     void *copy_call_zero;
     s32 scale;
     void *replace_call_zero;
@@ -102,13 +106,13 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     ActorRecord *replacement;
     ObjectNodeHeader *shifted;
     SpriteFrameState *entity_data;
-    S_800A504C_2_pre *mode_page;
-    S_800A504C_5 *record;
-    u8 *record_data;
+    s16 *mode_page;
+    FamiliarItemSlotView *record;
+    DungeonItemEntry *record_data;
     ActorRecord *tail_dst;
-    u8 *copy_src;
-    u8 *copy_dst;
-    u8 *copy_end;
+    EntityCopyBlock *copy_src;
+    EntityCopyBlock *copy_dst;
+    EntityCopyBlock *copy_end;
     SpawnFunc spawn;
 
     if (count != 1) {
@@ -118,9 +122,9 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
         return 0;
     }
 
-    mode_page = (S_800A504C_2_pre *)0x800E0000;
+    mode_page = (s16 *)0x800E0000;
     if (entity->flags14 & 0x4000) {
-        switch (mode_page[-1].unk_00) {
+        switch (mode_page[LOAD_PHASE_INDEX]) {
         case 0:
 
         if (read_sound_mode_blocking_status(4) != 0) {
@@ -135,13 +139,13 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
         load_monster_code_module(entity->species, resource_slot, 0);
         entity_resource_read_complete = 0;
         Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
-        mode_page[-1].unk_00 = (s16)((u16)mode_page[-1].unk_00 + 1);
+        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
         break;
 
 case 1:
         if (entity_resource_read_complete != 0) {
             func_80047E30();
-            mode_page[-1].unk_00 = (s16)((u16)mode_page[-1].unk_00 + 1);
+            mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
             break;
         }
         return 0;
@@ -162,13 +166,13 @@ case 2:
         tail_dst = spawned;
         saved_next_header = tail_dst->next_actor_header;
         saved_previous_header = tail_dst->previous_actor_header;
-        copy_dst = (u8 *)tail_dst;
-        copy_src = (u8 *)entity;
-        copy_end = ((u8 *)entity) + 0x80;
+        copy_dst = (EntityCopyBlock *)tail_dst;
+        copy_src = (EntityCopyBlock *)entity;
+        copy_end = copy_src + 8;
         do {
-            *(EntityCopyBlock *)copy_dst = *(EntityCopyBlock *)copy_src;
-            copy_src += sizeof(EntityCopyBlock);
-            copy_dst += sizeof(EntityCopyBlock);
+            *copy_dst = *copy_src;
+            copy_src++;
+            copy_dst++;
         } while (copy_src != copy_end);
         *(EntityCopyTail *)copy_dst = *(EntityCopyTail *)copy_src;
         spawned->weapon = 0;
@@ -177,7 +181,7 @@ case 2:
         spawned->previous_actor_header = saved_previous_header;
         func_80042640(spawned, spawned->species);
 
-        copy_call_entity = (u8 *)spawned;
+        copy_call_entity = spawned;
         copy_call_zero = 0;
         scale = 0x1000;
         entity_data = NODE_HEADER(spawned)->sprite;
@@ -200,11 +204,11 @@ case 2:
         tail_dst->action_phase = base->action_phase;
 
         offset = find_linked_object_slot_index(entity);
-        record = ((S_800A504C_5 *)primary_actor_record);
+        record = (FamiliarItemSlotView *)primary_actor_record;
         offset = (offset << 16) >> 14;
         offset += (s32)record;
-        record = (S_800A504C_5 *)offset;
-        record->unk_AC = (u8 *)spawned;
+        record = (FamiliarItemSlotView *)offset;
+        record->familiar = spawned;
         update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, 0x300);
         unlink_entity_node((struct EntityLinkNode *)spawned);
         shifted = NODE_HEADER(spawned);
@@ -216,14 +220,14 @@ case 2:
         NODE_HEADER(entity)->flags = update_flags | 0x8000;
         update_flags_2 = object_flag_block.flags;
         flags_result = 0;
-        ((S_800A504C_7_pre *)D_800E0000)[-1].unk_00 = 0;
+        *(s16 *)(D_800E0000 + LOAD_PHASE_OFFSET) = 0;
         object_flag_block.flags = update_flags_2 | 0x8000;
         return flags_result;
         default:
             return 0;
         }
     } else {
-        switch (mode_page[-1].unk_00) {
+        switch (mode_page[LOAD_PHASE_INDEX]) {
         case 0:
 
         load_kind = 3;
@@ -240,7 +244,7 @@ case 2:
             entity_resource_read_complete = 0;
             Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         }
-        mode_page[-1].unk_00 = (s16)((u16)mode_page[-1].unk_00 + 1);
+        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
         break;
 
 case 1:
@@ -251,7 +255,7 @@ case 1:
             register_and_upload_sprite_resource(entity->species, loaded_entity_sprite_resource);
         }
 
-        mode_page[-1].unk_00 = (s16)((u16)mode_page[-1].unk_00 + 1);
+        mode_page[LOAD_PHASE_INDEX] = (s16)((u16)mode_page[LOAD_PHASE_INDEX] + 1);
         break;
 
 case 2:
@@ -266,20 +270,20 @@ case 2:
         if (replacement != NULL) {
             replacement->flags14 |= ACTOR_PARTY_MEMBER;
             offset = find_linked_object_slot_index(entity);
-            record = ((S_800A504C_5 *)primary_actor_record);
+            record = (FamiliarItemSlotView *)primary_actor_record;
             offset = (offset << 16) >> 14;
             offset += (s32)record;
-            record = (S_800A504C_5 *)offset;
-            record_data = record->unk_D0;
-            record->unk_AC = (u8 *)replacement;
-            record_data[0] = entity->species;
-            (*(u8 * *)(familiar_record_slots + (record_data[3] & 0x1F) * 4)) = (u8 *)replacement;
+            record = (FamiliarItemSlotView *)offset;
+            record_data = record->item;
+            record->familiar = replacement;
+            record_data->subtype = entity->species;
+            familiar_record_slots[record_data->flags & 0x1F] = replacement;
 
             entity_data = NODE_HEADER(replacement)->sprite;
             entity_data->scale_y = 0x1000;
             entity_data->scale_x = 0x1000;
             func_80042640(replacement, replacement->species);
-            copy_call_entity = (u8 *)replacement;
+            copy_call_entity = replacement;
             replace_call_zero = 0;
             replacement->flags14 &= -8;
             replacement->flags1C &= -8;

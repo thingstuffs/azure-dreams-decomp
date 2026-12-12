@@ -16,7 +16,7 @@
 
 /* Animate a hop and return to the entity's tile, then restore its facing and behavior. */
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 *next_behavior;
+    ActorActionHandler next_behavior;
     s16 frames_left;
     u8 phase;
     u16 return_duration;
@@ -114,7 +114,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         } else {
             next_behavior = handle_player_input;
         }
-        player->actor.unk_8C.address = next_behavior;
+        player->actor.unk_8C.handler = next_behavior;
         actor->flags14 = (s32) (actor->flags14 & 0xFFFDFFFF);
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF3);
         player->actor.unk_A0.parts.high = player->actor.unk_A0.parts.high | 0x10;

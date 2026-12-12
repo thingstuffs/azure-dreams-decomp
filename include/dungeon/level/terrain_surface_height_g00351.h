@@ -45,28 +45,18 @@ typedef union {
 
 /* Scratchpad work for one terrain-height query, filled by sample_terrain_surface_height.
  * The query uses this view at scratchpad offset +0x140 and returns its best height. */
-typedef struct {
+typedef struct S_800BCE7C_0 {
     u8 pad000[0x140];
     TerrainQueryFields query;
     WorkPair p0; /* first corner relative to the query point */
     WorkPair p1; /* second corner relative to the query point */
     WorkPair p2; /* third corner relative to the query point */
     WorkPair p3; /* fourth corner relative to the query point */
-} Work;
-
-typedef struct S_800BCE7C_0 {
-    u8 pad_00[0x154];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_154;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_158;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_15C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_160;   /* overlapping accesses */
     ScratchQuadTurnOutput turn;
-} S_800BCE7C_0;
-
-/* arg0 in is_point_in_quad */
+} Work;
 
 /* Functions defined in this translation unit. */
 /* The result is the sign-extended terrain-height halfword. */
-s32 is_point_in_quad(S_800BCE7C_0 *poly);
+s32 is_point_in_quad(Work *poly);
 
 #endif

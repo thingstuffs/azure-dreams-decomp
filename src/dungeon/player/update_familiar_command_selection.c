@@ -77,7 +77,7 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
         }
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
     case FAMILIAR_COMMAND_INPUT:
-        selection_result = resolve_player_input_facing((state->actor.unk_9E), (u16 *)&state->actor.unk_A0.parts.high, (u16 *)&state->selected_familiar->facing);
+        selection_result = resolve_player_input_facing((state->actor.unk_9E), &state->actor.unk_A0.parts.high, &state->selected_familiar->facing);
         selection_code = (s16) selection_result;
         if (selection_code != 0xFFF) {
             state->selected_familiar->facing = selection_result;
@@ -189,13 +189,13 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                 enqueue_script_message_command();
                 dungeon_floor_flags &= ~0x2000;
                 {
-                    void *callback;
+                    ActorActionHandler callback;
                     if (actor->flags1C & 0x100000) {
                         callback = handle_carrying_player_input;
                     } else {
-                        callback =handle_player_input;
+                        callback = handle_player_input;
                     }
-                    state->actor.unk_8C.address = callback;
+                    state->actor.unk_8C.handler = callback;
                 }
                 update_selection_tile_markers(NULL, 0U);
                 return;
@@ -207,13 +207,13 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
         enqueue_script_message_command();
         dungeon_floor_flags &= ~0x2000;
         {
-            void *callback;
+            ActorActionHandler callback;
             if (actor->flags1C & 0x100000) {
                 callback = handle_carrying_player_input;
             } else {
-                callback =handle_player_input;
+                callback = handle_player_input;
             }
-            state->actor.unk_8C.address = callback;
+            state->actor.unk_8C.handler = callback;
         }
         return;
     default:

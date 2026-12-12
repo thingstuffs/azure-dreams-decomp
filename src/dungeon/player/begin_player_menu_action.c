@@ -9,8 +9,6 @@
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 
-extern void *dungeon_menu_action_state[];
-
 /* Initialize the actor action state or signal that the action is blocked. */
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value) {
     if (!(GAME_STATE->log.head.flags & 1)) {

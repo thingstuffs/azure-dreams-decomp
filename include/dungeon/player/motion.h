@@ -10,7 +10,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
 void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *actor_data);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle);
+s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle);
 
 extern s16 D_80083464[];
 extern u8 player_carry_move_frames[8];

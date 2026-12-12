@@ -38,7 +38,8 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
     GameWork *camera;
     /* BYTES: Reusing one pointer local for entity->position and state preserves allocation. */
     void *state_tail;
-    s32 direction_entry;
+    s32 direction;
+    SpriteSourceEntry **frames;
     ObjectNodeHeader *result_word4;
     s32 tint;
     register s32 tint_arg;
@@ -67,9 +68,9 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         state->unk_A4.address = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;
         camera = &g_game_work;
-        direction_entry = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 7) & 0x1C;
-        direction_entry += (s32)state->unk_A4.address;
-        select_record_entry_and_value(sprite, *(SpriteSourceEntry **)direction_entry, 0);
+        direction = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
+        frames = state->unk_A4.address;
+        select_record_entry_and_value(sprite, frames[direction], 0);
         insert_node_before_primary_actor(entity);
         memcpy(state->name, salam_actor_name, sizeof(salam_actor_name));
         state->flags1C |= ACTOR_REFRESH_GROUND;

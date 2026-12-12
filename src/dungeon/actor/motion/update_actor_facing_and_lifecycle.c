@@ -54,12 +54,12 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
     }
     actor_facing_callbacks[body->action_id](body, motion, part, body);
 
-    if ((*(s16 *)((u8 *)body + (0xB8))) == 0) {
+    if (*(s16 *)&body->unk_B8 == 0) {
         part->color.c.r += 4;
         part->color.c.g += 4;
         part->color.c.b += 4;
         if (part->color.c.r >= 0x40) {
-            (*(s16 *)((u8 *)body + (0xB8))) = 1;
+            *(s16 *)&body->unk_B8 = 1;
         }
     }
 

@@ -1,3 +1,4 @@
+#include "dungeon/player/actor_sprite_sources.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "slus.h"
@@ -14,7 +15,6 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/data.h"
-extern u8 actor_default_frames[];
 
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode, SpriteFrameState *actor, ActorRecord *map)
@@ -22,10 +22,10 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
     GameWork *globals;
     register s16 movement_kind;
     register s16 move_result;
-    register u16 *move_state;
+    register DungeonGlobalStatus *move_state;
     DungeonGlobalStatus *updated_state;
-    register u8 *anim_table;
-    register s32 facing_offset;
+    register void **anim_table;
+    register s32 direction;
 
     globals = &g_game_work;
     clear_pending_action_event();
@@ -43,30 +43,30 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
         }
         cycle_map_cell_flags(actor->tile_x, actor->tile_y, 0x300);
 
-        move_state = (u16 *)&g_dungeon_status;
-        move_state[1] |= 8;
+        move_state = &g_dungeon_status;
+        move_state->flags |= 8;
         obj->unk_8C.word = 0;
 
         if (movement_kind != 4) {
             if (GAME_STATE->log.head.flags & 2) {
-                void *anim_entry;
+                void **anim_entry;
 
-                move_state[1] |= 0x80;
+                move_state->flags |= 0x80;
                 anim_table = actor_default_frames;
                 if (actor->frameTable != anim_table) {
                     actor->frameTable = anim_table;
-                    facing_offset = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 7;
-                    anim_entry = anim_table + (facing_offset & 0x1C);
-                    select_record_entry_and_value(actor, *(void **)anim_entry, 0);
+                    direction = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
+                    anim_entry = anim_table + (direction & 7);
+                    select_record_entry_and_value(actor, *anim_entry, 0);
                 }
             } else if ((globals->buttons & 0x20) && check_action_available_without_nearby_actor()) {
-                register u8 *alternate_anim;
+                register void **alternate_anim;
 
-                move_state[1] |= 0x80;
+                move_state->flags |= 0x80;
                 alternate_anim = actor_default_frames;
                 actor->frameTable = alternate_anim;
-                facing_offset = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 7;
-                select_record_entry_and_value(actor, *(void **)(alternate_anim + (facing_offset & 0x1C)), 0);
+                direction = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
+                select_record_entry_and_value(actor, alternate_anim[direction & 7], 0);
             } else {
                 move_result = 5;
                 obj->action_phase = 10;
@@ -83,8 +83,8 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
                 process_unflagged_linked_entries(map->next_actor_header);
                 if (!(updated_state->flags & 0x80)) {
                     actor->frameTable = actor_default_frames;
-                    facing_offset = (g_game_work.view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 7;
-                    select_record_entry_and_value(actor, *(void **)(actor_default_frames + (facing_offset & 0x1C)), 0);
+                    direction = (g_game_work.view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
+                    select_record_entry_and_value(actor, actor_default_frames[direction & 7], 0);
                     obj->action_id = 0x35;
                 } else {
                     obj->action_id = 0x35;
@@ -92,9 +92,9 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
                 updated_state->movement_frames_left = 8;
             } else {
                 obj->action_state_flags |= 0xC;
-                actor->frameTable = actor_default_frames + 0x20;
-                facing_offset = (g_game_work.view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 7;
-                select_record_entry_and_value(actor, *(void **)((actor_default_frames + 0x20) + (facing_offset & 0x1C)), 0);
+                actor->frameTable = actor_default_frames + 8;
+                direction = (g_game_work.view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
+                select_record_entry_and_value(actor, (actor_default_frames + 8)[direction & 7], 0);
                 if (move_kind < 4) {
                     obj->unk_A0.parts.high |= 1;
                 } else if (move_kind == 2 || move_kind == 4) {
@@ -113,12 +113,12 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
             append_packed_action_record(map, 8, 0, 0);
         }
     } else {
-        u8 *idle_anim;
+        void **idle_anim;
 
         idle_anim = actor_default_frames;
         actor->frameTable = idle_anim;
-        facing_offset = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 7;
-        select_record_entry_and_value(actor, *(void **)(idle_anim + (facing_offset & 0x1C)), 0);
+        direction = (globals->view.camera_rotation.parts.viewAngle + map->facing + 0x100) >> 9;
+        select_record_entry_and_value(actor, idle_anim[direction & 7], 0);
         obj->unk_8C.word = (s32)destination_motion_resume_address;
         return;
     }

@@ -1,3 +1,4 @@
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "slus/gp_d92c_owned.h"
@@ -48,43 +49,7 @@ typedef s32 (*Callback4)(void *, void *, void *, void *);
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-struct Node;
 extern u8 dungeon_button_latch;
-extern s32 familiar_turn_counters_alias;
-
-typedef struct S_80089AA0_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    u8 pad_14[0xA];
-    u16 unk_1E;
-    u8 pad_20[0x98];
-    s32 unk_B8;
-    u8 pad_BC[0x9E4];
-    u8 unk_AA0;
-} S_80089AA0_1;
-
-
-typedef struct S_80089AA0_4 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    s16 unk_0C;
-} S_80089AA0_4;
-
-typedef struct S_80089AA0_7_pre {
-    s16 unk_00;
-    u8 pad_02[0x6];
-} S_80089AA0_7_pre;   /* the 0x8 bytes before copy_dst in update_player_and_actor_turns, addressed as copy_dst[-1] */
-
-
-
-
-typedef struct S_80089AA0_27 {
-    u8 pad_00[0x3DE8];
-    void * unk_3DE8;
-} S_80089AA0_27;   /* root_page in update_player_and_actor_turns */
 
 /* Updates the actor, applies movement and input, and processes dungeon actor turns. */
 void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_motion, void *in_sprite) {
@@ -97,6 +62,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     s32 (*update_callback)(void *, void *, void *, void *);
     s32 (*current_callback)(void *, void *, void *, void *);
     ObjectNodeHeader *record_or_page;
+    DungeonObjectFlagPage *flags_page;
     DungeonGlobalStatus *early_status;
     DungeonGlobalStatus *turn_status;
     DungeonGlobalStatus *loop_status;
@@ -104,7 +70,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     s32 facing;
     s32 state_or_address;
     s16 floor_height;
-    S_80089AA0_4 *previous_input;
+    DungeonActivitySnapshot *previous_input;
     s32 flags_or_height;
     s32 height_limit;
     s32 height_or_callback;
@@ -125,7 +91,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     u16 fall_flags;
     u16 phase_flags;
     u16 next_flags;
-    u32 *companion_fraction;
+    s32 *companion_fraction;
     u32 actor_fraction;
     u32 actor_remainder;
     u32 companion_total;
@@ -140,15 +106,15 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     void *next_link;
     SpriteFrameState *linked_sprite;
     ActorRecord *reset_actor;
-    void *companion_slot;
+    u8 *companion_slot;
     ActorRecord *linked_actor;
     ActorRecord *actor;
     GameWork *world_object;
-    void *companion_counters;
+    s32 *companion_counters;
     DungeonGlobalStatus *status_base;
     DungeonGlobalStatus *callback_status;
     DungeonGlobalStatus *tail_status;
-    void *input_snapshot;
+    s32 *input_snapshot;
     ObjectNodeHeader *next_record;
     u16 initial_flags;
 
@@ -168,9 +134,10 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     } else {
         record_or_page = (s32 *)0x80080000;
     }
-    if ((((S_80089AA0_1 *)record_or_page)->unk_AA0 != 0) && (dungeon_button_latch == 0) && (read_sound_mode_blocking_status(1) == 0)) {
+    flags_page = (DungeonObjectFlagPage *)record_or_page;
+    if ((flags_page->pending_sound != 0) && (dungeon_button_latch == 0) && (read_sound_mode_blocking_status(1) == 0)) {
         SD_Call(0x200);
-        ((S_80089AA0_1 *)record_or_page)->unk_AA0 = 0;
+        flags_page->pending_sound = 0;
         scene_music_hold = 1;
     }
     if ((GAME_STATE->log.head.flags) & 4) {
@@ -194,10 +161,10 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     linked_actor->unk_9E = (s16) (((u16) world_object->view.view_offset.parts.view_offset_z >> 9) & 7);
     status_base = &g_dungeon_status.turn_scale;
     status_base->flags = (u16) (status_base->flags & 0xFFCF);
-    previous_input = (S_80089AA0_4 *)previous_dungeon_activity_snapshot;
-    if ((((s32)(status_base->activity_counts.word)) == previous_dungeon_activity_snapshot[0]) && (*(s32 *)&status_base->active_actor == previous_input->unk_04)
-        && (*(s32 *)&status_base->pending_display_owner == previous_input->unk_08)
-        && (status_base->trap_counts.parts.pending_trap_count == previous_input->unk_0C) && !(GAME_STATE->log.head.flags & 8)
+    previous_input = &previous_dungeon_activity_snapshot;
+    if ((status_base->activity_counts.word == previous_input->activity_counts) && (status_base->active_actor == previous_input->active_actor)
+        && (status_base->pending_display_owner == previous_input->pending_display_owner)
+        && (status_base->trap_counts.parts.pending_trap_count == previous_input->pending_trap_count) && !(GAME_STATE->log.head.flags & 8)
         && ((action_id = linked_actor->action_id) != 0x17) && (action_id != 0x27) && (action_id != 0x29)
         && (dungeon_event_pending_flag == 0) && ((status_base->active_actor != 0) || (status_base->pending_display_owner != 0) || (status_base->trap_counts.parts.pending_trap_count != 0)
         || (((s32)(status_base->activity_counts.word)) != 0))) {
@@ -205,9 +172,9 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     } else {
         player_idle_turn_count = 0;
     }
-    input_snapshot = ((&g_dungeon_status.activity_counts.parts.pending_movement_count));
-    copy_words_forward(previous_dungeon_activity_snapshot, input_snapshot, 4);
-    input_status = (u8 *)input_snapshot - 8;
+    input_snapshot = (s32 *)&g_dungeon_status.activity_counts.word;
+    copy_words_forward((s32 *)&previous_dungeon_activity_snapshot, input_snapshot, 4);
+    input_status = &g_dungeon_status;
     if ((input_status->active_actor == 0) && (input_status->pending_display_owner == 0)) {
         input_flags = input_status->flags;
         if (!(input_flags & 8) && (input_status->activity_counts.parts.pending_movement_count == 0)
@@ -228,13 +195,13 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     if (turn_sign < 0) {
                         state_or_address = 0x200;
                     }
-                    ((S_80089AA0_7_pre *)input_snapshot)[-1].unk_00 = (s16) state_or_address;
+                    input_status->turn_scale = (s16) state_or_address;
                 } else {
-                    ((S_80089AA0_7_pre *)input_snapshot)[-1].unk_00 = (s16) state_or_address;
+                    input_status->turn_scale = (s16) state_or_address;
                 }
                 if (!(GAME_STATE->log.head.flags & 8)) {
                     g_dungeon_status.turn_counter = (u16) (g_dungeon_status.turn_counter + 1);
-                    actor_fraction = ((ObjectPosition *)(&player_turn_fraction))->x.v + actor->max_hp;
+                    actor_fraction = (u32)player_turn_fraction + actor->max_hp;
                     player_turn_fraction = (s32)actor_fraction;
                     turn_sign = actor->hp;
                     if (actor_fraction >= 0x101U) {
@@ -250,18 +217,18 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     }
                     actor->hp = turn_sign;
                     companion_index = 1;
-                    companion_counters = &familiar_turn_counters_alias;
-                    companion_fraction = (u32 *)((u8 *)companion_counters + 4);
+                    companion_counters = familiar_turn_counters_alias;
+                    companion_fraction = &companion_counters[1];
                     companion_slot = (u8 *)linked_actor + 4;
                     do {
-                        companion = ((ActorRecord *)companion_slot)->unk_AC.address;
+                        companion = ((FamiliarItemSlotView *)companion_slot)->familiar;
                         if ((companion != 0) && (companion->mp != 0)) {
-                            companion_total = *companion_fraction + companion->max_hp;
+                            companion_total = (u32)*companion_fraction + companion->max_hp;
                             *companion_fraction = companion_total;
                             companion_points = companion->hp;
                             if (companion_total >= 0x101U) {
                                 do {
-                                    companion_remainder = *companion_fraction - 0x100;
+                                    companion_remainder = (u32)*companion_fraction - 0x100;
                                     *companion_fraction = companion_remainder;
                                     companion_points += 1;
                                 } while (companion_remainder >= 0x101U);
@@ -286,7 +253,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     (*(u16 *)((u8 *)linked_actor + 0xF8)) = (u16) (normal_phase + 1);
                     actor->luck = (s8) ((rsin((s16) normal_phase) >> 7) + 0x40);
                 }
-                (*(s32 *)((u8 *)linked_actor + 0x128)) = (s32) (generate_random_value() & 0xFFFF);
+                ((PlayerRecord *)linked_actor)->turn_random = (s32) (generate_random_value() & 0xFFFF);
                 if (!(GAME_STATE->log.head.flags & 8)) {
                     (*(u16 *)((u8 *)linked_actor + 0x118)) = (u16) ((*(u16 *)((u8 *)linked_actor + 0x118)) + 1);
                 }
@@ -546,7 +513,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                             actor_update_node_cursor = linked_actor->next_actor_header;
                             if (retry_callback > 0) {
                                 retry_callback |= 0x80000000;
-                                ((s32 (*)(void *, s32, s32)) retry_callback)((u8 *)record_or_page + 0x20,
+                                ((s32 (*)(void *, s32, s32)) retry_callback)(NODE_BODY(record_or_page),
                                     *(s32 *)&record_or_page->position, *(s32 *)&record_or_page->sprite);
                                 if (!(record_or_page->flags & 0x8000)
                                     && ((s8)linked_actor->movement_queue_state < 0)
@@ -577,13 +544,13 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     do {
                         record_or_page = NODE_HEADER(linked_actor);
                         height_or_callback = *(s32 *)&record_or_page->update_callback;
-                        ((S_80089AA0_27 *)root)->unk_3DE8 = linked_actor->next_actor_header;
+                        ((DungeonActorPage *)root)->update_cursor = linked_actor->next_actor_header;
                         if (height_or_callback > 0) {
                             height_or_callback |= 0x80000000;
                             ((s32 (*)(void *, s32, s32)) height_or_callback)(linked_actor,
                                 *(s32 *)&record_or_page->position, *(s32 *)&record_or_page->sprite);
                         }
-                        linked_actor = NODE_BODY(((S_80089AA0_27 *)root)->unk_3DE8);
+                        linked_actor = NODE_BODY(((DungeonActorPage *)root)->update_cursor);
                     } while (linked_actor != actor);
                 }
                 g_dungeon_status.flags =
@@ -633,7 +600,7 @@ begin_linked_pass:
                     pending_action = (s16)has_pending_actor_or_turn_action(0);
                     if (loop_status->trap_counts.parts.pending_trap_count != 0) {
                         if (pending_action == 0) {
-                            if ((((S_80089AA0_1 *)record_or_page)->unk_B8 & 0xFFFF0000) == 0x150000) {
+                            if ((*(s32 *)&((ActorRecord *)NODE_BODY(record_or_page))->action_state_flags & 0xFFFF0000) == 0x150000) {
                                 loop_status->active_actor =  NODE_BODY(record_or_page);
                             } else {
                                 record_or_page = actor_update_node_cursor;
@@ -650,7 +617,7 @@ begin_linked_pass:
                     {
                         height_or_callback = *(s32 *)&record_or_page->update_callback;
                         height_or_callback |= state_or_address;
-                        ((s32 (*)(void *, s32, s32)) height_or_callback)((u8 *)record_or_page + 0x20, callback_context,
+                        ((s32 (*)(void *, s32, s32)) height_or_callback)(NODE_BODY(record_or_page), callback_context,
                             *(s32 *)&record_or_page->sprite);
                     }
                     if (!(record_or_page->flags & 0x8000)) {

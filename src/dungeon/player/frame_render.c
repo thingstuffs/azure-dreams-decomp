@@ -82,7 +82,7 @@ void queue_framebuffer_strip_quads(void) {
     void *packet;
     S_80089588_2 *context_slot;
 
-    alternate_buffer = (s32) g_game_work.draw_buffer != (s32) upper_draw_context;
+    alternate_buffer = g_game_work.draw_buffer != upper_draw_context;
     packet = g_game_work.draw_buffer->packetCursor;
     SetDrawArea(packet, &g_game_work.draw_buffer->draw.clip);
     AddPrim(&g_game_work.draw_buffer->orderTag[464], packet);
@@ -94,7 +94,7 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
     packet += 0xC;
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
+        POLY_F4 *quad = packet;
         s32 cmd_value;
         cmd_value = 0x2A000000;
         *(u32 *)&quad->red = cmd_value;
@@ -108,8 +108,7 @@ void queue_framebuffer_strip_quads(void) {
     context_slot = (S_80089588_2 *)(&g_game_work.draw_buffer);
     saved_alternate = alternate_buffer != 0;
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
-        register s32 strip_top;
+        POLY_F4 *quad = packet;
         if (saved_alternate != 0) {
             quad->y1 = 0xE0;
         } else {
@@ -117,7 +116,7 @@ void queue_framebuffer_strip_quads(void) {
         }
     }
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
+        POLY_F4 *quad = packet;
         strip_y = quad->y1;
         ((GpuLinkTag *)&quad->tag)->len = 5;
         quad->y0 = strip_y;
@@ -127,7 +126,7 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(context_slot->unk_00 + 0x830, packet);
     packet += sizeof(POLY_F4);
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
+        POLY_F4 *quad = packet;
         s32 cmd_value;
         cmd_value = 0x2A000000;
         *(u32 *)&quad->red = cmd_value;
@@ -139,7 +138,7 @@ void queue_framebuffer_strip_quads(void) {
         quad->x1 = cmd_value;
     }
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
+        POLY_F4 *quad = packet;
         s32 strip_top;
         strip_top = saved_alternate;
         if (strip_top != 0) {
@@ -149,7 +148,7 @@ void queue_framebuffer_strip_quads(void) {
         }
     }
     {
-        POLY_F4 *quad = (POLY_F4 *)packet;
+        POLY_F4 *quad = packet;
         other_strip_y = quad->y1;
         ((GpuLinkTag *)&quad->tag)->len = 5;
         quad->y0 = other_strip_y;
@@ -169,10 +168,10 @@ void queue_framebuffer_strip_quads(void) {
     packet += 0xC;
     draw_area[0] = 0x01C00000;
     draw_area[1] = 0x100100;
-    SetDrawArea(packet, (s32) draw_area);
+    SetDrawArea(packet, (RECT *)draw_area);
     AddPrim(context_slot->unk_00 + 0x7B0, packet);
     packet += 0xC;
-    SetDrawArea(packet, (s32) draw_area);
+    SetDrawArea(packet, (RECT *)draw_area);
     AddPrim(context_slot->unk_00 + 0x830, packet);
     packet += 0xC;
     ((GpuContext *)(context_slot->unk_00))->packetCursor = packet;

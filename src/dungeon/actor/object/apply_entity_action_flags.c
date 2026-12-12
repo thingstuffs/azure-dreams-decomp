@@ -1,3 +1,4 @@
+#include "dungeon/player/actor_sprite_sources.h"
 #include "shared/actor_status_flags.h"
 #include "slus.h"
 #include "shared/actor_status_ids.h"
@@ -24,7 +25,6 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-extern u8 actor_default_frames[];
 
 /* Applies an action to the object's flags and tile state, then updates the object. */
 void apply_entity_action_flags(ActorRecord *object, s32 action) {
@@ -125,7 +125,9 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
         restore_player_control_callback(object, object);
         update_state = &reference_tile_object;
         update_state->frameTable = actor_default_frames;
-        select_record_entry_and_value(update_state, *(void **)(actor_default_frames + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (object->facing) + 0x100) >> 7) & 0x1C))), 0);
+        select_record_entry_and_value(update_state,
+            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                                   object->facing + 0x100) >> 9) & 7], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;

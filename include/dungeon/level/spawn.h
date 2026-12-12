@@ -15,43 +15,10 @@
 #include "dungeon/system/random_range.h"
 #include "engine/node.h"
 struct ObjectNodeHeader;
-typedef struct {
-    u16 flags;
-    u8 pad2[18];
-} floor_spawns_isolated_8028B18C_DungeonItem;
-typedef struct {
-    u8 pad0[12];
-    floor_spawns_isolated_8028B18C_DungeonItem *entries;
-    u8 pad10[4];
-} floor_spawns_isolated_8028B18C_DungeonGroup;
-typedef struct floor_spawns_isolated_8028B660_S_8001E660_0 {
-    u8 pad_00[0xFB];
-    u8 unk_FB;
-} floor_spawns_isolated_8028B660_S_8001E660_0;
-typedef struct {
-    u16 flags;
-    u8 pad2[18];
-} floor_spawns_isolated_8028B994_DungeonItem;
-typedef struct {
-    u8 pad0[2];
-    u8 count;
-    u8 pad3[9];
-    floor_spawns_isolated_8028B994_DungeonItem *entries;
-    u8 pad10[4];
-} floor_spawns_isolated_8028B994_DungeonGroup;
 typedef struct floor_spawns_isolated_8028BAA4_ItemCategoryRow {
     u8 pad_00[0xC];
     s32 item_table;
 } floor_spawns_isolated_8028BAA4_ItemCategoryRow;
-typedef struct {
-    u8 x;
-    u8 y;
-    u8 pad2[2];
-    s16 height;
-    u8 pad6;
-    u8 flag7;
-    s32 object;
-} floor_spawns_isolated_8028BC54_DungeonCell;
 typedef MonsterFactory SpawnFunc;
 #define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
 extern s32 generate_random_value(void);
@@ -83,5 +50,4 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out);
 void generate_random_dungeon_item_drops(void);
 void restore_spawns_and_place_floor_traps(void);
 extern u8 floor_special_item_selected[];
-extern u8 item_category_groups[];
 #endif
