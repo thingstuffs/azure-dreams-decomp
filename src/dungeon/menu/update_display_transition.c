@@ -2,81 +2,11 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
 
 void *create_label_glyph_entries(char *text, s32 glyph_style);
 u32 strlen();                             /* extern */
-typedef struct S_800DC1F8_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    char *unk_2C; /* label text: measured with strlen and passed to create_label_glyph_entries */
-    u8 pad_30[0xC];
-    void * unk_3C;
-    void * unk_40;
-} S_800DC1F8_0;   /* arg0 in update_display_transition */
-
-typedef struct S_800DC1F8_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    u16 * unk_08;
-} S_800DC1F8_1;   /* state in update_display_transition */
-
-typedef struct S_800DC1F8_2 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} S_800DC1F8_2;
-
-typedef struct S_800DC1F8_3 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_800DC1F8_3;
-
-typedef struct S_800DC1F8_4 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_800DC1F8_4;
-
-typedef struct S_800DC1F8_5 {
-    u8 unk_00;
-} S_800DC1F8_5;
-
-typedef struct S_800DC1F8_6 {
-    u8 unk_00;
-} S_800DC1F8_6;
-
-typedef struct S_800DC1F8_7 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_800DC1F8_7;
-
-typedef struct S_800DC1F8_8 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_800DC1F8_8;
-
-typedef struct S_800DC1F8_9 {
-    s8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-} S_800DC1F8_9;
-
-typedef struct S_800DC1F8_11 {
-    u8 pad_00[0x80];
-    s32 unk_80;
-    void * unk_84;
-    u16 * unk_88;
-} S_800DC1F8_11;   /* ((S_800DC1F8_0 *)arg0)->unk_3C in update_display_transition */
-
-
-
 /* extern */
 
 enum DisplayTurnStage {
@@ -86,7 +16,7 @@ enum DisplayTurnStage {
 };
 
 /* Updates a display transition, synchronizes rotation and shading, and refreshes its counters. */
-void update_display_transition(S_800DC1F8_0 *transition, void *anim_data) {
+void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode *node) {
     s32 phase_offset;
     s32 flag_or_delay;
     s32 frames_left;
@@ -99,120 +29,119 @@ void update_display_transition(S_800DC1F8_0 *transition, void *anim_data) {
     u8 shade;
     u8 paired_shade;
     u8 neutral_shade;
-    S_800DC1F8_6 *shade_source;
-    S_800DC1F8_5 *red_channel;
-    S_800DC1F8_4 *green_channel;
-    S_800DC1F8_3 *blue_channel;
-    S_800DC1F8_2 *layout;
-    S_800DC1F8_8 *color_reset;
-    S_800DC1F8_9 *paired_color_reset;
-    S_800DC1F8_7 *paired_color;
-    S_800DC1F8_1 *state = anim_data;
+    MenuDisplayBlock *shade_source;
+    MenuDisplayBlock *red_channel;
+    MenuDisplayBlock *green_channel;
+    MenuDisplayBlock *blue_channel;
+    MenuDisplayBlock *layout;
+    MenuDisplayBlock *color_reset;
+    MenuDisplayBlock *paired_color_reset;
+    MenuDisplayBlock *paired_color;
 
-    if (transition->unk_18 != 0) {
-        stage = transition->unk_28;
+    if (transition->turn_frames != 0) {
+        stage = transition->turn_stage;
         switch (stage) {
         case DISPLAY_TURN_FIRST_QUARTER:
-            if ((((u16) *state->unk_08 >> 0xA) & 3) == 1) {
+            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 1) {
                 SD_Call(0x504);
-                flag_or_delay = transition->unk_20;
-                stage = transition->unk_28;
+                flag_or_delay = transition->label_pending;
+                stage = transition->turn_stage;
                 flag_or_delay ^= 1;
-                transition->unk_20 = flag_or_delay;
-                flag_or_delay = transition->unk_24;
+                transition->label_pending = flag_or_delay;
+                flag_or_delay = transition->label_shown;
                 stage += 1;
-                transition->unk_28 = stage;
+                transition->turn_stage = stage;
                 flag_or_delay ^= 1;
-                transition->unk_24 = flag_or_delay;
+                transition->label_shown = flag_or_delay;
             }
         case DISPLAY_TURN_SECOND_QUARTER:
-            if ((((u16) *state->unk_08 >> 0xA) & 3) == 2) {
-                transition->unk_1C = 0x10;
-                transition->unk_28 = (s32) (transition->unk_28 + 1);
+            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 2) {
+                transition->turn_delay = 0x10;
+                transition->turn_stage = (s32) (transition->turn_stage + 1);
             }
             break;
         case DISPLAY_TURN_THIRD_QUARTER:
-            if ((((u16) *state->unk_08 >> 0xA) & 3) == 3) {
+            if ((((u16) *(u16 *)node->vector >> 0xA) & 3) == 3) {
                 SD_Call(0x504);
-                transition->unk_28 = DISPLAY_TURN_FIRST_QUARTER;
-                transition->unk_24 = (s32) (transition->unk_24 ^ 1);
-                transition->unk_20 = (s32) (transition->unk_20 ^ 1);
+                transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
+                transition->label_shown = (s32) (transition->label_shown ^ 1);
+                transition->label_pending = (s32) (transition->label_pending ^ 1);
             }
             break;
         }
-        if (transition->unk_20 != 0) {
-            if (transition->unk_24 != 0) {
-                flag_optional_object_for_removal(((S_800DC1F8_11 *)(transition->unk_3C))->unk_80);
+        if (transition->label_pending != 0) {
+            if (transition->label_shown != 0) {
+                flag_optional_object_for_removal(transition->tables.nodes[8].draw_commands);
                 copy_cached_hud_rectangle_to_fixed_position();
-                layout = transition->unk_40;
-                layout->unk_88 = (s16) (((3 - (strlen(transition->unk_2C) >> 1)) * 6) + 0xA4);
-                ((S_800DC1F8_11 *)(transition->unk_3C))->unk_80 = create_label_glyph_entries(transition->unk_2C, 6);
-                if (((S_800DC1F8_11 *)(transition->unk_3C))->unk_80 == 0) {
+                layout = transition->tables.blocks;
+                layout[8].fields.x = (s16) (((3 - (strlen(transition->label_text) >> 1)) * 6) + 0xA4);
+                transition->tables.nodes[8].draw_commands = create_label_glyph_entries(transition->label_text, 6);
+                if (transition->tables.nodes[8].draw_commands == 0) {
                     return;
                 }
-                transition->unk_20 = 0;
+                transition->label_pending = 0;
             } else {
-                flag_optional_object_for_removal(((S_800DC1F8_11 *)(transition->unk_3C))->unk_80);
-                ((S_800DC1F8_11 *)(transition->unk_3C))->unk_80 = 0;
-                transition->unk_10 = 0;
-                transition->unk_14 = 0;
+                flag_optional_object_for_removal(transition->tables.nodes[8].draw_commands);
+                transition->tables.nodes[8].draw_commands = 0;
+                transition->cached_hp = 0;
+                transition->cached_max_hp = 0;
                 copy_menu_vram_block();
-                transition->unk_20 = 0;
+                transition->label_pending = 0;
             }
         }
-        red_channel = state->unk_04;
+        red_channel = node->block;
         green_channel = red_channel;
         blue_channel = red_channel;
-        angle = state->unk_08;
+        angle = (u16 *)node->vector;
         phase_offset = 0x400 - (((s16) *angle - 0x400) & 0x7FF);
         if (((s16) *angle & 0x7FF) < 0x400) {
             shade = (phase_offset >> 4) - 0x80;
         } else {
             shade = (phase_offset >> 3) - 0x80;
         }
-        blue_channel->unk_02 = shade;
-        green_channel->unk_01 = shade;
-        red_channel->unk_00 = shade;
-        shade_source = state->unk_04;
-        paired_color = ((S_800DC1F8_11 *)(transition->unk_3C))->unk_84;
-        paired_shade = shade_source->unk_00;
-        paired_color->unk_02 = paired_shade;
-        paired_color->unk_01 = paired_shade;
-        paired_color->unk_00 = paired_shade;
-        flag_or_delay = transition->unk_1C;
+        blue_channel->color.b = shade;
+        green_channel->color.g = shade;
+        red_channel->color.r = shade;
+        shade_source = node->block;
+        paired_color = transition->tables.nodes[8].block;
+        paired_shade = shade_source->color.r;
+        paired_color->color.b = paired_shade;
+        paired_color->color.g = paired_shade;
+        paired_color->color.r = paired_shade;
+        flag_or_delay = transition->turn_delay;
         if (flag_or_delay == 0) {
-            angle_step = state->unk_08;
+            angle_step = (u16 *)node->vector;
             *angle_step += 0x80;
-            paired_angle = ((S_800DC1F8_11 *)(transition->unk_3C))->unk_88;
+            paired_angle = (u16 *)transition->tables.nodes[8].vector;
             *paired_angle += 0x80;
-            frames_left = transition->unk_18 - 1;
-            transition->unk_18 = frames_left;
+            frames_left = transition->turn_frames - 1;
+            transition->turn_frames = frames_left;
             if (frames_left == 0) {
-                transition->unk_28 = DISPLAY_TURN_FIRST_QUARTER;
-                *state->unk_08 = 0;
-                *((S_800DC1F8_11 *)(transition->unk_3C))->unk_88 = 0x800;
+                transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
+                *(u16 *)node->vector = 0;
+                *(u16 *)transition->tables.nodes[8].vector = 0x800;
                 neutral_shade = 0x80U;
-                color_reset = state->unk_04;
-                color_reset->unk_02 = neutral_shade;
-                color_reset->unk_01 = neutral_shade;
-                color_reset->unk_00 = neutral_shade;
-                paired_color_reset = ((S_800DC1F8_11 *)(transition->unk_3C))->unk_84;
-                paired_color_reset->unk_02 = neutral_shade;
-                paired_color_reset->unk_01 = neutral_shade;
-                paired_color_reset->unk_00 = neutral_shade;
+                color_reset = node->block;
+                color_reset->color.b = neutral_shade;
+                color_reset->color.g = neutral_shade;
+                color_reset->color.r = neutral_shade;
+                paired_color_reset = transition->tables.nodes[8].block;
+                paired_color_reset->color.b = neutral_shade;
+                paired_color_reset->color.g = neutral_shade;
+                paired_color_reset->color.r = neutral_shade;
             }
         } else {
-            transition->unk_1C = (s32) (flag_or_delay - 1);
+            transition->turn_delay = (s32) (flag_or_delay - 1);
         }
     }
-    if (transition->unk_24 == 0) {
+    if (transition->label_shown == 0) {
         first_counter = primary_actor_record->hp;
-        if (first_counter != transition->unk_10) {
-            draw_hud_number_tall(first_counter, transition->unk_10, 3, 0x1CA, 0x19C, 1);
+        if (first_counter != transition->cached_hp) {
+            draw_hud_number_tall(first_counter, transition->cached_hp, 3, 0x1CA, 0x19C, 1);
         }
         second_counter = primary_actor_record->max_hp;
-        if (second_counter != transition->unk_14) {
-            draw_hud_number_short(second_counter, transition->unk_14, 3, 0x1DA, 0x1A4, 1);
+        if (second_counter != transition->cached_max_hp) {
+            draw_hud_number_short(second_counter, transition->cached_max_hp, 3, 0x1DA, 0x1A4, 1);
         }
     }
 }

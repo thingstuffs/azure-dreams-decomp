@@ -31,10 +31,11 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, Sprite
 void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* func_800D7364.c */
-void initialize_nine_entry_links(void *entry_data, s32 enable_flag);
+struct MenuTableSetup;
+void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 
 /* func_800D7484.c */
-s32 run_object_setup_and_finalize(s32 *value_ptr, s32 context);
+s32 run_object_setup_and_finalize(struct MenuTableSetup *setup, s32 context);
 
 /* func_80F908F4.c */
 #include "dungeon/actor/hit_reaction_slot_f.h"

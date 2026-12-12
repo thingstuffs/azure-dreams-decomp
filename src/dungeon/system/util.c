@@ -66,11 +66,6 @@ s32 play_sound_if_enabled(s32 query_value) {
     return result;
 }
 
-typedef struct S_800A5720_0 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800A5720_0;
-
 /* When enabled, uppercase a fullwidth Latin letter after the ASCII prefix and process the text. */
 s32 display_text_with_fullwidth_adjustment(s8 *text) {
     s8 *cursor;
@@ -83,10 +78,10 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
                 cursor += 1;
             } while (*cursor > 0);
         }
-        if (((S_800A5720_0 *)cursor)->unk_00 == 0x82) {
-            trail_byte = ((S_800A5720_0 *)cursor)->unk_01;
+        if ((u8)cursor[0] == 0x82) {
+            trail_byte = cursor[1];
             if ((u32) ((trail_byte + 0x7F) & 0xFF) < 0x1AU) {
-                ((S_800A5720_0 *)cursor)->unk_01 = (u8) (trail_byte - 0x21);
+                cursor[1] = (u8) (trail_byte - 0x21);
             }
         }
         return queue_pool_service_script(text);

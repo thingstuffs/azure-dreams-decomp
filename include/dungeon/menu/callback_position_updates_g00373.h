@@ -7,14 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/menu_display.h"
 
-typedef struct MenuLinkEntry {
-    s32 field0;
-    s32 field4;
-    s8 *field8;
-    s32 fieldC;
-} MenuLinkEntry;
-
-typedef void (*Func)(void *, s32);
+typedef void (*Func)(void *, MenuDisplayNode *);
 
 typedef struct {
     u8 pad[0xC];
@@ -30,10 +23,6 @@ typedef struct S_800DC724_1 {
     u16 unk_02;
 } S_800DC724_1;
 
-typedef struct S_800DC724_2 {
-    u8 pad_00[0x4];
-    MenuDisplayBlock * unk_04;
-} S_800DC724_2;
 
 
 
@@ -47,9 +36,9 @@ extern u8 menu_cursor_target_positions[];
 #include "dungeon/data.h"
 
 /* Functions defined in this translation unit. */
-void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y);
+void move_value_toward_target(struct DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y);
 void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *state);
 void update_state_activity_flags(struct DungeonMenuSetupBody *record);
-void update_dungeon_menu_object(u8 *object);
+void update_dungeon_menu_object(struct DungeonMenuSetupBody *menu);
 
 #endif

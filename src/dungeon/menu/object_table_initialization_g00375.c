@@ -23,10 +23,10 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
 }
 
 /* Assign the object tables and mode, then initialize the object. */
-s32 initialize_nine_record_tables(MenuTableSetup *setup, void *mode) {
+s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes) {
     setup->blocks = dungeon_menu_element_blocks;
     setup->vectors = dungeon_menu_element_vectors;
-    setup->mode = mode;
+    setup->nodes = nodes;
     setup->record_lists = &dungeon_menu_element_record_lists;
     initialize_nine_records_and_vectors(setup);
     return 1;
@@ -34,7 +34,7 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, void *mode) {
 
 /* Allocate and initialize an object, marking allocation failure in the status flags. */
 void *create_dungeon_menu_object(void) {
-    void *allocation;
+    MenuDisplayNode *nodes;
     register DungeonMenuSetupBody *header;
     s32 *source_table;
     MenuTableSetup *data;
@@ -43,11 +43,11 @@ void *create_dungeon_menu_object(void) {
     object = allocate_flagged_object_node(0);
     if (object != 0) {
         dungeon_menu_object = object;
-        allocation = allocate_node_body(0x100);
+        nodes = allocate_node_body(0x100);
         header = NODE_BODY(object);
-        if (allocation != 0) {
+        if (nodes != 0) {
             data = &header->tables;
-            initialize_nine_record_tables(data, allocation);
+            initialize_nine_record_tables(data, nodes);
             source_table = (s32 *)0x800133A0;
             header->cycle_index_ptr = source_table;
             object->sprite = run_object_setup_and_finalize(data, source_table[0]);

@@ -11,7 +11,7 @@
 #include "dungeon/data.h"
 
 typedef struct MenuTableSetup {
-    void *mode;
+    MenuDisplayNode *nodes; /* sixteen display nodes in one allocated body: update_dungeon_menu_object passes node i to slot callback i */
     MenuDisplayBlock *blocks;
     DisplayPositionWords *vectors;
     s32 *record_lists;
@@ -20,17 +20,22 @@ typedef struct MenuTableSetup {
 /* Body of the dungeon menu node create_dungeon_menu_object allocates (dungeon_menu_object); invalidate_hud_cache,
  * the cursor slide and the activity flag update read it. */
 typedef struct DungeonMenuSetupBody {
-    u8 pad_00[0x4];
-    s32 unk_04;
+    s32 cached_floor; /* floor number last drawn by the floor slot routine; invalidate_hud_cache stores its complement */
+    s32 cached_money; /* dungeon money last drawn; invalidate_hud_cache stores the complement */
     u8 pad_08[0x8];
-    s32 unk_10;
-    s32 unk_14;
-    u8 pad_18[0x18];
-    s32 unk_30;
+    s32 cached_hp; /* hit points last drawn (bar and number); invalidate_hud_cache stores the complement */
+    s32 cached_max_hp; /* maximum hit points last drawn (bar and number); invalidate_hud_cache stores the complement */
+    s32 turn_frames; /* frames left in the display turn */
+    s32 turn_delay; /* frames to wait before the next turn step */
+    s32 label_pending; /* the label is redrawn or removed on the next update */
+    s32 label_shown; /* the label replaces the hit point numbers while set */
+    s32 turn_stage; /* DisplayTurnStage */
+    char *label_text; /* label text: measured with strlen and passed to create_label_glyph_entries */
+    s32 cached_level; /* level last drawn; invalidate_hud_cache stores the complement */
     u8 pad_34[0x4];
     s32 *cycle_index_ptr;
     MenuTableSetup tables;
-    u8 pad_4C[0x4];
+    void (*final_callback)(void *); /* called by update_dungeon_menu_object after the slot callbacks when set */
     s32 unk_50;
     s32 unk_54;
     s32 unk_58;
@@ -41,14 +46,14 @@ typedef struct DungeonMenuSetupBody {
 extern M2C_UNK dungeon_menu_element_record_lists;
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern DisplayPositionWords dungeon_menu_element_vectors[9];
-extern void invalidate_hud_cache(void *);
-extern s32 run_object_setup_and_finalize(void *, s32);
+void invalidate_hud_cache(ObjectNodeHeader *node);
+s32 run_object_setup_and_finalize(MenuTableSetup *setup, s32 context);
 extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 
 /* Functions defined in this translation unit. */
 void initialize_nine_records_and_vectors(MenuTableSetup *setup);
-s32 initialize_nine_record_tables(MenuTableSetup *setup, void *mode);
+s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
 void *create_dungeon_menu_object(void);
 
 #endif

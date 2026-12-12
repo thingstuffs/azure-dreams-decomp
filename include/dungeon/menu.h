@@ -125,7 +125,8 @@ void draw_trap_map_markers(void);
 void draw_monster_map_markers(void);
 s32 get_packed_tile_height(s16 x, s16 y);
 void redraw_map_cell_markers(void);
-void set_hud_bar_fill(void *record, s32 input_value);
+struct SpritePartCommand;
+void set_hud_bar_fill(struct SpritePartCommand *command, s32 input_value);
 void begin_map_marker_draw(void);
 
 s32 create_map_position_object(s32 world_x, s32 world_z);

@@ -2,18 +2,11 @@
 #include "m2c_compat.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/data.h"
-
-
-typedef struct S_800DBF5C_0 {
-    u8 pad_00[0x54];
-    s32 unk_54;
-    u8 pad_58[0x4];
-    s32 unk_5C;
-} S_800DBF5C_0;
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Sets the low flag bit when the state check field is zero. */
 void set_dungeon_menu_flag_if_idle(void) {
-    S_800DBF5C_0 *state;
+    DungeonMenuSetupBody *state;
 
     state = NODE_BODY(dungeon_menu_object);
     if (state->unk_5C == 0) {

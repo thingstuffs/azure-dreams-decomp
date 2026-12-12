@@ -32,7 +32,7 @@ struct SpriteFrameState;
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, struct ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 
 /* write_status_prefix_bytes.c */
-void *write_status_prefix_bytes(void *dst);
+u8 *write_status_prefix_bytes(u8 *dst);
 
 extern u8 familiar_feed_partial_mp_suffix_text[];
 extern u8 familiar_feed_max_mp_growth_suffix_text[];

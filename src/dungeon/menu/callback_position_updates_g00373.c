@@ -5,8 +5,8 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Moves the current value toward its selected target and updates the object state. */
-void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y) {
-    u8 *state;
+void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y) {
+    MenuTableSetup *state;
     u32 flags;
     s32 current;
     s32 target;
@@ -15,9 +15,9 @@ void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y) {
     s32 handle;
     s32 result;
 
-    state = object_data + 0x3C;
-    flags = *(u32 *)(object_data + 0x50);
-    current = *(s16 *)(*(u8 **)(state + 8) + 0xE);
+    state = &menu->tables;
+    flags = menu->unk_50;
+    current = *(s16 *)((u8 *)state->vectors + 0xE);
     target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks + (flags & 2));
     delta = target - current;
 
@@ -36,12 +36,12 @@ void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y) {
     }
 
     if (current != target) {
-        *(s32 *)(object_data + 0x58) = 1;
-        handle = *(s32 *)(object_data + 0x3C);
+        menu->unk_58 = 1;
+        handle = *(s32 *)&menu->tables.nodes;
         mode = 0;
     } else {
-        mode = *(u32 *)(object_data + 0x50);
-        handle = *(s32 *)(object_data + 0x3C);
+        mode = menu->unk_50;
+        handle = *(s32 *)&menu->tables.nodes;
         mode = mode >> 1;
         mode = mode ^ 1;
         mode = mode % 2;
@@ -68,17 +68,17 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
     s32 index;
     s32 target_x;
     u8 *positions;
-    S_800DC724_2 *holder;
+    MenuDisplayNode *holder;
     MenuDisplayBlock *position;
     S_800DC724_1 *target;
 
     positions = menu_cursor_target_positions;
     index = state->unk_50;
-    holder = state->tables.mode;
+    holder = state->tables.nodes;
     target = (index * 4) + positions;
     target_x = target->unk_00;
     target_y = target->unk_02;
-    position = holder->unk_04;
+    position = holder->block;
     state->unk_58 = 0;
     delta_x = (s16)target_x - position->fields.x;
     if (delta_x != 0) {
@@ -94,7 +94,7 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
         position->fields.y = coord + (biased_dy >> 2);
     }
-    move_value_toward_target((u8 *)state, coord, target_y);
+    move_value_toward_target(state, coord, target_y);
     if (state->unk_58 != 0) {
         return;
     }
@@ -153,16 +153,16 @@ void advance_wrapped_cycle_index(void) {
 }
 
 /* Runs callbacks for slots 1 through 7, then processes the object and its final callback. */
-void update_dungeon_menu_object(u8 *object) {
+void update_dungeon_menu_object(DungeonMenuSetupBody *menu) {
     s32 slot;
     FinalFunc final_callback;
 
     for (slot = 1; slot < 8; slot++) {
-        dungeon_menu_slot_callbacks[slot](object, *(s32 *)(object + 0x3C) + slot * 0x10);
+        dungeon_menu_slot_callbacks[slot](menu, &menu->tables.nodes[slot]);
     }
-    slide_menu_cursor_to_index((DungeonMenuSetupBody *)object);
-    final_callback = *(FinalFunc *)(object + 0x4C);
+    slide_menu_cursor_to_index(menu);
+    final_callback = menu->final_callback;
     if (final_callback != 0) {
-        final_callback(object);
+        final_callback(menu);
     }
 }

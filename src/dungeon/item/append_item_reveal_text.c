@@ -6,31 +6,26 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 
-typedef struct Object {
-    u8 pad[3];
-    u8 flags;
-} Object;
-
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 
 #include "dungeon/actor/effect.h"
 
 /* Processes an eligible object in two stages and returns the resulting value. */
-u8 *append_item_reveal_text(Object *object, u8 *input_value) {
+u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value) {
     u8 *result = input_value;
 
     if (!((dungeon_actor_ring_anchor->flags1C) & ACTOR_BLIND)) {
-        if ((object->flags & 0x80) || get_item_category_flags(object)) {
+        if ((item->flags & 0x80) || get_item_category_flags(item)) {
             result = expand_text_control_codes(
                 item_reveal_middle_text,
-                append_item_name_with_value(object, write_text_byte_and_advance(10, result)));
-            object->flags &= 0x7F;
-            unmark_selected_item(object);
+                append_item_name_with_value(item, write_text_byte_and_advance(10, result)));
+            item->flags &= 0x7F;
+            unmark_selected_item(item);
             result = expand_text_control_codes(
                 item_reveal_closing_text,
-                append_item_name_with_value(object, result));
-            unmark_selected_item(object);
+                append_item_name_with_value(item, result));
+            unmark_selected_item(item);
         }
     }
 

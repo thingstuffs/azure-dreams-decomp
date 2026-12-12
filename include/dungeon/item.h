@@ -102,7 +102,6 @@ s32 use_item_to_restore_eyesight(ActorRecord *entity, DungeonItemEntry *item, s1
 
 void apply_monster_koyaw_data(s32 flags, s8 *dst);
 
-struct Object;
 s32 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
 void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
@@ -110,7 +109,7 @@ struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
-u8 *append_item_reveal_text(struct Object *object, u8 *input_value);
+u8 *append_item_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
 void store_random_nibble(void);
 void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);

@@ -3,23 +3,18 @@
 #include "m2c_compat.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/state.h"
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
-
-
-typedef struct S_800DC5B4_1 {
-    u8 pad_00[0x30];
-    s32 unk_30;
-} S_800DC5B4_1;   /* arg0 in update_cached_level_number */
 
 /* Processes a change in the global state value and updates the cached value. */
-void update_cached_level_number(S_800DC5B4_1 *cachedState) {
+void update_cached_level_number(DungeonMenuSetupBody *cachedState) {
     u8 currentValue;
     ActorRecord **globalStateSlot;
 
     globalStateSlot = &primary_actor_record;
     currentValue = (*globalStateSlot)->level;
-    if (currentValue != cachedState->unk_30) {
-        draw_hud_number_tall(currentValue, cachedState->unk_30, 2, 0x18A, 0x190, 0);
-        cachedState->unk_30 = (*globalStateSlot)->level;
+    if (currentValue != cachedState->cached_level) {
+        draw_hud_number_tall(currentValue, cachedState->cached_level, 2, 0x18A, 0x190, 0);
+        cachedState->cached_level = (*globalStateSlot)->level;
     }
 }

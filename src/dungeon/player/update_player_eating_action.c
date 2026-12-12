@@ -11,14 +11,13 @@
 #include "dungeon/player/item.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor/effect.h"
 
 
 
-u8 * append_item_reveal_text(s32, u8 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value);
 #include "dungeon/data.h"
 
    /* call_arg in update_player_eating_action */
@@ -36,7 +35,6 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
     u8 *animation_entry;
     u8 *animation_table;
     PlayerRecord *player = (PlayerRecord *)controller;
-    Rec_func_8008ACDC_arg0 *controller_view = (Rec_func_8008ACDC_arg0 *)controller;
 
     state = controller->action_phase;
     switch (state) {
@@ -64,11 +62,11 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             return;
         }
         if (player->pending_item_action == &held_item_record) {
-            controller_view->unk_124 = 0;
+            player->unk_124 = 0;
             controller->flags1C &= 0xFFEFFFFF;
         }
         spawned = create_item_render_object(
-            NODE_HEADER(controller), controller_view->unk_110, 0, 0, 0);
+            NODE_HEADER(controller), player->pending_item_action, 0, 0, 0);
         if (spawned != NULL) {
             spawned->update_callback = update_held_item_attachment;
             position = spawned->position;
@@ -93,7 +91,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
                 player->pending_item_action, text_cursor);
             text_cursor = expand_text_control_codes(dungeon_player_eating_period_message, text_cursor);
             text_cursor = append_item_reveal_text(
-                controller_view->unk_110, text_cursor);
+                player->pending_item_action, text_cursor);
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(text_start);
             play_sound_if_enabled(0x509);
@@ -105,7 +103,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
         if ((actor->flags & 0xE000) == 0) {
             return;
         }
-        if (controller_view->unk_110 != 0) {
+        if (player->pending_item_action != 0) {
             begin_deferred_player_item_effect(controller, target_position, actor, transform);
             return;
         }
