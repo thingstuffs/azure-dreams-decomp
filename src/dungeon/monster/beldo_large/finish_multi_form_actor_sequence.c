@@ -10,19 +10,13 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 
 
-typedef struct S_8016ED98_2 {
-    u8 pad_00[0xAC];
-    u8 *unk_AC;
-} S_8016ED98_2;   /* D_800E3D7C + i * 4 in finish_multi_form_actor_sequence */
-
-
 extern void func_8016ECFC(void);
 
 /* End the floor: clear the visible flags, run the two teardown passes and release both resident objects. */
 void finish_multi_form_actor_sequence(void)
 {
     s32 i;
-    u8 *value;
+    ActorRecord *familiar;
     ActorRecord *object;
 
     object = NODE_BODY(beldo_actor_nodes);
@@ -33,9 +27,9 @@ void finish_multi_form_actor_sequence(void)
     func_8016ECFC();
     i = 0;
     do {
-        value = ((S_8016ED98_2 *)(((u8 *)dungeon_actor_ring_anchor) + i * 4))->unk_AC;
-        if (value != 0) {
-            insert_node_before_primary_actor((void *)(value - 0x20));
+        familiar = (&dungeon_actor_ring_anchor->unk_AC.address)[i];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
         i++;
     } while (i < 2);

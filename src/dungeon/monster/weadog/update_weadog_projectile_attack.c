@@ -75,7 +75,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 spawned_work->velocity_x = direction_vectors[direction_index >> 2].x << 0x13;
                 direction_index = (actor->facing >> 7) & 0x1C;
                 spawned_work->velocity_y =
-                    (*(u16 *)(direction_index + (u8 *)direction_ptr + 2)) << 0x13;
+                    (u16)direction_vectors[direction_index >> 2].y << 0x13;
                 spawned_work->velocity_z = 0xFFF20000;
                 spawned_work->gravity = 0x14900;
                 spawned_work->direction = (actor->facing >> 9) & 7;
@@ -136,7 +136,10 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         sprite->frameTable = weadog_frame_set_3;
         sprite->flags &= 0xF7FF;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(sprite, ((u8 *)sprite->frameTable)[direction_index], 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[direction_index], 0);
+        }
         action_work->action_phase = action_work->action_phase + 1;
         return;
     case 3:

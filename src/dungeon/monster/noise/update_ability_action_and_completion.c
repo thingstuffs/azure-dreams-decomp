@@ -188,7 +188,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if ((*(M2C_UNK * *)&sprite->frameTable) != noise_direction_frames) {
+        if (sprite->frameTable != noise_direction_frames) {
             sprite->frameTable = noise_direction_frames;
             select_sprite_entry(sprite, noise_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             sprite->flags =

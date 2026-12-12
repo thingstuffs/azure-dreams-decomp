@@ -452,10 +452,13 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         } else {
             object->frameTable = griffon_frame_set_4;
         }
-        select_sprite_entry(object,
-            ((u8 *)object->frameTable)[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
-            0);
+        {
+            u8 *facing_frames = object->frameTable;
+            select_sprite_entry(object,
+                facing_frames[
+                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+                0);
+        }
     }
 
     if (!resolve_record_orientation_or_fallback(object->source, object, effect_offset, 1)) {
@@ -467,28 +470,33 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
 
     {
         void *effect;
+        ObjectNodeHeader *effect_node;
+        ActorRecord *child;
         SpriteFrameState *sprite;
         s32 tint;
         SpriteSourceEntry *sprite_data;
 
         effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
         ((Rec_func_800A9E70_arg0 *)actor)->unk_A0.at00_pv.v = effect;
+        /* The null check reuses the sprite register. */
         object = effect;
+        effect_node = effect;
         if (object == 0) {
             return;
         }
-        register_node(effect, project_sprite_chain);
+        register_node(effect_node, project_sprite_chain);
         tint = 0x00808080;
-        ((ObjectNodeHeader *)object)->update_callback = griffon_object_callback;
-        ((ObjectNodeHeader *)object)->position->x.w.i =
+        effect_node->update_callback = griffon_object_callback;
+        effect_node->position->x.w.i =
             ((u16)position->x.w.i) + effect_offset[0];
-        ((ObjectNodeHeader *)object)->position->y.w.i =
+        effect_node->position->y.w.i =
             ((u16)position->y.w.i) + effect_offset[1];
-        ((ObjectNodeHeader *)object)->position->z.w.i =
+        effect_node->position->z.w.i =
             ((u16)position->z.w.i) + effect_offset[2];
-        sprite = ((ObjectNodeHeader *)object)->sprite;
+        sprite = effect_node->sprite;
         sprite_data = &secondary_sprite;
-        ((EntityRec *)((ObjectNodeHeader *)object + 1))->unk_9B = 0;
+        child = NODE_BODY(effect_node);
+        child->action_phase = 0;
         sprite->scale_y = 0xC00;
         sprite->scale_x = 0xC00;
         sprite->color.word = tint;
@@ -525,7 +533,7 @@ void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id,
         return;
     }
 
-    if (*(u8 * *)&entity->frameTable != griffon_move_direction_frames) {
+    if (entity->frameTable != griffon_move_direction_frames) {
         entity->frameTable = griffon_move_direction_frames;
         select_sprite_entry(
             entity,
@@ -750,13 +758,13 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
-                u8 *x_step;
+                s16 *x_step;
 
-                x_step = (u8 *)((s8 *)dir_step_x);
-                step_offset = (actor_data->facing >> 8) & 0xE;
+                x_step = dir_step_x;
+                step_offset = (actor_data->facing >> 9) & 7;
                 x_step += step_offset;
                 position_data->tile_x += *x_step;
-                position_data->tile_y += *((u8 *)((s8 *)dir_step_y) + step_offset);
+                position_data->tile_y += dir_step_y[step_offset];
             }
 
             cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
@@ -1621,12 +1629,14 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
             } else if (anim_table == griffon_frame_set_1) {
                 sprite->frameTable = griffon_frame_set_3;
             }
-            select_sprite_entry(
-                sprite,(u8)(((u8 *)sprite->frameTable)
-                    [((g_game_work.view.camera_rotation.parts.viewAngle
-                       + actor->facing + 0x100)
-                      >> 9) & 7]),
-                0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(
+                    sprite, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                           + actor->facing + 0x100)
+                          >> 9) & 7],
+                    0);
+            }
         }
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
@@ -2129,7 +2139,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)griffon_cd_effect_resource_offsets - 8, (u8 *)griffon_transition_sprite_source - 4, 1);
+        run_cd_image_commands((u32 *)griffon_cd_effect_resource_offsets - 2, (u8 *)griffon_transition_sprite_source - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2222,7 +2232,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
         }
 
         {
-            if (create_status_linked_render_effect(position, griffon_transition_sprite_source[0], griffon_sprite_vertex_y_offset[0], ((s32 *)&staged_spawn_count)) == 0) {
+            if (create_status_linked_render_effect(position, griffon_transition_sprite_source[0], griffon_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
                 return;
             }
             effect_state->action_timer = 0x10;
@@ -2249,10 +2259,13 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             actor->target->facing = actor->facing;
             replacement = actor->target;
             replacement_sprite = NODE_HEADER(replacement)->sprite;
-            select_indirect_table_entry(replacement_sprite,
-                ((u8 *)replacement_sprite->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle
-                    + replacement->facing + 0x100) >> 9) & 7],
-                replacement_sprite->frame_index);
+            {
+                u8 *facing_frames = replacement_sprite->frameTable;
+                select_indirect_table_entry(replacement_sprite,
+                    facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                        + replacement->facing + 0x100) >> 9) & 7],
+                    replacement_sprite->frame_index);
+            }
             replacement_sprite->flags &= 0xFFFE;
         }
 

@@ -127,10 +127,10 @@ extern u8 clown_frame_set_1[];
 extern s16 clown_fade_count;
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "engine/node.h"
-extern u8 clown_transition_sprite_source[];
+extern void *clown_transition_sprite_source;
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 clown_image_commands[];
+extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
 extern u8 clown_effect_load_done;

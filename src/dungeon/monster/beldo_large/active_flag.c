@@ -63,8 +63,11 @@ void create_scripted_encounter_object(void) {
         sprite->tile_y = (u8) (origin_y + 7);
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
         st->facing = 0xC00;
-        select_sprite_entry(sprite, ((u8 *) sprite->frameTable)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
-            >> 9) & 7], 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
+                >> 9) & 7], 0);
+        }
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         flag_mask = 0x40000;

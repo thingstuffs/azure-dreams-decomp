@@ -179,7 +179,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (*(u8 * *)&sprite->frameTable != nyuel_frame_set_2) {
+        if (sprite->frameTable != nyuel_frame_set_2) {
             u8 *direction_frames;
             s32 direction;
 

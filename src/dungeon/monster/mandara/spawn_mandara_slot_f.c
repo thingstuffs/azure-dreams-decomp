@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -42,7 +43,7 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
     u16 actor_value;
     s32 twice_index;
     RECT rect;
-    u8 *entry;
+    SpritePartCommand *entry;
     s16 saved_part_value;
     ObjectPosition *pin_part_a;
     ActorRecord *pin_actor;
@@ -105,17 +106,17 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
         pin_actor->unk_8C.address = mandara_slot_f_action_resume_address;
         pin_actor->unk_AC.halves.high = actor_value;
 
-        entry = *(u8 * *)&part_b->source;
+        entry = part_b->source;
         while (1) {
             twice_index = entry_index << 1;
-            if (!(*entry & 0x20)) {
+            if (!(entry->flags & 0x20)) {
                 break;
             }
-            entry += 12;
+            entry++;
             entry_index += 1;
         }
 
-        entry_count = ((CountView *)(*(u8 * *)&part_b->source + (twice_index + entry_index) * 4))->count >> 6;
+        entry_count = ((SpritePartCommand *)((u8 *)part_b->source + ((twice_index + entry_index) * 4)))->clut >> 6;
         rect.x = 0;
         rect.y = entry_count;
         rect.w = 0x100;

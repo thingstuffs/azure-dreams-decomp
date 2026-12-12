@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
@@ -10,19 +11,6 @@
 #include "engine/graphics/sprite_scratch.h"
 
 
-typedef struct {
-    s8 flag;
-    u8 pad;
-    s8 x;
-    s8 y;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 fB;
-} Texture;
-
 /* Projects textured sprite quads and queues visible packets for depth-sorted drawing. */
 void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
     s16 depth_bias)
@@ -32,7 +20,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     GpuContext *state;
     MATRIX *matrix;
     POLY_FT4 *packet;
-    Texture *texture;
+    SpritePartTexture *texture;
     s32 scaled_coord;
     s32 view_angle;
     s32 angle_offset;
@@ -102,20 +90,20 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         SetTransMatrix(&scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
 
-        texture = (Texture *)sprite->source;
+        texture = sprite->source;
         scratch->sprite_flags = sprite->flags;
 
         for (;;) {
-            scratch->uv_u_start = texture->f8;
-            scratch->uv_v_start = texture->f9;
-            scratch->uv_u_extent = texture->fA;
-            scratch->uv_v_extent = texture->fB;
+            scratch->uv_u_start = texture->u0;
+            scratch->uv_v_start = texture->v0;
+            scratch->uv_u_extent = texture->width;
+            scratch->uv_v_extent = texture->height;
 
-            scaled_coord = (texture->x -
+            scaled_coord = (texture->offset_x -
                      (s16)scratch->extent_x) *
                     effect->corner0_scale_x;
             scratch->vertices[0].vx = scaled_coord >> 12;
-            scaled_coord = (texture->x -
+            scaled_coord = (texture->offset_x -
                      (s16)scratch->extent_x) *
                     effect->corner2_scale_x;
             scratch->vertices[2].vx = scaled_coord >> 12;
@@ -128,11 +116,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                     effect->corner3_scale_y;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
-            scaled_coord = (texture->y -
+            scaled_coord = (texture->offset_y -
                      (s16)scratch->extent_y) *
                     effect->corner0_scale_y;
             scratch->vertices[0].vy = scaled_coord >> 12;
-            scaled_coord = (texture->y -
+            scaled_coord = (texture->offset_y -
                      (s16)scratch->extent_y) *
                     effect->corner1_scale_y;
             scratch->vertices[1].vy = scaled_coord >> 12;
@@ -207,7 +195,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 scratch->uv_v_start <<= 8;
 
                 packet->clut =
-                    sprite->clut + texture->f6;
+                    sprite->clut + texture->clut;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -215,9 +203,9 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 if (sprite->tpage_abr != 0) {
                     packet->tpage =
                         sprite->tpage_abr +
-                        (texture->f4 & 0xFF9F);
+                        (texture->tpage & 0xFF9F);
                 } else {
-                    packet->tpage = texture->f4;
+                    packet->tpage = texture->tpage;
                 }
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
@@ -245,7 +233,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 packet++;
             }
 
-            if (texture->flag < 0) {
+            if ((s8)texture->flags < 0) {
                 break;
             }
             texture++;

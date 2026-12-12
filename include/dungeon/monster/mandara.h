@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_MANDARA_H
 
 #include "common.h"
+#include "sdk/libgpu_types.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -48,10 +49,7 @@ typedef struct MandaraEntryEffectBody {
     u16 frame;
     u8 pad_98[0x6];
     s16 mode;
-    s16 image_data_00;
-    s16 image_data_02;
-    s16 image_data_04;
-    s16 image_data_06;
+    RECT source_rect;
     s16 duration;
 } MandaraEntryEffectBody;
 
@@ -68,8 +66,6 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3);
 extern u8 D_80158B40[];
 extern u8 D_8015EB40[];
 extern u8 D_8016AB40[];
-
-typedef struct { u8 pad[6]; u16 count; } CountView;
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];
 extern u8 mandara_attack_direction_frames[];

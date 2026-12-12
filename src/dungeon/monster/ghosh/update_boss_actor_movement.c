@@ -37,7 +37,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     u16 sprite_flags;
     u16 updated_flags;
     s32 previous_direction;
-    s32 direction_tiles;
+    u8 *direction_tiles;
     s32 slot_index;
     u8 *actor_slot;
     void *linked_body;
@@ -100,9 +100,9 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         direction_value = old_direction;
         direction_copy = old_direction;
         if (previous_direction != direction_value) {
-            direction_tiles = *(s32 *)&sprite->frameTable;
+            direction_tiles = sprite->frameTable;
             if (direction_tiles != 0) {
-                tile_slot = (u8 *)direction_tiles + direction_value;
+                tile_slot = direction_tiles + direction_value;
                 select_indirect_table_entry(sprite,
                     *tile_slot,
                     sprite->frame_index);

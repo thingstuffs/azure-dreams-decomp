@@ -101,7 +101,7 @@ void advance_timed_hop_and_recover(ActorRecord *action, ObjectPosition *motion, 
 
     case 3:
         anim_table = weadog_timed_idle_direction_frames;
-        if (*(u8 * *)&sprite->frameTable != anim_table) {
+        if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,

@@ -6,7 +6,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80174CD8.h"
 #include "engine/node.h"
 #include "slus.h"
 

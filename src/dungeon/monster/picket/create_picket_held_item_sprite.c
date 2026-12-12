@@ -36,7 +36,7 @@ void create_picket_held_item_sprite(ObjectPosition *source, SpriteFrameState *ho
     SpriteFrameState *sprite;
     PicketItemDropBody *data_base;
     ObjectPosition *data_base_2;
-    void *object_data;
+    PicketItemDropBody *object_data;
     void *texture;
     ObjectNodeHeader *object;
     ObjectPosition *transform;
@@ -77,7 +77,7 @@ void create_picket_held_item_sprite(ObjectPosition *source, SpriteFrameState *ho
         record_byte = holder_sprite->tile_y;
         data_base->tile_y = record_byte;
         zero = 0;
-        (*(unaligned_s32 *)((u8 *)object_data + 0x48)) = (*(unaligned_s32 *)((u8 *)appearance + 0x48));
+        (*(unaligned_s32 *)&object_data->drop_item_descriptor) = (*(unaligned_s32 *)&appearance->carried_item);
         create_tracked_effect(active_object, zero, NULL, NULL);
         object->update_callback = update_picket_item_drop_effect;
     }

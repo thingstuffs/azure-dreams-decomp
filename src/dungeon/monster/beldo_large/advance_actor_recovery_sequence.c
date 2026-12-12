@@ -195,7 +195,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         if (world_state->pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&world_state->pending_display_owner) &= 0x7FFFFFFF;
         }
-        body->unk_8C.byte_ptr = beldo_large_action_resume_address;
+        body->unk_8C.handler = beldo_large_action_resume_address;
         return;
     }
 }

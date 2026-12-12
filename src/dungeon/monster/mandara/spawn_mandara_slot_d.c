@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 
@@ -19,11 +20,6 @@
 typedef void (*Callback)(void);
 #include "sdk/libgpu_types.h"
 
-
-typedef struct S_80FB1000_2 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-} S_80FB1000_2;   
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
 void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_height)
@@ -51,7 +47,7 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_heig
         s32 flags0;
         s32 flags1;
         s32 value;
-        u8 *entry;
+        SpritePartCommand *entry;
         s32 i;
         s32 scale;
 
@@ -104,13 +100,13 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_heig
         entry = monster->source;
         while (1) {
             scale = i << 1;
-            if (!(entry[0] & 0x20)) {
+            if (!(entry->flags & 0x20)) {
                 break;
             }
-            entry += 12;
+            entry++;
             i++;
         }
-        value = ((S_80FB1000_2 *)(*(u8 * *)&monster->source + (scale + i) * 4))->unk_06 >> 6;
+        value = ((SpritePartCommand *)((u8 *)monster->source + ((scale + i) * 4)))->clut >> 6;
         rect.x = 0;
         rect.y = value;
         rect.w = 0x100;

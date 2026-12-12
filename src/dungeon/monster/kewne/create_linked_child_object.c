@@ -1,3 +1,4 @@
+#include "dungeon/item/owner_attached_color_effect.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -12,15 +13,6 @@ typedef struct Pair {
     s32 second;
 } Pair;
 
-
-typedef struct S_80175D7C_2 {
-    ActorRecord *parent;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-    s16 unk_0C;
-} S_80175D7C_2;
-
-
 /* Creates and initializes a child object linked to its parent state. */
 void create_linked_child_object(ActorRecord *parent_state) {
     void *allocation_head_address;
@@ -31,7 +23,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
     Pair *pair_ptr;
     ObjectNodeHeader *child;
     SpriteFrameState *visual;
-    S_80175D7C_2 *child_state;
+    OwnerAttachedColorBody *child_state;
 
     allocation_head_address = NODE_HEADER(parent_state);
     allocation_head = allocation_head_address;
@@ -47,9 +39,9 @@ void create_linked_child_object(ActorRecord *parent_state) {
         visual->scale_x = 0x1000;
         visual->scale_y = 0x800;
         child_state = NODE_BODY(child);
-        child_state->parent = parent_state;
+        child_state->owner = parent_state;
         child_state->unk_0A = parent_state->facing;
-        child_state->unk_0C = 0x30;
+        child_state->ticks_left = 0x30;
         pair.second = pair_second;
         pair.first = pair_first;
         draw_textured_ellipse(kewne_linked_ellipse_parameters, pair_ptr, 1, 0);

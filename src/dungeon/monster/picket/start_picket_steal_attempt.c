@@ -35,7 +35,7 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
     void *session;
     void *anim;
     s32 link_flags;
-    void *sprite;
+    DungeonItemEntry *item;
 
     actor->movement_queue_state = (u8) (actor->movement_queue_state & 0x7F);
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
@@ -49,10 +49,10 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
         }
         session = get_unused_text_buffer();
         if (actor->carried_item.kind == 0) {
-            sprite = func_80170908(part, actor);
-            if (sprite != NULL) {
-                actor->carried_item = *(DungeonItemEntry *) sprite;
-                anim = append_item_name_with_value(sprite, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(0xA, expand_text_control_codes(&picket_steal_actor_suffix_text,
+            item = func_80170908(part, actor);
+            if (item != NULL) {
+                actor->carried_item = *item;
+                anim = append_item_name_with_value(item, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(0xA, expand_text_control_codes(&picket_steal_actor_suffix_text,
                     append_entity_display_text(actor, session)))));
                 anim = expand_text_control_codes(&dungeon_picket_exclamation_message, anim);
             } else {

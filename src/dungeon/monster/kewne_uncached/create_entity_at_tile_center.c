@@ -19,8 +19,8 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 heig
     entity = NULL;
     parent = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (parent != NULL) {
-        if (active_action_object[0] == 0) {
-            active_action_object[0] = parent;
+        if (active_action_object == 0) {
+            active_action_object = parent;
         }
         entity = NODE_BODY(parent);
         parent->update_callback = update_actor_scripts_and_motion;
@@ -53,8 +53,8 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 heig
 /* Queues scripts for player actions and tile triggers, then updates actor callbacks, motion, and
  * animation. */
 void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in) {
-    Packed16 facing_map;
-    Packed16 *facing_map_src;
+    KewneFacingRemap facing_map;
+    KewneFacingRemap *facing_map_src;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *entity;
     u16 *facing_lookup;
@@ -91,7 +91,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     s16 facing;
     s16 ground_height;
     s32 event_x;
-    s32 object_addr;
+    ObjectNodeHeader *target_node;
     s32 velocity_x;
     s32 event_y;
     s32 velocity_y;
@@ -135,7 +135,6 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     u8 scan_type;
     u8 actor_kind;
     u8 current_kind;
-    void *nearby_object;
     SpriteFrameState *nearby_tile;
     ActorRecord *facing_actor;
 
@@ -143,14 +142,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     entity = actor_in;
     facing_map = *facing_map_src;
     flag_base = &g_game_work;
-    facing_lookup = (u16 *)&facing_map;
-    if (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 != ((S_812A524C_1 *)(&script_motion_phase))->unk_00) {
-        ((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 = ((S_812A524C_1 *)(&script_motion_phase))->unk_00;
+    facing_lookup = facing_map.directions;
+    if (prev_script_motion_phase != script_motion_phase) {
+        prev_script_motion_phase = script_motion_phase;
     }
-    if (((S_812A524C_1 *)(&script_motion_phase))->unk_00
-        != dungeon_actor_ring_anchor->action_id) {
-        ((S_812A524C_1 *)(&script_motion_phase))->unk_00 =
-            dungeon_actor_ring_anchor->action_id;
+    if (script_motion_phase != dungeon_actor_ring_anchor->action_id) {
+        script_motion_phase = dungeon_actor_ring_anchor->action_id;
     }
     action_state = actor_in->unk_B8;
     if (action_state == 2) {
@@ -176,17 +173,17 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         actor_in->unk_B0.value = (s32) (actor_in->unk_B0.value | 0x20000);
     }
     if (!(actor_in->unk_B0.value & 0x20000)) {
-        if (((S_812A524C_5 *)(&scripted_status_target))->unk_00 != NULL) {
-            set_or_clear_actor_status_slot(((S_812A524C_5 *)(&scripted_status_target))->unk_00 + 0x20, STATUS_SLEEP, 0xA);
+        if (scripted_status_target != NULL) {
+            set_or_clear_actor_status_slot(NODE_BODY(scripted_status_target), STATUS_SLEEP, 0xA);
         }
     } else {
-        object_addr = (s32) ((S_812A524C_5 *)(&scripted_status_target))->unk_00;
-        if (object_addr != 0) {
-            clear_slots_of_type(object_addr + 0x20, STATUS_SLEEP);
-            ((S_812A524C_5 *)(&scripted_status_target))->unk_00 = NULL;
+        target_node = scripted_status_target;
+        if (target_node != 0) {
+            clear_slots_of_type(NODE_BODY(target_node), STATUS_SLEEP);
+            scripted_status_target = NULL;
         }
     }
-    if (!(((S_812A524C_6 *)(&system_update_flags))->unk_00 & 1)) {
+    if (!(system_update_flags & 1)) {
         if (actor_in->unk_B8 == 0) {
             if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_actor_or_turn_action(entity) << 0x10) == 0)
                 && (event_0 = &reference_tile_object, position_0 = &view_reference_entity,
@@ -204,9 +201,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         facing_actor = dungeon_actor_ring_anchor;
                         entity->facing = (start_direction << 9);
                         if (facing_actor->action_id == 0xE) {
-                            facing_actor->facing = (((u16 *)&facing_map)[start_direction & 7] << 9);
+                            facing_actor->facing = (facing_map.directions[start_direction & 7] << 9);
                         }
-                        ((S_812A524C_5 *)(&scripted_status_target))->unk_00 = find_pulunpa_in_ring(entity);
+                        scripted_status_target = find_pulunpa_in_ring(entity);
                     }
                     if (actor_in->unk_B8 == 0) {
                         if (!(actor_in->unk_B0.value & 0x20)) {
@@ -227,12 +224,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                             }
                             current_kind = dungeon_actor_ring_anchor->action_id;
                             if ((current_kind != 0x19) && (current_kind != 0x1B)
-                                && ((((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x1B)
-                                    || (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x1F)
-                                    || (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x20)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1B)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1F)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x20))) {
+                                && ((prev_script_motion_phase == 0x1B)
+                                    || (prev_script_motion_phase == 0x1F)
+                                    || (prev_script_motion_phase == 0x20)
+                                    || (script_motion_phase == 0x1B)
+                                    || (script_motion_phase == 0x1F)
+                                    || (script_motion_phase == 0x20))) {
                                 queue_pool_service_script(&D_8006F9D0);
                                 entity->pending_turn_updates = 0U;
                                 actor_in->action_phase = 0;
@@ -529,17 +526,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                             if (actor_in->unk_B8
                                                                                 == 0) {
                                                                                 if (!(actor_in->unk_B0.value & 0x10000)) {
-                                                                                    if (((S_812A524C_5 *)(&scripted_status_target))->unk_00
-                                                                                        == NULL) {
-                                                                                        nearby_object =
-                                                                                            find_pulunpa_in_ring(entity);
-                                                                                        ((S_812A524C_5 *)(&scripted_status_target))->unk_00 =
-                                                                                            nearby_object;
+                                                                                    if (scripted_status_target == NULL) {
+                                                                                        scripted_status_target = find_pulunpa_in_ring(entity);
                                                                                     }
-                                                                                    if (((S_812A524C_5 *)(&scripted_status_target))->unk_00
-                                                                                        != NULL) {
-                                                                                        nearby_tile =
-                                                                                            ((ObjectNodeHeader *)(((S_812A524C_5 *)(&scripted_status_target))->unk_00))->sprite;
+                                                                                    if (scripted_status_target != NULL) {
+                                                                                        nearby_tile = scripted_status_target->sprite;
                                                                                         nearby_event = &reference_tile_object;
                                                                                         event_x = nearby_event->tile_x;
                                                                                         distance_x =
@@ -591,11 +582,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         }
     }
     if (actor_in->unk_B8 != 0) {
-        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00 |= 0x200000;
+        dungeon_floor_flags |= 0x200000;
     } else {
-        clear_flags = ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00;
+        clear_flags = dungeon_floor_flags;
         clear_flags &= 0xFFDFFFFF;
-        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00 = clear_flags;
+        dungeon_floor_flags = clear_flags;
     }
     if (g_dungeon_status.flags & 0x2000) {
         update_special = actor_in->unk_8C.handler;
@@ -634,7 +625,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
         sprite_facing = facing;
         if (actor_in->sprite_direction != sprite_facing) {
-            select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_facing],
+            u8 *facing_frames = sprite->frameTable;
+            select_indirect_table_entry(sprite, facing_frames[sprite_facing],
                 sprite->frame_index);
             actor_in->sprite_direction = facing;
         }

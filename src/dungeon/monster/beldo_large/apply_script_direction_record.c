@@ -18,8 +18,8 @@ extern s16 func_8016F428(void *arg);
  * coincident, and restores X/Y.
  */
 void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record, SpriteFrameState *unused_2) {
-    u8 *source_base = (u8 *)(&scene_object_list_anchor.next);
-    register ActorRecord *source_data = (ActorRecord *)(source_base + 0x20);
+    ObjectNodeHeader *source_base = &scene_object_list_anchor;
+    register ActorRecord *source_data = NODE_BODY(source_base);
     ObjectNodeHeader *target_base = beldo_script_node;
     ActorRecord *target_data = NODE_BODY(target_base);
     s16 raw_value = func_8016F428(record);
@@ -31,8 +31,8 @@ void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record
         target_data->facing = (u16)(decoded_value << 9);
     }
     {
-        register u16 *default_words = (u16 *)((u8 *)(&view_reference_entity));
-        record->x.w.i = default_words[1];
-        record->y.w.i = default_words[3];
+        register ObjectPosition *reference = &view_reference_entity;
+        record->x.w.i = reference->x.w.i;
+        record->y.w.i = reference->y.w.i;
     }
 }

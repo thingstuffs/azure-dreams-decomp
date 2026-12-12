@@ -33,7 +33,7 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
     if ((((s8)state->movement_queue_state) > 0) &&
         ((s32)state->movement_queue_state > state->unk_8A)) {
         if ((actor->unk_B4.parts.aura_active == 0) &&
-            (*(u8 ***)&entity->frameTable != uboat_default_frames)) {
+            (entity->frameTable != uboat_default_frames)) {
             entity->frameTable = uboat_default_frames;
             select_sprite_entry(entity,
                 uboat_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],

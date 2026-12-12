@@ -8,34 +8,12 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-
 typedef struct {
     u8 pad0[0x2A];
     u16 mode;
     u8 pad2C[0x1C];
     BarongItemDescriptor arg;
 } DungeonObjectArg;
-
-
-
-
-
-
-
-typedef struct {
-    u8 pad0[2];
-    s16 height;
-} DungeonEntry;
-
-typedef struct {
-    u8 active;
-    u8 pad1[11];
-    DungeonEntry *entries;
-    u8 pad10[4];
-} DungeonGroup;
-
-
-extern DungeonGroup item_category_groups[];
 
 /* Creates a dungeon entity with the supplied position, direction, and object data. */
 void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused,
@@ -45,10 +23,11 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     TossedItemMotionBody *work;
     SpriteFrameState *render;
     ObjectPosition *position;
-    DungeonGroup *item_category_table;
-    DungeonGroup *item_category;
+    ItemCategory *item_category_table;
+    ItemCategory *item_category;
     s32 *results;
-    s32 entry_index;
+    s32 word_index;
+    s16 *icon_words;
 
     entity = allocate_flagged_object_node(0x12);
     if (entity == 0) {
@@ -94,10 +73,12 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     render->color.c.r = 0x80;
 
     item_category = &item_category_table[work->arg.group];
-    if (item_category->active == 0) {
-        entry_index = work->arg.index * 5;
+    /* The icon is the second halfword in both the five-word and three-word formats. */
+    if (item_category->record_format == 0) {
+        word_index = work->arg.index * 5;
     } else {
-        entry_index = work->arg.index * 3;
+        word_index = work->arg.index * 3;
     }
-    render->source = results[item_category->entries[entry_index].height];
+    icon_words = item_category->records;
+    render->source = results[icon_words[word_index * 2 + 1]];
 }

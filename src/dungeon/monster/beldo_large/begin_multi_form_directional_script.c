@@ -13,8 +13,6 @@
 
 extern void func_80164BA4(void *);
 
-extern u8 beldo_directional_log_scripts[];
-
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(void)
 {
@@ -24,12 +22,12 @@ void begin_multi_form_directional_script(void)
     u8 *work_page;
     GameState *sys_work;
     ObjectNodeHeader *active_object;
-    u8 *object_state;
+    ActorRecord *object_state;
     SpriteFrameState *position_data;
     BeldoScriptControl *control;
-    u8 *entry;
+    void *entry;
     u32 handler_index;
-    u8 *handler_table;
+    u8 **handler_table;
     u32 high_bit;
 
     slot = 0;
@@ -46,31 +44,31 @@ void begin_multi_form_directional_script(void)
     sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     handler_index = actor_direction_dispatch_key >> 7;
     handler_table = beldo_directional_log_scripts;
-    sys_work->log.data = (u8 *)(unsigned long)*(u32 *)(handler_table + (handler_index & 0x1C));
+    sys_work->log.data = *(u8 **)((u8 *)handler_table + (handler_index & 0x1C));
     position_data = active_object->sprite;
     dungeon_floor_flags |= 0x200000;
     object_state = NODE_BODY(active_object);
     direction = get_rounded_facing_and_rounding_flag(position_data->tile_x, position_data->tile_y,
                               reference_tile_object.tile_x, reference_tile_object.tile_y, &unused_result);
-    *(u16 *)(object_state + 0x2A) = direction;
+    object_state->facing = direction;
     direction >>= 7;
     beldo_script_timer = 0;
     {
-        u8 *direction_table;
+        u8 **direction_table;
 
         direction_table = beldo_directional_action_scripts;
         direction &= 0x1C;
-        encounter_script_cursor = (u8 *)(unsigned long)*(u32 *)(direction_table + direction);
+        encounter_script_cursor = *(u8 **)((u8 *)direction_table + direction);
     }
 
     do {
-        entry = *(u8 **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC);
+        entry = *(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC);
         if (entry != 0) {
-            u8 *entry_header;
+            ObjectNodeHeader *entry_header;
             func_80164BA4(entry);
             unlink_entity_node(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
-            entry_header = *(u8 **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC) - 0x20;
-            *(u32 *)(entry_header + 0x10) |= high_bit;
+            entry_header = NODE_HEADER(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
+            *(u32 *)&entry_header->update_callback |= high_bit;
         }
         slot++;
     } while (slot < 2);

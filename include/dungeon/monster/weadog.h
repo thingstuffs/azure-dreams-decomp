@@ -10,6 +10,8 @@ typedef struct GridPoint {
     s16 y;
 } GridPoint;
 
+extern const u32 weadog_slot_c_direction_steps[8];
+extern const u32 weadog_slot_d_direction_steps[8];
 extern const GridPoint weadog_slot_g_direction_steps[8];
 
 /* The 0x12 node installed by update_weadog_projectile_attack and advanced by the flight callback. */
@@ -45,13 +47,10 @@ void create_random_color_offset_effect(struct ObjectNodeHeader *parent, s16 init
 void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
-/* Flight callback contracts; their private records are defined by the updater TUs. */
-struct S_func_80EDF000_1;
-struct S_func_80EF1000_2;
-struct S_func_80EF7000_2;
-void update_flight_landing_and_fall(struct WeadogFlightBody *motion, struct S_func_80EF1000_2 *position, SpriteFrameState *sprite);
-void update_weadog_item_throw(struct WeadogFlightBody *motion, struct S_func_80EF7000_2 *position, SpriteFrameState *animation);
-void advance_item_flight_to_floor(struct WeadogFlightBody *motion, struct S_func_80EDF000_1 *position, SpriteFrameState *sprite);
+/* The flight callbacks use the velocity high halves as landing targets. */
+void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *animation);
+void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 

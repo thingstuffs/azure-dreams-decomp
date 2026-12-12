@@ -2,6 +2,8 @@
 #define DUNGEON_MONSTER_BARONG_H
 
 #include "common.h"
+#include "engine/item.h"
+#include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
@@ -20,13 +22,19 @@ typedef struct {
     u8 flags;
 } BarongItemDescriptor;
 
+extern ItemCategory item_category_groups[];
+
 /* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets
  * the count and installs tick_effect_scale_ramp, which counts it down while it grows and then shrinks the
  * sprite. */
 typedef struct BarongScaleRampBody {
     u8 pad_00[0x2];
     u16 count;
+    u8 pad_04[0x1C];
+    SpritePartTexture sprite_source;
 } BarongScaleRampBody;
+
+extern SpritePartTexture barong_item_use_particle_sprite_source;
 
 /* Motion payload of Barong's tossed item node (allocation flags 0x12).
  * The initializer and terrain updater agree on the direction, item bytes,
@@ -105,7 +113,7 @@ extern u8 D_8017556C[];
 extern u8 D_80175584[];
 extern u8 D_8017558C[];
 extern u8 D_801755B4[];
-extern u8 D_80175660[];
+extern ActorRecord D_80175660;
 
 extern u8 D_8016B6F4[];
 extern u8 D_80171030[];

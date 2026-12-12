@@ -13,14 +13,14 @@ void create_sprite_above_boss(void) {
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
-    GhoshTrailEmitterBody *effect_state;
+    GhoshOverheadBurstBody *effect_state;
 
     source_pos = ghosh_boss_node->position;
     effect = allocate_flagged_object_node(0x212);
     if (effect != (void *)0) {
         effect_state = NODE_BODY(effect);
-        effect_state->remaining_ticks = 0x1E;
-        effect_state->duration = 0x1E;
+        effect_state->countdown.remaining_ticks = 0x1E;
+        effect_state->countdown.duration = 0x1E;
         effect->update_callback = &D_801723D0;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
@@ -37,7 +37,7 @@ void create_sprite_above_boss(void) {
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
         sprite->color.c.b = 0;
-        *(Blob12 *)(((u8 *)effect) + 0x48) = ghosh_boss_overhead_sprite_source_template;
-        sprite->source = ((u8 *)effect) + 0x48;
+        effect_state->sprite_source = ghosh_boss_overhead_sprite_source_template;
+        sprite->source = &effect_state->sprite_source;
     }
 }

@@ -39,7 +39,6 @@ void *spawn_picket(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     s8 saved_kind_id;
     s16 saved_spawn;
     s8 saved_variant;
-    void *call_a1;
 
     work = 0;
     saved_kind_id = kind_id;
@@ -72,11 +71,8 @@ void *spawn_picket(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            call_a1 = obj;
             if (((flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                call_a1 = part_a;
                 left = generate_random_value();
-                call_a1 = obj;
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -85,8 +81,7 @@ void *spawn_picket(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
                 }
             }
         }
-        call_a1 = obj;
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = &update_picket_behavior;

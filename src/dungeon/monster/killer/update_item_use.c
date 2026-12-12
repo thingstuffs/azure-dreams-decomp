@@ -1,3 +1,4 @@
+#include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
@@ -17,16 +18,6 @@
 #include "sdk/libc.h"
 
 typedef struct {
-    u32 x;
-    u32 y;
-    u32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} VecData;
-
-
-typedef struct {
     s16 x;
     s16 y;
     s16 z;
@@ -41,7 +32,7 @@ typedef struct S_func_80FDD1A0_1 {
     u8 unk_9B;
     u8 pad_9C[0x0A];
     u16 unk_A6;
-    void *unk_A8;
+    SentinelSpriteNode *unk_A8;
 } S_func_80FDD1A0_1;
 
 typedef struct S_func_80FDD1A0_2 {
@@ -64,17 +55,6 @@ typedef struct S_func_80FDD1A0_2 {
 } S_func_80FDD1A0_2;
 
 
-typedef struct S_func_80FDD1A0_4 {
-    u8 pad_00[0x08];
-    VecData *unk_08;
-    void *unk_0C;
-    void *unk_10;
-    u8 pad_14[0x36];
-    u16 unk_4A;
-    u8 pad_4C[0x6F];
-    u8 unk_BB;
-} S_func_80FDD1A0_4;
-
 extern void register_node(void *, void *);
 
 extern u8 effect_update_tag[];
@@ -90,10 +70,10 @@ extern u8 killer_action_resume_address;
 /* Updates item use, its visual effect, and the actor's return to idle. */
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
  * on completion. */
-void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
+void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     s16 use_player = 0;
-    S_func_80FDD1A0_4 *effect = 0;
+    SentinelSpriteNode *effect = 0;
     ActorRecord *target;
     u8 *item_slot;
     SpriteFrameState *effect_sprite;
@@ -193,28 +173,28 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
                 }
             }
 
-            sound_pos.x = motion->x >> 16;
-            sound_pos.y = motion->y >> 16;
-            sound_pos.z = motion->z >> 16;
+            sound_pos.x = motion->x.w.i;
+            sound_pos.y = motion->y.w.i;
+            sound_pos.z = motion->z.w.i;
 
             if (!(actor->unk_98 & 0x2000)) {
-                void *new_effect;
+                SentinelSpriteNode *new_effect;
 
-                new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                new_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
                 actor->unk_A8 = new_effect;
                 effect = new_effect;
                 if (effect != 0) {
-                    VecData *effect_motion;
+                    ObjectPosition *effect_motion;
 
-                    register_node(effect, project_sprite_chain);
-                    effect->unk_10 = effect_update_tag;
-                    effect_motion = effect->unk_08;
+                    register_node(&effect->header, project_sprite_chain);
+                    effect->header.update_callback = effect_update_tag;
+                    effect_motion = effect->header.position;
                     *effect_motion = *motion;
-                    effect->unk_BB = 0;
-                    effect->unk_4A = actor_data->facing;
+                    effect->body.removal_sentinel = 0;
+                    effect->body.facing = actor_data->facing;
                     {
                         s32 sprite_flags = sprite->animation_resource;
-                        effect_sprite = (SpriteFrameState *)effect->unk_0C;
+                        effect_sprite = effect->header.sprite;
 
                         effect_sprite->scale_y = 0x1000;
                         effect_sprite->scale_x = 0x1000;
@@ -235,10 +215,10 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             {
                 u8 *animations;
                 s32 direction;
-                ObjectNodeHeader *effect_node;
+                SentinelSpriteNode *effect_node;
 
-                effect_node = (ObjectNodeHeader *)actor->unk_A8;
-                effect_sprite = effect_node->sprite;
+                effect_node = actor->unk_A8;
+                effect_sprite = effect_node->header.sprite;
                 animations = effect_sprite->frameTable;
                 direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
                 select_sprite_entry(effect_sprite, animations[direction], 0);
@@ -254,9 +234,9 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             actor->unk_9B++;
             return;
         }
-        motion->dz = 0;
-        motion->dy = 0;
-        motion->dx = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high--;
@@ -280,7 +260,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
     case 2:
         if (actor->unk_A8 != 0) {
             effect = actor->unk_A8;
-            *effect->unk_08 = *motion;
+            *effect->header.position = *motion;
         }
         if ((sprite->frame_index != 4 ||
              !(sprite->flags & 0x1000)) &&
@@ -292,7 +272,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             return;
         }
         if (actor->unk_A8 != 0) {
-            effect->unk_BB = 0xFF;
+            effect->body.removal_sentinel = 0xFF;
             actor->unk_A8 = 0;
         }
         sprite->frameTable = killer_direction_frames;
@@ -300,9 +280,9 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             sprite,
             killer_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
             0);
-        motion->dz = 0;
-        motion->dy = 0;
-        motion->dx = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if ((g_dungeon_status.active_actor) != 0) {
             return;

@@ -41,7 +41,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
         current_state = actor->action_id;
         next_state = 0xE;
         if (current_state != next_state) {
-            if (*(u8 * *)&sprite->frameTable != ghosh_direction_frames) {
+            if (sprite->frameTable != ghosh_direction_frames) {
                 sprite->frameTable = ghosh_direction_frames;
                 select_sprite_entry(sprite, ghosh_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
             }

@@ -44,7 +44,10 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         initialize_actor_sprite_and_animation(call_object, position, sprite, 0);
         /* BYTES: Non-struct store preserves scheduling around select_sprite_entry. */
         *(s16 *)&state->facing = 0x200;
-        select_sprite_entry(sprite, ((u8 *)(*(s32 * *)&sprite->frameTable))[((view_facing_angle_alias + 0x300) >> 9) & 7], 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[((view_facing_angle_alias + 0x300) >> 9) & 7], 0);
+        }
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;
         *(u16 *)&position->x.w.i -= 0x10;

@@ -4,16 +4,12 @@
 #include "shared/tile_object.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
-typedef struct {
-    u8 data[24];
-} Config24;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-
 
 /* Move the entity to a selected offset from the origin and update its cell flags. */
 void move_boss_to_tile_offset(s32 offset_index) {
-    const Config24 *offset_table;
-    Config24 offsets;
+    const GhoshBossTileOffsets *offset_table;
+    GhoshBossTileOffsets offsets;
     s32 old_cell_mask;
     s32 new_cell_mask;
     u8 *offset_bytes;
@@ -22,15 +18,13 @@ void move_boss_to_tile_offset(s32 offset_index) {
     u8 old_y;
     u8 new_x;
     u8 new_y;
-    register s16 *offset_pair;
     ObjectPosition *position;
     SpriteFrameState *entity;
     ActorRecord *entity_state;
 
 
-    offset_table = (const Config24 *)ghosh_boss_tile_offsets;
+    offset_table = ghosh_boss_tile_offsets;
     offsets = *offset_table;
-    offset_pair = (s16 *)offsets.data;
     old_cell_mask = 0x3000;
     entity_state = NODE_BODY(ghosh_boss_node);
     entity = ghosh_boss_node->sprite;
@@ -43,8 +37,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
     origin = &reference_tile_object;
-    offset_pair = &offset_pair[offset_index];
-    offset_bytes = (u8 *)offset_pair;
+    offset_bytes = offsets.tile[offset_index];
     entity->tile_x = (u8) (origin->tile_x + offset_bytes[0]);
     entity->tile_y = (u8) (origin->tile_y + offset_bytes[1]);
     set_record_integer_tile_center(position, entity->tile_x, entity->tile_y);

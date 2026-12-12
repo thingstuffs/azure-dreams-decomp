@@ -84,7 +84,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         break;
         break;
     case 3:
-        if (*(u8 * *)&sprite->frameTable != baloon_default_frames) {
+        if (sprite->frameTable != baloon_default_frames) {
             sprite->frameTable = baloon_default_frames;
             select_sprite_entry(sprite,
                 baloon_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

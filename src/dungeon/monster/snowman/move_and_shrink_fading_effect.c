@@ -113,44 +113,45 @@ s32 draw_snowman_point_chain(u8 *item_data, u16 *coords)
 }
 
 
-/* Moves and accelerates the sprite, shrinks and fades it, and expires it near the target or on timeout. */void move_and_shrink_fading_effect(R10_80170B0C_Actor *actor, ObjectPosition *vec, SpriteFrameState *sprite)
+/* Moves and accelerates the sprite, shrinks and fades it, and expires it near the target or on timeout. */
+void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPosition *vec, SpriteFrameState *sprite)
 {
     s32 distance_x;
     s32 distance_y;
     u16 reduced_size;
     u16 sprite_size;
 
-    vec->x.v += actor->pos[0];
-    vec->y.v += actor->pos[1];
-    vec->z.v += actor->pos[2];
-    actor->pos[0] += actor->vel[0];
-    actor->pos[1] += actor->vel[1];
-    actor->pos[2] += actor->vel[2];
+    vec->x.v += effect->velocity_x;
+    vec->y.v += effect->velocity_y;
+    vec->z.v += effect->velocity_z;
+    effect->velocity_x += effect->acceleration_x;
+    effect->velocity_y += effect->acceleration_y;
+    effect->velocity_z += effect->acceleration_z;
 
-    distance_x = __builtin_abs(actor->x - vec->x.w.i);
+    distance_x = __builtin_abs(effect->target_x - vec->x.w.i);
     if (distance_x < 0x10) {
-        distance_y = __builtin_abs(actor->y - vec->y.w.i);
+        distance_y = __builtin_abs(effect->target_y - vec->y.w.i);
         if (distance_y < 0x10) {
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
 
-    sprite->color.c.r = actor->color[0] * actor->scale / actor->divisor;
-    sprite->color.c.g = actor->color[1] * actor->scale / actor->divisor;
+    sprite->color.c.r = effect->base_color.c.r * effect->remaining / effect->duration;
+    sprite->color.c.g = effect->base_color.c.g * effect->remaining / effect->duration;
     sprite_size = sprite->scale_x;
     reduced_size = sprite_size - 0xC8;
     sprite_size = reduced_size;
-    sprite->color.c.b = actor->color[2] * actor->scale / actor->divisor;
+    sprite->color.c.b = effect->base_color.c.b * effect->remaining / effect->duration;
     if ((s16)reduced_size < 0) {
         sprite_size = 0;
     }
     sprite->scale_x = sprite_size;
     sprite->scale_y = sprite_size;
-    actor->scale = (u16)actor->scale - 8;
+    effect->remaining = (u16)effect->remaining - 8;
     advance_sprite_animation_and_textures(sprite);
-    if (actor->scale <= 0) {
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
+    if (effect->remaining <= 0) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -161,7 +162,7 @@ void create_converging_fading_sprite(
     s32 offset_x, s32 offset_y, s32 offset_z)
 {
     ObjectNodeHeader *node;
-    R10_80170CF8_S_80AC55DC_2 *work;
+    SnowmanConvergingSpriteBody *work;
     SpriteFrameState *sprite;
     u16 sprite_flags;
     s32 step_x;
@@ -181,27 +182,27 @@ void create_converging_fading_sprite(
             origin->position->z.w.i + offset_z - 0x14;
 
         work = NODE_BODY(node);
-        work->unk_36 = origin->position->x.w.i;
-        work->unk_38 = origin->position->y.w.i;
-        work->unk_3A = origin->position->z.w.i;
+        work->target_x = origin->position->x.w.i;
+        work->target_y = origin->position->y.w.i;
+        work->target_z = origin->position->z.w.i;
         step_x = -(offset_x << 16) / (duration / 8);
-        work->unk_40 = step_x / 2;
+        work->velocity_x = step_x / 2;
         step_y = -(offset_y << 16) / (duration / 8);
-        work->unk_44 = step_y / 2;
+        work->velocity_y = step_y / 2;
         step_z = -(offset_z << 16) / (duration / 8);
         t = step_z / 2;
-        work->unk_48 = t;
+        work->velocity_z = t;
         t = step_x;
         if (t < 0) {
             t += 3;
         }
-        work->unk_4C = t >> 2;
-        work->unk_50 = step_y / 4;
-        work->unk_54 = step_z / 4;
+        work->acceleration_x = t >> 2;
+        work->acceleration_y = step_y / 4;
+        work->acceleration_z = step_z / 4;
 
-        work->unk_14 = effect_id;
-        work->unk_32 = duration;
-        work->unk_34 = duration;
+        work->effect_id = effect_id;
+        work->remaining = duration;
+        work->duration = duration;
         register_node(node, project_sprite_chain);
 
         sprite = node->sprite;
@@ -213,8 +214,8 @@ void create_converging_fading_sprite(
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
         sprite->flags = sprite_flags | 0xC;
-        ((R10_80170CF8_S_80AC55DC_0 *)node)->unk_20 = effect_value;
-        work->unk_08 = effect_value;
+        work->base_color.word = effect_value;
+        work->initial_value = effect_value;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }
@@ -1548,7 +1549,7 @@ case 3:
         return;
     }
 }
-const Resource10DirectionOffset snowman_attack_direction_offsets[8] = {
+const SnowmanDirectionTable snowman_attack_direction_offsets = {{
     { 1, 0 },
     { 1, 1 },
     { 0, 1 },
@@ -1557,8 +1558,8 @@ const Resource10DirectionOffset snowman_attack_direction_offsets[8] = {
     { -1, 65535 },
     { 0, 65535 },
     { 1, 65535 }
-};
-const Resource10DirectionOffset oscillating_effect_directions[8] = {
+}};
+const SnowmanDirectionTable oscillating_effect_directions = {{
     { 16, 0 },
     { 13, 13 },
     { 0, 16 },
@@ -1567,7 +1568,7 @@ const Resource10DirectionOffset oscillating_effect_directions[8] = {
     { -13, 65523 },
     { 0, 65520 },
     { 13, 65523 }
-};
+}};
 
 /* Applies a value change and directional displacement, then returns the actor to its tile and restores
  * movement. */
@@ -2002,7 +2003,7 @@ void fade_in_snowman(ActorRecord *state, ObjectPosition *motion, SpriteFrameStat
  * 0x33-0x36. */
 void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
-    R10_8017442C_OffsetTable offsets = (*(R10_8017442C_OffsetTable *)&snowman_attack_direction_offsets);
+    SnowmanDirectionTable offsets = snowman_attack_direction_offsets;
     ActorRecord *head = actor;
     register ActorRecord *owner = head;
     s32 match_x = target_x;
@@ -2112,7 +2113,7 @@ void begin_snowman_action_and_spend_turn(ActorRecord *action_state, ObjectPositi
 /* Prepares attacks near the tile ahead, resolves hits with particle bursts, then spends MP and ends the
  * action. */
 void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    R10_80174898_OffsetTable direction_offsets = (*(R10_80174898_OffsetTable *)&snowman_attack_direction_offsets);
+    SnowmanDirectionTable direction_offsets = snowman_attack_direction_offsets;
     s32 offset_coord;
 
     switch (action->action_phase) {
@@ -2127,7 +2128,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
     case 1:
         if (((--action->action_timer) == 0x11) ||
             (sprite->flags & 0x8000)) {
-            R10_80174898_OffsetPair *direction_offset;
+            Resource10DirectionOffset *direction_offset;
             u16 flags;
             s32 height;
             s32 target_x;
@@ -2142,7 +2143,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
             direction_offset = &direction_offsets.entries[(entity->facing >> 9) & 7];
             x_offset = direction_offset->x;
             target_x = tile_x + x_offset;
-            y_offset = direction_offset->y;
+            y_offset = (s16)direction_offset->y;
             offset_coord = sprite->tile_y + y_offset;
             target_x = target_x & 0xFFFF;
             prepare_directional_attacks_for_neighbor_entities(entity, target_x, offset_coord & 0xFFFF, height);
@@ -2154,7 +2155,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
         }
         if ((action->action_timer == 9) ||
             (sprite->flags & 0x8000)) {
-            R10_80174898_OffsetPair *direction_offset;
+            Resource10DirectionOffset *direction_offset;
             u16 angle;
             s32 height;
             s32 tile_x;
@@ -2168,7 +2169,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
             tile_x = sprite->tile_x;
             offset_coord = direction_offset->x;
             target_x = tile_x + offset_coord;
-            y_offset = direction_offset->y;
+            y_offset = (s16)direction_offset->y;
             offset_coord = sprite->tile_y + y_offset;
             x = target_x & 0xFFFF;
             resolve_snowman_attack_at_tile(entity, x, offset_coord & 0xFFFF, height);
@@ -2190,10 +2191,13 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
             if (sprite->frameTable != snowman_direction_frames) {
                 sprite->frameTable = snowman_direction_frames;
                 sprite->flags &= 0xF7FF;
-                select_sprite_entry(sprite,
-                    (*(u8 **)&sprite->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        entity->facing + 0x100) >> 9) & 7],
-                    0);
+                {
+                    u8 *facing_frames = sprite->frameTable;
+                    select_sprite_entry(sprite,
+                        facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
+                            entity->facing + 0x100) >> 9) & 7],
+                        0);
+                }
                 action->action_phase++;
             }
         }
@@ -2236,8 +2240,8 @@ s32 project_snowman_sprite_chain(void *initial_payload, ObjectPosition *position
 /* Moves the effect along an oscillating path, changes its brightness, and expires it at frame 26. */
 void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *render)
 {
-    R10_80174C70_LocalVector direction;
-    R10_80174C70_LocalTable directions;
+    Resource10DirectionOffset direction;
+    SnowmanDirectionTable directions;
     SpriteFrameState *display = render;
     s32 render_step;
     s32 phase_angle;
@@ -2245,7 +2249,7 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
     u8 brightness;
     u32 frame;
 
-    directions = (*(R10_80174C70_LocalTable *)&oscillating_effect_directions);
+    directions = oscillating_effect_directions;
 
     frame = (u32)effect->age;
     switch (frame) {
@@ -2326,7 +2330,7 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
     }
 
     {
-        u8 *direction_ptr = (u8 *)&directions;
+        u8 *direction_ptr = (u8 *)directions.entries;
         s32 heading_x = effect->heading;
         s32 radius = effect->swing_radius;
 
@@ -2354,7 +2358,7 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
         motion->velocity_x.v = axis_step;
     }
     {
-        s32 axis_step = direction.y;
+        s32 axis_step = (s16)direction.y;
         s32 axis_product = axis_step * render_step;
 
         motion->velocity_y.v = axis_product >> 4;
@@ -2368,8 +2372,8 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
 /* Spawns a small gray oscillating sprite near the source, oriented relative to the camera. */
 void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    R10_80174F24_LocalVector direction;
-    R10_80174F24_LocalTable directions;
+    Resource10DirectionOffset direction;
+    SnowmanDirectionTable directions;
     s16 angle;
     s32 jitter;
     s32 coordinate;
@@ -2380,7 +2384,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
     ObjectPosition *transform;
     SpriteFrameState *display;
 
-    directions = (*(R10_80174F24_LocalTable *)&oscillating_effect_directions);
+    directions = oscillating_effect_directions;
     object = allocate_flagged_object_node(0x212);
     state = NODE_BODY(object);
     if (object != 0) {
@@ -2414,7 +2418,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         coordinate += jitter;
         transform->z.w.i = coordinate;
 
-        direction_entry = (Resource10DirectionOffset *)&directions;
+        direction_entry = directions.entries;
         direction.x = ((Resource10DirectionOffset *)((u8 *)direction_entry +
             (((state->heading - 0x400) >> 7) & 0x1C)))->x;
         direction_entry = (Resource10DirectionOffset *)((u8 *)direction_entry +
@@ -2422,7 +2426,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         direction.y = direction_entry->y;
         x_offset = direction.x << 19;
         transform->velocity_x.v = x_offset;
-        transform->velocity_y.v = direction.y << 19;
+        transform->velocity_y.v = (s16)direction.y << 19;
         transform->x.v += x_offset;
         transform->y.v += transform->velocity_y.v;
 
@@ -2434,7 +2438,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         display->color.c.r = 0x20;
         display->clut = 0x7DCF;
         display->flags |= 0x100;
-        state->sprite_source = (*(R10_80174F24_LocalPacket *)snowman_particle_sprite_source);
+        state->sprite_source = snowman_particle_sprite_source;
         display->source = &state->sprite_source;
     }
 }
@@ -2495,7 +2499,9 @@ void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *pos
 
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
 void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *position, SpriteFrameState *record, ActorRecord *actor) {
-    void *object_data = ((&g_game_work));
+    GameWork *work = &g_game_work;
+    ObjectNodeHeader *node;
+    SpriteFrameState *effect_sprite;
     u8 state;
     u32 next_state;
 
@@ -2532,7 +2538,8 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         Control_CD(0x15, read_stream_cue_start_offset(), 0);
         (*snowman_effect_load_done) = 0;
         Control_CD(0xFF, ((s32 *)resource_completion_callback_address), snowman_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
+        node = NODE_HEADER(actor);
+        select_nearby_target_and_initialize_slot(node, position, 8, 0x300);
         transition->action_timer = 0x10;
         transition->action_phase++;
     }
@@ -2556,40 +2563,36 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         }
 
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        ((R10_80175398_S_80175398_2 *)object_data)->unk_A8 +=
-            (target_color->r - ((R10_80175398_S_80175398_2 *)object_data)->unk_A8) /
+        work->view.tint.parts.tint_r +=
+            (target_color->r - work->view.tint.parts.tint_r) /
             transition->action_timer;
-        ((R10_80175398_S_80175398_2 *)object_data)->unk_A9 +=
-            (target_color->g - ((R10_80175398_S_80175398_2 *)object_data)->unk_A9) /
+        work->view.tint.parts.tint_g +=
+            (target_color->g - work->view.tint.parts.tint_g) /
             transition->action_timer;
-        ((R10_80175398_S_80175398_2 *)object_data)->unk_AA +=
-            (target_color->b - ((R10_80175398_S_80175398_2 *)object_data)->unk_AA) /
+        work->view.tint.parts.tint_b +=
+            (target_color->b - work->view.tint.parts.tint_b) /
             transition->action_timer;
         return;
     }
 
     case 4:
-        object_data = allocate_flagged_object_node(0x12);
-        if (object_data == NULL) {
+        node = allocate_flagged_object_node(0x12);
+        if (node == NULL) {
             return;
         }
         {
-            ObjectNodeHeader *effect = object_data;
-            SpriteFrameState *sprite;
-
-            effect->update_callback = restore_snowman_scene_tint;
-            register_node(effect, project_snowman_sprite_chain);
+            node->update_callback = restore_snowman_scene_tint;
+            register_node(node, project_snowman_sprite_chain);
             /* BYTES: This action stores and reloads the tint-restoration effect node as one word. */
-            *(ObjectNodeHeader **)&transition->unk_A8 = effect;
-            effect->position->x.v = position->x.v;
-            effect->position->y.v = position->y.v;
+            *(ObjectNodeHeader **)&transition->unk_A8 = node;
+            node->position->x.v = position->x.v;
+            node->position->y.v = position->y.v;
             snowman_sprite_vertex_y_offset = -2;
-            effect->position->z.v = position->z.v;
-            sprite = effect->sprite;
-            object_data = sprite;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
-            sprite->color.word = 0x00808080;
+            node->position->z.v = position->z.v;
+            effect_sprite = node->sprite;
+            effect_sprite->scale_y = 0x1000;
+            effect_sprite->scale_x = 0x1000;
+            effect_sprite->color.word = 0x00808080;
         }
         {
             s16 resource_index = lookup_masked_byte_table(actor) - 1;
@@ -2599,7 +2602,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
 
                 resource_index = random_value % 3;
             }
-            select_record_entry_and_value(object_data, dungeon_resource_buffer + snowman_cd_effect_resource_offsets[resource_index], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + snowman_cd_effect_resource_offsets[resource_index], 0);
         }
         record->flags |= 0x80;
         transition->action_timer = 0;
@@ -2620,9 +2623,9 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         }
     }
         /* BYTES: This action stores and reloads the tint-restoration effect node as one word. */
-        object_data = *(ObjectNodeHeader **)&transition->unk_A8;
-        object_data = ((R10_80175398_S_80175398_2 *)object_data)->unk_0C;
-        if (((R10_80175398_S_80175398_2 *)object_data)->unk_14 & 0xE000) {
+        node = *(ObjectNodeHeader **)&transition->unk_A8;
+        effect_sprite = node->sprite;
+        if (effect_sprite->flags & 0xE000) {
             transition->action_phase++;
         }
 
@@ -2638,8 +2641,9 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
         unlink_entity_node((struct EntityLinkNode *)actor);
-        object_data = NODE_HEADER(actor);
-        ((R10_80175398_S_80175398_2 *)object_data)->unk_10 |= 0x80000000;
+        node = NODE_HEADER(actor);
+        /* Active node dispatch tests the sign bit of this callback word. */
+        *(u32 *)&node->update_callback |= 0x80000000;
         return;
 
     case 7:

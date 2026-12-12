@@ -165,7 +165,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         {
             u8 *direction_table = battnel_direction_frames;
 
-            if (*(unsigned char **)&sprite->frameTable != direction_table) {
+            if (sprite->frameTable != direction_table) {
                 (sprite->frameTable) = direction_table;
                 select_sprite_entry(sprite,
                     direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

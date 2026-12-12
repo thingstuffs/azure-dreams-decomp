@@ -19,7 +19,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-extern u8 golem_action_continuation_address;
 
 /* Advances the actor's movement state, height arc, and return to its tile. */
 /* Checks terrain ahead, arcs Golem toward a target or tile, resolves damage, then returns to its tile and
@@ -269,7 +268,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             set_record_integer_tile_center(motion, record->tile_x,
                           record->tile_y);
             spend_actor_mp(actor, 0x200);
-            action->unk_8C.address = &golem_action_continuation_address;
+            action->unk_8C.handler = golem_action_continuation_address;
             g_dungeon_status.active_actor = 0;
             (actor->action_flags) &= 0x7FFF;
             action->action_state_flags &= 0xFFF3;

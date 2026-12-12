@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BELDO_LARGE_ENCOUNTER_CAMERA_H
 
 #include "common.h"
+#include "dungeon/monster/beldo_large/encounter_position_data.h"
 
 /* Body of the encounter camera node: create_encounter_camera_controller clears its timer and installs
  * update_encounter_camera_focus on the node, which steps state and phase while the camera moves. */
@@ -12,6 +13,8 @@ typedef struct EncounterCameraBody {
     s16 timer; /* 0x18 */
     u8 pad_1A[2];
     s16 phase; /* 0x1C */
+    u8 pad_1E[0xA];
+    EncounterPositionVector sprite_source; /* 0x28 */
 } EncounterCameraBody;
 
 void update_encounter_camera_focus(EncounterCameraBody *camera);

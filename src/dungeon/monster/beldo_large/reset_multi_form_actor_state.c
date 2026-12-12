@@ -16,18 +16,18 @@ struct ObjectNodeHeader;
 void reset_multi_form_actor_state(s32 reset_arg_a, s32 reset_arg_b, s32 reset_arg_c, s32 reset_arg_d) {
     s32 object_index;
     ActorRecord *object;
-    u8 *body;
+    ActorRecord *body;
     BeldoScriptControl *control;
 
     object_index = 0;
     body = NODE_BODY(beldo_actor_nodes);
     control = (BeldoScriptControl *)body;
-    *(u16 *)(body + 0x46) &= 0x7FFF;
+    body->action_flags &= 0x7FFF;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     control->script_active = 0;
     do {
-        object = ((ActorRecord **)&dungeon_actor_ring_anchor->unk_AC)[object_index];
+        object = (&dungeon_actor_ring_anchor->unk_AC.address)[object_index];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

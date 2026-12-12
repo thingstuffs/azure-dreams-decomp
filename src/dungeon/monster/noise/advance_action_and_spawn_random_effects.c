@@ -14,7 +14,7 @@
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 spawn_offset[3];
     u16 position[3];
-    T_80172FFC_WorkMid effect_work;
+    NoiseProjectionWork effect_work;
     s32 projection_aux;
     s32 projection_flags;
     ObjectNodeHeader *owner;
@@ -35,11 +35,11 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     SpriteFrameState *owner_sprite;
     ObjectPosition *effect_motion;
     SpriteFrameState *effect_sprite;
-    T_80172FFC_S_80172FFC_4 *effect_data;
+    NoiseAttackParticleBody *effect_data;
     ObjectNodeHeader *effect;
-    Packed32 *direction_source = &noise_attack_direction_steps;
+    NoiseAttackSteps *direction_source = &noise_attack_direction_steps;
 
-    effect_work.copy = *direction_source;
+    effect_work.steps = *direction_source;
     owner = NODE_HEADER(action);
     state = action->action_phase;
     switch (state) {
@@ -89,19 +89,19 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
         if ((s16) spawn_tick == 9) {
             play_sound_if_enabled(0x810);
         }
-        directions = (u8 *)&effect_work.copy;
+        directions = (u8 *)&effect_work.steps;
         position_ptr = &position;
         spawn_count = 0;
-        screen_pos = (s32 *)&effect_work.out18;
+        screen_pos = &effect_work.screen_xy;
         do {
             effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
             effect_data = NODE_BODY(effect);
             if (effect != NULL) {
-                effect_data->unk_96 = 0x19;
-                effect_data->unk_9E = 0x19;
+                effect_data->remaining = 0x19;
+                effect_data->initial_count = 0x19;
                 effect->update_callback = &project_sprite_entries_to_quads;
-                effect_data->unk_A8 = motion;
-                effect_data->unk_94 = actor->facing;
+                effect_data->anchor = motion;
+                effect_data->facing = actor->facing;
                 effect_sprite = effect->sprite;
                 *effect_sprite = *sprite;
                 effect_sprite->scale_y = 0;
@@ -128,13 +128,13 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 }
                 effect_motion->velocity_z.v = (((0xD - action->action_timer)
                     << 0x11) + 0xFFE80000);
-                effect_data->unk_B4 = 0xC000;
+                effect_data->initial_value = 0xC000;
                 effect_motion->velocity_x.v =
-                    (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
-                    >> 7) & 0x1C]))->unk_00 << 0x11);
+                    (((Resource10DirectionOffset *)(&directions[((u16) effect_data->facing
+                    >> 7) & 0x1C]))->x << 0x11);
                 effect_motion->velocity_y.v =
-                    (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
-                    >> 7) & 0x1C]))->unk_02 << 0x11);
+                    (((Resource10DirectionOffset *)(&directions[((u16) effect_data->facing
+                    >> 7) & 0x1C]))->y << 0x11);
                 random_value = rand();
                 velocity_base = effect_motion->velocity_x.v + 0xFFFE0000;
                 velocity_base += (random_value & 0x3FFF) << 4;
@@ -157,7 +157,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 position[2] = motion->z.w.i;
                 effect_sprite->depth_bias = (s16) ((effect_depth - RotTransPers(position_ptr,
                     screen_pos, &projection_aux, &projection_flags))
-                    - (view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) effect_data->unk_94
+                    - (view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + effect_data->facing
                     + 0x100) >> 9) & 7] * 2));
             }
             next_count = spawn_count + 1;

@@ -40,11 +40,6 @@ extern void func_8017412C(void *, void *, void *, void *);
 #include "dungeon/monster/saber.h"
 
 
-typedef struct S_801714B8_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_801714B8_0_pre;   /* the 0x14 bytes before arg0 in update_glacier_actor_behavior, addressed as arg0[-1] */
-
 
 
 /* Updates actor behavior, facing, and timed animation effects in the dungeon. */
@@ -294,7 +289,7 @@ ordinary_cleanup:
                     object_data->facing = (stats->facing);
 
                     {
-                        SpriteFrameState *owner = ((S_801714B8_0_pre *)actor)[-1].unk_00;
+                        SpriteFrameState *owner = NODE_HEADER(actor)->sprite;
 
                         if (resolve_record_orientation_or_fallback(
                                 owner->source, owner, &spawn_offset.orientation, 0xF)) {

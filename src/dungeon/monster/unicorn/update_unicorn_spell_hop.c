@@ -222,7 +222,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (*(unsigned char **)&sprite->frameTable != unicorn_frame_set) {
+        if (sprite->frameTable != unicorn_frame_set) {
             (sprite->frameTable) = unicorn_frame_set;
             select_sprite_entry(
                 sprite,

@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "shared/object_node.h"
@@ -10,14 +11,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-   /* arg0 in create_three_trail_objects */
-
-   /* ((S_80174910_6 *)arg0)->unk_08 in create_three_trail_objects */
-
-typedef struct S_80174910_4 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-} S_80174910_4;
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
@@ -29,7 +22,7 @@ void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
     u16 third_component;
     u16 clut_id;
     u8 entry_flags;
-    u8 *texture_entry;
+    SpritePartCommand *texture_entry;
     ObjectNodeHeader *object;
     SpriteTrailHistory *object_data;
     SpriteFrameState *scale_state;
@@ -66,14 +59,14 @@ void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
             if (object_index == 0) {
                 texture_entry = source->sprite->source;
                 do {
-                    entry_flags = *texture_entry;
-                    texture_entry += 0xC;
+                    entry_flags = texture_entry->flags;
+                    texture_entry++;
                     if (!(entry_flags & 0x20)) {
-                        texture_entry -= 0xC;
+                        texture_entry--;
                         break;
                     }
                 } while (1);
-                clut_id = ((S_80174910_4 *)texture_entry)->unk_06;
+                clut_id = texture_entry->clut;
                 palette_rect[3] = 1;
                 palette_rect[2] = 0x10;
                 palette_rect[0] = 0;

@@ -46,7 +46,6 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_x;
     s16 saved_height;
     s8 saved_tile_y;
-    void *call_a1;
 
     work = 0;
     saved_tile_x = tile_x;
@@ -80,12 +79,9 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            call_a1 = obj;
             if (((spawn_flags & ~3) << 16) == 0) {
                 if (!(work->flags14 & 0x200)) {
-                    call_a1 = part_a;
                     left = generate_random_value();
-                    call_a1 = obj;
                     if (left & 1) {
                         set_or_clear_actor_status_slot(work, 1,
                                       (generate_random_value() & 0x3F) | 0x20);
@@ -94,8 +90,7 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 }
             }
         }
-        call_a1 = obj;
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = update_arachne_turn_action;
@@ -168,9 +163,10 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         direction_index = state_or_direction;
         direction_copy = state_or_direction;
         if (entity->sprite_direction != direction_copy) {
-            if (((u8 *)part->frameTable) != 0) {
+            if (part->frameTable != 0) {
+                u8 *facing_frames = part->frameTable;
                 select_indirect_table_entry(part,
-                              ((u8 *)part->frameTable)[direction_copy],
+                              facing_frames[direction_copy],
                               part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
@@ -465,7 +461,7 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
         return;
     }
 
-    if (*(u8 * *)&entity->frameTable != arachne_move_direction_frames) {
+    if (entity->frameTable != arachne_move_direction_frames) {
         entity->frameTable = arachne_move_direction_frames;
         select_sprite_entry(
             entity,
@@ -1099,9 +1095,9 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 register_node(effect, build_linked_curved_wireframe_grid);
                 effect->update_callback = dim_effect_after_delay;
                 effect_data = NODE_BODY(effect);
-                effect_data->origin.values.x = position->x.w.i + effect_offset[0];
-                effect_data->origin.values.y = position->y.w.i + effect_offset[1];
-                effect_data->origin.values.z = position->z.w.i + effect_offset[2];
+                effect_data->origin.vx = position->x.w.i + effect_offset[0];
+                effect_data->origin.vy = position->y.w.i + effect_offset[1];
+                effect_data->origin.vz = position->z.w.i + effect_offset[2];
                 effect_data->color.s32 = 0xC0C0C0;
                 effect_data->expand_ticks_left = 8;
                 effect_data->ground_delta =
@@ -1479,7 +1475,10 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         body->unk_A4.halves.low = 0x80;
         body->action_timer = 0;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(sprite,(u8)(((u8 *)sprite->frameTable)[direction_index]), 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[direction_index], 0);
+        }
         body->action_phase++;
         return;
     case 3:
@@ -1502,7 +1501,10 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         }
         if ((sprite->frame_index == 2) && (sprite->flags & 0x1000)) {
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
-            select_sprite_entry(sprite,(u8)(((u8 *)sprite->frameTable)[direction_index]), 0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite, facing_frames[direction_index], 0);
+            }
         }
         if ((u8)sprite->color.word < 0x11) {
             if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(object)) {
@@ -1878,7 +1880,7 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
 /* Projects curved grids for linked effects and queues their visible line segments by depth. */
 s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
-    R12_80173FDC_Frame frame;
+    ArachneGridFrame frame;
     /* The loop state also carries a successor header before reloading its position. */
     s32 next_node = (s32)position;
     ArachneActionEffectBody *effect;
@@ -1890,7 +1892,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
     s16 *ring_depth_row;
     s32 *vertical_xy_row;
     s32 *screen_xy;
-    R12_80173FDC_GridPoint *point_base;
+    SVECTOR *point_base;
     s16 *vertical_depth_row;
     s32 *ring_xy;
     R12_80173FDC_LineG2 *line;
@@ -1912,10 +1914,10 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
     addr_mask = 0x00FFFFFF;
 
     for (;;) {
-        (frame.desc).points0 = &(frame.points)[0][0];
-        (frame.desc).points1 = &(frame.points)[0][0];
-        (frame.desc).zero = 0;
-        (frame.desc).angle = node->facing - 0x400;
+        frame.transform.source = &frame.points[0][0];
+        frame.transform.destination = &frame.points[0][0];
+        frame.transform.rotation.vy = 0;
+        frame.transform.rotation.vz = node->facing - 0x400;
         effect = node;
         /* BYTES: The bytes fix the test's shape (a scratchpad word, then next_node), not its meaning; the arm reconstructs a conditional update of a local nothing reads (decision 45). */
         if (screen_xy[0] && next_node) {
@@ -1929,33 +1931,33 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
              * still follows the successor. */
             row = 0;
         }
-        (frame.desc).value = ((s16)ratan2(node->ground_delta, 0x40));
+        frame.transform.rotation.vx = ((s16)ratan2(node->ground_delta, 0x40));
         row = 0;
 grid_row:
         col = 7;
 grid_loop:
         {
-            R12_80173FDC_GridPoint *point;
+            SVECTOR *point;
             s32 angle;
             s32 point_offset;
 
             next_node = row * ((8 - effect->expand_ticks_left) << 4);
-            point_base = &(frame.points)[0][0];
+            point_base = &frame.points[0][0];
             point_offset = col << 3;
             point_offset += row << 6;
-            point = (R12_80173FDC_GridPoint *)((u8 *)point_base + point_offset);
+            point = (SVECTOR *)((u8 *)point_base + point_offset);
 
             if (next_node < 0) {
                 next_node += 7;
             }
-            point->y = next_node >> 3;
+            point->vy = next_node >> 3;
             angle = col << 9;
             sin_angle = rsin(angle);
-            point->x = (sin_angle * rsin(
-                ((s32)((u32)point->y << 16) >> 12) + 0x800)) >> 18;
+            point->vx = (sin_angle * rsin(
+                ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
             cos_angle = rcos(angle);
-            point->z = (cos_angle * rsin(
-                ((s32)((u32)point->y << 16) >> 12) + 0x800)) >> 18;
+            point->vz = (cos_angle * rsin(
+                ((s32)((u32)point->vy << 16) >> 12) + 0x800)) >> 18;
         }
         col--;
         if (col >= 0) {
@@ -1966,16 +1968,16 @@ grid_loop:
             goto grid_row;
         }
 
-        (frame.desc).count = 0x40;
-        (frame.desc).header = effect->origin.header;
-        (frame.desc).one = 1;
-        transform_rotated_vertices(&(frame.desc));
+        frame.transform.count = 0x40;
+        frame.transform.translation = effect->origin;
+        frame.transform.rotation_mode = 1;
+        transform_rotated_vertices(&frame.transform);
 
         {
             s16 *vertex_depth;
             s32 *xy;
 
-            func_80065770((frame.points), screen_xy, vertex_depths, transform_work, transform_work, (frame.desc).count);
+            func_80065770((frame.points), screen_xy, vertex_depths, transform_work, transform_work, frame.transform.count);
             row = 0x38;
             vertical_xy_row = screen_xy + 56;
             vertical_depth_row = vertex_depths + 56;
@@ -2126,13 +2128,11 @@ s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_da
 /* Transforms line endpoints and queues colored line and drawing-mode packets at the adjusted depth. */
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias)
 {
-    R12_80174618_S_80174618_5 *line_packet;
+    ArachneFlatLinePacket *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *draw_packet;
     GameWork *work_base;
     GpuContext *context;
-    u8 *screen_start;
-    u8 *screen_end;
     SVECTOR *start_vertex;
     s32 *depth_cue;
     s32 *transform_flags;
@@ -2142,7 +2142,6 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     u16 end_z;
     s32 depth_index;
     MATRIX matrix;
-    R12_80174618_EMPTY_ARG no_arg;
 
     work_base = &g_game_work;
     scratch->ordering_table = &work_base->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -2174,35 +2173,32 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     context = work_base->draw_buffer;
     scratch->render_flags = field_value;
     line_packet = context->packetCursor;
-    context->packetCursor = (u8 *)line_packet + 0x10;
+    context->packetCursor = line_packet + 1;
 
-    field_value = endpoints->unk_64;
+    field_value = endpoints->first.x;
     scratch->vertices[2].vx = field_value;
     scratch->vertices[0].vx = field_value;
-    field_value = endpoints->unk_6A;
+    field_value = endpoints->second.x;
     scratch->vertices[3].vx = field_value;
     scratch->vertices[1].vx = field_value;
-    field_value = endpoints->unk_66;
+    field_value = endpoints->first.y;
     scratch->vertices[2].vy = field_value;
     scratch->vertices[0].vy = field_value;
-    field_value = endpoints->unk_6C;
+    field_value = endpoints->second.y;
     scratch->vertices[3].vy = field_value;
     scratch->vertices[1].vy = field_value;
-    field_value = endpoints->unk_68;
+    field_value = endpoints->first.z;
     scratch->vertices[2].vz = field_value;
     scratch->vertices[0].vz = field_value;
-    end_z = endpoints->unk_6E;
-    screen_start = (u8 *)line_packet + 8;
-    screen_end = (u8 *)line_packet + 0xC;
+    end_z = endpoints->second.z;
     work_base = &g_game_work;
+    scratch->vertices[3].vz = end_z;
+    scratch->vertices[1].vz = end_z;
     depth_index = RotAverage4(start_vertex, &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          screen_start, screen_end,
-                          screen_start, screen_end,
-                          depth_cue, transform_flags,
-                          (scratch->vertices[3].vz = end_z,
-                           scratch->vertices[1].vz = end_z,
-                           no_arg));
+                          &line_packet->start_xy, &line_packet->end_xy,
+                          &line_packet->start_xy, &line_packet->end_xy,
+                          depth_cue, transform_flags);
     depth_index = depth_index - depth_bias - 6;
     scratch->ot_index = depth_index;
     flags = scratch->render_flags;
@@ -2218,9 +2214,9 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     }
 
     color_word = render_params->color.word;
-    line_packet->unk_03 = 3;
-    line_packet->unk_04.at00.v = color_word;
-    line_packet->unk_04.at03.v = 0x40;
+    line_packet->tag.len = 3;
+    line_packet->color.word = color_word;
+    line_packet->color.c.code = 0x40;
     flags = scratch->render_flags;
     if (flags & 8) {
         s32 line_code = flags & 4;
@@ -2229,21 +2225,21 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
         } else {
             line_code = 0x40;
         }
-        line_packet->unk_04.at03.v = line_code;
+        line_packet->color.c.code = line_code;
     }
 
     {
         GpuContext *draw_context;
-        ((R12_80174618_P_TAG *)line_packet)->addr = ((R12_80174618_P_TAG *)&scratch->ordering_table[scratch->ot_index])->addr;
-        ((R12_80174618_P_TAG *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)line_packet;
+        line_packet->tag.addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)line_packet;
 
         draw_context = work_base->draw_buffer;
         draw_packet = draw_context->packetCursor;
         draw_context->packetCursor = draw_packet + 1;
         SetDrawMode(draw_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
-        ((R12_80174618_P_TAG *)draw_packet)->addr = ((R12_80174618_P_TAG *)&scratch->ordering_table[scratch->ot_index])->addr;
-        ((R12_80174618_P_TAG *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)draw_packet;
+        ((GpuLinkTag *)draw_packet)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)draw_packet;
 
         PopMatrix();
     }
@@ -2288,7 +2284,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     u32 scale;
     s32 y_coordinate;
     s32 state_m;
-    s16 vertices[10][6][3];
+    ArachneVertex vertices[10][6];
     register ObjectPosition *object_origin;
     void *line_data;
     s16 *closing_angle;
@@ -2325,19 +2321,19 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     u16 opening_progress;
     u16 old_phase;
     SpriteFrameState *meridian_render;
-    ArachneVertexView *segment_start;
+    ArachneVertex *segment_start;
     SpriteFrameState *ring_render;
     ArachneLineSegmentBody *meridian_line;
     void *opening_vertex;
     void *closing_vertex;
-    ArachneVertexView *sector_or_ring_start;
+    ArachneVertex *sector_or_ring_start;
     ObjectNodeHeader *meridian_object;
-    ArachneVertexView *segment_end;
+    ArachneVertex *segment_end;
     ObjectNodeHeader *ring_object;
-    ArachneVertexView *next_vertex;
-    ArachneVertexView *current_vertex;
-    void *opening_angle_slot;
-    R12_801749EC_S_801749EC_4 *closing_angle_slot;
+    ArachneVertex *next_vertex;
+    ArachneVertex *current_vertex;
+    s16 *opening_angle_slot;
+    s16 *closing_angle_slot;
     ObjectPosition *meridian_origin;
     ObjectPosition *ring_origin;
     register void *ring_data;
@@ -2356,10 +2352,10 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         ring_angles[0] = (0 - effect->angular_progress) + 0x400;
         do {
             opening_angle_slot = (void *)(((ring_index << 0x10) >> 0xF) + (s32)angle_base);
-            opening_angle = ((R12_801749EC_S_801749EC_2_pre *)opening_angle_slot)[-1].unk_00 + 0xCC;
-            ((R12_801749EC_S_801749EC_2 *)opening_angle_slot)->unk_00 = opening_angle;
+            opening_angle = (u16)opening_angle_slot[-1] + 0xCC;
+            *opening_angle_slot = opening_angle;
             if (opening_angle >= 0x401) {
-                ((R12_801749EC_S_801749EC_2 *)opening_angle_slot)->unk_00 = angle_limit;
+                *opening_angle_slot = angle_limit;
             }
             next_angle_index = ring_index + 1;
             ring_index = next_angle_index;
@@ -2369,14 +2365,14 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 coordinate = rsin(ring_angles[ring_index]);
                 radius = scale;
                 state_m = radius * coordinate;
-                vertices[ring_index][sector][2] = state_m >> 0xC;
+                vertices[ring_index][sector].z = state_m >> 0xC;
                 state_m = radius * rcos(ring_angles[ring_index]);
                 opening_azimuth = sector * 682;
                 opening_sector_radius = state_m >> 0xC;
                 state_m = (s16) opening_sector_radius * rcos(opening_azimuth);
-                vertices[ring_index][sector][0] = state_m >> 0xC;
+                vertices[ring_index][sector].x = state_m >> 0xC;
                 state_m = (s16) opening_sector_radius * rsin(opening_azimuth);
-                vertices[ring_index][sector][1] = state_m >> 0xC;
+                vertices[ring_index][sector].y = state_m >> 0xC;
             }
         }
         opening_progress = effect->angular_progress + 0x64;
@@ -2402,10 +2398,10 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         ring_angles[9] = (0 - effect->angular_progress) + 0x400;
         do {
             closing_angle_slot = (void *)(((ring_index << 0x10) >> 0xF) + (s32)angle_base);
-            closing_angle_value = closing_angle_slot->unk_02 - 0xCC;
-            closing_angle_slot->unk_00 = closing_angle_value;
+            closing_angle_value = (u16)closing_angle_slot[1] - 0xCC;
+            *closing_angle_slot = closing_angle_value;
             if (closing_angle_value < -0x400) {
-                closing_angle_slot->unk_00 = angle_limit;
+                *closing_angle_slot = angle_limit;
             }
             prev_angle_index = ring_index - 1;
             ring_index = prev_angle_index;
@@ -2415,14 +2411,14 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 coordinate = rsin(ring_angles[ring_index]);
                 radius = scale;
                 state_m = radius * coordinate;
-                vertices[ring_index][sector][2] = state_m >> 0xC;
+                vertices[ring_index][sector].z = state_m >> 0xC;
                 state_m = radius * rcos(ring_angles[ring_index]);
                 closing_azimuth = sector * 682;
                 closing_sector_radius = state_m >> 0xC;
                 state_m = (s16) closing_sector_radius * rcos(closing_azimuth);
-                vertices[ring_index][sector][0] = state_m >> 0xC;
+                vertices[ring_index][sector].x = state_m >> 0xC;
                 state_m = (s16) closing_sector_radius * rsin(closing_azimuth);
-                vertices[ring_index][sector][1] = state_m >> 0xC;
+                vertices[ring_index][sector].y = state_m >> 0xC;
             }
         }
         closing_progress = effect->angular_progress + 0x64;
@@ -2457,14 +2453,14 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             segment_index = sector << 0x10;
             segment_index >>= 0x10;
             sector_offset = meridian * 6;
-            segment_end = (ArachneVertexView *)((s8 *)vertices + (sector_offset + ((segment_index + 1) * 0x24)));
-            meridian_line->unk_64 = (u16) segment_end->unk_00;
-            meridian_line->unk_66 = (u16) segment_end->unk_02;
-            meridian_line->unk_68 = (u16) segment_end->unk_04;
-            segment_start = (ArachneVertexView *)((s8 *)vertices + (sector_offset + (segment_index * 0x24)));
-            meridian_line->unk_6A = (u16) segment_start->unk_00;
-            meridian_line->unk_6C = (u16) segment_start->unk_02;
-            meridian_line->unk_6E = (u16) segment_start->unk_04;
+            segment_end = (ArachneVertex *)((s8 *)vertices + (sector_offset + ((segment_index + 1) * 0x24)));
+            meridian_line->first.x = segment_end->x;
+            meridian_line->first.y = segment_end->y;
+            meridian_line->first.z = segment_end->z;
+            segment_start = (ArachneVertex *)((s8 *)vertices + (sector_offset + (segment_index * 0x24)));
+            meridian_line->second.x = segment_start->x;
+            meridian_line->second.y = segment_start->y;
+            meridian_line->second.z = segment_start->z;
         }
         }
     }
@@ -2506,20 +2502,20 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 ring_render->color.c.g = (u8) tint->color.c.g;
                 ring_render->color.c.b = (u8) tint->color.c.b;
                 if (meridian != 5) {
-                    next_vertex = (ArachneVertexView *)((s8 *)vertices + (((meridian + 1) * 6) + vertex_base_or_offset));
-                    meridian_line->unk_64 = (u16) next_vertex->unk_00;
-                    meridian_line->unk_66 = (u16) next_vertex->unk_02;
-                    meridian_line->unk_68 = (u16) next_vertex->unk_04;
+                    next_vertex = (ArachneVertex *)((s8 *)vertices + (((meridian + 1) * 6) + vertex_base_or_offset));
+                    meridian_line->first.x = next_vertex->x;
+                    meridian_line->first.y = next_vertex->y;
+                    meridian_line->first.z = next_vertex->z;
                 } else {
-                    sector_or_ring_start = (ArachneVertexView *)((s8 *)vertices + vertex_base_or_offset);
-                    meridian_line->unk_64 = (u16) sector_or_ring_start->unk_00;
-                    meridian_line->unk_66 = (u16) sector_or_ring_start->unk_02;
-                    meridian_line->unk_68 = (u16) sector_or_ring_start->unk_04;
+                    sector_or_ring_start = (ArachneVertex *)((s8 *)vertices + vertex_base_or_offset);
+                    meridian_line->first.x = sector_or_ring_start->x;
+                    meridian_line->first.y = sector_or_ring_start->y;
+                    meridian_line->first.z = sector_or_ring_start->z;
                 }
-                current_vertex = (ArachneVertexView *)((s8 *)vertices + ((meridian * 6) + vertex_base_or_offset));
-                meridian_line->unk_6A = (u16) current_vertex->unk_00;
-                meridian_line->unk_6C = (u16) current_vertex->unk_02;
-                meridian_line->unk_6E = (u16) current_vertex->unk_04;
+                current_vertex = (ArachneVertex *)((s8 *)vertices + ((meridian * 6) + vertex_base_or_offset));
+                meridian_line->second.x = current_vertex->x;
+                meridian_line->second.y = current_vertex->y;
+                meridian_line->second.z = current_vertex->z;
             }
         }
     }
@@ -2636,7 +2632,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
     GameWork *scene_color = &g_game_work;
     ObjectNodeHeader *node;
     ObjectNodeHeader *effect_node;
-    SpriteFrameState *model;
+    SpriteFrameState *effect_sprite;
     void *child;
     ActorEffectColor *target_color;
     s32 direction;
@@ -2723,16 +2719,16 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
         arachne_sprite_vertex_y_offset = -12;
-        model = node->sprite;
-        model->scale_y = 0x1000;
-        model->scale_x = 0x1000;
-        model->color.word = model_color;
+        effect_sprite = node->sprite;
+        effect_sprite->scale_y = 0x1000;
+        effect_sprite->scale_x = 0x1000;
+        effect_sprite->color.word = model_color;
         effect_choice = lookup_masked_byte_table(actor) - 1;
         effect_index = effect_choice;
         if ((s16)effect_choice < 0) {
             effect_index = rand() % 3;
         }
-        select_record_entry_and_value(model, dungeon_resource_buffer + arachne_transition_effect_offsets[(s16)effect_index], 0);
+        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + arachne_transition_effect_offsets[(s16)effect_index], 0);
         record->flags |= 0x80;
         sequence->action_timer = 0;
         next_state = sequence->action_phase + 1;
@@ -2742,8 +2738,8 @@ store_next_state:
 
     case 5:
         node = (ObjectNodeHeader *)((R12_80175470_S_80175470_0 *)sequence)->unk_A8;
-        model = node->sprite;
-        if (model->flags & 0xE000) {
+        effect_sprite = node->sprite;
+        if (effect_sprite->flags & 0xE000) {
             sequence->action_timer = 0x10;
             sequence->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
@@ -2757,7 +2753,7 @@ store_next_state:
         if (sequence->action_phase != 6) {
             return;
         }
-        if (!create_status_linked_render_effect(position, arachne_transition_sprite_source[0], arachne_sprite_vertex_y_offset, ((s32 *)&staged_spawn_count))) {
+        if (!create_status_linked_render_effect(position, arachne_transition_sprite_source[0], arachne_sprite_vertex_y_offset, &staged_spawn_count)) {
             return;
         }
         sequence->action_timer = 0x10;
@@ -2777,11 +2773,14 @@ store_next_state:
         sequence->action_timer = 0x10;
         sequence->action_phase++;
         actor->target->facing = actor->facing;
-        model = NODE_HEADER((actor->target))->sprite;
-        select_indirect_table_entry(model, ((u8 *)model->frameTable)[
-                      ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
-                      model->frame_index);
-        model->flags &= 0xFFFE;
+        effect_sprite = NODE_HEADER((actor->target))->sprite;
+        {
+            u8 *facing_frames = effect_sprite->frameTable;
+            select_indirect_table_entry(effect_sprite, facing_frames[
+                          ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
+                          effect_sprite->frame_index);
+        }
+        effect_sprite->flags &= 0xFFFE;
 
     case 8:
         next_timer = sequence->action_timer - 1;

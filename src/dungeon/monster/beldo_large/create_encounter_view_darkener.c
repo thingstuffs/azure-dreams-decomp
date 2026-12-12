@@ -9,7 +9,8 @@
 /* Allocate a type 0x12 object, clear its state, and attach a copy of the default data. */
 void create_encounter_view_darkener(void)
 {
-    ObjectNodeHeader * object;
+    ObjectNodeHeader *object;
+    EncounterDarkenerBody *effect;
     ObjectPosition *axis_state;
     SpriteFrameState *data_state;
 
@@ -30,7 +31,8 @@ void create_encounter_view_darkener(void)
         data_state->color.c.g = 0;
         data_state->color.c.r = 0;
 
-        (*(SpritePartTexture *)((u8 *)object + 0x48)) = encounter_overlay_part_command;
-        data_state->source = (u8 *)object + 0x48;
+        effect = NODE_BODY(object);
+        effect->command = encounter_overlay_part_command;
+        data_state->source = &effect->command;
     }
 }

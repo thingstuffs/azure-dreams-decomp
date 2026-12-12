@@ -41,7 +41,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         return;
     }
     if (entity->mp == 0) {
-        void *anim_table;
+        u8 *anim_table;
 
         advance_actor_pending_action(actor, context, sprite, entity);
         if (sprite->frameTable == kewne_uncached_slot_b_sleep_direction_frames) {
@@ -50,7 +50,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         anim_table = kewne_uncached_slot_b_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -95,7 +95,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                     actor->unk_9E = 0;
                 }
             } else {
-                void *idle_anim = kewne_uncached_frame_set;
+                u8 *idle_anim = kewne_uncached_frame_set;
                 if (current_anim != idle_anim) {
                     (sprite->frameTable) = idle_anim;
                     select_sprite_entry(sprite,

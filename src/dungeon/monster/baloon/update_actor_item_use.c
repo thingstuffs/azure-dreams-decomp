@@ -274,7 +274,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (*(u8 * *)&sprite->frameTable != baloon_default_frames) {
+        if (sprite->frameTable != baloon_default_frames) {
             sprite->frameTable = baloon_default_frames;
             select_sprite_entry(
                 sprite,

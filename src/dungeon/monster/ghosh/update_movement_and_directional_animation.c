@@ -15,30 +15,9 @@
 #include "dungeon/data.h"
 extern u8 ghosh_action_resume_address[];
 
-
-
-typedef struct S_8016CB80_0 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x2];
-    s16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x2];
-    s16 unk_9E;
-    s32 unk_A0;
-    u8 pad_A4[0xF];
-    u8 unk_B3;
-} S_8016CB80_0;   /* arg0 in update_movement_and_directional_animation */
-
 /* Updates movement, directional animation, and action completion. */
-void update_movement_and_directional_animation(void *state_arg, ObjectPosition *motion_arg, SpriteFrameState *actor_arg, ActorRecord *entity_arg) {
-    S_8016CB80_0 *state = state_arg;
-    ObjectPosition *motion = motion_arg;
-    SpriteFrameState *actor= actor_arg;
-    ActorRecord *entity = entity_arg;
+void update_movement_and_directional_animation(ActorRecord *state, ObjectPosition *motion,
+                                                SpriteFrameState *actor, ActorRecord *entity) {
     u16 direction_info;
     s32 move_ticks;
     s32 next_move_ticks;
@@ -52,17 +31,17 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
     register void *current_anims;
     u8 *anims;
 
-    phase = state->unk_9B;
+    phase = state->action_phase;
     switch (phase) {
     case 0:
-        state->unk_98 = (u16) (state->unk_98 | 8);
+        state->action_state_flags = (u16) (state->action_state_flags | 8);
         entity->flags1C = (entity->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
         state->unk_9E = 5;
-        state->unk_A0 = 0;
-        state->unk_9B = (u8) (state->unk_9B + 1);
+        state->unk_A0.value = 0;
+        state->action_phase = (u8) (state->action_phase + 1);
     case 1:
         move_ticks = state->unk_9E;
-        state->unk_90 = (s32) (state->unk_90 - state->unk_A0);
+        state->height_offset.value = (s32) (state->height_offset.value - state->unk_A0.value);
         if (move_ticks != 0) {
             tile_x = actor->tile_x << 6;
             pixel_offset = motion->x.w.i - 0x20;
@@ -70,30 +49,30 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
             pixel_y = motion->y.w.i - 0x20;
             motion->velocity_y.v = ((s32) (((actor->tile_y << 6) - pixel_y)
                 << 0x10) / (s16) state->unk_9E);
-            state->unk_A0 = (s32) ((0 - rsin(state->unk_9E * 0x199))
+            state->unk_A0.value = (s32) ((0 - rsin(state->unk_9E * 0x199))
                 << 0xA);
         }
-        state->unk_90 = (s32) (state->unk_90 + state->unk_A0);
+        state->height_offset.value = (s32) (state->height_offset.value + state->unk_A0.value);
         next_move_ticks = (u16) state->unk_9E - 1;
         state->unk_9E = next_move_ticks;
         if ((next_move_ticks << 0x10) < 0) {
-            state->unk_90 = 0;
-            state->unk_98 = (u16) (state->unk_98 & 0xFFF7);
+            state->height_offset.value = 0;
+            state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
             entity->flags1C = (entity->flags1C | ACTOR_GROUNDED);
-            state->unk_9B = (u8) (state->unk_9B + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
         }
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            state->unk_98 = (u16) (state->unk_98 & 0xFFF7);
+            state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
-            state->unk_9B = (u8) (state->unk_9B + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
         }
         break;
     case 3:
-        if (state->unk_B3 == 0) {
+        if (state->unk_B0.parts.phase == 0) {
             current_anims = actor->frameTable;
             anims = ghosh_frame_set_3;
             if (current_anims != anims) {
@@ -113,8 +92,8 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
         break;
     }
 
-    action_ticks = state->unk_96 - 1;
-    state->unk_96 = action_ticks;
+    action_ticks = state->action_timer - 1;
+    state->action_timer = action_ticks;
     if ((action_ticks << 0x10) <= 0) {
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
@@ -139,7 +118,7 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
             }
         }
         if ((check_actor_floor_trap(actor, entity) << 0x10) > 0) {
-            state->unk_8C = ghosh_action_resume_address;
+            state->unk_8C.address = ghosh_action_resume_address;
             on_actor_status_updated(entity);
         }
     }

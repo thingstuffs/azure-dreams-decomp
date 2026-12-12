@@ -20,10 +20,6 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/data.h"
 
-typedef struct Copy48 {
-    u32 words[12];
-} Copy48;
-
 
 #include "dungeon/monster/u_boat.h"
 #include "modules/dungeon_ovl_7f43f800_p01.h"
@@ -184,7 +180,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 effect_state->reference_position = motion;
                 effect_state->direction_index = (*(u16 *)((u8 *)actor + 0x2A));
                 effect_sprite = effect->sprite;
-                *(Copy48 *)effect_sprite = *(Copy48 *)sprite;
+                *effect_sprite = *sprite;
                 effect_sprite->scale_y = 0x1000;
                 effect_sprite->scale_x = 0x1000;
                 effect_sprite->color.c.b = 0x80;

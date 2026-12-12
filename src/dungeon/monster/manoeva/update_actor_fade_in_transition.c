@@ -20,15 +20,7 @@
 #include "dungeon/actor.h"
 #include "engine/util.h"
 #include "dungeon/data.h"
-
-
-
-typedef struct S_8017427C_4 {
-    u8 pad_00[0xD0];
-    s32 unk_D0;
-} S_8017427C_4;   /* D_800E3D7C + index * 4 in update_actor_fade_in_transition */
-
-extern void resolve_familiar_deployment_request(void *, void *, void *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/player.h"
 
 extern u8 manoeva_action_resume_address[];
 
@@ -116,8 +108,9 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
             if (entry_index < 0) {
                 break;
             }
-            resolve_familiar_deployment_request((dungeon_actor_ring_anchor), ((&view_reference_entity)), ((&reference_tile_object)),
-                          ((S_8017427C_4 *)(((u8 *)dungeon_actor_ring_anchor) + entry_index * 4))->unk_D0);
+            resolve_familiar_deployment_request(dungeon_actor_ring_anchor, &view_reference_entity,
+                    &reference_tile_object,
+                    ((DungeonItemEntry **)((u8 *)dungeon_actor_ring_anchor + 0xD0))[entry_index]);
             actor_data->flags1C &= 0xFFFEFFFF;
             break;
         }

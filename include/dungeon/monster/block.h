@@ -144,10 +144,6 @@ struct SpriteFrameState;
 
 
 
-typedef struct CB_80172BCC_Copy12 {
-    u8 bytes[12];
-} CB_80172BCC_Copy12;
-
 /* Advance the actor's item action, spawn its effect, and restore its position when finished. */
 
 /* Advance the action wait states, then reset motion and switch scripts. */
@@ -201,15 +197,13 @@ typedef struct CB_80172BCC_Copy12 {
 
 /* Fade the primitive color and flag the effect when its countdown expires. */
 
-typedef struct {
-    u32 word[3];
-} __attribute__((packed)) CB_80173CFC_Copy12;
-
 /* Color and lifetime of the rotating primitive created by the Block burst. */
 typedef struct TimedPrimitiveFade {
     u8 red, green, blue;
     u8 pad_03[0x21];
     s16 ticks;
+    u8 pad_26[0x54];
+    SpritePartTexture sprite_source;
 } TimedPrimitiveFade;
 
 /* Creates an effect at an offset from the source position with randomized rotation. */
@@ -299,13 +293,13 @@ extern u8 block_spell_direction_frames[8];
 extern u8 block_frame_set[8];
 extern u8 block_frame_set_1[];
 extern u8 block_status_frames[];
-extern s32 block_image_commands;
+extern u32 block_image_commands;
 extern s16 D_80175314;
 extern s32 block_cd_effect_resource_offsets[];
-extern u8 block_rotated_effect_sprite_source_template[12];
+extern SpritePartTexture block_rotated_effect_sprite_source_template;
 extern u8 block_radial_band_sprite_source_template[12];
 extern ActorActionHandler block_callbacks[];
-extern CB_80172BCC_Copy12 block_item_effect_sprite_source_template;
+extern SpritePartTexture block_item_effect_sprite_source_template;
 extern u8 block_image_load_done;
 extern u8 block_effect_load_done;
 extern s32 block_transition_sprite_source;

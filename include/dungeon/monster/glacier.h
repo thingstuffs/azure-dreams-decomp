@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_GLACIER_H
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -20,7 +21,8 @@ typedef struct GlacierPushEffectBody {
     ActorRecord *owner;
     struct ObjectNodeHeader *primary;
     struct ObjectNodeHeader *secondary;
-    u8 pad_34[0x18];
+    SpritePartTexture sprite_source;
+    u8 pad_40[0xC];
     s8 tile_x;
     s8 tile_y;
 } GlacierPushEffectBody;

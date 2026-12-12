@@ -160,7 +160,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         {
             u8 *direction_anims = dreamin_direction_frames;
 
-            if (*(unsigned char **)&sprite->frameTable != direction_anims) {
+            if (sprite->frameTable != direction_anims) {
                 (sprite->frameTable) = direction_anims;
                 select_sprite_entry(sprite,
                     direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

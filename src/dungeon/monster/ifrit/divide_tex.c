@@ -67,7 +67,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     SVECTOR *vertices;
     s32 right_bound;
     s32 ot_offset;
-    u8 *setup_source;
+    SVECTOR *setup_source;
     PackedScreenPoint min_xy;
     PackedScreenPoint max_xy;
     s32 i;
@@ -139,7 +139,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
         render_term = (u16)render_state->view.camera_rotation.parts.viewAngle;
         storage.rotation.vy = 0;
         storage.rotation.vx = 0;
-        setup_source = (u8 *)vertices;
+        setup_source = vertices;
         storage.transform_source = setup_source;
         storage.transform_destination = setup_source;
         storage.rotation.vz = -render_term;
@@ -157,7 +157,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
         i = 3;
 
         scratch_ptr = &storage.scratch;
-        vertex = (SVECTOR *)setup_source + 3;
+        vertex = setup_source + 3;
 
         do {
             vertex_depth = RotTransPers(vertex, &storage.screen.word, scratch_ptr, scratch_ptr);

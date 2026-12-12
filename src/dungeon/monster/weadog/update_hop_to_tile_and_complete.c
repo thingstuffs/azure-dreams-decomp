@@ -97,7 +97,7 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
 
     case 3:
         anim_table = weadog_slot_f_idle_direction_frames;
-        if (*(u8 * *)&sprite->frameTable != anim_table) {
+        if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,

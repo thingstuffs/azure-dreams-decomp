@@ -24,7 +24,7 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
 void finish_pulunpa_hop_and_grow(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *extra);
 void finish_pulunpa_floor_trap_check(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void display_record_name_message(void *record);
+void display_record_name_message(ActorRecord *record);
 void display_actor_message(ActorRecord *source);
 
 void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *movement);

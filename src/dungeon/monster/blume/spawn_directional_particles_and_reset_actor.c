@@ -21,25 +21,12 @@
 
 
 
-   /* position in spawn_directional_particles_and_reset_actor */
-
-
-typedef struct {
-    s16 x;
-    u16 y;
-} TableEntry;
-
 typedef struct {
     u32 words[4];
 } Copy16;
 
-typedef struct {
-    u32 words[8];
-} __attribute__((packed)) PackedTable;
-
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *, struct SpriteFrameState *, SVECTOR *, s16);
 
-extern u8 blume_slot_g_direction_steps[];
 
 #include "dungeon/monster/blume.h"
 
@@ -49,11 +36,14 @@ extern u8 blume_slot_g_direction_steps[];
 void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosition *source_pos, SpriteFrameState *source_render, ActorRecord *actor)
 {
     SVECTOR map_offset;
-    PackedTable velocity_table;
+    Resource10DirectionOffset velocity_table[8];
     s16 frame;
     s32 coord;
 
-    velocity_table = *(PackedTable *)blume_slot_g_direction_steps;
+    /* The original copy makes no alignment assumption about its source. */
+    const void *source_steps = blume_slot_g_direction_steps;
+
+    __builtin_memcpy(velocity_table, source_steps, sizeof(velocity_table));
 
     switch (state->action_phase) {
     case 0:
@@ -75,9 +65,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
             particle_index = 0;
             {
-                TableEntry *directions;
+                Resource10DirectionOffset *directions;
 
-                directions = (TableEntry *)&velocity_table;
+                directions = velocity_table;
                 for (; particle_index < 5; particle_index++) {
                     ObjectNodeHeader *particle;
 
@@ -152,10 +142,10 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                         motion->velocity_y = velocity_y;
 
                         direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_x += (s32)((TableEntry *)((u8 *)directions + direction_offset))->x
+                        motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->x
                         << 19;
                         direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_y += (u32)((TableEntry *)((u8 *)directions + direction_offset))->y
+                        motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->y
                         << 19;
                         motion->velocity_z = -((rand() & 0x7FFF) * 2);
                         motion->acceleration_z = 0x1000;
@@ -170,9 +160,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
             particle_index = 0;
             {
-                TableEntry *directions;
+                Resource10DirectionOffset *directions;
 
-                directions = (TableEntry *)&velocity_table;
+                directions = velocity_table;
                 for (; particle_index < 4; particle_index++) {
                     ObjectNodeHeader *particle;
 
@@ -234,10 +224,10 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                         motion->velocity_y = velocity_y;
 
                         direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_x += (s32)((TableEntry *)((u8 *)directions + direction_offset))->x
+                        motion->velocity_x += (s32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->x
                         << 19;
                         direction_offset = (actor->facing >> 7) & 0x1C;
-                        motion->velocity_y += (u32)((TableEntry *)((u8 *)directions + direction_offset))->y
+                        motion->velocity_y += (u32)((Resource10DirectionOffset *)((u8 *)directions + direction_offset))->y
                         << 19;
                         motion->velocity_z = -((rand() & 0x7FFF) * 2);
                         motion->acceleration_z = 0x400;
@@ -274,11 +264,14 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
             source_pos->velocity_y.v = 0;
             source_pos->velocity_x.v = 0;
             set_record_integer_tile_center(source_pos, source_render->tile_x, source_render->tile_y);
-            if (*(u8 * *)&source_render->frameTable != blume_direction_frames) {
+            if (source_render->frameTable != blume_direction_frames) {
                 source_render->frameTable = blume_direction_frames;
                 source_render->flags &= 0xF7FF;
                 direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                select_sprite_entry(source_render, (*(u8 * *)&source_render->frameTable)[direction_index & 7], 0);
+                {
+                    u8 *facing_frames = source_render->frameTable;
+                    select_sprite_entry(source_render, facing_frames[direction_index & 7], 0);
+                }
                 state->action_timer = 0x14;
                 state->action_phase++;
             }

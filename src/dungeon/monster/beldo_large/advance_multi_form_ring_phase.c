@@ -2,21 +2,21 @@
 #include "dungeon/monster/beldo_large.h"
 
 
-/* Clear one state field and increment the counter for each of sixteen objects. */
+/* Reset the timer and advance each ring segment to its next phase. */
 void advance_multi_form_ring_phase(void) {
     ObjectNodeHeader **object_entry;
     s32 object_index;
-    void *state;
+    MultiFormSegmentRingBody *state;
     u16 count;
 
     object_index = 0;
     object_entry = multi_form_ring_segments;
     do {
-        state = *object_entry + 1;
-        count = *(u16 *)(state + 0x12);
+        state = NODE_BODY(*object_entry);
+        count = state->phase;
 
-        *(s16 *)(state + 0x18) = 0;
-        *(u16 *)(state + 0x12) = count + 1;
+        state->phase_timer = 0;
+        state->phase = count + 1;
         object_entry += 1;
         object_index += 1;
     } while (object_index < 0x10);

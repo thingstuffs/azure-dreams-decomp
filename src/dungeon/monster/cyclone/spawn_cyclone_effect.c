@@ -11,19 +11,11 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 
-typedef struct {
-    s32 word[6];
-} Copy24;
-
-
-   /* coords in func_80E122F4 */
-
-
 /*
  * Creates a 0x312 bobbing effect sprite at the source position, moved by the source's orientation
  * offset, with a velocity of one 32nd of the distance to the owner's target.
  */
-void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
+ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GteOffset offset;
     ObjectPosition *reference;
@@ -51,12 +43,12 @@ void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position
         select_sprite_entry(child, 0x47, 0);
 
         coords = obj->position;
-        (*(Copy24 *)((u8 *)obj + 0x24)) = *(Copy24 *)position;
+        part = NODE_BODY(obj);
+        part->path = *position;
 
         offset.distance[2] = 0;
         offset.distance[1] = 0;
         offset.distance[0] = 0;
-        part = NODE_BODY(obj);
         if (resolve_record_orientation_or_fallback(source_obj->source, source_obj, &offset.orientation, 1) != 0) {
             part->path.x.w.i += offset.distance[0];
             coords->x.w.i = part->path.x.w.i;

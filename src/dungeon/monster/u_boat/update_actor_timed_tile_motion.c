@@ -104,7 +104,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     {
         u8 *anim_table = uboat_default_frames;
 
-        if (*(u8 * *)&sprite->frameTable != anim_table) {
+        if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

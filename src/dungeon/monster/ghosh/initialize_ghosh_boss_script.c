@@ -22,7 +22,7 @@ void initialize_ghosh_boss_script(void)
 {
     s32 entry_index;
     StateData *state_data;
-    u8 *entry_header;
+    ObjectNodeHeader *entry_header;
 
     ghosh_command_stream = ghosh_boss_default_command_stream;
     state_data = NODE_BODY(ghosh_boss_node);
@@ -54,14 +54,13 @@ void initialize_ghosh_boss_script(void)
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
+        ActorRecord *entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);
             unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
-            entry_header = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
-            entry_header -= 0x20;
-            *(u32 *)(entry_header + 0x10) |= 0x80000000;
+            entry_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
+            *(u32 *)&entry_header->update_callback |= 0x80000000;
         }
     }
 }

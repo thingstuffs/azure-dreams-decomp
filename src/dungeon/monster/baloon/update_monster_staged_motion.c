@@ -16,20 +16,9 @@
 #include "dungeon/data.h"
 
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} LocalVector;
-
-typedef struct {
-    u32 words[8];
-} __attribute__((packed)) LocalTable;
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern LocalTable baloon_motion_direction_vectors;
+extern ActorDirectionStep baloon_motion_direction_vectors[8];
 
 
 
@@ -38,8 +27,8 @@ extern LocalTable baloon_motion_direction_vectors;
  * actor. */
 void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    LocalVector direction;
-    LocalTable direction_table;
+    ActorDirectionStep direction;
+    ActorDirectionStep direction_table[8];
     s16 facing_angle;
     s32 trig_value;
     s32 scaled_speed;
@@ -54,7 +43,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     u8 tile_x;
     u8 tile_y;
 
-    direction_table = baloon_motion_direction_vectors;
+    __builtin_memcpy(direction_table, baloon_motion_direction_vectors, sizeof(direction_table));
 
     switch (body->action_phase) {
     case 0:
@@ -167,11 +156,10 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
             scaled_speed = body->unk_AC.halves.high * trig_value;
             {
-                u8 *direction_entry = (u8 *)&direction_table;
-                direction.x = (*(u16 *)(direction_entry + (((actor->facing - 0x400) >> 7) & 0x1C)));
-                direction_entry +=
-                    ((actor->facing - 0x400) >> 7) & 0x1C;
-                direction.y = (*(u16 *)(direction_entry + (2)));
+                u8 *direction_entry = (u8 *)direction_table;
+                direction.x = direction_table[((actor->facing - 0x400) >> 9) & 7].x;
+                direction_entry += ((actor->facing - 0x400) >> 7) & 0x1C;
+                direction.y = ((ActorDirectionStep *)direction_entry)->y;
 
                 body->height_offset.value += scaled_speed << 4;
                 motion->velocity_x.v = (direction.x * radial_speed) >> 4;

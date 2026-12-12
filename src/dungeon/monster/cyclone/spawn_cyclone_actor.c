@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/actor_status_flags.h"
 #include "engine/graphics.h"
 #include "shared/actor_property_flags.h"
@@ -14,13 +15,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "sdk/libgpu.h"
-
-
-
-typedef struct S_80170890_5 {
-    u16 unk_00;
-} S_80170890_5;   /* (u8 *)(((index + count) << 2) + (u32)table) + 6 in spawn_cyclone_actor */
-
 
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/monster/cyclone_frames.h"
@@ -89,23 +83,23 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         actor->height_offset.parts.high = -32;
 
         {
-            u8 *cursor = (part_b->source);
+            SpritePartCommand *cursor = part_b->source;
             s32 count = 0;
             s32 index;
             u16 packet[4];
-            u8 *table;
+            u16 *table;
             s16 value;
 
             while (1) {
                 index = count << 1;
-                if (!(*cursor & 0x20)) {
+                if (!(cursor->flags & 0x20)) {
                     break;
                 }
-                cursor += 12;
+                cursor++;
                 count += 1;
             }
-            table = (part_b->source);
-            value = (((S_80170890_5 *)((u8 *)(((index + count) << 2) + (u32)table) + 6))->unk_00 >> 6) - 1;
+            table = part_b->source;
+            value = (table[(index + count) * 2 + 3] >> 6) - 1;
             packet[1] = value;
             actor->unk_B0.halves.low = value << 6;
             packet[2] = 256;

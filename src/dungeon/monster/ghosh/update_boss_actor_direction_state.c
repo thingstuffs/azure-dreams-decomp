@@ -10,18 +10,6 @@
 #include "slus.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-typedef struct S_80172610_2 {
-    u8 pad_00[0x1C];
-    union { void * p; u32 i; } unk_1C;   /* accessed as both */
-    u8 pad_20[0xA];
-    s16 unk_2A;
-} S_80172610_2;   /* base in update_boss_actor_direction_state */
-
-typedef struct S_80172610_8 {
-    u8 pad_00[0x9A];
-    u8 unk_9A;
-} S_80172610_8;   /* saved_base in update_boss_actor_direction_state */
-
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Update actor direction, copy linked output state, and propagate status flags. */
@@ -31,8 +19,8 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *owner;
-    S_80172610_2 *base;
-    register u8 *saved_base;
+    ActorRecord *base;
+    register ActorRecord *saved_base;
     SpriteFrameState *linked;
     ObjectPosition *source;
     s32 facing_index;
@@ -51,15 +39,15 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     owner = actor->unk_AC.address;
     linked = owner->sprite;
     source = owner->position;
-    base = (S_80172610_2 *)NODE_BODY(owner);
-    saved_base = (u8 *)base;
+    base = NODE_BODY(owner);
+    saved_base = base;
 
     if (actor->action_id != 0) {
         return;
     }
 
-    apply_monster_koyaw_data(base->unk_1C.p, &sprite->color.c.r);
-    if ((base->unk_1C.i & 0x20) == 0) {
+    apply_monster_koyaw_data(base->flags1C, &sprite->color.c.r);
+    if ((base->flags1C & 0x20) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
@@ -69,18 +57,22 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     }
 
     old_angle = actor->facing;
-    new_angle = base->unk_2A;
-    new_angle_bits = ((u16)base->unk_2A);
+    new_angle = base->facing;
+    new_angle_bits = ((u16)base->facing);
     if (old_angle != new_angle) {
         actor->facing = new_angle_bits;
         facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + new_angle + 0x100) >> 9) & 7;
-        select_sprite_entry(sprite, (*(((u8 *)sprite->frameTable) + facing_index)), 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[facing_index], 0);
+        }
     }
 
     direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
     direction_short = direction_index;
     if (actor->sprite_direction != direction_short) {
-        select_sprite_entry(sprite, (*(((u8 *)sprite->frameTable) + direction_short)), 0);
+        u8 *facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[direction_short], 0);
         actor->sprite_direction = direction_index;
     }
 
@@ -101,7 +93,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
-    if (((S_80172610_8 *)saved_base)->unk_9A == 0x13) {
+    if (saved_base->action_id == 0x13) {
         actor->action_id++;
         NODE_HEADER(actor)->flags |= 0x8000;
         global_flags = object_flag_block.flags;

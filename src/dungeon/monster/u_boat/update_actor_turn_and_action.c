@@ -47,7 +47,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
 
     if (actor->mp == 0) {
         if (entity->unk_B4.parts.aura_active == 0) {
-            void *anim_table;
+            u8 *anim_table;
 
             advance_actor_pending_action(entity, context, sprite, actor);
             if (sprite->frameTable == uboat_action_frames) {
@@ -56,7 +56,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             anim_table = u_boat_frame_set;
             (sprite->frameTable) = anim_table;
             select_sprite_entry(sprite,
-                ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             return;
         } else {
@@ -88,13 +88,13 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             entity->action_id = 0xE;
         }
         if (entity->unk_B4.parts.aura_active == 0) {
-            void *anim_table = uboat_default_frames;
+            u8 *anim_table = uboat_default_frames;
             u8 is_active;
 
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0);
                 sprite->frame_ticks = 1;
                 is_active = entity->unk_B0.parts.state;

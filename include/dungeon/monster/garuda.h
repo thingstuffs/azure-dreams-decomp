@@ -5,6 +5,14 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+
+/* The paired move stores its selected actor across the two scratch
+ * halfwords at +0xA8 and +0xAA. */
+typedef struct GarudaPartnerLinkView {
+    u8 pad_00[0xA8];
+    ActorRecord *partner;
+} GarudaPartnerLinkView;
+
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
@@ -26,5 +34,8 @@ extern u8 D_801748F0[];
 extern u8 D_801748F8[];
 
 extern ActorActionHandler garuda_callbacks[];
+
+void *spawn_garuda_slot_c(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+void *spawn_garuda_slot_d(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 
 #endif

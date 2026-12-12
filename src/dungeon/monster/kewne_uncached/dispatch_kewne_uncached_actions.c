@@ -40,7 +40,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
         return;
     }
     if (entity->mp == 0) {
-        void *anim_table;
+        u8 *anim_table;
 
         advance_actor_pending_action(actor, actor_aux, sprite, entity);
         if (sprite->frameTable == kewne_uncached_sleep_direction_frames) {
@@ -49,7 +49,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
         anim_table = D_80175CA0;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -77,7 +77,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
             u8 current_state = actor->action_id;
             u32 idle_state = 0xE;
             void *current_anim;
-            void *anim_table;
+            u8 *anim_table;
 
             if (current_state != idle_state) {
                 actor->action_id = idle_state;
@@ -86,11 +86,11 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
             current_anim = sprite->frameTable;
             if (current_anim == kewne_uncached_turn_direction_frames) {
                 if (sprite->flags & 0xE000) {
-                    register void *idle_anim; /* MATCH: the first arm materializes the animation anim_table in a1. */
+                    register u8 *idle_anim; /* MATCH: the first arm materializes the animation anim_table in a1. */
                     idle_anim = kewne_uncached_frame_set_1;
                     (sprite->frameTable) = idle_anim;
                     select_sprite_entry(sprite,
-                        ((u8 *)idle_anim)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                        idle_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                         0);
                     sprite->frame_ticks = 1;
                     actor->unk_A0.parts.high = 0;
@@ -101,7 +101,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
                 if (current_anim != anim_table) {
                     (sprite->frameTable) = anim_table;
                     select_sprite_entry(sprite,
-                        ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                         0);
                     sprite->frame_ticks = 1;
                     actor->unk_A0.parts.high = 0;

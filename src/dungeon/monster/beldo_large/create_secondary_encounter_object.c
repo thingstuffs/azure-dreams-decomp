@@ -6,20 +6,13 @@
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_D_80175D50.h"
+#include "dungeon/monster/beldo_large_overlay_object_data.h"
 #include "engine/graphics.h"
 #include "engine/node.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
-
-
-typedef struct {
-    s32 w[12];
-} Copy48;
-
-extern u8 encounter_overlay_work[0x3A81];
 
 /* Creates an object from the current object's data and initializes its position and appearance. */
 void create_secondary_encounter_object(void) {
@@ -29,17 +22,15 @@ void create_secondary_encounter_object(void) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
     SecondaryEncounterObjectBody *body;
-    void *body_storage;
 
     source_data = beldo_actor_nodes->sprite;
     object = allocate_flagged_object_node(0x112);
     if (object != NULL) {
         render_data = object->sprite;
-        body_storage = object + 1;
-        body = body_storage;
+        body = NODE_BODY(object);
         body->frame = 0;
         object->update_callback = advance_timed_blink_effect;
-        *(Copy48 *)render_data = *(Copy48 *)source_data;
+        *render_data = *source_data;
         render_data->flags =
             (render_data->flags & 0xFF7F) | 0x400;
         register_node(object, project_sprite_chain);

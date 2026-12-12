@@ -18,18 +18,18 @@
 typedef struct {
     u16 x;
     u16 y;
-} PathPoint;
+} HopScalePair;
 
 typedef struct {
-    PathPoint point[8];
-} PathTable;
+    HopScalePair point[8];
+} HopScaleTable;
 
-extern u8 ifrit_hop_scale_pairs[16];
+extern const u32 ifrit_hop_scale_pairs[8];
 #include "dungeon/monster/ifrit.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
 void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    PathTable frame_path;
+    HopScaleTable frame_path;
     u16 facing_result;
     s32 frames_left;
     s32 current_y;
@@ -39,7 +39,7 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
     u8 phase_value;
     DungeonGlobalStatus *global_counter;
 
-    frame_path = *(PathTable *)ifrit_hop_scale_pairs;
+    frame_path = *(const HopScaleTable *)ifrit_hop_scale_pairs;
     phase = motion->action_phase;
 
     switch (phase) {

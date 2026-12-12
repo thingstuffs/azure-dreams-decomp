@@ -41,7 +41,7 @@ void update_actor_status_and_mp();
 void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *target;
-    void *effect;
+    ObjectNodeHeader *effect;
     ObjectNodeHeader *object;
     S_80173D78_5 *callback_flags;
     void *node_storage;
@@ -154,7 +154,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
         actor->flags1C |= 0x10000;
-        effect = spawn_manoeva_from_record(body, context, sprite, (Rec_D_80082E80 *)actor);
+        effect = spawn_manoeva_from_record(body, context, sprite, actor);
         body->unk_A4.address = effect;
         if (effect != 0) {
             node_storage = NODE_HEADER(body);

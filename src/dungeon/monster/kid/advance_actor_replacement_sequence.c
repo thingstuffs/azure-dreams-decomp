@@ -1,3 +1,4 @@
+#include "records/Rec_D_80080000.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -31,14 +32,6 @@
 
    /* arg3 in advance_actor_replacement_sequence */
 
-
-typedef struct S_80174B20_7 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-    u8 pad_14A4[0x3D74];
-    s16 unk_5218;
-} S_80174B20_7;
-
 typedef struct S_80174B20_9 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -52,7 +45,6 @@ typedef struct S_80174B20_9 {
     u8 pad_20[0xC];
     u8 * unk_2C;
 } S_80174B20_9;
-
 
 #include "engine/graphics/run_cd_image_commands_api.h" /* extern */
 #include "engine/texture/select_indirect_table_entry_api.h"              /* extern */
@@ -70,7 +62,7 @@ extern s16 kid_effect_depth_offset;
  * actor and restores facing. */
 void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s32 tint;
-    S_80174B20_7 *globals_base;
+    Rec_D_80080000 *globals_base;
     s32 global_flags;
     u16 active_count;
     s16 next_ray;

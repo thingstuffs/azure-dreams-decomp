@@ -3,21 +3,10 @@
 #include "dungeon/monster/ghosh.h"
 extern u8 ghosh_action_resume_address[];
 
-typedef struct S_func_813259CC_0 {
-    u8 pad_00[0x8C];
-    u8 *unk_8C;
-} S_func_813259CC_0;
-
-typedef struct S_func_813259CC_1 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-} S_func_813259CC_1;
-
-
-/* Set the object state pointer, decrement the shared count, and clear the target flag. */
-void complete_actor_motion_and_clear_action(S_func_813259CC_0 *object, void *unused_1, void *unused_2, S_func_813259CC_1 *target) {
-
-    object->unk_8C = ghosh_action_resume_address;
+/* Restore the action callback, decrement the shared count, and clear the target flag. */
+void complete_actor_motion_and_clear_action(ActorRecord *object, ObjectPosition *unused_1,
+                                            SpriteFrameState *unused_2, ActorRecord *target) {
+    object->unk_8C.address = ghosh_action_resume_address;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    target->unk_46 = (u16)(target->unk_46 & 0x7FFF);
+    target->action_flags = (u16)(target->action_flags & 0x7FFF);
 }

@@ -1,3 +1,4 @@
+#include "records/Rec_D_80080000.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "slus/imports.h"
@@ -14,19 +15,7 @@
 #include "engine/entity.h"
 #include "sdk/libgte.h"
 
-
-typedef struct S_80174CCC_5 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80174CCC_5;   /* (void *)used_page in update_knockback_travel_object */
-
-
-
-
-
-
 extern u8 manoeva_frame_set_2[];
-
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
 void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *record)
@@ -50,7 +39,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     u32 created_flags_14;
     u32 created_flags_1c;
     u32 motion_flags;
-    u32 used_page;
+    Rec_D_80080000 *used_page;
     u8 *state_page = 0;
     u16 flags;
     u16 removal_flags;
@@ -111,14 +100,14 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
             spawn_kind = 4;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            used_page = 0x80080000;
+            used_page = (Rec_D_80080000 *)0x80080000;
             removal_flags = NODE_HEADER(motion)->flags;
             flags = motion->inherited_flags;
             removal_flags |= 0x8000;
             *(u16 *)((u8 *)motion - 2) = removal_flags;
             state_page = &entity_spawn_variant_code;
             *state_page = state;
-            ((S_80174CCC_5 *)((void *)used_page))->unk_14A0 |= 0x8000;
+            used_page->unk_14A0 |= 0x8000;
             if (flags & 0x2000) {
                 spawn_kind = 7;
             }
@@ -157,7 +146,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                     }
                 }
 
-                parent = (ObjectNodeHeader *)linked_object->unk_A4.address;
+                parent = linked_object->unk_A4.address;
                 if (parent != 0) {
                     ((ActorRecord *)NODE_BODY(parent))->unk_AA++;
                 }
@@ -166,10 +155,13 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 owner->frameTable = manoeva_frame_set_2;
                 owner->flags |= 0x4000;
                 owner->clut = motion->source_clut;
-                select_sprite_entry(owner,
-                    (*(u8 **)&owner->frameTable)
-                        [((g_game_work.view.camera_rotation.parts.viewAngle + created->facing + 0x100) >> 9) & 7],
-                    0);
+                {
+                    u8 *facing_frames = owner->frameTable;
+                    select_sprite_entry(owner,
+                        facing_frames
+                            [((g_game_work.view.camera_rotation.parts.viewAngle + created->facing + 0x100) >> 9) & 7],
+                        0);
+                }
                 retain_spawn_resource(0x1E, 1);
             }
         }

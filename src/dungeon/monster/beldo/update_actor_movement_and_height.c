@@ -31,19 +31,6 @@ struct SpriteFrameState;
 
 extern M2C_UNK beldo_effect_pool_script[];
 
-
-
-typedef struct S_8017112C_2_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_8017112C_2_pre;   /* the 0x14 bytes before node in update_actor_movement_and_height, addressed as node[-1] */
-
-typedef struct S_8017112C_3 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_8017112C_3;   /* record in update_actor_movement_and_height */
-
-
 /* Updates actor behavior, movement, facing, and height. */
 void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -69,8 +56,8 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     s32 height_step;
     DivProduct product;
     u8 *slot;
-    S_8017112C_2_pre *node;
-    S_8017112C_3 *record;
+    ActorRecord *linked_body;
+    SpriteFrameState *record;
 
     if (actor->unk_BB == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         actor->unk_BB = 1;
@@ -85,10 +72,10 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         s32 slot_index = 1;
         slot = ((u8 *)dungeon_actor_ring_anchor) + 4;
         do {
-            node = ((ActorRecord *)slot)->unk_AC.address;
-            if (node != 0) {
-                record = node[-1].unk_00;
-                record->unk_14 &= 0xFFBF;
+            linked_body = ((ActorRecord *)slot)->unk_AC.address;
+            if (linked_body != 0) {
+                record = NODE_HEADER(linked_body)->sprite;
+                record->flags &= 0xFFBF;
             }
             slot_index--;
             slot -= 4;
@@ -132,8 +119,9 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     view_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
     state_direction = (view_angle >> 9) & 7;
     if (body->sprite_direction != state_direction) {
+        u8 *facing_frames = sprite->frameTable;
         select_indirect_table_entry(sprite,
-                      *((u8 *)sprite->frameTable + state_direction),
+                      facing_frames[state_direction],
                       sprite->frame_index);
         body->sprite_direction = state_direction;
     }

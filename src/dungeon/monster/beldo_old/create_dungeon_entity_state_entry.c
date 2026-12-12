@@ -1,8 +1,7 @@
 #include "common.h"
+#include "dungeon/monster/beldo_old.h"
 
-extern void create_dungeon_entity_state(void);
-
-/* entry; owner-unresolved. */
-const void *const D_8016F800[1] __attribute__((aligned(4))) = {
+/* Entry for the placed Beldo constructor at 0x8016FF84. */
+void *(*const D_8016F800[1])(s16, s32, s16, u16) __attribute__((aligned(4))) = {
     create_dungeon_entity_state
 };

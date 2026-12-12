@@ -7,27 +7,13 @@
 #include "dungeon/effect/particle.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/kid.h"
-
-
-typedef struct {
-    u8 bytes[8];
-} Unaligned8;
-
-typedef struct {
-    void *src_vertices;
-    void *dst_vertices;
-    Unaligned8 rotation;
-    Unaligned8 translation;
-    s16 vertex_count;
-    s16 rotation_mode;
-    u32 unused1C;
-} CallRecord;
+#include "dungeon/effect/particle/vertex_transform.h"
 
 /* Update the effect trajectory and sprite, then flag completion when its animation ends. */
 void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, MovingPosition *position, SpriteFrameState *sprite_arg)
 {
     KidTrailParticleBody *effect = effect_arg;
-    CallRecord transform;
+    VertexTransformRequest transform;
     SVECTOR transformed_position;
     s16 state;
     s32 quarter_angle;
@@ -52,11 +38,11 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, Movin
         effect->angle = angle;
         effect->vertex_y = (u16)(-(quarter_angle * quarter_angle) >> 4);
 
-        transform.src_vertices = &effect->vertex_y;
-        transform.dst_vertices = &transformed_position;
-        transform.rotation = *(Unaligned8 *)&effect->unk_14;
-        transform.translation = *(Unaligned8 *)&effect->unk_0C;
-        transform.vertex_count = 1;
+        transform.source = &effect->vertex_y;
+        transform.destination = &transformed_position;
+        transform.rotation = effect->rotation;
+        transform.translation = effect->translation;
+        transform.count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
         position->x = transformed_position.vx;

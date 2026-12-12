@@ -17,15 +17,6 @@ typedef struct LocalWork {
     u16 delta[3];
 } LocalWork;
 
-
-typedef struct S_81087818_5 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-} S_81087818_5;
-
-
-
-
 /*
  * Moves a line effect to a tile or actor, applies damage at an actor target, then draws its
  * accelerating return.
@@ -113,7 +104,6 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             s32 x_distance;
             s32 distance_y;
             s32 distance_z;
-            u8 *delta_scan;
             s32 origin_x;
             s32 origin_y;
             s32 origin_z;
@@ -139,15 +129,14 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             delta[1] = distance_y;
             distance_z = motion->unk_30.w.i;
             origin_z = base.z.w.i;
-            delta_scan = (u8 *)&base + 2;
             distance_z -= origin_z;
             distance_z = abs(distance_z);
             delta[2] = distance_z;
 
             motion->travel_steps = delta[0];
-            for (axis = 1; axis < 3; axis++, delta_scan += 2) {
-                if (((S_81087818_5 *)delta_scan)->unk_18 > motion->travel_steps) {
-                    motion->travel_steps = ((S_81087818_5 *)delta_scan)->unk_18;
+            for (axis = 1; axis < 3; axis++) {
+                if ((s16)delta[axis] > motion->travel_steps) {
+                    motion->travel_steps = (s16)delta[axis];
                 }
             }
             motion->travel_steps = motion->travel_steps >> 5;

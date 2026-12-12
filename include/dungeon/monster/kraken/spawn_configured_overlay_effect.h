@@ -16,11 +16,6 @@ struct ObjectNodeHeader;
 
    /* elem in func_8014C86C */
 
-typedef struct S_8014C86C_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_8014C86C_8;   /* base in func_8014C86C */
-
 extern s32 generate_random_value(void);
 #include "engine/texture.h"
 

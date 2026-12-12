@@ -414,7 +414,8 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     final_direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7;
     sprite_direction = final_direction;
     if (actor->sprite_direction != sprite_direction) {
-        select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_direction], sprite->frame_index);
+        u8 *facing_frames = sprite->frameTable;
+        select_indirect_table_entry(sprite, facing_frames[sprite_direction], sprite->frame_index);
         actor->sprite_direction = sprite_direction;
     }
     if (dir_sprite_flag[sprite_direction] != 0) {

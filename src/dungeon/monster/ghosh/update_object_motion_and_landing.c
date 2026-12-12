@@ -7,22 +7,6 @@
 #include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
 
-
-
-   /* the 0x2 bytes before arg0 in update_object_motion_and_landing, addressed as arg0[-1] */
-
-
-typedef struct S_8016E528_3 {
-    s16 unk_00;
-    s16 unk_02;
-} S_8016E528_3;
-
-typedef struct S_8016E528_4 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_8016E528_4;   /* ((motion->unk_18 * 4) + table_base) in update_object_motion_and_landing */
-
-/* Updates object motion, landing interpolation, and removal. */
 /* Waits before moving Ghosh's item, checks terrain, then places it using saved item bytes or shrinks its
  * falling sprite. */
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *object_arg) {
@@ -43,8 +27,8 @@ void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, Objec
     u16 scale;
     u16 probe_height;
     u32 tile_distance;
-    S_8016E528_3 *direction_step;
-    u8 *direction_table;
+    GhoshDirectionOffset *direction_step;
+    GhoshDirectionOffset *direction_table;
 
     if (motion->phase == 3) {
         delay_ticks = motion->phase_timer;
@@ -163,16 +147,13 @@ mark_removed:
             motion->velocity_x = (s32) (motion->velocity_x + motion->acceleration_x);
             position->y.v = (s32) (position->y.v
                 + motion->velocity_y);
-            {
-                void *table_data = ghosh_effect_direction_offsets;
-                direction_table = table_data;
-            }
+            direction_table = ghosh_effect_direction_offsets;
             motion->velocity_y = (s32) (motion->velocity_y + motion->acceleration_y);
-            direction_step = (S_8016E528_3 *)((motion->direction * 4) + direction_table);
-            next_tile = motion->tile_x + direction_step->unk_00;
+            direction_step = &direction_table[motion->direction];
+            next_tile = motion->tile_x + direction_step->x;
             world_x = position->x.w.i;
             if (next_tile == (world_x / 64)) {
-                next_tile = motion->tile_y + direction_step->unk_02;
+                next_tile = motion->tile_y + direction_step->y;
                 world_y = position->y.w.i;
                 if (next_tile == (world_y / 64)) {
                     if (((check_left_tile_and_center_height((u16) position->x.w.i,
@@ -189,9 +170,9 @@ mark_removed:
                         motion->acceleration_y = 0;
                     } else {
                         motion->tile_x = (s8) ((u8) motion->tile_x
-                            + *((motion->direction * 4) + direction_table));
+                            + (u8)direction_table[motion->direction].x);
                         motion->tile_y = (s8) ((u8) motion->tile_y
-                            + ((S_8016E528_4 *)(((motion->direction * 4) + direction_table)))->unk_02);
+                            + (u8)direction_table[motion->direction].y);
                     }
                     object->depth_bias = 0;
                 }

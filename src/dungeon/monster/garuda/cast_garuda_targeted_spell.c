@@ -160,7 +160,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (*(u8 * *)&sprite->frameTable != garuda_frame_set_3) {
+        if (sprite->frameTable != garuda_frame_set_3) {
             sprite->frameTable = garuda_frame_set_3;
             select_sprite_entry(
                 sprite,

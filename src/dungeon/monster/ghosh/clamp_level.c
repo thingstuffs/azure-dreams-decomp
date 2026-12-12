@@ -57,29 +57,6 @@ typedef struct S_8016B0E8_4 {
     s32 unk_3D7C;
 } S_8016B0E8_4;   /* page_e in update_ghosh_actor */
 
-typedef struct S_8016B0E8_5 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-} S_8016B0E8_5;   /* entry_base in update_ghosh_actor */
-
-typedef struct S_8016B0E8_6 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_8016B0E8_6;
-
-
-
-
-typedef struct S_8016B0E8_12 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_8016B0E8_12;
-
-typedef struct S_8016B0E8_13 {
-    u8 pad_00[0x3462];
-    u16 unk_3462;
-} S_8016B0E8_13;
-
 typedef struct S_8016B0E8_14 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -140,11 +117,11 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     register u32 *exp_limits;
     register u32 *level_limits;
     u8 *message;
-    S_8016B0E8_5 *actor_slot;
-    register ObjectNodeHeader *linked_entry;
-    register S_8016B0E8_6 *actor_header;
+    ActorRecord *actor_slot;
+    register ActorRecord *linked_entry;
+    register ObjectNodeHeader *actor_header;
     register SpriteFrameState *linked_sprite;
-    register S_8016B0E8_12 *status_record;
+    register ObjectNodeHeader *status_record;
     register void *slot_cursor;
 
 
@@ -201,9 +178,8 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 if (linked_actor != 0) {
                     clear_actor_action_markers(linked_actor);
                     actor_slot = (void *)(lookup_offset + actors_page->unk_3D7C);
-                    actor_header = (S_8016B0E8_6 *)(actor_slot->unk_AC - 0x20);
-                    actor_header->unk_10 = (s32) (actor_header->unk_10
-                        | inactive_mask);
+                    actor_header = NODE_HEADER(actor_slot->unk_AC.address);
+                    *(u32 *)&actor_header->update_callback |= inactive_mask;
                 }
                 actor_index += 1;
             } while (actor_index < 2);
@@ -216,7 +192,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         do {
             linked_entry = ((ActorRecord *)slot_cursor)->unk_AC.address;
             if (linked_entry != 0) {
-                linked_sprite = (linked_entry - 1)->sprite;
+                linked_sprite = NODE_HEADER(linked_entry)->sprite;
                 linked_sprite->flags = (u16) (linked_sprite->flags & 0xFFBF);
             }
             actor_index -= 1;
@@ -231,11 +207,11 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             entity->unk_B0.parts.state = 0U;
             g_dungeon_status.activity_counts.parts.pending_action_count = (s16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             status_record = entity->unk_A4.address;
-            status_record->unk_1E = (u16) (status_record->unk_1E | 0x8000);
+            status_record->flags = (u16) (status_record->flags | 0x8000);
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
     }
-    if (((S_8016B0E8_13 *)resident_globals_page)->unk_3462 & 0x2000) {
+    if (((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->flags & 0x2000) {
         paused_callback = ((S_8016B0E8_0 *)entity)->unk_8C;
         if (paused_callback == &ghosh_action_resume_address) {
             paused_callback(entity, motion, sprite, actor);

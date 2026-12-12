@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
@@ -5,14 +6,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/kewne_uncached.h"
 
-typedef struct { u8 pad0[0x8C]; ActorActionHandler action_handler; u8 pad90[6]; s16 count96; u8 pad98[3]; u8 state9b; } S_A;
-typedef struct { u8 pad0[2]; s16 x2; u8 pad4[2]; s16 y6; u8 pad8[4]; s32 dxC; s32 dy10; s32 dz14; } S_B;
-typedef struct { u8 pad0[0x14]; u16 flags14; u8 pad16[0x0E]; u8 x24; u8 y25; } S_C;
-typedef struct { u8 pad0[0x28]; u8 flag28; u8 pad29[0x41]; u16 index6A; } S_D;
-
-
 /* Updates staged motion and snaps to the target tile when the countdown ends. */
-void advance_staged_motion_and_snap_tile(S_A *motion_state, S_B *motion, S_C *target, S_D *actor) {
+void advance_staged_motion_and_snap_tile(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *target, ActorRecord *actor) {
     s16 ticks_left;
     s32 target_pos;
     s32 current_pos;
@@ -20,61 +15,61 @@ void advance_staged_motion_and_snap_tile(S_A *motion_state, S_B *motion, S_C *ta
     s32 active_flag;
     s32 state;
 
-    state = motion_state->state9b;
+    state = motion_state->action_phase;
     active_flag = 1;
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(actor);
-        motion_state->state9b = (u8)(motion_state->state9b + 1);
-        if (actor->flag28 == 0) {
-            actor->flag28 = (u8)active_flag;
+        motion_state->action_phase = (u8)(motion_state->action_phase + 1);
+        if (actor->hp == 0) {
+            actor->hp = (u8)active_flag;
         }
-        if (target->flags14 & 0x8000) {
-            motion_state->count96 = 0;
-            motion_state->state9b = 2;
+        if (target->flags & 0x8000) {
+            motion_state->action_timer = 0;
+            motion_state->action_phase = 2;
             return;
         }
-        motion->dxC = (-(dir_step_x[((u16)actor->index6A >> 9) & 7])) << 0xF;
-        motion->dy10 = (-(dir_step_y[((u16)actor->index6A >> 9) & 7])) << 0xF;
-        motion_state->count96 = 8;
+        motion->velocity_x.v = (-(dir_step_x[((u16)actor->movement_facing >> 9) & 7])) << 0xF;
+        motion->velocity_y.v = (-(dir_step_y[((u16)actor->movement_facing >> 9) & 7])) << 0xF;
+        motion_state->action_timer = 8;
     case 1:
-        motion->dxC += (dir_step_x[((u16)actor->index6A >> 9) & 7]) << 0xA;
-        motion->dy10 += (dir_step_y[((u16)actor->index6A >> 9) & 7]) << 0xA;
-        next_count = (u16)motion_state->count96 - 1;
-        motion_state->count96 = (s16)next_count;
+        motion->velocity_x.v += (dir_step_x[((u16)actor->movement_facing >> 9) & 7]) << 0xA;
+        motion->velocity_y.v += (dir_step_y[((u16)actor->movement_facing >> 9) & 7]) << 0xA;
+        next_count = (u16)motion_state->action_timer - 1;
+        motion_state->action_timer = (s16)next_count;
         if ((next_count << 0x10) <= 0) {
-            if (actor->flag28 == 0) {
-                actor->flag28 = 1;
+            if (actor->hp == 0) {
+                actor->hp = 1;
             }
-            motion_state->count96 = 8;
-            motion_state->state9b = (u8)(motion_state->state9b + 1);
+            motion_state->action_timer = 8;
+            motion_state->action_phase = (u8)(motion_state->action_phase + 1);
             return;
         }
         return;
     case 2:
-        ticks_left = motion_state->count96;
+        ticks_left = motion_state->action_timer;
         if (ticks_left != 0) {
-            target_pos = (s32)target->x24 << 6;
-            current_pos = motion->x2;
+            target_pos = (s32)target->tile_x << 6;
+            current_pos = motion->x.w.i;
             current_pos -= 0x20;
-            motion->dxC = ((target_pos - current_pos) << 0xF) / ticks_left;
-            target_pos = (s32)target->y25 << 6;
-            current_pos = motion->y6;
+            motion->velocity_x.v = ((target_pos - current_pos) << 0xF) / ticks_left;
+            target_pos = (s32)target->tile_y << 6;
+            current_pos = motion->y.w.i;
             current_pos -= 0x20;
-            motion->dy10 = ((target_pos - current_pos) << 0xF) / motion_state->count96;
+            motion->velocity_y.v = ((target_pos - current_pos) << 0xF) / motion_state->action_timer;
         }
-        next_count = (u16)motion_state->count96 - 1;
-        motion_state->count96 = (s16)next_count;
+        next_count = (u16)motion_state->action_timer - 1;
+        motion_state->action_timer = (s16)next_count;
         if ((next_count << 0x10) <= 0) {
-            motion->dz14 = 0;
-            motion->dy10 = 0;
-            motion->dxC = 0;
-            set_record_integer_tile_center(motion, target->x24, target->y25);
-            if ((g_dungeon_status.pending_display_owner) == (u8 *)actor - 0x20) {
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
+            set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
+            if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
-                motion_state->action_handler = dispatch_kewne_uncached_actions;
+                motion_state->unk_8C.handler = dispatch_kewne_uncached_actions;
             } else {
-                motion_state->action_handler = dispatch_kewne_uncached_actions;
+                motion_state->unk_8C.handler = dispatch_kewne_uncached_actions;
             }
         }
         return;

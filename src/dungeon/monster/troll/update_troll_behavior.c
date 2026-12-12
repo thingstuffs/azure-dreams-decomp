@@ -58,21 +58,21 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         anim_mode = state->carried_item.subtype;
         switch (anim_mode) {
         case 0xD:
-            if (*(s32 **)&sprite->frameTable == &troll_kind13_direction_frames) {
+            if (sprite->frameTable == &troll_kind13_direction_frames) {
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_8;
             select_sprite_entry(sprite, troll_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
             return;
         case 0xE:
-            if (*(s32 **)&sprite->frameTable == &troll_kind14_direction_frames) {
+            if (sprite->frameTable == &troll_kind14_direction_frames) {
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_9;
             select_sprite_entry(sprite, troll_frame_set_9[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
             return;
         case 0xF:
-            if (*(s32 **)&sprite->frameTable == &troll_kind15_direction_frames) {
+            if (sprite->frameTable == &troll_kind15_direction_frames) {
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_10;
@@ -85,7 +85,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         transition_mode = state->carried_item.subtype;
         switch (transition_mode) {
         case 0xD:
-            if (*(s32 **)&sprite->frameTable == &troll_kind13_direction_frames) {
+            if (sprite->frameTable == &troll_kind13_direction_frames) {
                 actor->action_id = transition_mode;
                 actor->action_phase = 1;
                 actor->unk_8C.word = 0;
@@ -97,7 +97,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             }
             break;
         case 0xE:
-            if (*(s32 **)&sprite->frameTable == &troll_kind14_direction_frames) {
+            if (sprite->frameTable == &troll_kind14_direction_frames) {
                 actor->action_id = 0xDU;
                 actor->action_phase = 1;
                 actor->unk_8C.word = 0;
@@ -109,7 +109,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             }
             break;
         case 0xF:
-            if (*(s32 **)&sprite->frameTable == &troll_kind15_direction_frames) {
+            if (sprite->frameTable == &troll_kind15_direction_frames) {
                 actor->action_id = 0xDU;
                 actor->action_phase = 1;
                 actor->unk_8C.word = 0;
@@ -134,21 +134,21 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             idle_mode = state->carried_item.subtype;
             switch (idle_mode) {
             case 0xD:
-                if (*(s32 **)&sprite->frameTable != &troll_frame_set_1) {
+                if (sprite->frameTable != &troll_frame_set_1) {
                     (sprite->frameTable) = &troll_frame_set_1;
                     select_sprite_entry(sprite, troll_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
                         >> 9) & 7], 0);
                 }
                 break;
             case 0xE:
-                if (*(s32 **)&sprite->frameTable != &troll_frame_set_2) {
+                if (sprite->frameTable != &troll_frame_set_2) {
                     (sprite->frameTable) = &troll_frame_set_2;
                     select_sprite_entry(sprite, troll_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
                         >> 9) & 7], 0);
                 }
                 break;
             case 0xF:
-                if (*(s32 **)&sprite->frameTable != &troll_frame_set_3) {
+                if (sprite->frameTable != &troll_frame_set_3) {
                     (sprite->frameTable) = &troll_frame_set_3;
                     select_sprite_entry(sprite, troll_frame_set_3[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
                         >> 9) & 7], 0);

@@ -17,9 +17,6 @@ struct SpriteFrameState;
 #include "sdk/libgte.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-extern s32 create_directional_effect(ActorRecord *, void *,struct SpriteFrameState *);
-extern s32 create_offset_directional_effect(ActorRecord *, void *,struct SpriteFrameState *);
-
 /* Updates a timed backward-then-forward movement sequence and handles animation completion. */
 void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
     u16 timer;

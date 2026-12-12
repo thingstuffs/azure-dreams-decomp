@@ -87,7 +87,7 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
             init_part = obj;
 
         } while (0);
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)init_part, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation(init_part, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = griffon_slot_a_action_callback;

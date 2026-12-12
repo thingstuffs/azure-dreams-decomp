@@ -44,7 +44,10 @@ void create_scripted_ghosh_actor(void) {
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
         object_state->unk_B4.parts.unk_B6 = 1;
         object_state->facing = 0x800;
-        select_sprite_entry(sprite, (*(u8 * *)&sprite->frameTable)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0x900) >> 9) & 7], 0);
+        }
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,

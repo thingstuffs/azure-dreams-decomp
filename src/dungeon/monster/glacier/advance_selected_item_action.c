@@ -250,7 +250,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             position->velocity_y.v = 0;
             position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            if (*(u8 * *)&sprite->frameTable != glacier_direction_frames) {
+            if (sprite->frameTable != glacier_direction_frames) {
                 s32 direction_index;
 
                 sprite->frameTable = glacier_direction_frames;

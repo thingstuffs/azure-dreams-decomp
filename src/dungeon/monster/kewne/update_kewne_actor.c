@@ -73,7 +73,8 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     bob_step = view_direction & 7;
     direction_index = bob_step;
     if (actor->sprite_direction != direction_index) {
-        select_indirect_table_entry(sprite, *((u8 *) ((sprite->frameTable) + direction_index)),
+        u8 *facing_frames = sprite->frameTable;
+        select_indirect_table_entry(sprite, facing_frames[direction_index],
             sprite->frame_index);
         actor->sprite_direction = bob_step;
     }

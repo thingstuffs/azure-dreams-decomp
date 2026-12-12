@@ -35,10 +35,10 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     s32 action_value;
     u8 has_item;
     s16 sound_id;
-    u8 * item_addr;
+    u8 *item_addr;
     s32 item_or_audio_base;
     s32 item_id;
-    void *audio_base;
+    s32 *audio_base;
     s32 direction;
     s32 cd_param;
     s32 item_type;
@@ -114,7 +114,10 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         actor->species |= 0x80;
     }
     direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-    select_sprite_entry(sprite, ((u8 *)sprite->frameTable)[direction], 2);
+    {
+        u8 *facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite, facing_frames[direction], 2);
+    }
     sprite->flags |= 0x800;
     if (item_or_audio_base != 0 && !(actor->species & 0x80)) {
         create_linked_source_object(actor);
@@ -127,8 +130,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase++;
     }
     case 1:
-    item_addr = (u8 *)(&kewne_item_action_choice);
-    if (*(u16 *)item_addr & 0x80) {
+    if (kewne_item_action_choice & 0x80) {
         if (get_cd_command_queue_depth() != 0) {
             return;
         }
@@ -136,7 +138,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         {
             s32 slot;
 
-            slot = (s16)resolve_alternate_spell_id(*(u16 *)item_addr & 0x7F);
+            slot = (s16)resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
             body->action_timer = kewne_spell_duration_table[slot] - 0x10;
         }
         body->action_phase++;
@@ -161,8 +163,8 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     sound_id = 0x1300;
     play_sound_if_enabled(sound_id);
     sound_set_cd_cue_parameters(0, cd_cue_base,
-                  ((s32 *)(((audio_index << 17) >> 14) + audio_base))[0],
-                  ((s32 *)(((audio_index << 17) >> 14) + audio_base))[1]);
+                  (audio_base + ((audio_index << 17) >> 16))[0],
+                  (audio_base + ((audio_index << 17) >> 16))[1]);
     cd_param = read_stream_cue_start_offset();
     Control_CD(0x15, cd_param, 0);
     body->action_phase++;

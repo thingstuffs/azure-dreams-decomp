@@ -38,36 +38,6 @@ struct ActorRecord;
 
 typedef s32 R03_80170854_M2C_UNK;
 
-
-
-
-
-
-
-
-
-typedef struct R03_80172620_S_80172620_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 * unk_10;
-    u8 pad_14[0x36];
-    u16 unk_4A;
-    u8 pad_4C[0x6F];
-    u8 unk_BB;
-} R03_80172620_S_80172620_3;
-
-typedef struct R03_80172620_S_80172620_5 {
-    u8 pad_00[0xBB];
-    u8 unk_BB;
-} R03_80172620_S_80172620_5;
-typedef struct R03_80172620_Copy24 {
-    s32 word[6];
-} R03_80172620_Copy24;
-
-
-
-
 s32 generate_random_value(void);
 
 struct ObjectPosition;

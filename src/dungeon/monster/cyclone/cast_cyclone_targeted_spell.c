@@ -1,3 +1,4 @@
+#include "shared/animation_views.h"
 #include "dungeon/effect/screen.h"
 #include "shared/audio_commands.h"
 #include "dungeon/monster/cyclone.h"
@@ -43,15 +44,6 @@ typedef struct S_80172FC0_0 {
     u16 unk_B8;
     u16 unk_BA;
 } S_80172FC0_0;   /* arg0 in cast_cyclone_targeted_spell */
-
-
-
-typedef struct S_80172FC0_6 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_80172FC0_6;   /* selected_model in cast_cyclone_targeted_spell */
-
-extern void *create_directional_render_object(ActorRecord *, void *, SpriteFrameState *);
 
 extern s32 D_800814A0;
 
@@ -201,34 +193,32 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         {
             s32 direction;
             u8 frame;
-            void *model_root;
-            void *model;
-            void *model_table;
-            S_80172FC0_6 *selected_model;
+            AnimationFrameEntry ****frame_groups;
+            AnimationFrameEntry **frame_table;
+            AnimationFrameEntry *selected_frame;
 
             {
-                s32 model_direction;
+                s32 frame_direction;
                 s32 view_angle;
                 s32 actor_angle;
 
                 view_angle = g_game_work.view.camera_rotation.parts.viewAngle;
                 actor_angle = actor->facing;
-                model_root = *(void **)&sprite->animation_resource;
-                model_direction =
+                frame_groups = *(void **)&sprite->animation_resource;
+                frame_direction =
                     ((view_angle + actor_angle + 0x100) >> 9) & 7;
-                model = *(void **)model_root;
-                model_table = *(void **)model;
-                selected_model =
-                    ((void **)model_table)[cyclone_view_direction_entries[model_direction]];
+                frame_table = **frame_groups;
+                selected_frame =
+                    frame_table[cyclone_view_direction_entries[frame_direction]];
             }
             {
-                s32 model_data;
+                void *frame_source;
 
-                sprite->frame_entry = selected_model;
-                model_data = selected_model->unk_04;
+                sprite->frame_entry = selected_frame;
+                frame_source = selected_frame->source;
                 {
 
-                    sprite->source = model_data;
+                    sprite->source = frame_source;
                     offset.distance[2] = 0;
                     offset.distance[1] = 0;
                     offset.distance[0] = 0;

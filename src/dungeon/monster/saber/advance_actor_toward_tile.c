@@ -93,7 +93,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         }
         break;
     case 3:
-        if (*(u8 * *)&sprite->frameTable == saber_frame_set_5) {
+        if (sprite->frameTable == saber_frame_set_5) {
             break;
         }
         sprite->frameTable = saber_frame_set_5;

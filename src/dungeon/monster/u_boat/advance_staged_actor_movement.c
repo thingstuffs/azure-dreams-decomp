@@ -136,7 +136,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             action->action_phase++;
         }
 
-        if (*(u8 * *)&record->frameTable != u_boat_frame_set_1) {
+        if (record->frameTable != u_boat_frame_set_1) {
             return;
         }
         record->frame_ticks = 0;

@@ -9,7 +9,7 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/pulunpa_action_data.h"
 /* Builds and displays a message containing the record's name between fixed text. */
-void display_record_name_message(void *record)
+void display_record_name_message(ActorRecord *record)
 {
     void *text_arg;
     void *message;

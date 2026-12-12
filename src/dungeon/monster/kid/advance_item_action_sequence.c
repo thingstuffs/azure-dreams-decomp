@@ -1,3 +1,4 @@
+#include "dungeon/effect/sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
@@ -22,11 +23,6 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/monster/kid_frames.h"
 
-typedef struct S_80172D74_5 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_80172D74_5;   /* part20 in advance_item_action_sequence */
-
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -34,8 +30,8 @@ typedef struct S_80172D74_5 {
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
  * restores idle. */
 void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *owner;
-    S_80172D74_5 *owner_flags;
+    ObjectNodeHeader *owner;
+    BlockSpriteBody *child;
     SpriteFrameState *owner_sprite;
     u8 *item_slot;
     ActorRecord *entity;
@@ -51,10 +47,10 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         u32 direction_index = (actor->facing >> 8) & 0xE;
 
         owner = action->unk_A4.address;
-        owner_flags = (S_80172D74_5 *)((u8 *)owner + 0x20);
+        child = NODE_BODY(owner);
         step_x = dir_step_x[direction_index >> 1];
         step_z = dir_step_y[direction_index >> 1];
-        owner_sprite = (u8 *)owner + 0x28;
+        owner_sprite = child->entries;
     }
     action->action_timer--;
     switch (action->action_phase) {
@@ -132,7 +128,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                 }
             }
 
-            owner_flags->unk_04 &= 0x7FFF;
+            child->flags &= 0x7FFF;
             (owner_sprite->frameTable) = kid_child_display_direction_frames;
             select_sprite_entry(owner_sprite,
                 kid_child_display_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -232,7 +228,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                 u8 *alternate_animation = kid_alt_direction_frames;
 
                 if (animation != alternate_animation && (sprite->flags & 0x6000)) {
-                    owner_flags->unk_04 |= 0x8000;
+                    child->flags |= 0x8000;
                     action->unk_A8 = 0;
                     if (sprite->frameTable == kid_frame_set_1) {
                         next_animation = alternate_animation;

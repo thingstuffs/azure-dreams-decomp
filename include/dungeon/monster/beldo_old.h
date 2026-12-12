@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BELDO_OLD_H
 
 #include "common.h"
+#include "shared/dungeon_status.h"
 
 extern s16 beldo_turn_angle_steps[];
 struct ObjectPosition;
@@ -10,7 +11,12 @@ struct AttachedSpriteWithOffsetBody;
 
 void sync_old_beldo_part_to_owner(struct AttachedSpriteWithOffsetBody *root, struct ObjectPosition *output_transform, struct SpriteFrameState *target_part);
 
-extern s8 beldo_old_direction_tile_x_steps;
-extern s8 beldo_old_direction_tile_y_steps;
-extern s32 beldo_old_dungeon_status;
+extern s16 beldo_old_direction_tile_x_steps[8];
+extern s16 beldo_old_direction_tile_y_steps[8];
+
+/* This earlier image imports its own copy of the dungeon status block. */
+extern DungeonGlobalStatus beldo_old_dungeon_status;
+
+void *create_dungeon_entity_state(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
+
 #endif

@@ -20,19 +20,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-typedef struct {
-    u8 pad_00[2];
-    u16 x;
-    u8 pad_04[2];
-    u16 y;
-    u8 pad_08[2];
-    u16 z;
-    u8 pad_0C[0xA];
-    u16 height;
-} BaloonTemplateAnchor;
-
 /* Directional template constructor used by the Baloon rise effect. */
-void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
+void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
     SpriteFrameState *object_template, ActorRecord *facing_source);
 
 void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s32 effect_param);

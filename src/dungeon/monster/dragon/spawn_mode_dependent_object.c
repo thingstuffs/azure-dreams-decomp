@@ -1,3 +1,4 @@
+#include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/sprite_animation.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/object_node.h"
@@ -154,8 +155,9 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         direction_copy = state_or_direction;
         if (entity->sprite_direction != direction_copy) {
             if (part->frameTable != 0) {
+                u8 *facing_frames = part->frameTable;
                 select_indirect_table_entry(part,
-                              ((u8 *)part->frameTable)[direction_copy],
+                              facing_frames[direction_copy],
                               part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
@@ -1014,10 +1016,10 @@ void finish_dragon_linked_motion(ActorRecord *body, ObjectPosition *position, Sp
 void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 state;
-    void *allocated_effect;
-    R03_80172620_S_80172620_3 *effect = 0;
+    SentinelSpriteNode *allocated_effect;
+    SentinelSpriteNode *effect = 0;
     SpriteFrameState *effect_sprite;
-    R03_80172620_Copy24 *effect_transform;
+    ObjectPosition *effect_transform;
 
     body->action_timer--;
     state = body->action_phase;
@@ -1033,10 +1035,13 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (rand() & 3) {
             sprite->frameTable = dragon_frame_set_4;
             body->unk_A4.value = 0;
-            select_sprite_entry(sprite,
-                (*(u8 **)&sprite->frameTable)
-                    [((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-                0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite,
+                    facing_frames
+                        [((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    0);
+            }
             body->action_phase = 3;
             return;
         }
@@ -1050,21 +1055,21 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     case 1:
         if ((sprite->frame_index == 2) &&
             (sprite->flags & 0x1000)) {
-            allocated_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            allocated_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
             body->unk_A4.address = allocated_effect;
             effect = allocated_effect;
             if (effect != 0) {
                 s32 sprite_link;
                 s32 sprite_data;
 
-                register_node((struct ObjectNodeHeader *)effect, project_sprite_chain);
-                effect->unk_10 = effect_update_tag;
-                effect_transform = effect->unk_08;
-                *effect_transform = *(R03_80172620_Copy24 *)position;
-                effect->unk_BB = 0;
-                effect->unk_4A = actor->facing;
+                register_node(&effect->header, project_sprite_chain);
+                effect->header.update_callback = effect_update_tag;
+                effect_transform = effect->header.position;
+                *effect_transform = *position;
+                effect->body.removal_sentinel = 0;
+                effect->body.facing = actor->facing;
 
-                effect_sprite = effect->unk_0C;
+                effect_sprite = effect->header.sprite;
                 sprite_link = sprite->animation_resource;
                 effect_sprite->scale_y = 0x1000;
                 effect_sprite->scale_x = 0x1000;
@@ -1092,7 +1097,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     case 2:
         if (sprite->flags & 0xE000) {
-            R03_80172620_S_80172620_5 *active_effect;
+            SentinelSpriteNode *active_effect;
 
             sprite->frameTable = dragon_frame_set_4;
             select_sprite_entry(sprite,
@@ -1100,7 +1105,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
                 0);
             active_effect = body->unk_A4.address;
             if (active_effect != 0) {
-                active_effect->unk_BB = 0xFF;
+                active_effect->body.removal_sentinel = 0xFF;
                 body->unk_A4.value = 0;
             }
             body->action_phase++;

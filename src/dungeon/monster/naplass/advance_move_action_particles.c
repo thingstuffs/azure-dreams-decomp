@@ -24,18 +24,6 @@
 #include "dungeon/system.h"
 
 
-
-typedef struct S_80172840_8 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x36];
-    s16 unk_48;
-    u8 pad_4A[0x2];
-    s16 unk_4C;
-} S_80172840_8;   /* spawn_fields in advance_move_action_particles */
-
 extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
 
 extern u8 naplass_action_continuation_address[];
@@ -68,7 +56,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
     u16 offset_z;
     s32 color;
     void *effect_value;
-    S_80172840_8 *particle_fields;
+    NaplassHomingParticleBody *particle_fields;
     u32 heading;
     u8 *direction_x_ptr;
     is_special = 0;
@@ -239,15 +227,15 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                         source_x = ((u16) position->x.w.i);
                         offset_x = coords[4];
                         particle_fields = NODE_BODY(particle);
-                        particle_fields->unk_0C = source_x + offset_x;
+                        particle_fields->target_x = source_x + offset_x;
                         source_y = ((u16) position->y.w.i);
                         offset_y = coords[5];
                         color = 0x700000;
-                        particle_fields->unk_0E = source_y + offset_y;
+                        particle_fields->target_y = source_y + offset_y;
                         source_z = ((u16) position->z.w.i);
                         offset_z = coords[6];
-                        particle_fields->unk_48 = 4;
-                        particle_fields->unk_10 = source_z + offset_z;
+                        particle_fields->frames_left = 4;
+                        particle_fields->target_z = source_z + offset_z;
                         particle_data->scale_y = 0x600;
                         particle_data->scale_x = 0x600;
                         particle_data->tpage_abr = 0x60;
@@ -259,7 +247,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                         particle_data->frame_ticks = 0;
                         particle_data->color.word = color;
                         particle_data->source = effect_value;
-                        particle_fields->unk_4C = 0;
+                        particle_fields->phase = 0;
                     }
                 }
             }

@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -16,15 +17,6 @@
 #include "engine/node/allocation.h"
 #include "sdk/libgpu.h"
 
-
-typedef struct S_8017382C_2 {
-    u8 unk_00;
-} S_8017382C_2;   /* records in advance_actor_entry_active_exit_states */
-
-typedef struct S_8017382C_3 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-} S_8017382C_3;   /* entry in advance_actor_entry_active_exit_states */
 
 
 extern s16 get_tile_chebyshev_distance(void *, void *);
@@ -55,8 +47,8 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
     {
         s32 index_twice;
         s32 word_offset;
-        S_8017382C_3 *facing_record;
-        u8 *record;
+        SpritePartCommand *facing_record;
+        SpritePartCommand *record;
         u8 *direction_table;
         ObjectNodeHeader *effect;
         u16 facing;
@@ -67,20 +59,20 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         }
 
         action->unk_AC.halves.high = sprite->clut;
-        record = *(u8 **)&sprite->source;
+        record = sprite->source;
         while (1) {
             index_twice = record_index << 1;
-            if (!(((S_8017382C_2 *)record)->unk_00 & 0x20)) {
+            if (!(record->flags & 0x20)) {
                 break;
             }
-            record += 0xC;
+            record++;
             record_index++;
         }
         word_offset = index_twice + record_index;
-        facing_record = (S_8017382C_3 *)((unsigned long)(word_offset << 2) +
-                       (unsigned long)*(u8 **)&sprite->source);
+        facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
+                       (unsigned long)sprite->source);
         action->unk_AC.halves.low =
-            facing_record->unk_06 & 0xFFC0;
+            facing_record->clut & 0xFFC0;
 
         direction_table = mandara_frame_set_1;
         (sprite->frameTable) = direction_table;
@@ -94,12 +86,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         effect_state = NODE_BODY(effect);
         if (effect != 0) {
             effect->update_callback = mandara_object_callback;
-            effect_state->image_data_00 = 0;
+            effect_state->source_rect.x = 0;
             facing = action->unk_AC.halves.low;
-            effect_state->image_data_04 = 0x100;
-            effect_state->image_data_06 = 1;
+            effect_state->source_rect.w = 0x100;
+            effect_state->source_rect.h = 1;
             effect_state->duration = 8;
-            effect_state->image_data_02 = (s16)facing >> 6;
+            effect_state->source_rect.y = (s16)facing >> 6;
             action->action_timer = 8;
             effect_state->frame = 0;
             effect_state->mode = 0;
@@ -145,8 +137,8 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
     {
         s32 index_twice;
         s32 word_offset;
-        S_8017382C_3 *facing_record;
-        u8 *record;
+        SpritePartCommand *facing_record;
+        SpritePartCommand *record;
         u8 *direction_table;
         u8 *exit_table;
         ObjectNodeHeader *effect;
@@ -155,20 +147,20 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
 
         if (action->unk_AC.halves.low == 0) {
             record_index = 0;
-            record = *(u8 **)&sprite->source;
+            record = sprite->source;
             while (1) {
                 index_twice = record_index << 1;
-                if (!(((S_8017382C_2 *)record)->unk_00 & 0x20)) {
+                if (!(record->flags & 0x20)) {
                     break;
                 }
-                record += 0xC;
+                record++;
                 record_index++;
             }
             word_offset = index_twice + record_index;
-            facing_record = (S_8017382C_3 *)((unsigned long)(word_offset << 2) +
-                           (unsigned long)*(u8 **)&sprite->source);
+            facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
+                           (unsigned long)sprite->source);
             action->unk_AC.halves.low =
-                facing_record->unk_06 & 0xFFC0;
+                facing_record->clut & 0xFFC0;
         }
 
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
@@ -183,12 +175,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             effect_state = NODE_BODY(effect);
             if (effect != 0) {
                 effect->update_callback = mandara_object_callback;
-                effect_state->image_data_00 = 0;
+                effect_state->source_rect.x = 0;
                 facing = action->unk_AC.halves.low;
-                effect_state->image_data_04 = 0x100;
-                effect_state->image_data_06 = 1;
+                effect_state->source_rect.w = 0x100;
+                effect_state->source_rect.h = 1;
                 effect_state->duration = 8;
-                effect_state->image_data_02 = (s16)facing >> 6;
+                effect_state->source_rect.y = (s16)facing >> 6;
                 action->action_timer = 8;
                 effect_state->frame = 0;
                 effect_state->mode = 1;
@@ -295,12 +287,12 @@ second_call:
         if (effect != 0) {
             u16 angle;
             effect->update_callback = mandara_object_callback;
-            effect_state->image_data_00 = 0;
+            effect_state->source_rect.x = 0;
             angle = action->unk_AC.halves.low;
-            effect_state->image_data_04 = 0x100;
-            effect_state->image_data_06 = 1;
+            effect_state->source_rect.w = 0x100;
+            effect_state->source_rect.h = 1;
             effect_state->duration = 8;
-            effect_state->image_data_02 = (s16)angle >> 6;
+            effect_state->source_rect.y = (s16)angle >> 6;
             action->action_timer = 8;
             effect_state->frame = 0;
             effect_state->mode = 1;

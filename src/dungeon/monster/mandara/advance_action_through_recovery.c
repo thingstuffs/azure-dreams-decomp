@@ -165,7 +165,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         {
             u8 *direction_table = mandara_direction_frames;
 
-            if (*(u8 * *)&sprite->frameTable != direction_table) {
+            if (sprite->frameTable != direction_table) {
                 sprite->frameTable = direction_table;
                 select_sprite_entry(sprite,
                     direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

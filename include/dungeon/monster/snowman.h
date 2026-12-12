@@ -9,6 +9,8 @@ struct ObjectPosition;
 #include "shared/gpu_packets.h"
 #include "dungeon/actor.h"
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
+#include "shared/sprite_part_command.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
@@ -44,86 +46,32 @@ struct SpriteFrameState;
 struct ObjectPosition;
 
 #define NULL 0
-typedef struct {
-    u8 color[3];
-    u8 pad03[0x2F];
-    s16 scale;
-    s16 divisor;
-    s16 x;
-    s16 y;
-    u8 pad3A[6];
-    s32 pos[3];
-    s32 vel[3];
-} R10_80170B0C_Actor;
 
-typedef struct R10_80170CF8_S_80AC55DC_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} R10_80170CF8_S_80AC55DC_0;
-typedef struct R10_80170CF8_S_80AC55DC_2 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s16 unk_14;
+/* The converging sprite retains the origin and integrates its own velocity and acceleration. */
+typedef struct SnowmanConvergingSpriteBody {
+    SpriteColor base_color;
+    u8 pad_04[4];
+    s32 initial_value;
+    u8 pad_0C[8];
+    s16 effect_id;
     u8 pad_16[0x1C];
-    s16 unk_32;
-    s16 unk_34;
-    u16 unk_36;
-    u16 unk_38;
-    u16 unk_3A;
-    u8 pad_3C[0x4];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-} R10_80170CF8_S_80AC55DC_2;
+    s16 remaining;
+    s16 duration;
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+    u8 pad_3C[4];
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 acceleration_x;
+    s32 acceleration_y;
+    s32 acceleration_z;
+} SnowmanConvergingSpriteBody;
 
-
-
-
-
-
-
-typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
-typedef struct R10_8017442C_OffsetTable {
+typedef struct SnowmanDirectionTable {
     Resource10DirectionOffset entries[8];
-} R10_8017442C_OffsetTable;
-
-typedef struct R10_80174898_OffsetPair {
-    s16 x;
-    s16 y;
-} R10_80174898_OffsetPair;
-typedef struct R10_80174898_OffsetTable {
-    R10_80174898_OffsetPair entries[8];
-} R10_80174898_OffsetTable;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} R10_80174C70_LocalVector;
-typedef struct {
-    R10_80174C70_LocalVector vectors[4];
-} __attribute__((packed)) R10_80174C70_LocalTable;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} R10_80174F24_LocalVector;
-typedef struct {
-    u32 words[8];
-} __attribute__((packed)) R10_80174F24_LocalTable;
-typedef struct {
-    u32 words[3];
-} __attribute__((packed)) R10_80174F24_LocalPacket;
-
+} SnowmanDirectionTable;
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
@@ -131,30 +79,15 @@ typedef struct RandomizedOscillatingEffectBody {
     s16 heading;
     s16 age;
     u8 pad_1C[0xC];
-    R10_80174F24_LocalPacket sprite_source;
+    SpritePartTexture sprite_source;
     u8 pad_34[0x2E];
     s16 swing_radius;
 } RandomizedOscillatingEffectBody;
 
 
-typedef struct R10_80175398_S_80175398_2 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x7];
-    u8 * unk_0C;
-    u32 unk_10;
-    u16 unk_14;
-    u8 pad_16[0x16];
-    u8 * unk_2C;
-    u8 pad_30[0x78];
-    u8 unk_A8;
-    u8 unk_A9;
-    u8 unk_AA;
-} R10_80175398_S_80175398_2;
-
 extern s32 Control_CD();
-extern const Resource10DirectionOffset snowman_attack_direction_offsets[8];
-extern const Resource10DirectionOffset oscillating_effect_directions[8];
+extern const SnowmanDirectionTable snowman_attack_direction_offsets;
+extern const SnowmanDirectionTable oscillating_effect_directions;
 s32 generate_random_value(); /* Callers pass zero or one argument. The function replaces the argument value before reading it. */
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
@@ -210,16 +143,16 @@ extern u8 snowman_defeat_direction_frames[];
 extern u8 snowman_frame_set_1[];
 extern u8 snowman_attack_direction_frames[];
 extern s16 snowman_sprite_vertex_y_offset;
-extern u8 snowman_particle_sprite_source[];
+extern SpritePartTexture snowman_particle_sprite_source;
 extern void *snowman_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 snowman_image_commands[];
+extern u32 snowman_image_commands[];
 extern s32 snowman_cd_effect_resource_offsets[];
 extern u8 snowman_image_load_done[];
 extern u8 snowman_effect_load_done[];
 s32 draw_snowman_point_chain(u8 *node_data, u16 *position);
-void move_and_shrink_fading_effect(R10_80170B0C_Actor *actor, ObjectPosition *vec, struct SpriteFrameState *sprite);
+void move_and_shrink_fading_effect(SnowmanConvergingSpriteBody *effect, ObjectPosition *vec, struct SpriteFrameState *sprite);
 void create_converging_fading_sprite(
     ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s32 offset_x, s32 offset_y, s32 offset_z);

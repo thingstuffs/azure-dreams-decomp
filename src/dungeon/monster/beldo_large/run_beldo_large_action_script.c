@@ -213,8 +213,7 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 sequence = ((*(u8 **)&aux->frameTable) = beldo_large_frame_set_3);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                sequence_index += (long)sequence;
-                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
+                select_sprite_entry(aux, sequence[(u16)sequence_index], 0);
                 entity->action_phase++;
                 break;
             }
@@ -272,8 +271,7 @@ top:
                     entity->unk_AC.parts.mode = 0;
                     (*(u8 **)&aux->frameTable) = idle_sequence;
                     sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                    sequence_index += (long)idle_sequence;
-                    select_sprite_entry(aux, *(u8 *)sequence_index, 0);
+                    select_sprite_entry(aux, idle_sequence[(u16)sequence_index], 0);
                 }
             }
             case 2:

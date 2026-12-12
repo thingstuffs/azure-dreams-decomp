@@ -74,7 +74,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     heading_byte = (u32)heading_raw >> 8;
     direction_offset = heading_byte & 0xE;
     x_step_base = x_step_entry;
-    x_step = *(s16 *)((u8 *)((az_uptr)direction_offset + (az_uptr)x_step_base));
+    x_step = *(s16 *)(direction_offset + x_step_base);
     y_step = *(s16 *)(direction_offset + (u8 *)dir_step_y);
     action->action_timer--;
 
@@ -89,33 +89,33 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 particle->update_callback = D_801743EC;
                 sprite = particle->sprite;
                 if (action->action_phase < 3U) {
-                    particle_motion->unk_0C = ((u16) motion->x.w.i) + (rand() & 0xF) - 8;
+                    particle_motion->translation.vx = ((u16) motion->x.w.i) + (rand() & 0xF) - 8;
                     random_offset = rand();
                     origin_x = -0x500;
                     particle_y = ((u16) motion->y.w.i);
                     random_offset &= 0xF;
-                    particle_motion->unk_16 = origin_x;
+                    particle_motion->rotation.vy = origin_x;
                     particle_y += random_offset;
                     particle_y -= 8;
                 } else {
-                    particle_motion->unk_0C = ((u16) motion->x.w.i) + (rand() & 0xF) + particle_x_offset;
+                    particle_motion->translation.vx = ((u16) motion->x.w.i) + (rand() & 0xF) + particle_x_offset;
                     random_offset = rand();
                     origin_x = -0x200;
                     particle_y = ((u16) motion->y.w.i);
                     random_offset &= 0xF;
-                    particle_motion->unk_16 = origin_x;
+                    particle_motion->rotation.vy = origin_x;
                     particle_y += random_offset;
                     random_offset = (y_step << 5) - 8;
                     particle_y += random_offset;
                 }
-                particle_motion->unk_0E = particle_y;
-                particle_motion->unk_10 = ((u16) motion->z.w.i) + 8;
-                particle_motion->unk_14 = rand();
+                particle_motion->translation.vy = particle_y;
+                particle_motion->translation.vz = ((u16) motion->z.w.i) + 8;
+                particle_motion->rotation.vx = rand();
                 heading_raw = ((u16)actor->facing);
                 color = 0x00C00000;
                 particle_motion->phase = 0;
                 particle_motion->unk_48 = 0;
-                particle_motion->unk_18 = heading_raw;
+                particle_motion->rotation.vz = heading_raw;
                 /* Byte-view stores preserve the original instruction scheduling. */
                 (*(s16 *)((u8 *)sprite + 0x1E)) = 0x1000;
                 (*(s16 *)((u8 *)sprite + 0x1C)) = 0x1000;

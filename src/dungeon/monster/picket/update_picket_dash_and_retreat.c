@@ -183,9 +183,12 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             actor->ground_height = height;
             sprite->frameTable = picket_frame_set_1;
             spend_actor_mp(actor, 0x200);
-            select_sprite_entry(sprite,
-                ((u8 *)sprite->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                    >> 9) & 7], 0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite,
+                    facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+                        >> 9) & 7], 0);
+            }
             cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                 (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

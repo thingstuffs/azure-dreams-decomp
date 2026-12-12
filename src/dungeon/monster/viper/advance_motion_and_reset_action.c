@@ -169,7 +169,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         {
             u8 *direction_frames = viper_frame_set_2;
 
-            if (*(unsigned char **)&sprite->frameTable != direction_frames) {
+            if (sprite->frameTable != direction_frames) {
                 (sprite->frameTable) = direction_frames;
                 select_sprite_entry(sprite,
                     direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

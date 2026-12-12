@@ -71,6 +71,11 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
 void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input);
 void create_cylindrical_effect(struct CylindricalEffectWork *state);
 extern const u8 zu_action_message_suffix[20];
+
+void *create_flagged_dungeon_object(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+void *create_masked_effect_node(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+void *spawn_zu_slot_d(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+
 #endif
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */

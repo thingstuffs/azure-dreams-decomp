@@ -58,14 +58,13 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) 
         object->update_callback = &update_killer_motion_and_facing_slot_c;
         object_state->species = MONSTER_KILLER;
         register_node(object, project_sprite_chain);
-        config_value = (s32) &killer_slot_c_direction_frames;
         base_data = object->position;
         base_data->z.w.i = saved_value;
         placement = object->sprite;
         mode_or_flags = init_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = (void *) config_value;
+        placement->frameTable = &killer_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_flags == 1) {
             object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));

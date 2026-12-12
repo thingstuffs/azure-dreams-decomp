@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
@@ -24,12 +25,6 @@ typedef struct ActorSprite ActorSprite;
 typedef struct CreatureState CreatureState;
 
 
-typedef struct S_80FD5000_4 {
-    u8 unk_00;
-    u8 pad_01[0x5];
-    u16 unk_06;
-} S_80FD5000_4;
-
 extern M2C_UNK D_8014CB40;
 void update_creature_action_and_animation(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
 extern M2C_UNK mandara_slot_a_direction_frames;
@@ -54,13 +49,10 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
     RECT palette_strip;
     s32 appearance_id;
     s32 palette_y;
-    S_80FD5000_4 *entry;
+    SpritePartCommand *entry;
     s32 entry_index;
     s32 twice_index;
     RECT *palette_rect;
-    S_80FD5000_4 *selected;
-    S_80FD5000_4 *selected2;
-    S_80FD5000_4 *selected3;
 
     actor_state = 0;
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -108,18 +100,15 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         entry = monster->source;
         while (1) {
             twice_index = entry_index << 1;
-            if (!(entry->unk_00 & 0x20)) {
+            if (!(entry->flags & 0x20)) {
                 break;
             }
-            entry = (S_80FD5000_4 *)((u8 *)entry + 12);
+            entry++;
             entry_index++;
         }
 
         palette_rect = &palette_strip;
-        selected = (S_80FD5000_4 *)(twice_index + entry_index);
-        selected2 = (S_80FD5000_4 *)((s32)selected * 4);
-        selected3 = (S_80FD5000_4 *)((u8 *)selected2 + (s32)*(u8 * *)&monster->source);
-        palette_y = selected3->unk_06 >> 6;
+        palette_y = ((SpritePartCommand *)((u8 *)monster->source + ((twice_index + entry_index) * 4)))->clut >> 6;
         palette_strip.x = 0;
         palette_strip.y = palette_y;
         palette_strip.w = 0x100;

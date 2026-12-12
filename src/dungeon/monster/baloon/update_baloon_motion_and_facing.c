@@ -91,8 +91,9 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         direction_index = view_direction & 7;
         page_index = direction_index;
         if (object_arg->sprite_direction != (s16)page_index) {
+            u8 *facing_frames = part_arg->frameTable;
             select_indirect_table_entry(part_arg,
-                (*((*(u8 **)&part_arg->frameTable) + (page_index))),
+                facing_frames[page_index],
                 part_arg->frame_index);
             object_arg->sprite_direction = direction_index;
         }

@@ -47,9 +47,12 @@ void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, Sprit
         part->color.word = 0xFFFFFF;
         part->tpage_abr = 0x60;
         play_sound_if_enabled(0x811);
-        select_sprite_entry(part,
-            (*(u8 **)&part->frameTable)[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-            0);
+        {
+            u8 *facing_frames = part->frameTable;
+            select_sprite_entry(part,
+                facing_frames[
+                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
+        }
     }
 }

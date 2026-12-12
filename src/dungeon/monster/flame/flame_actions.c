@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "engine/graphics/image_commands.h"
@@ -52,7 +53,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     s8 saved_y;
     s32 setup_value;
     register s32 work_flags;
-    void *alloc_or_entry;
+    s32 allocation_flags;
     s32 entry_id;
     s32 entry_mode;
     s32 child_index;
@@ -60,11 +61,11 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     s32 entry_index;
 
     work = 0;
-    alloc_or_entry = (void *)274;
+    allocation_flags = 0x112;
     saved_x = tile_x;
     saved_part_id = part_id;
     saved_y = tile_y;
-    obj = allocate_list_node((s32)alloc_or_entry, &scene_object_list_anchor.next);
+    obj = allocate_list_node(allocation_flags, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_flame_motion_and_facing;
@@ -116,7 +117,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         slot_base->height_offset.parts.high = -24;
         slot_base->unk_9E = 3;
         do {
-            void *child_obj;
+            ObjectNodeHeader *child_obj;
 
             child_obj = allocate_list_node(274, &scene_object_list_anchor.next);
             ((ActorRecord *)slot)->unk_A4.address = child_obj;
@@ -143,7 +144,6 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
 
                         field_value = part_b->animation_resource;
                         entry->color.word = 0x00C0C0C0;
-                        alloc_or_entry = entry;
                         entry_id = child_id_fixed >> 16;
                         entry->animation_resource = field_value;
                         entry_mode = 0;
@@ -152,7 +152,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
                         setup_value = entry->flags;
                         setup_value |= 0xC;
                         entry->flags = setup_value;
-                        select_sprite_entry(alloc_or_entry, entry_id, entry_mode);
+                        select_sprite_entry(entry, entry_id, entry_mode);
 
                         entry->tpage_abr = 96;
                         entry->clut = part_b->clut - 128;
@@ -178,7 +178,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     s16 state_index;
     s32 sprite_index;
     u32 global_flags;
-    u16 *global_flags_ptr = (u16 *)resident_globals_page;
+    DungeonGlobalStatus *status = (DungeonGlobalStatus *)(resident_globals_page + 0x3460);
     ObjectNodeHeader *part_base;
     R06_80170BB8_Callback callback;
     u16 entity_flags;
@@ -197,7 +197,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     u32 new_height;
 
     part_base = (ObjectNodeHeader *)actor->unk_A4.address;
-    global_flags = global_flags_ptr[0x1A31];
+    global_flags = status->flags;
     model_state = NODE_BODY(part_base);
 
     sprite_data = model_state->entries;
@@ -324,8 +324,9 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 {
 
                     if (actor->sprite_direction != (view_dir = (s16)state_index)) {
+                        u8 *facing_frames = entity->frameTable;
                         select_indirect_table_entry(entity,
-                                      (*((((u8 *)entity->frameTable)) + view_dir)),
+                                      facing_frames[view_dir],
                                       entity->frame_index);
                         actor->sprite_direction = state_index;
                     }
@@ -355,7 +356,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
                 if (subject_flags & 0x00040000) {
                     if (!(entity->flags & 0x40) &&
-                        ((u8 *)entity->frameTable) == flame_direction_frames) {
+                        entity->frameTable == flame_direction_frames) {
                         /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
                         u16 bob_frame = *(u16 *)&actor->unk_B8;
 
@@ -450,7 +451,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     subject_flags = subject->flags1C;
                 } else {
                     if (!(entity->flags & 0x40) &&
-                        ((u8 *)entity->frameTable) == flame_direction_frames) {
+                        entity->frameTable == flame_direction_frames) {
                         /* BYTES: The bob frame counter is read and written as one unsigned halfword. Another actor action uses its two bytes independently. */
                         u16 bob_frame = *(u16 *)&actor->unk_B8;
 
@@ -1465,7 +1466,7 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
 void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *entity)
 {
     u8 state;
-    FlameSpriteGroup *sprite_group;
+    BlockSpriteBody *sprite_group;
     s32 sprite_index;
     s32 group_index;
 
@@ -1481,7 +1482,6 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
     case 1:
     {
         s32 entity_flags;
-        s32 sprite_offset;
         u8 *group_cursor;
         u32 white_rgb;
         SpriteFrameState *group_sprite;
@@ -1504,15 +1504,13 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             do {
                 sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
                 sprite_index = 0;
-                if (sprite_group->count > 0) {
-                    sprite_offset = 8;
+                if (sprite_group->entry_count > 0) {
                     do {
-                        group_sprite = (SpriteFrameState *)((u8 *)sprite_group + sprite_offset);
+                        group_sprite = &sprite_group->entries[sprite_index];
                         group_sprite->color.word = white_rgb;
                         select_sprite_entry(group_sprite,(u8)(0x23), 0);
-                        sprite_offset += 0x30;
                         sprite_index++;
-                    } while (sprite_index < sprite_group->count);
+                    } while (sprite_index < sprite_group->entry_count);
                 }
                 group_cursor += 4;
                 group_index++;
@@ -1528,23 +1526,23 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
         s32 fade_delta;
 
         group_index = 0;
-        if ((s32)sprite_group < actor->unk_9E) {
+        if (group_index < actor->unk_9E) {
             fade_delta = 0xFFEFEFF0;
             group_cursor = (u8 *)actor;
             do {
                 sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
                 sprite_index = 0;
-                if (sprite_group->count > 0) {
+                if (sprite_group->entry_count > 0) {
                     do {
-                        sprite_group->sprites[sprite_index].color.word += fade_delta;
+                        sprite_group->entries[sprite_index].color.word += fade_delta;
                         sprite_index++;
-                    } while (sprite_index < sprite_group->count);
+                    } while (sprite_index < sprite_group->entry_count);
                 }
                 group_cursor += 4;
                 group_index++;
             } while (group_index < actor->unk_9E);
         }
-        if (sprite_group->sprites[0].flags & 0x6000) {
+        if (sprite_group->entries[0].flags & 0x6000) {
             sprite->frameTable = flame_frame_set_1;
             select_sprite_entry(sprite,(u8)(flame_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7]),
                 0);
@@ -1972,7 +1970,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
     register PointPacket *packet_end;
     PointPacket *next_packet;
     register PointPacket *packet;
-    PointPacket *mode_packet;
+    DR_MODE *mode_packet;
     ObjectPosition *vertex;
     ObjectNodeHeader *previous;
     u32 depth_index;
@@ -2005,6 +2003,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             s32 blend_mode;
             s32 page_x;
             s32 tile_code;
+            u32 mode_address;
 
             *(u32 *)&packet->r = point->color;
             shade_or_page = packet->r * point->brightness;
@@ -2039,26 +2038,24 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             {
                 u32 *ot_entry;
                 u32 ot_tag;
-                u32 packet_addr;
 
                 ot_entry = (u32 *)((scratch->index << 2) + (u32)scratch->ot);
                 ot_tag = *ot_entry;
                 *ot_entry = (ot_tag & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
             }
 
-            mode_packet = scratch->cursor;
-            scratch->cursor = mode_packet + 1;
+            mode_packet = (DR_MODE *)scratch->cursor;
+            scratch->cursor = (PointPacket *)(mode_packet + 1);
             shade_or_page = GetTPage(pixel_mode, blend_mode, page_x, pixel_mode);
             SetDrawMode(mode_packet, 0, 0, (u16)shade_or_page, 0);
 
             ((GpuLinkTag *)mode_packet)->addr =
                 ((GpuLinkTag *)(scratch->ot
                     + scratch->index))->addr;
-            mode_packet = (PointPacket *)((u32)mode_packet & 0x00FFFFFF);
-            (*(u32 *)((u8 *)(scratch->ot) + scratch->index * 4)) =
-                ((*(u32 *)((u8 *)(scratch->ot)
-                    + scratch->index * 4)) & 0xFF000000) |
-                (u32)mode_packet;
+            mode_address = (u32)mode_packet & 0x00FFFFFF;
+            scratch->ot[scratch->index] =
+                (scratch->ot[scratch->index] & 0xFF000000) |
+                mode_address;
         }
 
         previous = NODE_HEADER(point)->chain_next;
@@ -2167,7 +2164,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     R06_80174334_S_80174334_5 *packet;
     void *packet_data;
-    u8 *texture;
+    SpritePartTexture *texture;
     s32 ot_index;
     u16 draw_flags;
     u8 tex_flags;
@@ -2198,11 +2195,11 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
     texture = draw_state->source;
     scratch->render_flags = draw_state->flags;
-    scratch->uv_u_start = texture[8];
-    scratch->uv_v_start = texture[9];
+    scratch->uv_u_start = texture->u0;
+    scratch->uv_v_start = texture->v0;
     /* BYTES: the extent is stored as a full word (s32 member), which keeps the following draw-buffer load in order. */
-    scratch->uv_u_extent = texture[0xA];
-    scratch->uv_v_extent = texture[0xB];
+    scratch->uv_u_extent = texture->width;
+    scratch->uv_v_extent = texture->height;
     {
         GpuContext *packet_context = g_game_work.draw_buffer;
         packet_data = packet_context->packetCursor;
@@ -2259,10 +2256,10 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
                     packet->unk_0E = draw_state->clut;
                 } else {
                     packet->unk_0E = draw_state->clut +
-                                              ((R06_80174334_S_80174334_6 *)texture)->unk_06;
+                                              texture->clut;
                 }
             } else {
-                packet->unk_0E = ((R06_80174334_S_80174334_6 *)texture)->unk_06;
+                packet->unk_0E = texture->clut;
             }
 
             packet->unk_0C = scratch->uv_v_start +
@@ -2272,9 +2269,9 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
             if (draw_state->tpage_abr) {
                 packet->unk_1A = draw_state->tpage_abr +
-                                           (((R06_80174334_S_80174334_6 *)texture)->unk_04 & 0xFF9F);
+                                           (texture->tpage & 0xFF9F);
             } else {
-                packet->unk_1A = ((R06_80174334_S_80174334_6 *)texture)->unk_04;
+                packet->unk_1A = texture->tpage;
             }
 
             packet->unk_24.at00.v = scratch->uv_v_extent +
@@ -2300,7 +2297,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
             }
             SetPolyGT4(packet);
 
-            tex_flags = texture[1];
+            tex_flags = texture->code;
             draw_state->color.c.code = tex_flags;
             draw_flags = scratch->render_flags;
             if (draw_flags & 8) {
@@ -2380,7 +2377,6 @@ void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *o
     ObjectPosition *position;
     u8 *frame_data;
     void *callback;
-    u8 *vertex_color;
 
     phase_bits = effect->phase;
     phase = effect->phase;
@@ -2458,14 +2454,12 @@ void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *o
             render_ctl->color.c.r = 0x80;
 
             vertex_index = 0;
-            /* BYTES: Starting the cursor at the first color changes the compiled strip loop. */
             do {
-                vertex_color = (u8 *)strip_data + vertex_index * sizeof(SpriteColor);
-                vertex_color[4] = render_data->color.c.r;
-                vertex_color[5] = render_data->color.c.g;
+                strip_data->colors[vertex_index].c.r = render_data->color.c.r;
+                strip_data->colors[vertex_index].c.g = render_data->color.c.g;
+                strip_data->colors[vertex_index].c.b = render_data->color.c.b;
                 next_vertex = vertex_index + 1;
                 vertex_index = next_vertex;
-                vertex_color[6] = render_data->color.c.b;
             } while (next_vertex < 4);
 
             if (strip_index == 3) {
@@ -2713,7 +2707,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)flame_transition_effect_offsets - 8, (u8 *)&flame_transition_object - 4, 1);
+        run_cd_image_commands((u32 *)flame_transition_effect_offsets - 2, (u8 *)&flame_transition_object - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2841,7 +2835,10 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             replacement_sprite = NODE_HEADER(replacement)->sprite;
             heading = (g_game_work.view.camera_rotation.parts.viewAngle + replacement->facing + 0x100) >> 9;
             heading &= 7;
-            select_indirect_table_entry(replacement_sprite, ((u8 *)replacement_sprite->frameTable)[heading], replacement_sprite->frame_index);
+            {
+                u8 *facing_frames = replacement_sprite->frameTable;
+                select_indirect_table_entry(replacement_sprite, facing_frames[heading], replacement_sprite->frame_index);
+            }
             replacement_sprite->flags &= 0xFFFE;
         }
 

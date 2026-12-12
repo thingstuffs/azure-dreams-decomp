@@ -17,46 +17,11 @@
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
 
-typedef struct {
-    u32 words[3];
-} __attribute__((packed)) LocalPacket;
-
-
 #include "dungeon/monster/barong.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/barong_frames.h"
-
-extern LocalPacket barong_item_use_particle_sprite_source;
-
-
-typedef struct S_801731C8_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xE];
-    s16 unk_22;
-} S_801731C8_5;   /* object in update_item_use_action */
-
-typedef struct S_801731C8_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    union { struct { void * v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_801731C8_6;   /* part in update_item_use_action */
 
 /* Updates an item-use action, its animation, and its particle effects. */
 /* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
@@ -234,18 +199,21 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     continue;
                 }
                 {
-                    S_801731C8_6 *particle_part;
+                    BarongScaleRampBody *ramp;
+                    SpriteFrameState *particle_sprite;
+                    ObjectPosition *particle_position;
                     s32 color_roll;
                     s16 color_choice;
 
-                    ((S_801731C8_5 *)particle)->unk_22 = 8;
+                    ramp = NODE_BODY(particle);
+                    ramp->count = 8;
                     particle->update_callback = particle_script;
                     register_node(particle, project_sprite_chain);
-                    particle_part = (S_801731C8_6 *)particle->sprite;
-                    particle_part->unk_10 = low_color;
-                    particle_part->unk_14 |= 0xC;
+                    particle_sprite = particle->sprite;
+                    particle_sprite->tpage_abr = low_color;
+                    particle_sprite->flags |= 0xC;
 
-                    particle_part = (S_801731C8_6 *)particle->position;
+                    particle_position = particle->position;
                     {
                         s32 position_roll;
                         s32 position_base;
@@ -253,7 +221,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                         position_roll = rand();
                         position_base = ((u16)motion->x.w.i);
                         position_base -= 0x20;
-                        particle_part->unk_02 = position_base + (position_roll & 0x3F);
+                        particle_position->x.w.i = position_base + (position_roll & 0x3F);
                     }
                     {
                         s32 position_roll;
@@ -262,47 +230,47 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                         position_roll = rand();
                         position_base = ((u16)motion->y.w.i);
                         position_base -= 0x20;
-                        particle_part->unk_06 = position_base + (position_roll & 0x3F);
+                        particle_position->y.w.i = position_base + (position_roll & 0x3F);
                     }
-                    particle_part->unk_08.at02.v =
+                    particle_position->z.w.i =
                         ((u16)motion->z.w.i) - (rand() & 0x1F) - 0x30;
 
-                    particle_part = (S_801731C8_6 *)particle->sprite;
+                    particle_sprite = particle->sprite;
                     {
                         s32 initial_color;
 
-                        particle_part->unk_1E = 0x200;
-                        particle_part->unk_1C = 0x200;
+                        particle_sprite->scale_y = 0x200;
+                        particle_sprite->scale_x = 0x200;
                         initial_color = 0x80;
-                        particle_part->unk_0E = initial_color;
-                        particle_part->unk_0D = initial_color;
-                        particle_part->unk_0C = initial_color;
+                        particle_sprite->color.c.b = initial_color;
+                        particle_sprite->color.c.g = initial_color;
+                        particle_sprite->color.c.r = initial_color;
                     }
-                    *(LocalPacket *)((u8 *)particle + 0x40) = barong_item_use_particle_sprite_source;
-                    particle_part->unk_08.at00.v = (u8 *)particle + 0x40;
+                    ramp->sprite_source = barong_item_use_particle_sprite_source;
+                    particle_sprite->source = &ramp->sprite_source;
 
                     color_roll = rand() & 3;
                     color_choice = color_roll;
                     if (color_choice == 0) {
                         continue;
                     }
-                    particle_part->unk_12 = color_roll + 0x7DC6;
-                    particle_part->unk_14 |= 0x100;
+                    particle_sprite->clut = color_roll + 0x7DC6;
+                    particle_sprite->flags |= 0x100;
                     switch (color_choice) {
                     case 1:
-                        particle_part->unk_0C = high_color;
-                        particle_part->unk_0E = low_color;
-                        particle_part->unk_0D = low_color;
+                        particle_sprite->color.c.r = high_color;
+                        particle_sprite->color.c.b = low_color;
+                        particle_sprite->color.c.g = low_color;
                         break;
                     case 2:
-                        particle_part->unk_0E = high_color;
-                        particle_part->unk_0C = low_color;
-                        particle_part->unk_0D = low_color;
+                        particle_sprite->color.c.b = high_color;
+                        particle_sprite->color.c.r = low_color;
+                        particle_sprite->color.c.g = low_color;
                         break;
                     case 3:
-                        particle_part->unk_0D = high_color;
-                        particle_part->unk_0E = low_color;
-                        particle_part->unk_0C = low_color;
+                        particle_sprite->color.c.g = high_color;
+                        particle_sprite->color.c.b = low_color;
+                        particle_sprite->color.c.r = low_color;
                         break;
                     }
                 }
@@ -330,7 +298,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            if (*(u8 * *)&sprite->frameTable != barong_direction_frames) {
+            if (sprite->frameTable != barong_direction_frames) {
                 u8 *animations;
                 s32 direction;
 

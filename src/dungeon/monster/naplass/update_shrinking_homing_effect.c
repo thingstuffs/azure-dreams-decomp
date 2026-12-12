@@ -7,48 +7,30 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/naplass.h"
 
-typedef struct S_80F606C0_0 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x36];
-    u16 unk_48;
-    u8 pad_4A[0x2];
-    s16 unk_4C;
-} S_80F606C0_0;   /* arg0 in update_shrinking_homing_effect */
-
-typedef struct S_80F606C0_1 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-} S_80F606C0_1;   /* arg1 in update_shrinking_homing_effect */
-
 /* Moves the effect toward its target, shrinks it, and marks completion after the countdown. */
-void update_shrinking_homing_effect(void *effect_arg, S_80F606C0_1 *position, SpriteFrameState *transform) {
-    S_80F606C0_0 *effect = effect_arg;
+void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *transform) {
     s16 phase;
     s32 x_delta;
     u16 scale;
     u16 frames_left;
 
-    x_delta = effect->unk_0C - position->unk_00.w.i;
-    position->unk_00.v = (s32) (position->unk_00.v + ((x_delta / 4) << 0x10));
-    position->unk_04.v = (s32) (position->unk_04.v + (((s32) (effect->unk_0E
-        - position->unk_04.w.i) / 4) << 0x10));
-    position->unk_08.v = (s32) (position->unk_08.v + (((s32) (effect->unk_10
-        - position->unk_08.w.i) / 4) << 0x10));
+    x_delta = effect->target_x - position->x.w.i;
+    position->x.v = (s32) (position->x.v + ((x_delta / 4) << 0x10));
+    position->y.v = (s32) (position->y.v + (((s32) (effect->target_y
+        - position->y.w.i) / 4) << 0x10));
+    position->z.v = (s32) (position->z.v + (((s32) (effect->target_z
+        - position->z.w.i) / 4) << 0x10));
     advance_sprite_animation_and_textures(transform);
-    phase = effect->unk_4C;
+    phase = effect->phase;
     switch (phase) {                              /* irregular */
     case 0:
         scale = transform->scale_y - 0x80;
         transform->scale_y = scale;
         transform->scale_x = scale;
-        frames_left = effect->unk_48 - 1;
-        effect->unk_48 = frames_left;
+        frames_left = effect->frames_left - 1;
+        effect->frames_left = frames_left;
         if ((frames_left << 0x10) <= 0) {
-            effect->unk_4C = (s16) ((u16) effect->unk_4C + 1);
+            effect->phase = (s16) ((u16) effect->phase + 1);
             return;
         }
         return;

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
@@ -35,7 +36,11 @@ void attempt_actor_directional_action(ActorRecord *action_state, ObjectPosition 
 void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 void *create_directional_target_object(ActorRecord *emitter, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion, SpriteFrameState *render_source);
+ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_context);
+ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, ObjectPosition *initial_data, SpriteFrameState *render_ref);
+ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source);
+ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx, SpriteFrameState *anim, ActorRecord *entity);
 

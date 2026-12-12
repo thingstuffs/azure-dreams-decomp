@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7F43F800_P06_H
 #define DUNGEON_OVL_7F43F800_P06_H
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -16,43 +17,24 @@
 #include "engine/node.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "engine/graphics.h"
-struct ObjectNodeHeader;
 
+#include "dungeon/monster/noise/attack_particle.h"
 
+typedef struct NoiseAttackSteps {
+    Resource10DirectionOffset entries[8];
+} __attribute__((packed)) NoiseAttackSteps;
 
-typedef struct T_80172FFC_S_80172FFC_4 {
-    u8 pad_00[0x94];
-    u16 unk_94;
-    s16 unk_96;
-    u8 pad_98[0x6];
-    s16 unk_9E;
-    u8 pad_A0[0x8];
-    void * unk_A8;
-    u8 pad_AC[0x8];
-    s32 unk_B4;
-} T_80172FFC_S_80172FFC_4;   /* temp_s2 in func_80172FFC */
-
-
-typedef struct T_80172FFC_S_80172FFC_10 {
-    s16 unk_00;
-    u16 unk_02;
-} T_80172FFC_S_80172FFC_10;
-
-typedef struct {
-    u8 bytes[32];
-} __attribute__((packed)) Packed32;
-
-typedef struct {
-    long long out18;
-    Packed32 copy;
-} T_80172FFC_WorkMid;
-
+typedef struct NoiseProjectionWork {
+    s32 screen_xy;
+    s32 pad_04;
+    NoiseAttackSteps steps;
+} NoiseProjectionWork;
 
 extern s32 resolve_record_orientation_or_fallback();
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
-extern Packed32 noise_attack_direction_steps;
+extern NoiseAttackSteps noise_attack_direction_steps;
 extern u8 noise_frame_set_1[];
 extern u8 noise_particle_frames;
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

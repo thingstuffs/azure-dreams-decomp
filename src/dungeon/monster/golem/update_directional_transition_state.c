@@ -8,7 +8,6 @@
 #include "dungeon/monster/golem_frames.h"
 
 
-extern u8 golem_action_continuation_address[];
 extern u8 golem_direction_frames[];
 
 /* Updates directional animation and entity state when the transition flags allow. */
@@ -43,7 +42,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
             select_sprite_entry(sprite,
                 golem_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +
                     actor->facing + 0x100) >> 9) & 7], 0);
-            entity->unk_8C.address = golem_action_continuation_address;
+            entity->unk_8C.handler = golem_action_continuation_address;
             entity->unk_A4.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }

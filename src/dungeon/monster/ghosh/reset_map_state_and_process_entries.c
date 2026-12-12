@@ -9,19 +9,6 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
-typedef struct {
-    u8 pad_00[0x2A];
-    u16 field_2A;
-} MapDataFieldView_81326794;
-
-typedef struct {
-    u8 pad_00[0x10];
-    u32 field_10;
-} EntryFieldView_81326794;
-
-
 extern s8 spell_effect_selector_cache;
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
@@ -32,8 +19,8 @@ void reset_map_state_and_process_entries(void) {
     u16 lookup_key;
     SpriteFrameState *map_object;
     ObjectNodeHeader *active_object;
-    MapDataFieldView_81326794 *map_data;
-    u8 *entry;
+    ActorRecord *map_data;
+    ObjectNodeHeader *entry;
     GameState *sys_work;
 
     entry_slot = 0;
@@ -56,19 +43,18 @@ void reset_map_state_and_process_entries(void) {
     map_data = NODE_BODY(active_object);
     coord_result = get_rounded_facing_and_rounding_flag(map_object->tile_x, map_object->tile_y,
                            reference_tile_object.tile_x, reference_tile_object.tile_y, &coord_aux);
-    map_data->field_2A = coord_result;
+    map_data->facing = coord_result;
     ghosh_script_repeat_count = 0;
     ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
-        ActorRecord *actor = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
+        ActorRecord *actor = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
 
         if (actor != 0) {
             clear_actor_action_markers(actor);
             unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot]);
-            entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
-            entry -= 0x20;
-            ((EntryFieldView_81326794 *)entry)->field_10 |= 0x80000000;
+            entry = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot]);
+            *(u32 *)&entry->update_callback |= 0x80000000;
         }
     }
 

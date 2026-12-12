@@ -15,31 +15,6 @@
 #include "dungeon/monster/garuda.h"
 #include "dungeon/monster/garuda_frames.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
-
-/* Sparse views for fields not covered by the existing record types. */
-
-/* Garuda keeps its partner's body pointer in the four bytes at ActorRecord +0xA8 (over unk_A8 and unk_AA). */
-typedef struct GarudaPartnerLinkView {
-    u8 pad_00[0xA8];
-    void *unk_A8;
-} GarudaPartnerLinkView;
-typedef struct S_func_81008664_5 {
-    s32 unk_00;
-    s32 unk_04;
-    Fixed1616 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_func_81008664_5;
-typedef struct S_func_81008664_9 {
-    u8 unk_00;
-} S_func_81008664_9;
-typedef struct S_func_81008664_10 {
-    s16 unk_00;
-} S_func_81008664_10;
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -47,8 +22,8 @@ typedef struct S_func_81008664_10 {
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 /* Relocates Garuda and its partner to adjacent tiles of equal height, restores occupancy, and spends MP. */
-void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    u8 **direction_slot;
+void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+    void **direction_slot;
     ObjectPosition *partner_motion;
     s16 saved_x;
     s16 saved_y;
@@ -90,7 +65,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     void *reset_entity;
     void *finish_entity;
     u32 saved_handler;
-    s32 *next_handler;
+    ActorActionHandler next_handler;
     u32 active_count;
     u32 height_value;
     u32 height_offset;
@@ -102,7 +77,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     u8 *anim_table2;
     u8 *anim_table3;
     u32 launch_anim;
-    u32 fall_anim;
+    u16 fall_anim;
     u32 rise_anim;
     u32 idle_anim;
     s16 *angle_or_count;
@@ -111,7 +86,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     ActorRecord *partner;
     ActorRecord *partner_actor;
 
-    partner = (ActorRecord *)((GarudaPartnerLinkView *)actor)->unk_A8;
+    partner = ((GarudaPartnerLinkView *)actor)->partner;
     state = actor->action_phase;
     partner_actor = partner;
     partner_motion = NODE_HEADER(partner)->position;
@@ -186,22 +161,21 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         launch_duration = 0xC;
         x_velocity <<= 0x16;
         x_velocity = x_velocity / launch_duration;
-        motion->unk_0C = x_velocity;
+        motion->velocity_x.v = x_velocity;
         y_step_table = dir_step_y;
         y_step_ptr = step_offset + y_step_table;
         y_velocity = *y_step_ptr;
         y_velocity <<= 0x16;
         y_velocity = y_velocity / actor->action_timer;
-        motion->unk_14 = 0;
-        motion->unk_10 = y_velocity;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = y_velocity;
         partner->flags1C = (s32) (partner->flags1C & 0xFFFBFFFF);
         partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags | 0xC);
         anim_table0 = D_801748F0;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table0;
         launch_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
-        launch_anim = launch_anim + (u32) anim_table0;
-        select_sprite_entry(sprite, ((S_func_81008664_9 *) launch_anim)->unk_00, 0);
+        select_sprite_entry(sprite, anim_table0[launch_anim], 0);
         actor->action_phase = (u8) (actor->action_phase + 1);
     case 1:
         launch_ticks = actor->action_timer - 1;
@@ -210,7 +184,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             height_offset = entity_height_offsets[partner->species];
             height_value = partner_motion->z.w.i;
             entity_height = (entity->ground_height);
-            motion->unk_14 = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
+            motion->velocity_z.v = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
                 << 0x10) / launch_ticks);
             partner_actor->height_offset.parts.high = partner_actor->height_offset.parts.high + partner->ground_height;
             partner->ground_height = 0U;
@@ -218,9 +192,9 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         if (actor->action_timer > 0) {
             return;
         }
-        motion->unk_10 = 0;
-        motion->unk_0C = 0;
-        motion->unk_14 = -0x40000;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_z.v = -0x40000;
         play_sound_if_enabled(0x802);
         {
             fall_anim = 0x10;
@@ -230,14 +204,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
         fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
-        fall_anim = fall_anim + (u32) anim_table1;
-        select_sprite_entry(sprite, ((S_func_81008664_9 *) fall_anim)->unk_00, 0);
+        select_sprite_entry(sprite, anim_table1[fall_anim], 0);
         actor->action_phase = actor->action_phase + 1;
         return;
     case 2:
-        motion->unk_14 = (s32) (motion->unk_14 + 0xFFFE0000);
+        motion->velocity_z.v = (s32) (motion->velocity_z.v + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->species];
-        partner_actor->height_offset.parts.high = (motion->unk_08.w.i + height_adjust) - 0x10;
+        partner_actor->height_offset.parts.high = (motion->z.w.i + height_adjust) - 0x10;
         fall_ticks = actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -278,13 +251,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             sprite->tile_x = partner_sprite->tile_x + dir_step_x[direction];
             sprite->tile_y = partner_sprite->tile_y + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                motion->unk_08.w.i - 0x80);
+                motion->z.w.i - 0x80);
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->tile_x << 6) | 0x20, (partner_sprite->tile_y << 6) | 0x20,
-                motion->unk_08.w.i - 0x80);
+                motion->z.w.i - 0x80);
             partner->ground_height = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
@@ -297,23 +270,22 @@ place_actors:
         world_coord = partner_sprite->tile_x;
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
         partner_motion->x.v = world_coord;
-        motion->unk_00 = world_coord;
+        motion->x.v = world_coord;
         world_coord = partner_sprite->tile_y;
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
         partner_motion->y.v = world_coord;
-        motion->unk_04 = world_coord;
-        motion->unk_08.v = (s32) (((s16) partner->ground_height - 0x100) << 0x10);
+        motion->y.v = world_coord;
+        motion->z.v = (s32) (((s16) partner->ground_height - 0x100) << 0x10);
         partner_actor->height_offset.value = (s32) actor->height_offset.value;
         actor->action_timer = 8;
-        motion->unk_14 = (s32) ((s32) ((entity->ground_height << 0x10)
-            - motion->unk_08.v) / actor->action_timer);
+        motion->velocity_z.v = (s32) ((s32) ((entity->ground_height << 0x10)
+            - motion->z.v) / actor->action_timer);
         anim_table2 = D_801748F8;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
-        direction_slot = &*(u8 **)&sprite->frameTable;
+        direction_slot = &sprite->frameTable;
         *direction_slot = anim_table2;
         rise_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
-        rise_anim = rise_anim + (u32) anim_table2;
-        select_sprite_entry(sprite, ((S_func_81008664_9 *) rise_anim)->unk_00, 0);
+        select_sprite_entry(sprite, anim_table2[rise_anim], 0);
         refresh_actor_proximity_state(entity);
         refresh_actor_proximity_state(partner);
         actor->action_phase = actor->action_phase + 1;
@@ -348,15 +320,15 @@ place_actors:
             s32 return_step_offset;
 
             angle_or_duration = entity->facing;
-            motion->unk_14 = 0;
+            motion->velocity_z.v = 0;
             actor->action_timer = 8;
             direction = angle_or_duration >> 8;
             return_step_offset = direction & 0xE;
             angle_or_duration = 8;
-            motion->unk_0C = -(((S_func_81008664_10 *)((u8 *)dir_step_x + return_step_offset))->unk_00 << 0x16) / angle_or_duration;
-            motion->unk_10 = -(((S_func_81008664_10 *)((u8 *)dir_step_y + return_step_offset))->unk_00 << 0x16) / actor->action_timer;
+            motion->velocity_x.v = -(*(s16 *)((u8 *)dir_step_x + return_step_offset) << 0x16) / angle_or_duration;
+            motion->velocity_y.v = -(*(s16 *)((u8 *)dir_step_y + return_step_offset) << 0x16) / actor->action_timer;
             partner_motion->velocity_z.v = 0;
-            motion->unk_14 = 0;
+            motion->velocity_z.v = 0;
             actor->action_phase = actor->action_phase + 1;
             return;
         }
@@ -370,18 +342,18 @@ place_actors:
         }
         final_x = sprite->tile_x;
         final_x = ((final_x << 6) + 0x20) << 0x10;
-        motion->unk_00 = final_x;
+        motion->x.v = final_x;
         final_y = sprite->tile_y;
         reset_entity = entity;
-        motion->unk_10 = 0;
-        motion->unk_0C = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         final_y = ((final_y << 6) + 0x20) << 0x10;
-        motion->unk_04 = final_y;
+        motion->y.v = final_y;
         saved_handler = actor->unk_AC.value;
         partner_actor->unk_8C.word = saved_handler;
         spend_actor_mp(reset_entity, 0x100);
         next_handler = &update_creature_animation_action;
-        actor->unk_8C.word_ptr = next_handler;
+        actor->unk_8C.handler = next_handler;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         finish_entity = entity;
         active_count -= 1;
@@ -427,8 +399,7 @@ place_actors:
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table3;
         idle_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
-        idle_anim = idle_anim + (u32) anim_table3;
-        select_sprite_entry(sprite, ((S_func_81008664_9 *) idle_anim)->unk_00, 0);
+        select_sprite_entry(sprite, anim_table3[idle_anim], 0);
         entity->pending_turn_updates = 0;
         entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
         actor->action_phase = actor->action_phase + 1;

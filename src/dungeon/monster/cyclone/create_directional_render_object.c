@@ -9,28 +9,19 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/globals.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
 #ifndef NULL
 #define NULL 0
 #endif
 
-
-
-typedef struct {
-    s32 words[6];
-} Copy24;
-
-
 /* Allocate and initialize an object with source direction, render properties, and copied data. */
-void *create_directional_render_object(ActorRecord *direction_src, Copy24 *initial_data, SpriteFrameState *render_ref) {
+ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, ObjectPosition *initial_data, SpriteFrameState *render_ref) {
     SpriteFrameState *render_data;
     DirectionalRenderObjectBody *object_state;
     ObjectNodeHeader *object;
     ObjectPosition *data_dst;
     u16 render_attr;
     ActorRecord *direction_ref = direction_src;
-    Copy24 *data_src = initial_data;
+    ObjectPosition *data_src = initial_data;
 
     object = allocate_flagged_object_node(0x312);
     if (object != NULL) {
@@ -54,7 +45,7 @@ void *create_directional_render_object(ActorRecord *direction_src, Copy24 *initi
                 7],
             0);
         data_dst = object->position;
-        *(Copy24 *)data_dst = *data_src;
+        *data_dst = *data_src;
         return object;
     }
     return NULL;

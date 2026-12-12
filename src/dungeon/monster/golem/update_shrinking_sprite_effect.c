@@ -15,7 +15,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height();
 
-extern u8 golem_action_continuation_address;
 #include "dungeon/monster/golem.h"
 
    /* monster in update_golem_motion_and_facing */
@@ -39,7 +38,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     if (g_dungeon_status.flags & 0x2000) {
         ActorActionHandler early_callback = body->unk_8C.handler;
 
-        if (early_callback == (ActorActionHandler)&golem_action_continuation_address) {
+        if (early_callback == golem_action_continuation_address) {
             early_callback(body, motion, sprite, body);
         } else {
             body->movement_queue_state &= 0x7F;
@@ -60,7 +59,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         direction_copy = direction;
 
         if (body->sprite_direction != direction_index) {
-            u8 *tile_map = *(unsigned char **)&sprite->frameTable;
+            u8 *tile_map = sprite->frameTable;
 
             if (tile_map != 0) {
                 select_indirect_table_entry(sprite, tile_map[direction_index],

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/stale_bank_imports.h"
 #include "dungeon/data.h"
@@ -7,19 +8,6 @@
 #include "engine/scene.h"
 #include "shared/object_node.h"
 
-
-typedef struct S_8127B000_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_8127B000_5;   /* copy in sync_old_beldo_part_to_owner */
-
-
-
 /* Copies part state and applies smoothed position offsets and phase-dependent shading. */
 void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_transform, SpriteFrameState *target_part)
 {
@@ -27,7 +15,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     SpriteFrameState *render_part = target_part;
     ObjectNodeHeader *owner;
     SpriteFrameState *owner_part;
-    S_8127B000_5 *part_transform;
+    SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
@@ -58,11 +46,11 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         root->previous_offset_z = offset.vz;
     }
 
-    part_transform = render_part->source;
+    command = render_part->source;
     render_part->scale_x = owner_part->scale_x;
     render_part->scale_y = owner_part->scale_y;
     render_part->flags = owner_part->flags;
-    part_transform->unk_01 &= 0xFE;
+    command->code &= 0xFE;
 
     if (root->offset_id == 1) {
         phase = owner_part->frame_index;
@@ -116,5 +104,4 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         beldo_old_transition_flags[0] |= 0x8000;
     }
 }
-
 

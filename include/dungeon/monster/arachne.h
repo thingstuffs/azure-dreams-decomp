@@ -10,6 +10,8 @@ struct ActorRecord;
 struct SpriteFrameState;
 struct ObjectPosition;
 #include "common.h"
+#include "sdk/libgte.h"
+#include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/actor.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -52,31 +54,11 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef struct {
-    u8 bytes[8];
-} R12_80173FDC_Header8;
-typedef struct {
-    s16 x;
-    u16 y;
-    s16 z;
-    s16 pad;
-} R12_80173FDC_GridPoint;
-typedef struct {
-    R12_80173FDC_GridPoint *points0;
-    R12_80173FDC_GridPoint *points1;
-    s16 value;
-    s16 zero;
-    s16 angle;
-    s16 pad0E;
-    R12_80173FDC_Header8 header;
-    s16 count;
-    s16 one;
-    s32 pad1C;
-} R12_80173FDC_WorkDesc;
-typedef struct {
-    R12_80173FDC_WorkDesc desc;
-    R12_80173FDC_GridPoint points[8][8];
-} R12_80173FDC_Frame;
+typedef struct ArachneGridFrame {
+    VertexTransformRequest transform;
+    s32 pad_1C;
+    SVECTOR points[8][8];
+} ArachneGridFrame;
 typedef struct {
     u32 tag;
     u32 color0;
@@ -85,15 +67,7 @@ typedef struct {
     u32 xy1;
 } R12_80173FDC_LineG2;
 typedef struct ArachneActionEffectBody {
-    union {
-        R12_80173FDC_Header8 header;
-        struct {
-            u16 x;
-            u16 y;
-            u16 z;
-            u8 pad_06[0x2];
-        } values;
-    } origin;
+    SVECTOR origin;
     union { s32 s32; u32 u32; u8 u8; } color;
     s16 dim_phase;
     s16 expand_ticks_left;
@@ -102,28 +76,30 @@ typedef struct ArachneActionEffectBody {
 } ArachneActionEffectBody;
 /* Body of a line-segment node of the wireframe sphere: its creator sets the two countdown halfwords and the
  * segment endpoints, the node update counts the first halfword down, and the draw callback reads the endpoints. */
+typedef struct ArachneVertex {
+    s16 x;
+    s16 y;
+    s16 z;
+} ArachneVertex;
+
 typedef struct ArachneLineSegmentBody {
     u8 pad_00[0x1A];
     u16 ticks;
     s16 unk_1C;
     u8 pad_1E[0x46];
-    u16 unk_64;
-    u16 unk_66;
-    u16 unk_68;
-    u16 unk_6A;
-    u16 unk_6C;
-    u16 unk_6E;
+    ArachneVertex first;
+    ArachneVertex second;
 } ArachneLineSegmentBody;
-typedef struct R12_80174618_S_80174618_5 {
-    u8 pad_00[0x3]; s8 unk_03;
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   
-} R12_80174618_S_80174618_5;
-typedef struct {
-} R12_80174618_EMPTY_ARG;
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} R12_80174618_P_TAG;
+
+/* A line reserves a tag and three command words. RotAverage4 writes
+ * both projected endpoint pairs into the final two words. */
+typedef struct ArachneFlatLinePacket {
+    GpuLinkTag tag;
+    SpriteColor color;
+    s32 start_xy;
+    s32 end_xy;
+} ArachneFlatLinePacket;
+
 /* The sphere creator initializes the countdown and opening angle before installing the wireframe update. */
 typedef struct WireframeSphereBody {
     u8 pad_00[6];
@@ -132,25 +108,6 @@ typedef struct WireframeSphereBody {
     s16 source_timer;
     u16 angular_progress;
 } WireframeSphereBody;
-typedef struct R12_801749EC_S_801749EC_2_pre {
-    u16 unk_00;
-} R12_801749EC_S_801749EC_2_pre;
-typedef struct R12_801749EC_S_801749EC_2 {
-    s16 unk_00;
-} R12_801749EC_S_801749EC_2;
-
-typedef struct R12_801749EC_S_801749EC_4 {
-    s16 unk_00;
-    u16 unk_02;
-} R12_801749EC_S_801749EC_4;
-
-/* One vertex of the sphere builder's s16 vertex array, read by byte offset from the array base. */
-typedef struct ArachneVertexView {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} ArachneVertexView;
-
 typedef struct R12_80175470_S_80175470_0 {
     u8 pad_00[0xA8];
     void * unk_A8;
@@ -192,20 +149,9 @@ s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-s32 rsin(s32);
-s32 rcos(s32);
 void func_80065770();
 s32 ratan2(s32, s32);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
-struct MATRIX *CompMatrix(void *, void *, void *);
-void PushMatrix(void);
-#include "sdk/libgte_matrix.h"
-struct MATRIX *ReadRotMatrix(void *);
-struct MATRIX *ScaleMatrix(void *, void *);
-void SetRotMatrix(void *);
-void SetTransMatrix(void *);
-s32 RotAverage4();
-struct MATRIX *RotMatrix(void *, void *);
 void unlink_node(ObjectNodeHeader *);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
@@ -227,7 +173,7 @@ extern s16 arachne_sprite_vertex_y_offset;
 extern void *arachne_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 arachne_image_commands[];
+extern u32 arachne_image_commands[];
 extern s32 arachne_transition_effect_offsets[];
 extern u8 arachne_image_load_done[];
 extern u8 arachne_effect_load_done[];

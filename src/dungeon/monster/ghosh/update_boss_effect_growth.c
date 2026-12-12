@@ -1,3 +1,4 @@
+#include "records/Rec_D_80080000.h"
 #include "common.h"
 #include "dungeon/monster/ghosh/tracked_fade.h"
 #include "shared/object_node.h"
@@ -7,21 +8,10 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-
-
-
-
 typedef struct S_80172874_4 {
     u8 pad_00[0x4CE0];
     s32 unk_4CE0;
 } S_80172874_4;   /* flag_base in update_boss_effect_growth */
-
-
-typedef struct S_80172874_7 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80172874_7;   /* global_base in update_boss_effect_growth */
-
 
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
 void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform)
@@ -96,10 +86,10 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
         transform->color.c.g = shrink_scale;
         transform->color.c.b = shrink_scale;
         if ((s16)base->phase_ticks <= 0) {
-            s32 *global_base;
-            global_base = (s32 *)0x80080000;
+            Rec_D_80080000 *global_base;
+            global_base = (Rec_D_80080000 *)0x80080000;
             NODE_HEADER(base)->flags |= 0x8000;
-            ((S_80172874_7 *)global_base)->unk_14A0 |= 0x8000;
+            global_base->unk_14A0 |= 0x8000;
         }
 
         return;

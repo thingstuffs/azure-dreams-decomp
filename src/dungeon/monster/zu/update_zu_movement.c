@@ -198,8 +198,9 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
         facing = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
         state_or_facing = facing;
         if (entity->sprite_direction != state_or_facing) {
+            u8 *facing_frames = sprite_arg->frameTable;
             select_indirect_table_entry(sprite_arg,
-                ((u8 *)sprite_arg->frameTable)[state_or_facing],
+                facing_frames[state_or_facing],
                 sprite_arg->frame_index);
             entity->sprite_direction = facing;
         }
@@ -714,7 +715,7 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
-                u8 *turn_data;
+                u16 *turn_data;
                 {
                     SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
@@ -732,15 +733,15 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                     return;
                 }
 
-                turn_data = (u8 *)&move_data->action_state_flags;
+                turn_data = &move_data->action_state_flags;
                 target_angle = (s16)get_rounded_facing_and_rounding_flag(
                     position_data->tile_x, position_data->tile_y,
-                    (s16)target_x, (s16)target_y, (u16 *)turn_data);
+                    (s16)target_x, (s16)target_y, turn_data);
                 actor_data->facing = target_angle;
                 if (check_directional_move_and_terrain(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, (u16 *)turn_data);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, turn_data);
                 }
                 if ((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
@@ -819,8 +820,8 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
 
             actor_data->facing = trial_angle;
             /* remember the cell in the actor's trail of visited cells */
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x74] = position_data->tile_x;
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x7C] = position_data->tile_y;
+            actor_data->path_x[actor_data->movement_queue_state & 0x7F] = position_data->tile_x;
+            actor_data->path_y[actor_data->movement_queue_state & 0x7F] = position_data->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
@@ -959,9 +960,12 @@ void begin_zu_action(ActorRecord *action_state, ObjectPosition *motion_param, Sp
             action_state->action_id = 0x11;
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
-            select_sprite_entry(sprite,
-                          *((u8 *)sprite->frameTable + (((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)),
-                          0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite,
+                              facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                              0);
+            }
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
             action_state->action_state_flags |= 8;
@@ -1111,17 +1115,10 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
     BankEffectFadeBody *particle_motion;
     SpriteFrameState *particle_sprite;
     struct ObjectNodeHeader *particle;
-    u8 *direction_x_table;
-    u8 *direction_y_table;
 
-    index = actor->facing >> 8;
-    setup_value = index & 0xE;
-    direction_x_table = (u8 *)dir_step_x;
-    direction_x_table += setup_value;
-    direction_y_table = (u8 *)dir_step_y;
-    direction_x = *(s16 *)direction_x_table;
-    setup_value = (s32)(direction_y_table + setup_value);
-    direction_y = *(s16 *)setup_value;
+    index = (actor->facing >> 9) & 7;
+    direction_x = dir_step_x[index];
+    direction_y = dir_step_y[index];
     state = body->action_phase;
     body->action_timer = body->action_timer - 1;
 
@@ -1987,7 +1984,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 
         activity_counts = &g_dungeon_status;
         activity_counts->activity_counts.parts.pending_action_count--;
-        (*(void **)((u8 *)sprite + 0x2C)) = zu_frame_set_1;
+        sprite->frameTable = zu_frame_set_1;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_frame_set_1[direction & 7], 0);
         controller->action_phase++;
@@ -1998,7 +1995,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         if (entity->mp != 0) {
             register DungeonGlobalStatus *activity_counts;
 
-            (*(void **)((u8 *)sprite + 0x2C)) = zu_action_direction_frames;
+            sprite->frameTable = zu_action_direction_frames;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
             entity->flags1C |= 0x40000;
@@ -2053,7 +2050,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             return;
         }
 
-        (*(void **)((u8 *)sprite + 0x2C)) = zu_action_direction_frames;
+        sprite->frameTable = zu_action_direction_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
         entity->flags1C |= 0x40000;

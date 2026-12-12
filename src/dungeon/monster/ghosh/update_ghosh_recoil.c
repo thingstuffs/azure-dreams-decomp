@@ -22,7 +22,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s16 next_timer;
     u16 timer_bits;
     s32 facing;
-    s32 anim_addr;
+    u8 *current_frames;
     s32 timer_ending;
     s32 velocity_x;
     s32 velocity_y;
@@ -149,14 +149,14 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
         }
-        anim_addr = *(s32 *)&sprite->frameTable;
-        if (anim_addr == (s32)ghosh_ready_action_frames) {
+        current_frames = sprite->frameTable;
+        if (current_frames == ghosh_ready_action_frames) {
             if (body->unk_B0.parts.phase == 0) {
                 anim_table = ghosh_frame_set_3;
             } else {
                 anim_table = ghosh_frame_set_4;
             }
-            if (anim_addr != (s32)anim_table) {
+            if (current_frames != anim_table) {
                 sprite->frameTable = anim_table;
                 facing = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
                 select_sprite_entry(sprite, *(u8 *)((u32)(((facing + 0x100) >> 9) & 7) + (unsigned long)anim_table), 0);

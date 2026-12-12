@@ -36,27 +36,6 @@ struct ObjectPosition;
 
 typedef s32 R07_80170854_M2C_UNK;
 
-
-
-
-typedef struct R07_80170E54_S_80170E54_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u16 unk_24;
-    u8 unk_26;
-    u8 pad_27[0x5];
-    u8 *unk_2C;
-    u8 pad_30[0x8B];
-    u8 unk_BB;
-} R07_80170E54_S_80170E54_2;
-
-
-
-
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);

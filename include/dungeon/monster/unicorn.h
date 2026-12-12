@@ -23,7 +23,7 @@ extern u8 D_80173F68[];
 extern u8 D_801745D8[];
 extern u8 unicorn_spell_recovery_direction_frames[];
 extern u8 unicorn_spell_cast_direction_frames[];
-extern u8 unicorn_image_commands[];
+extern u32 unicorn_image_commands[];
 extern s32 unicorn_effect_sprite_record_offsets[];
 extern s16 unicorn_sprite_vertex_y_offset[];
 extern void *unicorn_transition_sprite_source[];

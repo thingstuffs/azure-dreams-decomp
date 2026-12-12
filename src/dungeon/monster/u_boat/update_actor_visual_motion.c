@@ -103,8 +103,9 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + base->facing + 0x100) >> 9) & 7;
         state_or_dir = direction;
         if (body->sprite_direction != state_or_dir) {
+            u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
-                (*((*(unsigned char **)&sprite->frameTable) + (state_or_dir))),
+                facing_frames[state_or_dir],
                 sprite->frame_index);
             body->sprite_direction = direction;
         }
@@ -131,7 +132,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
         base->flags1C = normal_flags;
         if (normal_flags & 0x40000) {
             if (!(sprite->flags & 0x40) &&
-                *(unsigned char **)&sprite->frameTable == uboat_default_frames) {
+                sprite->frameTable == uboat_default_frames) {
                 s32 bob_signed;
 
                 bob_step = body->unk_9E++;
@@ -199,7 +200,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
             }
         } else {
             if (!(sprite->flags & 0x40) &&
-                *(unsigned char **)&sprite->frameTable == uboat_default_frames) {
+                sprite->frameTable == uboat_default_frames) {
                 s32 bob_signed;
 
                 bob_step = body->unk_9E++;

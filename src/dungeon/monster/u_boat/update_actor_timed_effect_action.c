@@ -174,7 +174,10 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 saved_angle = action->unk_A4.halves.high;
                 actor->facing = saved_angle;
                 view_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) saved_angle + 0x100) >> 9) & 7;
-                select_indirect_table_entry(sprite, (*(u8 * *)&sprite->frameTable)[view_dir], sprite->frame_index);
+                {
+                    u8 *facing_frames = sprite->frameTable;
+                    select_indirect_table_entry(sprite, facing_frames[view_dir], sprite->frame_index);
+                }
                 action->sprite_direction = view_dir;
             }
             if (action->action_timer < 0x10) {
@@ -207,7 +210,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             actor->flags1C = (actor->flags1C | 0x40000);
             action->action_state_flags = (u16) (action->action_state_flags | 8);
-            if (*(u8 * *)&sprite->frameTable == uboat_default_frames) {
+            if (sprite->frameTable == uboat_default_frames) {
                 return;
             }
             sprite->frameTable = uboat_default_frames;

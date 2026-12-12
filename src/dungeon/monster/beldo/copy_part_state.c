@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -8,32 +9,13 @@
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 
-   /* the 0x2 bytes before root in copy_part_state, addressed as root[-1] */
-
-
-
-   /* out in copy_part_state */
-
-typedef struct S_81257000_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_81257000_5;   /* copy in copy_part_state */
-
-
-
-
 /* Copies part state, applies averaged position offsets, and updates phase-based shading. */
 void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg)
 {
     SVECTOR pos_offset;
     SpriteFrameState *dst_part= dst_part_arg;
     ObjectNodeHeader *owner;
-    S_81257000_5 *part_data;
+    SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     SpriteFrameState *owner_sprite;
@@ -65,11 +47,11 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
         root->previous_offset_z = pos_offset.vz;
     }
 
-    part_data = dst_part->source;
+    command = dst_part->source;
     dst_part->scale_x = owner_sprite->scale_x;
     dst_part->scale_y = owner_sprite->scale_y;
     dst_part->flags = owner_sprite->flags;
-    part_data->unk_01 &= 0xFE;
+    command->code &= 0xFE;
 
     if (root->offset_id == 1) {
         phase = owner_sprite->frame_index;

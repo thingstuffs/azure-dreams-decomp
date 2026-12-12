@@ -6,7 +6,6 @@ struct ActorRecord;
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_moving_views.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/object_node.h"
@@ -57,7 +56,7 @@ typedef struct TimedActorVisualEffectBody {
     u8 pad_A0[0x2];
     s16 use_linked_position;
     u8 pad_A4[0x4];
-    void *reference_position;
+    ObjectPosition *reference_position;
 } TimedActorVisualEffectBody;
 void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context, SpriteFrameState *tile_in, ActorRecord *actor_in);
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_data, s16 position_index);
@@ -90,7 +89,7 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
 
 void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 
-void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, Rec_D_80082E80 *spawn_data);
+ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, ActorRecord *spawn_data);
 
 void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update_context_in, SpriteFrameState *map_object, ActorRecord *actor_data);
 void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *out_render);

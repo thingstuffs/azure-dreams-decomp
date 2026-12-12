@@ -2,11 +2,16 @@
 #define DUNGEON_MONSTER_BLUME_H
 
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
+#include "shared/sprite_part_command.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
+/* Eight interleaved particle velocity adjustments selected by facing. */
+extern const u32 blume_slot_g_direction_steps[8];
+
 extern u8 blume_direction_frames[];
 extern u8 blume_direction_frames_2[];
 
@@ -70,7 +75,7 @@ void resume_blume_actions_after_terrain_interpolation(ActorRecord *actor, Object
 extern u8 blume_hop_direction_frames[];
 extern u8 blume_landing_direction_frames[];
 extern u8 blume_particle_frames[];
-extern u8 blume_spell_effect_commands[12];
+extern SpritePartTexture blume_spell_effect_commands;
 extern u8 blume_strike_direction_frames[];
 extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];

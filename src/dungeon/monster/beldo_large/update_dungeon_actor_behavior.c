@@ -8,13 +8,7 @@
 #include "dungeon/monster/beldo_large.h"
 #include "shared/tile_object.h"
 #include "sdk/libc.h"
-
-typedef struct {
-    u8 bytes[8];
-} Copy8 __attribute__((packed));
-
-
-
+#include "sdk/libgpu.h"
 
 extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset_x,
@@ -22,15 +16,16 @@ extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset
 extern void create_damped_directional_projectile(); /* Unprototyped: the call passes x and y at full width; the definition's s16 parameters would narrow them here */
 
 
-extern Copy8 beldo_burst_sprite_clip_rect;
+extern RECT beldo_burst_sprite_clip_rect;
 
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
  * gray, and ends the action. */
 void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
     ActorRecord *beldo;
-    u16 blit_data[8];
-    u8 *burst_context;
+    s16 center[4];
+    RECT clip;
+    ObjectNodeHeader *burst_context;
     ActorRecord *render_state;
     SpriteFrameState *particle;
     s32 timer_snapshot;
@@ -56,10 +51,10 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
     u32 flag_mask;
     s32 enabled;
 
-    *(Copy8 *)&blit_data[4] = beldo_burst_sprite_clip_rect;
-    burst_context = ((u8 *)(&scene_object_list_anchor));
+    clip = beldo_burst_sprite_clip_rect;
+    burst_context = &scene_object_list_anchor;
     state = effect->phase;
-    render_state = NODE_BODY(&scene_object_list_anchor);
+    render_state = NODE_BODY(burst_context);
     enabled = 1;
 
     switch (state) {
@@ -78,9 +73,9 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
     case 1:
         effect->ticks++;
         if (effect->ticks == 6) {
-            blit_data[0] = blit_data[4] + ((s16)blit_data[6] >> 1);
-            blit_data[1] = blit_data[5] + 0x30;
-            draw_transformed_sprite_with_clip_rect(primary_actor_record, &blit_data[4], blit_data, 1, state);
+            center[0] = clip.x + (clip.w >> 1);
+            center[1] = clip.y + 0x30;
+            draw_transformed_sprite_with_clip_rect(primary_actor_record, &clip, center, 1, state);
         }
         if (effect->ticks >= 7) {
             if ((effect->ticks & 3) == 3) {
@@ -148,7 +143,7 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
                 late_count--;
                 late_x = (s16)((rand() & 0x3F) - 0x20);
                 late_y = (s16)((rand() & 0x3F) - 0x20);
-                create_damped_directional_projectile(((u8 *)(&view_reference_entity)), late_x, late_y,
+                create_damped_directional_projectile(&view_reference_entity, late_x, late_y,
                     (s16)(-(rand() & 0x1F) - 0x18));
             } while (late_count > 0);
         }

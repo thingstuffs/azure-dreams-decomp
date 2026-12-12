@@ -154,8 +154,9 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         direction_copy = state_or_direction;
         if (entity->sprite_direction != direction_copy) {
             if (part->frameTable != 0) {
+                u8 *facing_frames = part->frameTable;
                 select_indirect_table_entry(part,
-                              ((u8 *)part->frameTable)[direction_copy],
+                              facing_frames[direction_copy],
                               part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
@@ -444,7 +445,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             object->frameTable = grineut_frame_set_3;
         }
         select_sprite_entry(object,
-            ((R07_80170E54_S_80170E54_2 *)object)->unk_2C[
+            ((u8 *)object->frameTable)[
                 ((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
             0);
     }
@@ -457,7 +458,8 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
     }
 
     {
-        void *created;
+        ObjectNodeHeader *created;
+        ActorRecord *child;
         SpriteFrameState *sub;
         ObjectNodeHeader *effect_node;
         s32 color;
@@ -465,14 +467,14 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         void *base_word;
 
         created = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        ((Rec_func_800A9E70_arg0 *)record)->unk_A0.at00_pv.v = created;
-        object = created;
+        /* The null check reuses the sprite register. */
+        object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0.at00_pv.v = created;
+        effect_node = created;
         if (object == 0) {
             return;
         }
-        register_node(created, project_sprite_chain);
+        register_node(effect_node, project_sprite_chain);
         color = 0x00808080;
-        effect_node = (ObjectNodeHeader *)created;
         effect_node->update_callback = griffon_object_callback;
         effect_node->position->x.w.i =
             ((u16)entity->x.w.i) + offset[0];
@@ -480,9 +482,10 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             ((u16)entity->y.w.i) + offset[1];
         effect_node->position->z.w.i =
             ((u16)entity->z.w.i) + offset[2];
-        sub = ((ObjectNodeHeader *)created)->sprite;
+        sub = effect_node->sprite;
         base = &secondary_sprite;
-        ((R07_80170E54_S_80170E54_2 *)object)->unk_BB = 0;
+        child = NODE_BODY(effect_node);
+        child->action_phase = 0;
         sub->scale_y = 0xC00;
         sub->scale_x = 0xC00;
         sub->color.word = color;
@@ -516,7 +519,7 @@ void advance_grineut_stored_path(ActorRecord *action, ObjectPosition *action_id,
         return;
     }
 
-    if (*(u8 * *)&entity->frameTable != grineut_move_direction_frames) {
+    if (entity->frameTable != grineut_move_direction_frames) {
         entity->frameTable = grineut_move_direction_frames;
         select_sprite_entry(
             entity,(s16)(grineut_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7]),(s16)(0));
@@ -1330,8 +1333,7 @@ copy_existing:
         actor->action_flags &= 0x7FFF;
         return;
     case 1:
-        item = (u8 *)(s32)get_cd_command_queue_depth();
-        if (item) {
+        if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= 0x800;
             return;
         }
@@ -1609,12 +1611,14 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
             } else if (anim_table == grineut_frame_set_2) {
                 sprite->frameTable = grineut_alt_direction_frames;
             }
-            select_sprite_entry(
-                sprite,(u8)(((u8 *)sprite->frameTable)
-                    [((g_game_work.view.camera_rotation.parts.viewAngle
-                       + actor->facing + 0x100)
-                      >> 9) & 7]),
-                0);
+            {
+                u8 *facing_frames = sprite->frameTable;
+                select_sprite_entry(
+                    sprite, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                           + actor->facing + 0x100)
+                          >> 9) & 7],
+                    0);
+            }
         }
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {

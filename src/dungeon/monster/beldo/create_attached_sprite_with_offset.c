@@ -11,17 +11,13 @@
 #include "dungeon/data.h"
 #include "engine/scene.h"
 
-
-
-   /* arg1 in create_attached_sprite_with_offset */
-
-
+/* The sprite copy advances four words at a time. Both end pointers reach register_node. */
 typedef struct {
     s32 a;
     s32 b;
     s32 c;
     s32 d;
-} Copy4;
+} SpriteCopyChunk;
 
 extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 extern s32 register_node();
@@ -36,8 +32,8 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
     SpriteFrameState *sprite;
     AttachedSpriteWithOffsetBody *object_data;
     ObjectNodeHeader *object;
-    void *copy_dst;
-    void *copy_src;
+    SpriteCopyChunk *copy_dst;
+    SpriteCopyChunk *copy_src;
 
     saved_offset_id = offset_id;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -47,15 +43,15 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         object_data->offset_id = offset_id;
         object_data->owner = NODE_HEADER(owner_data);
         object_data->unk_94 = owner_data->facing;
-        copy_src = sprite_template;
+        copy_src = (SpriteCopyChunk *)sprite_template;
         object_data->facing = owner_data->facing;
         sprite = object->sprite;
-        copy_dst = sprite;
+        copy_dst = (SpriteCopyChunk *)sprite;
         do {
-            *(Copy4 *)copy_dst = *(Copy4 *)copy_src;
-            copy_src += 0x10;
-            copy_dst += 0x10;
-        } while (copy_src != (void *)sprite_template + sizeof(*sprite_template));
+            *copy_dst = *copy_src;
+            copy_src++;
+            copy_dst++;
+        } while (copy_src != (SpriteCopyChunk *)(sprite_template + 1));
         register_node(object, project_sprite_chain, copy_dst, copy_src);
         sprite->frameTable = beldo_frame_set_3;
         select_sprite_entry(sprite, *(beldo_frame_set_3 + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle

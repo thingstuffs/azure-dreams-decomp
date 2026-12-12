@@ -5,8 +5,19 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+/* The move action installs the homing callback at 0x80173EC0 on these particles. */
+typedef struct NaplassHomingParticleBody {
+    u8 pad_00[0xC];
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+    u8 pad_12[0x36];
+    u16 frames_left;
+    u8 pad_4A[2];
+    s16 phase;
+} NaplassHomingParticleBody;
 
-
+void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *transform);
 void advance_move_action_particles(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 naplass_slot_f_direction_frames[];

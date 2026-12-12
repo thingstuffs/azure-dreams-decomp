@@ -155,7 +155,8 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         view_dir = ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
         dir_index = view_dir;
         if (entity->sprite_direction != dir_index) {
-            select_indirect_table_entry(sprite,(u8)((*(u8 * *)&sprite->frameTable)[dir_index]),(s8)sprite->frame_index);
+            u8 *facing_frames = sprite->frameTable;
+            select_indirect_table_entry(sprite, facing_frames[dir_index], (s8)sprite->frame_index);
             entity->sprite_direction = view_dir;
         }
         if (dir_sprite_flag[dir_index] != 0) {
@@ -179,7 +180,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         entity_flags &= 0x40000;
         if (entity_flags != 0) {
             if (!(sprite->flags & 0x40)) {
-                if (*(u8 * *)&sprite->frameTable == clown_direction_frames) {
+                if (sprite->frameTable == clown_direction_frames) {
                     u16 bob_tick = entity->unk_9E;
                     entity->unk_9E = bob_tick + 1;
                     entity->unk_A0.value += rsin((s16)bob_tick * 0xAA) << 5;
@@ -240,7 +241,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             }
         } else {
             if (!(sprite->flags & 0x40)) {
-                if (*(u8 * *)&sprite->frameTable == clown_direction_frames) {
+                if (sprite->frameTable == clown_direction_frames) {
                     u16 bob_tick = entity->unk_9E;
                     entity->unk_9E = bob_tick + 1;
                     entity->unk_A0.value += rsin((s16)bob_tick * 0xAA) << 5;
@@ -289,7 +290,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         return;
     }
     if (creature->mp == 0) {
-        void *animation_table;
+        u8 *animation_table;
 
         advance_actor_pending_action(actor, actor_context, map_object, creature);
         if (map_object->frameTable == clown_alt_direction_frames) {
@@ -298,7 +299,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         animation_table = D_80174254;
         (map_object->frameTable) = animation_table;
         select_sprite_entry(map_object,
-            ((u8 *)animation_table)[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
+            animation_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -326,7 +327,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             u8 current_state = actor->action_id;
             u32 next_state = 0xE;
             void *current_animation;
-            void *animation_table;
+            u8 *animation_table;
 
             if (current_state != next_state) {
                 actor->action_id = next_state;
@@ -336,7 +337,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             if (current_animation != animation_table) {
                 (map_object->frameTable) = animation_table;
                 select_sprite_entry(map_object,
-                    ((u8 *)animation_table)[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
+                    animation_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing + 0x100) >> 9) & 7],
                     0);
                 map_object->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -1095,7 +1096,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
 
         {
             u8 *direction_table = clown_direction_frames;
-            if (*(unsigned char **)&sprite->frameTable != direction_table) {
+            if (sprite->frameTable != direction_table) {
                 (sprite->frameTable) = direction_table;
                 select_sprite_entry(
                     sprite,(u8)(direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7]),
@@ -1720,7 +1721,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
     u16 fade_left;
 
     if (entity->phase == 0) {
-        (*(s32 *)clown_transition_sprite_source) = *(s32 *)&source->source;
+        clown_transition_sprite_source = source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
@@ -1782,7 +1783,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     case 1:
     {
         Rec_D_80082E80 *model_view = model;
-        run_cd_image_commands(((s32 *)clown_image_commands), &clown_image_load_done, 0);
+        run_cd_image_commands(clown_image_commands, &clown_image_load_done, 0);
         state->unk_A4.halves.high = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         model_view->unk_8A = (u16) model_view->unk_2A;
@@ -1801,7 +1802,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
             model_view->unk_2A = (u16) (model_view->unk_2A + 0x200);
             return;
         }
-        run_cd_image_commands(((s32 *)clown_image_commands), &clown_image_load_done, 1);
+        run_cd_image_commands(clown_image_commands, &clown_image_load_done, 1);
         sound_set_cd_cue_parameters(0, (cd_cue_base), 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         clown_effect_load_done = 0;
@@ -1857,7 +1858,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if ((variant_index << 0x10) < 0) {
             effect_value = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, clown_cd_effect_resource_offsets[(s16) effect_value] + (s8 *) ((s32 *)dungeon_resource_buffer), 0);
+        select_record_entry_and_value(effect_sprite, clown_cd_effect_resource_offsets[(s16) effect_value] + dungeon_resource_buffer, 0);
         actor->flags = (u16) (actor->flags | 0x80);
         spawn_count = 0;
         state->action_timer = 0U;
@@ -1892,7 +1893,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if (state->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, (*(s32 *)clown_transition_sprite_source), clown_fade_count, &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, *(s32 *)&clown_transition_sprite_source, clown_fade_count, &staged_spawn_count) == 0) {
             return;
         }
         state->action_timer = 0x10U;

@@ -98,7 +98,7 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
 
     case 3:
         anim_table = weadog_tile_move_idle_direction_frames;
-        if (*(u8 * *)&sprite->frameTable != anim_table) {
+        if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,

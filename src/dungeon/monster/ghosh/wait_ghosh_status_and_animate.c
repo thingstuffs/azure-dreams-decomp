@@ -29,20 +29,6 @@ s16 get_tile_chebyshev_distance(void *, void *);
 extern u8 ghosh_action_resume_address[];
 extern u8 resident_globals_page[];
 
-typedef struct S_8016D6F0_2 {
-    u8 pad_00[0x14A8];
-    u8 * unk_14A8;
-    u8 pad_14AC[0x1D7C];
-    s16 unk_3228;
-    u8 pad_322A[0x238];
-    u16 unk_3462;
-} S_8016D6F0_2;   /* base8008 in wait_ghosh_status_and_animate */
-
-typedef struct S_8016D6F0_9 {
-    u8 pad_00[0x58];
-    void * unk_58;
-} S_8016D6F0_9;   /* ((S_8016D6F0_2 *)base8008)->unk_14A8 in wait_ghosh_status_and_animate */
-
 /* Advance the actor's action state, directional animation, and completion callback. */
 void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *entity)
 {
@@ -76,7 +62,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
         return;
     case 1:
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 0x10) != 0) {
-            if (((S_8016D6F0_2 *)resident_globals_page)->unk_3462 & 0x1000) {
+            if (((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->flags & 0x1000) {
                 return;
             }
             if ((u8)actor->unk_B4.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
@@ -113,7 +99,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             if ((has_pending_actor_or_turn_action(entity) << 0x10) != 0) {
                 if ((check_entity_relation(
                          entity,
-                         ((S_8016D6F0_9 *)(((S_8016D6F0_2 *)resident_globals_page)->unk_14A8))->unk_58 + 0x20)
+                         NODE_BODY((*(ActorRecord **)(resident_globals_page + 0x14A8))->previous_actor_header))
                      << 0x10) != 0) {
                     return;
                 }

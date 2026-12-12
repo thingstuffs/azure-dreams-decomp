@@ -17,13 +17,6 @@
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 
-typedef struct {
-    u32 word0;
-    u32 word4;
-    u32 word8;
-} __attribute__((packed)) Copy12;
-
-
 #include "dungeon/monster/blume.h"
 
 #include "dungeon/monster/blume/fading_motion.h"
@@ -225,8 +218,8 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                     effect_data->initial_blue = sprite->color.c.b;
                     sprite->clut = 0x7DCF;
                     sprite->flags |= 0x100;
-                    (*(Copy12 *)effect_data->sprite_entries) = *(Copy12 *)blume_spell_effect_commands;
-                    sprite->source = effect_data->sprite_entries;
+                    effect_data->sprite_part = blume_spell_effect_commands;
+                    sprite->source = &effect_data->sprite_part;
                     effect_data->accumulated_step = 8;
                     effect_data->late_countdown = 4;
                 }
@@ -268,7 +261,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
-            if (*(u8 * *)&action_sprite->frameTable != blume_direction_frames) {
+            if (action_sprite->frameTable != blume_direction_frames) {
                 u8 *facing_frames;
                 s32 facing_index;
 

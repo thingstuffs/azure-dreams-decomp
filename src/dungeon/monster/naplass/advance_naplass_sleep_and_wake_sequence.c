@@ -1,3 +1,4 @@
+#include "dungeon/monster/sentinel_sprite.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/actor.h"
@@ -23,13 +24,6 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_801732A4_arg0.h"
 
-
-typedef struct S_801732A4_8 {
-    u8 pad_00[0xBB];
-    u8 unk_BB;
-} S_801732A4_8;
-
-typedef struct Copy24 { u32 words[6]; } Copy24;
 
 s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
@@ -58,9 +52,9 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     u8 phase;
     SpriteFrameState *effect_sprite;
     void *new_effect;
-    ObjectNodeHeader *effect_node;
+    SentinelSpriteNode *effect_node;
     ObjectPosition *effect_transform;
-    S_801732A4_8 *active_effect;
+    SentinelSpriteNode *active_effect;
     SpriteFrameState *player_sprite;
 
     phase = body->action_phase;
@@ -211,13 +205,13 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_node = new_effect;
         if (body == NULL)
             return;
-        register_node(effect_node, project_sprite_chain);
-        effect_transform = effect_node->position;
-        effect_node->update_callback = effect_update_tag;
-        *(Copy24 *)effect_transform = *(Copy24 *)transform;
-        body->unk_BB = 0;
-        effect_sprite = effect_node->sprite;
-        ((Rec_func_801732A4_arg0 *)body)->unk_4A = actor_state->facing;
+        register_node(&effect_node->header, project_sprite_chain);
+        effect_transform = effect_node->header.position;
+        effect_node->header.update_callback = effect_update_tag;
+        *effect_transform = *transform;
+        effect_node->body.removal_sentinel = 0;
+        effect_sprite = effect_node->header.sprite;
+        effect_node->body.facing = actor_state->facing;
         sprite_data = sprite->animation_resource;
         effect_sprite->scale_y = 0x1000;
         effect_sprite->scale_x = 0x1000;
@@ -234,7 +228,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             return;
         active_effect = ((Rec_func_801732A4_arg0 *)body)->unk_A0;
         if (active_effect != NULL) {
-            active_effect->unk_BB = 0xFF;
+            active_effect->body.removal_sentinel = 0xFF;
             ((Rec_func_801732A4_arg0 *)body)->unk_A0 = NULL;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);

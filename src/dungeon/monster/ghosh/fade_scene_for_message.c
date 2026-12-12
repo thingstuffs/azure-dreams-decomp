@@ -1,3 +1,4 @@
+#include "shared/object_node.h"
 #include "dungeon/item/message/text.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -84,7 +85,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
         fade_colors->view.tint.parts.tint_g = 0x80;
         fade_colors->view.tint.parts.tint_r = 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (*(u16 *)((u8 *)effect + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 

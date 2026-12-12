@@ -4,20 +4,12 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
+#include "dungeon/monster/beldo_large_overlay_object_data.h"
 #include "engine/node.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
-
-extern u8 encounter_overlay_work[];
-
-
-typedef struct S_8016FAFC_3 {
-    u8 pad_00[0x5D58];
-    void * unk_5D58;
-    void * unk_5D5C;
-} S_8016FAFC_3;   /* store_page in create_encounter_overlay */
 
 /* Creates a sprite object with the selected sprite command and stores its global pointer. */
 void create_encounter_overlay(s32 variant)
@@ -57,12 +49,12 @@ void create_encounter_overlay(s32 variant)
 
             copy_src = &encounter_overlay_part_command;
             part->command = *copy_src;
-            ((S_8016FAFC_3 *)encounter_overlay_work)->unk_5D58 = obj;
+            encounter_object_slots[0] = obj;
         } else {
 
             copy_src = &D_80173B28;
             part->command = *copy_src;
-            ((S_8016FAFC_3 *)encounter_overlay_work)->unk_5D5C = obj;
+            encounter_object_slots[1] = obj;
         }
         sprite->source = &part->command;
     }

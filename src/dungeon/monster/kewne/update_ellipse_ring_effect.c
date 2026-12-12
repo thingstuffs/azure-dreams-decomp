@@ -19,9 +19,9 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
     GpuContext *region_page;
     GpuContext *base_page;
     u32 *packet_list;
-    void *page_packet;
+    DR_AREA *page_packet;
     TILE *rect_packet;
-    void *region_packet;
+    DR_AREA *region_packet;
     u8 alternate_page;
     u8 adjust_y;
     s16 steps_left;
@@ -41,7 +41,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
 
     if (state == 0) {
         page_packet = initial_page->packetCursor;
-        initial_page->packetCursor = (u8 *)page_packet + 0xC;
+        initial_page->packetCursor = page_packet + 1;
         SetDrawArea(page_packet, &DUNGEON_FROM_PAGE->draw.clip);
         AddPrim(packet_list, page_packet);
 
@@ -78,7 +78,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
 
         region_page = DUNGEON_FROM_PAGE;
         region_packet = region_page->packetCursor;
-        region_page->packetCursor = (u8 *)region_packet + 0xC;
+        region_page->packetCursor = region_packet + 1;
         SetDrawArea(region_packet, &draw_region.area);
         AddPrim(packet_list, region_packet);
         actor->state++;
@@ -218,6 +218,9 @@ static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center)
     return center + ((radius * trig) >> 8);
 }
 
+/* The loop keeps its field cursor at POLY_GT4.tpage and submits the packet from its tag. */
+#define ELLIPSE_QUAD_FROM_TPAGE(cursor) ((POLY_GT4 *)((cursor) - 0x1A))
+
 /* Emit colored quads between two concentric elliptical arcs. */
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
@@ -235,8 +238,8 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
     s32 cos_angle;
     s32 prev_sin;
     s32 prev_cos;
-    u8 *prim;
-    u8 *submit_prim;
+    POLY_GT4 *prim;
+    POLY_GT4 *submit_prim;
     u8 *next_vertex;
     u8 *vertex_data;
     GpuContext **graphics_ptr;
@@ -261,7 +264,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
     /* one local holds the context, then the address of its packet cursor */
     graphics = (u8 *)*graphics_ptr;
     graphics += 0x8D0;
-    prim = *(u8 **)graphics;
+    prim = *(void **)graphics;
     radii.inner_y = radius_a_y;
     radii.outer_x = radius_b_x;
     radii.outer_y = radius_b_y;
@@ -277,7 +280,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         scale_a_x = radii.inner_x;
         do {
             scale_a_y = radii.inner_y;
-            vertex_data = prim + 0x1A;
+            vertex_data = (u8 *)&prim->tpage;
         } while (0);
         do {
             angle += 0x80;
@@ -288,45 +291,45 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
             cos_angle = cos_angle >> 4;
 
             color_b = *color_b_ptr;
-            (*(u32 *)(vertex_data + -0x0A)) = color_b;
-            (*(u32 *)(vertex_data + -0x16)) = color_b;
+            *(u32 *)(vertex_data - 0x0A) = color_b;
+            *(u32 *)(vertex_data - 0x16) = color_b;
             color_a = *color_a_ptr;
-            (*(u32 *)(vertex_data + 0x0E)) = color_a;
-            (*(u32 *)(vertex_data + 0x02)) = color_a;
+            *(u32 *)(vertex_data + 0x0E) = color_a;
+            *(u32 *)(vertex_data + 0x02) = color_a;
             SetPolyGT4(prim);
 
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_0A = 1;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_04 = 1;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_16 = 2;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_10 = 2;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_11 = 0xFB;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_05 = 0xFB;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_17 = 0xFB;
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_0B = 0xFB;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u2 = 1;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u0 = 1;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u3 = 2;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->u1 = 2;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v1 = 0xFB;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v0 = 0xFB;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v3 = 0xFB;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->v2 = 0xFB;
 
             outer_prev_x = project_ring_coordinate(scale_b_x, prev_sin, center_x);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_00 = outer_prev_x;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x0 = outer_prev_x;
             outer_prev_y = project_ring_coordinate(scale_b_y, prev_cos, center_y);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_02 = outer_prev_y;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y0 = outer_prev_y;
             outer_next_x = project_ring_coordinate(scale_b_x, sin_angle, center_x);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_0C = outer_next_x;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x1 = outer_next_x;
             outer_next_y = project_ring_coordinate(scale_b_y, cos_angle, center_y);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0_pre *)vertex_data)[-1].unk_0E = outer_next_y;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y1 = outer_next_y;
             inner_prev_x = project_ring_coordinate(scale_a_x, prev_sin, center_x);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_06 = inner_prev_x;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x2 = inner_prev_x;
             inner_prev_y = project_ring_coordinate(scale_a_y, prev_cos, center_y);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_08 = inner_prev_y;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y2 = inner_prev_y;
             inner_next_x = project_ring_coordinate(scale_a_x, sin_angle, center_x);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_12 = inner_next_x;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->x3 = inner_next_x;
             inner_next_y = project_ring_coordinate(scale_a_y, cos_angle, center_y);
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_14 = inner_next_y;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->y3 = inner_next_y;
 
-            ((ovl_9c32d4_809A38E4_S_801750E4_0 *)vertex_data)->unk_00 = 0x133;
+            ELLIPSE_QUAD_FROM_TPAGE(vertex_data)->tpage = 0x133;
 
             submit_prim = prim;
             AddPrim(draw_bucket, submit_prim);
-            prim += sizeof(ovl_9c32d4_809A38E4_Block);
-            next_vertex = vertex_data + sizeof(ovl_9c32d4_809A38E4_Block);
+            prim++;
+            next_vertex = vertex_data + sizeof(*prim);
             next_segment = segment;
             next_segment += 1;
             vertex_data = next_vertex;

@@ -51,9 +51,12 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     animation->frameTable = picket_frame_set_1;
     spend_actor_mp(entity_arg, 0x200);
-    select_sprite_entry(animation,
-        (*(u8 **)&animation->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-        0);
+    {
+        u8 *facing_frames = animation->frameTable;
+        select_sprite_entry(animation,
+            facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            0);
+    }
     action->unk_8C.handler = update_picket_behavior;
     advance_status_timers(entity);
     entity->pending_turn_updates = 0;

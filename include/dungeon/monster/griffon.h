@@ -119,7 +119,7 @@ extern u8 griffon_tinted_sprite_commands[];
 extern void *griffon_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 griffon_image_commands[];
+extern u32 griffon_image_commands[];
 extern s32 griffon_cd_effect_resource_offsets[];
 extern u8 griffon_image_load_done[];
 extern u8 griffon_effect_load_done[];

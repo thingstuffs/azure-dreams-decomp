@@ -3,6 +3,7 @@
 #include "engine/node/registration.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "shared/sprite_part_command.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
@@ -93,12 +94,6 @@ typedef struct TargetedFlashEffectBody {
 
 
 
-typedef struct T_8017121C_Vec3u16 {
-    u16 raw_y;
-    u16 y;
-    u16 z;
-} T_8017121C_Vec3u16;
-
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 
@@ -107,59 +102,39 @@ typedef struct { s32 w0, w1, w2, w3; } Blk16;
 
 
 
-typedef struct {
-    u8 data[12];
-} T_80171928_Blob12;
-
 typedef struct GrowingRotatingFlashBody {
     u8 pad_00[0x18];
     u16 lifetime;
     u16 duration;
     u8 pad_1C[8];
-    T_80171928_Blob12 source_copy;
+    SpritePartTexture source_copy;
 } GrowingRotatingFlashBody;
-
-typedef struct {
-    u8 bytes[12];
-} T_80171BEC_Packed3;
 
 /* Owner body stored in the tracked attachment node at body offset 0x20. */
 typedef struct TrackedAttachmentSpriteBody {
     u8 pad_00[0x20];
     ActorRecord *owner_body;
-    T_80171BEC_Packed3 source_copy;
+    SpritePartTexture source_copy;
 } TrackedAttachmentSpriteBody;
-
-
-
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} T_80171A38_Vec3s;
-
-
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} T_80171BEC_Offset3;
 
 #include "shared/sprite_frame_state.h"
 
 
 
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
-extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec3u16 *, s32);
+#include "engine/scene.h"
 extern s32 generate_random_value(void);
-extern s16 troll_facing_effect_xy_offsets[];
+typedef struct TrollFacingOffset {
+    s16 x;
+    s16 y;
+} TrollFacingOffset;
+extern TrollFacingOffset troll_facing_effect_xy_offsets[8];
 extern u8 troll_ranged_effect_direction_frames[];
-extern T_80171928_Blob12 troll_rotating_flash_sprite_source;
+extern SpritePartTexture troll_rotating_flash_sprite_source;
 #include "dungeon/monster/troll_frames.h"
 
 
-extern T_80171BEC_Packed3 troll_tracked_attachment_sprite_source;
+extern SpritePartTexture troll_tracked_attachment_sprite_source;
 extern u8 D_801720B4[];
 
 

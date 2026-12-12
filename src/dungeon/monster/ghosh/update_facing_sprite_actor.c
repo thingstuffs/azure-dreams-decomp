@@ -25,8 +25,9 @@ void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, Spri
         direction = calculated_direction;
 
         if (state->sprite_direction != direction) {
+            u8 *facing_frames = record->frameTable;
             select_indirect_table_entry(record,
-                (*(u8 * *)&record->frameTable)[direction],
+                facing_frames[direction],
                 record->frame_index);
             state->sprite_direction = calculated_direction;
         }

@@ -21,6 +21,7 @@ struct SpriteFrameState;
 #include "shared/record_ptrs.h"
 #include "shared/dir_step.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/flame/strip_piece.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
@@ -44,14 +45,6 @@ struct SpriteFrameState;
 struct ObjectPosition;
 
 #define NULL 0
-
-typedef struct FlameSpriteGroup {
-    u8 pad_00[2];
-    s16 count;
-    u8 pad_04[4];
-    SpriteFrameState sprites[1];
-} FlameSpriteGroup;
-
 
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 
@@ -101,11 +94,6 @@ typedef struct R06_80174334_S_80174334_5 {
         struct { u8 pad[0x1]; u8 v; } at01;
     } unk_30;   
 } R06_80174334_S_80174334_5;
-typedef struct R06_80174334_S_80174334_6 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u16 unk_06;
-} R06_80174334_S_80174334_6;
 
 /* One ring segment owns its tint, fade timer and the four corners copied to the strips. */
 typedef struct FlameRingSegment {
@@ -178,7 +166,7 @@ extern u8 flame_strip_sprite_source[];
 extern void *flame_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 flame_image_commands[];
+extern u32 flame_image_commands[];
 extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_effect_load_done[];
@@ -219,18 +207,6 @@ void spawn_jittered_shaded_point(
     s16 y_offset,
     s16 z_offset);
 /* Textured strip built by the ring updater for the quad draw chain. */
-typedef struct FlameStripPiece {
-    u8 pad_00[4];
-    SpriteColor colors[4];
-    u8 pad_14[6];
-    s16 remaining_ticks;
-    s16 unk_1C;
-    u8 pad_1E[0xA];
-    u8 texture_entry[12];
-    u8 pad_34[0x30];
-    s16 vertices[4][3];
-} FlameStripPiece;
-
 void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *draw_state, s16 depth_bias);
 s32 project_textured_quad_chain(FlameStripPiece *initial_state, ObjectPosition *context, SpriteFrameState *data);
 void tick_effect_lifetime(FlameStripPiece *piece);

@@ -12,17 +12,6 @@ struct R03_80170A28_S_80170A28_2;
 
 typedef s32 M2C_UNK;
 
-
-   /* part_a in func_8014C870 */
-
-
-typedef struct Work {
-    u8 pad14[0x14];
-    s32 flags14;
-    u8 pad18[4];
-    s32 flags1c;
-} Work;
-
 extern s32 generate_random_value(void);
 extern void set_or_clear_actor_status_slot(void *, s32, s32);
 extern void func_8014CA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);

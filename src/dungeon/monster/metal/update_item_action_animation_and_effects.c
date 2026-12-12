@@ -241,7 +241,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
             movement->velocity_y.v = 0;
             movement->velocity_x.v = 0;
             set_record_integer_tile_center(movement, sprite->tile_x, sprite->tile_y);
-            if (*(u8 * *)&sprite->frameTable != metal_frame_set_1) {
+            if (sprite->frameTable != metal_frame_set_1) {
                 u8 *animation_table;
                 s32 direction;
 

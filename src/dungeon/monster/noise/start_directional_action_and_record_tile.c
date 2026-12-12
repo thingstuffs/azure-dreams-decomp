@@ -48,7 +48,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     SpriteFrameState *effect_mesh;
     ObjectPosition *anchor_pos;
     SpriteFrameState *owner_sprite;
-    void *linked_owner;
+    ObjectPosition *linked_owner;
     ActorRecord *linked_body;
     ObjectNodeHeader *owner;
     s16 count;
@@ -163,8 +163,11 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             if (source_mesh->frameTable != noise_direction_frames) {
                 source_mesh->frameTable = noise_direction_frames;
                 source_mesh->flags &= 0xF7FF;
-                select_sprite_entry(source_mesh, ((u8 *)source_mesh->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle
-                    + actor->facing + 0x100) >> 9) & 7], 0);
+                {
+                    u8 *facing_frames = source_mesh->frameTable;
+                    select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                        + actor->facing + 0x100) >> 9) & 7], 0);
+                }
             }
         }
         if (!(source_mesh->flags & 0x8000)) {
@@ -181,8 +184,11 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         if (source_mesh->frameTable != noise_direction_frames) {
             source_mesh->frameTable = noise_direction_frames;
             source_mesh->flags &= 0xF7FF;
-            select_sprite_entry(source_mesh, ((u8 *)source_mesh->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle
-                + actor->facing + 0x100) >> 9) & 7], 0);
+            {
+                u8 *facing_frames = source_mesh->frameTable;
+                select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
+                    + actor->facing + 0x100) >> 9) & 7], 0);
+            }
         }
         effect_state->action_phase++;
         return;

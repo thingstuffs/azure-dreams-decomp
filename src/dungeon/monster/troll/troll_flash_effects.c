@@ -175,7 +175,7 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosit
  * coordinates. */
 void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused, ActorRecord *target)
 {
-    T_8017121C_Vec3u16 offset;
+    SVECTOR offset;
     ObjectNodeHeader *effect;
     void *init_effect;
     void *init_data;
@@ -184,7 +184,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     SpriteFrameState *source;
     SpriteFrameState *part;
     ObjectPosition *target_coords;
-    s16 *direction_table;
+    TrollFacingOffset *direction_table;
     ActorRecord *tracked_target;
     s32 delta_x;
     s32 delta_z;
@@ -231,9 +231,9 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
 
     source = NODE_HEADER(body)->sprite;
     if (resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
-        coords->x.w.i = (u16)coords->x.w.i + (offset.raw_y);
-        coords->y.w.i = (u16)coords->y.w.i + (offset.y);
-        coords->z.w.i = (u16)coords->z.w.i + (offset.z);
+        coords->x.w.i = (u16)coords->x.w.i + (offset.vx);
+        coords->y.w.i = (u16)coords->y.w.i + (offset.vy);
+        coords->z.w.i = (u16)coords->z.w.i + (offset.vz);
         part = effect->sprite;
         part->scale_y = 0x1000;
         part->scale_x = 0x1000;
@@ -344,7 +344,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     SpriteFrameState *effect_sprite;
     ObjectPosition *linked_pos;
     ObjectPosition *effect_position;
-    u16 pos_offset[4];
+    SVECTOR pos_offset;
 
     if ((actor->target) == 0 &&actor->target_tile_x >= 0) {
         return;
@@ -373,12 +373,12 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         0);
     effect_position = effect->position;
     if ((actor->target) != 0 && (actor->flags14 & 0x04000000) == 0) {
-        s16 *direction_offsets = troll_facing_effect_xy_offsets;
+        TrollFacingOffset *direction_offsets = troll_facing_effect_xy_offsets;
         linked_pos = NODE_HEADER((actor->target))->position;
         effect_position->x.w.i = linked_pos->x.w.i
-        - (direction_offsets[((actor->facing >> 9) & 7) * 2] * 0x10);
+        - (direction_offsets[(actor->facing >> 9) & 7].x * 0x10);
         effect_position->y.w.i = linked_pos->y.w.i
-        - (direction_offsets[((actor->facing >> 9) & 7) * 2 + 1] * 0x10);
+        - (direction_offsets[(actor->facing >> 9) & 7].y * 0x10);
         effect_position->z.w.i = linked_pos->z.w.i
         - (entity_height_offsets[actor->target->species] >> 1);
         return;
@@ -396,8 +396,8 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         effect_position->z.w.i = source_pos->z.w.i;
         {
             SpriteFrameState *source_data = NODE_HEADER(source_object)->sprite;
-            if (resolve_record_orientation_or_fallback(source_data->source, source_data, pos_offset, 0) != 0) {
-                effect_position->z.w.i = effect_position->z.w.i + pos_offset[2];
+            if (resolve_record_orientation_or_fallback(source_data->source, source_data, &pos_offset, 0) != 0) {
+                effect_position->z.w.i = effect_position->z.w.i + pos_offset.vz;
                 return;
             }
         }
@@ -501,7 +501,7 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
     SpriteFrameState *part;
     ObjectPosition *base_position;
     u16 part_value;
-    T_80171A38_Vec3s position_delta;
+    SVECTOR position_delta;
 
     record = NODE_HEADER(object->owner_body);
     if ((record->flags & NODE_REMOVE) == 0) {
@@ -537,9 +537,9 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
 
         if (resolve_record_orientation_or_fallback(
                 record->sprite->source, record->sprite, &position_delta, 0) != 0) {
-            position->x.w.i += position_delta.x;
-            position->y.w.i += position_delta.y;
-            position->z.w.i += position_delta.z;
+            position->x.w.i += position_delta.vx;
+            position->y.w.i += position_delta.vy;
+            position->z.w.i += position_delta.vz;
         }
 
         if (part->frameTable == troll_kind13_direction_frames ||
@@ -556,7 +556,7 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
 /* Creates a render object at the supplied position with an optional owner offset. */
 void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_position)
 {
-    T_80171BEC_Offset3 offset;
+    SVECTOR offset;
     ObjectNodeHeader *object;
     TrackedAttachmentSpriteBody *attachment;
     SpriteFrameState *render;
@@ -582,9 +582,9 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
 
         owner = NODE_HEADER(body)->sprite;
         if (resolve_record_orientation_or_fallback(owner->source, owner, &offset, 0) != 0) {
-            (position->x).w.i += (offset.x);
-            (position->y).w.i += (offset.y);
-            (position->z).w.i += (offset.z);
+            (position->x).w.i += (offset.vx);
+            (position->y).w.i += (offset.vy);
+            (position->z).w.i += (offset.vz);
         }
 
         render = object->sprite;

@@ -4,7 +4,7 @@
 #include "dungeon/monster/ghosh.h"
 
 /* Increments three state bytes while the first is below 0x80, otherwise sets flag bits. */
-void brighten_scene_tint(u16 *words)
+void brighten_scene_tint(GhoshBrightenBody *effect)
 {
     u8 state_value = g_game_work.view.tint.parts.tint_r;
 
@@ -15,6 +15,6 @@ void brighten_scene_tint(u16 *words)
         return;
     }
 
-    words[-1] |= 0x8000;
+    NODE_HEADER(effect)->flags |= 0x8000;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

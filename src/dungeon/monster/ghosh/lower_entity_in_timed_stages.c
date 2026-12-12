@@ -10,19 +10,18 @@
 /* Lowers the entity in two timed stages, then flags completion and clears the active pointer. */
 void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos)
 {
-    void *node_data = ghosh_actor_node;
-    u8 *context_base = node_data;
+    ObjectNodeHeader *context_base = ghosh_actor_node;
     s32 state = entity->stage;
     s32 expected_state;
     u16 initial_state;
-    u8 *context;
+    ActorRecord *context;
 
     initial_state = entity->stage;
     context = NODE_BODY(context_base);
 
     switch (state) {
     case 0:
-        if (*(s16 *)(context + 0xAC) == 0x11) {
+        if (*(s16 *)&context->unk_AC == 0x11) {
             entity->stage = initial_state + 1;
             entity->timer = 0;
             return;

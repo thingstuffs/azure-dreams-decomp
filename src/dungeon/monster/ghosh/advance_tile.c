@@ -26,20 +26,18 @@ s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct 
 
 extern SpriteFrameState D_80082E80_b __asm__("D_80082E80");
 
-/* Adds the indexed byte from the direction table to the tile coordinate and returns the low byte. */
-static __inline__ u8 advance_tile(u8 tile, const u8 * table, u16 index)
+/* Add one signed direction step, retaining the low tile byte. */
+static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
 {
-    return tile + *(const u8 *)((u32)index + (unsigned long)table);
+    return tile + table[direction];
 }
 
 /* Choose a movement heading, advance the actor, and update its movement state. */
 void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *previous_node;
-    void *previous_body;
     ActorRecord *previous_actor;
     s32 tile_mask;
     register s16 *turn_offsets;
-    s32 y_address;
     s32 target_y;
     s32 target_x;
     s16 trial_heading;
@@ -52,7 +50,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
     s32 heading;
     s32 turn_index;
     s32 limit_turns;
-    u8 *x_offsets;
+    s16 *x_offsets;
     ActorRecord *target;
     SpriteFrameState *target_position;
 
@@ -83,7 +81,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                     actor->facing += (generate_random_value() & 7) << 9;
                 }
             } else {
-                target = (ActorRecord *)probe_directional_neighbor(actor, sprite->tile_x,
+                target = probe_directional_neighbor(actor, sprite->tile_x,
                     sprite->tile_y, actor->facing);
                 if (target != 0) {
                     actor->movement_queue_state &= 0x7F;
@@ -134,7 +132,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
             }
         }
         turn_index = 0;
-        x_offsets = ((u8 *)dir_step_x);
+        x_offsets = dir_step_x;
         turn_offsets = actor_turn_angle_offsets;
         do {
             heading = actor->facing;
@@ -163,12 +161,9 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                     update_map_cell_flags_with_item_limit(sprite->tile_x,
                         sprite->tile_y,
                                   (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
-                    step_coord = ((u16) actor->facing >> 8) & 0xE;
-                    sprite->tile_x =
-                        advance_tile(sprite->tile_x, x_offsets, step_coord);
-                    y_address = step_coord + (s32)((u8 *)dir_step_y);
-                    sprite->tile_y =
-                        advance_tile(sprite->tile_y, (u8 *)y_address, 0);
+                    step_coord = ((u16)actor->facing >> 9) & 7;
+                    sprite->tile_x = advance_tile(sprite->tile_x, x_offsets, step_coord);
+                    sprite->tile_y = advance_tile(sprite->tile_y, dir_step_y, step_coord);
                     step_coord = sprite->tile_x;
                     tile_y = sprite->tile_y;
                     if (actor->flags1C & 0x2000) {
@@ -182,7 +177,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
             }
             if ((turn_index != 0) || ((reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y))
                 || ((check_entity_relation(actor, (previous_node = primary_actor_record->previous_actor_header,
-                    previous_body = NODE_BODY(previous_node), previous_actor = previous_body)) << 0x10) == 0)) {
+                    previous_actor = NODE_BODY(previous_node))) << 0x10) == 0)) {
                 turn_index += 1;
                 turn_offsets += 1;
             } else {

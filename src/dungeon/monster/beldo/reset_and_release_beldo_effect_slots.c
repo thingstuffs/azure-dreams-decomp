@@ -3,7 +3,7 @@
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "shared/game_state.h"
-extern void unlink_entity_node(s32 node);
+#include "dungeon/level/unlink_entity_node_api.h"
 
 typedef struct FlagsPage {
     u8 pad_00[0x3714];
@@ -14,27 +14,21 @@ typedef struct FlagsPage {
     s32 unk_371C;
 } FlagsPage;
 
-typedef struct BeldoObjectTablePage {
-    u8 pad_00[0x3D7C];
-    s32 object_table_address;
-} BeldoObjectTablePage;
-
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots(void) {
     s16 slot_index;
     s16 next_slot;
-    s32 object_addr;
-    s32 slot_offset;
+    void *familiar;
     u8 *saved_state;
     BeldoEffectScriptState *active_state;
-    void *object_header;
-    BeldoObjectTablePage *table_page;
+    ObjectNodeHeader *object_header;
+    u8 *table_page;
     u32 high_bit;
     FlagsPage *flags_base;
     u16 state_flags;
 
     slot_index = 0;
-    table_page = (BeldoObjectTablePage *)0x800E0000;
+    table_page = (u8 *)0x800E0000;
     high_bit = 0x80000000;
     flags_base = (FlagsPage *)0x80010000;
     active_state = NODE_BODY(beldo_active_entity);
@@ -52,12 +46,11 @@ void reset_and_release_beldo_effect_slots(void) {
     active_state->script_index = 0;
 
     do {
-        slot_offset = (slot_index << 16) >> 14;
-        object_addr = *(s32 *)(slot_offset + table_page->object_table_address + 0xAC);
-        if (object_addr != 0) {
-            unlink_entity_node(object_addr);
-            object_header = (void *)(*(s32 *)(slot_offset + table_page->object_table_address + 0xAC) - 0x20);
-            *(u32 *)((u8 *)object_header + 0x10) |= high_bit;
+        familiar = *(void **)(*(u8 **)(table_page + 0x3D7C) + slot_index * 4 + 0xAC);
+        if (familiar != 0) {
+            unlink_entity_node(familiar);
+            object_header = NODE_HEADER(*(void **)(*(u8 **)(table_page + 0x3D7C) + slot_index * 4 + 0xAC));
+            *(u32 *)&object_header->update_callback |= high_bit;
         }
         next_slot = slot_index + 1;
         slot_index = next_slot;

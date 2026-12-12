@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
@@ -21,7 +22,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     s32 position_value;
     s32 reference_value;
     s32 effect_size;
-    T_80170AD0_S_80170AD0_4 *reference_coords;
+    ObjectPosition *reference_coords;
 
     effect_coords = position;
 
@@ -57,10 +58,10 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     }
 
     {
-        T_80170AD0_S_80170AD0_2 *effect_params;
+        SpritePartCommand *effect_params;
 
         effect_params = effect->source;
-        scaled_offset = (effect_params->unk_0B + effect_params->unk_03) *
+        scaled_offset = (effect_params->data.texture.height + effect_params->offset_y) *
                   effect->scale_y;
     }
     if (scaled_offset < 0) {
@@ -76,9 +77,9 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
         position_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
 
         reference_coords = state->reference_position;
-        coord_work.position.vx = reference_coords->unk_02;
-        coord_work.position.vy = reference_coords->unk_06;
-        coord_work.position.vz = reference_coords->unk_0A;
+        coord_work.position.vx = reference_coords->x.w.i;
+        coord_work.position.vy = reference_coords->y.w.i;
+        coord_work.position.vz = reference_coords->z.w.i;
         reference_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
         effect->depth_bias = position_value - reference_value -
             (view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + state->direction + 0x100) >> 9) & 7] * 2);

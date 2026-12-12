@@ -11,16 +11,6 @@
 
 typedef struct S_80047784 S_80047784;
 
-typedef struct S_801722E0_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-    u8 pad_9C[0xC];
-    void * unk_A8;
-} S_801722E0_2;
-
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 
@@ -54,7 +44,7 @@ void begin_garuda_walk(ActorRecord *owner, ObjectPosition *unused, SpriteFrameSt
         current_value = adjusted_value;
         clear_byte_and_advance(expand_text_control_codes(
             garuda_walk_text,
-            append_entity_display_text(((S_801722E0_2 *)owner)->unk_A8,
+            append_entity_display_text(((GarudaPartnerLinkView *)owner)->partner,
                 expand_text_control_codes(garuda_walk_infix_text, current_value))));
         display_text_with_fullwidth_adjustment(original_value);
     }

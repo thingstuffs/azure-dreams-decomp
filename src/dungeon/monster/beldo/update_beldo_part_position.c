@@ -2,6 +2,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -11,22 +12,6 @@
 #include "shared/object_node.h"
 #include "dungeon/system.h"
 
-
-   /* out in func_8014C898 */
-
-typedef struct S_81275000_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_81275000_5;   /* copy in func_8014C898 */
-
-
-
-
 /* Updates part position, brightness, and flags from the owner and motion state. */
 void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *render_data)
 {
@@ -34,7 +19,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     SpriteFrameState *render_part= render_data;
     SpriteFrameState *source_pos;
     ObjectNodeHeader *owner;
-    S_81275000_5 *transform;
+    SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
@@ -65,11 +50,11 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
         root_data->previous_offset_z = motion_offset.vz;
     }
 
-    transform = render_part->source;
+    command = render_part->source;
     render_part->scale_x = source_pos->scale_x;
     render_part->scale_y = source_pos->scale_y;
     render_part->flags = source_pos->flags;
-    transform->unk_01 &= 0xFE;
+    command->code &= 0xFE;
 
     if (root_data->offset_id == 1) {
         phase = source_pos->frame_index;

@@ -1,3 +1,4 @@
+#include "dungeon/effect/sprite.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
@@ -27,18 +28,12 @@
 /* Sparse views for fields not covered by the existing record types. */
 
 
-typedef struct S_801727C8_5 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_801727C8_5;
-
-
 /* Updates an actor's action state, target selection, and animation. */
 /* Starts a targeted Kraken spell with two effect groups, waits for loading and animation, then restores
  * vertical idle state. */
 void update_actor_action_target_and_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
-    s32 visual_base;
+    ObjectNodeHeader *visual_base;
     s32 special_slot;
     s32 slot;
     SpriteFrameState *target_sprite;
@@ -51,15 +46,15 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
     u8 *entry;
     s32 current_state;
     s32 state;
-    S_801727C8_5 *visual_flags;
+    BlockSpriteBody *visual;
     SpriteFrameState *effect_sprite;
     void *target_owner;
 
     is_special = 0;
-    visual_base = action->unk_A4.value;
+    visual_base = action->unk_A4.address;
     state = action->action_phase;
-    visual_flags = (S_801727C8_5 *)(visual_base + 0x20);
-    effect_sprite = visual_base + 0x28;
+    visual = NODE_BODY(visual_base);
+    effect_sprite = visual->entries;
     switch (state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
@@ -142,7 +137,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
                 }
             }
             anim_table = kraken_item_use_direction_frames;
-            visual_flags->unk_04 = (u16) (visual_flags->unk_04 & 0x7FFF);
+            visual->flags = (u16) (visual->flags & 0x7FFF);
             (effect_sprite->frameTable) = anim_table;
             select_sprite_entry(effect_sprite, *((u8 *) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
                 + (s32) anim_table)), 0);
@@ -209,9 +204,9 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if ((*(M2C_UNK * *)&sprite->frameTable) != kraken_frame_set_1) {
+        if (sprite->frameTable != kraken_frame_set_1) {
             if (sprite->flags & 0x6000) {
-                visual_flags->unk_04 = (u16) (visual_flags->unk_04 | 0x8000);
+                visual->flags = (u16) (visual->flags | 0x8000);
                 action->unk_A8 = 0;
                 sprite->frameTable = kraken_frame_set_1;
                 select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

@@ -21,8 +21,8 @@ void select_boss_direction_frame(void *record_data) {
 
 
     if (state_data->frame_index == 2) {
-        u8 direction_entry;
-        direction_entry = ((u8 *)state_data->frameTable)[
+        u8 *facing_frames = state_data->frameTable;
+        u8 direction_entry = facing_frames[
                  (((s32) (g_game_work.view.camera_rotation.parts.viewAngle +
                           active_object->facing +
                           0x100) >> 9) & 7)];

@@ -23,72 +23,34 @@ typedef struct S_80F90E88_1 {
     s16 unk_22;
 } S_80F90E88_1;
 
-typedef struct S_80F90E88_2 {
-    u8 pad_00[0xB0];
-    s32 unk_B0;
-} S_80F90E88_2;
-
-struct PackedPair {
-    s32 first;
-    s32 second;
-} __attribute__((packed));
-typedef struct PackedPair PackedPair;
-
-typedef struct {
-    s32 *input;
-    s32 *output;
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    s16 pad36;
-    PackedPair translation;
-    s16 count;
-    s16 flags;
-    s16 pad44;
-    s16 pad46;
-} TransformRec;
-
 typedef struct {
     ScreenPoint16 xy;
     s32 z;
 } ScreenPoint;
-
-typedef struct {
-    s16 value;
-    s16 zero2;
-    s16 zero4;
-    s16 pad6;
-} WorkCell;
-
-
-
-
-
-
 
 /*
  * Projects each linked effect into two color-gradient quads and queues them with a drawing-mode
  * packet by depth.
  */
 s32 draw_linked_gradient_quads(CylindricalEffectWork *object) {
-    WorkCell work[2];
-    TransformRec transform_rec;
+    SVECTOR work[2];
+    VertexTransformRequest transform_rec;
     void *transform;
     ScreenPoint screen;
-    CylindricalEffectWork *model;
+    CylindricalEffectWork *effect;
     s32 *z_ptr;
-    WorkCell *points;
+    SVECTOR *points;
     s32 max_xy;
     s32 min_xy;
     s32 address_mask;
     S_80F90E88_1 *quad;
     s32 *draw_mode;
-    s32 next_object;
+    ObjectNodeHeader *next_node;
     s32 bottom_y;
     s32 color;
     s32 side;
     u32 depth;
-    WorkCell *endpoint;
+    SVECTOR *endpoint;
     s32 half_width;
     s32 left_offset;
     u16 view_angle;
@@ -99,7 +61,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *object) {
     s32 mode_ot_offset;
     u16 center_x;
     s32 upper;
-    s32 merged;
+    s32 merged; /* The draw base reuses this temporary for packed screen bounds. */
     GameWork *gw;
     s32 link;
     s32 ot_entry_address;
@@ -113,31 +75,31 @@ draw_object:
     screen.z = 8;
     half_width = (u16) screen.z;
     side = 1;
-    model = object;
+    effect = object;
     left_offset = -half_width;
     endpoint = &points[1];
 loop_0:
-    endpoint->value = half_width;
+    endpoint->vx = half_width;
     if (side != 0) {
-        endpoint->value = left_offset;
-        endpoint->zero4 = 0;
+        endpoint->vx = left_offset;
+        endpoint->vz = 0;
     } else {
-        endpoint->zero4 = 0;
+        endpoint->vz = 0;
     }
-    endpoint->zero2 = 0;
+    endpoint->vy = 0;
     side--;
     endpoint--;
     if (side >= 0) goto loop_0;
     transform = &transform_rec;
     view_angle = gw->view.camera_rotation.parts.viewAngle;
-    transform_rec.rot_y = 0;
-    transform_rec.rot_x = 0;
-    transform_rec.input = (s32 *) points;
-    transform_rec.output = (s32 *) points;
-    transform_rec.rot_z = -view_angle;
-    transform_rec.translation = *(PackedPair *)((s8 *)model + 0xC);
+    transform_rec.rotation.vy = 0;
+    transform_rec.rotation.vx = 0;
+    transform_rec.source = points;
+    transform_rec.destination = points;
+    transform_rec.rotation.vz = -view_angle;
+    transform_rec.translation = *(SVECTOR *)&effect->origin_x;
     transform_rec.count = 2;
-    transform_rec.flags = 0;
+    transform_rec.rotation_mode = 0;
     transform_rotated_vertices(transform);
     min_xy &= 0xFFFF;
     max_xy &= 0xFFFF;
@@ -191,7 +153,7 @@ loop_1:
             quad = gw->draw_buffer->packetCursor;
             gw->draw_buffer->packetCursor = (s8 *)quad + 0x24;
             if (side != 0) {
-                color = model->shade;
+                color = effect->shade;
                 quad->unk_1C = 0;
                 quad->unk_14 = 0;
                 quad->unk_0C = color;
@@ -204,7 +166,7 @@ loop_1:
             } else {
                 quad->unk_0C = 0;
                 quad->unk_04 = 0;
-                color = model->shade;
+                color = effect->shade;
                 quad->unk_1C = color;
                 quad->unk_14 = color;
                 center_x = (u16) screen.z;
@@ -222,36 +184,36 @@ loop_1:
             coord_bits = (u32)gw->draw_buffer;
             color = quad->unk_00;
             link = ot_offset + coord_bits;
-            link = ((S_80F90E88_2 *)link)->unk_B0;
+            link = ((GpuContext *)link)->orderTag[16];
             color &= 0xFF000000;
             link &= address_mask;
             color |= link;
             quad->unk_00 = color;
             side--;
-            next_object = (s32)gw->draw_buffer;
-            ot_entry_address = ot_offset + next_object;
-            color = ((S_80F90E88_2 *)ot_entry_address)->unk_B0;
+            merged = (s32)gw->draw_buffer;
+            ot_entry_address = ot_offset + merged;
+            color = ((GpuContext *)ot_entry_address)->orderTag[16];
             color &= 0xFF000000;
             link = (s32)quad;
             link &= address_mask;
             color |= link;
-            ((S_80F90E88_2 *)ot_entry_address)->unk_B0 = color;
+            ((GpuContext *)ot_entry_address)->orderTag[16] = color;
         } while (side >= 0);
         draw_mode = gw->draw_buffer->packetCursor;
         gw->draw_buffer->packetCursor = (s8 *)draw_mode + 0xC;
         SetDrawMode(draw_mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
         mode_ot_offset = depth * 4;
-        link = GPU_TAG_LINK(((S_80F90E88_2 *)(mode_ot_offset + (long)gw->draw_buffer))->unk_B0, address_mask);
+        link = GPU_TAG_LINK(((GpuContext *)(mode_ot_offset + (long)gw->draw_buffer))->orderTag[16], address_mask);
         GPU_SET_TAG_LINK(*draw_mode, link, address_mask);
         ot_entry_address = mode_ot_offset + (s32)gw->draw_buffer;
         {
-            S_80F90E88_2 *entry = (S_80F90E88_2 *)ot_entry_address;
-            GPU_SET_TAG_LINK(entry->unk_B0, (unsigned long)draw_mode, address_mask);
+            GpuContext *entry = (GpuContext *)ot_entry_address;
+            GPU_SET_TAG_LINK(entry->orderTag[16], (unsigned long)draw_mode, address_mask);
         }
     }
-    next_object = *(s32 *)((u8 *)object - 0x8);
-    if (next_object != 0) {
-        object = (void *) (next_object + 0x20);
+    next_node = NODE_HEADER(object)->chain_next;
+    if (next_node != 0) {
+        object = NODE_BODY(next_node);
         goto draw_object;
     }
     return 0;

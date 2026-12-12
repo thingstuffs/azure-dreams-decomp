@@ -2,48 +2,19 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/nyuel.h"
+#include "dungeon/monster/flame/strip_piece.h"
+#include "engine/node/registration.h"
 
-typedef struct RenderData {
-    u8 pad00[6];
-    s16 depth_bias;
-    void *texture;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad0F;
-    s16 tpage_abr;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    s16 scale_y;
-    s16 scale_x;
-} RenderData;
-
-typedef struct EffectObject {
-    u8 pad00[8];
-    ObjectPosition *position;
-    RenderData *render;
-    void *update;
-    u8 pad14[0xC];
-    u8 sub[0x80];
-} EffectObject;
-
-typedef struct Packed12 {
-    u8 bytes[12];
-} Packed12;
-
-extern void register_node(void *object, void *callback);
-extern Packed12 nyuel_fade_object_sprite_source_template;
+extern u8 nyuel_fade_object_sprite_source_template[12];
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
 void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    EffectObject *object;
-    u8 *effect_data;
-    RenderData *render;
+    ObjectNodeHeader *object;
+    FlameStripPiece *effect_data;
+    SpriteFrameState *render;
     ObjectPosition *object_position;
     u8 *texture;
-    u8 *color_entry;
     s16 object_index;
     s16 color_index;
     s16 row;
@@ -74,15 +45,15 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPositi
 
     state->spawn_count++;
     for (object_index = 0; object_index < 4; object_index++) {
-        object = (EffectObject *)allocate_flagged_object_node(0x12);
+        object = allocate_flagged_object_node(0x12);
         if (object != 0) {
-            effect_data = object->sub;
-            *(s16 *)(effect_data + 0x1A) = 1;
-            *(s16 *)(effect_data + 0x1C) = 1;
-            object->update = D_80174108;
+            effect_data = NODE_BODY(object);
+            effect_data->remaining_ticks = 1;
+            effect_data->unk_1C = 1;
+            object->update_callback = D_80174108;
             register_node(object, D_801740B4);
 
-            render = object->render;
+            render = object->sprite;
             render->tpage_abr = 0x20;
             render->flags |= 0xC;
             object_position = object->position;
@@ -90,43 +61,43 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPositi
             object_position->y.v = position->y.v;
             color_index = 0;
             object_position->z.v = position->z.v;
-            render = object->render;
-            render->scale_x = 0x1000;
+            render = object->sprite;
             render->scale_y = 0x1000;
-            render->blue = 0x80;
-            render->green = 0x80;
-            render->red = 0x80;
+            render->scale_x = 0x1000;
+            render->color.c.b = 0x80;
+            render->color.c.g = 0x80;
+            render->color.c.r = 0x80;
 
             do {
-                color_entry = effect_data + color_index * 4;
-                color_entry[4] = sprite->color.c.r;
-                color_entry[5] = sprite->color.c.g;
-                color_entry[6] = sprite->color.c.b;
+                effect_data->colors[color_index].c.r = sprite->color.c.r;
+                effect_data->colors[color_index].c.g = sprite->color.c.g;
+                effect_data->colors[color_index].c.b = sprite->color.c.b;
                 color_index++;
             } while (color_index < 4);
 
             if (object_index == 3) {
-                effect_data[0xA] = 0;
-                effect_data[9] = 0;
-                effect_data[8] = 0;
-                effect_data[6] = 0;
-                effect_data[5] = 0;
-                effect_data[4] = 0;
+                effect_data->colors[1].c.b = 0;
+                effect_data->colors[1].c.g = 0;
+                effect_data->colors[1].c.r = 0;
+                effect_data->colors[0].c.b = 0;
+                effect_data->colors[0].c.g = 0;
+                effect_data->colors[0].c.r = 0;
             }
 
             render->depth_bias = 0;
-            *(Packed12 *)(effect_data + 0x28) = nyuel_fade_object_sprite_source_template;
+            __builtin_memcpy(effect_data->texture_entry, nyuel_fade_object_sprite_source_template,
+                             sizeof(effect_data->texture_entry));
             row = 0;
-            render->texture = effect_data + 0x28;
-            texture = render->texture;
+            render->source = effect_data->texture_entry;
+            texture = render->source;
             texture[8] += state->grid_offset * 4;
-            texture = render->texture;
+            texture = render->source;
             texture[9] += (state->spawn_count & 3) * 8;
 
             do {
                 column = 0;
                 do {
-                    ((NyuelEffectBody *)effect_data)->corners[row][column] =
+                    effect_data->vertices[row][column] =
                         state->corners[row][column];
                     column++;
                 } while (column < 3);
@@ -135,10 +106,10 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPositi
 
             next_offset = -((object_index + 1) * 0x10);
             current_offset = -(object_index * 0x10);
-            *(s16 *)(effect_data + 0x6E) = next_offset;
-            *(s16 *)(effect_data + 0x68) = next_offset;
-            *(s16 *)(effect_data + 0x7A) = current_offset;
-            *(s16 *)(effect_data + 0x74) = current_offset;
+            effect_data->vertices[1][2] = next_offset;
+            effect_data->vertices[0][2] = next_offset;
+            effect_data->vertices[3][2] = current_offset;
+            effect_data->vertices[2][2] = current_offset;
         }
     }
 

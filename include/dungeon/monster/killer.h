@@ -47,4 +47,7 @@ extern u8 killer_spell_direction_frames[];
 
 extern u8 D_80170A7C[];
 
+void *spawn_killer_slot_a(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
+void *spawn_killer_slot_e(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
+
 #endif

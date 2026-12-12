@@ -15,17 +15,6 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-
-
-
-
-
-
-typedef struct S_8016BE20_6 {
-    u8 pad_00[0x10];
-    u32 unk_10;
-} S_8016BE20_6;   /* header in advance_actor_transition_sequence */
-
 typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 
 extern void func_80164BA4(void *);
@@ -42,8 +31,8 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
     ActorRecord *ctx = ctx_arg;
     ActorRecord *world;
     u8 *anim_table;
-    u8 *object_header;
-    void *object;
+    ObjectNodeHeader *object_header;
+    ActorRecord *object;
     void *setup_data;
     s32 object_index;
     u16 timer;
@@ -135,7 +124,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
         if (world->hp < 2) {
             if (ctx->target == world) {
                 setup_data = encounter_transition_pool_script;
-                state->unk_8C.byte_ptr = beldo_large_action_resume_address;
+                state->unk_8C.handler = beldo_large_action_resume_address;
                 control_count = g_dungeon_status.activity_counts.parts.pending_action_count;
                 g_dungeon_status.active_actor = 0;
                 control_count++;
@@ -151,14 +140,14 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
                     object = (&dungeon_actor_ring_anchor->unk_AC.address)[object_index];
                     if (object != 0) {
                         func_80164BA4(object);
-                        object_header = (u8 *)(&dungeon_actor_ring_anchor->unk_AC.address)[object_index] - 0x20;
-                        ((S_8016BE20_6 *)object_header)->unk_10 |= 0x80000000;
+                        object_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[object_index]);
+                        *(u32 *)&object_header->update_callback |= 0x80000000;
                     }
                 }
                 return;
             }
         }
-        state->unk_8C.byte_ptr = beldo_large_action_resume_address;
+        state->unk_8C.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(ctx);
         ctx->action_flags &= 0x7FFF;

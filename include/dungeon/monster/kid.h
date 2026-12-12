@@ -4,6 +4,7 @@
 #include "shared/dungeon_effect_status.h"
 
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -16,14 +17,9 @@ typedef struct KidTrailParticleBody {
     u8 pad_06[0x2];
     u16 angle;
     u8 pad_0A[0x2];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    s16 unk_14;
-    s16 unk_16;
-    u16 unk_18;
-    u8 pad_1A[0x2E];
+    SVECTOR translation;
+    SVECTOR rotation;
+    u8 pad_1C[0x2C];
     s16 unk_48;
     u8 pad_4A[0x2];
     u16 phase;
@@ -48,6 +44,8 @@ typedef struct RandomlyRotatedOffsetEffectBody {
     u8 blue;
     u8 pad_03[0x17];
     s16 lifetime;
+    u8 pad_1C[0xC];
+    u8 sprite_source[12];
 } RandomlyRotatedOffsetEffectBody;
 void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused, SpriteFrameState *primitive);
 void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data);

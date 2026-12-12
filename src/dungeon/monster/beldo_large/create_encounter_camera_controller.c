@@ -19,12 +19,14 @@
 void create_encounter_camera_controller(void) {
     ObjectPosition *coords;
     SpriteFrameState *render_state;
-    ObjectNodeHeader * object;
+    ObjectNodeHeader *object;
+    EncounterCameraBody *camera;
     u16 render_flags;
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
-        ((EncounterCameraBody *)NODE_BODY(object))->timer = 0;
+        camera = NODE_BODY(object);
+        camera->timer = 0;
         object->update_callback = &D_801717A8;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
@@ -42,7 +44,7 @@ void create_encounter_camera_controller(void) {
         render_flags = render_state->flags;
         beldo_camera_object = object;
         render_state->flags = render_flags | 0x80;
-        (*(EncounterPositionVector *)((u8 *)object + 0x48)) = encounter_object_position_template;
-        render_state->source = (u8 *)object + 0x48;
+        camera->sprite_source = encounter_object_position_template;
+        render_state->source = &camera->sprite_source;
     }
 }

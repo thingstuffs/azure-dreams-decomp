@@ -47,10 +47,13 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         sprite->color.c.b = 0x40;
         sprite->color.c.g = 0x40;
         sprite->color.c.r = 0x40;
-        select_sprite_entry(sprite,
-            (*(u8 **)&sprite->frameTable)[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
-            0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite,
+                facing_frames[
+                    ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                0);
+        }
         {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;

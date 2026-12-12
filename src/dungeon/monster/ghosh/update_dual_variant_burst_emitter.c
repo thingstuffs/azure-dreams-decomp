@@ -9,7 +9,7 @@
 
 
 /* Advance record values, perform six updates, and flag an expired counter. */
-void update_dual_variant_burst_emitter(GhoshTrailEmitterBody *record_data, ObjectPosition *offset_record, SpriteFrameState *value_record) {
+void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, ObjectPosition *offset_record, SpriteFrameState *value_record) {
     ObjectNodeHeader *base_addr;
     u16 remaining;
 
@@ -22,8 +22,8 @@ void update_dual_variant_burst_emitter(GhoshTrailEmitterBody *record_data, Objec
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
-    remaining = record_data->remaining_ticks - 1;
-    record_data->remaining_ticks = remaining;
+    remaining = record_data->countdown.remaining_ticks - 1;
+    record_data->countdown.remaining_ticks = remaining;
     if ((remaining << 0x10) <= 0) {
         NODE_HEADER(record_data)->flags |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);

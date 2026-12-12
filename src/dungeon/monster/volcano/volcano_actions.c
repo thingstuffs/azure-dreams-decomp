@@ -606,8 +606,8 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
                     }
                 }
                 actor->facing = angle;
-                *((((((u8 *)actor)+ (actor->movement_queue_state & 0x7F))) + 0x74)) = tile->tile_x;
-                *((((((u8 *)actor)+ (actor->movement_queue_state & 0x7F))) + 0x7C)) = tile->tile_y;
+                actor->path_x[actor->movement_queue_state & 0x7F] = tile->tile_x;
+                actor->path_y[actor->movement_queue_state & 0x7F] = tile->tile_y;
                 actor->movement_queue_state++;
                 update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
                     ? (0x300) : (0x3000));
@@ -696,7 +696,7 @@ void advance_actor_path_step(ActorRecord *action, ObjectPosition *action_id, Spr
         return;
     }
 
-    if (*(u8 * *)&entity->frameTable != volcano_frame_set_3) {
+    if (entity->frameTable != volcano_frame_set_3) {
         entity->frameTable = volcano_frame_set_3;
         select_sprite_entry(
             entity,

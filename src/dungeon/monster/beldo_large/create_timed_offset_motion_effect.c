@@ -10,7 +10,7 @@
 
 
 /* Create an offset object and initialize its motion and render data. */
-void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
+void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
     s32 fixed_value;
     ObjectNodeHeader *obj;
     TimedOffsetMotionBody *work;
@@ -50,7 +50,7 @@ void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s
         packet->color.c.b = 0;
         packet->color.c.g = 0;
         packet->color.c.r = 0;
-        __builtin_memcpy(((u8 *)obj) + 0x48, timed_offset_motion_effect_commands, 12);
-        packet->source = ((u8 *)obj) + 0x48;
+        __builtin_memcpy(work->sprite_commands, timed_offset_motion_effect_commands, sizeof(work->sprite_commands));
+        packet->source = work->sprite_commands;
     }
 }

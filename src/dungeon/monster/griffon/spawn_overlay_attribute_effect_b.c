@@ -40,7 +40,6 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     s8 held_a;
     s16 held_c;
     s8 held_b;
-    void *call_a1;
 
     work = 0;
     held_a = attr_a;
@@ -73,12 +72,9 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            call_a1 = obj;
             if (((spawn_flags & ~3) << 16) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                    call_a1 = part_a;
                     left = generate_random_value();
-                    call_a1 = obj;
                     if (left & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -88,8 +84,7 @@ void *spawn_griffon_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                 }
             }
         }
-        call_a1 = obj;
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &griffon_slot_c_action_callback;

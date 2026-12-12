@@ -11,7 +11,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     ObjectNodeHeader *linked_object;
     ActorRecord *linked_state;
     SpriteFrameState *source_object;
-    u8 *state_slot;
+    PlayerRecord *state_slot;
     ActorRecord *state_table;
     u8 *kind_entry;
     s32 call_result;
@@ -19,9 +19,8 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     u8 can_release;
     s32 state_kind;
     u8 kind_byte;
-    long slot_address;
 
-    linked_object = (ObjectNodeHeader *)owner->unk_A4.address;
+    linked_object = owner->unk_A4.address;
     linked_state = NODE_BODY(linked_object);
     source_object = linked_object->sprite;
     dest_object->tile_x = source_object->tile_x;
@@ -29,7 +28,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     dest_state->ground_height = linked_state->ground_height;
     set_record_integer_tile_center(object_id, dest_object->tile_x, dest_object->tile_y);
 
-    linked_object = (ObjectNodeHeader *)owner->unk_A4.address;
+    linked_object = owner->unk_A4.address;
     if (linked_object->flags & 0x8000) {
         if ((linked_state->species == 0x1E) && (linked_state->hp != 0)) {
             dest_state->pending_turn_updates = 1;
@@ -38,11 +37,9 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
         if (dest_state->flags14 & 0x4000) {
             call_result = find_linked_object_slot_index(linked_state);
             state_table = dungeon_actor_ring_anchor;
-            slot_address = (s32)(s16)call_result * 4;
-            slot_address += (long)state_table;
-            state_slot = (u8 *)slot_address;
-            *(u8 **)(state_slot + 0xAC) = dest_state;
-            *(s32 *)(state_slot + 0xE4) = 0;
+            state_slot = (PlayerRecord *)state_table;
+            (&state_slot->actor.unk_AC.address)[(s16)call_result] = dest_state;
+            state_slot->menu_alternate[(s16)call_result] = 0;
             if (state_table->target == linked_state) {
                 state_table->target = dest_state;
             }

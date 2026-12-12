@@ -22,42 +22,9 @@
 #include "shared/entity.h"
 #include "dungeon/monster/saber_action_frames.h"
 
-typedef struct {
-    u32 words[12];
-} Copy48;
-
 #include "dungeon/monster/saber.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
-
-
-typedef struct S_80173230_6 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-    u8 * unk_0C;
-    void * unk_10;
-} S_80173230_6;   /* (void *)special in advance_item_use_and_recovery */
-
-typedef struct S_80173230_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0xC];
-    void * unk_2C;
-} S_80173230_7;   /* target in advance_item_use_and_recovery */
 
 
 /* Advances item use, its visual effect, and the actor's recovery animation. */
@@ -199,39 +166,40 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect_handle != 0) {
                     SpriteFrameState *actor_model;
-                    S_80173230_7 *item_slot;
+                    SpriteFrameState *item_sprite;
+                    ObjectPosition *item_position;
                     u8 animation_id;
 
                     effect_state = NODE_BODY(effect_handle);
                     effect_state->ticks_remaining = 9;
                     effect_handle->update_callback = D_80171020;
                     effect_state->reference_position = motion;
-                    effect_state->facing = (*(u16 *)((u8 *)actor + 0x2A));
-                    item_slot = (S_80173230_7 *)((S_80173230_6 *)((void *)effect_handle))->unk_0C;
-                    *(Copy48 *)item_slot = *(Copy48 *)sprite;
-                    item_slot->unk_1E = 0x1000;
-                    item_slot->unk_1C = 0x1000;
-                    item_slot->unk_0E = 0x80;
-                    item_slot->unk_0D = 0x80;
-                    item_slot->unk_0C = 0x80;
+                    effect_state->facing = actor->facing;
+                    item_sprite = effect_handle->sprite;
+                    *item_sprite = *sprite;
+                    item_sprite->scale_y = 0x1000;
+                    item_sprite->scale_x = 0x1000;
+                    item_sprite->color.c.b = 0x80;
+                    item_sprite->color.c.g = 0x80;
+                    item_sprite->color.c.r = 0x80;
                     register_node(effect_handle, project_sprite_chain);
                     animation_id = D_80174E34[0];
-                    item_slot->unk_2C = D_80174E34;
-                    select_sprite_entry(item_slot, animation_id, 0);
-                    item_slot->unk_10 = 0x20;
-                    item_slot->unk_12 = 0xFF80;
-                    item_slot->unk_14 |= 0x0C;
+                    item_sprite->frameTable = D_80174E34;
+                    select_sprite_entry(item_sprite, animation_id, 0);
+                    item_sprite->tpage_abr = 0x20;
+                    item_sprite->clut = 0xFF80;
+                    item_sprite->flags |= 0x0C;
 
                     actor_model = action_object->sprite;
-                    item_slot = (S_80173230_7 *)((S_80173230_6 *)((void *)effect_handle))->unk_08;
+                    item_position = effect_handle->position;
                     if (resolve_record_orientation_or_fallback(
                             actor_model->source, actor_model, &effect_offset.orientation, 1) != 0) {
-                        item_slot->unk_02 = ((u16)motion->x.w.i);
-                        item_slot->unk_06 = ((u16)motion->y.w.i);
-                        item_slot->unk_0A = ((u16)motion->z.w.i);
-                        item_slot->unk_02 += effect_offset.distance[0];
-                        item_slot->unk_06 += effect_offset.distance[1];
-                        item_slot->unk_0A += effect_offset.distance[2];
+                        item_position->x.w.i = ((u16)motion->x.w.i);
+                        item_position->y.w.i = ((u16)motion->y.w.i);
+                        item_position->z.w.i = ((u16)motion->z.w.i);
+                        item_position->x.w.i += effect_offset.distance[0];
+                        item_position->y.w.i += effect_offset.distance[1];
+                        item_position->z.w.i += effect_offset.distance[2];
                     }
                 }
             }
@@ -293,7 +261,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             sprite->flags &= 0xFEFF;
             sprite->clut = body->unk_AC.halves.low;
 
-            if (*(u8 * *)&sprite->frameTable != saber_direction_frames) {
+            if (sprite->frameTable != saber_direction_frames) {
                 u8 *animations;
                 s32 direction;
 

@@ -34,7 +34,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     s32 world_x;
     s32 next_world_x;
     s32 world_y;
-    void *copy_dest;
+    ObjectNodeHeader *copy_dest;
     s16 next_height;
     u16 direction;
 

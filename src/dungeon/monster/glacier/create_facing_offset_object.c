@@ -12,16 +12,6 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/monster/glacier.h"
 #include "dungeon/data.h"
-
-
-typedef struct {
-    u8 bytes[12];
-} Copy12;
-
-
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Creates an object offset from the origin in the owner's facing direction and links its secondary object. */
@@ -69,8 +59,8 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         child->color.c.b = 0;
         child->color.c.g = 0;
         child->color.c.r = 0;
-        *(Copy12 *)((u8 *)allocated + 0x54) = *(Copy12 *)D_8017612C;
-        child->source = (u8 *)allocated + 0x54;
+        block->sprite_source = D_8017612C;
+        child->source = &block->sprite_source;
         secondary = find_eligible_actor_on_tile(owner, (u16)(s8)block->tile_x, (u16)(s8)block->tile_y, payload->z.w.i);
         block->secondary = secondary;
         if (secondary != 0) {

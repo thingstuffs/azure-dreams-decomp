@@ -105,7 +105,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         break;
 
     case 3:
-        if (*(u8 * *)&sprite->frameTable == snowman_frame_set_6) {
+        if (sprite->frameTable == snowman_frame_set_6) {
             break;
         }
         sprite->frameTable = snowman_frame_set_6;

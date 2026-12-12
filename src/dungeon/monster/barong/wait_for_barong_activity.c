@@ -16,17 +16,17 @@
  */
 void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor)
 {
-    u8 *state_data;
+    ActorRecord *state_data;
     register s32 data_page;
     u8 *direction_table;
     s32 direction_index;
 
-    state_data = D_80175660;
-    *(u16 *)(state_data + 0x6C) = *(u16 *)((u8 *)actor + 0x6C);
-    *(u16 *)(state_data + 0x6E) = *(u16 *)((u8 *)actor + 0x6E);
-    apply_scaled_entity_velocity((ActorRecord *)state_data);
+    state_data = &D_80175660;
+    *(u16 *)&state_data->turn_fraction = *(u16 *)&actor->turn_fraction;
+    *(u16 *)&state_data->turn_speed = *(u16 *)&actor->turn_speed;
+    apply_scaled_entity_velocity(state_data);
 
-    if (*(s8 *)(state_data + 0x6D) != 0) {
+    if (state_data->pending_turn_updates != 0) {
         DungeonGlobalStatus *action_data;
         actor->movement_queue_state &= 0x7F;
         action_data = &g_dungeon_status;

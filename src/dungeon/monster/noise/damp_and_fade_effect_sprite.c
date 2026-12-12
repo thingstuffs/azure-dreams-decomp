@@ -6,38 +6,22 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "shared/dungeon_moving_views.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/depth_projection_work.h"
-
-typedef long long s64;
-
-typedef struct S_80D17000_2 {
-    u8 pad_00[0x94];
-    s16 unk_94;
-    u16 unk_96;
-    u8 pad_98[0x10];
-    void * unk_A8;
-} S_80D17000_2;   /* arg0 in damp_and_fade_effect_sprite */
-
-   /* other in damp_and_fade_effect_sprite */
-
+#include "dungeon/monster/noise/attack_particle.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
-/* Move and damp the effect, expand and fade its sprite, and expire its lifetime. */
 /* Moves, damps, expands, and fades the effect sprite, adjusting its draw depth against the stored anchor
  * and facing. */
-void damp_and_fade_effect_sprite(void *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite)
+void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    ObjectPosition *motion = motion_arg;
-    S_80D17000_2 *effect = effect_arg;
     DepthProjectionWork projection;
     s16 next_life;
     s16 life;
     s32 effect_depth;
     s32 render_value;
-    MovingPosition *anchor;
+    ObjectPosition *anchor;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -60,15 +44,15 @@ void damp_and_fade_effect_sprite(void *effect_arg, ObjectPosition *motion_arg, S
     projection.position.vz = motion->z.w.i;
     effect_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
-    anchor = effect->unk_A8;
-    projection.position.vx = anchor->x;
-    projection.position.vy = anchor->y;
-    projection.position.vz = anchor->z;
+    anchor = effect->anchor;
+    projection.position.vx = anchor->x.w.i;
+    projection.position.vy = anchor->y.w.i;
+    projection.position.vz = anchor->z.w.i;
     sprite->depth_bias = effect_depth -
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) -
-        view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect->unk_94 + 0x100) >> 9) & 7] * 2;
+        view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect->facing + 0x100) >> 9) & 7] * 2;
 
-    life = ((s16)effect->unk_96);
+    life = effect->remaining;
     if (life < 10) {
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
@@ -80,8 +64,8 @@ void damp_and_fade_effect_sprite(void *effect_arg, ObjectPosition *motion_arg, S
     }
 
     advance_sprite_animation_and_textures(sprite);
-    next_life = effect->unk_96 - 1;
-    effect->unk_96 = next_life;
+    next_life = effect->remaining - 1;
+    effect->remaining = next_life;
     if ((next_life << 16) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

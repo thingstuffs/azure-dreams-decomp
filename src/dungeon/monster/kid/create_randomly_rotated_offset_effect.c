@@ -7,13 +7,6 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    u32 word[3];
-} __attribute__((packed)) Copy12;
-
-
-
-
 /* Creates an effect at an offset from the source position with a random rotation. */
 /* Creates a randomly rotated Kid sprite 40 units above the source, with the supplied scale and a copied
  * texture entry. */
@@ -48,7 +41,7 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_ptr, ObjectPositi
         data->color.c.g = 0;
         data->color.c.r = 0;
         data->angle_z = rand() & 0xFFF;
-        (*(Copy12 *)((u8 *)node + 0x48)) = (*(Copy12 *)(kid_ray_sprite_source + 0));
-        data->source = (u8 *)node + 0x48;
+        __builtin_memcpy(part->sprite_source, kid_ray_sprite_source, sizeof(part->sprite_source));
+        data->source = part->sprite_source;
     }
 }

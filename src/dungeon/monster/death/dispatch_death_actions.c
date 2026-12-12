@@ -38,7 +38,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         return;
     }
     if (actor_in->mp == 0) {
-        void *anim_table;
+        u8 *anim_table;
 
         advance_actor_pending_action(motion_in, context_in, entity_in, actor_in);
         if (entity_in->frameTable == death_frame_set_2) {
@@ -47,7 +47,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         anim_table = death_frame_set_1;
         (entity_in->frameTable) = anim_table;
         select_sprite_entry(entity_in,
-            ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -75,7 +75,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             s32 current_state;
             u32 next_state;
             void *current_anim;
-            void *anim_table;
+            u8 *anim_table;
             s32 motion_value;
 
             current_state = motion_in->action_id;
@@ -87,7 +87,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
                 if (current_anim != anim_table) {
                     (entity_in->frameTable) = anim_table;
                     select_sprite_entry(entity_in,
-                        ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100)
+                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100)
                             >> 9) & 7],
                         1);
                     entity_in->frame_ticks = 1;
@@ -253,13 +253,13 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         return;
     }
     {
-        void *anim_table = death_direction_frames;
+        u8 *anim_table = death_direction_frames;
         s32 motion_value;
 
         if (entity_in->frameTable != anim_table) {
             (entity_in->frameTable) = anim_table;
             select_sprite_entry(entity_in,
-                ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
                 1);
             entity_in->frame_ticks = 1;
             motion_value = motion_in->unk_A4.value;

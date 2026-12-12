@@ -8,49 +8,13 @@
 
 
 
-typedef struct S_func_80EF7000_2 {
-    union {
-        s32 unk_00;
-        struct {
-            u8 pad_00[2];
-            s16 unk_02;
-        } half;
-    } unk_00;
-    union {
-        s32 unk_04;
-        struct {
-            u8 pad_04[2];
-            s16 unk_06;
-        } half;
-    } unk_04;
-    union {
-        s32 unk_08;
-        struct {
-            s16 unk_08;
-            s16 unk_0A;
-        } half;
-    } unk_08;
-    u8 pad_0C[2];
-    s16 unk_0E;
-    u8 pad_10[2];
-    s16 unk_12;
-    u8 pad_14[2];
-    s16 unk_16;
-} S_func_80EF7000_2;
-
-
-
-
-
-
-extern u8 weadog_slot_c_direction_steps[];
 extern FlagBlock D_800814A0;
 
 
 /* Advance motion through travel, landing interpolation, and falling. */
 /* Animates a moving item with directions from weadog_slot_c_direction_steps; places it on the floor or shrinks its falling
  * sprite. */
-void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *position, SpriteFrameState *animation)
+void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *animation)
 {
     s8 command[4];
     GridPoint directions[8];
@@ -63,7 +27,10 @@ void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *posit
     s32 interp_goal;
 
 
-    __builtin_memcpy(directions, weadog_slot_c_direction_steps, 32);
+    /* The original copy makes no alignment assumption about its source. */
+    const void *source_steps = weadog_slot_c_direction_steps;
+
+    __builtin_memcpy(directions, source_steps, sizeof(directions));
 
     for (;;) {
         if (motion->phase == 1) {
@@ -74,11 +41,11 @@ void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *posit
                     s32 abs_y;
                     s32 map_y;
 
-                    abs_x = position->unk_0E;
+                    abs_x = position->velocity_x.w.i;
                     abs_y = motion->spawner_tile_x;
                     map_y = motion->spawner_tile_y;
                     abs_x -= abs_y;
-                    abs_y = position->unk_12;
+                    abs_y = position->velocity_y.w.i;
                     if (abs_x < 0)
                         abs_x = -abs_x;
                     abs_y -= map_y;
@@ -119,33 +86,33 @@ void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *posit
                 if (countdown != 0) {
                     s32 interp_current;
 
-                    interp_goal = position->unk_0E;
-                    interp_current = position->unk_00.half.unk_02;
+                    interp_goal = position->velocity_x.w.i;
+                    interp_current = position->x.w.i;
                     interp_goal *= 64;
                     interp_current -= 32;
                     interp_goal -= interp_current;
                     interp_goal /= countdown;
-                    interp_current = ((u16)position->unk_00.half.unk_02);
+                    interp_current = ((u16)position->x.w.i);
                     interp_current += interp_goal;
-                    position->unk_00.half.unk_02 = interp_current;
+                    position->x.w.i = interp_current;
 
-                    interp_goal = position->unk_12;
-                    interp_current = position->unk_04.half.unk_06;
+                    interp_goal = position->velocity_y.w.i;
+                    interp_current = position->y.w.i;
                     countdown = motion->travel_frames;
                     interp_goal = interp_goal * 64;
                     interp_current -= 32;
                     interp_goal -= interp_current;
                     interp_goal /= countdown;
 
-                    interp_current = ((u16)position->unk_04.half.unk_06);
-                    countdown = position->unk_08.half.unk_0A;
+                    interp_current = ((u16)position->y.w.i);
+                    countdown = position->z.w.i;
                     interp_current += interp_goal;
 
-                    interp_goal = position->unk_16;
-                    position->unk_04.half.unk_06 = interp_current;
+                    interp_goal = position->velocity_z.w.i;
+                    position->y.w.i = interp_current;
                     interp_goal -= countdown;
                     interp_goal /= (s16)motion->travel_frames;
-                    position->unk_08.half.unk_0A += interp_goal;
+                    position->z.w.i += interp_goal;
                 }
             }
             if ((s16)motion->travel_frames <= 0) {
@@ -153,8 +120,8 @@ void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *posit
                 command[1] = 12;
                 command[2] = 0;
                 command[3] = 0;
-                place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
-                              position->unk_16, animation->source, command);
+                place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
+                              position->velocity_z.w.i, animation->source, command);
                 motion->owner->unk_A4.halves.low = 0;
                 NODE_HEADER(motion)->flags |= NODE_REMOVE;
                 D_800814A0.value |= OBJECT_REMOVE_PENDING;
@@ -165,21 +132,21 @@ void update_weadog_item_throw(WeadogFlightBody *motion, S_func_80EF7000_2 *posit
         }
 fall:
         if (motion->phase == 2) {
-            position->unk_08.unk_08 += motion->velocity_z;
+            position->z.v += motion->velocity_z;
             motion->velocity_z += motion->gravity;
             scale = animation->scale_y - 0xC8;
             animation->scale_y = scale;
             animation->scale_x = scale;
-            fall_height = position->unk_08.half.unk_0A;
+            fall_height = position->z.w.i;
             if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0,
                               (motion->spawner_tile_y << 6) & 0xFFC0,
-                              (u16)position->unk_08.half.unk_0A - 0x20) - 7 <
+                              (u16)position->z.w.i - 0x20) - 7 <
                 fall_height) {
-                position->unk_08.half.unk_0A = (s16)sample_terrain_surface_height(
+                position->z.w.i = (s16)sample_terrain_surface_height(
                     (motion->spawner_tile_x << 6) & 0xFFC0,
                     (motion->spawner_tile_y << 6) & 0xFFC0,
-                    (u16)position->unk_08.half.unk_0A - 0x20);
-                position->unk_08.half.unk_08 = 0;
+                    (u16)position->z.w.i - 0x20);
+                position->z.w.frac = 0;
                 motion->owner->unk_A4.halves.low = 0;
                 NODE_HEADER(motion)->flags |= NODE_REMOVE;
                 D_800814A0.value |= OBJECT_REMOVE_PENDING;
@@ -192,9 +159,9 @@ move:
         direction_base = directions;
         if (motion->phase != 0)
             return;
-        position->unk_00.unk_00 += motion->velocity_x;
+        position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
-        position->unk_04.unk_04 += motion->velocity_y;
+        position->y.v += motion->velocity_y;
         {
             s32 coord;
             s32 rounded;
@@ -210,14 +177,14 @@ move:
             motion->velocity_y = coord;
 
             coord = step->x;
-            rounded = position->unk_00.half.unk_02;
+            rounded = position->x.w.i;
             interp_goal += coord;
             if (rounded < 0)
                 rounded += 0x3F;
             coord = rounded >> 6;
             if (interp_goal == coord) {
                 coord = (u16)step->y;
-                rounded = position->unk_04.half.unk_06;
+                rounded = position->y.w.i;
                 interp_goal = motion->spawner_tile_y;
                 coord = (s16)coord;
                 interp_goal += coord;
@@ -225,14 +192,14 @@ move:
                     rounded += 0x3F;
                 coord = rounded >> 6;
                 if (interp_goal == coord) {
-                    if ((check_left_tile_and_center_height(((u16)position->unk_00.half.unk_02), ((u16)position->unk_04.half.unk_06),
-                        position->unk_08.half.unk_0A) << 16) != 0 ||
-                        (s16)sample_terrain_surface_height(((u16)position->unk_00.half.unk_02), ((u16)position->unk_04.half.unk_06),
-                                          position->unk_08.half.unk_0A) >= 0x200) {
-                        position->unk_00.unk_00 -= motion->velocity_x;
+                    if ((check_left_tile_and_center_height(((u16)position->x.w.i), ((u16)position->y.w.i),
+                        position->z.w.i) << 16) != 0 ||
+                        (s16)sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
+                                          position->z.w.i) >= 0x200) {
+                        position->x.v -= motion->velocity_x;
                         motion->velocity_x = 0;
                         motion->acceleration_x = 0;
-                        position->unk_04.unk_04 -= motion->velocity_y;
+                        position->y.v -= motion->velocity_y;
                         motion->velocity_y = 0;
                         motion->acceleration_y = 0;
                     } else {
@@ -245,25 +212,25 @@ move:
                 }
             }
         }
-        position->unk_08.unk_08 += motion->velocity_z;
+        position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
-        height = position->unk_08.half.unk_0A;
+        height = position->z.w.i;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0, (motion->spawner_tile_y << 6) & 0xFFC0,
-            (u16)position->unk_08.half.unk_0A - 0x20) - 0x10 < height) {
-            position->unk_08.half.unk_0A = (s16)sample_terrain_surface_height(
+            (u16)position->z.w.i - 0x20) - 0x10 < height) {
+            position->z.w.i = (s16)sample_terrain_surface_height(
                 (motion->spawner_tile_x << 6) & 0xFFC0,
                 (motion->spawner_tile_y << 6) & 0xFFC0,
-                (u16)position->unk_08.half.unk_0A - 0x20);
-            position->unk_08.half.unk_08 = 0;
+                (u16)position->z.w.i - 0x20);
+            position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase = (s16)((u16)motion->phase + 1);
             if ((find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
-                               (s16)((u16)position->unk_08.half.unk_0A - 0x20),
-                               &position->unk_0E, &position->unk_12,
-                               &position->unk_16) << 16) != 0)
+                               (s16)((u16)position->z.w.i - 0x20),
+                               &position->velocity_x.w.i, &position->velocity_y.w.i,
+                               &position->velocity_z.w.i) << 16) != 0)
             return;
             motion->phase = 2;
             motion->velocity_z = (s32)0xFFF80000;

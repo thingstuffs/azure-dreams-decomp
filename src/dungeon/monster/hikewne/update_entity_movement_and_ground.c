@@ -85,8 +85,9 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         sprite_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_state->facing + 0x100) >> 9) & 7;
         anim_direction = sprite_direction;
         if (entity->sprite_direction != anim_direction) {
+            u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
-                (*((*(u8 **)&sprite->frameTable) + (anim_direction))),
+                facing_frames[anim_direction],
                 sprite->frame_index);
             entity->sprite_direction = sprite_direction;
         }

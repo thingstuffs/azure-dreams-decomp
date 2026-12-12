@@ -40,47 +40,13 @@ extern void *create_status_linked_render_effect();
 
    /* the 0x2 bytes before arg0 in update_unicorn_transition, addressed as arg0[-1] */
 
-typedef struct S_80174704_0 {
-    u8 pad_00[0x9B];
-    u8 unk_9B;
-    u8 pad_9C[0x10];
-    u8 *unk_AC;
-    u8 pad_B0[0x2];
-} S_80174704_0;   /* arg0 in update_unicorn_transition */
-
-typedef struct S_80174704_2 {
-    u8 unk_00;
-} S_80174704_2;   /* D_80174E3C in update_unicorn_transition */
-
-typedef struct S_80174704_3 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x3];
-    void * unk_08;
-    u8 * unk_0C;
-    u32 unk_10;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-    u8 pad_30[0x78];
-    u8 unk_A8;
-    u8 unk_A9;
-    u8 unk_AA;
-} S_80174704_3;
-
-
-
-
 /* Updates an actor transition through turning, color fading, effects, and replacement. */
 /* Loads Unicorn's transition effects, fades the view tint and emits angular sparks, then replaces the
  * actor and restores facing. */
 void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
-    ObjectNodeHeader *effect_node;
+    ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
-    u8 *object = ((u8 *)(&g_game_work));
+    GameWork *work = &g_game_work;
     u32 color;
     u8 state;
     s32 next_state;
@@ -109,7 +75,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
 
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
         angle = actor->facing;
-        if (((S_80174704_2 *)unicorn_image_load_done)->unk_00 == 0 || direction != 2) {
+        if (((u8 *)unicorn_image_load_done)[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
@@ -145,38 +111,38 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         }
 
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        ((S_80174704_3 *)object)->unk_A8 +=
-            (target_color->r - ((S_80174704_3 *)object)->unk_A8) /
+        work->view.tint.parts.tint_r +=
+            (target_color->r - work->view.tint.parts.tint_r) /
             action->action_timer;
-        ((S_80174704_3 *)object)->unk_A9 +=
-            (target_color->g - ((S_80174704_3 *)object)->unk_A9) /
+        work->view.tint.parts.tint_g +=
+            (target_color->g - work->view.tint.parts.tint_g) /
             action->action_timer;
-        ((S_80174704_3 *)object)->unk_AA +=
-            (target_color->b - ((S_80174704_3 *)object)->unk_AA) /
+        work->view.tint.parts.tint_b +=
+            (target_color->b - work->view.tint.parts.tint_b) /
             action->action_timer;
         return;
     }
 
     case 4:
-        effect_node = allocate_flagged_object_node(0x12);
-        if (effect_node == NULL) {
+        node = allocate_flagged_object_node(0x12);
+        if (node == NULL) {
             return;
         }
-        effect_node->update_callback = D_801745D8;
-        register_node(effect_node, D_80173F68);
+        node->update_callback = D_801745D8;
+        register_node(node, D_80173F68);
         color = 0x00808080;
-        action->unk_AC.address = effect_node;
-        effect_node->position->x.v = position->x.v;
-        effect_node->position->y.v = position->y.v;
-        effect_node->position->z.v = position->z.v;
+        action->unk_AC.address = node;
+        node->position->x.v = position->x.v;
+        node->position->y.v = position->y.v;
+        node->position->z.v = position->z.v;
         {
-            ObjectPosition *effect_pos = effect_node->position;
+            ObjectPosition *effect_pos = node->position;
             s32 pos_z = position->z.v;
 
             unicorn_sprite_vertex_y_offset[0] = -0x10;
             effect_pos->z.v = pos_z;
         }
-        effect_sprite = effect_node->sprite;
+        effect_sprite = node->sprite;
         effect_sprite->scale_y = 0x1000;
         effect_sprite->scale_x = 0x1000;
         effect_sprite->color.word = color;
@@ -206,16 +172,17 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             action->unk_B0.halves.low++;
         }
     }
-        object = ((S_80174704_0 *)action)->unk_AC;
-        object = ((S_80174704_3 *)object)->unk_0C;
-        if (((S_80174704_3 *)object)->unk_14 & 0xE000) {
+        node = action->unk_AC.address;
+        effect_sprite = node->sprite;
+        if (effect_sprite->flags & 0xE000) {
             action->action_timer = 0x10;
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
             unlink_entity_node((struct EntityLinkNode *)actor);
-            object = (u8 *)actor - 0x20;
-            ((S_80174704_3 *)object)->unk_10 |= 0x80000000;
+            node = NODE_HEADER(actor);
+            /* Active node dispatch tests the sign bit of this callback word. */
+            *(u32 *)&node->update_callback |= 0x80000000;
         }
 
     case 6:
@@ -230,8 +197,8 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
         unlink_entity_node((struct EntityLinkNode *)actor);
-        object = (u8 *)actor - 0x20;
-        ((S_80174704_3 *)object)->unk_10 |= 0x80000000;
+        node = NODE_HEADER(actor);
+        *(u32 *)&node->update_callback |= 0x80000000;
         return;
 
     case 7:
@@ -248,13 +215,14 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             ActorRecord *replacement_actor = actor->target;
             s32 direction;
             u8 *direction_frames;
+            SpriteFrameState *replacement_sprite;
 
-            object = (u8 *)NODE_HEADER(replacement_actor)->sprite;
+            replacement_sprite = NODE_HEADER(replacement_actor)->sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + replacement_actor->facing + 0x100) >> 9) & 7;
-            direction_frames = ((S_80174704_3 *)object)->unk_2C;
-            select_indirect_table_entry(object, direction_frames[direction], ((S_80174704_3 *)object)->unk_04);
+            direction_frames = replacement_sprite->frameTable;
+            select_indirect_table_entry(replacement_sprite, direction_frames[direction], replacement_sprite->frame_index);
+            replacement_sprite->flags &= 0xFFFE;
         }
-        ((S_80174704_3 *)object)->unk_14 &= 0xFFFE;
     }
 
     case 8:

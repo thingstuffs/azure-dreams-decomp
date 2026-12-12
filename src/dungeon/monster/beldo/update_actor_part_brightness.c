@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "slus/imports.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -8,23 +9,6 @@
 #include "engine/scene.h"
 #include "dungeon/system.h"
 
-
-
-   /* out in update_actor_part_brightness */
-
-typedef struct S_81251000_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_81251000_5;   /* copy in update_actor_part_brightness */
-
-
-
-
 /* Copies part state, smooths position offsets, and applies phase-dependent brightness. */
 void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
 {
@@ -32,7 +16,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
     SpriteFrameState *output_part= part_out;
     SpriteFrameState *source_part;
     ObjectNodeHeader *owner;
-    S_81251000_5 *transform;
+    SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
@@ -63,11 +47,11 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
         root_data->previous_offset_z = offset.vz;
     }
 
-    transform = output_part->source;
+    command = output_part->source;
     output_part->scale_x = source_part->scale_x;
     output_part->scale_y = source_part->scale_y;
     output_part->flags = source_part->flags;
-    transform->unk_01 &= 0xFE;
+    command->code &= 0xFE;
 
     if (root_data->offset_id == 1) {
         phase = source_part->frame_index;

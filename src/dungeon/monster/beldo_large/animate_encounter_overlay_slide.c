@@ -1,13 +1,9 @@
+#include "records/Rec_D_80080000.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/beldo_large.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/beldo_large_overlay_object_data.h"
-
-   /* the 0x2 bytes before arg0 in animate_encounter_overlay_slide, addressed as arg0[-1] */
-
-
-
 
 /*
  * Advances the encounter overlay's slide phases, moving its target in y, and clears the overlay's
@@ -20,8 +16,9 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
     u16 timer;
     u32 next_state;
     u32 next_timer;
+    Rec_D_80080000 *page;
 
-    state = (s16)transition->unk_12;
+    state = (s16)transition->phase;
     switch (state) {
     case 0:
     default:
@@ -32,10 +29,10 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 2:
-        next_state = transition->unk_12;
+        next_state = transition->phase;
         next_timer = 0x11;
         transition->slide_timer = next_timer;
-        transition->unk_12 = next_state + 1;
+        transition->phase = next_state + 1;
         return;
 
     case 3:
@@ -46,7 +43,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             return;
         }
         transition->slide_timer = 0x11;
-        transition->unk_12 = transition->unk_12 + 1;
+        transition->phase = transition->phase + 1;
         target->z.w.i = 3;
         return;
 
@@ -63,15 +60,15 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        next_timer = 0x80080000;
-        *(s32 *)(next_timer + 0x14A0) |= 0x8000;
+        page = (Rec_D_80080000 *)0x80080000;
+        page->unk_14A0 |= 0x8000;
         return;
 
     case 10:
-        next_state = transition->unk_12;
+        next_state = transition->phase;
         next_timer = 0x14;
         transition->slide_timer = next_timer;
-        transition->unk_12 = next_state + 1;
+        transition->phase = next_state + 1;
         return;
 
     case 11:
@@ -87,8 +84,8 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        next_timer = 0x80080000;
-        *(s32 *)(next_timer + 0x14A0) |= 0x8000;
+        page = (Rec_D_80080000 *)0x80080000;
+        page->unk_14A0 |= 0x8000;
         return;
     }
 }

@@ -44,34 +44,6 @@ typedef unsigned long R17_8017089C_uptr;
 
 
 
-typedef struct R17_80173614_S_func_80C17E14_0 {
-    u8 pad_00[0x96];
-    union {
-        u8 unk_00_u8;
-        u16 unk_00_u16;
-    } unk_96;
-    u16 unk_98;
-    u8 pad_9A[1];
-    u8 unk_9B;
-} R17_80173614_S_func_80C17E14_0;
-
-typedef struct R17_80173614_S_func_80C17E14_2 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[1];
-    s16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} R17_80173614_S_func_80C17E14_2;
-
-
-
-
 s32 generate_random_value(void);
 void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
@@ -135,7 +107,7 @@ void finish_univern_linked_motion(ActorRecord *state, ObjectPosition *entity, Sp
 void update_staged_movement_and_direction(struct ActorRecord *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, struct SpriteFrameState *actor, ActorRecord *ent);
 void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
-void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, MotionDeltaView *motion, R17_80173614_S_func_80C17E14_2 *sprite,
+void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *entity);
 void shrink_hopping_univern(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void advance_univern_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

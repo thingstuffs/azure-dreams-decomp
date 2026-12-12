@@ -1,34 +1,19 @@
+#include "records/Rec_D_80080000.h"
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "dungeon/monster/mandara.h"
 #include "shared/object_node.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x8];
-    u16 field_08;
-} ColorPtrFieldView_80FB4C24;
-
-
-   /* the 0x2 bytes before arg0 in blend_animation_palette_and_complete, addressed as arg0[-1] */
-
-
-typedef struct S_80174424_1 {
-    u8 pad_00[0x208];
-    s16 unk_208;
-    u8 pad_20A[0x6];
-    s16 unk_210;
-    u8 pad_212[0x6];
-    s16 unk_218;
-} S_80174424_1;   /* out in blend_animation_palette_and_complete */
-
 /* Blend palette colors for the current animation frame and flag completion. */
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
 {
+    /* Four rectangle halfwords and 256 colors precede the three sample pairs. */
+    enum { RED_SAMPLES = 0x104, GREEN_SAMPLES = 0x108, BLUE_SAMPLES = 0x10C };
     s16 buffer[270];
     s16 *buffer_base;
-    register ColorPtrFieldView_80FB4C24 *color_ptr;
+    register u16 *color_ptr;
     register s32 channel_pair;
+    s16 *samples;
     register s32 blend_frame;
     register s32 blend_scale;
     s32 palette_row;
@@ -41,20 +26,20 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     register u16 result_color;
     register u16 next_frame;
     register u16 frame;
-    register s32 *flags_page;
+    register Rec_D_80080000 *flags_page;
 
     next_frame = effect->frame + 1;
     effect->frame = next_frame;
     if (effect->duration < (s16)next_frame) {
-        flags_page = (s32 *)(u32)0x80080000;
+        flags_page = (Rec_D_80080000 *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        flags_page[0x14A0 / 4] |= 0x8000;
+        flags_page->unk_14A0 |= 0x8000;
         return;
     }
 
-    flags_page = (s32 *)(u32)0x80080000;
+    flags_page = (Rec_D_80080000 *)0x80080000;
 
-    StoreImage((s8 *)effect + 0xA0, &buffer[4]);
+    StoreImage(&effect->source_rect, &buffer[4]);
     buffer[0] = 0x340;
     buffer[2] = 0x80;
     buffer[3] = 2;
@@ -85,9 +70,10 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
             packed_color = *(u16 *)(u32)(sample_offset + (u32)(s8 *)buffer_base + 8);
 unpack_pair:
             sample_count++;
-            ((S_80174424_1 *)channel_pair)->unk_208 = packed_color & 0x1F;
-            ((S_80174424_1 *)channel_pair)->unk_210 = ((packed_color << 16) >> 21) & 0x1F;
-            ((S_80174424_1 *)channel_pair)->unk_218 = ((packed_color << 16) >> 26) & 0x1F;
+            samples = (s16 *)channel_pair;
+            samples[RED_SAMPLES] = packed_color & 0x1F;
+            samples[GREEN_SAMPLES] = ((packed_color << 16) >> 21) & 0x1F;
+            samples[BLUE_SAMPLES] = ((packed_color << 16) >> 26) & 0x1F;
             channel_pair += 2;
             if (sample_count < 2) {
                 sample_offset = sample_index << 1;
@@ -97,39 +83,39 @@ unpack_pair:
             }
 
             channel_pair = effect->duration;
-            channel_pair = ((buffer[0x105] - buffer[0x104]) * blend_scale) / channel_pair;
-            buffer[0x104] = (u16)buffer[0x104] + channel_pair;
-            buffer[0x108] = (u16)buffer[0x108] +
-                ((buffer[0x109] - buffer[0x108]) * blend_scale) / effect->duration;
+            channel_pair = ((buffer[RED_SAMPLES + 1] - buffer[RED_SAMPLES]) * blend_scale) / channel_pair;
+            buffer[RED_SAMPLES] = (u16)buffer[RED_SAMPLES] + channel_pair;
+            buffer[GREEN_SAMPLES] = (u16)buffer[GREEN_SAMPLES] +
+                ((buffer[GREEN_SAMPLES + 1] - buffer[GREEN_SAMPLES]) * blend_scale) / effect->duration;
             {
                 s32 blue_step;
                 s32 pixel_offset;
 
-                blue_step = ((buffer[0x10D] - buffer[0x10C]) * blend_scale) /
+                blue_step = ((buffer[BLUE_SAMPLES + 1] - buffer[BLUE_SAMPLES]) * blend_scale) /
                     effect->duration;
                 pixel_offset = palette_index << 1;
                 palette_index--;
-                buffer[0x10C] = (u16)buffer[0x10C] + blue_step;
-                color_ptr = (ColorPtrFieldView_80FB4C24 *)(u32)(pixel_offset + (u32)(s8 *)buffer_base);
-                sample_index = color_ptr->field_08;
+                buffer[BLUE_SAMPLES] = (u16)buffer[BLUE_SAMPLES] + blue_step;
+                color_ptr = (u16 *)(u32)(pixel_offset + (u32)(s8 *)buffer_base);
+                sample_index = color_ptr[4];
                 result_color = (u16)sample_index;
                 column--;
                 result_color &= 0x8000;
-                color_ptr->field_08 = result_color;
+                color_ptr[4] = result_color;
                 {
                     s16 red;
                     s32 green;
                     s32 blue;
 
-                    blue = (u16)buffer[0x10C];
-                    green = (u16)buffer[0x108];
-                    red = (u16)buffer[0x104];
+                    blue = (u16)buffer[BLUE_SAMPLES];
+                    green = (u16)buffer[GREEN_SAMPLES];
+                    red = (u16)buffer[RED_SAMPLES];
                     blue <<= 10;
                     green <<= 5;
                     blue += green;
                     red += blue;
                     result_color += red;
-                    color_ptr->field_08 = result_color;
+                    color_ptr[4] = result_color;
                 }
             }
         } while (column >= 0);

@@ -20,7 +20,7 @@
 
 
 
-extern void *active_action_object[];
+extern void *active_action_object;
 void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in);
 
 /* Creates and initializes an entity at the center of the specified tile. */
@@ -32,45 +32,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 #include "shared/dungeon_status.h"
 #include "sdk/abs.h"
 
-typedef struct S_812A524C_0 {
-    s16 unk_00;
-} S_812A524C_0;   /* &prev_script_motion_phase in func_80170A4C */
-
-typedef struct S_812A524C_1 {
-    s16 unk_00;
-} S_812A524C_1;   /* &D_800FBE20 in func_80170A4C */
-
-
-
-typedef struct S_812A524C_5 {
-    void * unk_00;
-} S_812A524C_5;   /* &D_800FBE54 in func_80170A4C */
-
-typedef struct S_812A524C_6 {
-    u16 unk_00;
-} S_812A524C_6;   /* &D_80013714 in func_80170A4C */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-typedef struct S_812A524C_36 {
-    s32 unk_00;
-} S_812A524C_36;   /* &D_800E296C in func_80170A4C */
-
-
-
-
-void clear_slots_of_type();
+#include "engine/entity/effect_slots.h"
 void func_80042B68(ActorRecord *owner, s8 match_type);                /* extern */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/action_state.h"
@@ -97,13 +59,14 @@ extern u8 D_800FB3C8[16];
 extern u8 D_800FB8DF[16];
 extern u8 D_800FBAD7[16];
 extern u8 kewne_uncached_near_pulunpa_script[16];
-extern u8 script_motion_phase[16];
-extern u8 prev_script_motion_phase[16];
-extern u8 scripted_status_target[16];
+/* The script caches two consecutive action IDs and the node selected by find_pulunpa_in_ring. */
+extern s16 script_motion_phase;
+extern s16 prev_script_motion_phase;
+extern ObjectNodeHeader *scripted_status_target;
 typedef struct {
-    u8 bytes[16];
-} __attribute__((packed)) Packed16;
-extern Packed16 kewne_uncached_anchor_facing_remap;
+    u16 directions[8];
+} KewneFacingRemap;
+extern KewneFacingRemap kewne_uncached_anchor_facing_remap;
 #include "dungeon/monster/kewne_uncached.h"
 extern u8 kewne_uncached_frame_set_1[16];
 extern ActorActionHandler kewne_uncached_callbacks[];

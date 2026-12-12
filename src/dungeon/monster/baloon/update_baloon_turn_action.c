@@ -45,7 +45,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (move_data->mp == 0) {
-        void *anim_table;
+        u8 *anim_table;
 
         advance_actor_pending_action(body, position, sprite, move_data);
         if (sprite->frameTable == baloon_frame_set_1) {
@@ -54,7 +54,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         anim_table = baloon_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
+            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -82,7 +82,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             u8 current_state = body->action_id;
             u32 idle_state = 0xE;
             void *current_anim;
-            void *anim_table;
+            u8 *anim_table;
 
             if (current_state != idle_state) {
                 body->action_id = idle_state;
@@ -92,7 +92,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
+                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
                     0);
                 sprite->frame_ticks = 1;
                 body->unk_A0.parts.high = 0;

@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BLUME_FADING_MOTION_H
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 
 /* Created during Blume's item visual action and consumed by its fading-motion callback. */
 typedef struct BlumeFadingMotionBody {
@@ -15,7 +16,7 @@ typedef struct BlumeFadingMotionBody {
     u16 late_step;
     u16 vertical_drop_step;
     u8 pad_2E[0x6];
-    u8 sprite_entries[12];
+    SpritePartTexture sprite_part;
     u8 pad_40[0xE];
     u16 late_countdown;
     u16 accumulated_step;

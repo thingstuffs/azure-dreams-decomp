@@ -144,7 +144,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             play_sound_if_enabled(0x80A);
         }
         if (body->action_timer == 2) {
-            create_baloon_translucent_copy(body, (BaloonTemplateAnchor *)position, sprite, object);
+            create_baloon_translucent_copy(body, position, sprite, object);
         }
         if (body->action_timer == 6) {
             create_anchored_directional_object(body, position, sprite, object, 0x1A);

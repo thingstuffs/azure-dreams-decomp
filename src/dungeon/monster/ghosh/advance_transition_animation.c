@@ -14,14 +14,6 @@
 #include "dungeon/system.h"
 extern u8 ghosh_action_resume_address[];
 
-typedef struct {
-    unsigned char pad0[0x28];
-    u8 unk28;
-    unsigned char pad29[0x83];
-    u8 *unkac;
-} DungeonEntry;
-
-
 struct SpriteFrameState;
 extern void func_8016D11C(void) __attribute__((noreturn));
 
@@ -76,18 +68,15 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
                 actor->pending_turn_updates = 0;
                 state->action_phase = 0;
                 for (;;) {
-                    DungeonEntry *entry;
-                    u32 entry_addr;
+                    ActorRecord *entry;
 
-                    entry_addr = (u32)(entry_index * 4) + (u32)((DungeonEntry *)dungeon_actor_ring_anchor);
-                    entry = (DungeonEntry *)entry_addr;
-                    if (entry->unkac != 0) {
-                        u32 *resource_header;
+                    entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_index];
+                    if (entry != 0) {
+                        ObjectNodeHeader *resource_header;
 
-                        clear_actor_action_markers((ActorRecord *)entry->unkac);
-                        entry = (DungeonEntry *)((u32)(entry_index * 4) + (unsigned long)((DungeonEntry *)dungeon_actor_ring_anchor));
-                        resource_header = (u32 *)(entry->unkac - 0x20);
-                        resource_header[4] = resource_header[4] | resource_flag;
+                        clear_actor_action_markers(entry);
+                        resource_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[entry_index]);
+                        *(u32 *)&resource_header->update_callback |= resource_flag;
                     }
                     entry_index++;
                     if (entry_index >= 2) {

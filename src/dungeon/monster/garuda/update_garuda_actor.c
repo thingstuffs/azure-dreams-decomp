@@ -92,13 +92,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         mode_or_dir = (u16)direction;
         mode_or_dir = (s16)mode_or_dir;
         if ((body->sprite_direction) != mode_or_dir) {
+            u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
-                *(*(u8 **)&sprite->frameTable + mode_or_dir),
+                facing_frames[mode_or_dir],
                 sprite->frame_index);
             (body->sprite_direction) = direction;
         }
-        value_bits = (u32)&dir_sprite_flag[mode_or_dir];
-        direction_flag = *(u8 *)value_bits;
+        direction_flag = dir_sprite_flag[mode_or_dir];
         if (direction_flag != 0) {
             value_bits = sprite->flags | 1;
         } else {

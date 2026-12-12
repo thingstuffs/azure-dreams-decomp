@@ -44,7 +44,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
     s32 left;
     s32 right;
     s16 saved_mode;
-    void *current;
+    ActorRecord *current;
     ActorRecord *base;
     void *child_obj;
     SpriteFrameState *elem;
@@ -115,7 +115,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
         count = 0;
         do {
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            ((ActorRecord *)current)->unk_A4.address = child_obj;
+            current->unk_A4.address = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
 
@@ -147,7 +147,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
                     child->owner_flags = &obj->flags;
                 }
             }
-            current = (u8 *)current + 4;
+            current = (ActorRecord *)((u8 *)current + 4);
             count++;
         } while (count < actor->unk_9E);
         try_move_actor_to_valid_position(actor, part_a, part_b, work);

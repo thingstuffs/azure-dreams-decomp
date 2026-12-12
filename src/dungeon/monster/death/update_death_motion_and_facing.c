@@ -98,8 +98,9 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     if (!(initial_flags & 0x8000)) {
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_base->facing + 0x100) >> 9) & 7;
         if (body->sprite_direction != direction) {
+            u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
-                *(*(u8 * *)&sprite->frameTable + direction),
+                facing_frames[direction],
                 sprite->frame_index);
             body->sprite_direction = direction;
         }
@@ -128,7 +129,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         if (entity_flags & 0x40000) {
             sprite_flags = sprite->flags;
             if (!(sprite_flags & 0x40)) {
-                u8 *frame_table = *(u8 * *)&sprite->frameTable;
+                u8 *frame_table = sprite->frameTable;
 
                 if (frame_table == death_direction_frames) {
                     if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
@@ -220,7 +221,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             }
         } else {
             if (!(sprite->flags & 0x40)) {
-                u8 *frame_table = *(u8 * *)&sprite->frameTable;
+                u8 *frame_table = sprite->frameTable;
 
                 if (frame_table == death_direction_frames) {
                     body->unk_AC.value = 0;

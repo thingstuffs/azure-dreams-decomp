@@ -20,7 +20,6 @@
 #include "dungeon/monster/golem.h"
 #include "dungeon/player/object.h"
 
-extern void golem_action_continuation_address(void *, void *, void *, void *);
 extern u8 golem_direction_frames[8];
 
    /* entity in advance_actor_item_use_sequence */
@@ -132,7 +131,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             active_object->unk_A4.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            body->unk_8C.run = &golem_action_continuation_address;
+            body->unk_8C.handler = golem_action_continuation_address;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->action_flags &= 0x7FFF;
@@ -178,7 +177,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        if (*(unsigned char **)&sprite->frameTable != golem_direction_frames) {
+        if (sprite->frameTable != golem_direction_frames) {
             (sprite->frameTable) = golem_direction_frames;
             select_sprite_entry(sprite,
                 golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -190,7 +189,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             break;
         }
         action_status->activity_counts.parts.pending_action_count--;
-        body->unk_8C.run = &golem_action_continuation_address;
+        body->unk_8C.handler = golem_action_continuation_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

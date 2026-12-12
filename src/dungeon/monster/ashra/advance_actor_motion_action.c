@@ -170,7 +170,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
         {
             u8 *direction_frames = D_801739C0;
 
-            if (*(unsigned char **)&sprite->frameTable != direction_frames) {
+            if (sprite->frameTable != direction_frames) {
                 (sprite->frameTable) = direction_frames;
                 select_sprite_entry(sprite,
                     direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

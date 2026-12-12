@@ -42,14 +42,14 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         return;
     }
     if (creature->mp == 0) {
-        void *anim_table;
+        u8 *anim_table;
         advance_actor_pending_action(actor, context, sprite_arg, creature);
         if (sprite_arg->frameTable == garuda_frame_set_2) {
             return;
         }
         anim_table = D_801748D8;
         sprite_arg->frameTable = anim_table;
-        select_sprite_entry(sprite_arg, ((u8 *) anim_table)[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite_arg, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
         return;
     }
     sprite = sprite_arg;
@@ -72,7 +72,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         }
         {
             register void *current_anim;
-            void *anim_table;
+            u8 *anim_table;
             switch (actor->action_id) {
             case 0xE:
                 break;
@@ -87,7 +87,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             anim_table = garuda_walk_direction_frames;
             if (current_anim != anim_table) {
                 sprite->frameTable = anim_table;
-                select_sprite_entry(sprite, ((u8 *) anim_table)[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
+                select_sprite_entry(sprite, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
                 sprite->frame_ticks = 1;
                 actor->unk_A4.halves.high = 0;
                 actor->unk_B0.halves.high = 0;
@@ -159,7 +159,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         case 8:
         {
             ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
-            *((void **) (((u8 *) actor) + 0xA8)) = target;
+            ((GarudaPartnerLinkView *)actor)->partner = target;
             if (target == 0) {
                 choose_block_move_slot_a(actor, context, sprite, creature);
                 return;
@@ -168,7 +168,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                 choose_block_move_slot_a(actor, context, sprite, creature);
                 return;
             }
-            if ((*((((u8 *) (*((void **) (((u8 *) actor) + 0xA8)))) + 0x13))) < 0x33) {
+            if (((GarudaPartnerLinkView *)actor)->partner->species < 0x33) {
                 begin_garuda_walk(actor, context, sprite, creature);
                 return;
             }

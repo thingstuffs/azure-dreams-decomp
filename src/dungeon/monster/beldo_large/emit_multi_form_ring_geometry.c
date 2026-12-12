@@ -4,27 +4,12 @@
 #include "engine/node.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/system.h"
+#include "dungeon/effect/particle.h"
 #include "sdk/memory.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
-
-
-
-typedef struct S_8016E4E8_2 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-    s16 unk_1A;
-    u8 pad_1C[0x5C];
-    s16 unk_78;
-    u8 pad_7A[0x4];
-    s16 unk_7E;
-    u8 pad_80[0x4];
-    s16 unk_84;
-    u8 pad_86[0x4];
-    s16 unk_8A;
-} S_8016E4E8_2;   /* part in emit_multi_form_ring_geometry */
 
 extern u8 ribbon_texture_command[12];
 
@@ -43,17 +28,17 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     s32 one;
     s32 top_y;
     ObjectNodeHeader *object;
-    u8 *part;
+    RibbonSegmentBody *part;
     SpriteFrameState *effect;
     ObjectPosition *position;
-    u8 *texture;
+    SpritePartTexture *texture;
     u8 *src_vertices;
     u8 *dst_vertices;
-    u8 *src_coord;
-    u8 *dst_coord;
+    s16 *src_coord;
+    s16 *dst_coord;
     s32 state;
 
-    state = animation->unk_12;
+    state = animation->phase;
     switch ((u32)state) {
     case 0:
         sprite->color.c.r =
@@ -66,7 +51,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         if (animation->phase_timer >= 41) {
             break;
         }
-        animation->unk_12++;
+        animation->phase++;
         break;
 
     case 2:
@@ -75,12 +60,12 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             break;
         }
         animation->phase_timer = 0;
-        animation->unk_12++;
+        animation->phase++;
         break;
 
     case 3:
         animation->phase_timer = 20;
-        animation->unk_12++;
+        animation->phase++;
         break;
 
     case 4:
@@ -94,7 +79,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         if (animation->phase_timer > 0) {
             break;
         }
-        animation->unk_12++;
+        animation->phase++;
         break;
 
     case 5:
@@ -111,8 +96,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         object = allocate_flagged_object_node(0x12);
         part = NODE_BODY(object);
         if (object != NULL) {
-            ((S_8016E4E8_2 *)part)->unk_18 = one;
-            ((S_8016E4E8_2 *)part)->unk_1A = one;
+            part->ticks_left = one;
+            part->unk_1A = one;
             object->update_callback = D_8016E4A4;
             register_node(object, D_8016E450);
 
@@ -135,54 +120,54 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             effect->color.c.r = 0x80;
 
             do {
-                part[color_index * 4] = sprite->color.c.r;
-                part[color_index * 4 + 1] = sprite->color.c.g;
-                part[color_index * 4 + 2] = sprite->color.c.b;
+                part->colors[color_index].c.r = sprite->color.c.r;
+                part->colors[color_index].c.g = sprite->color.c.g;
+                part->colors[color_index].c.b = sprite->color.c.b;
                 color_index++;
             } while (color_index < 4);
 
             if (row == one) {
-                part[6] = 0;
-                part[5] = 0;
-                part[4] = 0;
-                part[2] = 0;
-                part[1] = 0;
-                part[0] = 0;
+                part->colors[1].c.b = 0;
+                part->colors[1].c.g = 0;
+                part->colors[1].c.r = 0;
+                part->colors[0].c.b = 0;
+                part->colors[0].c.g = 0;
+                part->colors[0].c.r = 0;
             }
 
             effect->depth_bias = 0;
-            memcpy(part + 0x28, ribbon_texture_command, 12);
+            memcpy(&part->texture, ribbon_texture_command, sizeof(part->texture));
 
             vertex_index = 0;
             src_vertices = (u8 *)animation;
-            dst_vertices = part;
-            texture = part + 0x28;
+            dst_vertices = (u8 *)part;
+            texture = &part->texture;
             effect->source = texture;
-            texture[8] += animation->unk_1C * 4;
+            texture->u0 += animation->texture_column * 4;
             texture = effect->source;
             frame_count = animation->frame_count;
-            texture[9] += (frame_count & 3) << 3;
+            texture->v0 += (frame_count & 3) << 3;
 
             do {
                 axis = 0;
-                dst_coord = dst_vertices + 0x74;
-                src_coord = src_vertices + 0x74;
+                dst_coord = (s16 *)(dst_vertices + 0x74);
+                src_coord = (s16 *)(src_vertices + 0x74);
                 do {
-                    *(u16 *)dst_coord = *(u16 *)src_coord;
-                    src_coord += 2;
+                    *dst_coord = *src_coord;
+                    src_coord++;
                     axis++;
-                    dst_coord += 2;
+                    dst_coord++;
                 } while (axis < 3);
                 src_vertices += 6;
                 vertex_index++;
                 dst_vertices += 6;
             } while (vertex_index < 4);
 
-            ((S_8016E4E8_2 *)part)->unk_7E = top_y;
-            ((S_8016E4E8_2 *)part)->unk_78 = top_y;
+            part->start[1][2] = top_y;
+            part->start[0][2] = top_y;
             bottom_y = -(row << 5);
-            ((S_8016E4E8_2 *)part)->unk_8A = bottom_y;
-            ((S_8016E4E8_2 *)part)->unk_84 = bottom_y;
+            part->end[1][2] = bottom_y;
+            part->end[0][2] = bottom_y;
         }
         row++;
         top_y -= 0x20;
@@ -190,7 +175,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             continue;
         }
 
-        if (animation->unk_12 < 5) {
+        if (animation->phase < 5) {
             tick_count = animation->sound_timer;
             animation->sound_timer = tick_count + 1;
             if ((tick_count & 0xF) == 1) {

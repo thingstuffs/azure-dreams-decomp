@@ -7,7 +7,7 @@
 #include "engine/node.h"
 
 /* Copy a directional sprite as a translucent four-frame copy and anchor it above the source. */
-void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
+void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
     SpriteFrameState *object_template, ActorRecord *facing_source)
 {
     ObjectNodeHeader *object;
@@ -41,8 +41,8 @@ void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
                 frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7], 0);
         }
         position = object->position;
-        position->x.w.i = anchor->x;
-        position->y.w.i = anchor->y;
-        position->z.w.i = anchor->z + anchor->height;
+        position->x.w.i = anchor->x.w.i;
+        position->y.w.i = anchor->y.w.i;
+        position->z.w.i = anchor->z.w.i + anchor->velocity_z.w.i;
     }
 }

@@ -86,7 +86,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
             saved_part_a = obj;
 
         } while (0);
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)saved_part_a, part_a, part_b, spawn_flags);
+        initialize_actor_sprite_and_animation(saved_part_a, part_a, part_b, spawn_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &D_8015EE5C;

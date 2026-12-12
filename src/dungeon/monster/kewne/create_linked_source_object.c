@@ -3,39 +3,23 @@
 #include "engine/node.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/kewne.h"
+#include "dungeon/item.h"
 
-typedef struct S807AF9A4 S807AF9A4;
+/* This placement of advance_linked_particle_effect_state updates the new controller. */
+extern void func_801756D4(LinkedParticleEffectBody *data);
 
-typedef struct S_80175814_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    void (*unk_10)(S807AF9A4 *);
-    u8 pad_14[0xC];
-    void * unk_20;
-    u8 pad_24[0x6];
-    u16 unk_2A;
-} S_80175814_0;
-
-typedef struct S_80175814_1 {
-    s32 unk_00;
-    u8 pad_04[0x3E];
-    u16 unk_42;
-} S_80175814_1;   /* arg0 in create_linked_source_object; pointer addresses record offset 0x18 */
-
-
-extern void func_801756D4(S807AF9A4 *data);
-
-/* Creates an object linked to the source record and copies its initialization fields. */
+/* The controller follows the source position and starts with its facing. */
 void create_linked_source_object(ActorRecord *source_actor) {
-    S_80175814_0 *createdObject;
+    ObjectNodeHeader *controller;
+    LinkedParticleEffectBody *body;
 
-    createdObject = (S_80175814_0 *)allocate_list_node(0x202, NODE_HEADER(source_actor));
-    if (createdObject != 0) {
-        createdObject->unk_10 = &func_801756D4;
-        createdObject->unk_20 = source_actor;
-        createdObject->unk_08 = (s32) ((S_80175814_1 *)((u8 *)source_actor - 0x18))->unk_00;
-        createdObject->unk_2A = (u16) ((S_80175814_1 *)((u8 *)source_actor - 0x18))->unk_42;
+    controller = allocate_list_node(0x202, &NODE_HEADER(source_actor)->next);
+    if (controller != 0) {
+        controller->update_callback = func_801756D4;
+        body = NODE_BODY(controller);
+        body->owner = source_actor;
+        controller->position = NODE_HEADER(source_actor)->position;
+        body->owner_halfword = source_actor->facing;
         play_sound_if_enabled(0x703);
     }
 }

@@ -85,8 +85,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         if (!(sprite_flags & 0x8000)) {
             view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing + 0x100) >> 9) & 7;
             if (body->sprite_direction != view_direction) {
+                u8 *facing_frames = sprite_arg->frameTable;
                 select_indirect_table_entry(sprite_arg,
-                    *(((u8 *)sprite_arg->frameTable) + view_direction),
+                    facing_frames[view_direction],
                     sprite_arg->frame_index);
                 body->sprite_direction = view_direction;
             }

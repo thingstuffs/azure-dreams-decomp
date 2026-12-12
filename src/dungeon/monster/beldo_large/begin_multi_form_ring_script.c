@@ -15,14 +15,6 @@ typedef struct S_8016EE8C_1 {
     s32 unk_296C;
 } S_8016EE8C_1;   /* page_800e in begin_multi_form_ring_script */
 
-
-typedef struct S_8016EE8C_4 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_8016EE8C_4;
-
-
-
 void unlink_entity_node();                         /* extern */
 extern u8 *multi_form_action_scripts;
 
@@ -31,13 +23,12 @@ extern u8 *multi_form_action_scripts;
  * the two ring slots, then creates the segment ring.
  */
 void begin_multi_form_ring_script(void) {
-    s32 object_data;
-    s32 slot_offset;
+    ActorRecord *familiar;
     s32 slot_index;
     BeldoScriptControl *active_data;
     GameState *page_8001;
     S_8016EE8C_1 *page_800e;
-    S_8016EE8C_4 *object_header;
+    ObjectNodeHeader *object_header;
 
     slot_index = 0;
     page_8001 = GAME_STATE;
@@ -55,13 +46,11 @@ void begin_multi_form_ring_script(void) {
     encounter_script_cursor = multi_form_action_scripts;
     active_data->script_index = 0;
     do {
-        slot_offset = slot_index * 4;
-        object_data = ((ActorRecord *)((slot_offset + ((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x.v)))->unk_AC.value;
-        if (object_data != 0) {
-            unlink_entity_node(object_data);
-            object_header = (S_8016EE8C_4 *)(((ActorRecord *)((slot_offset + ((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x.v)))->unk_AC.value
-            - 0x20);
-            object_header->unk_10 = (s32) (object_header->unk_10 | 0x80000000);
+        familiar = (&dungeon_actor_ring_anchor->unk_AC.address)[slot_index];
+        if (familiar != 0) {
+            unlink_entity_node(familiar);
+            object_header = NODE_HEADER((&dungeon_actor_ring_anchor->unk_AC.address)[slot_index]);
+            *(u32 *)&object_header->update_callback |= 0x80000000;
         }
         slot_index += 1;
     } while (slot_index < 2);

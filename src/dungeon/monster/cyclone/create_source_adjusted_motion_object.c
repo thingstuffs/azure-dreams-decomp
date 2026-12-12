@@ -1,3 +1,4 @@
+#include "dungeon/monster/cyclone.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -10,23 +11,10 @@
 #include "engine/scene.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 
-typedef struct {
-    u32 words[6];
-} Copy24;
-
-
-typedef struct S_80175D04_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-} S_80175D04_1;   /* &local in create_source_adjusted_motion_object */
-
-
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
-void *create_source_adjusted_motion_object(ActorRecord *actor, Copy24 *start_pos, SpriteFrameState *source)
+ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source)
 {
-    Copy24 target_pos;
+    ObjectPosition target_pos;
     SVECTOR source_offset;
     u16 direction_bits;
     s32 direction_offset;
@@ -41,12 +29,12 @@ void *create_source_adjusted_motion_object(ActorRecord *actor, Copy24 *start_pos
     direction_offset = (direction_bits >> 8) & 0xE;
 
     axis_step = dir_step_x[direction_offset >> 1];
-    ((S_80175D04_1 *)(&target_pos))->unk_02 +=
+    target_pos.x.w.i +=
         (axis_step * actor->unk_B0.halves.high * 0x40) +
         (axis_step * 0x20);
 
     axis_step = dir_step_y[direction_offset >> 1];
-    ((S_80175D04_1 *)(&target_pos))->unk_06 +=
+    target_pos.y.w.i +=
         (axis_step * actor->unk_B0.halves.high * 0x40) +
         (axis_step * 0x20);
 
@@ -65,8 +53,8 @@ void *create_source_adjusted_motion_object(ActorRecord *actor, Copy24 *start_pos
         select_sprite_entry(render, 0x47, 0);
 
         child_pos = object->position;
-        (*(Copy24 *)((u8 *)object + 0x24)) = *start_pos;
         motion = NODE_BODY(object);
+        motion->path = *start_pos;
 
         source_offset.vz = 0;
         source_offset.vy = 0;
@@ -81,9 +69,9 @@ void *create_source_adjusted_motion_object(ActorRecord *actor, Copy24 *start_pos
         }
 
         motion->path.velocity_x.v =
-            ((s32)target_pos.words[0] - motion->path.x.v) / 0x20;
+            (target_pos.x.v - motion->path.x.v) / 0x20;
         motion->path.velocity_y.v =
-            ((s32)target_pos.words[1] - motion->path.y.v) / 0x20;
+            (target_pos.y.v - motion->path.y.v) / 0x20;
 
         return object;
     }

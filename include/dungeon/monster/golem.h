@@ -5,6 +5,10 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+
+/* The Golem overlay dispatches this address through the actor action handler. */
+void golem_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+
 typedef struct CopiedRenderObjectBody {
     s16 phase;
     u16 frames;

@@ -3,6 +3,7 @@
 
 /* Function contracts owned by src/dungeon/monster/beldo_large/ (decision 74; maintained by tools/headers). */
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -15,10 +16,11 @@ extern u16 encounter_image_load_commands[8];
 
 extern SpritePartTexture encounter_overlay_part_command;
 
+
 /* State shared by encounter overlay construction and its slide callback. */
 typedef struct EncounterOverlayBody {
     u8 pad_00[0x12];
-    u16 unk_12;
+    u16 phase;
     u8 pad_14[0x4];
     u16 slide_timer;
     u8 pad_1A[0x2];
@@ -27,31 +29,26 @@ typedef struct EncounterOverlayBody {
     SpritePartTexture command;
 } EncounterOverlayBody;
 
+/* create_encounter_view_darkener attaches the copied command to its sprite. */
+typedef struct EncounterDarkenerBody {
+    u8 pad_00[0x28];
+    SpritePartTexture command;
+} EncounterDarkenerBody;
+
 /* Body fields observed across the single multi-form segment ring generation. */
 typedef struct MultiFormSegmentRingBody {
     u8 base_r;
     u8 base_g;
     u8 base_b;
     u8 pad_03[0x0F];
-    s16 unk_12;
+    s16 phase;
     u8 pad_14[0x4];
     s16 phase_timer;
     u16 sound_timer;
-    s16 unk_1C;
+    s16 texture_column;
     u16 frame_count;
     u8 pad_20[0x54];
-    s16 unk_74;
-    s16 unk_76;
-    s16 unk_78;
-    s16 unk_7A;
-    s16 unk_7C;
-    s16 unk_7E;
-    s16 unk_80;
-    s16 unk_82;
-    u16 unk_84;
-    s16 unk_86;
-    s16 unk_88;
-    s16 unk_8A;
+    s16 vertices[4][3]; /* +0x74, two pairs of endpoints copied into each ribbon segment */
 } MultiFormSegmentRingBody;
 
 /* Callback state initialized by create_action_offset_object. */
@@ -132,15 +129,16 @@ void register_encounter_cd_callbacks(s32 input_value);
 
 /* Callback entry points. */
 void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused, SpriteFrameState *color_data);
-void darken_encounter_view_color(u16 *entry);
+void darken_encounter_view_color(EncounterDarkenerBody *effect);
 void update_dungeon_actor_behavior(EncounterBurstBody *effect);
-void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
+void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
 s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_value, SpriteFrameState *aux);
 void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *action_ctx, SpriteFrameState *position, ActorRecord *actor);
 void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite);
 void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position);
+void resume_multi_form_actor_control(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_object);
 void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void upload_encounter_texture(void);
 
@@ -172,7 +170,8 @@ extern u8 beldo_final_transform_direction_frames[];
 extern u8 beldo_initial_transform_direction_frames[];
 extern u8 timed_offset_motion_effect_commands[];
 extern u8 *D_80173C94[];
-extern u8 beldo_directional_action_scripts[];
+extern u8 *beldo_directional_action_scripts[8];
+extern u8 *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];
 extern u8 beldo_first_update_pool_script[];
 extern s32 beldo_encounter_cd_descriptor;

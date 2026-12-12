@@ -15,7 +15,6 @@
 
 extern void spend_actor_mp(ActorRecord *, s32);
 struct SpriteFrameState;
-extern void *create_source_adjusted_motion_object(ActorRecord *, void *, SpriteFrameState *);
 extern void show_entity_message(s32, ActorRecord *);
 
 /* Advance the timed object state sequence and update its direction from flags. */

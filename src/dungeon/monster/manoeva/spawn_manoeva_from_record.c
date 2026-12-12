@@ -4,7 +4,6 @@
 #include "dungeon/entity_spawn_variant_data.h"
 #include "shared/record_ptrs.h"
 #include "shared/object_node.h"
-#include "records/Rec_D_80082E80.h"
 #include "dungeon/effect.h"
 #include "engine/cd.h"
 #include "dungeon/item/actor_target.h"
@@ -18,38 +17,27 @@
 #define NULL 0
 #endif
 
-
-
-typedef struct S_80E3C98C_4 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_80E3C98C_4;
-
-
-
-
-
 /* Create an entity from spawn data and update its tracked reference. */
-void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, Rec_D_80082E80 *spawn_data) {
+ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, SpriteFrameState *position, ActorRecord *spawn_data) {
     s32 spawn_mode;
-    s32 source_ref;
-    ActorRecord *table_base;
+    ActorRecord *source_ref;
+    PlayerRecord *table_base;
     MonsterFactory create_entity;
     s32 table_offset;
-    PlayerRecord *table_entry;
-    void *previous_entity;
+    ActorRecord *previous_entity;
     ActorRecord *source_entity;
     ActorRecord *entity;
-    S_80E3C98C_4 *type_data;
-    void *result;
+    void *slot;
+    MonsterResourceSlot *type_data;
+    ObjectNodeHeader *result;
 
-    source_ref = spawn_data->unk_60.as_s32;
-    if (source_ref > 0) {
-        entity = create_actor_node_at_tile(((u32)spawn_data->unk_1C.at00_u32.v >> 0xD) & 1,
+    /* The positive encoding selects a floor item. Only the other branch uses the actor pointer. */
+    source_ref = spawn_data->target;
+    if (*(s32 *)&spawn_data->target > 0) {
+        entity = create_actor_node_at_tile(((u32)spawn_data->flags1C >> 0xD) & 1,
                                position->tile_x, position->tile_y,
-                               spawn_data->unk_88,
-                               get_item_sprite_source(((s32)(((u16)spawn_data->unk_60.as_s32 - 1) << 0x10) >> 0xE)
-                                   + ((u8 *)dungeon_ground_items)));
+                               spawn_data->ground_height,
+                               get_item_sprite_source(&dungeon_ground_items[(s16)(*(u16 *)&spawn_data->target - 1)]));
         if (entity != NULL) {
             entity->flags14 = 0;
             entity->flags1C = 0;
@@ -60,11 +48,13 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
         }
     } else {
         entity_spawn_variant_code = 1;
-        source_entity = (ActorRecord *)source_ref;
+        source_entity = source_ref;
 
-        type_data = find_or_retain_sprite_resource_slot(source_entity->species, 1);
-        if (!((type_data != NULL) && (type_data->unk_01 != 0))) {
-            type_data = find_or_retain_sprite_resource_slot(source_entity->species, 3);
+        slot = find_or_retain_sprite_resource_slot(source_entity->species, 1);
+        type_data = slot;
+        if (!((type_data != NULL) && (type_data->resource_id != 0))) {
+            slot = find_or_retain_sprite_resource_slot(source_entity->species, 3);
+            type_data = slot;
             result = NULL;
             if (type_data == NULL) {
                 return result;
@@ -74,10 +64,10 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
         create_entity = load_monster_code_module(source_entity->species, type_data, 1);
         drain_cd_command_queue();
         spawn_mode = 4;
-        if (spawn_data->unk_1C.at00_u32.v & 0x2000) {
+        if (spawn_data->flags1C & 0x2000) {
             spawn_mode = 7;
         }
-        entity = create_entity(spawn_mode, position->tile_x, position->tile_y, spawn_data->unk_88);
+        entity = create_entity(spawn_mode, position->tile_x, position->tile_y, spawn_data->ground_height);
         if (entity != NULL) {
             func_80042640(entity, entity->species);
             entity->flags14 = 0;
@@ -91,15 +81,12 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
             entity->flags1C = (entity->flags1C | 0x02000000) & 0xFFFEFFFF;
         }
     }
-    if (spawn_data->unk_14.at00_s32.v & 0x4000) {
+    if (spawn_data->flags14 & 0x4000) {
         table_offset = find_linked_object_slot_index(spawn_data);
-        table_base = dungeon_actor_ring_anchor;
-        table_entry = (void *)(((s32)(table_offset << 0x10) >> 0xE) +
-                               (unsigned long)table_base);
-
-        previous_entity = table_entry->actor.unk_AC.address;
-        table_entry->actor.unk_AC.address = entity;
-        table_entry->menu_alternate[0] = previous_entity;
+        table_base = (PlayerRecord *)dungeon_actor_ring_anchor;
+        previous_entity = (&table_base->actor.unk_AC.address)[(s16)table_offset];
+        (&table_base->actor.unk_AC.address)[(s16)table_offset] = entity;
+        table_base->menu_alternate[(s16)table_offset] = previous_entity;
     }
     result = NULL;
     if (entity != NULL) {

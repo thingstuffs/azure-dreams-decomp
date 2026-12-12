@@ -1,3 +1,4 @@
+#include "records/Rec_D_80080000.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -7,40 +8,40 @@
 #include "shared/object_node.h"
 
 /* Move and fade the effect, apply vertical acceleration, and flag it when its lifetime ends. */
-void move_fade_and_accelerate_effect(T_80170F0C_S_func_80D1170C_1 *effect, IntVector3 *position)
+void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position)
 {
     s16 life_left;
     s32 red;
     s32 green;
     s32 blue;
     s32 color_product;
-    s32 *flag_page;
+    Rec_D_80080000 *flag_page;
 
-    position->x += effect->velocity_x;
-    position->y += effect->velocity_y;
-    position->z += effect->velocity_z;
+    position->x.v += effect->velocity_x;
+    position->y.v += effect->velocity_y;
+    position->z.v += effect->velocity_z;
 
-    color_product = effect->red * effect->remaining;
+    color_product = effect->base_color.c.r * effect->remaining;
     red = color_product / effect->duration;
-    effect->unk_04.bytes.unk_04 = red;
-    color_product = effect->green * effect->remaining;
+    effect->current_color.c.r = red;
+    color_product = effect->base_color.c.g * effect->remaining;
     green = color_product / effect->duration;
-    effect->unk_04.bytes.unk_05 = green;
-    color_product = effect->blue * effect->remaining;
+    effect->current_color.c.g = green;
+    color_product = effect->base_color.c.b * effect->remaining;
     blue = color_product / effect->duration;
 
     effect->velocity_z += effect->acceleration_z;
     life_left = effect->remaining;
     life_left -= 1;
     effect->remaining = life_left;
-    effect->unk_04.bytes.unk_06 = blue;
-    effect->output_color = effect->unk_04.unk_04;
+    effect->current_color.c.b = blue;
+    effect->output_color = effect->current_color.word;
 
     if ((life_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flag_page = (s32 *)0x80080000;
-        flag_page[0x14A0 / sizeof(s32)] =
-            flag_page[0x14A0 / sizeof(s32)] | 0x8000;
+        flag_page = (Rec_D_80080000 *)0x80080000;
+        flag_page->unk_14A0 =
+            flag_page->unk_14A0 | 0x8000;
     }
 }
 
@@ -55,7 +56,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     register s32 saved_effect_param = effect_param;
     ObjectPosition *position_x;
     ObjectPosition *position_y;
-    T_80170F0C_S_func_80D1170C_1 *effect_state;
+    NoiseDriftingPointBody *effect_state;
     ObjectNodeHeader *effect;
 
     effect = allocate_list_node(0x211, &parent->next);
@@ -82,7 +83,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     effect_state->remaining = 0x14;
     effect_state->duration = 0x14;
     register_node(effect, &func_80170D2C);
-    ((T_80171020_S_80171020_0 *)effect)->unk_20 = saved_effect_param;
+    effect_state->base_color.word = saved_effect_param;
     effect_state->output_color = saved_effect_param;
 }
 
@@ -104,7 +105,6 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     s8 saved_kind_id;
     s16 saved_spawn;
     s8 saved_variant;
-    void *call_a1;
 
     work = 0;
     saved_kind_id = kind_id;
@@ -141,12 +141,9 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            call_a1 = obj;
             if (((flags & ~3) << 16) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                    call_a1 = part_a;
                     left = generate_random_value();
-                    call_a1 = obj;
                     if (left & 1) {
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
@@ -155,8 +152,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
                 }
             }
         }
-        call_a1 = obj;
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &update_noise_behavior;

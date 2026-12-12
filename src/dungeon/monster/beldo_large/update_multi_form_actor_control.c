@@ -42,7 +42,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
     u8 *idle_table;
     u8 *pose2_table;
     u8 *pose3_table;
-    unsigned long table_index;
+    s16 table_index;
     u8 *frame;
     u8 *next_table;
     u8 *current_table;
@@ -84,31 +84,28 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
         inactive_pose = actor->unk_AC.parts.mode;
         switch (inactive_pose) {
         case 0xD:
-            if (*(s32 **)&sprite->frameTable == (s32 *)(beldo_large_frame_set_13 + 8)) {
+            if (sprite->frameTable == beldo_large_frame_set_13 + 8) {
                 return;
             }
             (sprite->frameTable) = (beldo_large_frame_set_9 + 0x68);
             table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            table_index += (unsigned long)(s32 *)(beldo_large_frame_set_9 + 0x68);
-            select_sprite_entry(sprite, *(u8 *)table_index, 0);
+            select_sprite_entry(sprite, beldo_large_frame_set_9[0x68 + table_index], 0);
             return;
         case 0xE:
-            if (*(s32 **)&sprite->frameTable == (s32 *)(beldo_large_frame_set_9 + 0x70)) {
+            if (sprite->frameTable == beldo_large_frame_set_9 + 0x70) {
                 return;
             }
             (sprite->frameTable) = beldo_large_frame_set_13;
             table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            table_index += (unsigned long)&beldo_large_frame_set_13;
-            select_sprite_entry(sprite, *(u8 *)table_index, 0);
+            select_sprite_entry(sprite, beldo_large_frame_set_13[table_index], 0);
             return;
         case 0xF:
-            if (*(s32 **)&sprite->frameTable == &beldo_large_frame_set_4) {
+            if (sprite->frameTable == &beldo_large_frame_set_4) {
                 return;
             }
             (sprite->frameTable) = (beldo_large_frame_set_19 + 0xC0);
             table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            table_index += (unsigned long)(s32 *)(beldo_large_frame_set_19 + 0xC0);
-            select_sprite_entry(sprite, *(u8 *)table_index, 0);
+            select_sprite_entry(sprite, beldo_large_frame_set_19[0xC0 + table_index], 0);
             return;
         }
         return;
@@ -117,7 +114,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
         flagged_pose = actor->unk_AC.parts.mode;
         switch (flagged_pose) {
         case 0xD:
-            if (*(s32 **)&sprite->frameTable != &beldo_large_frame_set_4) {
+            if (sprite->frameTable != &beldo_large_frame_set_4) {
                 break;
             }
             clear_mask = 0xFFFB0000U;
@@ -125,12 +122,12 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
             actor->action_id = flagged_pose;
             goto block_32;
         case 0xE:
-            if (*(s32 **)&sprite->frameTable == &beldo_large_frame_set_4) {
+            if (sprite->frameTable == &beldo_large_frame_set_4) {
                 goto block_31;
             }
             break;
         case 0xF:
-            if (*(s32 **)&sprite->frameTable != &beldo_large_frame_set_4) {
+            if (sprite->frameTable != &beldo_large_frame_set_4) {
                 break;
             }
 block_31:
@@ -391,7 +388,7 @@ block_37:
             pose_actor->unk_9E = 0U;
             pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         }
-        if (pose2_table == beldo_large_frame_set_1 || *(s32 **)&sprite->frameTable == beldo_large_frame_set_1) {
+        if (pose2_table == beldo_large_frame_set_1 || sprite->frameTable == beldo_large_frame_set_1) {
             pose2_idle_ticks = pose_actor->unk_9E;
             pose_actor->unk_9E = pose2_idle_ticks + 1;
             if ((s16) pose2_idle_ticks >= pose_actor->unk_A0.parts.low) {
@@ -402,7 +399,7 @@ block_37:
                 pose_actor->unk_9E = 0U;
             }
         }
-        if (*(s32 **)&sprite->frameTable != beldo_large_frame_set_12) {
+        if (sprite->frameTable != beldo_large_frame_set_12) {
             return;
         }
         pose2_anim_ticks = pose_actor->unk_9E;
@@ -427,7 +424,7 @@ block_37:
             pose_actor->unk_9E = 0U;
             pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         }
-        if (pose3_table == idle_table || *(s32 **)&sprite->frameTable == idle_table) {
+        if (pose3_table == idle_table || sprite->frameTable == idle_table) {
             pose3_idle_ticks = pose_actor->unk_9E;
             pose_actor->unk_9E = pose3_idle_ticks + 1;
             if ((s16) pose3_idle_ticks >= pose_actor->unk_A0.parts.low) {
@@ -438,7 +435,7 @@ block_37:
                 pose_actor->unk_9E = 0U;
             }
         }
-        if (*(s32 **)&sprite->frameTable != beldo_large_frame_set_9) {
+        if (sprite->frameTable != beldo_large_frame_set_9) {
             return;
         }
         pose3_anim_ticks = pose_actor->unk_9E;

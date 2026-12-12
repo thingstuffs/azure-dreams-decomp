@@ -13,23 +13,15 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/viper.h"
-
-
-typedef struct S_8017390C_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x9C];
-    s16 unk_A8;
-    s16 unk_AA;
-} S_8017390C_3;   /* saved_arg1 in spawn_appearance_object */
+#include "dungeon/monster/picket.h"
 
 typedef struct {
     s32 value;
 } __attribute__((packed)) Unaligned32;
 
 extern M2C_UNK item_effect_descriptor;
-void func_80173770(void *actor, ObjectPosition *motion, SpriteFrameState *visual);
+/* The drop callback in this image shares its address with a different overlay. */
+void func_80173770(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
 void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *render, ActorRecord *actor_data)
@@ -37,13 +29,13 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
     s32 pos_z;
     s32 pos_x;
     s32 state;
-    S_8017390C_3 *work_data;
+    PicketItemDropBody *work_data;
     ObjectNodeHeader *spawned_obj;
     SpriteFrameState *spawned_render;
-    void *spawned_data;
+    PicketItemDropBody *spawned_data;
     void *render_asset;
     ObjectPosition *spawned_transform;
-    void *init_obj;
+    ObjectNodeHeader *init_obj;
     s32 angle;
 
     state = actor->action_phase;
@@ -83,10 +75,10 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                         actor_data->carried_item.kind, actor_data->carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
-                work_data->unk_A8 = render->tile_x;
-                work_data->unk_AA = render->tile_y;
-                *(Unaligned32 *)((u8 *)spawned_data + 0x48) =
-                    *(Unaligned32 *)((u8 *)actor_data + 0x48);
+                work_data->tile_x = render->tile_x;
+                work_data->tile_y = render->tile_y;
+                *(Unaligned32 *)&spawned_data->drop_item_descriptor =
+                    *(Unaligned32 *)&actor_data->carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }

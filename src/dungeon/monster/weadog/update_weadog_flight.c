@@ -10,47 +10,13 @@
 #include "dungeon/monster/weadog.h"
 
 
-typedef struct S_func_80EDF000_1 {
-    union {
-        s32 s32;
-        struct {
-            u8 pad_00[2];
-            s16 unk_02;
-        } parts;
-    } unk_00;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_04[2];
-            s16 unk_06;
-        } parts;
-    } unk_04;
-    union {
-        s32 s32;
-        struct {
-            s16 unk_08;
-            s16 unk_0A;
-        } parts;
-    } unk_08;
-    u8 pad_0C[2];
-    s16 unk_0E;
-    u8 pad_10[2];
-    s16 unk_12;
-    u8 pad_14[2];
-    s16 unk_16;
-} S_func_80EDF000_1;
-
-
-
-
-
 extern FlagBlock D_800814A0;
 
 
 /* Advance motion, resolve tile collisions, and settle at the landing position. */
 /* Animates a moving item with directions from D_80170808; places it on the floor or shrinks its falling
  * sprite. */
-void advance_item_flight_to_floor(WeadogFlightBody *motion, S_func_80EDF000_1 *position, SpriteFrameState *sprite)
+void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
     s8 command[4];
@@ -75,11 +41,11 @@ interpolate:
                 s32 abs_y;
                 s32 map_y;
 
-                abs_x = position->unk_0E;
+                abs_x = position->velocity_x.w.i;
                 abs_y = motion->spawner_tile_x;
                 map_y = motion->spawner_tile_y;
                 abs_x -= abs_y;
-                abs_y = position->unk_12;
+                abs_y = position->velocity_y.w.i;
                 if (abs_x < 0)
                     abs_x = -abs_x;
                 abs_y -= map_y;
@@ -120,17 +86,17 @@ interpolate:
             if (countdown != 0) {
                 s32 interp_current;
 
-                interp_goal = position->unk_0E;
-                interp_current = position->unk_00.parts.unk_02;
+                interp_goal = position->velocity_x.w.i;
+                interp_current = position->x.w.i;
                 interp_goal *= 64;
                 interp_current -= 32;
                 interp_goal -= interp_current;
                 interp_goal /= countdown;
-                position->unk_00.parts.unk_02 += interp_goal;
+                position->x.w.i += interp_goal;
 
                 {
-                    s32 goal = position->unk_12;
-                    s32 current = position->unk_04.parts.unk_06;
+                    s32 goal = position->velocity_y.w.i;
+                    s32 current = position->y.w.i;
                     s32 ticks = motion->travel_frames;
                     s32 delta;
                     s32 scaled = goal;
@@ -139,15 +105,15 @@ interpolate:
                     interp_goal = scaled - delta;
                     interp_goal /= ticks;
                 }
-                interp_current = ((u16)position->unk_04.parts.unk_06);
-                countdown = position->unk_08.parts.unk_0A;
+                interp_current = ((u16)position->y.w.i);
+                countdown = position->z.w.i;
                 interp_current += interp_goal;
 
-                interp_goal = position->unk_16;
-                position->unk_04.parts.unk_06 = interp_current;
+                interp_goal = position->velocity_z.w.i;
+                position->y.w.i = interp_current;
                 interp_goal -= countdown;
                 interp_goal /= motion->travel_frames;
-                position->unk_08.parts.unk_0A += interp_goal;
+                position->z.w.i += interp_goal;
             }
         }
         if (motion->travel_frames <= 0) {
@@ -155,8 +121,8 @@ interpolate:
             command[1] = 12;
             command[2] = 0;
             command[3] = 0;
-            place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
-                          position->unk_16, sprite->source, command);
+            place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
+                          position->velocity_z.w.i, sprite->source, command);
             motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
@@ -167,21 +133,21 @@ interpolate:
     }
 fall:
     if (motion->phase == 2) {
-        position->unk_08.s32 += motion->velocity_z;
+        position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
         scale = sprite->scale_y - 0xC8;
         sprite->scale_y = scale;
         sprite->scale_x = scale;
-        fall_height = position->unk_08.parts.unk_0A;
+        fall_height = position->z.w.i;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0,
                           (motion->spawner_tile_y << 6) & 0xFFC0,
-                          (u16)position->unk_08.parts.unk_0A - 0x20) - 7 <
+                          (u16)position->z.w.i - 0x20) - 7 <
             fall_height) {
-            position->unk_08.parts.unk_0A = (s16)sample_terrain_surface_height(
+            position->z.w.i = (s16)sample_terrain_surface_height(
                 (motion->spawner_tile_x << 6) & 0xFFC0,
                 (motion->spawner_tile_y << 6) & 0xFFC0,
-                (u16)position->unk_08.parts.unk_0A - 0x20);
-            position->unk_08.parts.unk_08 = 0;
+                (u16)position->z.w.i - 0x20);
+            position->z.w.frac = 0;
             motion->owner->unk_A4.halves.low = 0;
             NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
@@ -194,9 +160,9 @@ fall:
         step_table = tile_steps;
         if (motion->phase != 0)
             return;
-        position->unk_00.s32 += motion->velocity_x;
+        position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
-        position->unk_04.s32 += motion->velocity_y;
+        position->y.v += motion->velocity_y;
         {
             s32 coord;
             s32 world_coord;
@@ -212,14 +178,14 @@ fall:
             motion->velocity_y = coord;
 
             coord = step->x;
-            world_coord = position->unk_00.parts.unk_02;
+            world_coord = position->x.w.i;
             interp_goal += coord;
             if (world_coord < 0)
                 world_coord += 0x3F;
             coord = world_coord >> 6;
             if (interp_goal == coord) {
                 coord = (u16)step->y;
-                world_coord = position->unk_04.parts.unk_06;
+                world_coord = position->y.w.i;
                 interp_goal = motion->spawner_tile_y;
                 coord = (s16)coord;
                 interp_goal += coord;
@@ -227,14 +193,14 @@ fall:
                     world_coord += 0x3F;
                 coord = world_coord >> 6;
                 if (interp_goal == coord) {
-                    if ((check_left_tile_and_center_height((u16)position->unk_00.parts.unk_02, ((u16)position->unk_04.parts.unk_06),
-                        position->unk_08.parts.unk_0A) << 16) != 0 ||
-                        (s16)sample_terrain_surface_height((u16)position->unk_00.parts.unk_02, ((u16)position->unk_04.parts.unk_06),
-                                          position->unk_08.parts.unk_0A) >= 0x200) {
-                        position->unk_00.s32 -= motion->velocity_x;
+                    if ((check_left_tile_and_center_height((u16)position->x.w.i, ((u16)position->y.w.i),
+                        position->z.w.i) << 16) != 0 ||
+                        (s16)sample_terrain_surface_height((u16)position->x.w.i, ((u16)position->y.w.i),
+                                          position->z.w.i) >= 0x200) {
+                        position->x.v -= motion->velocity_x;
                         motion->velocity_x = 0;
                         motion->acceleration_x = 0;
-                        position->unk_04.s32 -= motion->velocity_y;
+                        position->y.v -= motion->velocity_y;
                         motion->velocity_y = 0;
                         motion->acceleration_y = 0;
                     } else {
@@ -247,25 +213,25 @@ fall:
                 }
             }
         }
-        position->unk_08.s32 += motion->velocity_z;
+        position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
-        move_height = position->unk_08.parts.unk_0A;
+        move_height = position->z.w.i;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0, (motion->spawner_tile_y << 6) & 0xFFC0,
-            (u16)position->unk_08.parts.unk_0A - 0x20) - 0x10 < move_height) {
-            position->unk_08.parts.unk_0A = (s16)sample_terrain_surface_height(
+            (u16)position->z.w.i - 0x20) - 0x10 < move_height) {
+            position->z.w.i = (s16)sample_terrain_surface_height(
                 (motion->spawner_tile_x << 6) & 0xFFC0,
                 (motion->spawner_tile_y << 6) & 0xFFC0,
-                (u16)position->unk_08.parts.unk_0A - 0x20);
-            position->unk_08.parts.unk_08 = 0;
+                (u16)position->z.w.i - 0x20);
+            position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase = (s16)((u16)motion->phase + 1);
             if ((find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
-                               (s16)((u16)position->unk_08.parts.unk_0A - 0x20),
-                               &position->unk_0E, &position->unk_12,
-                               &position->unk_16) << 16) != 0)
+                               (s16)((u16)position->z.w.i - 0x20),
+                               &position->velocity_x.w.i, &position->velocity_y.w.i,
+                               &position->velocity_z.w.i) << 16) != 0)
             return;
             motion->phase = 2;
             motion->velocity_z = (s32)0xFFF80000;

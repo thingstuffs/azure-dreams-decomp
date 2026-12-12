@@ -61,4 +61,9 @@ extern u8 ifrit_slot_f_direction_frames[];
 extern u8 ifrit_slot_f_sleep_direction_frames[];
 
 void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
+
+void *queue_linked_point_packets(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
+void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input);
+void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input);
+
 #endif

@@ -1,3 +1,4 @@
+#include "records/Rec_D_80080000.h"
 #include "common.h"
 #include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
@@ -7,11 +8,6 @@
 
    /* the 0x2 bytes before arg0 in update_timed_effect_size_and_position, addressed as arg0[-1] */
 
-typedef struct Page8008 {
-    u8 pad[0x14A0];
-    u32 flags;
-} Page8008;
-
 /*
  * Shrinks the sprite in staged steps, moves it vertically in state 2, and marks the effect for
  * removal in state 3.
@@ -20,7 +16,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
 {
     s32 state;
     u16 size_or_state;
-    Page8008 *flag_page;
+    Rec_D_80080000 *flag_page;
 
     state = effect->state;
     effect->timer--;
@@ -58,9 +54,9 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
         }
         return;
     case 3:
-        flag_page = (Page8008 *)0x80080000;
+        flag_page = (Rec_D_80080000 *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        flag_page->flags |= 0x8000;
+        flag_page->unk_14A0 |= 0x8000;
         return;
     default:
         return;

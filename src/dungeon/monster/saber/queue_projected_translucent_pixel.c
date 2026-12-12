@@ -69,14 +69,15 @@ __asm__(".size saber_slot_g_callback_table, 644");
 
 
 /* Projects a point and queues a semitransparent pixel and its drawing mode. */
-s32 queue_projected_translucent_pixel(u8 *node_data, u16 *position)
+s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    void **global_state = ((void * *)(&g_game_work));
-    GpuContext *render_state = global_state[0];
+    GameWork *work = &g_game_work;
+    GpuContext *render_state = work->draw_buffer;
     TILE_1 *first_packet = render_state->packetCursor;
     TILE_1 *packet;
     DR_MODE *mode_packet;
+    u32 mode_address;
     s32 depth_index;
     u32 addr_mask = 0x00FFFFFF;
     u32 length_mask = 0xFF000000;
@@ -84,10 +85,10 @@ s32 queue_projected_translucent_pixel(u8 *node_data, u16 *position)
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
     for (;;) {
-        scratch->position.vx = position[1];
+        scratch->position.vx = position->x.w.i;
         packet = scratch->packet_cursor;
-        scratch->position.vy = position[3];
-        scratch->position.vz = position[5];
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
 
         scratch->packet_cursor = packet + 1;
         depth_index = RotTransPers(&scratch->position, (s32 *)&packet->x0,
@@ -124,10 +125,10 @@ s32 queue_projected_translucent_pixel(u8 *node_data, u16 *position)
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                           (scratch->ordering_table[scratch->ot_index] & addr_mask);
-            mode_packet = (DR_MODE *)((u32)mode_packet & addr_mask);
+            mode_address = (u32)mode_packet & addr_mask;
             scratch->ordering_table[scratch->ot_index] =
                                     (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                                    (u32)mode_packet;
+                                    mode_address;
         }
 
         {
@@ -136,11 +137,11 @@ s32 queue_projected_translucent_pixel(u8 *node_data, u16 *position)
             if (next_node == 0)
                 break;
             node_data = NODE_BODY(next_node);
-            position = (u16 *)next_node->position;
+            position = next_node->position;
         }
     }
 
-    ((GpuContext *)global_state[0])->packetCursor = scratch->packet_cursor;
+    work->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 

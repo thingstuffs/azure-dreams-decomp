@@ -117,27 +117,27 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
             allocated = (void *)saved_copy_value;
             ((ActorRecord *)outer)->unk_A4.address = allocated;
             if (allocated != 0) {
-                s32 item_offset;
                 s32 item_index;
                 register ActorRecord *outer_base;
                 u8 *table;
                 s32 more_items;
 
-                saved_kind = (s32)((u8 *)allocated + 0x20);
+                saved_kind = (s32)NODE_BODY(allocated);
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 outer_base = outer;
                 table = kid_slot_f_direction_frames + 0x28;
-                item_offset = 8;
                 do {
+                    BlockSpriteBody *block;
                     SpriteFrameState *item;
                     s32 direction_index;
                     s32 part_value;
                     s32 call_zero;
                     ObjectNodeHeader *outer_child;
 
-                    item = (u8 *)(void *)saved_kind + item_offset;
-                    ((BlockSpriteBody *)saved_kind)->flags |= 0x8000;
+                    block = (BlockSpriteBody *)saved_kind;
+                    item = &block->entries[item_index];
+                    block->flags |= 0x8000;
                     part_value = part->animation_resource;
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
@@ -150,12 +150,11 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
                         *(u8 *)((uptr)direction_index + (uptr)table), call_zero);
-                    item_offset += 0x30;
                     item_index++;
-                    ((BlockSpriteBody *)saved_kind)->source_id = 1;
+                    block->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
-                    more_items = item_index < ((BlockSpriteBody *)saved_kind)->entry_count;
-                    ((BlockSpriteBody *)saved_kind)->owner_flags = &root->flags;
+                    more_items = item_index < block->entry_count;
+                    block->owner_flags = &root->flags;
                 } while (more_items);
             }
             outer = (u8 *)outer + 4;

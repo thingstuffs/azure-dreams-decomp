@@ -1,14 +1,9 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
-#include "m2c_compat.h"
-#include "records/Rec_D_80174CD8.h"
 
-
-
-/* Returns whether the current record's unk_D2 field is zero. */
+/* The command handler clears this flag when the stream ends. */
 s32 is_boss_record_empty(void) {
-    void *node_data = ghosh_boss_node;
-    Rec_D_80174CD8 *node = node_data;
+    ActorRecord *boss = NODE_BODY(ghosh_boss_node);
 
-    return node->unk_D2 == 0;
+    return (u16)GHOSH_COMMAND_ACTIVE(boss) == 0;
 }

@@ -51,8 +51,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     s32 terrain_height;
     s32 actor_flags;
     s32 slot_index;
-    u8 *slot_ptr;
-    SpriteLinkPrefixView *slot_entry;
+    ActorRecord *slot_entry;
     SpriteFrameState *slot_record;
     u16 status;
     u16 height;
@@ -69,15 +68,13 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     if ((GAME_STATE->log.head.flags) & 8) {
         slot_index = 1;
-        slot_ptr = ((u8 *)dungeon_actor_ring_anchor) + 4;
         do {
-            slot_entry = ((ActorRecord *)slot_ptr)->unk_AC.address;
+            slot_entry = (&dungeon_actor_ring_anchor->unk_AC.address)[slot_index];
             if (slot_entry != NULL) {
-                slot_record = slot_entry[-1].sprite;
+                slot_record = NODE_HEADER(slot_entry)->sprite;
                 slot_record->flags &= 0xFFBF;
             }
             slot_index--;
-            slot_ptr -= 4;
         } while (slot_index >= 0);
     }
 

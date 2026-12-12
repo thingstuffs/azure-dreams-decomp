@@ -23,7 +23,6 @@ void *spawn_viper(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     s8 saved_tile_x;
     s16 saved_height;
     s8 saved_tile_y;
-    void *call_a1;
 
     work = 0;
     saved_tile_x = tile_x;
@@ -56,11 +55,8 @@ void *spawn_viper(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            call_a1 = obj;
             if (((flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                call_a1 = part_a;
                 left = generate_random_value();
-                call_a1 = obj;
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -69,8 +65,7 @@ void *spawn_viper(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 }
             }
         }
-        call_a1 = obj;
-        initialize_actor_sprite_and_animation((ObjectNodeHeader *)call_a1, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &func_8016AE94;

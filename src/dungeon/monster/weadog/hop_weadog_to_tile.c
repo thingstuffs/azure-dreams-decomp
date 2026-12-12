@@ -101,7 +101,7 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
 
     case 3:
         anim_table = weadog_frame_set_3;
-        if (*(u8 * *)&sprite->frameTable != anim_table) {
+        if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,

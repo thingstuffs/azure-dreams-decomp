@@ -1,3 +1,4 @@
+#include "dungeon/monster/sentinel_sprite.h"
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
@@ -35,19 +36,11 @@ typedef struct S_801728B4_0 {
     u8 pad_9A[0x1];
     u8 unk_9B;
     u8 pad_9C[0x4];
-    void * unk_A0;
+    SentinelSpriteNode *unk_A0;
 } S_801728B4_0;   /* arg0 in cast_maximum_spell_with_child_sprite */
 
 
-typedef struct S_801728B4_9 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 pad_10[0xAB];
-    u8 unk_BB;
-} S_801728B4_9;
-
-
-extern void effect_update_tag();
+extern u8 effect_update_tag[];
 void dispatch_dragon_actions(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates an actor action, its visual effect, and completion cleanup. */
@@ -63,11 +56,12 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
     u16 sprite_flags;
     u16 ticks_left;
     u16 sprite_angle;
-    u8 *slot_or_effect;
+    u8 *ability_id;
     s32 state;
     SpriteFrameState *effect_sprite;
-    ObjectNodeHeader *new_effect;
-    void *target;
+    SentinelSpriteNode *new_effect;
+    ActorRecord *target;
+    SentinelSpriteNode *stored_effect;
 
     state = actor->action_phase;
     use_player = 0;
@@ -79,39 +73,39 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             case 6:
                 use_player = 1;
             case 2:
-                slot_or_effect = &action->abilities[2].id;
+                ability_id = &action->abilities[2].id;
                 break;
             case 5:
                 use_player = 1;
             case 1:
-                slot_or_effect = &action->abilities[1].id;
+                ability_id = &action->abilities[1].id;
                 break;
             case 4:
                 use_player = 1;
             case 0:
-                slot_or_effect = &action->abilities[0].id;
+                ability_id = &action->abilities[0].id;
                 break;
             default:
-                slot_or_effect = NULL;
+                ability_id = NULL;
                 break;
             }
         } else {
             switch (action->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
-                slot_or_effect = &action->abilities[2].id;
+                ability_id = &action->abilities[2].id;
                 break;
             case 2:
-                slot_or_effect = &action->abilities[1].id;
+                ability_id = &action->abilities[1].id;
                 break;
             case 1:
-                slot_or_effect = &action->abilities[0].id;
+                ability_id = &action->abilities[0].id;
                 break;
             default:
-                slot_or_effect = NULL;
+                ability_id = NULL;
                 break;
             }
         }
-        if (*slot_or_effect != 0) {
+        if (*ability_id != 0) {
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xFF7F);
             if (use_player != 0) {
                 target = primary_actor_record;
@@ -119,7 +113,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
                 target_sprite = NODE_HEADER(target)->sprite;
                 action->target_tile_x = (s8) target_sprite->tile_x;
                 action->target_tile_y = (s8) target_sprite->tile_y;
-            } else if (item_action_definitions[*slot_or_effect].kind == 2) {
+            } else if (item_action_definitions[*ability_id].kind == 2) {
                 target = action->target;
                 if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -135,25 +129,25 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             saved_pos[0] = ((u16)motion->x.w.i);
             saved_pos[1] = ((u16)motion->y.w.i);
             saved_pos[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(action, slot_or_effect, use_player, &actor->action_state_flags) == 0) {
+            if (create_actor_spell_effect(action, ability_id, use_player, &actor->action_state_flags) == 0) {
                 return;
             }
             sprite->flags = (u16) (sprite->flags & 0xF7FF);
             play_sound_if_enabled(0x703);
             actor->action_phase = (u8) (actor->action_phase + 1);
-            new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            new_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
             ((S_801728B4_0 *)actor)->unk_A0 = new_effect;
             if (new_effect == NULL) {
                 return;
             }
-            register_node(new_effect, project_sprite_chain);
-            new_effect->update_callback = &effect_update_tag;
-            new_effect->position->x.v = (s32) motion->x.v;
-            new_effect->position->y.v = (s32) motion->y.v;
-            new_effect->position->z.v = (s32) (motion->z.v + 0xFF800000);
-            ((ActorRecord *)NODE_BODY(new_effect))->action_phase = 0;
-            effect_sprite = new_effect->sprite;
-            ((ActorRecord *)NODE_BODY(new_effect))->facing = action->facing;
+            register_node(&new_effect->header, project_sprite_chain);
+            new_effect->header.update_callback = effect_update_tag;
+            new_effect->header.position->x.v = (s32) motion->x.v;
+            new_effect->header.position->y.v = (s32) motion->y.v;
+            new_effect->header.position->z.v = (s32) (motion->z.v + 0xFF800000);
+            new_effect->body.removal_sentinel = 0;
+            effect_sprite = new_effect->header.sprite;
+            new_effect->body.facing = action->facing;
             action_value = sprite->animation_resource;
             effect_sprite->scale_y = 0x1000;
             effect_sprite->scale_x = 0x1000;
@@ -188,12 +182,12 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         sprite->flags = (u16) (sprite->flags & 0xF7FF);
         actor->action_phase = (u8) (actor->action_phase + 1);
     case 2:
-        target = ((S_801728B4_0 *)actor)->unk_A0;
-        if (target != NULL) {
-            slot_or_effect = target;
-            effect_sprite = ((S_801728B4_9 *)slot_or_effect)->unk_0C;
+        stored_effect = ((S_801728B4_0 *)actor)->unk_A0;
+        if (stored_effect != NULL) {
+            new_effect = stored_effect;
+            effect_sprite = new_effect->header.sprite;
             if (effect_sprite->flags & 0xE000) {
-                ((S_801728B4_9 *)slot_or_effect)->unk_BB = 0xFF;
+                new_effect->body.removal_sentinel = 0xFF;
                 ((S_801728B4_0 *)actor)->unk_A0 = NULL;
             }
         }
@@ -216,7 +210,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if ((*(M2C_UNK * *)&sprite->frameTable) != &maximum_frame_set_4) {
+        if (sprite->frameTable != &maximum_frame_set_4) {
             sprite->frameTable = maximum_frame_set_4;
             select_sprite_entry(sprite, maximum_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + action->facing + 0x100) >> 9) & 7], 0);
         }

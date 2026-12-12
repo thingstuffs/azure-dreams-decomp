@@ -70,7 +70,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
     s16 direction;
     s32 effect_choice;
     void *movement_done;
-    void * model_addr;
+    ActorRecord *loaded_actor;
     s16 effect_index;
     u16 turn_angle;
     u16 fade_ticks;
@@ -80,7 +80,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
     u8 ready;
     S_801749A8_2 *object;
     SpriteFrameState *sprite;
-    void *model;
+    ActorRecord *replacement;
 
     object = ((struct S_8003E2D8 *)&g_game_work);
     state = sequence->action_phase;
@@ -89,7 +89,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         sequence->action_phase = (u8)(sequence->action_phase + 1);
         return;
     case 1:
-        run_cd_image_commands(&nyuel_image_commands, &nyuel_image_load_done, 0);
+        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 0);
         sequence->unk_A8 = 0;
         sequence->action_phase = (u8) (sequence->action_phase + 1);
         target->unk_8A = target->facing;
@@ -104,7 +104,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
             target->facing = turn_angle;
             return;
         }
-        run_cd_image_commands(&nyuel_image_commands, &nyuel_image_load_done, 1);
+        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         nyuel_effect_load_done[0] = 0;
@@ -183,19 +183,22 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         object->unk_10 = object->unk_10 | 0x80000000;
         return;
     case 7:
-        model_addr = advance_staged_entity_load(actor, target);
-        target->target = model_addr;
-        if (model_addr == 0) {
+        loaded_actor = advance_staged_entity_load(actor, target);
+        target->target = loaded_actor;
+        if (loaded_actor == 0) {
             return;
         }
         sequence->action_timer = 0x10U;
         sequence->action_phase = (u8) (sequence->action_phase + 1);
         target->target->facing =
             target->facing;
-        model = target->target;
-        sprite = NODE_HEADER(model)->sprite;
-        select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((ActorRecord *)model)->facing + 0x100) >> 9) & 7)), sprite->frame_index);
+        replacement = target->target;
+        sprite = NODE_HEADER(replacement)->sprite;
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_indirect_table_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
+                + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->frame_index);
+        }
         sprite->flags = (u16) (sprite->flags & 0xFFFE);
     case 8:
         ticks_left = sequence->action_timer - 1;

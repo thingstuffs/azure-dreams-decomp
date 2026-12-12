@@ -41,11 +41,14 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         } else {
             sprite->frameTable = pulunpa_direction_frames;
         }
-        select_sprite_entry(
-            sprite,
-            ((u8 *)sprite->frameTable)[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-            0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(
+                sprite,
+                facing_frames[
+                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
+        }
         goto increment_state;
     }
 
@@ -116,11 +119,14 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 sprite->frameTable = D_80176308;
             }
         }
-        select_sprite_entry(
-            sprite,
-            ((u8 *)sprite->frameTable)[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
-            0);
+        {
+            u8 *facing_frames = sprite->frameTable;
+            select_sprite_entry(
+                sprite,
+                facing_frames[
+                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                0);
+        }
         {
 
             g_dungeon_status.activity_counts.parts.pending_action_count++;

@@ -57,7 +57,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
 
         if (input_actor->sprite_direction != direction) {
             if (input_entity->frameTable != 0) {
-                select_indirect_table_entry(input_entity, ((u8 *)input_entity->frameTable)[direction], input_entity->frame_index);
+                u8 *facing_frames = input_entity->frameTable;
+                select_indirect_table_entry(input_entity, facing_frames[direction], input_entity->frame_index);
             }
             input_actor->sprite_direction = direction;
         }

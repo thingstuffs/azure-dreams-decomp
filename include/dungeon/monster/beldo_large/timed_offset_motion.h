@@ -14,7 +14,9 @@ typedef struct TimedOffsetMotionBody {
     s16 target_x; /* 0x1C */
     s16 target_y; /* 0x1E */
     s16 target_z; /* 0x20 */
-    u8 pad_22[0x3A];
+    u8 pad_22[6];
+    u8 sprite_commands[12]; /* 0x28 */
+    u8 pad_34[0x28];
     s32 velocity_x; /* 0x5C */
     s32 velocity_y; /* 0x60 */
     s32 velocity_z; /* 0x64 */

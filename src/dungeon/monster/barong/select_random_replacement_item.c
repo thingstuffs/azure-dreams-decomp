@@ -3,26 +3,11 @@
 #include "shared/entity.h"
 #include "dungeon/monster/barong.h"
 
-typedef struct {
-    u16 flags;
-    u8 pad2[18];
-} DungeonItem;
-
-typedef struct {
-    u8 pad0[2];
-    u8 count;
-    u8 pad3[9];
-    DungeonItem *entries;
-    u8 pad10[4];
-} DungeonGroup;
-
-extern DungeonGroup item_category_groups[];
-
 /* Select a random eligible dungeon item and initialize its parameters. */
 s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
 {
-    DungeonGroup *item_category_table;
-    DungeonGroup *candidate_category;
+    ItemCategory *item_category_table;
+    ItemCategory *candidate_category;
     s32 retries_left;
     s32 accepted;
     s32 category_index;
@@ -33,12 +18,15 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
 
     accepted = 0;
     retries_left = 15;
-    original_class = item_category_groups[selection->group].entries[selection->index].flags & 0x3000;
+    {
+        ItemRecord *records = item_category_groups[selection->group].records;
+        original_class = records[selection->index].flags & 0x3000;
+    }
     item_category_table = item_category_groups;
 
     for (; retries_left >= 0; retries_left--) {
         category_index = random_dungeon_range_16(1, 19);
-        candidate_category = (DungeonGroup *)((u32)((u8)category_index * sizeof(DungeonGroup))
+        candidate_category = (ItemCategory *)((u32)((u8)category_index * sizeof(ItemCategory))
             + (unsigned long)item_category_table);
 
         if (candidate_category->count == 1 || (u8)category_index == 18 || (u8)category_index == 14) {
@@ -46,8 +34,11 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
         }
 
         item_index = random_dungeon_range_16(1, (u16)(candidate_category->count - 1));
-        if (candidate_category->entries[(u8)item_index].flags & 0x10) {
-            continue;
+        {
+            ItemRecord *records = candidate_category->records;
+            if (records[(u8)item_index].flags & 0x10) {
+                continue;
+            }
         }
 
         /*
@@ -57,13 +48,15 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
          * (adrando.com/guide/bugs.html).
          */
         if (retries_left >= 12) {
-            class_check = item_category_table[selection->group].entries[selection->index].flags & 0x3000;
+            ItemRecord *records = item_category_table[selection->group].records;
+            class_check = records[selection->index].flags & 0x3000;
             if (original_class == class_check) {
                 accepted = 1;
             }
             class_check = accepted;
         } else {
-            class_check = item_category_table[selection->group].entries[selection->index].flags & 0x3000;
+            ItemRecord *records = item_category_table[selection->group].records;
+            class_check = records[selection->index].flags & 0x3000;
             if (original_class >= class_check) {
                 accepted = 1;
             }

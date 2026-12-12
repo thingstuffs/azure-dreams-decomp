@@ -11,51 +11,14 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "dungeon/system.h"
 
-typedef struct {
-    s32 field_00;
-    u8 unk04[8];
-    s32 field_0C;
-} Vec3;
-
-typedef struct {
-    u8 unk00[6];
-    s16 field_06;
-    u8 unk08[4];
-    u8 field_0C;
-    u8 field_0D;
-    u8 field_0E;
-    u8 unk0F;
-    s16 field_10;
-    u8 unk12[2];
-    u16 flags_14;
-    u8 unk16[6];
-    s16 field_1C;
-    s16 field_1E;
-    u8 unk20[12];
-    u8 *field_2C;
-} Sub;
-
-typedef struct {
-    u8 unk00[42];
-    s16 facing;
-    u8 unk2C[106];
-    u16 action_timer;
-    u8 unk98[2];
-    u8 action_id;
-    u8 unk9B[3];
-    s16 fade_duration;
-} Extra;
-
-
-struct SpriteFrameState;
 extern void func_80170CE0(void);
 
 /* Delays an effect, then moves and fades its sprite before finishing. */
 void update_encounter_retreat_fade(void) {
-    Extra *effect;
+    ActorRecord *effect;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    Extra *direction_data;
+    ActorRecord *direction_data;
     ObjectNodeHeader *node;
     s32 intensity;
     u16 elapsed;
@@ -78,7 +41,7 @@ void update_encounter_retreat_fade(void) {
         elapsed = effect->action_timer++;
         if ((s16)elapsed >= 0x24) {
             effect->action_timer = 0x14;
-            effect->fade_duration = 0x14;
+            effect->unk_9E = 0x14;
             effect->action_id++;
             initialize_timed_motion_step(6, 12);
             create_fixed_offset_effect_sprite(effect, position, sprite);
@@ -95,7 +58,7 @@ void update_encounter_retreat_fade(void) {
     case 2:
         position->x.v += position->velocity_x.v;
         position->velocity_x.v /= 2;
-        duration = effect->fade_duration;
+        duration = effect->unk_9E;
         intensity = ((s32)(s16)(effect->action_timer - 1) << 7) / duration;
         effect->action_timer--;
         sprite->color.c.b = (s8)intensity;

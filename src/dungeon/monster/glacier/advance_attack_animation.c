@@ -1,3 +1,4 @@
+#include "shared/dungeon_status.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
 #include "dungeon/monster/glacier.h"
@@ -12,14 +13,6 @@
 
 extern u8 resident_globals_page[];
 
-
-typedef struct S_80172F04_4 {
-    u8 unk_00;
-    u8 pad_01[0x3227];
-    s16 unk_3228;
-    u8 pad_322A[0x242];
-    s32 unk_346C;
-} S_80172F04_4;   /* (u8 *)work in advance_attack_animation */
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
@@ -60,7 +53,7 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
             work = ((s32)work >> 9) & 7;
             work += (u32)D_801760CC;
             select_sprite_entry(animation,
-                ((S_80172F04_4 *)((u8 *)work))->unk_00,
+                *(u8 *)work,
                 0);
             play_sound_if_enabled(0x809);
             current_state = action->action_phase;
@@ -85,7 +78,7 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
             spend_actor_mp(actor, 0x140);
             call_actor = actor;
             action->unk_8C.handler = update_glacier_actor_behavior;
-            ((S_80172F04_4 *)resident_globals_page)->unk_346C = 0;
+            ((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->active_actor = 0;
             advance_status_timers(call_actor);
             actor->action_flags &= 0x7FFF;
         }

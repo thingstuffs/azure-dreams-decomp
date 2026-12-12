@@ -1,5 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/dungeon_floor.h"
+#include "shared/game_state.h"
 #include "dungeon/monster/baloon_frames.h"
 #include "common.h"
 #include "dungeon/actor/action_control_dispatch_g00352.h"
@@ -24,21 +25,6 @@
 #include "dungeon/data.h"
 
 
-
-typedef struct S_80175CD8_5 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x10];
-    u32 unk_1C;
-    u8 pad_20[0x68];
-    s16 unk_88;
-} S_80175CD8_5;   /* globals in update_actor_approach_descent_return */
-
-
-typedef struct WorldStatePage {
-    u8 pad_0000[0x2090];
-    s32 actionMode;
-} WorldStatePage;
 
 extern s32 dungeon_mode_state;
 
@@ -227,7 +213,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             }
             action->action_timer = 0;
 
-            if ((((WorldStatePage *)0x80010000)->actionMode == 0) && (current_dungeon_floor == 0x28)) {
+            if ((GAME_STATE->dungeon_mode_state == 0) && (current_dungeon_floor == 0x28)) {
                 action->action_phase = 7;
             } else if (actor->level >= current_dungeon_floor) {
                 action->action_phase++;
@@ -247,7 +233,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             check_action_boundary_and_set_flag();
             {
                 u8 *scene_page;
-                u8 *counter_page;
+                GameState *counter_page;
                 DungeonFloorGenerationState *floor_stats;
                 u8 map_id;
                 s32 visit_count;
@@ -256,15 +242,15 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                 s32 next_floor;
 
                 scene_page = &scene_mode_code;
-                counter_page = (u8 *)0x80010000;
+                counter_page = GAME_STATE;
                 floor_stats = &floor_generation_state;
                 map_id = *scene_page;
 
-                visit_count = *(s32 *)(counter_page + 0x234);
+                visit_count = counter_page->dungeon_floor;
                 floor_count = (u16)floor_stats->floor_number;
                 next_visit = visit_count + 1;
                 next_floor = floor_count + 1;
-                *(s32 *)(counter_page + 0x234) = next_visit;
+                counter_page->dungeon_floor = next_visit;
                 floor_stats->floor_number = next_floor;
                 request_scene_dispatch_state(map_id);
             }
@@ -280,20 +266,20 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         case 7:
         {
             ActorRecord *player = dungeon_actor_ring_anchor;
-            S_80175CD8_5 *scene;
+            ActorRecord *scene;
             ObjectNodeHeader *scene_base;
             u32 player_flags;
             u16 height;
 
             player_flags = player->flags14 & 0xFFEFFFFF;
 
-            scene_base = ((&scene_object_list_anchor));
-            scene = (NODE_BODY(scene_base));
+            scene_base = &scene_object_list_anchor;
+            scene = NODE_BODY(scene_base);
             player->flags14 = player_flags;
-            height = ((u16)view_reference_entity.z.w.i) - ((u16)scene->unk_88);
+            height = ((u16)view_reference_entity.z.w.i) - ((u16)scene->ground_height);
             player->height_offset.parts.high = height;
-            scene->unk_88 = height;
-            scene->unk_1C |= 0x40000000;
+            scene->ground_height = height;
+            scene->flags1C |= 0x40000000;
         }
             (*(s16 *)((u8 *)action + 0x96)) = 0x28;
             action->action_phase++;
@@ -364,7 +350,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            action->unk_8C.word_ptr = update_baloon_turn_action;
+            action->unk_8C.handler = update_baloon_turn_action;
             action->action_id = 0xE;
             g_dungeon_status.active_actor = 0;
             actor->flags1C |= 0x40000;

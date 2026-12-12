@@ -109,7 +109,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
     }
     case 3:
         idle_anims = D_8015D554;
-        if (*(u8 * *)&sprite->frameTable != idle_anims) {
+        if (sprite->frameTable != idle_anims) {
             sprite->frameTable = idle_anims;
             select_sprite_entry(sprite,
                 idle_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

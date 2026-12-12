@@ -10,24 +10,10 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 field00;
-    s32 field04;
-    s32 field08;
-    s32 field0C;
-    s32 field10;
-    s32 field14;
-} FuncArg1;
-
-
-
-
 #include "dungeon/monster/cyclone.h"
 
-struct SpriteFrameState;
-
 /* Creates a directional effect and applies the supplied position offsets. */
-s32 create_offset_directional_effect(ActorRecord *body, FuncArg1 *position, SpriteFrameState *render_context) {
+ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_context) {
     ObjectNodeHeader *effect;
     DirectionalClutEffectBody *direction_state;
     SpriteFrameState *sprite;
@@ -56,10 +42,10 @@ s32 create_offset_directional_effect(ActorRecord *body, FuncArg1 *position, Spri
         sprite->tpage_abr |= 0x20;
         select_sprite_entry(sprite, 0x31, 0);
         effect_position = effect->position;
-        *(FuncArg1 *)effect_position = *position;
+        *effect_position = *position;
         effect_position->x.v += effect_position->velocity_x.v;
         effect_position->y.v += effect_position->velocity_y.v;
-        return (s32) effect;
+        return effect;
     }
     return 0;
 }

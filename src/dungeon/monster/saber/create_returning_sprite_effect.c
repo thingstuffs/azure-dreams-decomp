@@ -28,16 +28,16 @@ void create_returning_sprite_effect(
         node->update_callback = update_shrinking_sprite_effect;
 
         node->position->x.w.i =
-            ((MovingPosition *)(origin->position))->x + offset_x;
+            (u16)origin->position->x.w.i + offset_x;
         node->position->y.w.i =
-            ((MovingPosition *)(origin->position))->y + offset_y;
+            (u16)origin->position->y.w.i + offset_y;
         node->position->z.w.i =
-            ((MovingPosition *)(origin->position))->z + offset_z - 0x14;
+            (u16)origin->position->z.w.i + offset_z - 0x14;
 
         work = NODE_BODY(node);
-        work->origin_x = ((MovingPosition *)(origin->position))->x;
-        work->origin_y = ((MovingPosition *)(origin->position))->y;
-        work->origin_z = ((MovingPosition *)(origin->position))->z;
+        work->origin_x = (u16)origin->position->x.w.i;
+        work->origin_y = (u16)origin->position->y.w.i;
+        work->origin_z = (u16)origin->position->z.w.i;
         step_x = -(offset_x << 16) / (duration / 8);
         work->step[0] = step_x / 2;
         step_y = -(offset_y << 16) / (duration / 8);

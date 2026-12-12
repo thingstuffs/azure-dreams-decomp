@@ -21,6 +21,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     void *init_data;
     GhoshTrailFade *fade;
     register s32 resource_addr;
+    void *callback;
     s32 mode_index;
     register s16 tail_value;
     s16 mode_value;
@@ -42,16 +43,15 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     resource_addr = ((s32)mode_value) << 16;
     mode_index = resource_addr >> 16;
     if (mode_index == 0) {
-        resource_addr = (s32)&D_80171CC0;
+        callback = &D_80171CC0;
     } else {
-        resource_addr = 1;
-        if (mode_index == resource_addr) {
-            resource_addr = (s32)advance_ghosh_trail_fade;
+        if (mode_index == 1) {
+            callback = advance_ghosh_trail_fade;
         } else {
-            resource_addr = (s32)D_80171E60;
+            callback = D_80171E60;
         }
     }
-    object->update_callback = (void *)resource_addr;
+    object->update_callback = callback;
     object->position->x.w.i =
         parent->position->x.w.i;
     object->position->y.w.i =

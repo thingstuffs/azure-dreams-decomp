@@ -10,14 +10,6 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 
-   /* saved_arg1 in func_801708B8 */
-
-typedef struct Copy16 {
-    s32 word[4];
-} Copy16;
-
-typedef struct { Copy16 block[3]; } Copy48;
-
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/effect/tracked_sprite.h"
 

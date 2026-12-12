@@ -23,7 +23,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
     GhoshEffectDirectionPair *direction_entry;
     ObjectPosition *y_motion;
     ObjectNodeHeader *effect;
-    void *effect_obj;
+    ObjectNodeHeader *effect_obj;
     GhoshTrailFade *fade;
     s32 motion_value;
     s32 y_velocity;
@@ -34,9 +34,9 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
     if (effect != 0) {
         effect->update_callback = &func_801718E4;
         entry = &direction_table.pair[(angle >> 9) & 7];
-        effect->position->x.w.i = *(u16 *)&source->position->x.w.i;
-        effect->position->y.w.i = *(u16 *)&source->position->y.w.i;
-        effect->position->z.w.i = (s16) (*(u16 *)&source->position->z.w.i - 0x14);
+        effect->position->x.w.i = (u16)source->position->x.w.i;
+        effect->position->y.w.i = (u16)source->position->y.w.i;
+        effect->position->z.w.i = (s16) ((u16)source->position->z.w.i - 0x14);
         x_position = effect->position;
         x_position->x.w.i = (u16) (x_position->x.w.i + entry->x * 0x10);
         y_position = effect->position;
@@ -60,15 +60,15 @@ void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initi
         }
         motion_value = (s32) (((rand() & 0x7FFF) - 0x4000) << 5);
         direction_entry = &direction_table.pair[(saved_angle >> 9) & 7];
-        motion = (ObjectPosition *)(effect_obj = effect->position);
-        motion->velocity_z.v = motion_value;
+        velocity_base = effect->position;
+        velocity_base->velocity_z.v = motion_value;
         effect_obj = effect;
 
-        motion = ((ObjectNodeHeader *)effect_obj)->position;
+        motion = effect_obj->position;
         motion->velocity_x.v = (s32) (motion->velocity_x.v + direction_entry->x * 0x160000);
-        y_motion = ((ObjectNodeHeader *)effect_obj)->position;
+        y_motion = effect_obj->position;
         y_motion->velocity_y.v = (s32) (y_motion->velocity_y.v + ((s16) direction_entry->y) * 0x160000);
-        *((u16 *) (((s8 *) fade) + 0x14)) = saved_angle;
+        fade->spread_angle = saved_angle;
         fade->steps = 7;
         fade->divisor = 7;
         register_node(effect_obj, ghosh_object_callback_2);

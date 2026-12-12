@@ -588,7 +588,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
-                u8 *turn_data;
+                u16 *turn_data;
                 {
                     SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
@@ -606,15 +606,15 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                     return;
                 }
 
-                turn_data = (u8 *)&move_data->action_state_flags;
+                turn_data = &move_data->action_state_flags;
                 target_angle = (s16)get_rounded_facing_and_rounding_flag(
                     position_data->tile_x, position_data->tile_y,
-                    (s16)target_x, (s16)target_y, (u16 *)turn_data);
+                    (s16)target_x, (s16)target_y, turn_data);
                 actor_data->facing = target_angle;
                 if (check_movement_clearance_and_height(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, (u16 *)turn_data);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, turn_data);
                 }
                 if ((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
@@ -693,8 +693,8 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
 
             actor_data->facing = trial_angle;
             /* remember the cell in the actor's trail of visited cells */
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x74] = position_data->tile_x;
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x7C] = position_data->tile_y;
+            actor_data->path_x[actor_data->movement_queue_state & 0x7F] = position_data->tile_x;
+            actor_data->path_y[actor_data->movement_queue_state & 0x7F] = position_data->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
@@ -1241,7 +1241,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         if (effect != 0) {
             ExpandShrinkEffectBody *transform;
             ObjectPosition *node;
-            SpriteFrameState *model;
+            SpriteFrameState *effect_sprite;
 
             initialize_block_sprite_copy(effect, work, position);
             transform = NODE_BODY(effect);
@@ -1250,16 +1250,16 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             node = effect->position;
             effect->update_callback = expand_then_shrink_effect;
             node->z.w.i -= 0x1E;
-            model = effect->sprite;
-            model->tpage_abr = 0x60;
-            model->depth_bias = 6;
-            model->scale_y = 0;
-            model->scale_x = 0;
-            model->color.c.b = 0;
-            model->color.c.g = 0;
-            model->color.c.r = 0;
-            *(CB_80172BCC_Copy12 *)((u8 *)effect + 0x9A) = block_item_effect_sprite_source_template;
-            model->source = (u8 *)effect + 0x9A;
+            effect_sprite = effect->sprite;
+            effect_sprite->tpage_abr = 0x60;
+            effect_sprite->depth_bias = 6;
+            effect_sprite->scale_y = 0;
+            effect_sprite->scale_x = 0;
+            effect_sprite->color.c.b = 0;
+            effect_sprite->color.c.g = 0;
+            effect_sprite->color.c.r = 0;
+            transform->sprite_source = block_item_effect_sprite_source_template;
+            effect_sprite->source = &transform->sprite_source;
         }
         play_sound_if_enabled(0x703);
         break;
@@ -1774,8 +1774,8 @@ void create_randomized_rotated_effect(RadialBandSegment *unused_context, ObjectP
         effect_data->color.c.g = 0x30;
         effect_data->color.c.r = 0x30;
         effect_data->angle_z = rand() & 0xFFF;
-        (*(CB_80173CFC_Copy12 *)((u8 *)effect + 0x9A)) = (*(CB_80173CFC_Copy12 *)(block_rotated_effect_sprite_source_template + 0));
-        effect_data->source = (u8 *)effect + 0x9A;
+        effect_part->sprite_source = block_rotated_effect_sprite_source_template;
+        effect_data->source = &effect_part->sprite_source;
     }
 }
 

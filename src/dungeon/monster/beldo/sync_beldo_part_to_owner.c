@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -8,24 +9,6 @@
 #include "dungeon/monster/beldo.h"
 #include "shared/object_node.h"
 
-   /* the 0x2 bytes before root in sync_beldo_part_to_owner, addressed as root[-1] */
-
-
-
-   /* out in sync_beldo_part_to_owner */
-
-typedef struct S_81263000_5 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_81263000_5;   /* copy in sync_beldo_part_to_owner */
-
-
-
 /* Update part position, shading, and flags from its owner. */
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data)
 {
@@ -33,7 +16,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     SpriteFrameState *position_data;
     SpriteFrameState *target_part= target_data;
     ObjectNodeHeader *owner;
-    S_81263000_5 *pos_data;
+    SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
@@ -66,11 +49,11 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
         root->previous_offset_z = offset.vz;
     }
 
-    pos_data = target_part->source;
+    command = target_part->source;
     target_part->scale_x = position_data->scale_x;
     target_part->scale_y = position_data->scale_y;
     target_part->flags = position_data->flags;
-    pos_data->unk_01 &= 0xFE;
+    command->code &= 0xFE;
 
     if (root->offset_id == 1) {
         phase = position_data->frame_index;

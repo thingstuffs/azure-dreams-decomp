@@ -1,3 +1,4 @@
+#include "dungeon/effect/sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_ids.h"
@@ -21,11 +22,6 @@
 
    /* counter_base in update_actor_animation_timers_and_transitions */
 
-typedef struct S_8017352C_5 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_8017352C_5;   /* part20 in update_actor_animation_timers_and_transitions */
-
    /* part28 in update_actor_animation_timers_and_transitions */
 
 
@@ -41,10 +37,10 @@ extern void func_80173D10(ActorRecord *, ObjectPosition *, SpriteFrameState *, A
 /* Updates the actor's animation state, timers, and action transitions. */
 void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    S_8017352C_5 *body_part;
+    BlockSpriteBody *body_part;
     SpriteFrameState *part_anim;
     DungeonGlobalStatus *global_base;
-    u8 *body;
+    ObjectNodeHeader *body;
     DungeonGlobalStatus *state_zero_counter_base;
     DungeonGlobalStatus *animate_counter_base;
     s32 actor_flags;
@@ -52,10 +48,10 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     u16 timer;
     u16 count;
 
-    body = entity->unk_A4.byte_address;
+    body = entity->unk_A4.address;
     state = entity->action_phase;
-    body_part = (S_8017352C_5 *)(body + 0x20);
-    part_anim = body + 0x28;
+    body_part = NODE_BODY(body);
+    part_anim = body_part->entries;
     switch (state) {
     case 0:
         entity->height_offset.value += 0x80000;
@@ -108,12 +104,12 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             timer = entity->action_timer - 1;
             entity->action_timer = timer;
             if ((timer << 16) <= 0) {
-                body_part->unk_04 &= 0x7FFF;
+                body_part->flags &= 0x7FFF;
                 select_sprite_entry(part_anim, 0x27, 0);
                 entity->action_timer = (rand() & 0xF) + 0x20;
             }
             if (part_anim->flags & 0x6000) {
-                body_part->unk_04 |= 0x8000;
+                body_part->flags |= 0x8000;
             }
             if (actor->pending_turn_updates == 0) {
                 return;
@@ -156,7 +152,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 kraken_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             actor->flags1C |= 0x40000;
-            body_part->unk_04 |= 0x8000;
+            body_part->flags |= 0x8000;
             if (!(sprite->flags & 0x8000)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
@@ -174,7 +170,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 kraken_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             actor->flags1C |= 0x40000;
-            body_part->unk_04 |= 0x8000;
+            body_part->flags |= 0x8000;
             if (!(sprite->flags & 0x8000)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;

@@ -24,19 +24,6 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/death_frames.h"
 
-
-typedef struct {
-    u32 words[3];
-} __attribute__((packed)) Packet12;
-
-
-extern Packet12 death_spell_effect_sprite_source;
-
-
-
-
-   /* transform in cast_death_targeted_spell */
-
 /* Advances an actor's item-use sequence, animation, and particle effects. */
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
@@ -242,8 +229,8 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             transform->y.w.i = ((u16)motion->y.w.i);
             transform->z.w.i = ((u16)motion->z.w.i) - 0x60;
             display = object->sprite;
-            (*(Packet12 *)((u8 *)object + 0x48)) = death_spell_effect_sprite_source;
-            display->source = (u8 *)object + 0x48;
+            object_base->sprite_source = death_spell_effect_sprite_source;
+            display->source = &object_base->sprite_source;
             display->tpage_abr = 0x40;
             display->scale_y = 0x32C8;
             display->scale_x = 0x32C8;

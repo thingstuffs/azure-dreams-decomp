@@ -64,6 +64,9 @@ extern ObjectNodeHeader *ghosh_side_sprite_node;
 
 extern ObjectNodeHeader *ghosh_boss_node;
 
+/* The script selector sets this halfword and the end command clears it. */
+#define GHOSH_COMMAND_ACTIVE(boss) ((boss)->unk_B0.halves.high)
+
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 ghosh_direction_frames[];
 extern u8 ghosh_ready_action_frames[];
@@ -84,7 +87,9 @@ typedef struct GhoshTrailFade {
     SpriteColor initial_color;
     SpriteColor scaled;
     s32 color;
-    u8 pad0C[0x26];
+    u8 pad0C[8];
+    u16 spread_angle;
+    u8 pad16[0x1C];
     s16 steps;
     s16 divisor;
 } GhoshTrailFade;
@@ -92,7 +97,12 @@ typedef struct GhoshTrailFade {
 void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position);
 
 /* Callback entry points. */
-void brighten_scene_tint(u16 *words);
+typedef struct GhoshBrightenBody {
+    u8 pad_00[0x2C];
+    GhoshSpriteTemplate sprite_source;
+} GhoshBrightenBody;
+
+void brighten_scene_tint(GhoshBrightenBody *effect);
 struct GhoshFadeMessageBody;
 void fade_scene_for_message(struct GhoshFadeMessageBody *effect);
 void select_boss_direction_frame(void *record_data);
@@ -147,7 +157,17 @@ s32 read_or_increment_second_capped_counter(s32 read_only);
 extern u8 ghosh_boss_flag_event_script[9];
 extern u8 ghosh_encounter_end_script[16];
 extern u8 ghosh_player_low_hp_script[];
-extern u8 ghosh_boss_tile_offsets[];
+/* X and Y are added to byte tile coordinates relative to reference_tile_object. */
+typedef struct GhoshActorTileOffsets {
+    u8 tile[6][2];
+} __attribute__((packed)) GhoshActorTileOffsets;
+
+typedef struct GhoshBossTileOffsets {
+    u8 tile[12][2];
+} GhoshBossTileOffsets;
+
+extern GhoshActorTileOffsets ghosh_actor_tile_offsets[];
+extern GhoshBossTileOffsets ghosh_boss_tile_offsets[];
 extern u8 ghosh_sleep_enter_direction_frames[];
 extern u8 ghosh_wake_direction_frames[];
 extern u8 ghosh_attack_direction_frames[];
@@ -167,12 +187,6 @@ extern u8 *ghosh_boss_command_scripts[];
 extern u8 ghosh_dropped_item_sprite_source;
 extern u8 dungeon_ghosh_fight_banner_message[];
 extern ActorActionHandler ghosh_callbacks[256];
-
-typedef struct {
-    u8 bytes[12];
-} Blob12;
-
-extern Blob12 ghosh_boss_overhead_sprite_source_template;
 
 extern u8 D_8016E300[];
 extern u8 D_8016EEBC[];

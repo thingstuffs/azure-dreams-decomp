@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "engine/node/registration.h"
@@ -37,7 +38,7 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     u16 actor_value;
     s32 double_index;
     RECT rect;
-    u8 *entry;
+    SpritePartCommand *entry;
     s16 saved_tile_x;
     s16 saved_height;
     ObjectPosition *pin_part_a;
@@ -95,17 +96,17 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         pin_actor->unk_8C.address = mandara_slot_c_action_resume_address;
         pin_actor->unk_AC.halves.high = actor_value;
 
-        entry = *(u8 * *)&part_b->source;
+        entry = part_b->source;
         do {
             double_index = index << 1;
-            if (*entry & 0x20) {
-                entry += 12;
+            if (entry->flags & 0x20) {
+                entry++;
                 index += 1;
             } else {
                 break;
             }
         } while (1);
-        count = ((CountView *)(*(u8 * *)&part_b->source + (double_index + index) * 4))->count >> 6;
+        count = ((SpritePartCommand *)((u8 *)part_b->source + ((double_index + index) * 4)))->clut >> 6;
         rect.x = 0;
         rect.y = count;
         rect.w = 0x100;

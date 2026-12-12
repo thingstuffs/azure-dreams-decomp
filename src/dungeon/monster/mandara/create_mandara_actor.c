@@ -1,3 +1,4 @@
+#include "shared/sprite_part_command.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "shared/slus_callbacks.h"
@@ -27,11 +28,6 @@ typedef void (*Callback)(void);
 
 extern void update_mandara_motion_and_facing(void);
 
-typedef struct S_80FB1000_2 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-} S_80FB1000_2;   /* (*(u8 * *)((u8 *)monster + 8)) + (scale + i) * 4 in create_mandara_actor */
-
 /* Creates Mandara with frames at func_80175258, copies its palette row and four strips, and attempts tile
  * placement. */
 void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
@@ -59,7 +55,7 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
         s32 flags0;
         s32 flags1;
         s32 value;
-        u8 *entry;
+        SpritePartCommand *entry;
         s32 i;
         s32 scale;
 
@@ -109,16 +105,16 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
         actor->unk_8C.handler = update_mandara_behavior;
         actor->unk_AC.halves.high = value;
 
-        entry = *(u8 * *)&monster->source;
+        entry = monster->source;
         while (1) {
             scale = i << 1;
-            if (!(entry[0] & 0x20)) {
+            if (!(entry->flags & 0x20)) {
                 break;
             }
-            entry += 12;
+            entry++;
             i++;
         }
-        value = ((S_80FB1000_2 *)(*(u8 * *)&monster->source + (scale + i) * 4))->unk_06 >> 6;
+        value = ((SpritePartCommand *)((u8 *)monster->source + ((scale + i) * 4)))->clut >> 6;
         rect.x = 0;
         rect.y = value;
         rect.w = 0x100;

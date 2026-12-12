@@ -20,25 +20,6 @@ check for the proven-region rename of create_randomized_flagged_object_2. */
     void create_randomized_flagged_object_2(void);
 #endif
 
-typedef struct DungeonSub2 DungeonSub2;
-typedef struct DungeonNode DungeonNode;
-
-struct DungeonSub2 {
-    u8 pad00[0x24];
-    s8 field24;
-    s8 field25;
-    u8 pad26[6];
-    void *field2c;
-};
-
-struct DungeonNode {
-    u8 pad00[8];
-    void *field08;
-    DungeonSub2 *field0c;
-    void *field10;
-    u8 pad14[0x0c];
-};
-
 extern M2C_UNK killer_slot_d_action_resume_address;
 extern M2C_UNK killer_slot_d_direction_frames;
 extern M2C_UNK killer_slot_d_sleep_direction_frames;
@@ -72,14 +53,13 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         node->update_callback = &D_8015EA7C;
         state->species = 0x28;
         register_node(node, project_sprite_chain);
-        flags = (s32) &killer_slot_d_direction_frames;
         node_data = node->position;
         node_data->z.w.i = saved_placement;
         placement = node->sprite;
         mode = setup_bits & 3;
         placement->tile_y = saved_grid_y;
         init_state = body;
-        placement->frameTable = (void *) flags;
+        placement->frameTable = &killer_slot_d_direction_frames;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {
             state->flags14 |= 0x6000;

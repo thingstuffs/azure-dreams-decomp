@@ -22,16 +22,13 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
     ActorRecord *nearby_actor;
     u16 relative_height;
     u16 result;
-    u16 *global_flags;
+    DungeonGlobalStatus *status;
 
     result = actor->movement_queue_state & 0x7F;
     actor->movement_queue_state = result;
-    {
-
-        global_flags = (u16 *)(resident_globals_page + 0x3460);
-    }
+    status = (DungeonGlobalStatus *)(resident_globals_page + 0x3460);
     result = 0;
-    if (global_flags[1] & 0x2000) {
+    if (status->flags & 0x2000) {
         return -1;
     }
 
@@ -41,10 +38,10 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
         return result;
     }
 
-    if (global_flags[1] & 0x2000) {
+    if (status->flags & 0x2000) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (global_flags[1] & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status->flags & 8)) {
         return -1;
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);

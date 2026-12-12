@@ -43,21 +43,14 @@ typedef struct S_801717D0_3 {
     u16 unk_A6;
 } S_801717D0_3;   /* player in prepare_actor_directional_action */
 
-typedef struct S_801717D0_5 {
-    u8 pad_00[0x12];
-    u8 unk_12;
-    u8 unk_13;
-} S_801717D0_5;   /* entry in prepare_actor_directional_action */
-
-
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
 void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
 {
     S_801717D0_0 *self;
     S_801717D0_3 *player;
     u8 *action_slot;
-    u8 *action_table;
-    S_801717D0_5 *action_entry;
+    DefEntry *action_table;
+    DefEntry *action_entry;
     u16 *action_flags;
     s32 action_word;
     u16 counter;
@@ -122,14 +115,14 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
             action_slot = (u8 *)self;
             action_slot += entry_index * 3;
             entry_index = action_slot[8];
-            action_entry = (S_801717D0_5 *)(action_table + entry_index * 20);
-            if (action_entry->unk_12 == 2) {
+            action_entry = &action_table[entry_index];
+            if (action_entry->kind == 2) {
                 self->unk_60 =
                     scan_actor_along_heading((ActorRecord *)self,
                                   action_sprite->tile_x,
                                   action_sprite->tile_y,
                                   self->unk_2A,
-                                  action_entry->unk_13);
+                                  action_entry->range);
             }
         }
         entity->action_id = 0x12;

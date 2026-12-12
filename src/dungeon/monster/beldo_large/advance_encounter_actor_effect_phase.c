@@ -13,17 +13,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo_large.h"
 #include "sdk/libc.h"
-extern u8 encounter_overlay_work[];
-
-
-
-
-typedef struct S_8016FC4C_8 {
-    u8 pad_00[0x3228];
-    s16 unk_3228;
-    u8 pad_322A[0x2B26];
-    void * unk_5D50;
-} S_8016FC4C_8;   /* (u8 *)common_page in advance_encounter_actor_effect_phase */
 
 void create_random_velocity_child_effect(); /* Unprototyped: canonical s16 parameters change this caller's argument setup; no shared prototype keeps it */
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset); /* matches the definition; kept local because dungeon/effect/particle.h also prototypes create_random_velocity_child_effect, which this caller keeps unprototyped */
@@ -53,9 +42,8 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     u16 angle;
     u8 phase;
     ActorRecord *heading;
-    SpriteLinkPrefixView *linked_entity;
+    ActorRecord *linked_entity;
     SpriteFrameState *linked_object;
-    void *link_slot;
     void *shrink_source;
     void *burst_source;
     u32 common_page;
@@ -66,15 +54,13 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
 
     count = 1;
     heading = NODE_BODY(beldo_actor_nodes);
-    link_slot = ((u8 *)dungeon_actor_ring_anchor) + 4;
     do {
-        linked_entity = ((ActorRecord *)link_slot)->unk_AC.address;
+        linked_entity = (&dungeon_actor_ring_anchor->unk_AC.address)[count];
         if (linked_entity != NULL) {
             linked_object = NODE_HEADER(linked_entity)->sprite;
             linked_object->flags = (u16)(linked_object->flags & 0xFFBF);
         }
         count -= 1;
-        link_slot -= 4;
     } while (count >= 0);
     phase = effect->action_id;
     switch (phase) {
@@ -206,7 +192,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
     default:
         break;
     }
-    if (((S_8016FC4C_8 *)encounter_overlay_work)->unk_5D50 != 0) {
+    if (beldo_actor_nodes != 0) {
         s16 sprite_direction;
         s32 old_direction;
         common_page = (u32)(s32)g_game_work.view.camera_rotation.parts.viewAngle;
@@ -214,7 +200,8 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         old_direction = effect->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {
-            select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + sprite_direction), sprite->frame_index);
+            u8 *facing_frames = sprite->frameTable;
+            select_indirect_table_entry(sprite, facing_frames[sprite_direction], sprite->frame_index);
             effect->sprite_direction = direction;
         }
         advance_sprite_animation_and_textures(sprite);
