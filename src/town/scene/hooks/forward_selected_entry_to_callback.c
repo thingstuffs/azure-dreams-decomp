@@ -1,13 +1,12 @@
 #include "common.h"
+#include "shared/town_root.h"
 #include "town/scene/hooks.h"
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-// Passes the table entry selected by callback 0x2D4 to callback 0x218.
+/* Change maps using the destination selected by the scene service. */
 void forward_selected_entry_to_callback(void) {
-    (*(void (**)(s32))(
-        *(u8 **)(*(u8 **)(D_80010000 + 0x6000) + 0x20) + 0x218))(
-        *(s32 *)(((*(s32 (**)(s32))(
-            *(u8 **)(*(u8 **)(D_80010000 + 0x6000) + 0x20) + 0x2D4))(0) * 4)
-            + (u8 *)&D_800186B4));
+    Rec_D_80016000 **root = &((TownResidentPage *)D_80010000)->scene_root;
+
+    (*root)->services->change_map(D_800186B4[(*root)->services->callback_2D4(0)]);
 }

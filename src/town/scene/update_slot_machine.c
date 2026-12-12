@@ -16,24 +16,15 @@
 #define DIGIT2 (slot_machine_payout_digits[2])
 
 #include "town/scene/value_total_data.h"
-extern u8 D_8012F130[0x20];
 extern u16 D_801328F8[];
 extern u8 D_80526704[];
 extern u8 D_80530154[];
 extern u8 falling_object_update_address[];
 
-typedef struct S_func_80811C54_2 {
-    u8 pad_00[8];
-    u32 unk_08;
-    u8 pad_0C[4];
-    u32 unk_10;
-} S_func_80811C54_2;
-
-
 /* Updates slot machine bets, reels, winning lines, and payout effects. */
 void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 {
-    S_func_80811C54_2 *input;
+    DevkitMinigameWork *input;
     u8 *effect_config;
     register SlotPayoutBody *payout_body;
     s32 state_or_buttons;
@@ -44,7 +35,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
     s32 bet_state;
     ObjectNodeHeader *effect_obj;
 
-    input = (S_func_80811C54_2 *)D_8012F130;
+    input = &D_8012F130;
     state_or_buttons = self->state;
     effect_config = D_80526704;
     if ((u32)state_or_buttons >= 8U) {
@@ -74,7 +65,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         return;
 
     case 2:
-        if (input->unk_08 & 0x5000) {
+        if (input->buttons & 0x5000) {
             u16 ticks_left = self->ticks;
             self->ticks = ticks_left - 1;
             if ((s16)ticks_left < 0) {
@@ -84,8 +75,8 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             self->ticks = 5;
         }
 
-        if ((input->unk_10 & 0x1000) ||
-            ((input->unk_08 & 0x1000) &&
+        if ((input->pressed_buttons & 0x1000) ||
+            ((input->buttons & 0x1000) &&
              (self->ticks <= 0))) {
             if (self->bet < 3U) {
                 if (COUNT_VALUE < 1000U) {
@@ -100,8 +91,8 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             }
         }
 
-        if ((input->unk_10 & 0x4000) ||
-            ((input->unk_08 & 0x4000) &&
+        if ((input->pressed_buttons & 0x4000) ||
+            ((input->buttons & 0x4000) &&
              (self->ticks <= 0))) {
             if (self->bet >= 2U) {
                 COUNT_STORE(COUNT_VALUE + 1000);
@@ -111,7 +102,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         }
 
         {
-            state_or_buttons = input->unk_10;
+            state_or_buttons = input->pressed_buttons;
             if (state_or_buttons & 0x40) {
                 self->ticks = 10;
                 self->state = 3;
@@ -179,7 +170,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         }
     }
 
-        if ((input->unk_10 & 0x20) &&
+        if ((input->pressed_buttons & 0x20) &&
             self->stop_delay == 0) {
             s16 reel_index = self->ticks;
             SlotReelBody *reel = NODE_BODY(self->reels[reel_index]);

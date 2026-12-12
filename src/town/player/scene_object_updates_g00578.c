@@ -2,6 +2,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A8BC8, CL:town/func_800A9234, CL:town/func_800A9334, CL:town/func_800A9410, PD:town/engine:800D0C78, PD:town/engine:800D0D54, PD:town/engine:80100E24, PD:town/engine:80100E28. */
 #include "town/player/scene_object_updates_g00578.h"
 #include "town/player/state_fields.h"
+#include "town/player/effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -166,11 +167,13 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
         heading += 0x200;
         heading &= 0xFC00;
     } else {
+        TownPlayerRecord *player = NODE_BODY(state);
+
         fixed_position = &view_reference_entity;
         position->x.v = view_reference_entity.x.v;
         position->y.v = fixed_position->y.v;
         position->z.v = fixed_position->z.v;
-        heading = ((S_800A6994_0 *)state)->unk_38;
+        heading = (u16)player->display_facing;
     }
     object->heading = heading;
 }

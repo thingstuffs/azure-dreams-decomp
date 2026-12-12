@@ -59,7 +59,7 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
 }
 
 /* Maps pressed buttons to choices 2, 3, or 4, marks the choice slot, and returns -1 when none is pressed. */
-s32 select_choice_from_input_flags(s32 *choice_values)
+s32 select_choice_from_input_flags(StorageMenuObject *menu)
 {
     s32 choice;
     s32 town_flags;
@@ -78,39 +78,33 @@ s32 select_choice_from_input_flags(s32 *choice_values)
     }
     selected_value = 4;
     if (choice != -1) {
-        choice_values[choice + 3] = selected_value;
+        *((choice - 2) + menu->choice_ticks) = selected_value;
     }
     return choice;
 }
 
 /* Decrement countdowns for slots 2 through 4, processing resources whose countdown is zero. */
-void fade_choice_slot_colors(void *state) {
+void fade_choice_slot_colors(StorageMenuObject *menu) {
     s32 countdown;
     ItemMenuPart *part;
-    u32 slot_offset;
-    s32 *table;
-    s32 *entry;
     s32 slot;
-    void *owner;
     void *count_cursor;
+    u32 slot_offset;
 
-    owner = state;
     slot = 2;
-    count_cursor = owner + 8;
+    count_cursor = &menu->open_step;
     do {
-        countdown = ((S_800B3C74_0 *)count_cursor)->unk_0C;
+        countdown = ((StorageChoiceCounter *)count_cursor)->ticks;
         slot_offset = slot << 2;
         if (countdown == 0) {
-            table = ((S_800B3C74_1 *)owner)->unk_5C;
-            entry = (s32 *)(slot_offset + (unsigned long)table);
-            part = (ItemMenuPart *)(unsigned long)*entry;
+            part = *((slot_offset >> 2) + menu->parts);
             count_cursor += 4;
             move_color_channels_toward_neutral(&part->position->color);
         } else {
             countdown--;
-            ((S_800B3C74_0 *)count_cursor)->unk_0C = countdown;
+            ((StorageChoiceCounter *)count_cursor)->ticks = countdown;
             count_cursor += 4;
         }
-        slot += 1;
+        slot++;
     } while (slot < 5);
 }

@@ -80,12 +80,12 @@ void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, Lit
 void update_panel_aggregate_value(struct TownCollectionText *entry);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void unlink_scene_list_node(TownObjectRecord *node);
+void unlink_scene_list_node(void *record);
 
 void create_value_object(s16 object_value);
 
-void build_object_set_and_select_lists(struct TownObjectSet *records, void *ost_w, void *osel_w);
-void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, void *ost_w, s32 *osel_w);
+void build_object_set_and_select_lists(struct TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
+void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void *get_or_init_masked_entry(void *context, struct TownObjectSet *descriptor);
 
 void init_runtime_pointers_from_shared_buffer(void);
@@ -135,7 +135,25 @@ extern u8 object_set_count_expression_label[];
 extern s16 repeat_entry_source_flag_id;
 extern s32 rev_b_keyed_entry_table;
 extern s32 D_80016FCC;
-extern u32 scene_object_select_list[];
+extern TownSpawnEntry *scene_object_select_list[];
+extern TownSpawnEntry rev_b_object_set_records[];
+
+/* The two scene banks share this 32-byte layout for building the
+ * selection lists. A group has a marker at +A and a list at +18. */
+typedef struct TownSpawnGroup {
+    u8 pad_00[0xA];
+    s16 marked;
+    TownRectangle rectangle;
+} TownSpawnGroup;
+
+/* The second builder gets a contiguous selection buffer followed by
+ * the CD header directory, beginning at 0x80016FC8. */
+typedef struct TownSelectionBuffer {
+    TownSpawnEntry *entries[16];
+    TownCdHeaderEntry headers[8];
+} TownSelectionBuffer;
+
+extern TownSelectionBuffer D_80016F88;
 extern u8 D_8001DCD0;
 extern u8 D_80527250[];
 extern u8 D_80527D5C[];

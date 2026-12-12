@@ -3,20 +3,16 @@
 #include "town/player/script_flags.h"
 #include "town/player/state.h"
 #include "town/scene.h"
-
-typedef struct {
-    s32 words[4];
-} PackedWord;
-
-extern PackedWord D_80016024;
+#include "sdk/memory.h"
+#include "town/scene/dialogue.h"
 
 /* Returns the selected table value, cycling the selection when the 0xDB0 check fails. */
 s32 cycle_selection_unless_flag(void)
 {
-    PackedWord table;
+    s32 table[4];
     s32 selection;
 
-    table = D_80016024;
+    memcpy(table, D_80016024, sizeof(table));
     selection = read_script_flag_range(Ftt_pad61, 2);
     if (get_script_flag_mask(Ftt_pad128) == 0) {
         selection++;
@@ -25,5 +21,5 @@ s32 cycle_selection_unless_flag(void)
         }
         write_script_flag_range(Ftt_pad61, selection, 2);
     }
-    return table.words[selection];
+    return table[selection];
 }

@@ -2,25 +2,14 @@
 #include "town/minigame.h"
 #include "shared/sprite_frame_state.h"
 
-typedef struct Town215E0Inner {
-    u8 pad0[0x5C];
-    s16 mode;
-} Town215E0Inner;
-
-typedef struct Town215E0State {
-    Town215E0Inner *inner;
-    s16 state;
-    s16 timer;
-} Town215E0State;
-
 /* Raise the mesh angle when the reels start, then lower it back to zero. */
-void update_minigame_rise_decay(Town215E0State *cycle, ObjectPosition *unused_position, LitMeshSprite *sprite) {
+void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused_position, LitMeshSprite *sprite) {
     u16 reduced_value;
 
     cycle->timer--;
     switch (cycle->state) {
     case 0:
-        if (cycle->inner->mode == 4) {
+        if (cycle->machine->mode == 4) {
             cycle->timer = 10;
             cycle->state++;
         }

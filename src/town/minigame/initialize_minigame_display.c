@@ -12,19 +12,13 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 word[2];
-} __attribute__((packed)) Packed8;
-
-
-extern Packed8 minigame_banner_entry_positions;
+extern TownBannerPositions minigame_banner_entry_positions;
 extern s32 text_sprite_builder_address[4];
-
 
 /* Initializes display resources and creates rectangle and image objects. */
 void initialize_minigame_display(void *context)
 {
-    Packed8 setup_words;
+    TownBannerPositions setup_words;
     ObjectNodeHeader *rect_obj;
     MenuLineBody *rect_data;
     ObjectNodeHeader *image_obj;
@@ -32,9 +26,9 @@ void initialize_minigame_display(void *context)
     void *image_resource;
 
     setup_words = minigame_banner_entry_positions;
-    create_positioned_callback_object(&setup_words, D_800223D8,
+    create_positioned_callback_object(&setup_words.text, D_800223D8,
                   decode_fullwidth_text(context, minigame_display_banner_message_address, 0));
-    create_positioned_callback_object((u8 *)&setup_words + 4, D_800223D8, banner_sprite_commands);
+    create_positioned_callback_object(&setup_words.sprite, D_800223D8, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(1);
     if (rect_obj != NULL) {

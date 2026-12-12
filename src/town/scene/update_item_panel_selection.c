@@ -1,73 +1,45 @@
 #include "common.h"
-#include "shared/town_pointees.h"
+#include "town/scene/animation.h"
+#include "shared/sprite_frame_state.h"
 #include "town/scene.h"
 #include "town/devkit/old_minigame_imports.h"
-
-typedef struct S_80810220_0 {
-    s16 unk_00;
-    u8 pad_02[0x2];
-    void * unk_04;
-    u8 pad_08[0x4C];
-    s16 unk_54;
-} S_80810220_0;   /* control_data in func_80810220 */
-
-typedef struct S_80810220_1 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-    u8 pad_1A[0x6];
-    u16 unk_20;
-    s16 unk_22;
-} S_80810220_1;   /* child in func_80810220 */
-
-typedef struct S_80810220_2 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-} S_80810220_2;   /* output_data in func_80810220 */
-
-   /* value_data in func_80810220 */
-
-typedef struct S_80810220_4 {
-    u8 pad_00[0x22];
-    s16 unk_22;
-} S_80810220_4;
 
 #include "town/scene/value_total_data.h"
 extern u8 D_805300C4[0x100];
 
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
-void update_item_panel_selection(S_80810220_0 *control_data, TownPanelSelectionView *value_data, S_80810220_2 *output_data) {
-    S_80810220_1 *child;
+void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *value_data, LitMeshSprite *output_data) {
+    BettingGame *game;
     s16 called;
     s16 state;
     u16 flags;
 
-    child = control_data->unk_04;
+    game = control_data->game;
     called = 0;
 
-    if (child->unk_18 == 0) {
-        control_data->unk_00 = 0;
+    if (game->state == 0) {
+        control_data->state = 0;
     }
 
     if (scene_value_total >= 1000U) {
         if (func_80252550(D_805300C4, value_data) != 0) {
             called = 1;
         } else {
-            output_data->unk_08 = item_panel_state_sprite_sources[control_data->unk_54 + 3];
+            output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 3];
         }
     }
 
-    state = control_data->unk_00;
+    state = control_data->state;
     switch (state) {
     case 0:
     {
         s32 value;
-        value = value_data->z - 0x80000;
-        value_data->z = value;
+        value = value_data->z.v - 0x80000;
+        value_data->z.v = value;
         if (value <= 0) {
-            value_data->z = 0;
-            output_data->unk_0C = 0x808080;
-            control_data->unk_00 = 1;
+            value_data->z.v = 0;
+            output_data->color.word = 0x808080;
+            control_data->state = 1;
         }
         return;
     }
@@ -76,18 +48,18 @@ void update_item_panel_selection(S_80810220_0 *control_data, TownPanelSelectionV
     {
         s32 called_v0;
         called_v0 = called;
-        if (called_v0 != 0 && ((S_80810220_4 *)(control_data->unk_04))->unk_22 == 3) {
-            child->unk_20 |= 1;
-            output_data->unk_08 = item_panel_state_sprite_sources[control_data->unk_54 + 6];
-            child->unk_22 = ((u16)control_data->unk_54);
+        if (called_v0 != 0 && control_data->game->selection == 3) {
+            game->flags |= 1;
+            output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
+            game->selection = ((u16)control_data->index);
         }
-        if (child->unk_22 != 3) {
-            if (((S_80810220_4 *)(control_data->unk_04))->unk_22 ==
-                control_data->unk_54) {
-                control_data->unk_00 = 3;
+        if (game->selection != 3) {
+            if (control_data->game->selection ==
+                control_data->index) {
+                control_data->state = 3;
                 return;
             }
-            control_data->unk_00 = 2;
+            control_data->state = 2;
         }
         return;
     }
@@ -95,19 +67,19 @@ void update_item_panel_selection(S_80810220_0 *control_data, TownPanelSelectionV
     case 2:
     {
         s32 value;
-        value = value_data->z + 0x80000;
-        value_data->z = value;
+        value = value_data->z.v + 0x80000;
+        value_data->z.v = value;
         if (value > 0x3FFFFF) {
-            value_data->z = 0x400000;
+            value_data->z.v = 0x400000;
         }
         return;
     }
 
     case 3:
-        flags = child->unk_20;
+        flags = game->flags;
         if (flags & 1) {
-            child->unk_20 = flags | 1;
-            output_data->unk_08 = item_panel_state_sprite_sources[control_data->unk_54 + 6];
+            game->flags = flags | 1;
+            output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
         }
         return;
 

@@ -11,7 +11,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     GameWork *state = &g_game_work;
     s16 surface_height;
     s16 action_timer;
-    s32 *effect_pos;
+    ObjectPosition *effect_pos;
     s32 state_flags;
     u16 effect_timer;
 
@@ -30,12 +30,11 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     actor->timer = effect_timer;
     if ((effect_timer << 0x10) <= 0) {
         actor->timer = (u16)(scale_random_by_limit(4) + 3);
-        periodic_effect_position = position->x.v;
+        periodic_effect_position.x.v = position->x.v;
         effect_pos = &periodic_effect_position;
-        ((S_800917EC_2 *)effect_pos)->unk_04 = position->y.v;
-        ((S_800917EC_2 *)effect_pos)->unk_08 =
-            position->z.v + 0xFFB00000;
-        spawn_radial_effect_objects(effect_pos, periodic_radial_effect_spread,
+        effect_pos->y.v = position->y.v;
+        effect_pos->z.v = position->z.v + 0xFFB00000;
+        spawn_radial_effect_objects(effect_pos, &periodic_radial_effect_spread,
                       (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
     state_flags = state->buttons;

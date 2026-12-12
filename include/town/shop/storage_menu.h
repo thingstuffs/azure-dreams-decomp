@@ -6,6 +6,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_menu.h"
 #include "shared/timed_stream.h"
+#include "shared/sprite_part_command.h"
 
 /* Storage menu display parts; offsets follow complete recovered callbacks. */
 typedef struct StorageEntryPosition {
@@ -50,8 +51,10 @@ typedef struct StorageMenuObject {
     s32 open_step;
     u8 pad_0C[4];
     ObjectNodeHeader *source_owner;
-    FrameState cursor;
-    u8 *data;
+    /* The 33-part menu uses these for parts 2..4. The 41-part menu
+     * keeps its timed cursor here (StorageOwner.cursor). */
+    s32 choice_ticks[3];
+    SpritePartTexture *data;
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
     DisplayPositionWords vector;

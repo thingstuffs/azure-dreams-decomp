@@ -15,7 +15,7 @@ void retire_scene_text_after_terminal_phase(TownCollectionText *context) {
     entity = context->sequence;
     switch (state) {
     case 0:
-        if (entity->state.s == 0xFF) {
+        if (entity->state == 0xFF) {
             context->flags &= 0xFFFD;
             context->state++;
         }

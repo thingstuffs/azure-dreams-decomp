@@ -3,15 +3,10 @@
 #include "town/map.h"
 #include "town/player/position_upper_bound_g00540.h"
 
-typedef struct {
-    SurfaceQueryPosition position;
-    s32 pad[3];
-} S_8008ECC0_Vec;
-
 /* Query the summed position and subtract the selected offset's integer z component. */
 s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, s32 offset_index)
 {
-    S_8008ECC0_Vec query_position;
+    SurfaceQueryScratch query_position;
     TownProbeSample *offset;
     s16 result;
 

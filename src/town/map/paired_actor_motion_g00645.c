@@ -401,7 +401,6 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     pair->ticks = tick;
     switch (state) {
     case 0:
-        member_motion = (void *)0xFEC00000;
         if (tick == 0) {
             {
                 ObjectPosition *first_position;

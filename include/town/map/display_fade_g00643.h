@@ -7,6 +7,7 @@
 #include "engine/menu.h"
 #include "engine/node/registration.h"
 #include "shared/object_flags.h"
+#include "shared/vector.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
@@ -14,7 +15,7 @@
 
 typedef struct TimedColorFadeObject {
     /* 0x00 */ s16 state;
-    /* 0x02 */ union { u16 u; s16 s; } timer;
+    /* 0x02 */ u16 timer;
 } TimedColorFadeObject;
 
 /* Body advanced by decay_timed_display_object. */
@@ -25,23 +26,18 @@ typedef struct TimedDisplayDecayBody {
     MenuLinePanel panel;
 } TimedDisplayDecayBody;
 
-/* arg0 in fade_timed_color_object */
+typedef struct TownBannerPositions {
+    SignedPair16 text;
+    SignedPair16 sprite;
+} TownBannerPositions;
 
-/* arg0 in fade_timed_color_object */
-
-typedef struct {
-    u32 word0;
-    u32 word4;
-} __attribute__((packed)) Copy8;
-
-/* arg2 in fade_timed_color_object */
 extern void noop_release_notification(void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern u8 banner_decoded_glyph_buffer[8];
 extern void noop_display_setup_hook(void);
-extern void create_positioned_callback_object(void *position, void *object_value, void *data_value);
+void create_positioned_callback_object(SignedPair16 *position, void *callback, void *source);
 extern s32 display_registration_tag;
 extern u8 banner_sprite_commands[8];
-extern Copy8 text_banner_entry_positions;
+extern TownBannerPositions text_banner_entry_positions;
 extern u8 D_800BC290[8];
 
 

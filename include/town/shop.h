@@ -4,6 +4,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 struct ActorRecord;
+struct ActorAbility;
 struct MovingCollider;
 
 #include "common.h"
@@ -48,7 +49,6 @@ s32 advance_shop_entry_index_107(s32 index);
 s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
-struct TownObject;
 void advance_five_step_fixed_point_ramp(ShopRecordResetObject *object);
 void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
 void collect_selected_record_values(s32 *output, ActorRecord *record);
@@ -65,23 +65,21 @@ void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);
 void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table);
 void populate_display_row(DungeonItemEntry *entry, ItemMenuPart **parts, s32 row);
-void populate_action_display_row(void *entry_data, ItemMenuPart **parts, s32 row_index);
+void populate_action_display_row(struct ActorAbility *entry, ItemMenuPart **parts, s32 row_index);
 void fade_shop_change_indicators(struct ShopWindow *window);
-s32 select_choice_from_input_flags(s32 *choice_values);
-void set_shop_slot_colors(struct TownObject *object, s32 index);
+s32 select_choice_from_input_flags(StorageMenuObject *menu);
+void set_shop_slot_colors(struct ShopWindow *object, s32 index);
 void set_shop_page_and_selection(struct ObjectNodeHeader *node, s32 value_10, s32 value_08);
 void set_status_from_flagged_total(GridMenuObject *record);
 void set_shop_selected_entry(struct ObjectNodeHeader *node, s32 value);
 
-#include "records/Rec_func_800B15B8_arg0.h"
 struct ItemMenuTransition;
 void animate_item_menu_cursor_transition(struct ItemMenuTransition *state);
 s32 check_shop_entry_type_and_flags(DungeonItemEntry *entry);
 s32 count_nonzero_entries(DungeonItemEntry **entries);
 struct ItemMenuInput;
 void release_item_menu_display(struct ItemMenuInput *record);
-void reset_five_shop_slots(Rec_func_800B15B8_arg0 *owner);
-struct ShopWindow;
+void reset_five_shop_slots(struct ShopWindow *owner);
 void update_current_shop_page(struct ShopWindow *list);
 
 struct Obj_800B45A0;
@@ -97,7 +95,7 @@ void move_toward_view_reference(struct TownObjectRecord *actor, void *context, s
 void update_entity_until_countdown_ends(struct TownObjectRecord *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *object);
-s8 *clear_bytes(s8 *buffer, s32 length);
+u8 *clear_bytes(u8 *buffer, s32 length);
 void install_slot_record_with_extra_data(s32 entry_index, void *source);
 void format_and_display_entity_stats(struct ActorRecord *stats, ItemMenuPart **panels);
 void initialize_storage_cursor(struct StorageOwner *object);
@@ -122,7 +120,9 @@ void fade_menu_side_indicators(struct ShopRecordResetObject *object);
 
 void decrement_entry_and_notify_handlers(struct ItemMenuInputObject *state);
 s32 move_item_to_list(struct ItemMenuInputObject *state);
-void apply_input_choice_value(s32 entry_id);
+void apply_input_choice_value(StorageMenuObject *menu);
+void write_choice_template_value(StorageMenuObject *menu, s32 entry_index);
+void fade_choice_slot_colors(StorageMenuObject *menu);
 void update_active_entry_and_notify_handlers(struct ItemMenuInputObject *state, s32 input);
 
 void *format_compared_stat_pairs(void *text, ActorRecord *stats);
@@ -144,15 +144,13 @@ extern s8 home_rank_storage_capacities[];
 extern char player_name_title_separator[];
 extern void *shop_confirm_limit_reject_script;
 extern void *shop_confirm_locked_item_script;
-extern s32 shop_selected_slot_end_colors[];
+extern void *shop_selected_slot_end_colors[];
 extern unsigned char storage_item_chain_indices[16];
 extern u8 storage_owner_chain_indices[];
 
 extern u8 town_money_display_gold_suffix_message[];
 extern char town_monster_tamer_title_label_message[];
 extern DungeonItemEntry *item_pool_base_pointers[];
-
-extern u8 D_800D16FC[0x30];
 
 s32 check_entry_limit_or_combined_value(GridMenuObject *entry);
 void forward_source_data_to_component(StorageOwner *object);
@@ -163,7 +161,7 @@ void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *
 /* Functions defined in this translation unit. */
 void *format_gauge_text(void *output, void *object);
 
-void spawn_queued_item_object(s32 check_value);
+void spawn_queued_item_object(struct ObjectPosition *position);
 
 void destroy_monster_status_object(struct ObjectNodeHeader *object);
 

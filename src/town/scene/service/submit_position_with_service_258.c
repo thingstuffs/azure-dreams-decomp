@@ -4,29 +4,14 @@
 #include "town/scene/service.h"
 #include "town/data.h"
 
-
-typedef struct S_8072A398_4 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_8072A398_4;   /* ((S_8072A398_2 *)(((Rec_D_80016000 *)D_80016000)->unk_00.at00_pv.v))->unk_1C in submit_position_with_service_258 */
-
-typedef struct S_8072A398_5 {
-    u8 pad_00[0x8];
-    u16 unk_08;
-} S_8072A398_5;   /* (*(void **)((u8 *)(((Rec_D_80016000 *)D_80016000)->unk_00.at00_pv.v) + 0x1C)) in submit_position_with_service_258 */
-
 /* Configures the active object with two 16.16 coordinates and a zero third component. */
 void submit_position_with_service_258(void) {
     IntVector3 *fixed_coords;
 
     town_scene_root->services->callback_258(0xC);
-    town_service_fixed_position.x =
-        ((S_8072A398_4 *)(town_scene_root->position))->unk_04
-    << 0x10;
+    town_service_fixed_position.x = (u16)town_scene_root->position->x << 0x10;
     fixed_coords = &town_service_fixed_position;
-    fixed_coords->y =
-        (s32) (((S_8072A398_5 *)((*(void **)((u8 *)(town_scene_root)
-        + 0x1C))))->unk_08 << 0x10);
+    fixed_coords->y = (u16)town_scene_root->position->y << 0x10;
     fixed_coords->z = 0;
     town_scene_root->services->callback_224(fixed_coords);
     town_scene_root->services->callback_208(0);

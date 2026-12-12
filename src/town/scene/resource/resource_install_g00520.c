@@ -109,17 +109,17 @@ void submit_object_resource_data(Object *object) {
 
     item = object->item98;
     if (item != 0 && (type_mask = item->flags0 & 0xC0000000) == 0xC0000000) {
-        town_resource_context.value0 = object->value60;
+        town_resource_context.slot = object->value60;
         option_bit = (item->flags0 >> 23) & 1;
-        town_resource_context.value4 = option_bit;
+        town_resource_context.bank = option_bit;
         high_code = (item->flags0 & 0x3F000000) >> 24;
-        town_resource_context.value8 = high_code;
+        town_resource_context.entry_index = high_code;
         low_code = (item->flags0 & 0x007F0000) >> 16;
-        town_resource_context.valueC = low_code;
+        town_resource_context.resource_id = low_code;
         extra_flags = item->flags1;
         if ((extra_flags & type_mask) == type_mask) {
-            town_resource_context.value10 = (extra_flags & 0x3F000000) >> 24;
-            town_resource_context.value14 = (item->flags1 & 0x007F0000) >> 16;
+            town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
+            town_resource_context.extra_id = (item->flags1 & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_code, low_code);
         data_base = (u8 *)0x80016000;
@@ -132,21 +132,21 @@ void submit_object_resource_data(Object *object) {
 }
 
 /* Unpack and dispatch each entry until its second word is zero. */
-void ensure_packed_resource_list(S_8008B23C_0 *entries_in) {
-    S_8008B23C_0 *entries;
+void ensure_packed_resource_list(TownPackedResource *entries_in) {
+    TownPackedResource *entries;
     u32 packed_fields;
     entries = entries_in;
 
     entries_in = entries;
-    if (entries_in->unk_04 != 0) {
+    if (entries_in->present != 0) {
         do {
-            packed_fields = entries_in->unk_00;
+            packed_fields = entries_in->flags;
             ensure_resource_at_front(
                 (packed_fields >> 0x17) & 1,
                 (u32)(packed_fields & 0x3F000000) >> 0x18,
                 (u32)(packed_fields & 0x7F0000) >> 0x10
                 );
             entries_in++;
-        } while (entries_in->unk_04 != 0);
+        } while (entries_in->present != 0);
     }
 }

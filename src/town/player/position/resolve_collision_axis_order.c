@@ -1,14 +1,14 @@
 #include "common.h"
 #include "shared/entity.h"
+#include "town/scene/motion/offset_queries.h"
 #include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "town/player.h"
 #include "town/player/position.h"
 
-s16 call_callee_8008_c_570_global_800_d_0414_parameter(s32 input_value, s32 parameter);
-s16 call_callee_8008_c_610_global_800_d_0418_parameter(s32 input_value, s32 parameter);
-s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(s32 input_value, s32 parameter);
-
+s16 call_callee_8008_c_570_global_800_d_0414_parameter(IntVector3 *input_value, s32 parameter);
+s16 call_callee_8008_c_610_global_800_d_0418_parameter(IntVector3 *input_value, s32 parameter);
+s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(IntVector3 *input_value, s32 parameter);
 
 /*
  * Chooses whether to apply X then Y boundary correction or Y then X from the signs of
@@ -17,13 +17,7 @@ s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(s32 input_value, s32 p
  */
 void resolve_collision_axis_order(ObjectPosition *position) {
     s32 probe_coord;
-    struct {
-        s32 x;
-        s32 y;
-        s32 z;
-        s32 pad3;
-        s32 pad4;
-    } probe;
+    TownPositionQueryScratch probe;
     ObjectPosition *motion;
     ObjectPosition *probe_ptr;
     ObjectPosition *pos_x_neg_y_motion;
@@ -46,15 +40,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
         if (motion->velocity_y.v > 0) {
             s32 boundary_test;
             s32 x_hit;
-            probe.x = position->x.v - motion->velocity_x.v;
-            probe.y = position->y.v;
-            probe.z = position->z.v;
-            x_hit = position->x.v < (evaluate_primary_probe_samples(&probe, 0) << 0x10);
+            probe.position.x = position->x.v - motion->velocity_x.v;
+            probe.position.y = position->y.v;
+            probe.position.z = position->z.v;
+            x_hit = position->x.v < (evaluate_primary_probe_samples(&probe.position, 0) << 0x10);
             x_hit ^= 1;
-            probe.x = position->x.v;
-            probe.y = position->y.v - motion->velocity_y.v;
-            probe.z = position->z.v;
-            boundary_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe, 0) << 0x10;
+            probe.position.x = position->x.v;
+            probe.position.y = position->y.v - motion->velocity_y.v;
+            probe.position.z = position->z.v;
+            boundary_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 0) << 0x10;
             boundary_test = position->y.v < boundary_test;
             boundary_test ^= 1;
             if (x_hit == 0) {
@@ -77,15 +71,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             } else {
                 probe_ptr = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
             }
-            probe_ptr = (ObjectPosition *)((s8 *)probe_ptr - 0x1A40);
-            probe.x = position->x.v - probe_ptr->velocity_x.v;
+            probe_ptr -= 0x1A40 / sizeof(ObjectPosition);
+            probe.position.x = position->x.v - probe_ptr->velocity_x.v;
             pos_x_neg_y_y = position->y.v;
             pos_xy_test = probe_ptr->velocity_y.v;
 
             y_step_or_side = 0;
-            probe.y = pos_x_neg_y_y - pos_xy_test;
-            probe.z = position->z.v - pos_xy_test;
-            pos_xy_test = position->x.v < (evaluate_primary_probe_samples(&probe, y_step_or_side) << 0x10);
+            probe.position.y = pos_x_neg_y_y - pos_xy_test;
+            probe.position.z = position->z.v - pos_xy_test;
+            pos_xy_test = position->x.v < (evaluate_primary_probe_samples(&probe.position, y_step_or_side) << 0x10);
             pos_xy_test ^= 1;
             if (pos_xy_test != 0) {
                 clamp_x_then_correct_boundaries(position);
@@ -95,15 +89,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             return;
         }
         if (motion->velocity_y.v < 0) {
-            probe.x = position->x.v - motion->velocity_x.v;
-            probe.y = position->y.v;
-            probe.z = position->z.v;
-            pos_x_hit = position->x.v < (evaluate_primary_probe_samples(&probe, 1) << 0x10);
+            probe.position.x = position->x.v - motion->velocity_x.v;
+            probe.position.y = position->y.v;
+            probe.position.z = position->z.v;
+            pos_x_hit = position->x.v < (evaluate_primary_probe_samples(&probe.position, 1) << 0x10);
             pos_x_hit ^= 1;
-            probe.x = position->x.v;
-            probe.y = position->y.v - motion->velocity_y.v;
-            probe.z = position->z.v;
-            neg_y_hit = (call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe, 0) << 0x10) >= position->y.v;
+            probe.position.x = position->x.v;
+            probe.position.y = position->y.v - motion->velocity_y.v;
+            probe.position.z = position->z.v;
+            neg_y_hit = (call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 0) << 0x10) >= position->y.v;
             if (pos_x_hit == 0) {
                 pos_x_neg_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 if (neg_y_hit == 0) {
@@ -125,15 +119,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             } else {
                 pos_x_neg_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
             }
-            pos_x_neg_y_motion = (ObjectPosition *)((s8 *)pos_x_neg_y_motion - 0x1A40);
-            probe.x = position->x.v - pos_x_neg_y_motion->velocity_x.v;
+            pos_x_neg_y_motion -= 0x1A40 / sizeof(ObjectPosition);
+            probe.position.x = position->x.v - pos_x_neg_y_motion->velocity_x.v;
             pos_x_neg_y_y = position->y.v;
             pos_x_neg_y_test = pos_x_neg_y_motion->velocity_y.v;
 
             y_step_or_side = 1;
-            probe.y = pos_x_neg_y_y - pos_x_neg_y_test;
-            probe.z = position->z.v - pos_x_neg_y_test;
-            pos_x_neg_y_test = position->x.v >= (evaluate_primary_probe_samples(&probe, y_step_or_side) << 0x10);
+            probe.position.y = pos_x_neg_y_y - pos_x_neg_y_test;
+            probe.position.z = position->z.v - pos_x_neg_y_test;
+            pos_x_neg_y_test = position->x.v >= (evaluate_primary_probe_samples(&probe.position, y_step_or_side) << 0x10);
             if (pos_x_neg_y_test != 0) {
                 clamp_x_then_correct_boundaries(position);
                 return;
@@ -150,16 +144,16 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             if (neg_x_motion->velocity_y.v > 0) {
                 s32 y_test;
                 s32 hit_a;
-                probe.x = position->x.v - neg_x_motion->velocity_x.v;
-                probe.y = position->y.v;
-                probe.z = position->z.v;
-                neg_x_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe, 0);
+                probe.position.x = position->x.v - neg_x_motion->velocity_x.v;
+                probe.position.y = position->y.v;
+                probe.position.z = position->z.v;
+                neg_x_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 0);
                 neg_x_pos_y_x = position->x.v;
-                probe.x = neg_x_pos_y_x;
+                probe.position.x = neg_x_pos_y_x;
                 hit_a = (neg_x_boundary << 0x10) >= neg_x_pos_y_x;
-                probe.y = position->y.v - neg_x_motion->velocity_y.v;
-                probe.z = position->z.v;
-                y_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe, 1);
+                probe.position.y = position->y.v - neg_x_motion->velocity_y.v;
+                probe.position.z = position->z.v;
+                y_test = call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 1);
                 probe_coord = position->y.v;
                 y_test <<= 0x10;
                 probe_coord = probe_coord < y_test;
@@ -182,15 +176,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                 } else {
                     neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 }
-                neg_x_pos_y_motion = (ObjectPosition *)((s8 *)neg_x_pos_y_motion - 0x1A40);
-                probe.x = position->x.v - neg_x_pos_y_motion->velocity_x.v;
+                neg_x_pos_y_motion -= 0x1A40 / sizeof(ObjectPosition);
+                probe.position.x = position->x.v - neg_x_pos_y_motion->velocity_x.v;
                 pos_x_neg_y_y = position->y.v;
                 probe_coord = neg_x_pos_y_motion->velocity_y.v;
 
                 y_step_or_side = 0;
-                probe.y = pos_x_neg_y_y - probe_coord;
-                probe.z = position->z.v - probe_coord;
-                axis_test = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe, y_step_or_side) << 0x10) < position->x.v;
+                probe.position.y = pos_x_neg_y_y - probe_coord;
+                probe.position.z = position->z.v - probe_coord;
+                axis_test = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side) << 0x10) < position->x.v;
                 axis_test ^= 1;
                 if (axis_test != 0) {
                     clamp_x_then_correct_boundaries(position);
@@ -201,16 +195,16 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             }
             if (neg_x_motion->velocity_y.v < 0) {
                 s32 hit_b;
-                probe.x = position->x.v - neg_x_motion->velocity_x.v;
-                probe.y = position->y.v;
-                probe.z = position->z.v;
-                neg_xy_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe, 1);
+                probe.position.x = position->x.v - neg_x_motion->velocity_x.v;
+                probe.position.y = position->y.v;
+                probe.position.z = position->z.v;
+                neg_xy_boundary = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 1);
                 neg_xy_x = position->x.v;
-                probe.x = neg_xy_x;
+                probe.position.x = neg_xy_x;
                 hit_b = (neg_xy_boundary << 0x10) >= neg_xy_x;
-                probe.y = position->y.v - neg_x_motion->velocity_y.v;
-                probe.z = position->z.v;
-                axis_test = call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe, 1);
+                probe.position.y = position->y.v - neg_x_motion->velocity_y.v;
+                probe.position.z = position->z.v;
+                axis_test = call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 1);
                 probe_coord = position->y.v;
                 axis_test <<= 0x10;
                 axis_test = axis_test < probe_coord;
@@ -234,15 +228,15 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                 } else {
                     neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 }
-                neg_xy_motion = (ObjectPosition *)((s8 *)neg_xy_motion - 0x1A40);
-                probe.x = position->x.v - neg_xy_motion->velocity_x.v;
+                neg_xy_motion -= 0x1A40 / sizeof(ObjectPosition);
+                probe.position.x = position->x.v - neg_xy_motion->velocity_x.v;
                 pos_x_neg_y_y = position->y.v;
                 probe_coord = neg_xy_motion->velocity_y.v;
 
                 y_step_or_side = 1;
-                probe.y = pos_x_neg_y_y - probe_coord;
-                probe.z = position->z.v - probe_coord;
-                axis_test = call_callee_8008_c_570_global_800_d_0414_parameter(&probe, y_step_or_side);
+                probe.position.y = pos_x_neg_y_y - probe_coord;
+                probe.position.z = position->z.v - probe_coord;
+                axis_test = call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, y_step_or_side);
                 axis_test <<= 16;
                 axis_test = axis_test < position->x.v;
                 axis_test ^= 1;

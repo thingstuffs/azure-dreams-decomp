@@ -1,5 +1,6 @@
 #include "script_symbols.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/object_node.h"
 #include "engine/graphics.h"
 #include "shared/entity.h"
 #define ARG0_TYPE s16
@@ -15,17 +16,13 @@
 #include "town/person/timed_actor_motion_g00677_api.h"
 #include "town/person.h"
 
-typedef struct Node { u8 pad_00[8]; ObjectPosition *header; SpriteFrameState *aux; u8 pad_10[0x10]; TownObjectRecord work; } Node;
 extern void register_node_if_unregistered(void *block_data, void *registration_id);
-
-extern struct ObjectNodeHeader scene_object_list_anchor;
-
 
 extern s32 mia_storker_heading_entries[];
 /* mia_storker_set: Creates a node and initializes its header and work data. */
 void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header_value_02, ARG3_TYPE header_value_06)
 {
-    Node *node;
+    ObjectNodeHeader *node;
     ObjectPosition *header;
     TownObjectRecord *work;
     SpriteFrameState *node_aux;
@@ -34,9 +31,9 @@ void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header
     node = create_town_effect_object(&scene_object_list_anchor, 0, run_object_callback, turn_object_after_timeout);
     if (node == 0)
         return;
-    header = node->header;
-    node_aux = node->aux;
-    work = &node->work;
+    header = node->position;
+    node_aux = node->sprite;
+    work = NODE_BODY(node);
     work->timer = work_value;
     work->variant = work_byte;
     header->x.w.i = header_value_02;

@@ -2,14 +2,13 @@
 #define TOWN_SCENE_MOTION_OFFSET_QUERIES_H
 
 #include "town/scene/motion.h"
+#include "shared/vector.h"
 short query_position_with_first_component_offset(void *position);
 short query_position_with_second_component_offset(void *position);
 
 /* Query callers fill the leading coordinates and reserve space for the query scratch words. */
 typedef struct TownPositionQueryScratch {
-    s32 x;
-    s32 y;
-    s32 z;
+    IntVector3 position;
     s32 unused[3];
 } TownPositionQueryScratch;
 

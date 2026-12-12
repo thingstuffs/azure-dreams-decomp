@@ -2,23 +2,16 @@
 #include "shared/menu_display.h"
 #include "engine/texture.h"
 
-typedef struct MenuResourceOwner {
-    u8 pad_00[0xB0];
-    DisplayPositionWords vector;
-    u8 pad_BC[0x10];
-    s32 handle;
-    s32 buffer;
-} MenuResourceOwner;
+#include "town/shop/shop_window_layout_g00610.h"
+#include "engine/util/field_buffer.h"
 
-extern s32 rebuild_pointer_pool(s32 *, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-
-/* Allocate the menu's twelve-entry buffer and link its display vector. */
-s32 load_menu_display_resource(MenuResourceOwner *owner, s32 resource)
+/* Allocate the shop display buffers and link its display vector. */
+s32 load_menu_display_resource(ShopWindow *owner, s32 resource)
 {
     s32 success = 0;
-    s32 handle = rebuild_pointer_pool(&owner->buffer, resource, 12);
+    void *handle = rebuild_pointer_pool(owner->part_buffers, resource, 12);
 
-    owner->handle = handle;
+    owner->widgets = handle;
     if (handle != 0) {
         owner->vector.unk0 = display_vector_defaults.unk0;
         owner->vector.unk4 = display_vector_defaults.unk4;

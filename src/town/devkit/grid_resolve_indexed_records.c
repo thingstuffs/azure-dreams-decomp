@@ -4,16 +4,11 @@
 #include "town/data.h"
 #include "town/scene.h"
 
-typedef struct {
-    u8 pad10[0x10];
-    void *row_data;
-} GlobalState;
-
-extern GlobalState *devkit_grid_list_owner_ptr[];
+extern TownSceneListOwner *devkit_grid_list_owner_ptr[];
 
 /* Selects a record list and resolves its indices through the global lookup table. */
 void grid_resolve_indexed_records(s32 list_index) {
-    void *records;
+    TownSceneListRow *records;
 
     if (devkit_grid_list_busy_flag != 0) {
         devkit_trace_methods->print(devkit_grid_assert_format, devkit_grid_assert_filename, 0x59);
@@ -21,15 +16,16 @@ void grid_resolve_indexed_records(s32 list_index) {
     }
     devkit_grid_list_busy_flag = 1;
     advance_table_index_by_eight_byte_stride();
-    devkit_grid_list_owner_ptr[0]->row_data = (void *)devkit_grid_scene_row_tables[list_index];
-    records = devkit_grid_list_owner_ptr[0]->row_data;
-    if (((u8 *)records)[1] != 0x80) {
+    devkit_grid_list_owner_ptr[0]->rows = devkit_grid_scene_row_tables[list_index];
+    records = devkit_grid_list_owner_ptr[0]->rows;
+    if (records->tag != 0x80) {
         s32 end_tag = 0x80;
         s32 i = 0;
-        u8 *tags = (u8 *)records + 1;
+        u8 *tags = &records->tag;
         do {
-            *(s32 *)(tags + i * 0x14 + 0xB) = devkit_grid_row_index_lookup[0][*(s32 *)(tags + i * 0x14 + 0xB)];
+            TownSceneListRow *row = (TownSceneListRow *)(tags + i * sizeof(*row) - 1);
+            row->key = devkit_grid_row_index_lookup[0][row->key];
             i++;
-        } while (tags[i * 0x14] != end_tag);
+        } while (tags[i * sizeof(*records)] != end_tag);
     }
 }

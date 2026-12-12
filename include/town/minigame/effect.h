@@ -43,7 +43,8 @@ struct TownCollectionSequence;
 void create_brief_randomized_particle(struct S_80026978_1 *origin);
 
 /* create_paired_vector_color_effect.c */
-void create_paired_vector_color_effect(void *effect_param, struct CollectionLineVector *vectors, void *colors, struct TownCollectionSequence *sub_param);
+void create_paired_vector_color_effect(void *effect_param, const struct CollectionLineVector *vectors,
+                                       const void *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */
 void create_randomized_trail_particle(ObjectPosition *source);
@@ -52,7 +53,8 @@ void create_randomized_trail_particle(ObjectPosition *source);
 void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 
 /* retire_transient_line_effect.c */
-void retire_transient_line_effect(void *record);
+struct TownCollectionLine;
+void retire_transient_line_effect(struct TownCollectionLine *record);
 
 /* copy_scene_effect_until_timer_expires.c */
 void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRecord *out_record, void *update_arg);

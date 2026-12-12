@@ -7,13 +7,13 @@
 #include "sdk/libc.h"
 #include "town/minigame.h"
 
-
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
 void update_minigame_child_positions(PairedIndicators *state)
 {
     ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
     s32 kind;
+    SpriteFrameState *sprite;
     s32 mask_index;
     s32 color;
     s32 child_index;
@@ -55,18 +55,19 @@ void update_minigame_child_positions(PairedIndicators *state)
         do {
             child_obj = allocate_flagged_object_node(0x136);
             if (child_obj != 0) {
-                child_state = (IndicatorChild *)NODE_BODY(child_obj);
+                child_state = NODE_BODY(child_obj);
                 child_obj->update_callback = D_80024334;
                 register_node(child_obj, project_sprite_chain);
                 kind = (s32)child_obj->sprite;
-                ((SpriteFrameState *)kind)->flags = 0xC;
+                sprite = (SpriteFrameState *)kind;
+                sprite->flags = 0xC;
                 color = 0x00808080;
-                ((SpriteFrameState *)kind)->scale_y = 0x800;
-                ((SpriteFrameState *)kind)->scale_x = 0x800;
-                ((SpriteFrameState *)kind)->source = minigame_paired_indicator_sprite_source;
-                ((SpriteFrameState *)kind)->frame_index = 0;
-                ((SpriteFrameState *)kind)->frame_ticks = 0;
-                ((SpriteFrameState *)kind)->color.word = color;
+                sprite->scale_y = 0x800;
+                sprite->scale_x = 0x800;
+                sprite->source = minigame_paired_indicator_sprite_source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = color;
                 child_state->source = state;
                 child_state->use_first = child_index;
             }

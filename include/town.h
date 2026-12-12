@@ -50,7 +50,8 @@ void populate_paged_entries_with_brightness(ItemMenuPart **entries, struct Stora
 #include "town/menu/digit_parts.h"
 struct DungeonItemEntry;
 void remove_selected_entry_from_list(struct DungeonItemEntry **list, s32 index);
-void update_entry_resources_and_brightness(s32 entry_id);
+struct StorageMenuObject;
+void update_entry_resources_and_brightness(struct StorageMenuObject *menu);
 
 void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
 void clear_indexed_table_flag(struct DungeonItemEntry *record);
@@ -65,7 +66,7 @@ s32 load_item_menu_display_resource(struct ItemMenuTransition *object, s32 resou
 s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
-void set_paired_entry_brightness(void *object);
+void set_paired_entry_brightness(struct StorageMenuObject *menu);
 void set_ultima_egg_pickup_flag(u16 *record);
 struct ItemMenuInputObject;
 void sort_selected_record_entries(struct ItemMenuInputObject *record);

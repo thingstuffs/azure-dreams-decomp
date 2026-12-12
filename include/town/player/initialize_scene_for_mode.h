@@ -24,34 +24,6 @@ struct ObjectPosition;
 #include "shared/position_query.h"
 #include "shared/tile_object.h"
 
-typedef struct func_80092868_ScenePos {
-    s16 pad0;
-    u16 x;
-    s16 pad4;
-    u16 y;
-    s16 pad8;
-    s16 angle;
-} func_80092868_ScenePos;
-
-typedef struct func_80092868_RenderState {
-    u8 pad0[0xC];
-    s32 color;
-    u8 pad10[0xC];
-    s16 scale0;
-    s16 scale1;
-    u8 pad20[8];
-    s32 source;
-} func_80092868_RenderState;
-
-typedef struct func_80092868_TownObject {
-    void *next;
-    void *prev;
-    func_80092868_ScenePos *scene;
-    func_80092868_RenderState *render;
-    void *callback;
-} func_80092868_TownObject;
-
-
 typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 
 
@@ -67,7 +39,7 @@ void clear_record_state_or_update(struct ObjectPosition *record);
 
 #include "engine/object.h"
 #include "slus.h"
-extern void register_node(func_80092868_TownObject *object, void *data);
+#include "engine/node/registration.h"
 #include "town/person/object.h"
 #include "town/map/position.h"
 #include "town/player/object.h"
@@ -88,7 +60,6 @@ extern s32 camera_height_mode[];
 #include "town/data.h"
 extern s32 player_reset_direction_frames;
 extern u8 window_node_list_storage[];
-extern u8 D_800A5638[];
 
 
 extern s16 town_scene_effect_flips[];

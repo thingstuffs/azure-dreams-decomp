@@ -3,17 +3,16 @@
 #include "shared/record_ptrs.h"
 #include "town/shop.h"
 
-
 /* Count entries in the zero-terminated table. */
 s32 count_town_items(void) {
-    s32 *entry;
+    void **entry;
     s32 count;
     TownStateRecord *table;
 
     table = town_scene_root->town_state;
-    entry = (s32 *)table->entries;
+    entry = table->entries;
     count = 0;
-    if (*(s32 *)table->entries != 0) {
+    if (*table->entries != 0) {
         do {
             entry++;
             count++;

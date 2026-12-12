@@ -13,14 +13,14 @@
 extern s32 D_80126704;
 
 /* Allocates and initializes a node for the supplied data, returning null on failure. */
-static void *create_catalog_display_node(void *data) {
+static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
     ObjectNodeHeader *node;
-    void *payload;
+    CatalogDisplay *payload;
 
     node = allocate_flagged_object_node(0);
     if (node != 0) {
         payload = NODE_BODY(node);
-        *(void **)payload = data;
+        payload->owner = owner;
         if (initialize_catalog_display_nodes(payload) != 0) {
             animation_tick_scale = 1;
             initialize_catalog_glyph_cache();
@@ -30,7 +30,7 @@ static void *create_catalog_display_node(void *data) {
             node->update_callback = &D_80126704;
             SD_Call(0x701);
         } else {
-            release_null_terminated_entries((u8 *)node + 0x7C);
+            release_null_terminated_entries(payload->allocations);
             node->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             node = 0;

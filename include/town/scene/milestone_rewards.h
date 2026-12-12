@@ -3,8 +3,17 @@
 
 #include "common.h"
 
-extern s16 milestone_flag_ids[];
-extern void *milestone_response_table[][5];
+/* Each counter selects three success flags and five possible responses. */
+typedef struct MilestoneFlags {
+    s16 ids[3];
+} MilestoneFlags;
+
+typedef struct MilestoneResponses {
+    void *rewards[5];
+} MilestoneResponses;
+
+extern MilestoneFlags milestone_flag_ids[3];
+extern MilestoneResponses milestone_response_table[3];
 
 void *award_next_unearned_milestone(s32 counter_id);
 s32 get_cycled_four_entry_value(void);
@@ -23,7 +32,7 @@ extern char D_800224EE[];
 extern char D_800225DB[];
 extern char D_800225F5[];
 extern char D_8002264A[];
-extern s32 bar_milestone_award_levels[];
+extern s32 bar_milestone_award_levels[3];
 extern u8 D_80020934[];
 extern char D_80021386[];
 extern char D_80021484[];

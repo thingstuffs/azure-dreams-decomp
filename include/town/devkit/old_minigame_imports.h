@@ -13,6 +13,27 @@
  */
 #include "common.h"
 
+/* The line drawers use 512 depth buckets starting at +B0. Both advance
+ * the same cursor, rejecting packet ends past buffer +0x108D4. */
+typedef struct DevkitMinigameDrawBuffer {
+    u8 pad_00[0xB0];
+    u32 buckets[0x200];
+    u8 pad_8B0[0x20];
+    s32 packet_cursor; /* address word masked to zero on overflow */
+} DevkitMinigameDrawBuffer;
+
+/* Common base used by the line drawers and all three game controllers in
+ * this image. Only the draw pointer and two button samples are observed. */
+typedef struct DevkitMinigameWork {
+    DevkitMinigameDrawBuffer *draw_buffer;
+    u8 pad_04[4];
+    s32 buttons;
+    u8 pad_0C[4];
+    s32 pressed_buttons;
+} DevkitMinigameWork;
+
+extern DevkitMinigameWork D_8012F130;
+
 /* Imported declarations, one per address. */
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80034A1C
 void func_80034A1C(void *, void *, s32);

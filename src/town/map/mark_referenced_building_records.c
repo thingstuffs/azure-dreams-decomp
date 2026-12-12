@@ -3,11 +3,6 @@
 #include "town/map.h"
 #include "town/map/variant_data.h"
 
-typedef struct BuildingIndexPage {
-    u8 pad_00[0x33A4];
-    u8 record_index;
-} BuildingIndexPage;
-
 /* Clears record flags, then marks records referenced by nonzero indices in the strided list. */
 void mark_referenced_building_records(void) {
     s32 entryIndex;
@@ -30,7 +25,7 @@ void mark_referenced_building_records(void) {
         indexPageCursor = (u8 *)0x80010000;
     } while (0);
     do {
-        recordIndex = ((BuildingIndexPage *)indexPageCursor)->record_index;
+        recordIndex = ((TownBuildingSlotCursor *)indexPageCursor)->building_id;
         if (recordIndex != 0) {
             recordBase[recordIndex].marked = markedFlag;
         }

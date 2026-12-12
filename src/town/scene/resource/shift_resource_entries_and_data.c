@@ -2,18 +2,14 @@
 #include "shared/resident_resources.h"
 #include "town/scene.h"
 
-typedef struct TownState {
-    u8 pad0[0x2C];
-    u8 *cache_buffer;
-} TownState;
+#include "town/scene/resource.h"
 
-extern TownState town_resource_context;
 extern s32 sum_resource_bytes(s32 index);
 
 /* Shifts town entries up one slot and relocates their associated data by the given offset. */
 void shift_resource_entries_and_data(s32 count, s32 data_offset) {
     ResourceCacheEntry *entries;
-    TownState *state;
+    func_8009FE60_TownState *state;
     s32 src_index;
     s32 entry_value;
     u8 *entry_data;

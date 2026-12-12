@@ -6,8 +6,6 @@
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene/secondary_probe_samples_data.h"
 
-
-s16 find_minimum_sampled_position(s32, s32, s32);
 #include "town/player/probe_offset_data.h"
 
 /* Return the lower probe result, sampling an X offset when the displacement exceeds the limit. */
@@ -17,16 +15,16 @@ s32 query_lower_bound_with_x_offset(ObjectPosition *input_pos) {
     s32 result;
     s32 x_delta;
 
-    probe_pos.x = input_pos->x.v;
-    probe_pos.y = input_pos->y.v;
-    probe_pos.z = input_pos->z.v;
-    initial_result = find_minimum_sampled_position((s32)(&probe_pos), (s32)town_secondary_probe_samples, 6);
+    probe_pos.position.x = input_pos->x.v;
+    probe_pos.position.y = input_pos->y.v;
+    probe_pos.position.z = input_pos->z.v;
+    initial_result = find_minimum_sampled_position(&probe_pos.position, town_secondary_probe_samples, 6);
     x_delta = town_secondary_probe_offset;
     if (abs(x_delta) <= 0x140000) {
         return initial_result;
     }
-    probe_pos.y = input_pos->y.v - (x_delta / 2);
-    result = find_minimum_sampled_position((s32)(&probe_pos), (s32)town_secondary_probe_samples, 6);
+    probe_pos.position.y = input_pos->y.v - (x_delta / 2);
+    result = find_minimum_sampled_position(&probe_pos.position, town_secondary_probe_samples, 6);
     if (result < initial_result) {
         return result;
     }

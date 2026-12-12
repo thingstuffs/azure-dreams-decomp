@@ -11,6 +11,7 @@
 #include "town/map.h"
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
+#include "town/minigame/tako.h"
 #include "town/minigame/effect.h"
 #include "town/player/object.h"
 #include "town/data.h"
@@ -55,8 +56,7 @@ void update_tako_minigame(TakoMinigameState *state)
             }
             scene_data->view.view_offset.parts.view_offset_x = -0x80;
             init_state->counter = 0;
-            round_delay = *(u16 *)(tako_target_timing_table +
-                            init_state->table_x * 40 + init_state->table_y * 400);
+            round_delay = tako_target_timing_table[init_state->table_y][init_state->table_x].delay;
             init_state->state = 2;
             init_state->timer = round_delay;
             break;
@@ -75,8 +75,7 @@ void update_tako_minigame(TakoMinigameState *state)
                     state->timer = 30;
                     return;
                 }
-                state->timer = *(u16 *)(tako_target_timing_table +
-                                        state->table_x * 40 + state->table_y * 400);
+                state->timer = tako_target_timing_table[state->table_y][state->table_x].delay;
                 return;
             }
         }

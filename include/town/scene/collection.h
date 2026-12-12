@@ -6,11 +6,35 @@
 #include "sdk/libgpu_types.h"
 
 struct ObjectNodeHeader;
+struct SpriteFrameState;
 extern struct ObjectNodeHeader *scene_object_factory_data;
+
+/* The two score sprites follow the actor's position until their timer expires. */
+typedef struct CollectionScoreFollower {
+    u8 pad_00[2];
+    u16 remaining;
+    ObjectPosition *motion;
+} CollectionScoreFollower;
+
+void copy_entry_payload_and_count_down(CollectionScoreFollower *entry, ObjectPosition *dst,
+                                       struct SpriteFrameState *sprite);
 
 /* Collection-round setup initializes the three velocity words. The betting scene
  * integrates them into the 16.16 positions before running its bounce callback. */
 extern ObjectPosition town_motion_state;
+/* Shared animation work at 0x801328E8. Both round controllers install the
+ * first two addresses, rotate the angle and submit this record to func_80244660.
+ * The actor also changes the first address as its animation advances. */
+typedef struct TownRoundAnimation {
+    s32 animation; /* address word also compared as an integer by the actor */
+    void *update;
+    u8 pad_08[8];
+    u16 angle;
+    u8 pad_12[2];
+} TownRoundAnimation;
+
+extern TownRoundAnimation collection_round_work;
+
 /* Interior Y coordinate imported independently at 0x80132AEC. */
 extern volatile s32 collection_target_y;
 
@@ -37,16 +61,38 @@ typedef union TownCollectionHalf {
 typedef struct TownCollectionSequence {
     /* 0x00 */ s32 speed;
     /* 0x04 */ struct ObjectNodeHeader *owner;
-    /* 0x08 */ u8 pad_08[0x20];
+    /* 0x08 */ struct ObjectNodeHeader *targets[8]; /* populated by create_eight_linked_scene_sprites */
     /* 0x28 */ TownCollectionHalf timer_or_angle;
     /* 0x2A */ u16 flags; /* Bit zero is set when the terminal countdown expires. */
     /* 0x2C */ TownCollectionHalf angle;
     /* 0x2E */ TownCollectionHalf angle_step;
     /* 0x30 */ TownCollectionHalf saved_x;
     /* 0x32 */ TownCollectionHalf saved_y;
-    /* 0x34 */ TownCollectionHalf round_index;
-    /* 0x36 */ TownCollectionHalf state;
+    /* 0x34 */ s16 round_index;
+    /* 0x36 */ s16 state;
 } TownCollectionSequence;
+
+/* The color words are copied with unaligned word loads and stores. */
+typedef struct {
+    u8 data[4];
+} CollectionColorCopy;
+
+/* The line factory copies both endpoints and colors into the body. Its
+ * renderer projects the endpoints and follows chain_next in the header. */
+typedef struct TownCollectionLine {
+    /* 0x00 */ s16 state;
+    u8 pad_02[2];
+    /* 0x04 */ TownCollectionSequence *sequence;
+    /* 0x08 */ CollectionLineVector points[2];
+    /* 0x18 */ s32 colors[2];
+} TownCollectionLine;
+
+typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
+void raise_object_flag_when_linked_state_7(TownCollectionLine *line);
+void raise_object_flag_when_zero(TownCollectionLine *line);
+void set_record_global_flags_object(TownCollectionLine *line);
+void set_bit_preceding_flags_global(TownCollectionLine *line);
+s32 draw_projected_linked_records(TownCollectionLine *line);
 
 enum { TOWN_COLLECTION_FINISHED = 1 };
 
@@ -57,7 +103,7 @@ typedef struct TownCollectionActor {
     /* 0x00 */ u8 pad_00[0x15];
     /* 0x15 */ s8 scene_active;
     /* 0x16 */ u8 pad_16[0x52];
-    /* 0x68 */ TownCollectionHalf state;
+    /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
     /* 0x6C */ TownCollectionHalf timer;
     /* 0x6E */ u8 pad_6E[0x3A];
@@ -105,13 +151,17 @@ typedef struct TownCollectionText {
 
 typedef void (*TownCollectionTextUpdate)(TownCollectionText *);
 void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks);
-void create_eight_objects_from_kind_table(void *owner_data);
-void create_object_from_pairs_and_words(void *callback, void *pair_data, void *word_data, void *owner);
+struct SnowballTargetBody;
+void step_cutscene_actor(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
+void create_eight_objects_from_kind_table(TownCollectionSequence *owner);
+void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
+                                        const s32 *colors, TownCollectionSequence *owner);
 
 /* The linked minigame image retains these address aliases. */
 void allocate_record_and_store_three_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks);
-void create_initialize_eight_objects_table(void *owner_data);
-void create_object_pair_word(void *callback, void *pair_data, void *word_data, void *owner);
+void create_initialize_eight_objects_table(TownCollectionSequence *owner);
+void create_object_pair_word(TownCollectionLineUpdate callback, const CollectionLineVector *points,
+                             const s32 *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];
 extern u32 D_80012BC8[4];
@@ -121,7 +171,7 @@ extern u8 D_80290290[];
 extern u8 D_80290298[];
 extern u8 D_802902A8[];
 extern s32 D_802BC5C8[3];
-extern u8 betting_game_score_sprite_sources_end[];
+extern void *betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
 extern RECT collection_center_vram_rect_template;

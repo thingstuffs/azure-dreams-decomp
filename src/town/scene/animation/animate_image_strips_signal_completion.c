@@ -1,30 +1,12 @@
 #include "common.h"
+#include "town/minigame.h"
 #include "town/scene/animation.h"
+#include "shared/object_node.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-typedef struct S_8052DC78_0 {
-    u8 pad_00[0x5C];
-    u16 unk_5C;
-    u16 unk_5E;
-} S_8052DC78_0;   /* arg0 in animate_image_strips_signal_completion */
-
-
-
-
-typedef struct CallbackState {
-    u8 pad_00[0x5C];
-    s16 state;
-    u16 timer;
-} CallbackState;
-
-typedef struct CallbackOwner {
-    u16 flags;
-    CallbackState state;
-} CallbackOwner;
-
 /* Animate image strips and signal completion when the timer expires. */
-void animate_image_strips_signal_completion(CallbackState *callback)
+void animate_image_strips_signal_completion(MinigameImageAnimationObject *callback)
 {
     RECT rect;
     s16 phase;
@@ -37,7 +19,7 @@ void animate_image_strips_signal_completion(CallbackState *callback)
     switch (callback->state) {
     case 0:
         callback->timer = 0x78;
-        ((S_8052DC78_0 *)callback)->unk_5C++;
+        callback->state++;
         break;
     case 1:
         break;
@@ -91,9 +73,9 @@ void animate_image_strips_signal_completion(CallbackState *callback)
     timer = callback->timer - 1;
     callback->timer = timer;
     if ((s16)timer <= 0) {
-        CallbackOwner *owner = (CallbackOwner *)((u8 *)callback - 2);
+        u16 *flags = &NODE_HEADER(callback)->flags;
 
-        *(u16 *)owner |= 0x8000;
+        *flags |= 0x8000;
         scene_object_flags |= 0x8000;
     }
 }

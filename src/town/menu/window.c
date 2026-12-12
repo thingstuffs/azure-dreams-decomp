@@ -13,6 +13,7 @@
 #include "town/person/object_setup.h"
 #include "shared/object_node.h"
 #include "town/menu/window.h"
+#include "town/scene/collision.h"
 #include "town/player/state_fields.h"
 #include "town/scene/object_slots.h"
 #include "town/person/object_slots.h"
@@ -412,24 +413,24 @@ void initialize_town_resource_context(TownRectangle **entries) {
     entry_cursor = entries;
     town_state = &town_resource_context;
     mode = map_runtime_state.scene_selector;
-    town_state->field4 = (mode == 12);
+    town_state->bank = (mode == 12);
     if (mode == 12) {
-        town_state->field8 = map_runtime_state.map_index;
+        town_state->entry_index = map_runtime_state.map_index;
     } else {
-        town_state->field8 = 0;
+        town_state->entry_index = 0;
     }
     if (map_runtime_state.next_descriptor != 0) {
         variables = runtime_script_state.variables;
         controller = &runtime_script_state;
         state = &town_resource_context;
         state->script_variables = variables;
-        state->field20 = town_scene_service_callbacks;
-        state->field24 = town_resource_links;
-        state->field30 = town_scene_bucket_banks;
-        state->field38 = GAME_STATE;
-        state->field18 = GAME_STATE->event_flags;
-        state->field40 = GAME_STATE->unk_3188;
-        state->field3C = town_building_slot_rectangles;
+        state->services = &town_scene_service_callbacks;
+        state->links = &town_resource_links;
+        state->banks = &town_scene_bucket_banks;
+        state->game = GAME_STATE;
+        state->event_flags = GAME_STATE->event_flags;
+        state->progress = GAME_STATE->unk_3188;
+        state->rectangles = town_building_slot_rectangles;
         TOWN_SYSTEM_SCRATCH->state = state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
         controller->variables[15] = 0;
@@ -437,7 +438,7 @@ void initialize_town_resource_context(TownRectangle **entries) {
         init_callback = *(func_8009FE60_InitCallback *)(init_object + 0x10);
         init_callback(init_object + 0x20, 0, 0);
         reset_resource_entry(0);
-        ensure_packed_resource_list(state->field34);
+        ensure_packed_resource_list(state->resources);
     }
     while ((entry = *entry_cursor) != 0) {
         entry_callback = entry->callback;
@@ -780,7 +781,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
         town_slot_snapshot = *copy_src;
     }
 
-    init_scene_node_mode_4(object, position, item_object_bounds);
+    init_scene_node_mode_4(object, position, &item_object_bounds);
     if (alternate_callback != 0) {
         initialize_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
     } else {
@@ -788,7 +789,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     }
 
     if ((u32)(object->item_kind - 0x12) < 2) {
-        (*(void **)((u8 *)object + 0xC)) = tall_item_object_bounds;
+        ((SceneCollider *)object)->bounds = &tall_item_object_bounds;
     }
     type = object->item_kind;
 
@@ -906,18 +907,18 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
 
     mode = object->state_index;
     if (mode == 0) {
-        init_scene_node_mode_4(object, position, item_object_bounds);
+        init_scene_node_mode_4(object, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, item_object_state_handlers);
         object->item_subtype = object->item_slot;
         object->item_kind = object->variant;
     } else
     if ((s8)mode == -1) {
-        init_scene_node_mode_3(object, position, item_object_bounds);
+        init_scene_node_mode_3(object, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, 0);
         object->item_subtype = object->item_slot;
         object->item_kind = object->variant;
     } else {
-        init_scene_node_mode_4(object, position, item_object_bounds);
+        init_scene_node_mode_4(object, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, alternate_item_object_state_handlers);
         {
             u8 *type_table;
@@ -938,7 +939,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     }
     if ((u32)(object->item_kind - 0x12) < 2U) {
         /* BYTES: per-callback bounds pointer slot at +0xC in TownObjectRecord. */
-        *(u8 **)&object->pad_0C = tall_item_object_bounds;
+        ((SceneCollider *)object)->bounds = &tall_item_object_bounds;
     }
 
     type = object->item_kind;

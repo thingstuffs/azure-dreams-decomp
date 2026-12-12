@@ -46,14 +46,15 @@ s32 check_slot_threshold_or_fallback(s32 slot);
 s32 classify_item_check_result(s32 input);
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
 s32 filter_entry_by_kind(s32 unused, u8 *entry);
-s32 get_group_record_table_entry(s32 group_id, void *record);
+u8 *get_group_record_table_entry(s32 group_id, void *record);
 void increment_query_group_count_capped_at_three(s32 entry_index);
 s32 is_expected_movie_state(void);
 s32 test_nico_kenkatyu(void);
 s32 test_fur_kenkatyu(void);
 void *find_unflagged_node_by_key(s32 target_key);
 void delete_carry_item_and_retry_sound(void);
-void *select_response_text(void *source, void *target);
+struct SceneCollider;
+void *select_response_text(struct SceneCollider *source, TownObjectRecord *target);
 
 /* mesh_quad_transform_g00591.c */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);

@@ -8,16 +8,13 @@
 #include "slus.h"
 #include "town/shop/shop_record_processing_g00608.h"
 
-
 /* Initialize UI resources and position five rows of display elements. */
 void initialize_shop_window_layout(ShopWindow *ui) {
     s32 lower_y;
     s32 left_y;
     s32 right_y;
-    s32 row_offset;
     s32 row;
     void *header;
-    ShopWindowWidgets *row_widgets;
 
     ui->widgets->unk_00->handler = &shop_window_sprite_commands;
     header = ui->header_record;
@@ -32,31 +29,19 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     left_y = 0x58;
     ui->widgets->row_highlight->handler = &shop_row_highlight_commands;
     do {
-        row_offset = row * 4;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[0][0]->position->x = -0x50;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[0][0]->position->y = left_y;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[1][0]->position->x = 0x56;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[1][0]->position->y = right_y;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[2][0]->position->x = 0x3C;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[2][0]->position->y = lower_y;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[3][0]->position->x = 0x8C;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[3][0]->position->y = lower_y;
-        row_widgets = row_offset + (s32)ui->widgets;
-        row_widgets->rows[4][0]->position->x = 0x34;
-        row -= 1;
+        ui->widgets->rows[0][row]->position->x = -0x50;
+        ui->widgets->rows[0][row]->position->y = left_y;
+        ui->widgets->rows[1][row]->position->x = 0x56;
+        ui->widgets->rows[1][row]->position->y = right_y;
+        ui->widgets->rows[2][row]->position->x = 0x3C;
+        ui->widgets->rows[2][row]->position->y = lower_y;
+        ui->widgets->rows[3][row]->position->x = 0x8C;
+        ui->widgets->rows[3][row]->position->y = lower_y;
+        ui->widgets->rows[4][row]->position->x = 0x34;
         left_y -= 0x10;
         right_y -= 0x10;
-        row_offset += (s32)ui->widgets;
-        row_widgets = row_offset;
-        row_widgets->rows[4][0]->position->y = lower_y;
+        ui->widgets->rows[4][row]->position->y = lower_y;
+        row -= 1;
         lower_y -= 0x10;
     } while (row >= 0);
     position_shop_child_elements(ui);

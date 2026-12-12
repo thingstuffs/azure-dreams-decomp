@@ -3,21 +3,13 @@
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 
-extern u8 devkit_overlay_page[0x1000];
-
-
-typedef struct S_808B2B98_0 {
-    u8 pad_00[0xE];
-    u8 unk_0E;
-} S_808B2B98_0;   /* record in func_808B2B98 */
-
 /* Sets an indexed flag on a successful check; otherwise updates or restores the saved selection index. */
 s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s32 input3) {
     s32 value;
     s32 offset;
     s32 index;
     u8 *byte_ptr;
-    S_808B2B98_0 *record;
+    DevkitPageState *record;
     s32 result;
 
     index = initial_index;
@@ -34,7 +26,7 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
     }
     devkit_kind_callback_owner[0]->request(2);
     record = *(void **)0xA0700F40;
-    record->unk_0E = (u8) record->unk_0E;
+    record->status = (u8) record->status;
     result = func_80700DC0(*(s16 *)0xA0700F2A);
     if (result == 0) {
         if (devkit_kind_callback_owner[0]->request(2) != 0) {

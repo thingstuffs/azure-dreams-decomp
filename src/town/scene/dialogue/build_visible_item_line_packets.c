@@ -4,20 +4,19 @@
 #include "town/paired_indicators.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern u8 *D_8012F130;
-
 /* Builds line and draw-state packets for visible list items and links them by depth. */
 s32 build_visible_item_line_packets(PairedIndicators *item)
 {
-    u8 **render_context;
-    u8 *line_pool;
-    u8 *pool_or_endpoint;
-    u8 *line_table;
-    u8 *work_ptr;
-    u8 *state_work;
+    DevkitMinigameDrawBuffer **render_context;
+    void *pool_or_position;
+    void *pool_or_endpoint;
+    DevkitMinigameDrawBuffer *buffer;
+    DevkitMinigameDrawBuffer *line_table;
+    void *work_ptr;
+    void *state_work;
     u32 table_sum;
-    u8 *state_pool;
-    u8 *state_table;
+    DevkitMinigameDrawBuffer *state_pool;
+    DevkitMinigameDrawBuffer *state_table;
     TownFlatLinePacket *line_packet;
     u32 *line_slot;
     u32 *state_head;
@@ -35,15 +34,16 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
     u32 next;
     u32 pool_limit;
 
-    render_context = &D_8012F130;
+    render_context = &D_8012F130.draw_buffer;
     screen_y = &screen_coords[1];
 
     do {
         if ((item->flags & 1) == 0) {
             depth_index = 0;
-            line_pool = *render_context;
-            line_packet = *(TownFlatLinePacket **)(line_pool + 0x8D0);
-            pool_or_endpoint = line_pool;
+            pool_or_position = *render_context;
+            buffer = pool_or_position;
+            line_packet = *(TownFlatLinePacket **)&buffer->packet_cursor;
+            pool_or_endpoint = pool_or_position;
             if (line_packet != 0) {
                 pool_limit = 0x108D4;
                 depth_index = (s32)(unsigned long)(line_packet + 1);
@@ -52,20 +52,20 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
                 pool_limit = -pool_limit;
                 depth_index = (s32)((u32)depth_index & pool_limit);
             }
-            *(u8 **)(line_pool + 0x8D0) = (u8 *)depth_index;
+            buffer->packet_cursor = depth_index;
 
             line_packet->color = item->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
 
-            line_pool = (u8 *)&item->first_x;
-            start_depth = func_8006BC50(line_pool, &line_packet->first_xy, &screen_coords[0], screen_y);
-            line_pool = (u8 *)&item->second_x;
-            pool_or_endpoint = (u8 *)&line_packet->second_xy;
+            pool_or_position = &item->first_x;
+            start_depth = func_8006BC50(pool_or_position, &line_packet->first_xy, &screen_coords[0], screen_y);
+            pool_or_position = &item->second_x;
+            pool_or_endpoint = &line_packet->second_xy;
             out_x = &screen_coords[0];
             out_y = screen_y;
             first_depth = start_depth;
-            end_depth = func_8006BC50(line_pool, pool_or_endpoint, out_x, out_y);
+            end_depth = func_8006BC50(pool_or_position, pool_or_endpoint, out_x, out_y);
             depth_sum = (s16)first_depth + end_depth;
             depth_index = depth_sum >> 1;
             if ((u16)depth_index < 0x200) {
@@ -84,7 +84,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
 
                 state_pool = *render_context;
                 depth_index = 0;
-                depth_sum = (s32)*(u8 **)(state_pool + 0x8D0);
+                depth_sum = state_pool->packet_cursor;
                 state_work = state_pool;
                 if (depth_sum != 0) {
                     pool_limit = 0x108D4;
@@ -95,7 +95,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
                     depth_index = (s32)((u32)depth_index & pool_limit);
                 }
 
-                *(u8 **)(state_pool + 0x8D0) = (u8 *)depth_index;
+                state_pool->packet_cursor = depth_index;
                 state_work = (u8 *)func_8006D9DC(0, 0, 0, 0);
                 func_8006F49C((u8 *)depth_sum, 0, 0, (u16)((u32)state_work), 0);
 
@@ -112,7 +112,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
             }
         }
 
-        work_ptr = (u8 *)NODE_HEADER(item)->chain_next;
+        work_ptr = NODE_HEADER(item)->chain_next;
         item = NODE_BODY(work_ptr);
     } while (work_ptr != 0);
 

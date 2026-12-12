@@ -2,15 +2,9 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "slus.h"
 #include "town/map/motion.h"
-
-
-   /* the 0x2 bytes before arg0 in update_fading_effect_motion, addressed as arg0[-1] */
-
-
 
 /* Update effect motion, fade its primitive, and flag expiration when its timer ends. */
 void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *primitive) {
@@ -32,7 +26,7 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
     ticks_left = effect->timer - 1;
     effect->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        ((ObjectRetirementFlags *)effect)[-1].flags = ((ObjectRetirementFlags *)effect)[-1].flags | 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

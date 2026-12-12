@@ -6,11 +6,9 @@
 #include "m2c_compat.h"
 #include "town/scene/object.h"
 
-
-
 #include "town/data.h"
 
 /* Set the selected record index from the current object's lookup entry. */
 void set_selected_row_from_object_lookup(void) {
-    selected_scene_row_index = (s32) *((town_scene_root->position->row_index * 4) + &scene_command_records);
+    selected_scene_row_index = scene_command_records[town_scene_root->position->row_index].subtype;
 }

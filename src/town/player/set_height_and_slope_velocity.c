@@ -2,17 +2,12 @@
 #include "sdk/libc.h"
 #include "town/player.h"
 
-typedef struct TownVec {
-    s16 x;
-    s16 y;
-    s16 divisor;
-} TownVec;
-
+#include "town/map/surface_queries.h"
 
 /* Computes and clamps a vector-based adjustment, then updates the town object. */
-void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownVec **vec_ptr)
+void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownMapVector **vec_ptr)
 {
-    TownVec *vec;
+    TownMapVector *vec;
     s32 x;
     s32 y;
     s32 initial_base_value;
@@ -26,7 +21,7 @@ void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownVec 
     obj->z.v = initial_base_value;
     vec = *vec_ptr;
     x = vec->x;
-    if ((x == 0 && vec->y == 0) || (base_value = vec->divisor) == 0) {
+    if ((x == 0 && vec->y == 0) || (base_value = vec->z) == 0) {
         obj->velocity_z.v = 0;
     } else {
         y = vec->y;

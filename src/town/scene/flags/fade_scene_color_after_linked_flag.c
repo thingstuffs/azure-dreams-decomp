@@ -1,37 +1,28 @@
 #include "common.h"
 #include "town/scene/flags.h"
+#include "town/scene/animation.h"
+#include "shared/object_node.h"
 #include "town/data.h"
 
-typedef struct S_80810F98_0 {
-    s16 unk_00;
-    u8 pad_02[0x2];
-    void * unk_04;
-    s32 unk_08;
-} S_80810F98_0;   /* ptr in fade_scene_color_after_linked_flag */
-
-typedef struct S_80810F98_1 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_80810F98_1;   /* object in fade_scene_color_after_linked_flag */
-
 /* After linked flag 2 is set, subtracts 0x080808 per update and retires the node at <= 0x080808. */
-void fade_scene_color_after_linked_flag(S_80810F98_0 *ptr)
+void fade_scene_color_after_linked_flag(FallingScenePanel *panel)
 {
     s16 state;
-    S_80810F98_1 *object;
+    FallingSceneController *owner;
 
-    state = ptr->unk_00;
-    object = ptr->unk_04;
+    state = panel->state;
+    owner = panel->owner;
     switch (state) {
     case 0:
-        if (object->unk_0C & 2) {
-            ptr->unk_00 = state + 1;
+        if (owner->flags & 2) {
+            panel->state = state + 1;
         }
         break;
     case 1:
-        ptr->unk_08 -= 0x80808;
-        if (ptr->unk_08 <= 0x80808) {
-            *(u16 *)((u8 *)ptr - 2) |= 0x8000;
+        panel->color -= 0x80808;
+        if (panel->color <= 0x80808) {
+            u16 *flags = &NODE_HEADER(panel)->flags;
+            *flags |= 0x8000;
             scene_object_flags |= 0x8000;
         }
         break;

@@ -9,51 +9,7 @@
 #include "shared/town_pointees.h"
 #include "shared/dungeon_delay_views.h"
 
-typedef struct S_8001A678_1 {
-    void * unk_00;
-} S_8001A678_1;
-
-/* entry_ptr in set_position_from_tile_and_entry_offsets */
-typedef struct S_8001A678_2 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-} S_8001A678_2;
-
-typedef struct S_8001A704_0 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-} S_8001A704_0;
-
-/* (void *)index in set_selected_entry_position */
-
-typedef struct S_8001A760_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x10];
-    void * unk_1C;
-    u8 pad_20[0x10];
-    void ** unk_30;
-} S_8001A760_0;
-
-/* ctx in set_tile_center_destination */
-typedef struct S_8001A760_1 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-} S_8001A760_1;
-
-/* tile in set_tile_center_destination */
-
-typedef struct S_8001A7F4_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x10];
-    void * unk_1C;
-} S_8001A7F4_0;
-
-/* base in set_scaled_destination_coordinates */
+#include "town/map/variant_data.h"
 
 /* Functions defined in this translation unit. */
 void set_scaled_record_coordinates(s32 unused, s32 x, s32 y);

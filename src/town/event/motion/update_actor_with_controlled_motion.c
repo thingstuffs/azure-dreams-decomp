@@ -33,7 +33,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     HeightBandValues *actor_value;
 
     if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->pending_flags[control_index] != 1)
-        || ((player = (TownPlayerRecord *)(&scene_object_list_anchor + 1)),
+        || ((player = NODE_BODY(&scene_object_list_anchor)),
             (town_callback = &player->action_callback),
             (*town_callback != update_actor_input_actions))) {
         select_object_value_by_height_band(actor, subject, motion, context);

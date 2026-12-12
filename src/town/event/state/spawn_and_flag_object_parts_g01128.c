@@ -14,30 +14,35 @@
 #include "town/shop.h"
 
 /* Process an object action and set the object and global 0x8000 flags. */
-void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, s32 action_id)
+void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPosition *position)
 {
     SD_Call(0x600);
-    spawn_randomized_effect_parts(object, action_id);
+    spawn_randomized_effect_parts(object, (IntVector3 *)position);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
-    NODE_HEADER(object)->flags |= 0x8000;
-    (*((struct S_800814A0 *)D_800814A0)).v |= 0x8000;
-    spawn_queued_item_object(action_id);
+    {
+        u16 *flags = &NODE_HEADER(object)->flags;
+
+        *flags |= NODE_REMOVE;
+        D_800814A0 |= OBJECT_REMOVE_PENDING;
+    }
+    spawn_queued_item_object(position);
 }
 
 /* Update the object and set the high bit in its header and the global flags. */
 void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unused_position, s32 unused_dispatch_param) {
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
-    *((u16 *)object - 1) |= 0x8000;
     {
-        s32 global_flags = (*((struct { s32 v; s32 pad[2]; } *)D_800814A0)).v;
-        (*((struct { s32 v; s32 pad[2]; } *)D_800814A0)).v = global_flags | 0x8000;
+        u16 *flags = &NODE_HEADER(object)->flags;
+
+        *flags |= NODE_REMOVE;
+        D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a type 0x116 object with an optional parent and position, and initializes its rendering. */
-void *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback) {
+ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback) {
     TownObjectRecord *state;
     ObjectPosition *object_position;
     SpriteFrameState *render;
@@ -138,7 +143,7 @@ void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *prim
 }
 
 /* Spawns up to six parts with source-selected data and randomized motion. */
-void spawn_randomized_effect_parts(TownObjectRecord *source_data, s32 spawn_arg) {
+void spawn_randomized_effect_parts(TownObjectRecord *source_data, IntVector3 *origin) {
     s8 part_indices[6];
     s32 velocity_bias;
     EffectPartCallbacks *part_params;
@@ -156,7 +161,7 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, s32 spawn_arg)
     part_params = randomized_effect_part_callbacks;
     do {
         source_node = NODE_HEADER(source_data);
-        part_object = create_town_effect_object(source_node, spawn_arg, part_params->update_callback,
+        part_object = create_town_effect_object(source_node, origin, part_params->update_callback,
             part_params->state_callback);
         if (part_object == NULL) {
             break;

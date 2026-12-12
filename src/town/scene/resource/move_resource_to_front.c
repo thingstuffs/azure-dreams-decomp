@@ -3,12 +3,7 @@
 #include "engine/resource.h"
 #include "sdk/memory.h"
 
-typedef struct TownState {
-    u8 pad0[0x2C];
-    u8 *cache_buffer;
-} TownState;
-
-extern TownState town_resource_context;
+#include "town/scene/resource.h"
 
 extern s32 sum_resource_bytes(s32);
 extern void shift_resource_entries_and_data(s32, s32);
@@ -18,7 +13,7 @@ void move_resource_to_front(s32 entry_index)
 {
     ResourceCacheEntry *entries;
     ResourceCacheEntry *entry;
-    TownState *state;
+    func_8009FE60_TownState *state;
     void *scratch;
     s32 saved_field0;
     s32 saved_field1;

@@ -26,8 +26,8 @@ void open_standalone_catalog(void) {
     ObjectNodeHeader *obj;
 
     obj = allocate_flagged_object_node(0);
-    obj_data = ((void *)obj) + 0x20;
     if (obj != NULL) {
+        obj_data = NODE_BODY(obj);
         if (initialize_catalog_display_nodes(obj_data) != 0) {
             animation_tick_scale = 1;
             initialize_catalog_glyph_cache();
@@ -41,7 +41,7 @@ void open_standalone_catalog(void) {
             SD_Call(0x701);
             return;
         }
-        release_null_terminated_entries((u8 *)obj + 0x7C);
+        release_null_terminated_entries(obj_data->allocations);
         global_flags = object_flag_block.flags;
         object_flags = obj->flags;
         obj->flags = object_flags | 0x8000;

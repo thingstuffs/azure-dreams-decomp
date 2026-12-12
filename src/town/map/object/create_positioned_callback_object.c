@@ -4,52 +4,30 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-typedef struct {
-    u16 field_0x00;
-    u16 field_0x02;
-} Input;
-
-typedef struct {
-    u8 pad_0x00[2];
-    u16 field_0x02;
-    u8 pad_0x04[2];
-    u16 field_0x06;
-} Vec;
-
-typedef struct {
-    u8 pad_0x00[8];
-    s32 field_0x08;
-    s32 field_0x0C;
-    s16 field_0x10;
-    u8 pad_0x12[0xA];
-    s16 field_0x1C;
-    s16 field_0x1E;
-} Data;
-
-struct ObjectPosition;
-struct SpriteFrameState;
+#include "town/map/display_fade_g00643.h"
+#include "shared/entity.h"
 
 /* Create an object at the supplied position and initialize its callback and display data. */
-void create_positioned_callback_object(Input *position, void *object_value, void *data_value)
+void create_positioned_callback_object(SignedPair16 *position, void *callback, void *source)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *field_base;
-    u8 *sub;
+    TimedColorFadeObject *body;
     s32 neutral_color;
 
     object = allocate_flagged_object_node(0x136);
     if (object != 0) {
-        sub = NODE_BODY(object);
-        object->update_callback = object_value;
-        (*(Vec * *)&object->position)->field_0x02 = position->field_0x00;
-        (*(Vec * *)&object->position)->field_0x06 = position->field_0x02;
-        register_node(object, (void *)draw_linked_sprites);
+        body = NODE_BODY(object);
+        object->update_callback = callback;
+        object->position->x.w.i = position->x;
+        object->position->y.w.i = position->y;
+        register_node(object, draw_linked_sprites);
         neutral_color = 0x808080;
-        *(s16 *)(sub + 2) = 0x1E;
+        body->timer = 0x1E;
         field_base = object->sprite;
         field_base->scale_y = 0x1000;
         field_base->scale_x = 0x1000;
-        field_base->source = data_value;
+        field_base->source = source;
         field_base->color.word = neutral_color;
         field_base->tpage_abr = 0x60;
     }

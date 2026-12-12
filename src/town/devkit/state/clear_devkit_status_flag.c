@@ -1,16 +1,11 @@
 #include "common.h"
-#include "m2c_compat.h"
-
-typedef struct S_8087503C_0 {
-    u8 pad_00[0x30];
-    s32 unk_30;
-} S_8087503C_0;
+#include "town/devkit.h"
 
 /* Clears bit 30 in the global state's flags and returns the supplied value. */
 s32 clear_devkit_status_flag(s32 result) {
-    S_8087503C_0 *state;
+    DevkitFlagState *state;
 
     state = *(void **)0x80701968;
-    state->unk_30 = (s32) (state->unk_30 & 0xBFFFFFFF);
+    state->input_flags = (s32) (state->input_flags & 0xBFFFFFFF);
     return result;
 }

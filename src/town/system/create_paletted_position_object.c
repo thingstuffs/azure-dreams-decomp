@@ -9,29 +9,28 @@
 #include "town/person.h"
 #include "town/system.h"
 
-   /* arg2 in create_paletted_position_object */
-
-
-
-
 /* Create an object with a signed position, selected palette, and supplied settings. */
 void create_paletted_position_object(s32 signed_position, s32 palette_index, KeimaState *settings, s32 field_28_value)
 {
     Palette palette;
-    s32 *palette_entries;
+    void **palette_entries;
+    void *source;
     s32 value;
     s32 negative;
     u32 tint_color;
     s32 palette_value;
+    void *allocation;
     ObjectNodeHeader *object;
+    EffectScaleState *effect;
     ObjectPosition *position;
     u32 aux_value;
     SpriteFrameState *primitive;
 
     palette = race_track_result_sprite_sources;
-    object = allocate_flagged_object_node(0x15);
-    if (object != 0) {
-        palette_entries = palette.value;
+    allocation = allocate_flagged_object_node(0x15);
+    if (allocation != 0) {
+        object = allocation;
+        palette_entries = palette.source;
         object->update_callback = D_80023FA8;
         register_node(object, draw_linked_sprites);
 
@@ -54,21 +53,22 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
         primitive->flags |= 0xC;
 
         value = settings->result_angle_z;
-        object = (u8 *)object + 0x20;
+        allocation = NODE_BODY(object);
+        effect = allocation;
         if (signed_position < 0) {
             value = -value;
         }
         primitive->angle_z = value;
-        ((EffectScaleState *)object)->scale_enabled = field_28_value;
+        effect->scale_enabled = field_28_value;
 
         palette_value = settings->result_scale;
         tint_color = 0xC0C0C0;
         primitive->scale_y = palette_value;
         primitive->scale_x = palette_value;
-        palette_value = palette_entries[palette_index];
+        source = palette_entries[palette_index];
         primitive->frame_index = 0;
         primitive->frame_ticks = 0;
         primitive->color.word = tint_color;
-        primitive->source = palette_value;
+        primitive->source = source;
     }
 }

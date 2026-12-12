@@ -42,7 +42,7 @@ typedef struct MinigameImageAnimationObject {
 
 /* Per-column scroll state and position for the minigame display children. */
 typedef struct MinigameDisplayObjectsBody {
-    /* 0x00 */ void *parent;
+    /* 0x00 */ State8081FF68 *parent;
     /* 0x04 */ s16 state;
     /* 0x06 */ u16 ticks;
     /* 0x08 */ s16 column;
@@ -50,6 +50,21 @@ typedef struct MinigameDisplayObjectsBody {
     /* 0x0C */ s16 step;
     /* 0x0E */ u16 scroll_offset;
 } MinigameDisplayObjectsBody;
+
+/* The controller keeps the three reel headers. The scroll callback receives
+ * the body immediately following each header. */
+typedef struct MinigameReelNode {
+    ObjectNodeHeader header;
+    MinigameDisplayObjectsBody body;
+} MinigameReelNode;
+
+typedef struct MinigameGaugeBody {
+    /* 0x00 */ State8081FF68 *machine;
+    /* 0x04 */ s16 state;
+    /* 0x06 */ s16 timer;
+    /* 0x08 */ u8 mode_record[0x48];
+    /* 0x50 */ u8 *mode_data;
+} MinigameGaugeBody;
 
 struct TakoChildNode;
 
@@ -132,14 +147,14 @@ s32 draw_depth_sorted_line_nodes(struct PairedIndicators *node);
 void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, SpriteFrameState *visual);
 struct GymMeshWork;
 struct LitMeshSprite;
-struct Town215E0State;
-void update_minigame_rise_decay(struct Town215E0State *cycle, ObjectPosition *unused_position, struct LitMeshSprite *sprite);
+void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused_position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_x(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void tick_scene_value_text(TownCollectionText *message);
 void tick_summed_scene_value_text(TownCollectionText *entry);
 void tick_timed_sound(TimedSoundObject *object);
-void update_linked_four_column_number(void *entry);
+struct GymSpriteObject;
+void update_linked_four_column_number(struct GymSpriteObject *entry);
 void update_minigame_image_animation(MinigameImageAnimationObject *anim);
 void update_minigame_scroll(MinigameDisplayObjectsBody *scroll);
 void update_tako_minigame(TakoMinigameState *state);
@@ -168,7 +183,7 @@ void update_directional_record(struct KeimaPathActor *orientation, struct KeimaP
 void create_timed_sound(s16 value);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
-s32 draw_translucent_gradient_line_list(void *first_entry);
+s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry);
 
 struct ObjectStatePositionObject;
 void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *target);

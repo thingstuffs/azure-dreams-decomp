@@ -21,7 +21,7 @@ void release_storage_owner_menu(ObjectNodeHeader *object)
     s32 globalFlags;
 
     if (object != NULL) {
-        resourceFields = (StorageMenuObject *)NODE_BODY(object);
+        resourceFields = NODE_BODY(object);
         release_null_terminated_entries(resourceFields->allocations);
         flag_object_for_removal((u16 *)resourceFields->data);
         func_800B5020(resourceFields->parts);

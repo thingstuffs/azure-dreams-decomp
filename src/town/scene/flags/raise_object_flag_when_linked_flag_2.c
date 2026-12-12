@@ -1,16 +1,18 @@
 #include "common.h"
 #include "town/scene/flags.h"
+#include "town/scene/animation.h"
+#include "shared/object_node.h"
 #include "town/data.h"
 
-/* Set record and global flags when the record is zero and linked flag 2 is set. */
-void raise_object_flag_when_linked_flag_2(void *record) {
-    void *linked_record;
+/* Retire a waiting label once the controller marks the scene complete. */
+void raise_object_flag_when_linked_flag_2(FallingSceneLabel *label) {
+    FallingSceneController *owner;
 
-    linked_record = *(void **)((u8 *)record + 0xC);
-    if (*(s16 *)record == 0) {
-        if (*(u16 *)((u8 *)linked_record + 0xC) & 2) {
-            *(u16 *)((u8 *)record - 2) =
-                (u16)(*(u16 *)((u8 *)record - 2) | 0x8000);
+    owner = label->owner;
+    if (label->state == 0) {
+        if (owner->flags & 2) {
+            u16 *flags = &NODE_HEADER(label)->flags;
+            *flags |= 0x8000;
             scene_object_flags |= 0x8000;
         }
     }

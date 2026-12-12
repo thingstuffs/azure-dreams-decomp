@@ -3,9 +3,11 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "town/scene.h"
+#include "town/scene/collection.h"
+#include "town/minigame/snowball.h"
+#include "shared/object_node.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
-
 
 typedef struct Copy12 {
     s32 word[3];
@@ -13,30 +15,8 @@ typedef struct Copy12 {
 
 extern s16 func_8025E01C(void *position);
 
-
-typedef struct S_8080DF94_0 {
-    void * unk_00;
-    s16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-} S_8080DF94_0;   /* obj in step_cutscene_actor */
-
-typedef struct S_8080DF94_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    u8 pad_08[0x2E];
-    s16 unk_36;
-} S_8080DF94_1;   /* owner in step_cutscene_actor */
-
-
-
-typedef struct S_8080DF94_4 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_8080DF94_4;   /* target in step_cutscene_actor */
-
 /* Per-frame step for the town cutscene actor: dispatch its state and drive its motion, colour fade and timers. */
-void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameState *part) {
+void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
     Copy12 scratch;
     s16 state;
     s32 result;
@@ -44,20 +24,20 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
     s32 flag;
     u16 count;
     u16 ticks;
-    S_8080DF94_1 *owner;
-    S_8080DF94_4 *target;
+    TownCollectionSequence *sequence;
+    ObjectPosition *target;
     s32 vel_x;
     s32 step_x;
     s32 pos_x;
 
-    owner = obj->unk_00;
+    sequence = obj->sequence;
     scratch_words = scratch.word;
     flag = 0;
-    target = (*(void **)((u8 *)(owner->unk_04) + (8)));
+    target = sequence->owner->position;
     scratch = *(Copy12 *)D_80526430;
     func_8003EA54(part);
     func_80245C10(motion);
-    state = obj->unk_04;
+    state = obj->mode;
 
     switch (state) {
     case 0:
@@ -65,11 +45,11 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
         if ((u8)part->color.word >= 0xA0U) {
             part->color.word = 0x808080;
             part->flags = (u16)(part->flags & 0xFFF3);
-            obj->unk_04 = (s16)((u16)obj->unk_04 + 1);
+            obj->mode = (s16)((u16)obj->mode + 1);
         }
         break;
     case 1:
-        if (obj->unk_08 & 1) {
+        if (obj->flags & 1) {
             result = func_80071494();
             flag = scratch_words[result % 3];
             motion->velocity_x.v = (((func_80071494() & 0x7F) - 0x40) << 0xF);
@@ -77,10 +57,10 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
             if (motion->velocity_x.v > 0) {
                 part->flags = (u16)(part->flags | 1);
             }
-            motion->velocity_y.v = target->unk_10;
-            obj->unk_04 = 0x20;
+            motion->velocity_y.v = target->velocity_y.v;
+            obj->mode = 0x20;
         }
-        if (owner->unk_36 == 0xA) {
+        if (sequence->state == 0xA) {
             if (func_80071494() & 1) {
                 flag = (s32)D_80289030;
             } else {
@@ -88,7 +68,7 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
             }
             {
                 s32 next_state = 0x100;
-                obj->unk_04 = (s16)next_state;
+                obj->mode = (s16)next_state;
             }
         }
         break;
@@ -103,11 +83,11 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
             motion->velocity_z.v = ((s32)(0 - motion->velocity_z.v) >> 3);
         }
         if (part->flags & 0x6000) {
-            obj->unk_06 = 0xA;
+            obj->timer = 0xA;
             if (part->frame_entry == D_80288FF0) {
                 part->color.word = 0xA0A0A0;
                 part->flags = (u16)(part->flags | 0xC);
-                obj->unk_04 = 0x22;
+                obj->mode = 0x22;
                 break;
             }
             if (func_80071494() & 1) {
@@ -115,7 +95,7 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
             } else {
                 flag = (s32)D_80288F88;
             }
-            obj->unk_04 = (s16)((u16)obj->unk_04 + 1);
+            obj->mode = (s16)((u16)obj->mode + 1);
         }
         pos_x = motion->velocity_x.v;
         vel_x = motion->velocity_y.v;
@@ -149,7 +129,7 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
         if (count & 0x6000) {
             part->flags = (u16)(count | 0xC);
             part->color.word = 0xA0A0A0;
-            obj->unk_04 = (s16)((u16)obj->unk_04 + 1);
+            obj->mode = (s16)((u16)obj->mode + 1);
         }
         break;
     }
@@ -162,21 +142,21 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
         if ((u8)part->color.word < 0x20U) {
             part->color.word = 0;
         }
-        if ((owner->unk_36 == 9) || (ticks = obj->unk_06 - 1,
-            obj->unk_06 = ticks, ((ticks << 0x10) <= 0))) {
-            obj->unk_04 = 0xFFF;
+        if ((sequence->state == 9) || (ticks = obj->timer - 1,
+            obj->timer = ticks, ((ticks << 0x10) <= 0))) {
+            obj->mode = 0xFFF;
         }
         break;
     case 0x100:
         part->color.word = 0xA0A0A0;
         part->flags = (u16)(part->flags | 0xC);
-        obj->unk_04 = (s16)((u16)obj->unk_04 + 1);
+        obj->mode = (s16)((u16)obj->mode + 1);
                         /* fall through */
     case 0x101:
         part->color.word = (s32)(part->color.word + 0xFFDFDFE0);
         if ((u8)part->color.word < 0x20U) {
             part->color.word = 0;
-            obj->unk_04 = 0xFFF;
+            obj->mode = 0xFFF;
         }
         break;
     case 0xFFF:

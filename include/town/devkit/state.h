@@ -3,6 +3,10 @@
 /* Prototypes of the functions defined in src/town/devkit/state/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/devkit.h"
+
+/* The stage and input code also needs the three-slot extent for the external symbol. */
+extern DevkitFlagState *devkit_state_slots[3];
 
 /* run_devkit_page_1_failure_callback.c */
 void run_devkit_page_1_failure_callback(void);
@@ -23,6 +27,7 @@ extern s32 D_807009B4;
 extern u8 devkit_flag_test_location_format[];
 extern u8 devkit_flag_test_source_filename[];
 extern s32 D_807013A4[];
-extern u8 devkit_shop_entry_step_flags[];
+/* Address of the first step_flags word, four bytes into the first row. */
+extern s32 devkit_shop_entry_step_flags[];
 
 #endif

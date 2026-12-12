@@ -6,17 +6,17 @@
 #include "town/player/state.h"
 #include "town/scene/event.h"
 #include "town/shop.h"
+#include "engine/item.h"
 
 /* Checks whether the selected entry is 8 or 9 and query_priority_event_state returns zero. */
-s32 check_selected_entry_8(S_80017EB8_0 *position) {
+s32 check_selected_entry_8(DungeonItemEntry *item) {
     s32 entry_value;
-    u8 column;
-    u8 row;
+    ItemCategory *categories;
+    ItemRecord *records;
 
-    row = position->unk_01;
-    column = position->unk_00;
-    entry_value = ((S_80017EB8_4 *)((column * 0x14) + ((S_80017EB8_3 *)(((row * 0x14)
-        + town_scene_root->unk_24->gridRows)))->unk_0C))->unk_00;
+    categories = town_scene_root->unk_24->gridRows;
+    records = categories[item->kind].records;
+    entry_value = (s16)records[item->subtype].flags;
     if (query_priority_event_state() == 0) {
         if ((u32)(entry_value - 8) < 2U) {
             return 1;
@@ -26,7 +26,7 @@ s32 check_selected_entry_8(S_80017EB8_0 *position) {
 }
 
 /* Builds a terminated record list with an optional entry and flags checked records. */
-u8 *build_town_event_records(void *unused)
+u8 *build_town_event_records(u8 *unused)
 {
     s32 record_count;
     s32 record_id;
@@ -34,44 +34,41 @@ u8 *build_town_event_records(void *unused)
     s32 plain_count;
     s32 checked_tag;
     u32 plain_tag;
-    register u8 *seed_record;
-    register u8 *records;
-    u8 *optional_record;
-    u8 *checked_base;
-    u8 *checked_record;
+    u32 last_address;
+    register DungeonItemEntry *records;
+    DungeonItemEntry *optional_record;
+    DungeonItemEntry *checked_base;
+    DungeonItemEntry *checked_record;
     u8 *plain_base;
-    u8 *plain_record;
+    DungeonItemEntry *plain_record;
     u8 *tail_base;
     u32 end_offset;
-    u8 *end_record;
+    DungeonItemEntry *end_record;
 
-    records = town_event_records;
-    seed_record = fur_shop_event_list_seed_record;
-    *(Copy4 *)records = *(Copy4 *)seed_record;
+    records = (DungeonItemEntry *)town_event_records;
+    *records = fur_shop_event_list_seed_record;
     record_count = 1;
     if (get_script_flag_mask(F_sbs22_pad36) != 0) {
         record_count = 2;
-        optional_record = records + 4;
-        optional_record[1] = 0xD;
-        records[4] = 4;
-        optional_record[3] = 0;
-        optional_record[2] = 0;
+        optional_record = records + 1;
+        optional_record->kind = 0xD;
+        optional_record->subtype = 4;
+        optional_record->flags = 0;
+        optional_record->amount = 0;
     }
 
     record_id = 1;
     checked_base = records;
     checked_tag = 0x18;
     do {
-        {
-            checked_count = record_count + record_id;
-            checked_record = (u8 *)((u32)((checked_count - 1) * 4) + (unsigned long)checked_base);
-            checked_record[1] = checked_tag;
-            checked_record[0] = record_id;
-            if (check_selected_entry_8((S_80017EB8_0 *)checked_record) != 0) {
-                checked_record[3] |= 0x80;
-            }
-            record_id++;
+        checked_count = record_count + record_id;
+        checked_record = (DungeonItemEntry *)((u32)((checked_count - 1) * 4) + (unsigned long)checked_base);
+        checked_record->kind = checked_tag;
+        checked_record->subtype = record_id;
+        if (check_selected_entry_8(checked_record) != 0) {
+            checked_record->flags |= 0x80;
         }
+        record_id++;
     } while (record_id < 0x20);
 
     record_count = checked_count;
@@ -79,41 +76,38 @@ u8 *build_town_event_records(void *unused)
     plain_base = town_event_records;
     plain_tag = 0xB;
     do {
-        {
-            plain_count = record_count + record_id;
-            plain_record = (u8 *)((u32)((plain_count - 1) * 4) + (unsigned long)plain_base);
-            plain_record[0] = record_id;
-            record_id++;
-            plain_record[1] = plain_tag;
-        }
+        plain_count = record_count + record_id;
+        plain_record = (DungeonItemEntry *)((u32)((plain_count - 1) * 4) + (unsigned long)plain_base);
+        plain_record->subtype = record_id;
+        record_id++;
+        plain_record->kind = plain_tag;
     } while (record_id < 6);
 
     record_count = plain_count;
-    plain_tag = plain_count * 4;
+    last_address = plain_count * 4;
     record_count++;
     tail_base = town_event_records;
-    plain_tag += (u32)tail_base;
-    end_record = (u8 *)0x18;
-    ((u8 *)plain_tag)[1] = (s32)end_record;
-    end_record = (u8 *)0x20;
-    ((u8 *)plain_tag)[0] = (s32)end_record;
+    last_address += (u32)tail_base;
+    end_record = (DungeonItemEntry *)last_address;
+    end_record->kind = 0x18;
+    end_record->subtype = 0x20;
     end_offset = record_count * 4;
-    end_record = (u8 *)(end_offset + (unsigned long)tail_base);
-    end_record[1] = 0;
-    end_record[0] = 0;
+    end_record = (DungeonItemEntry *)(end_offset + (unsigned long)tail_base);
+    end_record->kind = 0;
+    end_record->subtype = 0;
     return tail_base;
 }
 
 /* Register the checked event records through the shared open_shop service in mode 0. */
 TownShopHandle *register_check_event_records(void) {
-    clear_bytes((s8 *)town_event_records, 0x100);
+    clear_bytes(town_event_records, 0x100);
     build_town_event_records(town_event_records);
     return scene_registered_event_handle = (TownShopHandle *)town_scene_root->services->open_shop(0, 0, 1, town_event_records);
 }
 
 /* Register coordinate event records through the shared open_shop service in mode 1. */
 TownShopHandle *register_coordinate_event_records(void) {
-    clear_bytes((s8 *)town_event_records, 0x100);
+    clear_bytes(town_event_records, 0x100);
     copy_and_terminate_coordinate_entries(town_event_records);
     return scene_registered_event_handle = (TownShopHandle *)town_scene_root->services->open_shop(0, 1, 1, town_event_records);
 }

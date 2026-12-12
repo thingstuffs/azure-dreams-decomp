@@ -16,23 +16,6 @@ extern struct {
     u8 trailing_data[8];
 } D_8028E56C;
 
-typedef struct FallingTimedSceneObject {
-    u8 pad_00[0x48];
-    void * unk_48;
-    u8 pad_4C[0x1C];
-    s16 state;
-    u8 pad_6A[0x2E];
-    s8 * active_flag;
-    u8 pad_9C[0x4];
-    s16 phase;
-    u16 timer;
-    u16 flags;
-    u16 step_duration;
-    u8 pad_A8[0x4];
-    FallingSceneController *owner;
-} FallingTimedSceneObject;   /* obj in animate_falling_timed_object */
-
-
 /* Per-frame step for the town cutscene actor: integrate its motion, then run its ten-state dispatch. */
 void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *motion, SpriteFrameState *incoming_out) {
     FallingSceneController *aux;

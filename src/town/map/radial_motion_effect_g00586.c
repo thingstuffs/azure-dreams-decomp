@@ -11,7 +11,7 @@
 #include "town/data.h"
 
 /* Creates an effect behind the source with randomized reverse motion and launch speed. */
-void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags) {
+ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags) {
     s16 *direction_y;
     s16 launch_speed;
     s16 stored_speed;
@@ -72,7 +72,7 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
     s32 angle_value;
     s32 y;
     u16 initial_y;
-    ObjectPayloadView *object;
+    ObjectNodeHeader *object;
 
     if (count != 0) {
         angle_step = 0x1000 / count;
@@ -104,7 +104,7 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
                 if (angle_value < 0) {
                     angle_value = -angle_value;
                 }
-                ((ObjectPosition *)object->unk_08)->velocity_z.v = -angle_value;
+                object->position->velocity_z.v = -angle_value;
             }
             angle += angle_step;
         }

@@ -19,7 +19,7 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object;
     StorageMenuObject *menu;
     object = allocate_flagged_object_node(0);
-    menu = (StorageMenuObject *)NODE_BODY(object);
+    menu = NODE_BODY(object);
     if (object != 0) {
         if (initialize_storage_menu_resources(menu, 41) != 0) {
             object->sprite = &menu->links;

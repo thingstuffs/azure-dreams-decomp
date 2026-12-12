@@ -7,7 +7,7 @@
 #include "engine/audio.h"
 
 /* Copy the selected table pair into output halfwords 2 and 3. */
-void copy_selected_sound_pair(void *output) {
+void copy_selected_sound_pair(s16 *output) {
     s32 pair_index;
     u16 *pair_table;
     u16 *pair;
@@ -15,8 +15,8 @@ void copy_selected_sound_pair(void *output) {
     pair_index = find_target_index_in_list();
     pair_table = fallback_sound_pairs;
     pair = pair_table + (pair_index * 2);
-    ((u16 *)output)[2] = pair[0];
-    ((u16 *)output)[3] = pair[1];
+    output[2] = pair[0];
+    output[3] = pair[1];
 }
 
 /* Builds a four-value town entry result using table data or a fallback lookup. */
@@ -42,7 +42,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
         entry_index = find_sound_entry_or_terminator_index(index);
         entries = map_sound_settings;
 
-        entry = (TownEntry *)((u32)(entry_index * 10) + (u8 *)entries);
+        entry = &entries[entry_index];
         if (entry->map_index != 0) {
             town_sound_selection_scratch[0] = entry->sound_effect_bank;
             output[1] = entry->sound_command;
@@ -61,7 +61,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
 
                 copy_dest = (u16 *)&D_80110004[0x31FC];
                 copy_entries = (TownEntry *)&D_800D0004[0x4090];
-                found_entry = (TownEntry *)((u8 *)copy_entries + entry_index * 10);
+                found_entry = &copy_entries[entry_index];
                 copy_dest[2] = found_entry->stream_index;
                 copy_dest[3] = found_entry->sequence_command;
             }
@@ -93,12 +93,12 @@ void load_town_sound_selection(void) {
     current_values[2] = record_values[2];
     current_values[3] = record_values[3];
 
-    if (town_pending_sound[0] == -5) {
-        town_pending_sound[0] = -1;
+    if (town_pending_sound.sound_effect_bank == -5) {
+        town_pending_sound.sound_effect_bank = -1;
         town_sound_selection[0] = -1;
     }
-    if (town_pending_sound[0] != -1) {
-        town_sound_selection[0] = town_pending_sound[0];
+    if (town_pending_sound.sound_effect_bank != -1) {
+        town_sound_selection[0] = town_pending_sound.sound_effect_bank;
     }
     if ((s16) town_sound_selection[0] != -1) {
         audio_load_sound_effect_bank((s16) town_sound_selection[0]);
@@ -108,7 +108,7 @@ void load_town_sound_selection(void) {
 /* Apply pending selections, update playback, and save the active state. */
 void apply_town_sound_selection(void)
 {
-    s16 *pending;
+    TownPendingSound *pending;
     s16 *active;
     s16 *previous;
     s16 *snapshot;
@@ -116,26 +116,26 @@ void apply_town_sound_selection(void)
     s16 unset;
     u16 saved_slot_0;
 
-    pending = town_pending_sound;
-    if (pending[1] == -5) {
-        pending[1] = -1;
+    pending = &town_pending_sound;
+    if (pending->sound_command == -5) {
+        pending->sound_command = -1;
         town_sound_command[0] = -1;
     }
-    if (pending[2] == -5) {
-        pending[2] = -1;
+    if (pending->stream_index == -5) {
+        pending->stream_index = -1;
         town_stream_index[0] = -1;
     }
-    if (pending[3] == -5) {
-        pending[3] = -1;
+    if (pending->sequence_command == -5) {
+        pending->sequence_command = -1;
         town_sequence_command[0] = -1;
     }
     unset = -1;
-    if (pending[1] != unset)
-        town_sound_command[0] = (u16)pending[1];
-    if (pending[2] != unset)
-        town_stream_index[0] = (u16)pending[2];
-    if (pending[3] != unset)
-        town_sequence_command[0] = (u16)pending[3];
+    if (pending->sound_command != unset)
+        town_sound_command[0] = (u16)pending->sound_command;
+    if (pending->stream_index != unset)
+        town_stream_index[0] = (u16)pending->stream_index;
+    if (pending->sequence_command != unset)
+        town_sequence_command[0] = (u16)pending->sequence_command;
 
     active = town_sound_selection;
     selection = active[2];
@@ -178,12 +178,12 @@ void apply_town_sound_selection(void)
     unset = -1;
     if (active[1] != unset)
         SD_Call((u16)active[1]);
-    town_pending_sound[0] = unset;
+    town_pending_sound.sound_effect_bank = unset;
     {
-        s16 *pending_reset = town_pending_sound;
-        pending_reset[1] = unset;
-        pending_reset[2] = unset;
-        pending_reset[3] = unset;
+        TownPendingSound *pending_reset = &town_pending_sound;
+        pending_reset->sound_command = unset;
+        pending_reset->stream_index = unset;
+        pending_reset->sequence_command = unset;
     }
     saved_slot_0 = town_sound_selection[0];
     scene_music_hold = 0;

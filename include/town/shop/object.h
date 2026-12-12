@@ -9,7 +9,7 @@
 #include "shared/object_node.h"
 
 struct ActorRecord;
-struct Copy4;
+#include "shared/dungeon_item_entries.h"
 struct ItemMenuTransition;
 struct AlternateStorageOwner;
 struct StorageMenuObject;
@@ -75,11 +75,11 @@ void invoke_object_first_callback(ShopFirstCallbackObject *obj);
 ItemMenuPart *link_item_menu_object_entries(ItemMenuPart **parts);
 
 /* lshop_g00008.c */
-void clear_shop_object_and_link(u8 *object_ref);
+void clear_shop_object_and_link(DungeonItemEntry *object_ref);
 void release_lshop_entry(s32 slotIndex);
 void compact_lshop_entry_list(void);
-void *find_unused_item_slot(void **slot_list);
-void append_town_item(const struct Copy4 *input);
+DungeonItemEntry *find_unused_item_slot(void **slot_list);
+void append_town_item(const DungeonItemEntry *input);
 
 /* apply_shop_object_slot_colors.c */
 void apply_shop_object_slot_colors(ObjectNodeHeader *node);

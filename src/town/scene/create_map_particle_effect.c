@@ -17,9 +17,6 @@
 
 extern u8 clipped_sprite_renderer_address[];
 
-
-
-
 void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     void *part_callback;
@@ -51,6 +48,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     s32 part_index;
     void **part_params;
     SpriteFrameState *sprite;
+    LitMeshSprite *mesh;
     ObjectNodeHeader **child_list;
     s8 angle_byte;
 
@@ -192,19 +190,19 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         child = NODE_BODY(node);
         child->parent = parent;
         child->spawn_active = active_flag;
-        sprite = node->sprite;
-        sprite->scale_x = 0x1000;
-        sprite->scale_y = 0x1000;
-        sprite->offset_x = 0x1000;
-        sprite->angle_z = (u16)parent->unk_66;
+        mesh = (LitMeshSprite *)node->sprite;
+        mesh->scale[0] = 0x1000;
+        mesh->scale[1] = 0x1000;
+        mesh->scale[2] = 0x1000;
+        mesh->rotation[2] = (u16)parent->unk_66;
         palette_red = g_game_work.view.tint.parts.tint_r;
-        sprite->color.c.r = palette_red;
+        mesh->color.c.r = palette_red;
         palette_green = g_game_work.view.tint.parts.tint_g;
-        sprite->color.c.g = palette_green;
+        mesh->color.c.g = palette_green;
         palette_blue = g_game_work.view.tint.parts.tint_b;
-        sprite->color.c.b = palette_blue;
+        mesh->color.c.b = palette_blue;
         motion = node->position;
-        ((LitMeshSprite *)sprite)->mesh_index = 9;
+        mesh->mesh_index = 9;
         motion->x.v = position->x.v;
         position_y = position->y.v;
         motion->z.v = 0;

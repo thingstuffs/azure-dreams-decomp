@@ -6,11 +6,6 @@
 
 extern s32 D_800183D0[];
 
-typedef struct S_func_8065C250_0 {
-    void *unk_00;
-} S_func_8065C250_0;
-
-
 typedef struct S_func_8065C250_2 {
     u8 pad_00[0x3C];
     void (*unk_3C)(s32 *, s32);
@@ -20,11 +15,10 @@ typedef struct S_func_8065C250_2 {
 
 // Calls two callbacks with shared arguments, passing the first callback's result to the second.
 void chain_services_48_3c(void) {
-    S_func_8065C250_0 *dispatchRoot = (S_func_8065C250_0 *)((s8 *)(&town_scene_root));
     s32 *sharedArguments = scene_service_arguments;
     s32 callbackResult;
 
-    callbackResult = ((S_func_8065C250_2 *)((Rec_D_80016000 *)dispatchRoot->unk_00)->services)->unk_48(D_800183D0[0],
+    callbackResult = ((S_func_8065C250_2 *)town_scene_root->services)->unk_48(D_800183D0[0],
         sharedArguments);
-    ((S_func_8065C250_2 *)((Rec_D_80016000 *)dispatchRoot->unk_00)->services)->unk_3C(sharedArguments, callbackResult);
+    ((S_func_8065C250_2 *)town_scene_root->services)->unk_3C(sharedArguments, callbackResult);
 }

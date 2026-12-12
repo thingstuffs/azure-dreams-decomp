@@ -3,54 +3,39 @@
 #include "town/scene/object.h"
 #include "town/devkit/old_minigame_imports.h"
 
-typedef struct {
-    u8 data[8];
-} PackedPair;
-
-typedef struct {
-    u8 data[4];
-} PackedWord;
-
-typedef struct {
-    u8 pad_00[0x10];
-    void *callback;
-    u8 pad_14[0x10];
-    void *owner;
-    PackedPair pairs[2];
-    PackedWord words[2];
-} Object;
-
-
-/* Create an object with its callback, pair and word data, and owner. */
-void create_object_from_pairs_and_words(void *callback, void *pair_data, void *word_data, void *owner)
+/* Register a two-color line owned by the collection sequence. */
+void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const CollectionLineVector *points,
+                                        const s32 *colors, TownCollectionSequence *owner)
 {
-    Object *object;
-    PackedPair *pairs = pair_data;
-    PackedWord *words = word_data;
+    ObjectNodeHeader *object;
+    TownCollectionLine *line;
     s32 copy_index;
-    PackedWord *src_word;
+    const CollectionColorCopy *src_word;
     u8 *word_dst_base;
-    PackedPair *src_pair;
-    u8 *pair_dst_base;
+    const CollectionLineVector *src_point;
+    u8 *point_dst_base;
 
     object = func_800374FC(1, &scene_object_factory_data);
     copy_index = 1;
     if (object != 0) {
-        object->owner = owner;
-        src_word = words + 1;
-        word_dst_base = (u8 *)object + 0x24;
-        src_pair = pairs + 1;
-        pair_dst_base = (u8 *)object + 0x28;
+        line = NODE_BODY(object);
+        line->sequence = owner;
+        /* The destination cursors start at body +4 and +8. Keeping the
+         * store displacements preserves the reverse copy schedule. */
+        src_word = (const CollectionColorCopy *)(colors + 1);
+        word_dst_base = (u8 *)line + 4;
+        src_point = points + 1;
+        point_dst_base = word_dst_base + 4;
         do {
-            *(PackedPair *)(pair_dst_base + 8) = *src_pair;
-            *(PackedWord *)(word_dst_base + 0x18) = *src_word;
+            *(CollectionLineVector *)(point_dst_base + 8) = *src_point;
+            *(CollectionColorCopy *)(word_dst_base + 0x18) = *src_word;
             src_word--;
             word_dst_base -= 4;
-            src_pair--;
-            pair_dst_base -= 8;
+            src_point--;
+            point_dst_base -= 8;
             copy_index--;
         } while (copy_index >= 0);
-        object->callback = callback;
+        object->update_callback = callback;
         func_8003BC18(object, D_805286B8);
     }
 }

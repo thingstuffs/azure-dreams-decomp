@@ -3,18 +3,11 @@
 #include "town/devkit/flag_test_imports.h"
 #include "town/data.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    u8 *data;
-} TownObject;
-
-extern TownObject *D_807030AC;
-
 /* Reset the town display, pick the scene's data block and relocate its pointer table. */
 void load_scene_data_block(s32 scene, s32 mode)
 {
     s32 sentinel;
-    u8 *ptr;
+    TownSceneListRow *rows;
     s32 first;
 
     if (devkit_block_list_busy_flag != 0) {
@@ -25,26 +18,26 @@ void load_scene_data_block(s32 scene, s32 mode)
     devkit_block_list_busy_flag = 1;
     scale_stored_value_and_base();
 
-    if (mode == (2)) {
-        D_807030AC->data = devkit_block_override_scene_rows;
+    if (mode == 2) {
+        D_807030AC[0]->rows = devkit_block_override_scene_rows;
     } else {
-        D_807030AC->data = devkit_block_scene_row_tables[scene];
+        D_807030AC[0]->rows = devkit_block_scene_row_tables[scene];
     }
-    ptr = D_807030AC->data;
-    first = ptr[1];
+    rows = D_807030AC[0]->rows;
+    first = rows->tag;
     sentinel = 0x80;
     if (first != sentinel) {
-        s32 terminator;
-        terminator = 0x80;
-        ptr++;
+        s32 terminator = 0x80;
+        u8 *tag = &rows->tag;
 loop_0:
         {
-            u32 index = *(u32 *)(ptr + 11);
-            u8 **table = devkit_block_row_index_lookup;
-            *(u32 *)(ptr + 11) = (u32)table[index];
-            ptr += 20;
+            TownSceneListRow *row = (TownSceneListRow *)(tag - 1);
+            s32 index = row->key;
+            s32 *table = devkit_block_row_index_lookup;
+            row->key = table[index];
+            tag += sizeof(*row);
         }
-        if (*ptr != terminator)
+        if (*tag != terminator)
             goto loop_0;
     }
 }

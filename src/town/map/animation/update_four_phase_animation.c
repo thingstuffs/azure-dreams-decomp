@@ -1,10 +1,8 @@
 #include "common.h"
 #include "town/map/animation.h"
 #include "shared/object_flags.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "town/menu.h"
-
-   /* the 0x2 bytes before arg0 in update_four_phase_animation, addressed as arg0[-1] */
 
 /* Updates a four-phase animation and clears its activity flag on completion. */
 void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *context) {
@@ -19,7 +17,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *conte
         if (activity_flag != 0) {
             *activity_flag = 0;
         }
-        ((ObjectRetirementFlags *)object)[-1].flags |= 0x8000;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }

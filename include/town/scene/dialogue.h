@@ -21,7 +21,7 @@ struct PairedIndicators;
 s32 build_visible_item_line_packets(struct PairedIndicators *item);
 
 /* copy_string.c */
-u8 *copy_string(u8 *destination, u8 *source);
+u8 *copy_string(u8 *destination, const char *source);
 
 /* start_event_message.c */
 s32 start_event_message(void);
@@ -33,7 +33,7 @@ s32 install_scene_handler_and_close_dialogue(void);
 void *select_response_if_entry_flag_set(struct TownObjectSet *context, s32 unused, s32 mode);
 
 /* prepare_shared_text_buffer.c */
-void *prepare_shared_text_buffer(s32 source);
+void *prepare_shared_text_buffer(const char *source);
 
 /* reserve_town_seq_when_sbs32_pad08_clear.c */
 s32 reserve_town_seq_when_sbs32_pad08_clear(void);
@@ -53,6 +53,16 @@ char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 selector
 /* process_entry_or_start_message.c */
 s32 process_entry_or_start_message(struct TownObjectSet *object, s32 entry_index);
 
+
+/* The command labels are three bytes followed by a zero terminator. */
+typedef struct DialogueTextWord {
+    u8 characters[4];
+} DialogueTextWord;
+
+extern DialogueTextWord dialogue_packed_text_word;
+/* The label reader uses one word at this address. A separate scene image
+ * places four selection values there. */
+extern s32 D_80016024[];
 
 typedef struct {
     u8 character;

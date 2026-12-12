@@ -84,9 +84,9 @@ s32 initialize_scene_action_state(struct TownObjectSet *set, s32 value);
 s32 update_scene_and_select_action(struct TownObjectSet *set, s32 value);
 
 /* Signed scene-position deltas. */
-struct S_80019DE0_0;
+struct SignedPair16;
 void apply_signed_stat_deltas(void *stat_deltas);
-void apply_half_step_position_deltas(struct S_80019DE0_0 *deltas);
+void apply_half_step_position_deltas(struct SignedPair16 *deltas);
 void apply_position_offset_pair(void *offsets);
 /* Index-returning flag-table dispatchers. */
 s32 call_indexed_callback_failed_test(void);
@@ -138,6 +138,8 @@ typedef struct SlotGaugeBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* 0 waiting for the machine's reel start, 1 turning, 2 turning back */
     /* 0x06 */ s16 ticks; /* decremented every update; set to 10 when turning starts, state 1 ends at zero */
+    /* 0x08 */ u8 mode_record[0x48]; /* passed to the scene initializer */
+    /* 0x50 */ u8 *mode_data;
 } SlotGaugeBody;
 
 /* Body of a reel node (created by create_town_hud with the reel callback D_8052D4B8). */
@@ -224,13 +226,12 @@ void fetch_scene_position_xy(struct S_func_8001A854_4 *output, s32 handler_arg);
 
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);
 
-struct S_8001A188_0;
-struct S_8001A188_1;
-void *build_entry_list(s32 entry_index);
-u8 *build_selected_entry_output(s32 selected_index);
-s32 build_three_value_block(void);
+struct TownSpawnOffset;
+TownSpawnEntry *build_entry_list(s32 entry_index);
+TownSpawnEntry *build_selected_entry_output(s32 selected_index);
+TownSpawnEntry *build_three_value_block(void);
 void init_scene_node_mode_3(void *record, struct ObjectPosition *position, void *bounds);
-void copy_town_record_pair_fields(struct S_8001A188_0 *dest, struct S_8001A188_1 *src);
+void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct TownSpawnOffset *src);
 void copy_words(s32 *dst, s32 *src, s32 count);
 s32 *find_entry_by_paired_key(s32 *entries, s32 key);
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0);
@@ -239,8 +240,8 @@ s32 has_matching_entry_result(s32 first_value, s32 second_value);
 void invoke_match_callback_or_lookup(void);
 s32 *lookup_with_override_fallback(struct TownObjectSet *key, s32 unused, s32 context);
 void post_slot_ready_code(s32 group, s32 slot);
-u8 *prepare_stored_value_pair(void);
-u8 *prepare_stored_value_block(void);
+TownSpawnEntry *prepare_stored_value_pair(void);
+TownSpawnEntry *prepare_stored_value_block(void);
 void print_scene_sequence_number_sno(s32 kind);
 void process_flagged_entries_after_header(u8 *entries);
 void load_record_list_by_mode(s32 table_index, s32 mode);
@@ -276,10 +277,9 @@ void write_value_through_pointer(struct CardDevSlotDetails *panel, struct Object
 void fall_to_ground_height(s32 unused, ObjectPosition *position);
 void fall_to_height_capped_at_zero(void *unused, ObjectPosition *state);
 
-struct Entry;
 struct ScenePositionEntry;
 void apply_entry_keyed_values(struct ScenePositionEntry *entryTable, struct TownObjectSet *resource, s32 entryKey);
-s32 find_entry_index_or_assert(struct Entry *entries, s32 key);
+s32 find_entry_index_or_assert(struct ScenePositionEntry *entries, s32 key);
 s32 lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct TownObjectSet *context, s32 lookup_key);
 void process_flagged_entries_mode_append(void *entries);
 s32 *select_fallback_when_below_threshold(void *input);
@@ -295,7 +295,8 @@ s32 is_player_in_target_region(void);
 s32 find_first_enabled_paired_entry(void);
 s32 are_all_checks_set(void);
 s32 find_eight_byte_entry_or_assert(struct ScenePositionEntry *entries, s32 entry_id);
-void *init_sequential_command_records(void *records);
+struct DungeonItemEntry;
+struct DungeonItemEntry *init_sequential_command_records(struct DungeonItemEntry *records);
 
 s32 sum_flagged_terminated_entries(void *entry, s32 callback_mode);
 void update_dependent_entry_ids(s16 checked_id, s16 first_id, s16 second_id);
@@ -308,8 +309,8 @@ s32 select_first_unmet_table_entry(void);
 
 void remove_scene_runtime_callback(void);
 
-u8 *copy_records_with_control_bits(u8 *dst, u8 *src, s32 control_bits, s32 byte_value);
-s32 *prepare_selected_entry_buffer(s32 entryIndex);
+TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 byte_value);
+TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex);
 
 s32 store_two_record_block_in_mode_ten_entry(TownObjectSet *set, s32 entry_index);
 

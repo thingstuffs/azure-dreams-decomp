@@ -4,6 +4,6 @@
 
 /* town_se_reserve: reserve the town sound effect pair. */
 void town_se_reserve(s16 effect_id, s16 sound_id) {
-    town_pending_sound[0] = effect_id;
-    town_pending_sound[1] = sound_id;
+    town_pending_sound.sound_effect_bank = effect_id;
+    town_pending_sound.sound_command = sound_id;
 }

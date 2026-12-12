@@ -2,13 +2,12 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/scene/motion.h"
-
-
-
-void copy_town_record_pair_fields(); /* Unprototyped: two or four arguments; retail reads only the first two. */
-
+#include "town/scene.h"
+#include "town/scene/home_value_records.h"
 
 /* Pass the callback-selected table value to the destination handler. */
-void copy_callback_value_to_destination(void *destination, s32 *values) {
-    copy_town_record_pair_fields(destination, *((town_scene_root->services->callback_2D4(0)) + values));
+void copy_callback_value_to_destination(TownSpawnEntry *destination, const void *data) {
+    const TownSpawnOffset *const *values = data;
+
+    copy_town_record_pair_fields(destination, values[town_scene_root->services->callback_2D4(0)]);
 }

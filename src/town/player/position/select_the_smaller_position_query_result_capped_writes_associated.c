@@ -5,9 +5,6 @@
 #include "town/scene/corrected_probe_samples_data.h"
 #include "town/scene/motion/offset_queries.h"
 
-s16 select_lowest_corrected_probe(IntVector3 *origin, Vec4i *items, s32 count, struct TownVec **best_item,
-                                  s32 best_value, struct TownVec *initial_item);
-
 /* Selects the smaller position query result, capped at 64, and writes its associated value. */
 s16 query_capped_surface_height(ObjectPosition *position, struct TownVec **out_value) {
     TownPositionQueryScratch local_pos;
@@ -20,15 +17,15 @@ s16 query_capped_surface_height(ObjectPosition *position, struct TownVec **out_v
 
     motion = &town_collision_motion;
     query_value_ptr = &query_value;
-    local_pos.x = position->x.v;
-    local_pos.y = position->y.v;
-    local_pos.z = position->z.v - motion->velocity_z.v;
-    min_result = find_min_qualifying_plane_height_at(&local_pos, query_value_ptr);
+    local_pos.position.x = position->x.v;
+    local_pos.position.y = position->y.v;
+    local_pos.position.z = position->z.v - motion->velocity_z.v;
+    min_result = find_min_qualifying_plane_height_at(&local_pos.position, query_value_ptr);
     *out_value = query_value;
-    local_pos.x = position->x.v;
-    local_pos.y = position->y.v;
-    local_pos.z = position->z.v - motion->velocity_z.v;
-    candidate_result = select_lowest_corrected_probe((IntVector3 *)&local_pos, town_corrected_probe_samples, 4, query_value_ptr, min_result,
+    local_pos.position.x = position->x.v;
+    local_pos.position.y = position->y.v;
+    local_pos.position.z = position->z.v - motion->velocity_z.v;
+    candidate_result = select_lowest_corrected_probe(&local_pos.position, town_corrected_probe_samples, 4, query_value_ptr, min_result,
                                                      *out_value);
     if (candidate_result < min_result) {
         min_result = candidate_result;

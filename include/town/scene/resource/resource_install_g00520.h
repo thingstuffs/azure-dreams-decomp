@@ -23,20 +23,6 @@ typedef struct {
     Item *item98;
 } Object;
 
-typedef struct {
-    s32 value0;
-    s32 value4;
-    s32 value8;
-    s32 valueC;
-    s32 value10;
-    s32 value14;
-} TownState;
-
-typedef struct S_8008B23C_0 {
-    u32 unk_00;
-    s32 unk_04;
-} S_8008B23C_0;
-
 extern u32 *packed_resource_descriptor_table_pointer;
 #include "engine/scene/command_words.h"
 extern s32 sum_resource_bytes(s32);
@@ -44,13 +30,11 @@ extern void shift_resource_entries_and_data(s32, s32);
 s32 find_resource_index_by_key(s32 targetField0, s32 targetField1, s32 targetField2);
 /* extern */
 void move_resource_to_front(s32);
-extern TownState town_resource_context;
 
 /* Functions defined in this translation unit. */
 u32 *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key);
 s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 start_index);
 void ensure_resource_at_front(s32 kind, s32 state, s32 value);
 void submit_object_resource_data(Object *object);
-void ensure_packed_resource_list(S_8008B23C_0 *entries_in);
 
 #endif

@@ -1,31 +1,19 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "m2c_compat.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "engine/text.h"
 #include "town/minigame.h"
+#include "town/minigame/gym.h"
+#include "town/minigame/object.h"
 
-   /* the 0x2 bytes before arg0 in update_linked_four_column_number, addressed as arg0[-1] */
+/* Format the score and retire the row when the controller stops. */
+void update_linked_four_column_number(GymSpriteObject *entry) {
+    GymState *controller;
 
-typedef struct S_80023FF8_0 {
-    u8 pad_00[0x4];
-    char *unk_04;
-    s16 * unk_08;
-    s16 * unk_0C;
-} S_80023FF8_0;   /* arg0 in update_linked_four_column_number */
-
-
-
-/* Process the entry and set its header and global flags when its status is zero. */
-void update_linked_four_column_number(void *entry_arg) {
-    S_80023FF8_0 *entry = entry_arg;
-    ObjectStatusPrefix16 *entry_view = entry_arg;
-    s16 *status;
-
-    status = entry->unk_0C;
-    format_decimal_field_space_padded(*entry->unk_08, 4, entry->unk_04 + 7);
-    if (*status == 0) {
-        entry_view[-1].flags = (u16) (entry_view[-1].flags | 0x8000);
+    controller = entry->controller;
+    format_decimal_field_space_padded(*entry->value, 4, entry->text + 7);
+    if (controller->state == 0) {
+        NODE_HEADER(entry)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

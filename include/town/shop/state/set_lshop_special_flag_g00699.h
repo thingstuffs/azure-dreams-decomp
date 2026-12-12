@@ -8,16 +8,10 @@
 #include "m2c_compat.h"
 #include "town/player/script_flags.h"
 
-/* extern */
-typedef struct S_800191EC_0 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800191EC_0;
-
 #include "town/shop/object.h"
 
 /* Functions defined in this translation unit. */
-void set_water_medal_sold_flag(S_800191EC_0 *record);
+void set_water_medal_sold_flag(DungeonItemEntry *record);
 #include "town/shop/state.h"
 #include "town/system.h"
 

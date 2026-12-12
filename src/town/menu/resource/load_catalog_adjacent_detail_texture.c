@@ -5,8 +5,6 @@
 #include "town/data.h"
 #include "town/menu/catalog.h"
 
-
-
 #include "sdk/libgpu_types.h"
 
 extern u8 resource_completion_callback_address[];
@@ -53,7 +51,7 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *context_arg) {
     image_rect.h = 0x80;
     LoadImage(&image_rect, catalog_texture_pixels);
 
-    ((CatalogDisplay *)((u8 *)context + context->active_detail_slot))->choices[0] =
+    context->choices[context->active_detail_slot] =
         context->selected_entry;
 
     {

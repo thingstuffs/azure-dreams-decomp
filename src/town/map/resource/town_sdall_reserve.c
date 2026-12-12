@@ -5,11 +5,11 @@
 
 /* town_sdall_reserve: reserve the four town sound effect and sequence values. */
 void town_sdall_reserve(s16 effect_id, s16 sound_id, s16 sequence_effect, s16 sequence_id) {
-    s16 *reserved_sound;
+    TownPendingSound *reserved_sound;
 
-    town_pending_sound[0] = effect_id;
-    reserved_sound = town_pending_sound;
-    reserved_sound[1] = sound_id;
-    reserved_sound[2] = sequence_effect;
-    reserved_sound[3] = sequence_id;
+    town_pending_sound.sound_effect_bank = effect_id;
+    reserved_sound = &town_pending_sound;
+    reserved_sound->sound_command = sound_id;
+    reserved_sound->stream_index = sequence_effect;
+    reserved_sound->sequence_command = sequence_id;
 }

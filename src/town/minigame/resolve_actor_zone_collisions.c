@@ -2,25 +2,6 @@
 #include "sdk/libc.h"
 #include "shared/entity.h"
 #include "town/minigame/keima.h"
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    s16 link;
-    s16 kind;
-} Zone;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Box;
-
-extern Zone race_track_collision_zones[];
-extern Box race_track_linked_boxes[];
-
 #define CURRENT_ZONE(F) (race_track_collision_zones[*zone_id].F)
 #define OLD_ZONE(F) (race_track_collision_zones[old_zone].F)
 #define CANDIDATE_ZONE(F) (race_track_collision_zones[candidate].F)
@@ -56,11 +37,12 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
     s32 edge_delta;
     s32 edge_coord;
     s32 edge_coord_2;
-    s32 zone_y_m;
+    s32 zone_y_or_address;
     s32 actor_role_x;
     s32 actor_role_y;
     s32 height_or_box_y;
-    Zone *zone_table;
+    RaceTrackZone *zone_table;
+    RaceTrackZone *current;
 
     candidate = 0;
     box_id = *zone_id + 1;
@@ -80,20 +62,21 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
 check_zone:
     if (candidate < 0) {
         zone_table = race_track_collision_zones;
-        zone_y_m = (s32)&zone_table[*zone_id];
-        box_id = ((Zone *)zone_y_m)->link;
+        zone_y_or_address = (s32)&zone_table[*zone_id];
+        current = (RaceTrackZone *)zone_y_or_address;
+        box_id = current->box_index;
         if (box_id >= 0 && actor->z.w.i >= -32) {
             {
-                Box *linked_box;
-                velocity = (s32)((u8 *)race_track_linked_boxes);
+                RaceTrackBox *linked_box;
+                velocity = (s32)race_track_linked_boxes;
                 zone_kind = box_id << 3;
-                linked_box = (Box *)(((u8 *)velocity) + zone_kind);
+                linked_box = (RaceTrackBox *)(((u8 *)velocity) + zone_kind);
                 candidate = (s32)linked_box;
             }
             {
                 s32 box_x;
-                Box *box;
-                box = (Box *)candidate;
+                RaceTrackBox *box;
+                box = (RaceTrackBox *)candidate;
                 actor_role_x = actor->x.w.i;
                 box_x = box->x;
                 if (actor_role_x >= box_x) {
@@ -102,7 +85,7 @@ check_zone:
                     if (actor_role_y >= height_or_box_y) {
                         if (box_x + box->w >= actor_role_x) {
                             if (height_or_box_y + box->h >= actor_role_y) {
-                                if (((Zone *)zone_y_m)->kind == 0) {
+                                if (current->kind == 0) {
                                     *offset_y -= actor->velocity_y.v;
                                     velocity = actor->velocity_y.v;
                                     if (velocity > 0) {
@@ -166,15 +149,15 @@ zone_found:
             s32 edge_y_2;
             s32 neg_x;
             actor_role_x = actor->y.w.i;
-            zone_y_m = CURRENT_ZONE(y);
+            zone_y_or_address = CURRENT_ZONE(y);
             zone_x = CURRENT_ZONE(x);
             actor_x = actor->x.w.i;
-            edge_y_2 = zone_y_m + 0x100;
+            edge_y_2 = zone_y_or_address + 0x100;
             old_zone = zone_x + edge_y_2;
             neg_x = -actor_x;
             collision_delta = neg_x + old_zone;
             collision_delta = actor_role_x - collision_delta;
-            edge_coord = zone_y_m - 0x70;
+            edge_coord = zone_y_or_address - 0x70;
             if (collision_delta < 0) {
                 PUSH(0x80000, 0x80000)
             }
@@ -194,7 +177,7 @@ zone_found:
         {
             s32 collision_delta;
             s32 actor_y;
-            Zone *zone_data;
+            RaceTrackZone *zone_data;
             zone_data = race_track_collision_zones;
             height_or_box_y = *zone_id;
             actor_role_y = actor->x.w.i;
@@ -227,7 +210,7 @@ zone_found:
             s32 zone_x;
             s32 actor_y;
             s32 actor_x;
-            Zone *zone_data;
+            RaceTrackZone *zone_data;
             s32 d4_1;
             s32 d4_2;
             s32 d4_3;
@@ -236,14 +219,14 @@ zone_found:
             current_zone = *zone_id;
             actor_x = actor->x.w.i;
             actor_y = actor->y.w.i;
-            zone_y_m = zone_data[current_zone].y;
+            zone_y_or_address = zone_data[current_zone].y;
             zone_x = zone_data[current_zone].x;
-            d4_1 = zone_y_m + zone_data[current_zone].h;
+            d4_1 = zone_y_or_address + zone_data[current_zone].h;
             edge_coord_2 = zone_x + 0x100;
             old_zone = d4_1 - edge_coord_2;
             d4_2 = actor_x + old_zone;
             d4_2 = actor_y - d4_2;
-            edge_coord = zone_y_m + 0x70;
+            edge_coord = zone_y_or_address + 0x70;
             if (d4_2 > 0) {
                 PUSH(-0x100000, 0x100000)
             }
@@ -332,13 +315,16 @@ zone_found:
         box_id = current_zone + 1;
     }
     if (box_id >= *zone_id - 1) {
-        zone_y_m = (s32)race_track_collision_zones;
+        zone_y_or_address = (s32)race_track_collision_zones;
         do {
+            RaceTrackZone *candidate_zones;
+
             candidate = (box_id + 16) % 16;
-            if (actor->x.w.i >= ((Zone *)zone_y_m)[candidate].x) {
-                if (actor->y.w.i >= ((Zone *)zone_y_m)[candidate].y) {
-                    if (((Zone *)zone_y_m)[candidate].x + ((Zone *)zone_y_m)[candidate].w >= actor->x.w.i) {
-                        if (((Zone *)zone_y_m)[candidate].y + ((Zone *)zone_y_m)[candidate].h >= actor->y.w.i) {
+            candidate_zones = (RaceTrackZone *)zone_y_or_address;
+            if (actor->x.w.i >= candidate_zones[candidate].x) {
+                if (actor->y.w.i >= candidate_zones[candidate].y) {
+                    if (candidate_zones[candidate].x + candidate_zones[candidate].w >= actor->x.w.i) {
+                        if (candidate_zones[candidate].y + candidate_zones[candidate].h >= actor->y.w.i) {
                             *zone_id = candidate;
                         }
                     }

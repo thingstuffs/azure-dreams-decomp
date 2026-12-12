@@ -49,6 +49,27 @@ typedef struct KeimaPathActor {
 } KeimaPathActor;
 
 extern KeimaPath town_minigame_path_records[];
+
+/* The course wraps at 16 zones. A nonnegative link selects a box. */
+typedef struct RaceTrackZone {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s16 box_index;
+    s16 kind;
+} RaceTrackZone;
+
+typedef struct RaceTrackBox {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} RaceTrackBox;
+
+extern RaceTrackZone race_track_collision_zones[16];
+extern RaceTrackBox race_track_linked_boxes[];
+
 s32 initialize_race_track_interface(void);
 void update_race_track_minigame(KeimaState *game);
 s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y);
@@ -57,15 +78,32 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
 /* Fade records watch their owning minigame controller's completion bit. */
 typedef struct KeimaFadeState {
     s16 phase;
-    u16 pad_02;
+    u16 delay;
     KeimaState *owner;
     s32 color;
+    s16 x;
+    s16 y;
+    s16 width;
+    s16 height;
+    s16 tpage_mode;
+    s16 flags;
+    u8 pad_18[0x10];
 } KeimaFadeState;
 
+/* Text labels and time readouts share the body copied by func_8002108C. */
 typedef struct KeimaExitState {
     s16 phase;
-    u8 pad_02[10];
+    u16 pad_02;
+    char *text;
+    s16 *value;
     KeimaState *owner;
+    s32 color;
+    s16 x;
+    s16 y;
+    s16 scale_y;
+    s16 scale_x;
+    s16 flags;
+    u8 pad_1E[0x12];
 } KeimaExitState;
 
 void fade_completed_race_track_color(KeimaFadeState *effect);
@@ -81,7 +119,7 @@ extern u8 race_track_payout_grid_heading_message[];
 extern s16 D_8002430A[];
 /* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
 typedef struct RaceTrackTimeText {
-    s8 chars[8];
+    char chars[8];
 } RaceTrackTimeText;
 
 typedef struct {
@@ -92,15 +130,22 @@ extern RaceTrackSpriteFrames race_track_grid_mesh_indices[];
 extern RaceTrackTimeText race_track_time_text_buffers[];
 extern RaceTrackTimeText race_track_decimal_text_template[];
 
+/* Copied to characters 1 through 7 of an eight-byte time readout. */
+typedef struct RaceTrackOverflowText {
+    u8 bytes[7];
+} RaceTrackOverflowText;
+
+extern RaceTrackOverflowText race_track_time_overflow_text;
+
 typedef struct Palette {
-    s32 value[5];
+    void *source[5];
 } Palette;
 
 typedef struct {
-    s32 v[5];
-} Word5;
+    char *labels[5];
+} RaceTrackTimeLabels;
 
-extern Word5 race_track_time_row_labels[];
+extern RaceTrackTimeLabels race_track_time_row_labels[];
 extern Palette race_track_result_sprite_sources;
 
 /* Word groups copied into the betting display. */

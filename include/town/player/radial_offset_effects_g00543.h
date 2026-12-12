@@ -9,7 +9,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/object_payload.h"
 #include "engine/node.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
@@ -29,8 +28,7 @@ struct Elem;
 extern s32 town_radial_offset_callback;
 #include "town/data.h"
 
-
 /* Functions defined in this translation unit. */
-void *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
+ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
 
 #endif

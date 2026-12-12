@@ -19,13 +19,13 @@ u32 invoke_state_callback(void) {
     return scaled_result;
 }
 
-/* Pass the four-byte request 1, 1, 0, 0 to func_800168BC. */
+/* Append one herb to the town item list. */
 void give_herb_item(void) {
-    Copy4 request;
+    DungeonItemEntry request;
 
-    request.bytes[1] = 1;
-    request.bytes[0] = 1;
-    request.bytes[2] = 0;
-    request.bytes[3] = 0;
+    request.kind = 1;
+    request.subtype = 1;
+    request.amount = 0;
+    request.flags = 0;
     append_town_item(&request);
 }

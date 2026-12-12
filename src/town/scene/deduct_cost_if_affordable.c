@@ -4,8 +4,7 @@
 #include "town/shop/object/lshop_g00008.h"
 #include "shared/town_root.h"
 
-
-extern Copy4 D_8001BE60;
+extern DungeonItemEntry D_8001BE60;
 
 /* Deducts the computed cost from the available balance if sufficient funds remain. */
 s32 deduct_cost_if_affordable(void) {

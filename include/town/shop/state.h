@@ -46,6 +46,6 @@ s32 test_linked_flag_80700dc0(s32 flag_index);
 s32 test_linked_flag_80000c6c(s32 index);
 
 void apply_shop_transaction(void *entries, s32 entry_mode);
-void fade_out_shop_window(void *object_arg);
+void fade_out_shop_window(struct ShopWindow *window);
 
 #endif

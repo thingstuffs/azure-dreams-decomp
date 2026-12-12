@@ -118,12 +118,13 @@ typedef struct SpawnDisplayObject {
     /* 0x1E */ s16 unk_1E;
 } SpawnDisplayObject;
 
-/* Body whose linked-value pointer is retired after the gym sprite updates. */
+/* Both score rows and the finish banner are retired when the gym controller
+ * returns to state zero. Only the score rows use the value pointer. */
 typedef struct GymSpriteObject {
     /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ s32 field_04;
-    /* 0x08 */ void *field_08;
-    /* 0x0C */ union { void *object; s16 *linked_value; } link;
+    /* 0x04 */ char *text;
+    /* 0x08 */ s16 *value;
+    /* 0x0C */ struct GymState *controller;
     /* 0x10 */ s32 color;
     /* 0x14 */ s16 x;
     /* 0x16 */ s16 y;
@@ -169,7 +170,7 @@ typedef struct TownTextSpriteInit {
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data);
 
 /* create_menu_line_object.c */
-void create_menu_line_object(void *object_value, void *record);
+void create_menu_line_object(void *object_value, const TownCollectionPanel *record);
 
 /* refresh_mogura_counter_text.c */
 void refresh_mogura_counter_text(TownTextSpriteInit *entry);

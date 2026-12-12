@@ -16,10 +16,6 @@
 #include "slus.h"
 #include "town/minigame.h"
 
-
-
-
-
 typedef struct {
     s16 h0;
     s16 pad2;
@@ -34,22 +30,6 @@ typedef struct {
     s32 pad18[4];
 } Init40;
 
-typedef struct {
-    s16 h0;
-    s16 pad2;
-    void *p4;
-    void *p8;
-    void *pC;
-    s32 w10;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    s16 h1C;
-    s16 pad1E;
-    s32 pad20[4];
-} Init10;
-
 extern u8 lit_mesh_renderer_address[];
 
 extern void func_8002108C();
@@ -60,9 +40,9 @@ extern void func_80023DA0();
 s32 initialize_race_track_interface(void) {
     KeimaState *owner = 0;
     TownPlayerRecord *player;
-    Init10 widget_init;
+    KeimaExitState widget_init;
     Init40 panel_init;
-    Word5 widget_data = race_track_time_row_labels[0];
+    RaceTrackTimeLabels widget_data = race_track_time_row_labels[0];
     RaceTrackSpriteFrames sprite_frames = race_track_grid_mesh_indices[0];
     Word4 sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
@@ -114,29 +94,29 @@ s32 initialize_race_track_interface(void) {
 
     {
         s32 widget_index;
-        Init10 *widget_params;
-        widget_init.h14 = 0x14;
-        widget_init.h18 = 3;
-        widget_init.h1C = 0;
-        widget_init.h1A = 0x7C80;
-        widget_init.w10 = 0x808080;
-        widget_init.h0 = 0;
-        widget_init.pC = owner;
+        KeimaExitState *widget_params;
+        widget_init.x = 0x14;
+        widget_init.scale_y = 3;
+        widget_init.flags = 0;
+        widget_init.scale_x = 0x7C80;
+        widget_init.color = 0x808080;
+        widget_init.phase = 0;
+        widget_init.owner = owner;
         widget_index = 4;
         widget_params = &widget_init;
         do {
             void (*widget_handler)(KeimaExitState *);
-            Init10 *widget_args;
+            KeimaExitState *widget_args;
             widget_handler = remove_completed_race_track_object;
             widget_args = widget_params;
-            widget_init.h16 = widget_index * 0xC + 0x14;
-            widget_init.p4 = (void *)((s32 *)&widget_init)[0x16 + widget_index];
+            widget_init.y = widget_index * 0xC + 0x14;
+            widget_init.text = widget_data.labels[widget_index];
             func_8002108C(widget_handler, widget_args);
             widget_index--;
         } while (widget_index >= 0);
     }
 
-    widget_init.h14 = 0x3C;
+    widget_init.x = 0x3C;
     timer = &GAME_STATE->keima_best_time;
     if (*timer == 0) {
         *timer = 0x258;
@@ -147,9 +127,9 @@ s32 initialize_race_track_interface(void) {
         RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
-        widget_init.h16 = index * 0xC + 0x14;
-        widget_init.p4 = text_buffer;
-        widget_init.p8 = &owner->times[index];
+        widget_init.y = index * 0xC + 0x14;
+        widget_init.text = text_buffer->chars;
+        widget_init.value = &owner->times[index];
         func_8002108C(D_80022FD8, &widget_init);
         index--;
     } while (index >= 0);

@@ -18,7 +18,6 @@ typedef struct ScatteredSeedEffectBody {
 struct MovingCollider;
 struct CollisionOverlap;
 struct CollisionScratch;
-struct S_80019DE0_0;
 struct ScenePositionEntry;
 struct SpriteFrameState;
 
@@ -51,7 +50,8 @@ s32 check_scene_callback_and_position(void);
 s16 min_sampled_position_minus_y_offset(ObjectPosition *source_record);
 
 /* copy_callback_value_to_destination.c */
-void copy_callback_value_to_destination(void *destination, s32 *values);
+struct TownSpawnEntry;
+void copy_callback_value_to_destination(struct TownSpawnEntry *destination, const void *data);
 
 /* copy_selected_row_to_player_position.c */
 void copy_selected_row_to_player_position(void);
@@ -72,7 +72,8 @@ s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
 void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *position);
 
 /* motion.c */
-void play_timed_sound_sequence(void *record);
+struct TimedSoundObject;
+void play_timed_sound_sequence(struct TimedSoundObject *record);
 
 /* place_player_at_fixed_position.c */
 #include "town/scene/fixed_position.h"

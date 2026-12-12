@@ -21,12 +21,9 @@
 
    /* prim in create_minigame_display_objects */
 
-
-
 extern u8 D_80020224[];
 
 extern u8 slot_machine_trigger_bounds[];
-
 
 /* Creates parent and child display objects and uploads their graphics data. */
 void create_minigame_display_objects(void)
@@ -40,10 +37,9 @@ void create_minigame_display_objects(void)
     u8 *callback;
     ObjectPosition *prim;
     SpriteFrameState *draw_state;
-    u8 *object_state;
+    MinigameGaugeBody *gauge;
     u8 *child_script;
     u32 neutral_color;
-    u8 *render_state;
 
     parent_state = NULL;
     callback = D_80020224;
@@ -67,7 +63,7 @@ void create_minigame_display_objects(void)
     child_script = D_80023404;
     do {
         node = allocate_flagged_object_node(2);
-        parent_state->slot[child_index] = node;
+        parent_state->slot[child_index] = (MinigameReelNode *)node;
         if (node != NULL) {
             node->update_callback = child_script;
             reel = NODE_BODY(node);
@@ -79,14 +75,13 @@ void create_minigame_display_objects(void)
 
     node = allocate_flagged_object_node(0x136);
     if (node != NULL) {
-        render_state = (u8 *)NODE_BODY(node) + 8;
-        object_state = NODE_BODY(node);
+        gauge = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         neutral_color = 0x00808080;
         node->update_callback = D_80023DE0;
         prim = node->position;
         draw_state = node->sprite;
-        *(void **)object_state = parent_state;
+        gauge->machine = parent_state;
         draw_state->scale_x = 0x1000;
         draw_state->scale_y = 0x1000;
         draw_state->offset_x = 0x1000;
@@ -105,8 +100,8 @@ void create_minigame_display_objects(void)
         prim->x.v = 0x04400000;
         prim->y.v = 0x02C00000;
         prim->z.v = 0;
-        *(void **)(object_state + 0x50) = callback;
-        init_scene_node_mode_3(render_state, node->position, slot_machine_lit_mesh_bounds);
+        gauge->mode_data = callback;
+        init_scene_node_mode_3(gauge->mode_record, node->position, slot_machine_lit_mesh_bounds);
     }
 
     child_index = 4;

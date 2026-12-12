@@ -5,37 +5,30 @@
 #include "shared/object_flags.h"
 #include "town/scene/flags.h"
 
-typedef struct S_8001670C_0 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    s32 unk_04;
-} S_8001670C_0;   /* index * 8 + records in process_flag_test_record */
-
-typedef struct S_8001670C_1 {
-    u8 pad_00[0x14];
-    u32 unk_14;
-    s16 unk_18;
-} S_8001670C_1;   /* ctx in process_flag_test_record */
-
-   /* pair in process_flag_test_record */
-
-
-extern s32 find_entry_index_or_assert(u32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "town/scene.h"
+#include "town/scene/object.h"
+#include "town/scene/position_entry.h"
 
 /* Processes the selected record's pair and optional context action, then returns the record's value. */
-s32 process_flag_test_record(u32 records, s32 condition_arg, S_8001670C_1 *context, s32 record_selector)
+s32 process_flag_test_record(ScenePositionEntry *records, s16 *condition_ids, TownObjectSet *context, s32 record_selector)
 {
     s32 record_index;
-    u32 pair;
+    FlagTestTargetPair16 *pairs;
+    s16 selector;
+    s16 source;
+    s16 target;
 
     record_index = find_entry_index_or_assert(records, record_selector);
-    pair = (((S_8001670C_0 *)(record_index * 8 + records))->unk_02 * 4)
-    + context->unk_14;
-    copy_flag_state_to_target(((FlagTestTargetPair16 *)pair)->source_flag, ((FlagTestTargetPair16 *)pair)->target_flag);
-    if (condition_arg != 0 && check_all_flags_set(condition_arg) != 0) {
-        set_object_bitmap_bit(context->unk_18);
+    /* This image stores source and target pairs at +14, four bytes per selector. */
+    pairs = (FlagTestTargetPair16 *)context->flag_dependencies;
+    selector = records[record_index].selector;
+    source = pairs[selector].source_flag;
+    target = pairs[selector].target_flag;
+    copy_flag_state_to_target(source, target);
+    if (condition_ids != 0 && check_all_flags_set(condition_ids) != 0) {
+        set_object_bitmap_bit(context->entry_flag);
     }
-    return ((S_8001670C_0 *)(record_index * 8 + records))->unk_04;
+    return records[record_index].result;
 }
 
 /* Pass each signed 16-bit value in the input pairs to clear_indexed_flag_unless_identifier in order. */

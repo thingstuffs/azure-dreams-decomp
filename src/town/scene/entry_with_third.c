@@ -10,7 +10,6 @@
 #define NULL 0
 #endif
 
-
 #include "town/data.h"
 extern u8 D_8052E40C[0x2000];
 
@@ -68,7 +67,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud) {
         }
 
         for (i = 1; i >= 0; i--) {
-            obj = (ObjectNodeHeader *)func_800373DC(0x136);
+            obj = func_800373DC(0x136);
             if (obj != NULL) {
                 obj->update_callback = D_8052E40C;
                 func_8003BC18(obj, score_sprite_draw_callback_address);
@@ -79,7 +78,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud) {
                 part->frame_index = 0;
                 part->frame_ticks = 0;
                 part->color.word = 0x00808080;
-                child = (IndicatorChild *)NODE_BODY(obj);
+                child = NODE_BODY(obj);
                 child->source = hud;
                 child->use_first = i;
             }

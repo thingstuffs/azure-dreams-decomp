@@ -12,6 +12,12 @@ typedef struct {
     EntryConditionCallback callback[4];
 } EntryConditionCallbacks;
 
+/* Three flag ids and a zero sentinel, then four possible continuations. */
+typedef struct EntryConditionTable {
+    EntryConditionValues tests;
+    EntryConditionCallbacks branches;
+} EntryConditionTable;
+
 s32 scene_condition_false_b(void);
 s32 scene_condition_false_c(void);
 s32 scene_condition_false_d(void);

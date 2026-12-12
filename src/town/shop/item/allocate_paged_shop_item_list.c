@@ -25,7 +25,7 @@ void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index
             register_node(node, (void *)draw_tinted_node_sprites_scratch);
             return node;
         }
-        release_null_terminated_entries((u16 **)&sub->part_buffer);
+        release_null_terminated_entries((u16 **)sub->part_buffers);
         node->flags |= 0x8000;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

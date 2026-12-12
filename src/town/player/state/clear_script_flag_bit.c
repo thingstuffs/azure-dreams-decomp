@@ -1,8 +1,8 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
+#include "shared/town_root.h"
 #include "town/player/script_flags.h"
 #include "town/player/state.h"
-
 
 /* Clears the indexed flag bit unless the index is 1. */
 void clear_script_flag_bit(s32 bit_index) {
@@ -23,7 +23,7 @@ void clear_script_flag_bit(s32 bit_index) {
         table = *(s32 *)(value + 0x18);
         dst_word = (s32 *)(word_index * 4 + table);
 
-        src_word = (s32 *)(*(s32 *)((u8 *)town_scene_root + 0x18) + word_index * 4);
+        src_word = town_scene_root->object_bitmap + word_index;
 
         value = bit_index;
         clear_mask = ~(1 << (bit_index % 32));

@@ -1,53 +1,46 @@
 #include "town/scene/motion/coordinate_entries.h"
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
-#include "common.h"
+#include "engine/item.h"
 #include "shared/record_ptrs.h"
 
-extern UA32 coordinate_entry_list_header;
+extern DungeonItemEntry coordinate_entry_list_header;
 
-/* Copies the header and coordinate entries, flags entries whose grid field is zero, and appends a terminator. */
-UA32 *copy_and_terminate_coordinate_entries(UA32 *buffer)
+/* Copy the header and active items, flag zero secondary values and terminate the list. */
+u8 *copy_and_terminate_coordinate_entries(u8 *buffer)
 {
-    UA32 *result;
-    u8 *global_page;
-    u8 *grid_rows;
-    u32 header_page;
-    UA32 *header;
-    UA32 **entry_ptr;
-    u8 *write_ptr;
+    DungeonItemEntry *result;
+    ItemCategory *categories;
+    void **entry_ptr;
+    DungeonItemEntry *write_ptr;
     TownStateRecord *entry_list;
     Rec_D_80016000 *state;
-    u8 y;
-    u8 x;
+    u8 kind;
+    u8 subtype;
 
-    result = buffer;
-    global_page = (u8 *)0x80010000;
+    result = (DungeonItemEntry *)buffer;
     state = town_scene_root;
-    grid_rows = state->unk_24->gridRows;
-    header_page = 0x80020000;
-    header = &coordinate_entry_list_header;
-    *result = *header;
+    categories = state->unk_24->gridRows;
+    *result = coordinate_entry_list_header;
 
     state = town_scene_root;
     entry_list = state->town_state;
-    entry_ptr = (UA32 **)entry_list->entries;
-    write_ptr = (u8 *)result + 4;
-    if (*(UA32 **)entry_list->entries != 0) {
+    entry_ptr = entry_list->entries;
+    write_ptr = result + 1;
+    if (*entry_ptr != 0) {
         do {
-            {
-                *(UA32 *)write_ptr = **entry_ptr;
-                y = write_ptr[1];
-                x = write_ptr[0];
-                if (*(s16 *)(*(u8 **)(grid_rows + y * 0x14 + 0xC) + (x * 0x14) + 0x12) == 0) {
-                    write_ptr[3] |= 0x80;
-                }
-                entry_ptr++;
-                write_ptr += 4;
+            DungeonItemEntry *item = *entry_ptr;
+
+            *write_ptr = *item;
+            kind = write_ptr->kind;
+            subtype = write_ptr->subtype;
+            if ((s16)((ItemRecord *)categories[kind].records)[subtype].value1 == 0) {
+                write_ptr->flags |= 0x80;
             }
+            entry_ptr++;
+            write_ptr++;
         } while (*entry_ptr != 0);
     }
     *(s32 *)write_ptr = 0;
-    return result;
+    return buffer;
 }
-

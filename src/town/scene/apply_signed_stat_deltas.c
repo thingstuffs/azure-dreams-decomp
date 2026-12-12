@@ -1,20 +1,19 @@
 #include "shared/record_ptrs.h"
+#include "shared/vector.h"
 #include "shared/town_root.h"
-
-typedef void (*Callback)();
-
-/* Invoke the callback and add two signed deltas to the current stats. */
 #include "town/scene.h"
 
-void apply_signed_stat_deltas(void *stat_deltas)
+/* Invoke the callback and add two signed deltas to the current stats. */
+void apply_signed_stat_deltas(void *data)
 {
+    const SignedPair16 *stat_deltas = data;
     TownPositionState *first_stats;
     TownPositionState *second_stats;
 
-    ((Callback)(town_scene_root->services->callback_258))(1);
+    town_scene_root->services->callback_258(1);
 
     first_stats = town_scene_root->position;
-    first_stats->x += *(s16 *)((s8 *)stat_deltas + 0);
+    first_stats->x += stat_deltas->x;
     second_stats = town_scene_root->position;
-    second_stats->y += *(s16 *)((s8 *)stat_deltas + 2);
+    second_stats->y += stat_deltas->y;
 }

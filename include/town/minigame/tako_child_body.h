@@ -2,13 +2,15 @@
 #define TOWN_MINIGAME_TAKO_CHILD_BODY_H
 
 #include "common.h"
+#include "town/scene/collision.h"
 #include "shared/object_node.h"
 
 /* Body of a Tako target: initialize_tako_minigame allocates three and installs update_tako_target, which throws the
  * projectiles (TakoProjectileBody) that keep the target in their first word. */
 typedef struct TakoChildBody {
     /* 0x00 */ struct TakoMinigameState *parent; /* the minigame state */
-    /* 0x04 */ u8 pad_04[0x48];
+    /* 0x04 */ SceneCollider scene;
+    /* 0x1C */ u8 pad_1C[0x30];
     /* 0x4C */ void *resource;
     /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;

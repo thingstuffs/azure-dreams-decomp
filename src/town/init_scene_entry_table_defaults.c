@@ -3,15 +3,11 @@
 #include "town.h"
 #include "shared/town_dispatch_data.h"
 
-typedef struct {
-    s32 value;
-} __attribute__((packed)) PackedWord;
-
-extern PackedWord weapon_shop_registered_scene_entries_default_header[3];
+extern DungeonItemEntry weapon_shop_registered_scene_entries_default_header[3];
 
 /* Initialize a record with the default header and field values. */
 TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(TownFlaggedSceneEntryTable *table) {
-    memcpy(table->header, &weapon_shop_registered_scene_entries_default_header[0], sizeof(PackedWord));
+    memcpy(table->header, &weapon_shop_registered_scene_entries_default_header[0], sizeof(table->header));
     table->entries[0].kind = 15;
     table->entries[0].subtype = 2;
     table->entries[0].flags = 0;

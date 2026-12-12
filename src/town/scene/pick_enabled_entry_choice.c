@@ -1,25 +1,13 @@
 #include "common.h"
+#include "town/scene/object.h"
 #include "town/scene/state_data.h"
 #include "town/scene/choice_data.h"
 #include "town/scene.h"
 
-typedef struct TownEntry {
-    s32 unk0;
-    s32 unk4;
-    s32 choice_data;
-    s32 unkC;
-} TownEntry;
-
-typedef struct TownContext {
-    u8 pad0[0x10];
-    TownEntry *entries;
-} TownContext;
-
-
 /* Selects a value with a fallback and stores its converted result in the town entry. */
-s32 pick_enabled_entry_choice(TownContext *context, s32 entry_index) {
+s32 pick_enabled_entry_choice(TownObjectSet *set, s32 entry_index) {
     s32 selected_value;
-    s32 entry_value;
+    SceneChoiceValue *entry_value;
 
     scene_update_state = 2;
     if (count_enabled_town_entries() == 0) {
@@ -31,8 +19,8 @@ s32 pick_enabled_entry_choice(TownContext *context, s32 entry_index) {
         selected_value = select_next_eligible_wrapped_entry();
     }
 
-    entry_value = (s32)(unsigned long)copy_indexed_entry_value(selected_value);
+    entry_value = copy_indexed_entry_value(selected_value);
     scene_choice_index = selected_value;
-    context->entries[entry_index].choice_data = entry_value;
+    set->choices[entry_index].value = entry_value;
     return 0;
 }

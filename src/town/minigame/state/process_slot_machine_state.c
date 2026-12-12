@@ -34,22 +34,6 @@ extern u8 slot_machine_trigger_bounds[];
 extern SpriteSourceEntry bouncing_pickup_frames[6];
 extern s16 D_800834C8;
 
-
-
-typedef struct SlotObject {
-    u8 pad_00[0x8];
-    u8 pad_08[0x4];
-    u8 * unk_0C;
-    void * unk_10;
-    u8 pad_14[0x10];
-    s16 state;
-} SlotObject;
-
-typedef struct ReelObject {
-    u8 pad_00[0x2A];
-    s16 column_offset;
-} ReelObject;
-
 /* Updates slot machine bets, reel stops, winning lines, and coin payouts. */
 void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
 {
@@ -176,19 +160,16 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
     case 4:
     {
         u16 timer = (u16)(state->timer - 1);
-        u8 *reel_slot;
         state->timer = timer;
         if ((s16)timer > 0) {
             return;
         }
         index = 2;
         reel_mode = index;
-        reel_slot = (u8 *)state + 8;
         do {
-            SlotObject *reel = ((State8081FF68 *)reel_slot)->slot[0];
-            reel_slot -= 4;
+            MinigameReelNode *reel = state->slot[index];
             index--;
-            reel->state = (s16)reel_mode;
+            reel->body.state = (s16)reel_mode;
         } while (index >= 0);
         state->mode = 5;
         return;
@@ -197,8 +178,8 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
     case 5:
     {
         s16 reel_index = state->timer;
-        SlotObject *reel = state->slot[reel_index];
-        if (reel->state != 3) {
+        MinigameReelNode *reel = state->slot[reel_index];
+        if (reel->body.state != 3) {
             return;
         }
         state->mode = 6;
@@ -216,10 +197,10 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         }
         if ((((u32)input->pressed_buttons) & 0x40) != 0 &&
             state->timer2 == 0) {
-            SlotObject *reel;
+            MinigameReelNode *reel;
             SD_Call(AUDIO_SLOT_REEL_STOP);
             reel = state->slot[state->timer];
-            reel->state = 4;
+            reel->body.state = 4;
             state->timer2 = 10;
             state->timer++;
         }
@@ -235,7 +216,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                     do {
                         s32 *symbol_out = &symbols[index][angle];
                         u8 *strip = slot_machine_column_tiles[index];
-                        *symbol_out = strip[(angle + ((ReelObject *)state->slot[index])->column_offset) % 12];
+                        *symbol_out = strip[(angle + state->slot[index]->body.column_offset) % 12];
                     } while (--angle >= 0);
                 } while (--index >= 0);
 
@@ -409,7 +390,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             }
 
             {
-                void *payout_obj;
+                ObjectNodeHeader *payout_obj;
                 ObjectPosition *primitive;
                 SpriteFrameState *sprite;
                 BouncingPickupAfterHitObject *payout_state;

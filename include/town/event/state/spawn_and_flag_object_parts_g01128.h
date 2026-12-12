@@ -24,13 +24,6 @@
 #define NULL 0
 #endif
 
-struct S_800814A0 {
-    s32 v;
-    s32 pad[2];
-};
-
-/* the 0x2 bytes before arg0 in update_timed_object_to_height_limit, addressed as arg0[-1] */
-
 /* One part's pair in randomized_effect_part_callbacks: the node update callback and the body's secondary
  * callback, both passed to create_town_effect_object. */
 typedef struct EffectPartCallbacks {
@@ -45,7 +38,7 @@ extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern void unlink_node_if_registered(void *block_data);
-extern u8 D_800814A0[];
+extern s32 D_800814A0;
 
 void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *sprite);
 

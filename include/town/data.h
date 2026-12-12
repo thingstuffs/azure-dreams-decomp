@@ -17,7 +17,6 @@ struct Entry;
 struct Func808816D8Owner;
 struct S_800C830C_0;
 struct S_8065C17C_0;
-struct TownRecord;
 
 /* The slots hold routines that receive the state itself. */
 struct MapSecondaryCallbackState;
@@ -106,7 +105,6 @@ extern ObjectNodeHeader *slot_bet_display_object;
 extern s16 slot_payout_digits[ 8 ];
 extern u8 snowball_actor_sprites[ ];
 extern u8 tako_particle_sprite_data[ ];
-extern u8 tako_target_timing_table[ ];
 extern s32 timed_scene_handler_entries;
 extern struct ActorRecord town_actor_scratch;
 extern u16 town_facing_angles[ ];
@@ -135,7 +133,6 @@ extern s32 town_y_speed_limits[ 4 ];
 extern u32 view_gray_command[ ];
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct TownRecord;
 extern s32 betting_round_handle[ 3 ];
 extern u8 betting_sprite_animation[ ];
 extern u8 keima_entries[ ];
@@ -152,7 +149,8 @@ extern u8 scene_mode_response_data[ ];
 extern s32 scene_object_flags;
 extern u8 scene_pair_dispatch_context[ ];
 extern s32 scene_price;
-extern struct TownRecord *scene_record_list;
+struct TownSpawnEntry;
+extern struct TownSpawnEntry *scene_record_list;
 extern s32 scene_registered_data_handle;
 extern s32 scene_registered_entry_handle;
 extern s32 scene_response_enabled;
@@ -206,6 +204,7 @@ typedef struct TownOverlayTraceMethods {
     void (*print)(char *format, char *name, s32 value);
     u8 pad_68[4];
     void (*flush)(s32 mode);
+    void (*set_mode)(s32);
 } TownOverlayTraceMethods;
 
 extern TownOverlayTraceMethods *overlay_trace_methods;
@@ -270,7 +269,7 @@ extern u8 home_ending_event_response[];
 extern s32 *mia_animation_lists[];
 extern s32 mia_state_handlers[];
 extern s32 mother_event_default_entries[];
-extern u8 scene_command_records;
+extern DungeonItemEntry scene_command_records[];
 extern s32 scene_entry_rescan_requested;
 extern u8 script_camera_target_slot;
 extern s16 snowball_round_score_text[];

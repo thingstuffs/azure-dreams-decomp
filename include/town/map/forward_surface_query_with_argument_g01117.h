@@ -60,16 +60,10 @@ typedef struct MapSurfaceXQuery {
     u16 base_y;
 } MapSurfaceXQuery;
 
-typedef struct Vec8 {
-    u32 xy;
-    s16 z;
-    s16 pad;
-} Vec8;
-
 typedef struct MapSurfacePlaneScratch {
-    void *result;
+    TownMapVector *result;
     MapSurfaceCell lookup;
-    Vec8 *planes;
+    TownMapVector *planes;
     s16 x;
     s16 y;
     u8 pad20[4];
@@ -83,44 +77,23 @@ typedef struct MapSurfacePlaneScratch {
 
 struct ScratchQuad;
 
-
-
-typedef struct CellRecord {
+/* The height query walks these twelve-byte faces backwards immediately
+ * before the indexed face. Bit 7 in edge_flags marks the last one. */
+typedef struct TownHeightFace {
     u16 v0;
     u16 v2;
     u16 v4;
     u16 v6;
-    u16 v8;
-    u8 pad0A;
+    u16 plane;
+    u8 pad_0A;
     u8 edge_flags;
-    u8 pad0C[0x0B];
-    u8 flags;
-} CellRecord;
+} TownHeightFace;
 
 /* The Y and Z offsets of each corner from the X-intersection query point. */
 typedef struct MapSurfaceYZOffset {
     s16 y;
     s16 z;
 } MapSurfaceYZOffset;
-
-/* Signed components shared by side and height searches over the indexed surface map. */
-typedef struct TownMapVector {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} TownMapVector;
-
-typedef struct TownIndexedSurfaceCell {
-    u16 v0;
-    u16 v2;
-    u16 v4;
-    u16 v6;
-    u8 pad08[8];
-    u16 plane;
-    u8 pad12[4];
-    u16 flags;
-} TownIndexedSurfaceCell;
 
 typedef struct MapSurfaceXScratch {
     u8 pad00[4];
@@ -148,7 +121,7 @@ typedef struct MapSurfaceHeightScratch {
     s16 quad[8];
 } MapSurfaceHeightScratch;
 
-extern u8 town_default_surface_plane[];
+extern TownMapVector town_default_surface_plane;
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern s32 town_map_column_extent;
@@ -156,7 +129,7 @@ extern s32 town_map_row_extent;
 s32 check_scratch_quad_half_turn_gaps(void *scratch);
 
 /* Functions defined in this translation unit. */
-s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out);
+s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
 void update_map_world_extents(void);
 s32 find_greatest_cell_intersection(s32, s32, s32);
 s32 find_lowest_surface_height(s32, s32, s32);

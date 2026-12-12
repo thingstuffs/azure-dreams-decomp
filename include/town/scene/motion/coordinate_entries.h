@@ -3,10 +3,6 @@
 
 #include "common.h"
 
-typedef struct {
-    u32 value;
-} __attribute__((packed)) UA32;
-
-UA32 *copy_and_terminate_coordinate_entries(UA32 *buffer);
+u8 *copy_and_terminate_coordinate_entries(u8 *buffer);
 
 #endif

@@ -4,7 +4,6 @@
 #include "town/menu/catalog_grid_data.h"
 #include "town/menu.h"
 
-
 extern s8 catalog_cursor_commands[];
 
 /* Initialize town object data, grid positions, and display dimensions. */
@@ -19,7 +18,6 @@ void layout_catalog_entry_grid(void)
     s32 row;
     s32 column_offset;
     s32 column;
-    s32 object_offset;
     s32 initial_index;
     s32 final_width;
     s32 final_x;
@@ -60,8 +58,7 @@ initial_loop:
     {
         ItemMenuPart **object_base;
         object_base = catalog_display_node_slots;
-        object_offset = object_index << 2;
-        group_slot = (ItemMenuPart **)(object_offset + (u8 *)object_base);
+        group_slot = &object_base[object_index];
     }
     do {
         object = *group_slot;
@@ -91,7 +88,7 @@ initial_loop:
     {
         ItemMenuPart **object_base;
         object_base = catalog_display_node_slots;
-        entry_slot = (ItemMenuPart **)((object_index << 2) + (u8 *)object_base);
+        entry_slot = &object_base[object_index];
     }
     entry_data = catalog_grid_packets;
     do {

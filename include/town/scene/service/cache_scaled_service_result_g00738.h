@@ -11,7 +11,6 @@
 typedef s32 (*Callback)(s8 *);
 
 extern u32 scene_item_price_threshold;
-extern void func_800168BC(const Copy4 *input);
 
 /* Functions defined in this translation unit. */
 u32 invoke_state_callback(void);

@@ -2,10 +2,10 @@
 #include "town/scene/dialogue.h"
 
 /* Copy a zero-terminated string and return the destination. */
-u8 *copy_string(u8 *destination, u8 *source) {
+u8 *copy_string(u8 *destination, const char *source) {
     u8 *destination_start;
     u8 *write_ptr;
-    u8 *read_ptr;
+    const char *read_ptr;
 
     write_ptr = destination;
     read_ptr = source;

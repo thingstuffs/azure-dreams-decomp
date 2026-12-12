@@ -6,35 +6,18 @@
 #include "sdk/libgpu.h"
 #include "town/minigame.h"
 
-typedef struct S_8002222C_0 {
-    u8 pad_00[0xB0];
-    GpuLinkTag ot[0x208];
-} S_8002222C_0;   /* arena in draw_translucent_gradient_line_list */
-
-typedef struct S_8002222C_1_pre {
-    s32 unk_00;
-    u8 pad_04[0x4];
-} S_8002222C_1_pre;
-
-typedef struct S_8002222C_1 {
-    u8 pad_00[0x18];
-    s32 unk_18;
-    s32 unk_1C;
-} S_8002222C_1;
-
-
-
-
 extern void func_80065770(void *, void *, void *, void *, void *, s32);
 
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
-s32 draw_translucent_gradient_line_list(void *first_entry) {
+s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
+    /* GpuContext.orderTag starts at +0x70. The renderer skips the first 16 tags. */
+    enum { FIRST_DEPTH_TAG = 0x70 / sizeof(GpuLinkTag) + GPU_ORDER_DEPTH_BASE };
     TownGradientLinePacket *line_packet;
     DR_MODE *mode_packet;
-    s32 next;
+    ObjectNodeHeader *next;
     s32 bucket_addr;
     s32 texture_page;
-    u8 *entry;
+    TownCollectionLine *entry;
     GameWork *arena_ptr;
     s16 *depths;
     u16 *transform_work;
@@ -46,7 +29,7 @@ s32 draw_translucent_gradient_line_list(void *first_entry) {
     depths = POINT_LIST_SCRATCH->depths;
     transform_work = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
-        func_80065770(entry + 8, screen_xy, depths, transform_work,
+        func_80065770(entry->points, screen_xy, depths, transform_work,
                       transform_work, 2);
         {
             GpuContext *arena;
@@ -59,8 +42,8 @@ s32 draw_translucent_gradient_line_list(void *first_entry) {
             texture_page = GetTPage(0, 0, 0, 0);
         }
         SetDrawMode(mode_packet, 0, 0, texture_page & 0xFFFF, 0);
-        line_packet->first_color = ((S_8002222C_1 *)entry)->unk_18;
-        line_packet->second_color = ((S_8002222C_1 *)entry)->unk_1C;
+        line_packet->first_color = entry->colors[0];
+        line_packet->second_color = entry->colors[1];
         SetLineG2(line_packet);
         SetSemiTrans(line_packet, 1);
         line_packet->first_xy = screen_xy[0];
@@ -80,17 +63,17 @@ s32 draw_translucent_gradient_line_list(void *first_entry) {
             }
             bucket_addr = min_depth * 4;
         }
-        line_packet->tag.addr = ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr;
-        ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr = (unsigned long)line_packet;
+        line_packet->tag.addr = ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr;
+        ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr = (unsigned long)line_packet;
         mode_packet->tag = (mode_packet->tag & 0xFF000000) |
-            ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr;
+            ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr;
         bucket_addr += (u32)arena_ptr->draw_buffer;
-        ((S_8002222C_0 *)bucket_addr)->ot[0].addr = (u32)mode_packet;
-        next = ((S_8002222C_1_pre *)entry)[-1].unk_00;
+        ((GpuLinkTag *)bucket_addr)[FIRST_DEPTH_TAG].addr = (u32)mode_packet;
+        next = NODE_HEADER(entry)->chain_next;
         if (next == 0) {
             break;
         }
-        entry = next + 0x20;
+        entry = NODE_BODY(next);
     }
     return 0;
 }

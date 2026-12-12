@@ -5,8 +5,6 @@
 #include "town/data.h"
 #include "town/menu/catalog.h"
 
-
-
 #include "sdk/libgpu_types.h"
 
 extern u8 resource_completion_callback_address[];
@@ -62,7 +60,7 @@ void load_catalog_detail_texture(CatalogDisplay *loader_arg)
     texture_rect.h = texture_height;
     LoadImage(upload_rect, texture_pixels);
 
-    ((CatalogDisplay *)((u8 *)loader + loader->active_detail_slot))->choices[0] =
+    loader->choices[loader->active_detail_slot] =
         loader->selected_entry;
     loader->phase = 6;
     loader->texture_load_phase = 0;

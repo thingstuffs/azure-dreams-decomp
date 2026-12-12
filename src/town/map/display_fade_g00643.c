@@ -11,15 +11,15 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
 {
     s32 ticks_left;
 
-    ticks_left = fade_state->timer.u - 1;
-    fade_state->timer.u = ticks_left;
+    ticks_left = fade_state->timer - 1;
+    fade_state->timer = ticks_left;
 
     switch (fade_state->state) {
     case 0:
         if ((ticks_left << 16) <= 0) {
             visual->flags = 12;
             visual->color.word = 0xC0C0C0;
-            fade_state->timer.u = 12;
+            fade_state->timer = 12;
             fade_state->state++;
         }
         break;
@@ -35,7 +35,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
             color = color + color_step;
             visual->color.word = color;
         }
-        if (fade_state->timer.s <= 0) {
+        if ((s16)fade_state->timer <= 0) {
             noop_release_notification(banner_decoded_glyph_buffer);
             fade_state->state++;
         }
@@ -92,16 +92,16 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
 /* Builds two display entries and initializes a display object. */
 void create_two_text_display_entries(void *data_id, s32 position_offset)
 {
-    Copy8 layout;
+    TownBannerPositions layout;
     ObjectNodeHeader *display_obj;
     TimedDisplayDecayBody *display_data;
 
     layout = text_banner_entry_positions;
     noop_display_setup_hook();
-    *(u16 *)&layout.word0 += (s32)(position_offset << 16) >> 14;
-    create_positioned_callback_object(&layout, D_800BC290,
+    layout.text.x += (s32)(position_offset << 16) >> 14;
+    create_positioned_callback_object(&layout.text, D_800BC290,
                   decode_fullwidth_text(banner_decoded_glyph_buffer, data_id, 0));
-    create_positioned_callback_object((u8 *)&layout + 4, D_800BC290, banner_sprite_commands);
+    create_positioned_callback_object(&layout.sprite, D_800BC290, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(1);
     if (display_obj != 0) {

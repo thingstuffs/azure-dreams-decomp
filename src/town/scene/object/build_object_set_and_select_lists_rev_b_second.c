@@ -6,30 +6,10 @@
 #include "town/scene/object.h"
 #include "town/scene.h"
 
-
-
-
-
-
-typedef struct S_800168B4_3 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_800168B4_3;
-
-
-typedef struct TownBucket {
-    u8 pad_0[0x18];
-    s32 *out;
-    u8 pad_1c[4];
-} TownBucket;
-
-
-extern u8 D_80016F88[];
-
 /* Build object-set records and object-select lists, then report their counts and the CD-header count. */
-void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, void *ost_w, s32 *osel_w)
+void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
 {
-    u8 *p;
+    TownSpawnEntry *p;
     s32 entry_index;
     s32 bucket_bits;
     s32 bank_bits;
@@ -54,22 +34,22 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, void *ost_w
                     s32 choice_index = run_flag_test_callbacks(entry);
                     s32 choice_flags =
                         (entry->flags & ~0xFF) | (choice_index & 0xFF);
-                    u8 *next_record;
+                    TownSpawnEntry *next_record;
 
                     entry->flags = choice_flags;
                     next_record = copy_records_with_control_bits(
                         p,
                         entry->choices[choice_index].value,
                         choice_flags, entry_index);
-                    if ((next_record - 0x14) != p) {
+                    if ((next_record - 1) != p) {
                         get_or_init_masked_entry(&rev_b_keyed_entry_table, entry);
-                        entry->object_record = (TownSpawnEntry *)p;
+                        entry->object_record = p;
                         p = next_record;
                     }
                 } else {
-                    entry->object_record = (TownSpawnEntry *)p;
+                    entry->object_record = p;
                     p = copy_records_with_control_bits(
-                        p, (u8 *)entry->choices, 0, entry_index);
+                        p, (TownSpawnEntry *)entry->choices, 0, entry_index);
                 }
             }
             entry_index++;
@@ -81,32 +61,33 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, void *ost_w
 
     {
         s32 bucket_id = 0;
-        s32 *pp = osel_w - 1;
+        TownSpawnEntry **pp = osel_w - 1;
 
         if (entries->flags != 0) {
             TownObjectSet *entry = entries;
 
             do {
-                s32 flags_or_link = entry->flags;
+                s32 record_flags = entry->flags;
+                TownSpawnEntry *object_record;
 
-                bucket_bits = (flags_or_link >> 24) & 0x3F;
-                bank_bits = flags_or_link >> 21;
+                bucket_bits = (record_flags >> 24) & 0x3F;
+                bank_bits = record_flags >> 21;
 
                 if (bucket_bits != bucket_id) {
-                    s32 **bucket_banks;
-                    s32 *bucket_base;
+                    TownSpawnGroup **bucket_banks;
+                    TownSpawnGroup *bucket_base;
 
                     pp++;
                     bucket_id = bucket_bits;
                     bucket_banks = town_scene_root->unk_30;
                     bucket_base = bucket_banks[(bank_bits & 4) >> 2];
-                    ((TownBucket *)bucket_base)[bucket_id].out = pp;
+                    bucket_base[bucket_id].rectangle.entry_list = pp;
                     *pp = 0;
                 }
-                flags_or_link = (long)entry->object_record;
-                if ((flags_or_link != 0) &&
+                object_record = entry->object_record;
+                if ((object_record != 0) &&
                     (((entry->flags >> 15) & 1) == 0)) {
-                    *pp = flags_or_link;
+                    *pp = object_record;
                     pp++;
                     *pp = 0;
                 }
@@ -121,21 +102,21 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, void *ost_w
 
     {
         s32 has_cd_headers = D_80016FCC;
-        u8 *cd_header;
+        TownCdHeaderEntry *cd_header;
         s32 cdhd_cnt;
 
         if (has_cd_headers != 0) {
-            cd_header = D_80016F88 + 0x40;
+            cd_header = D_80016F88.headers;
             cdhd_cnt = 1;
         } else {
-            cd_header = &D_80016F88[0x40];
+            cd_header = D_80016F88.headers;
             cdhd_cnt = 1;
         }
         if (has_cd_headers != 0) {
             do {
-                cd_header += 8;
+                cd_header++;
                 cdhd_cnt++;
-            } while (((S_800168B4_3 *)cd_header)->unk_04 != 0);
+            } while (cd_header->header_address != 0);
         }
 
         town_scene_root->services->callback_168(

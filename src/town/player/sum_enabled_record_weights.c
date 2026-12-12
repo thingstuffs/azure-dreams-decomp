@@ -2,6 +2,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player.h"
+#include "town/map/variant_data.h"
+#include "shared/game_state.h"
 
 typedef struct {
     u8 bytes[8];
@@ -15,18 +17,18 @@ s32 sum_enabled_record_weights(void) {
     s32 record_index;
     s32 total_weight;
     u8 flags;
-    u8 *record_data;
-    u8 *type_table;
-    u8 *record;
+    GameState *game;
+    TownSceneBanks *banks;
+    TownBuildingRecord *type_table;
 
     total_weight = 0;
-    type_table = *(u8 **)town_scene_root->unk_30;
+    banks = town_scene_root->unk_30;
+    type_table = banks->buildings;
     weights = enabled_record_type_weights;
     record_index = total_weight;
     do {
-        record_data = (u8 *)town_scene_root->town_state;
-        record = record_data + (record_index * 2);
-        flags = type_table[(record[0x33A4] << 5) + 2];
+        game = (GameState *)town_scene_root->town_state;
+        flags = type_table[game->building_slots[record_index][0]].type_flags;
         if (flags & 1) {
             total_weight += weights.bytes[(flags >> 3) & 7];
         }

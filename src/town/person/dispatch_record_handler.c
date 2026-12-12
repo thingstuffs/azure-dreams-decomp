@@ -5,18 +5,15 @@
 #include "engine/script.h"
 #include "town/person.h"
 #include "town/scene/collision.h"
+#include "shared/object_index_slots.h"
 
-extern u8 object_index_slots[9];
 extern TownIndexedHandler volatile common_script_handlers[];
-
-
 
 /* Dispatches the record handler or clears its pending state. */
 void dispatch_record_handler(TownObjectRecord *record, struct ObjectPosition *dispatch_arg, struct SpriteFrameState *dispatch_data, int check_arg) {
-    s32 slot_offset;
     TownIndexedHandler selected;
     long handler_id;
-    u8 *handler_slot;
+    ObjectIndexSlot *slot;
     TownIndexedHandler handler;
     TownObjectRecord *dispatch_record;
     ObjectPosition *saved_arg;
@@ -31,9 +28,8 @@ void dispatch_record_handler(TownObjectRecord *record, struct ObjectPosition *di
             return;
         }
     } else {
-        slot_offset = record->slot * 8;
-        handler_slot = &object_index_slots[slot_offset];
-        handler_id = *handler_slot;
+        slot = &object_index_slots[record->slot];
+        handler_id = (u8)slot->motion_id;
         if ((u32) (handler_id - 2) < 0x14U) {
             selected = common_script_handlers[(s8) handler_id];
             dispatch_record = record;
@@ -54,7 +50,7 @@ dispatch:
             return;
         }
         if ((s8) handler_id < 0) {
-            *handler_slot = 0U;
+            slot->motion_id = 0;
             dispatch_object_state(record, dispatch_arg, dispatch_data);
         }
     }

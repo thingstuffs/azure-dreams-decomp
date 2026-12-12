@@ -6,21 +6,20 @@
 #include "town/scene/flags.h"
 #include "town/scene/theater_scene_entries.h"
 
-typedef void (*TownCall0)(s32);
-
 extern u8 D_80010000[];
 
 /* Town scene entry: queue requests 0x5C2 and 0x5BF, run the init hook, then invoke the town dispatch table's 0x340 and 0x218 handlers. */
 void enter_scene(void) {
+    Rec_D_80016000 **root = &((TownResidentPage *)D_80010000)->scene_root;
     TownServiceTable *dispatch;
 
     set_script_flag_bit(F_sbs11_pad31);
     set_script_flag_bit(F_sbs11_pad28);
     mirror_sbs11_pad32_flag();
 
-    dispatch = *(TownServiceTable **)(*(u8 **)(D_80010000 + 0x6000) + 0x20);
-    ((TownCall0)dispatch->callback_340)(0);
+    dispatch = (*root)->services;
+    dispatch->callback_340(0);
 
-    dispatch = *(TownServiceTable **)(*(u8 **)(D_80010000 + 0x6000) + 0x20);
+    dispatch = (*root)->services;
     dispatch->change_map(&D_800190B8);
 }

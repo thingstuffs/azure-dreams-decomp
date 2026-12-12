@@ -81,7 +81,7 @@ void spawn_radial_objects(struct ObjectPosition *origin, struct IntVector3 *spre
 
 void accelerate_toward_input_angle(ObjectPosition *context);
 
-s16 evaluate_primary_probe_samples(s32 input_value, s32 parameter);
+s16 evaluate_primary_probe_samples(struct IntVector3 *position, s32 index);
 void clamp_x_then_correct_boundaries(ObjectPosition *input_value);
 void correct_boundaries_then_clamp_x(ObjectPosition *input_value);
 void begin_town_actor_interaction(struct TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);

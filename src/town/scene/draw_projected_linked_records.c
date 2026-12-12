@@ -5,34 +5,11 @@
 #include "town/scene.h"
 #include "town/devkit/old_minigame_imports.h"
 
-
-typedef struct S_8080DAB8_0 {
-    u8 pad_00[0x8D0];
-    s32 unk_8D0;
-} S_8080DAB8_0;   /* *rootp in draw_projected_linked_records */
-
-typedef struct S_8080DAB8_2 {
-    s32 unk_00;
-    u8 pad_04[0x1C];
-    s32 unk_20;
-    s32 unk_24;
-} S_8080DAB8_2;
-
-typedef struct S_8080DAB8_3 {
-    u8 pad_00[0xB0];
-    s32 unk_B0;
-} S_8080DAB8_3;
-
-typedef struct S_8080DAB8_4 {
-    u8 pad_00[0xB0];
-    s32 unk_B0;
-} S_8080DAB8_4;
-
-
-extern u8 *D_8012F130;
+#include "town/scene/collection.h"
+#include "shared/object_node.h"
 
 /* Build projected primitives and draw modes for linked records and add them to the ordering table. */
-s32 draw_projected_linked_records(void *first_record) {
+s32 draw_projected_linked_records(TownCollectionLine *first_record) {
     s32 ot_slot;
     TownGradientLinePacket *primitive;
     s32 *draw_mode;
@@ -47,35 +24,35 @@ s32 draw_projected_linked_records(void *first_record) {
     s32 depth0;
     s32 depth1;
     u32 packet_addr;
-    S_8080DAB8_3 *ot_entry;
-    void *unused_ptr;
-    void *record;
-    u8 **render_root;
+    u8 *ot_entry;
+    TownCollectionLine *record;
+    ObjectNodeHeader *next;
+    DevkitMinigameDrawBuffer **render_root;
     register s32 *screen_coords;
     s16 *depths;
     u16 *transform_scratch;
-    u8 *primitive_base;
+    void *primitive_base;
     u32 buffer_limit;
     u32 buffer_limit_2;
 
     record = first_record;
-    render_root = &D_8012F130;
+    render_root = &D_8012F130.draw_buffer;
     screen_coords = POINT_LIST_SCRATCH->screen_xy;
     depths = POINT_LIST_SCRATCH->depths;
     transform_scratch = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
-        func_8006BFA0(record + 8, screen_coords, depths, transform_scratch, transform_scratch, 2);
+        func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
-        primitive = (TownGradientLinePacket *)(unsigned long)(u32)((S_8080DAB8_0 *)(*render_root))->unk_8D0;
+        primitive = (TownGradientLinePacket *)(unsigned long)(u32)(*render_root)->packet_cursor;
         primitive_base = *render_root;
         if (primitive != 0) {
             primitive_end = (unsigned long)(primitive + 1);
             buffer_limit_2 = 0x108D4;
             primitive_cursor = primitive_end & (0 - ((u32)(primitive_base + buffer_limit_2) >= primitive_end));
         }
-        ((S_8080DAB8_0 *)(*render_root))->unk_8D0 = primitive_cursor;
+        (*render_root)->packet_cursor = primitive_cursor;
         mode_cursor = 0;
-        primitive_base = ((S_8080DAB8_0 *)(*render_root))->unk_8D0;
+        primitive_base = (*render_root)->packet_cursor;
         draw_mode = primitive_base;
         depth1_shifted = (u32)*render_root;
         if (draw_mode != 0) {
@@ -83,10 +60,10 @@ s32 draw_projected_linked_records(void *first_record) {
             buffer_limit = 0x108D4;
             mode_cursor = mode_end & (0 - ((u32)(depth1_shifted + buffer_limit) >= mode_end));
         }
-        ((S_8080DAB8_0 *)(*render_root))->unk_8D0 = mode_cursor;
+        (*render_root)->packet_cursor = mode_cursor;
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
-        primitive->first_color = (s32)((S_8080DAB8_2 *)((u8 *)record - 0x8))->unk_20;
-        primitive->second_color = (s32)((S_8080DAB8_2 *)((u8 *)record - 0x8))->unk_24;
+        primitive->first_color = record->colors[0];
+        primitive->second_color = record->colors[1];
         func_8006DD4C(primitive);
         func_8006DBBC(primitive, 1);
         primitive->first_xy = screen_coords[0];
@@ -105,30 +82,18 @@ s32 draw_projected_linked_records(void *first_record) {
             depth0_shifted = (u32)((s32)depth1_shifted >> 0x13);
         }
         ot_slot = (s32)(depth0_shifted << 0x10) >> 0xE;
-        {
-            primitive->tag.addr = getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0);
-        }
-        {
-            u32 tag_word;
-            ot_entry = (void *)&((*render_root))[ot_slot];
-            tag_word = ot_entry->unk_B0;
-            setaddr((u8 *)ot_entry + 0xB0, (unsigned long)primitive);
-        }
-        {
-            setaddr(draw_mode, getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0));
-        }
-        {
-            u32 tag_word;
-            ot_slot = ot_slot + *render_root;
-            packet_addr = (u32)draw_mode & 0xFFFFFF;
-            tag_word = ((S_8080DAB8_4 *)((u8 *)ot_slot))->unk_B0;
-            setaddr((u8 *)ot_slot + 0xB0, packet_addr);
-        }
-        first_record = (void *)((S_8080DAB8_2 *)((u8 *)record - 0x8))->unk_00;
-        if (first_record == 0) {
+        primitive->tag.addr = getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0);
+        ot_entry = (u8 *)*render_root + ot_slot;
+        setaddr(ot_entry + 0xB0, (unsigned long)primitive);
+        setaddr(draw_mode, getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0));
+        ot_slot = ot_slot + (u8 *)*render_root;
+        packet_addr = (u32)draw_mode & 0xFFFFFF;
+        setaddr((u8 *)ot_slot + 0xB0, packet_addr);
+        next = NODE_HEADER(record)->chain_next;
+        if (next == 0) {
             break;
         }
-        record = (u8 *)first_record + 0x20;
+        record = NODE_BODY(next);
     }
     return 0;
 }

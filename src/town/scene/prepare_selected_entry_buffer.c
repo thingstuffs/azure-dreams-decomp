@@ -9,11 +9,11 @@
 #include "town/data.h"
 
 // Prepares and returns the shared buffer using the selected entry's value.
-s32 *prepare_selected_entry_buffer(s32 entryIndex) {
-    s32 *sharedBuffer = D_80017BD8;
+TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex) {
+    TownSpawnEntry *sharedBuffer = D_80017BD8;
 
-    sharedBuffer[8] = town_selection_records[entryIndex].value;
+    sharedBuffer[1].callback_id = town_selection_records[entryIndex].value;
     copy_callback_value_to_destination(sharedBuffer, home_leading_component_values);
-    copy_callback_value_to_destination(sharedBuffer + 5, scene_first_component_values);
+    copy_callback_value_to_destination(sharedBuffer + 1, scene_first_component_values);
     return sharedBuffer;
 }

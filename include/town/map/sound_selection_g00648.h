@@ -15,7 +15,15 @@ extern u8 D_80110004[];
 extern s16 town_sound_selection_scratch[];
 #include "town/map.h"
 #include "slus.h"
-extern s16 town_pending_sound[];
+/* Each reserve routine writes one pair or both. A value of -1 leaves a slot unset. */
+typedef struct TownPendingSound {
+    s16 sound_effect_bank;
+    s16 sound_command;
+    s16 stream_index;
+    s16 sequence_command;
+} TownPendingSound;
+
+extern TownPendingSound town_pending_sound;
 extern s16 town_sound_selection[];
 extern s16 town_sound_command[];
 extern s16 town_stream_index[];

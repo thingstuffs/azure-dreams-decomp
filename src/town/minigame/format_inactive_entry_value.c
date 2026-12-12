@@ -2,41 +2,28 @@
 #include "shared/object_flags.h"
 #include "engine/text.h"
 
-typedef struct {
-    u8 bytes[7];
-} __attribute__((packed)) Copy7;
-
-typedef struct {
-    s16 state;
-    s16 pad2;
-    u8 *text;
-    u16 *value;
-    u8 *status;
-} Entry;
-
-extern Copy7 race_track_time_overflow_text;
+#include "town/minigame/keima.h"
 
 /* Format an inactive entry's value in units of 30 and propagate its status flag. */
-void format_inactive_entry_value(Entry *entry)
+void format_inactive_entry_value(KeimaExitState *entry)
 {
     s16 raw_value;
     s16 whole_units;
     s16 unit_remainder;
-    u8 *text;
-    u8 *status;
-    s32 *global_flags;
+    char *text;
+    KeimaState *status;
 
-    status = entry->status;
+    status = entry->owner;
     raw_value = *entry->value;
-    if (entry->state != 0) {
+    if (entry->phase != 0) {
         return;
     }
 
     if (raw_value >= 30000) {
-        u8 *overflow_text;
+        char *overflow_text;
 
         overflow_text = entry->text;
-        *(Copy7 *)(overflow_text + 1) = race_track_time_overflow_text;
+        *(RaceTrackOverflowText *)(overflow_text + 1) = race_track_time_overflow_text;
     } else {
         whole_units = raw_value / 30;
         format_decimal_field_space_padded(whole_units, 4, entry->text);
@@ -48,9 +35,8 @@ void format_inactive_entry_value(Entry *entry)
     if (text[5] == 0x20) {
         text[5] = 0x30;
     }
-    global_flags = &object_flag_block.flags;
-    if (*(u16 *)(status + 0x3A) & 0x8000) {
-        *(u16 *)((u8 *)entry - 2) |= 0x8000;
-        *global_flags |= 0x8000;
+    if (status->flags & NODE_REMOVE) {
+        NODE_HEADER(entry)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

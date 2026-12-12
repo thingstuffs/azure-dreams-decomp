@@ -25,9 +25,9 @@ typedef struct EntityDisplayLayout {
 #include "engine/graphics.h"
 void update_slot_menu_elements(StorageMenuObject *, EntityDisplayLayout *, s32);
 /* extern */
-void copy_contiguous_display_blocks(void *);
+void copy_contiguous_display_blocks(SpritePartTexture *);
 /* extern */
-void copy_display_template_blocks();
+void copy_display_template_blocks(SpritePartTexture *);
 /* extern */
 void func_800B426C(void *);
 /* extern */

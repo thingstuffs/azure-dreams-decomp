@@ -14,63 +14,26 @@
 #include "records/Rec_D_800CFCB4.h"
 #include "town/menu/window.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/dungeon_projectile_views.h"
+#include "shared/dungeon_item_entries.h"
 #include "m2c_compat.h"
 #include "town/scene/list_setup.h"
 
-typedef struct S_800A027C_5 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_800A027C_5;
-
-typedef union {
-    struct {
-        u8 unk0;
-        u8 unk1;
-        u8 unk2;
-        u8 unk3;
-    } bytes;
-    u32 word;
-} TownRecord;
-
-/* extern */
-typedef struct S_800A0504_0 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_800A0504_0;
-
-typedef struct TownLink TownLink;
-
-struct TownLink {
-    u8 pad_00[4];
-    TownLink *next;
-    u8 pad_08[0xC];
-    u8 type;
-    u8 pad_15[0x7F];
-    s8 state;
-    u8 pad_95[3];
-    void *object;
-};
-
-/* extern */
 extern void *D_8009BC44;
-/* extern */
-/* extern */
-/* extern */
-/* extern */
 extern s32 item_effect_descriptor;
-extern TownRecord shop_record_queue[20];
-/* Complete existing census view; the sentinel next pointer is at +4. */
+
+/* The queue shifts whole aligned words and fills each item byte separately. */
+typedef struct QueuedTownItem {
+    DungeonItemEntry item;
+} __attribute__((aligned(4))) QueuedTownItem;
+extern QueuedTownItem shop_record_queue[20];
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render);
-void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position);
+ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position);
 void clear_shop_record_queue(void);
-void enqueue_shop_record(TownRecord *record);
-s32 *get_shop_record_queue(void);
+void enqueue_shop_record(DungeonItemEntry *record);
+DungeonItemEntry *get_shop_record_queue(void);
 void dequeue_shop_record(void);
 void enqueue_unlinked_item_entries(void);
 

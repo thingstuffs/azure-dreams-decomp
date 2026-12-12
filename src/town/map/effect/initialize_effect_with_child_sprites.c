@@ -15,14 +15,6 @@
 #include "town/map/state.h"
 #include "town/map/state_callbacks_api.h"
 
-
-
-
-
-
-
-
-
 /* Initializes a randomly oriented effect and its child sprites at the supplied position. */
 void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused)
 {
@@ -55,6 +47,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     s32 part_index;
     void **part_params;
     SpriteFrameState *sprite;
+    LitMeshSprite *mesh;
     ObjectNodeHeader **child_list;
 
     NODE_HEADER(parent)->update_callback = spin_object_until_outside_bounds;
@@ -194,19 +187,19 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         entity = NODE_BODY(node);
         entity->parent = parent;
         entity->spawn_active = active_flag;
-        sprite = node->sprite;
-        sprite->scale_x = 0x1000;
-        sprite->scale_y = 0x1000;
-        sprite->offset_x = 0x1000;
-        sprite->angle_z = ((u16)parent->unk_66);
+        mesh = (LitMeshSprite *)node->sprite;
+        mesh->scale[0] = 0x1000;
+        mesh->scale[1] = 0x1000;
+        mesh->scale[2] = 0x1000;
+        mesh->rotation[2] = ((u16)parent->unk_66);
         palette_red = g_game_work.view.tint.parts.tint_r;
-        sprite->color.c.r = palette_red;
+        mesh->color.c.r = palette_red;
         palette_green = g_game_work.view.tint.parts.tint_g;
-        sprite->color.c.g = palette_green;
+        mesh->color.c.g = palette_green;
         palette_blue = g_game_work.view.tint.parts.tint_b;
-        sprite->color.c.b = palette_blue;
+        mesh->color.c.b = palette_blue;
         obj = node->position;
-        ((LitMeshSprite *)sprite)->mesh_index = 0x19;
+        mesh->mesh_index = 0x19;
         obj->x.v = position->x.v;
         position_y = position->y.v;
         obj->z.v = 0;

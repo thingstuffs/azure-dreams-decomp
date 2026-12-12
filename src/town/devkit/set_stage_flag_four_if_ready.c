@@ -1,16 +1,7 @@
 #include "common.h"
 #include "town/devkit.h"
+#include "town/devkit/state.h"
 #include "town/devkit/flag_test_imports.h"
-
-
-
-typedef struct {
-    u8 pad[0x34];
-    u32 flags;
-} State;
-
-extern ValueHolder *devkit_stage_value_owner[3];
-extern State *devkit_state_slots[3];
 
 extern void shift_index_and_add_offset(s32 entry);
 
@@ -19,7 +10,7 @@ s32 set_stage_flag_four_if_ready(s32 entry) {
 
     if ((check_devkit_secondary_condition(1) != 0) && (*devkit_stage_value_owner[0]->value >= 3)) {
         shift_index_and_add_offset(1);
-        devkit_state_slots[0]->flags |= 4;
+        devkit_state_slots[0]->stage_flags |= 4;
         return call_devkit_callback_at_first_failure();
     }
     set_devkit_flag_by_index(1);

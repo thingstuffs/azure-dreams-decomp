@@ -11,48 +11,6 @@
 #include "town/minigame/object.h"
 #include "town/minigame/state.h"
 
-typedef struct TownDraw24 {
-    s16 state;
-    s16 delay;
-    void *linked;
-    u32 color;
-    s16 x;
-    s16 y;
-    s16 width;
-    s16 height;
-    s16 tpage_mode;
-    u16 flags;
-    u8 pad18[0x10];
-} TownDraw24;
-
-typedef struct TownData {
-    u8 pad00[0x0C];
-    u32 color;
-    u8 pad10[0x0C];
-    s16 angle1C;
-    s16 angle1E;
-} TownData;
-
-typedef struct TownPart TownPart;
-typedef struct TownObject TownObject;
-
-struct TownPart {
-    u8 pad00[4];
-    TownObject *child;
-    u8 pad08[0xA4];
-    TownPart *root;
-};
-
-struct TownObject {
-    u8 pad00[8];
-    ObjectPosition *transform;
-    TownData *data;
-    void (*callback)(void *);
-    u8 pad14[0x0C];
-    TownPart part;
-};
-
-
 extern struct CollisionBounds snowball_actor_collision_bounds;
 
 #include "slus.h"
@@ -62,11 +20,11 @@ extern struct CollisionBounds snowball_actor_collision_bounds;
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
     TownTextSpriteInit tile;
-    TownDraw24 draw;
-    TownDraw24 *draw_ptr;
-    TownPart *root_part;
-    TownObject *object;
-    TownPart *object_part;
+    TownCollectionPanel draw;
+    TownCollectionPanel *draw_ptr;
+    TownCollectionSequence *root_part;
+    ObjectNodeHeader *object;
+    TownCollectionActor *object_part;
     SpriteFrameState *object_data;
     s16 *filled_entry;
     s16 *zero_entry;
@@ -77,32 +35,32 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     root_part = 0;
     SD_Call(0x704);
     set_resident_bit(0xA5);
-    set_packed_2bit_flag(0x3D, root_part);
-    set_packed_2bit_flag(0x3E, root_part);
+    set_packed_2bit_flag(0x3D, 0);
+    set_packed_2bit_flag(0x3E, 0);
 
-    object = (TownObject *)allocate_list_node(1, &scene_object_list_anchor.next);
+    object = allocate_list_node(1, &scene_object_list_anchor.next);
     if (object != 0) {
-        root_part = &object->part;
-        object->callback = update_collection_cutscene_step;
+        root_part = NODE_BODY(object);
+        object->update_callback = update_collection_cutscene_step;
     }
 
-    object = (TownObject *)allocate_list_node(0x136, &scene_object_list_anchor.next);
-    root_part->child = object;
+    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    root_part->owner = object;
     if (object != 0) {
-        object->callback = update_snowball_minigame_actor;
+        object->update_callback = update_snowball_minigame_actor;
         register_node(object, project_sprite_chain);
 
-        object_part = &object->part;
-        object_data = object->data;
-        object->transform->x.v = 0x03A00000;
-        object->transform->y.v = 0x01E00000;
-        object->transform->z.v = 0x00200000;
-        object_part->root = root_part;
+        object_part = NODE_BODY(object);
+        object_data = object->sprite;
+        object->position->x.v = 0x03A00000;
+        object->position->y.v = 0x01E00000;
+        object->position->z.v = 0x00200000;
+        object_part->sequence = root_part;
         object_data->scale_y = 0x1000;
         object_data->scale_x = 0x1000;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
         object_data->color.word = 0x00808080;
-        init_scene_node_mode_2(object_part, object->transform, &snowball_actor_collision_bounds);
+        init_scene_node_mode_2(object_part, object->position, &snowball_actor_collision_bounds);
     }
 
     index = 7;
@@ -125,11 +83,11 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.y = 0xA0;
     draw.width = 0xE0;
     draw.height = 0x22;
-    draw.tpage_mode = 2;
+    draw.style = 2;
     draw.color = 0x404040;
     draw.state = 0;
-    draw.delay = 0x10;
-    draw.linked = root_part;
+    draw.timer = 0x10;
+    draw.sequence = root_part;
     draw.flags |= 3;
     create_menu_line_object(D_8002017C, draw_ptr);
 
@@ -137,21 +95,21 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.y = 0x40;
     draw.width = 0x50;
     draw.height = 0x10;
-    draw.tpage_mode = 2;
+    draw.style = 2;
     draw.color = 0;
     draw.state = 0;
-    draw.delay = 0x10;
-    draw.linked = root_part;
+    draw.timer = 0x10;
+    draw.sequence = root_part;
     draw.flags |= 0xFFFD;
     create_menu_line_object(D_80020260, draw_ptr);
 
     draw.y = 0xA2;
     draw.width = 1;
     draw.height = 0x1E;
-    draw.tpage_mode = 0;
+    draw.style = 0;
     draw.color = 0x808080;
     draw.state = 0;
-    draw.linked = root_part;
+    draw.sequence = root_part;
     index = 8;
     do {
         draw.x = 0x60 + index * 0x10;

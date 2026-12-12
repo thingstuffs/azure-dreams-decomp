@@ -2,8 +2,6 @@
 #include "town/shop.h"
 #include "town/devkit/shop_selection_data.h"
 
-extern u8 devkit_globals_page[];
-
 /* Return the value at 0x1FC0 selected by the current unsigned index at 0x1FC8. */
 s32 get_devkit_shop_selected_value(void) {
     return *(s32 *)(devkit_globals_page +

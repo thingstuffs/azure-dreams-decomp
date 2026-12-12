@@ -31,7 +31,7 @@
 
 extern s32 text_sprite_builder_address[4];
 
-/* Run the ending cutscene's state machine: swing the camera, spawn the credits sprites and hand over to the next scene. */
+/* Update the gym targets, score displays and finish sequence. */
 void update_gym_minigame(GymState *state_obj) {
     SceneTileObject *tile = NULL;
     s32 count;
@@ -113,9 +113,9 @@ void update_gym_minigame(GymState *state_obj) {
     case 3:
     {
         ObjectPosition *motion = (&view_reference_entity);
-        u8 *loop_asset;
-        s32 *table_base;
-        s32 *table_cursor;
+        void (*loop_asset)(GymSpriteObject *);
+        char **table_base;
+        char **table_cursor;
         s8 one;
         s16 flag_one;
         ObjectNodeHeader **list_head;
@@ -175,11 +175,9 @@ loop_0:
                         sprite->y = display_y;
                         sprite->clut = 0x7C80;
                         sprite->color = 0x808080;
-                        sprite->link.object = state_obj;
-                        sprite->field_08 =
-                            count ? &state_obj->score
-                        : &GAME_STATE->gym_high_score;
-                        sprite->field_04 = *table_cursor;
+                        sprite->controller = state_obj;
+                        sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
+                        sprite->text = *table_cursor;
                     }
                     table_cursor--;
                     count--;
@@ -355,7 +353,7 @@ loop_0:
                 s32 first;
                 s32 second;
                 s32 color;
-                s32 base;
+                char *base;
 
                 sprite = NODE_BODY(obj);
 
@@ -369,8 +367,8 @@ loop_0:
                 sprite->clut = 0x7C80;
                 color = 0x808080;
                 sprite->color = color;
-                sprite->link.object = state_obj;
-                sprite->field_04 = base;
+                sprite->controller = state_obj;
+                sprite->text = base;
                 sprite->y = second;
             }
             state_obj->state++;

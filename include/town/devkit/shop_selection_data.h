@@ -3,6 +3,25 @@
 
 #include "common.h"
 
+/* Each of the four entries in a row has a value followed by the step
+ * flags checked by set_entry_bit_flag. Rows start at page offset 0x1E28. */
+typedef struct DevkitShopEntry {
+    s32 value;
+    s32 step_flags;
+} DevkitShopEntry;
+
+typedef struct DevkitShopRow {
+    DevkitShopEntry entries[4];
+} DevkitShopRow;
+
+/* Three consecutive lookup tables at page offset 0x1F88. */
+typedef struct DevkitShopChoices {
+    s32 values[3];
+    s8 indices[4];
+} DevkitShopChoices;
+
+extern u8 devkit_globals_page[];
+
 /* Current shop selection word at 0x80701DC8. */
 extern s32 devkit_shop_selection;
 

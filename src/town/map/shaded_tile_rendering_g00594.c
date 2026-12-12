@@ -14,7 +14,7 @@
 
 /* Set texture coordinates, page, and palette for a 32-by-32 quad. */
 void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 texture_v) {
-    MapTileTextureCoords *uv = (MapTileTextureCoords *)map_tile_uvs;
+    MapTileTextureCoords *uv = &map_tile_uvs;
     u8 right_u;
     u8 bottom_v;
 
@@ -45,8 +45,8 @@ void render_shaded_map_tiles(void) {
     u8 draw_mode;
     u32 draw_flags;
     s32 *depth_bucket;
-    s8 *vertices;
-    s8 *normals;
+    Vec8 *vertices;
+    Vec8 *normals;
     s32 tile_id;
     s32 tile_flags;
     s32 next_x;
@@ -62,7 +62,8 @@ void render_shaded_map_tiles(void) {
     u16 half_y;
     s32 y_shift;
     s32 column_rounding;
-    S_func_800AED64_16 *lookup_value;
+    Vec8 *normal;
+    s32 column_limit;
     s32 edge_index;
     u16 *tile_map;
     s32 row_rounding;
@@ -71,14 +72,14 @@ void render_shaded_map_tiles(void) {
     SVECTOR *view_bounds;
     MapGrid *map_data;
     const MapTilePacketCoords *tile_uvs;
-    S_func_800AED64_13 *polygon;
+    TownIndexedSurfaceCell *polygon;
     s32 x_step;
     u32 error_step;
     s32 row_limit;
     s32 fourth_depth;
     u32 packed_xy;
-    S_func_800AED64_11 *work_ptr;
-    void *coord_offset;
+    u32 *work_ptr;
+    u32 coord_offset;
     ScanEdge *edges;
     u16 *edge_count;
     GpuContext *render_buffer;
@@ -115,7 +116,7 @@ void render_shaded_map_tiles(void) {
     edges = (ScanEdge *)(scratch.address | 0x1C);
     base_color = ((s32)(render_state->view.tint.word));
     edge_count = (u16 *)(scratch.address | 0x174);
-    scratch.ptr->unk_00 = base_color;
+    scratch.ptr->base_color = base_color;
     ordering_table = render_state->draw_buffer;
     width_shift = map_data->shiftX;
     height_shift = map_data->shiftY;
@@ -129,51 +130,51 @@ void render_shaded_map_tiles(void) {
         draw_flags = state->options.blend_enabled;
     }
     ordering_table += 0xB0;
-    scratch.ptr->unk_124 = (s32) width_shift;
-    (scratch.ptr)->unk_178 = draw_flags;
-    scratch.ptr->unk_BC = ordering_table;
-    scratch.ptr->unk_128 = (s32) height_shift;
-    scratch.ptr->unk_114 = 0x40 << scratch.ptr->unk_124;
-    scratch.ptr->unk_11C = (s32) max_column;
-    scratch.ptr->unk_120 = (s32) max_row;
-    scratch.ptr->unk_110 = flat_color;
-    scratch.ptr->unk_176 = draw_mode;
+    scratch.ptr->x_shift = (s32) width_shift;
+    (scratch.ptr)->draw_flags = draw_flags;
+    scratch.ptr->ordering_table_address = ordering_table;
+    scratch.ptr->y_shift = (s32) height_shift;
+    scratch.ptr->step_x = 0x40 << scratch.ptr->x_shift;
+    scratch.ptr->max_column = (s32) max_column;
+    scratch.ptr->max_row = (s32) max_row;
+    scratch.ptr->flat_color = flat_color;
+    scratch.ptr->draw_mode = draw_mode;
     render_buffer = render_state->draw_buffer;
-    scratch.ptr->unk_118 = 0x40 << scratch.ptr->unk_128;
+    scratch.ptr->step_y = 0x40 << scratch.ptr->y_shift;
     packet = render_buffer->packetCursor;
-    scratch.ptr->unk_14C = 0xFFFF;
-    scratch.ptr->unk_174 = 4;
-    scratch.ptr->unk_164 = (u8 *) packet + 0xCCCC;
-    scratch.ptr->unk_0C = (s16) init_polygon_edges(view_bounds, edges, edge_count);
-    if (scratch.ptr->unk_174 != 0) {
+    scratch.ptr->last_normal = 0xFFFF;
+    scratch.ptr->edge_count = 4;
+    scratch.ptr->packet_limit = (u8 *) packet + 0xCCCC;
+    scratch.ptr->scan_y = (s16) init_polygon_edges(view_bounds, edges, edge_count);
+    if (scratch.ptr->edge_count != 0) {
         one = 1;
         vertex_input = &scratch.ptr->v[0].xy;
-        tile_uvs = (const MapTilePacketCoords *)map_tile_uvs;
+        tile_uvs = (const MapTilePacketCoords *)&map_tile_uvs;
         tag_low_mask = 0xFFFFFF;
         tag_high_mask = 0xFF000000;
         do {
             for (edge_index = 3; edge_index >= 0; edge_index--) {
                 if (scratch.ptr->edges[edge_index].state == 0) {
                     work_bits = scratch.ptr->edges[edge_index].start_y;
-                    work_value = scratch.ptr->unk_0C;
+                    work_value = scratch.ptr->scan_y;
                     work_value = work_value < work_bits;
                     if (!work_value) {
                         scratch.ptr->edges[edge_index].state = one;
                     }
                 }
             }
-            scratch.ptr->unk_14 = 0x7FFF;
-            scratch.ptr->unk_18 = -0x7FFF;
+            scratch.ptr->min_x = 0x7FFF;
+            scratch.ptr->max_x = -0x7FFF;
             for (edge_index = 3; edge_index >= 0; edge_index--) {
                 if (scratch.ptr->edges[edge_index].state > 0) {
                     edge_x = scratch.ptr->edges[edge_index].x;
-                    scratch.ptr->unk_08 = edge_x;
-                    if (edge_x < scratch.ptr->unk_14) {
-                        scratch.ptr->unk_14 = edge_x;
+                    scratch.ptr->edge_x = edge_x;
+                    if (edge_x < scratch.ptr->min_x) {
+                        scratch.ptr->min_x = edge_x;
                     }
-                    span_x = scratch.ptr->unk_08;
-                    if (scratch.ptr->unk_18 < span_x) {
-                        scratch.ptr->unk_18 = span_x;
+                    span_x = scratch.ptr->edge_x;
+                    if (scratch.ptr->max_x < span_x) {
+                        scratch.ptr->max_x = span_x;
                     }
                     edge_error = scratch.ptr->edges[edge_index].error + scratch.ptr->edges[edge_index].error_inc;
                     scratch.ptr->edges[edge_index].error = edge_error;
@@ -193,111 +194,110 @@ void render_shaded_map_tiles(void) {
                         } while (work_bits > 0 && work_value >= 0);
                     }
                     stepped_x = scratch.ptr->edges[edge_index].x;
-                    scratch.ptr->unk_08 = stepped_x;
-                    if (stepped_x < scratch.ptr->unk_14) {
-                        scratch.ptr->unk_14 = stepped_x;
+                    scratch.ptr->edge_x = stepped_x;
+                    if (stepped_x < scratch.ptr->min_x) {
+                        scratch.ptr->min_x = stepped_x;
                     }
-                    span_end_x = scratch.ptr->unk_08;
-                    if (scratch.ptr->unk_18 < span_end_x) {
-                        scratch.ptr->unk_18 = span_end_x;
+                    span_end_x = scratch.ptr->edge_x;
+                    if (scratch.ptr->max_x < span_end_x) {
+                        scratch.ptr->max_x = span_end_x;
                     }
                 }
             }
-            scratch.ptr->unk_14 = (scratch.ptr->unk_14 - 0x20) & ~0x3F;
-            scratch.ptr->unk_18 = (scratch.ptr->unk_18 + 0x20) & ~0x3F;
-            column_rounding = scratch.ptr->unk_14;
+            scratch.ptr->min_x = (scratch.ptr->min_x - 0x20) & ~0x3F;
+            scratch.ptr->max_x = (scratch.ptr->max_x + 0x20) & ~0x3F;
+            column_rounding = scratch.ptr->min_x;
             if (column_rounding < 0) {
                 column_rounding += 0x3F;
             }
-            row_rounding = scratch.ptr->unk_0C;
-            scratch.ptr->unk_134 = column_rounding >> 6;
+            row_rounding = scratch.ptr->scan_y;
+            scratch.ptr->cell_x = column_rounding >> 6;
             row_index = (row_rounding / 64);
-            scratch.ptr->unk_138 = row_index;
+            scratch.ptr->row_base = row_index;
             if (row_index < 0) {
-                scratch.ptr->unk_138 = 0;
+                scratch.ptr->row_base = 0;
             } else {
-                row_limit = scratch.ptr->unk_120;
+                row_limit = scratch.ptr->max_row;
                 if (row_index >= row_limit) {
-                    work_value = row_limit << scratch.ptr->unk_124;
+                    work_value = row_limit << scratch.ptr->x_shift;
                 } else {
-                    work_value = row_index << scratch.ptr->unk_124;
+                    work_value = row_index << scratch.ptr->x_shift;
                 }
-                scratch.ptr->unk_138 = work_value;
+                scratch.ptr->row_base = work_value;
             }
 
-            work_bits = scratch.ptr->unk_14;
-            work_value = scratch.ptr->unk_18;
+            work_bits = scratch.ptr->min_x;
+            work_value = scratch.ptr->max_x;
             work_value = work_value < work_bits;
             if (!work_value) {
                 while (1) {
-                    work_bits = scratch.ptr->unk_134;
+                    work_bits = scratch.ptr->cell_x;
                     if (work_bits < 0) {
-                        work_value = scratch.ptr->unk_138;
+                        work_value = scratch.ptr->row_base;
                         work_bits &= 3;
                         work_value += work_bits;
-                        scratch.ptr->unk_144 = work_value;
+                        scratch.ptr->cell_index = work_value;
                     } else {
-                        lookup_value = (S_func_800AED64_16 *)scratch.ptr->unk_11C;
-                        if (work_bits >= (s32) lookup_value) {
-                            work_value = scratch.ptr->unk_138;
+                        column_limit = scratch.ptr->max_column;
+                        if (work_bits >= column_limit) {
+                            work_value = scratch.ptr->row_base;
                             work_bits &= 3;
-                            work_value += (s32) lookup_value;
+                            work_value += column_limit;
                             work_value += work_bits;
                             work_value -= 3;
-                            scratch.ptr->unk_144 = work_value;
+                            scratch.ptr->cell_index = work_value;
                         } else {
-                            work_value = scratch.ptr->unk_138;
+                            work_value = scratch.ptr->row_base;
                             work_value += work_bits;
-                            scratch.ptr->unk_144 = work_value;
+                            scratch.ptr->cell_index = work_value;
                         }
                     }
-                    tile_id = tile_map[scratch.ptr->unk_144] & 0x3FFF;
+                    tile_id = tile_map[scratch.ptr->cell_index] & 0x3FFF;
                     scratch.ptr->tile_index = tile_id;
                     if (tile_id != 0) {
-                        tile_flags = tile_map[scratch.ptr->unk_144] & 0xC000;
+                        tile_flags = tile_map[scratch.ptr->cell_index] & 0xC000;
                         scratch.ptr->tile_flags = tile_flags;
                         if (tile_flags != 0) {
                             scratch.ptr->v[3].z = 0;
                             scratch.ptr->v[2].z = 0;
                             scratch.ptr->v[1].z = 0;
                             scratch.ptr->v[0].z = 0;
-                            scratch.ptr->v[0].xy = (u16) scratch.ptr->unk_14 | (scratch.ptr->unk_0C << 0x10);
-                            scratch.ptr->v[1].xy = ((u16) (scratch.ptr->unk_14 + 0x40))
-                                | (scratch.ptr->unk_0C << 0x10);
-                            scratch.ptr->v[2].xy = (u16) scratch.ptr->unk_14 | ((scratch.ptr->unk_0C + 0x40) << 0x10);
-                            scratch.ptr->v[3].xy = ((u16) (scratch.ptr->unk_14 + 0x40))
-                                | ((scratch.ptr->unk_0C + 0x40) << 0x10);
-                            gte_ldv3(vertex_input, (u8 *)scratch.ptr + 0xE8, (u8 *)scratch.ptr + 0xF0);
+                            scratch.ptr->v[0].xy = (u16) scratch.ptr->min_x | (scratch.ptr->scan_y << 0x10);
+                            scratch.ptr->v[1].xy = ((u16) (scratch.ptr->min_x + 0x40))
+                                | (scratch.ptr->scan_y << 0x10);
+                            scratch.ptr->v[2].xy = (u16) scratch.ptr->min_x | ((scratch.ptr->scan_y + 0x40) << 0x10);
+                            scratch.ptr->v[3].xy = ((u16) (scratch.ptr->min_x + 0x40))
+                                | ((scratch.ptr->scan_y + 0x40) << 0x10);
+                            gte_ldv3(vertex_input, &scratch.ptr->v[1], &scratch.ptr->v[2]);
                             packet->color.word = 0x2C404040;
                             gte_rtpt_nn();
                             gte_avsz3();
-                            gte_stotz((u8 *)scratch.ptr + 0xC8);
+                            gte_stotz(&scratch.ptr->depth);
                             gte_stsxy3_g3(packet);
-                            gte_ldv0((u8 *)scratch.ptr + 0xF8);
-                            packet->uv_clut.word = (s32) ((s32 *)map_tile_uvs)[0];
+                            gte_ldv0(&scratch.ptr->v[3]);
+                            packet->uv_clut.word = (s32) ((s32 *)&map_tile_uvs)[0];
                             gte_rtps_nn();
                             gte_stsxy(&packet->xy3);
                             packet->uv_page.word = tile_uvs->uv1_tpage;
                             packet->uv2 = tile_uvs->uv2;
                             packet->uv3 = tile_uvs->uv3;
-                            gte_stszotz((u8 *)scratch.ptr + 0xD4);
-                            fourth_depth = scratch.ptr->unk_D4;
-                            work_value = scratch.ptr->unk_C8;
+                            gte_stszotz(&scratch.ptr->fourth_depth);
+                            fourth_depth = scratch.ptr->fourth_depth;
+                            work_value = scratch.ptr->depth;
                             work_bits = work_value << 1;
                             work_value += work_bits;
                             work_value += fourth_depth;
                             work_value += 3;
                             work_value >>= 2;
                             work_value += 4;
-                            scratch.ptr->unk_C8 = work_value;
+                            scratch.ptr->depth = work_value;
                             if ((u32)work_value >= 0x200U) {
-                                scratch.ptr->unk_C8 = 0x1FF;
+                                scratch.ptr->depth = 0x1FF;
                             }
                             ((GpuLinkTag *)&packet->tag)->len = 9;
                             packet->tag = (s32) ((packet->tag & tag_high_mask)
-                                | (((S_func_800AED64_11 *)((s8 *)scratch.ptr->unk_BC
-                                + (scratch.ptr->unk_C8 * 4)))->unk_00 & tag_low_mask));
-                            depth_bucket = (scratch.ptr->unk_C8 * 4) + scratch.ptr->unk_BC;
+                                | (((u32 *)scratch.ptr->ordering_table_address)[scratch.ptr->depth] & tag_low_mask));
+                            depth_bucket = (scratch.ptr->depth * 4) + scratch.ptr->ordering_table_address;
                             *depth_bucket = (*depth_bucket & tag_high_mask) | ((s32) packet & tag_low_mask);
                             packet++;
                         }
@@ -306,66 +306,60 @@ void render_shaded_map_tiles(void) {
                         scratch.ptr->face_height = 0;
                         polygon = map_data->cell_faces[tile_index];
                         for (;;) {
-                            if (polygon->unk_0C != 0) {
-                                work_value = polygon->unk_10;
-                                packed_xy = (u16) scratch.ptr->unk_14;
+                            if (polygon->uv1_tpage != 0) {
+                                work_value = *(s32 *)&polygon->plane;
+                                packed_xy = (u16) scratch.ptr->min_x;
                                 /* BYTES: Copy the packed face words before their UV and flag fields are read. */
                                 *(s32 *)&scratch.ptr->face_normal = work_value;
-                                work_value = polygon->unk_00;
-                                work_bits = polygon->unk_14.s32;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
+                                work_value = polygon->v0;
+                                work_bits = *(s32 *)&polygon->uv3;
                                 *(s32 *)&scratch.ptr->face_uv3 = work_bits;
-                                work_value = ((Vertex *)work_value)->value;
+                                work_value = vertices[work_value].xy;
                                 work_bits = (u16)scratch.ptr->face_height;
                                 /* BYTES: Transfer both vertex halves together before adjusting each coordinate. */
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
-                                work_value = polygon->unk_00;
-                                coord_offset = (void *) (u32) scratch.ptr->face_vertex_x;
+                                work_value = polygon->v0;
+                                coord_offset = scratch.ptr->face_vertex_x;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
-                                packed_xy += (u32)coord_offset;
-                                work_value = ((Vertex *)work_value)->depth;
+                                packed_xy += coord_offset;
+                                work_value = (u16)((Vec8 *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
                                 scratch.ptr->v[0].z = work_value;
                                 work_value = scratch.ptr->face_vertex_y;
-                                work_bits = scratch.ptr->unk_0C;
+                                work_bits = scratch.ptr->scan_y;
                                 y_shift = work_value << 0x10;
-                                work_value = polygon->unk_02;
+                                work_value = polygon->v2;
                                 y_shift >>= 0x10;
                                 work_bits += y_shift;
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
                                 scratch.ptr->v[0].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->unk_14;
+                                packed_xy = (u16) scratch.ptr->min_x;
                                 work_bits = (u16)scratch.ptr->face_height;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
-                                work_value = ((Vertex *)work_value)->value;
+                                work_value = vertices[work_value].xy;
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
-                                work_value = polygon->unk_02;
-                                coord_offset = (void *) (u32) scratch.ptr->face_vertex_x;
+                                work_value = polygon->v2;
+                                coord_offset = scratch.ptr->face_vertex_x;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
-                                packed_xy += (u32)coord_offset;
-                                work_value = ((Vertex *)work_value)->depth;
+                                packed_xy += coord_offset;
+                                work_value = (u16)((Vec8 *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
                                 scratch.ptr->v[1].z = work_value;
                                 work_value = scratch.ptr->face_vertex_y;
-                                work_bits = scratch.ptr->unk_0C;
+                                work_bits = scratch.ptr->scan_y;
                                 y_shift = work_value << 0x10;
-                                work_value = polygon->unk_04;
+                                work_value = polygon->v4;
                                 y_shift >>= 0x10;
                                 work_bits += y_shift;
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
                                 scratch.ptr->v[1].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->unk_14;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
-                                work_value = ((Vertex *)work_value)->value;
+                                packed_xy = (u16) scratch.ptr->min_x;
+                                work_value = vertices[work_value].xy;
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                 work_value = scratch.ptr->face_vertex_x;
                                 half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -373,47 +367,41 @@ void render_shaded_map_tiles(void) {
                                 packed_xy += work_value;
                                 packed_xy &= 0xFFFF;
                                 work_bits <<= 0x10;
-                                work_value = scratch.ptr->unk_0C;
+                                work_value = scratch.ptr->scan_y;
                                 work_bits >>= 0x10;
                                 work_value += work_bits;
                                 work_value <<= 0x10;
                                 packed_xy |= work_value;
                                 scratch.ptr->v[2].xy = packed_xy;
-                                work_value = polygon->unk_04;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
-                                work_bits = ((Vertex *)work_value)->depth;
+                                work_value = polygon->v4;
+                                work_bits = (u16)vertices[work_value].z;
                                 work_value = (u16)scratch.ptr->face_height;
                                 work_bits -= work_value;
                                 scratch.ptr->v[2].z = work_bits;
-                                gte_ldv3(vertex_input, (u8 *)scratch.ptr + 0xE8, (u8 *)scratch.ptr + 0xF0);
+                                gte_ldv3(vertex_input, &scratch.ptr->v[1], &scratch.ptr->v[2]);
                                 gte_rtpt();
                                 gte_nclip();
-                                gte_stopz((u8 *)scratch.ptr + 0xDC);
-                                if (scratch.ptr->unk_DC >= 0) {
-                                    work_value = polygon->unk_06;
-                                    work_value <<= 3;
-                                    work_value += (s32)vertices;
-                                    work_bits = ((Vertex *)work_value)->depth;
+                                gte_stopz(&scratch.ptr->clip_area);
+                                if (scratch.ptr->clip_area >= 0) {
+                                    work_value = polygon->v6;
+                                    work_bits = (u16)vertices[work_value].z;
                                     work_value = (u16)scratch.ptr->face_height;
                                     work_bits -= work_value;
                                     scratch.ptr->v[3].z = work_bits;
                                     gte_stsxy3_g3(packet);
                                     gte_avsz3();
-                                    gte_stotz((u8 *)scratch.ptr + 0xC8);
+                                    gte_stotz(&scratch.ptr->depth);
                                     normal_index = scratch.ptr->face_normal;
-                                    if (scratch.ptr->unk_14C != normal_index) {
-                                        scratch.ptr->unk_14C = (s32) normal_index;
+                                    if (scratch.ptr->last_normal != normal_index) {
+                                        scratch.ptr->last_normal = (s32) normal_index;
                                         gte_ldrgb(scratch.ptr);
-                                        gte_ldv0(normals + (normal_index * 8));
+                                        gte_ldv0(&normals[normal_index]);
                                         gte_nccs();
-                                        gte_strgb((u8 *)scratch.ptr + 4);
+                                        gte_strgb(&scratch.ptr->lit_color);
                                     }
-                                    work_value = polygon->unk_06;
-                                    packed_xy = (u16) scratch.ptr->unk_14;
-                                    work_value <<= 3;
-                                    work_value += (s32)vertices;
-                                    work_value = ((Vertex *)work_value)->value;
+                                    work_value = polygon->v6;
+                                    packed_xy = (u16) scratch.ptr->min_x;
+                                    work_value = vertices[work_value].xy;
                                     *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                     work_value = scratch.ptr->face_vertex_x;
                                     half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -421,42 +409,42 @@ void render_shaded_map_tiles(void) {
                                     packed_xy += work_value;
                                     packed_xy &= 0xFFFF;
                                     work_bits <<= 0x10;
-                                    work_value = scratch.ptr->unk_0C;
+                                    work_value = scratch.ptr->scan_y;
                                     work_bits >>= 0x10;
                                     work_value += work_bits;
                                     work_value <<= 0x10;
                                     packed_xy |= work_value;
                                     scratch.ptr->v[3].xy = packed_xy;
-                                    gte_ldv0((u8 *)scratch.ptr + 0xF8);
-                                    packet->uv_clut.word = (s32) polygon->unk_08;
+                                    gte_ldv0(&scratch.ptr->v[3]);
+                                    packet->uv_clut.word = polygon->uv0_clut;
                                     gte_rtps_nn();
-                                    packet->uv_page.word = (s32) polygon->unk_0C;
+                                    packet->uv_page.word = polygon->uv1_tpage;
                                     packet->uv2 = scratch.ptr->face_uv2;
                                     packet->uv3 =
                                         scratch.ptr->face_uv3;
                                     gte_stsxy(&packet->xy3);
-                                    gte_stszotz((u8 *)scratch.ptr + 0xD4);
-                                    fourth_depth = scratch.ptr->unk_D4;
-                                    work_value = scratch.ptr->unk_C8;
+                                    gte_stszotz(&scratch.ptr->fourth_depth);
+                                    fourth_depth = scratch.ptr->fourth_depth;
+                                    work_value = scratch.ptr->depth;
                                     work_bits = work_value << 1;
                                     work_value += work_bits;
                                     work_value += fourth_depth;
                                     work_value += 3;
                                     work_value >>= 2;
-                                    scratch.ptr->unk_C8 = work_value;
+                                    scratch.ptr->depth = work_value;
                                     if ((u32) work_value >= 0x200U) {
-                                        scratch.ptr->unk_C8 = 0x1FF;
+                                        scratch.ptr->depth = 0x1FF;
                                     }
-                                    if ((((s32) scratch.ptr->unk_C8 < 0x1C1) || ((s32) (scratch.ptr->v[0].z << 0x10) >= 0)
-                                        || ((work_value = scratch.ptr->unk_14C, work_value <<= 3,
+                                    if ((((s32) scratch.ptr->depth < 0x1C1) || ((s32) (scratch.ptr->v[0].z << 0x10) >= 0)
+                                        || ((work_value = scratch.ptr->last_normal, work_value <<= 3,
                                         /* Preserve the index-first address add emitted for the normal lookup. */
-                                        lookup_value = (void *)(work_value + (unsigned long)normals),
-                                        (lookup_value->unk_04 < 0))
-                                        && !(lookup_value->unk_00 & 0x0FFF0FFF)))
-                                        && ((u32) scratch.ptr->unk_C8 < 0x200U)) {
+                                        normal = (void *)(work_value + (unsigned long)normals),
+                                        (normal->z < 0))
+                                        && !(normal->xy & 0x0FFF0FFF)))
+                                        && ((u32) scratch.ptr->depth < 0x200U)) {
                                         ((GpuLinkTag *)&packet->tag)->len = 9;
                                         packet->color.word =
-                                            (s32) scratch.ptr->unk_04;
+                                            (s32) scratch.ptr->lit_color;
                                         if (scratch.ptr->face_flags & 1) {
                                             packet->color.c.code |= 2;
                                         } else {
@@ -470,33 +458,33 @@ void render_shaded_map_tiles(void) {
                                                 packet->uv_clut.word = work_value;
                                                 packet->xy1 = work_bits;
                                                 packet->uv_page.word = packed_xy;
-                                                work_bits = scratch.ptr->unk_110;
+                                                work_bits = scratch.ptr->flat_color;
                                                 work_value = 5;
                                                 ((GpuLinkTag *)&packet->tag)->len = work_value;
                                                 packet->color.word =
                                                     work_bits;
-                                                work_value = scratch.ptr->unk_C8;
-                                                work_bits = scratch.ptr->unk_BC;
+                                                work_value = scratch.ptr->depth;
+                                                work_bits = scratch.ptr->ordering_table_address;
                                                 work_value <<= 2;
                                                 work_value += work_bits;
                                                 work_bits = packet->tag;
-                                                work_value = ((S_func_800AED64_11 *)((void *)work_value))->unk_00;
+                                                work_value = *(u32 *)work_value;
                                                 work_bits &= tag_high_mask;
                                                 work_value &= tag_low_mask;
                                                 work_bits |= work_value;
                                                 packet->tag = work_bits;
-                                                work_ptr = (void *)scratch.ptr->unk_C8;
+                                                work_ptr = (void *)scratch.ptr->depth;
                                                 work_ptr = (void *)((s32)work_ptr * 4);
-                                                work_value = scratch.ptr->unk_BC;
+                                                work_value = scratch.ptr->ordering_table_address;
                                                 work_ptr = (void *)((unsigned long)work_ptr + work_value);
                                                 work_value = (s32) packet & tag_low_mask;
-                                                work_bits = work_ptr->unk_00;
+                                                work_bits = *work_ptr;
                                                 packet++;
                                                 work_bits &= tag_high_mask;
                                                 work_bits |= work_value;
-                                                work_ptr->unk_00 = work_bits;
+                                                *work_ptr = work_bits;
                                                 ((GpuLinkTag *)&packet->tag)->len = one;
-                                                work_bits = scratch.ptr->unk_176;
+                                                work_bits = scratch.ptr->draw_mode;
                                                 work_value = 0xE1000000;
                                                 work_bits &= 0x9FF;
                                                 work_bits |= work_value;
@@ -505,49 +493,46 @@ void render_shaded_map_tiles(void) {
                                             }
                                         }
 
-                                        work_value = scratch.ptr->unk_C8;
-                                        work_bits = scratch.ptr->unk_BC;
+                                        work_value = scratch.ptr->depth;
+                                        work_bits = scratch.ptr->ordering_table_address;
                                         work_value <<= 2;
                                         work_value += work_bits;
                                         work_bits = packet->tag;
-                                        work_value = ((S_func_800AED64_11 *)((void *)work_value))->unk_00;
+                                        work_value = *(u32 *)work_value;
                                         work_bits &= tag_high_mask;
                                         work_value &= tag_low_mask;
                                         work_bits |= work_value;
                                         packet->tag = work_bits;
-                                        work_ptr = (void *)scratch.ptr->unk_C8;
+                                        work_ptr = (void *)scratch.ptr->depth;
                                         work_ptr = (void *)((s32)work_ptr * 4);
-                                        work_value = scratch.ptr->unk_BC;
+                                        work_value = scratch.ptr->ordering_table_address;
                                         work_ptr = (void *)((unsigned long)work_ptr + work_value);
-                                        work_bits = work_ptr->unk_00;
+                                        work_bits = *work_ptr;
                                         work_value = (s32) packet & tag_low_mask;
                                         packet++;
                                         work_bits &= tag_high_mask;
                                         work_bits |= work_value;
-                                        work_ptr->unk_00 = work_bits;
+                                        *work_ptr = work_bits;
                                         work_bits = scratch.ptr->face_skip;
                                         if ((work_bits & 0xF) == one) {
                                             work_value = scratch.ptr->face_flags;
                                             work_value <<= 0x18;
                                             if (work_value >= 0) {
                                                 work_bits = (u32) work_bits >> 4;
-                                                work_value = work_bits * 3;
-                                                work_value *= 8;
-                                                work_value += 0x18;
-                                                polygon = (s8 *) (u8 *)polygon + work_value;
+                                                polygon += work_bits + 1;
                                                 continue;
                                             }
                                             break;
                                         }
-                                        polygon = (s8 *) (u8 *)polygon + 0x18;
+                                        polygon++;
                                         continue;
                                     }
                                     break;
                                 }
-                                if (((S_func_800AED64_16 *)(((scratch.ptr->face_normal * 8) + normals)))->unk_04 < 0) {
+                                if (normals[scratch.ptr->face_normal].z < 0) {
                                     if (scratch.ptr->face_skip != one
                                         || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
-                                        polygon = (s8 *) (u8 *)polygon + 0x18;
+                                        polygon++;
                                         continue;
                                     }
                                     break;
@@ -555,54 +540,52 @@ void render_shaded_map_tiles(void) {
                                 work_bits = scratch.ptr->face_skip;
                                 if ((work_bits & 0xF0) || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
                                     work_bits &= 0xF;
-                                    work_value = work_bits * 3;
-                                    work_value *= 8;
-                                    polygon = (s8 *) (u8 *)polygon + work_value;
+                                    polygon += work_bits;
                                     continue;
                                 }
                                 break;
                             }
-                            if (polygon->unk_14.at_16.unk_16 != one || polygon->unk_14.at_17.unk_17 >= 0) {
-                                polygon = (s8 *) (u8 *)polygon + 0x18;
+                            if (((u8 *)&polygon->flags)[0] != one || ((s8 *)&polygon->flags)[1] >= 0) {
+                                polygon++;
                                 continue;
                             }
                             break;
                         }
-                        if ((u32) scratch.ptr->unk_164 < packet) {
+                        if (scratch.ptr->packet_limit < (u8 *)packet) {
                             render_state->draw_buffer->packetCursor = packet;
                             {
                                 MapRuntimeState *scene_state;
                                 scene_state = &map_runtime_state;
                                 if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
                                     && (scene_state->map_index != 0x34)) {
-                                    draw_empty_map_cell_quads(scratch.ptr->unk_164);
+                                    draw_empty_map_cell_quads(scratch.ptr->packet_limit);
                                 }
                             }
                             return;
                         }
                     }
-                    scratch.ptr->unk_134 += 1;
-                    next_x = scratch.ptr->unk_14 + 0x40;
-                    scratch.ptr->unk_14 = next_x;
-                    if (scratch.ptr->unk_18 < next_x) {
+                    scratch.ptr->cell_x += 1;
+                    next_x = scratch.ptr->min_x + 0x40;
+                    scratch.ptr->min_x = next_x;
+                    if (scratch.ptr->max_x < next_x) {
                         break;
                     }
                 }
             }
-            row_progress = scratch.ptr->unk_0C;
+            row_progress = scratch.ptr->scan_y;
             row_progress += 0x40;
-            scratch.ptr->unk_0C = row_progress;
+            scratch.ptr->scan_y = row_progress;
             for (edge_index = 3, column_rounding = -1; edge_index >= 0; edge_index--) {
                 if (scratch.ptr->edges[edge_index].state > 0) {
                     row_progress = scratch.ptr->edges[edge_index].remaining - 0x40;
                     scratch.ptr->edges[edge_index].remaining = row_progress;
                     if (row_progress <= 0) {
                         scratch.ptr->edges[edge_index].state = column_rounding;
-                        scratch.ptr->unk_174 = scratch.ptr->unk_174 - 1;
+                        scratch.ptr->edge_count = scratch.ptr->edge_count - 1;
                     }
                 }
             }
-        } while (scratch.ptr->unk_174 != 0);
+        } while (scratch.ptr->edge_count != 0);
     }
     render_state->draw_buffer->packetCursor = packet;
     {
@@ -610,26 +593,24 @@ void render_shaded_map_tiles(void) {
         scene_state = &map_runtime_state;
         if ((scene_state->scene_selector == 0xC) && ((u32) ((u16)scene_state->map_index - 0x25) >= 5U)
             && (scene_state->map_index != 0x34)) {
-            draw_empty_map_cell_quads(scratch.ptr->unk_164);
+            draw_empty_map_cell_quads(scratch.ptr->packet_limit);
         }
     }
 }
 
 /* Draw textured quads for empty cells in the visible map region. */
-void draw_empty_map_cell_quads(u32 packet_limit)
+void draw_empty_map_cell_quads(u8 *packet_limit)
 {
     MapQuadScratch *scratch;
     GameWork *state;
     MapGrid *map_bounds;
     GpuContext *render_state;
-    u8 *edge_buffer;
     u16 *cell_table;
     u32 addr_mask;
     u32 length_mask;
     s32 edge_active;
-    u8 *vertices;
+    MapQuadVertex *vertices;
     s32 initial_size;
-    s32 edge_count_addr;
     s32 draw_rect[2];
     s32 x_shift;
     s32 y_shift;
@@ -650,8 +631,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     s32 shade_factor;
     s32 x_step;
     s32 error_step;
-    u8 *edge_base;
-    Slot800AF9D8 *edge;
+    MapEdgeCursor *edge_row;
     s32 cell_index;
     s32 tri_avg;
     s32 twice_avg;
@@ -674,12 +654,10 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     s32 *packet;
     POLY_FT4 *quad;
     s32 edge_done;
-    s32 chain_addr;
+    u32 *chain_addr;
     s32 packet_tag;
     s32 chain_tag;
 
-    edge_buffer = 0;
-    edge_count_addr = (s32)edge_buffer;
     scratch = (MapQuadScratch *)0x1F800000;
 
     scratch->normal.vz = -0x1000;
@@ -692,8 +670,8 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     x_shift = map_bounds->shiftX;
     initial_size = 0x01000100;
     y_shift = map_bounds->shiftY;
-    chain_addr = (s32)&render_state->orderTag[527];
-    scratch->chain_address = chain_addr;
+    chain_addr = &render_state->orderTag[527];
+    scratch->chain_tag = chain_addr;
     scratch->y_shift = y_shift;
     scratch->x_shift = x_shift;
     scratch->step_x = 0x40 << x_shift;
@@ -711,24 +689,19 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     draw_rect[0] = 0;
     draw_rect[1] = initial_size;
     cell_table = state->map.cells;
-    SetDrawMode(packet, (s32)edge_buffer, edge_count_addr, 0x20, draw_rect);
-    AddPrim((void *)scratch->chain_address, packet);
+    SetDrawMode(packet, 0, 0, 0x20, draw_rect);
+    AddPrim(scratch->chain_tag, packet);
     packet += 3;
     scratch->edge_count = 4;
     clip_vertices = g_game_work.view.outline;
-    edge_buffer = scratch;
-    edge_buffer = (u8 *)((u32)edge_buffer | 0x1C);
-    edge_count_addr = (s32)scratch;
-    edge_count_addr |= 0x170;
     scratch->scan_y =
         (s16)init_polygon_edges(clip_vertices,
-                      (ScanEdge *)edge_buffer,
-                      (u16 *)edge_count_addr);
+                      scratch->edges,
+                      &scratch->edge_count);
 
     if (scratch->edge_count != 0) {
         edge_active = 1;
-        vertices = scratch;
-        vertices = (u8 *)((u32)vertices | 0xE0);
+        vertices = scratch->vertices;
         addr_mask = 0x00FFFFFF;
         length_mask = 0xFF000000;
         do {
@@ -759,16 +732,15 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                     scratch->edges[edge_index].error = edge_error;
                     if (edge_error >= 0) {
 
-                        edge_base = (u8 *)scratch + edge_index * 0x28;
-                        edge = (Slot800AF9D8 *)edge_base;
-                        x_step = edge->increment;
-                        error_step = edge->decrement;
+                        edge_row = (MapEdgeCursor *)((u8 *)scratch + edge_index * sizeof(ScanEdge));
+                        x_step = edge_row->edge.x_inc;
+                        error_step = edge_row->edge.error_dec;
                         do {
-                            edge->position += x_step;
-                            edge->phase -= 0x40;
-                            edge->remaining -= error_step;
-                        } while ((edge->phase > 0) &&
-                                 (edge->remaining >= 0));
+                            edge_row->edge.x += x_step;
+                            edge_row->edge.height -= 0x40;
+                            edge_row->edge.error -= error_step;
+                        } while ((edge_row->edge.height > 0) &&
+                                 (edge_row->edge.error >= 0));
                     }
                     x = scratch->edges[edge_index].x;
                     scratch->edge_x = x;
@@ -926,17 +898,17 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                             quad->v3 = uv_bottom;
                             quad->v2 = uv_bottom;
                             quad->b0 >>= 1;
-                            chain_tag = *(s32 *)scratch->chain_address;
+                            chain_tag = *scratch->chain_tag;
                             packet_tag = *packet;
                             *packet =
                                 (packet_tag & length_mask) |
                                 (chain_tag & addr_mask);
                             packet_addr = (s32)packet & addr_mask;
                             packet += 10;
-                            *(s32 *)scratch->chain_address =
-                                (*(s32 *)scratch->chain_address & length_mask) |
+                            *scratch->chain_tag =
+                                (*scratch->chain_tag & length_mask) |
                                 packet_addr;
-                            if (packet_limit < (u32)packet) {
+                            if (packet_limit < (u8 *)packet) {
                                 goto done;
                             }
                         }
@@ -972,7 +944,7 @@ done:
     draw_rect[1] = 0x400040;
     draw_rect[0] = 0;
     SetDrawMode(packet, 0, 0, 0x20, draw_rect);
-    AddPrim((void *)scratch->chain_address, packet);
+    AddPrim(scratch->chain_tag, packet);
     packet += 3;
     state->draw_buffer->packetCursor = packet;
     return;

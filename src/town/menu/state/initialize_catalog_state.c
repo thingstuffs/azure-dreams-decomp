@@ -35,8 +35,7 @@ void initialize_catalog_state(CatalogDisplay *state) {
         state->final_page_locked = one;
     }
 
-    initialize_catalog_view_records((u8 *)state + 0x48, (u8 *)state + 0x20,
-                  (u8 *)state + 0x30);
+    initialize_catalog_view_records(&state->links, &state->block, &state->vector);
     select_paired_value_tables(state);
     initialize_catalog_slot_records();
     layout_catalog_frame();

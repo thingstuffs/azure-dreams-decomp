@@ -8,11 +8,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_func_800A496C_2 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-} S_func_800A496C_2;
-
 /* Run both contexts' callbacks, then update the flag from the current mode and threshold. */
 void run_dual_context_callbacks(void)
 {
@@ -39,7 +34,7 @@ void run_dual_context_callbacks(void)
 
     update_view_gray_level();
     if (map_runtime_state.scene_selector != 0xC) {
-        if (((S_func_800A496C_2 *)town_view_triplet_source)->unk_06 < 0x600) {
+        if ((town_view_triplet_source->y >> 16) < 0x600) {
             map_wide_culling[0] = 1;
             return;
         }

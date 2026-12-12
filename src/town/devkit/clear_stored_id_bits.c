@@ -6,8 +6,6 @@ typedef struct S_808B2E74_0 {
     u8 *unk_F40;
 } S_808B2E74_0;   /* the state block at its constant address */
 
-extern u8 devkit_overlay_page[];
-
 /* Clears bitmap bits for three pairs of stored IDs. */
 void clear_stored_id_bits(void)
 {

@@ -1,35 +1,27 @@
-#include "common.h"
 #include "town.h"
+#include "town/shop/resource_entry_initialization_g01156.h"
+#include "town/shop.h"
 
-/* Set the two entries' RGB values to bright or dim gray according to the object's flag. */
-void set_paired_entry_brightness(void *object) {
-    void **dim_entry;
-    void **bright_entry;
-    u8 *bright_rgb;
-    u8 *dim_rgb;
-    if (*((s32 *)(*(void ***)object) + 3) == 0) {
-        void *first_entry;
-        void *second_entry;
+/* Sets one of two linked entries to RGB 0x80 and the other to 0x40 according to the source state. */
+void set_paired_entry_brightness(StorageMenuObject *menu) {
+    ItemMenuPart *bright_entry;
+    ItemMenuPart *dim_entry;
+    SpriteColor *bright;
+    SpriteColor *dim;
 
-        dim_entry = *(void ***)((u8 *)object + 0x5C);
-        first_entry = *(void **)dim_entry;
-        second_entry = *((void **)dim_entry + 1);
-        bright_entry = first_entry;
-        dim_entry = second_entry;
+    if (menu->owner_body->preset == 0) {
+        bright_entry = menu->parts[0];
+        dim_entry = menu->parts[1];
     } else {
-
-        dim_entry = *(void ***)((u8 *)object + 0x5C);
-        bright_entry = *((void **)dim_entry + 1);
-        dim_entry = *(void **)dim_entry;
+        bright_entry = menu->parts[1];
+        dim_entry = menu->parts[0];
     }
-    {
-        bright_rgb = *((void **)bright_entry + 1);
-        dim_rgb = *((void **)dim_entry + 1);
-        bright_rgb[0] = 0x80;
-        bright_rgb[1] = 0x80;
-        bright_rgb[2] = 0x80;
-        dim_rgb[0] = 0x40;
-        dim_rgb[1] = 0x40;
-        dim_rgb[2] = 0x40;
-    }
+    bright = &bright_entry->position->color;
+    dim = &dim_entry->position->color;
+    bright->c.r = 0x80;
+    bright->c.g = 0x80;
+    bright->c.b = 0x80;
+    dim->c.r = 0x40;
+    dim->c.g = 0x40;
+    dim->c.b = 0x40;
 }

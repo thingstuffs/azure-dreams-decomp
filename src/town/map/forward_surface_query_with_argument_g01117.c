@@ -5,8 +5,8 @@
 #include "sdk/libc.h"
 
 /* Pass the signed position components and plane output to the height query. */
-s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out) {
-    return find_min_qualifying_plane_height(record->x, record->y, record->z, plane_out);
+s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out) {
+    return find_min_qualifying_plane_height(record->x >> 16, record->y >> 16, record->z >> 16, plane_out);
 }
 
 /* Pass three signed record components to find_highest_surface_within_range. */
@@ -45,18 +45,18 @@ void update_map_world_extents(void)
 }
 
 /* Finds the lowest qualifying surface height and plane at the query position. */
-s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, void **plane_out)
+s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, TownMapVector **plane_out)
 {
     MapSurfacePlaneScratch *scratch;
     GameWork *globals;
     MapGrid *world;
     u16 *tiles;
     Vec8 *vertices;
-    Vec8 *planes;
+    TownMapVector *planes;
     TownIndexedSurfaceCell *face;
     u16 x;
     s16 y;
-    void **result_plane;
+    TownMapVector **result_plane;
     s32 threshold;
     s32 left_half;
     s32 cell_x_coord;
@@ -81,7 +81,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
     result_plane = plane_out;
     scratch = (MapSurfacePlaneScratch *)0x1F800000;
     scratch->plane_range.best = 0x400;
-    scratch->result = town_default_surface_plane;
+    scratch->result = &town_default_surface_plane;
     masked_y = query_y & 0x3F;
     globals = &g_game_work;
     world = &globals->map;
@@ -178,10 +178,10 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
                         scratch->quad[3].vx -= local_x;
                         scratch->quad[3].vy -= local_y;
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                            height = ((s16)scratch->planes[face->plane].xy *
+                            height = (scratch->planes[face->plane].x *
                                       ((s16)vertices[face->v0].xy -
                                        scratch->x) +
-                                      (s16)(scratch->planes[face->plane].xy >> 16) *
+                                      scratch->planes[face->plane].y *
                                       ((s16)(vertices[face->v0].xy >> 16) -
                                        scratch->y) +
                                       scratch->planes[face->plane].z *
@@ -231,7 +231,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
     MapGrid *map;
     u16 *grid;
     Vec8 *vertices;
-    Vec8 *plane_base;
+    TownMapVector *plane_base;
     u32 plane_index;
     u32 normal_index;
     u32 vertex_index;
@@ -310,15 +310,17 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
             scratch->lookup.index = tile_index;
 
             if (grid[scratch->lookup.index] != 0) {
-                CellRecord *cell;
+                TownIndexedSurfaceCell *face;
+                TownHeightFace *cell;
                 u16 grid_value;
                 scratch->x = scratch->base_x - scratch->scan.inner_offset;
                 grid_value = grid[scratch->lookup.index];
                 cell = map->cell_faces[grid_value & 0x3FFF];
-                if (!(cell->flags & 0x40)) {
-                    cell = (CellRecord *)((u8 *)cell - 0x0C);
+                face = (TownIndexedSurfaceCell *)cell;
+                if (!(((u8 *)&face->flags)[1] & 0x40)) {
+                    cell--;
                     do {
-                        if ((scratch->planes[cell->v8].z > 0) && !(cell->edge_flags & 1)) {
+                        if ((scratch->planes[cell->plane].z > 0) && !(cell->edge_flags & 1)) {
                             memcpy(&scratch->quad[0], &vertices[cell->v4].xy, sizeof(vertices[cell->v4].xy));
                             scratch->quad[0].vx -= scratch->x;
                             scratch->quad[0].vy -= scratch->y;
@@ -337,9 +339,9 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                                 s32 term_y;
                                 s32 term_z;
                                 if ((result & 1) != 0)
-                                    plane_index = cell->v8;
+                                    plane_index = cell->plane;
                                 else
-                                    plane_index = cell->v8 + ((result & 1) != 0);
+                                    plane_index = cell->plane + ((result & 1) != 0);
                                 plane_base = scratch->planes;
                                 vertex_index = cell->v0;
                                 local_x = scratch->x;
@@ -348,9 +350,9 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                                 else
                                     normal_index = plane_index + (plane_base != 0);
                                 normal_z = plane_base[normal_index].z;
-                                term_x = (s16)plane_base[normal_index].xy *
+                                term_x = plane_base[normal_index].x *
                                          ((s16)vertices[vertex_index].xy - local_x);
-                                term_y = (s16)(plane_base[normal_index].xy >> 16) *
+                                term_y = plane_base[normal_index].y *
                                          ((s16)(vertices[vertex_index].xy >> 16) -
                                           scratch->y);
                                 term_z = normal_z * vertices[vertex_index].z;
@@ -363,7 +365,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                         }
                         if ((s8)cell->edge_flags < 0)
                             break;
-                        cell = (CellRecord *)((u8 *)cell - 0x0C);
+                        cell--;
                     } while (1);
                 }
             }

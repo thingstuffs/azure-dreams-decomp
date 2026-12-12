@@ -11,11 +11,19 @@ enum CatalogCursorPhase {
 
 #include "common.h"
 
-struct ItemMenuPart;
-struct CatalogNodeSlots;
+#include "shared/menu_display.h"
+#include "town/menu/catalog_parts.h"
+
+/* Head of the catalog draw chain. The next part is the last_node field
+ * immediately after these three words in CatalogDisplay. */
+typedef struct CatalogViewLinks {
+    s32 draw_commands;
+    MenuDisplayBlock *block;
+    CatalogDisplayVector *vector;
+} CatalogViewLinks;
 
 typedef struct CatalogDisplay {
-    u8 pad_00[4];
+    struct ObjectNodeHeader *owner;
     u16 transition_frame;
     s16 transition_duration;
     u16 scroll_blink_timer;
@@ -34,15 +42,24 @@ typedef struct CatalogDisplay {
     u8 active_detail_slot;
     /* Detail input indexes either of the adjacent selection bytes. */
     u8 choices[2];
-    u8 pad_19[0x3B];
+    u8 pad_19[7];
+    /* 0x20 */ MenuDisplayBlock block;
+    /* 0x30 */ CatalogDisplayVector vector;
+    u8 pad_3C[0xC];
+    /* 0x48 */ CatalogViewLinks links;
     struct ItemMenuPart *last_node;
     /* Both views describe the same 98-pointer table. Slot 97 is the cursor. */
     union {
         struct ItemMenuPart **nodes;
         struct CatalogNodeSlots *table;
     } parts;
+    /* 0x5C */ u16 *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
 
+void handle_catalog_grid_input(CatalogDisplay *display);
+void finish_catalog_grid_transition(CatalogDisplay *display);
+void close_catalog_and_restore_textures(CatalogDisplay *display);
+void interpolate_catalog_grid_cursor(CatalogDisplay *display);
 void select_paired_value_tables(CatalogDisplay *selection);
 void draw_catalog_entry_page(CatalogDisplay *display);
 void enter_catalog_grid(CatalogDisplay *display);

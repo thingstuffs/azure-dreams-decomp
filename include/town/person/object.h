@@ -197,7 +197,7 @@ void update_entity_countdown_completion(TownObjectRecord *entity, ObjectPosition
 void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPosition *position, void *update_arg, s32 check_param);
 
 /* update_person_object.c */
-void update_person_object(void *object, s32 update_ctx, SpriteFrameState *display);
+void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display);
 
 /* update_transform_object_on_request.c */
 void update_transform_object_on_request(void *object, s32 request_data, s32 request_param, s32 check_param);

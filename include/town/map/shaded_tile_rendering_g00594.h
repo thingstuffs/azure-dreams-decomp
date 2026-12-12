@@ -4,6 +4,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AF9D8, PD:town/engine:800D1548. */
 
 #include "common.h"
+#include "town/map/surface_queries.h"
 #include "engine/effect.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
@@ -11,42 +12,45 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
+/* Scratchpad of render_shaded_map_tiles. The projection instructions
+ * fill the two depths and clip area. The empty-cell pass reuses this
+ * storage with its own edge count and normal. */
 typedef struct S_func_800AED64_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+    s32 base_color;
+    s32 lit_color;
+    s32 edge_x;
+    s32 scan_y;
     u8 pad_10[0x4];
-    s32 unk_14;
-    s32 unk_18;
+    s32 min_x;
+    s32 max_x;
     ScanEdge edges[4];
-    s32 unk_BC;
+    s32 ordering_table_address;
     s32 tile_index;
     u8 pad_C4[0x4];
-    s32 unk_C8;
+    s32 depth;
     u8 pad_CC[0x8];
-    s32 unk_D4;
+    s32 fourth_depth;
     u8 pad_D8[0x4];
-    s32 unk_DC;
+    s32 clip_area;
     MapCellVertex v[4];
     u8 pad_100[0x10];
-    s32 unk_110;
-    s32 unk_114;
-    s32 unk_118;
-    s32 unk_11C;
-    s32 unk_120;
-    s32 unk_124;
-    s32 unk_128;
+    s32 flat_color;
+    s32 step_x;
+    s32 step_y;
+    s32 max_column;
+    s32 max_row;
+    s32 x_shift;
+    s32 y_shift;
     s32 face_height;
     u8 pad_130[0x4];
-    s32 unk_134;
-    s32 unk_138;
+    s32 cell_x;
+    s32 row_base;
     u8 pad_13C[0x8];
-    s32 unk_144;
+    s32 cell_index;
     u8 pad_148[0x4];
-    s32 unk_14C;
+    s32 last_normal;
     u8 pad_150[0x14];
-    s32 unk_164;
+    u8 *packet_limit;
     u16 face_vertex_x;
     u16 face_vertex_y;
     u16 face_uv3;
@@ -54,9 +58,9 @@ typedef struct S_func_800AED64_4 {
     u8 face_flags;
     u16 face_normal;
     u16 face_uv2;
-    u16 unk_174;
-    u16 unk_176;
-    u16 unk_178;
+    u16 edge_count;
+    u16 draw_mode;
+    u16 draw_flags;
     u8 pad_17A[0x2];
     s32 tile_flags;
 } S_func_800AED64_4;
@@ -80,36 +84,6 @@ typedef struct MapTilePacketCoords {
     u16 uv3;
 } MapTilePacketCoords;
 
-typedef struct S_func_800AED64_11 {
-    s32 unk_00;
-} S_func_800AED64_11;
-
-typedef struct S_func_800AED64_13 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_14[0x2];
-            u8 unk_16;
-        } at_16;
-        struct {
-            u8 pad_14[0x3];
-            s8 unk_17;
-        } at_17;
-    } unk_14;
-} S_func_800AED64_13;
-
-typedef struct S_func_800AED64_16 {
-    s32 unk_00;
-    s16 unk_04;
-} S_func_800AED64_16;
-
 typedef union { S_func_800AED64_4 *ptr; u32 address; } ScratchAddress;
 
 typedef struct Slot800AF9D8 {
@@ -123,7 +97,12 @@ typedef struct Slot800AF9D8 {
     s32 phase;
 } Slot800AF9D8;
 
-/* (void *)((MapQuadScratch *)scratch)->chain_address in draw_empty_map_cell_quads */
+/* The empty-cell loop biases the scratch base by the edge index first.
+ * The selected edge remains 0x1C bytes beyond that address. */
+typedef struct MapEdgeCursor {
+    u8 pad_00[0x1C];
+    ScanEdge edge;
+} MapEdgeCursor;
 
 typedef struct MapQuadVertex {
     u16 x, y, z, pad;
@@ -139,7 +118,7 @@ typedef struct MapQuadScratch {
     s32 min_x;
     s32 max_x;
     ScanEdge edges[4];
-    s32 chain_address;
+    u32 *chain_tag;
     s32 shade;
     s32 last_shade;
     s32 depth;
@@ -169,7 +148,7 @@ typedef struct MapQuadScratch {
 } MapQuadScratch;
 
 
-extern s8 map_tile_uvs[12];
+extern MapTileTextureCoords map_tile_uvs;
 /* Functions defined in this translation unit. */
 #include "town/map.h"
 

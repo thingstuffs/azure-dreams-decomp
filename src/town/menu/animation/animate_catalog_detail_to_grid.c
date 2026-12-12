@@ -1,38 +1,27 @@
 #include "common.h"
 #include "town/menu/catalog.h"
-#include "records/Rec_func_801237A4_arg0.h"
-#include "shared/object_payload.h"
 #include "town/menu.h"
 #include "town/menu/animation.h"
 
+#include "town/menu/catalog_grid_data.h"
 
-typedef struct S_80125FB8_1 {
-    s32 unk_00;
-} S_80125FB8_1;   /* destination in animate_catalog_detail_to_grid */
-
-
-
+/* Updates town object data according to the current state. */
+/* The display vector halfword at +2, read as master did through a local view. */
 typedef struct S_80125FB8_3 {
     u8 pad_00[0x2];
     u16 unk_02;
-} S_80125FB8_3;   /* object_data in animate_catalog_detail_to_grid */
+} S_80125FB8_3;
 
-
-#include "town/menu/catalog_grid_data.h"
-
-extern void *catalog_display_node_slots[];
-
-/* Updates town object data according to the current state. */
 void animate_catalog_detail_to_grid(CatalogDisplay *state)
 {
     s32 state_index;
     s32 object_index;
     s32 initial_offset;
     s8 *initial_base;
-    s32 *initial_entry;
-    S_80125FB8_1 *object;
+    TownInitialPosition *initial_entry;
+    ItemMenuPart *object;
     S_80125FB8_3 *object_data;
-    s32 initial_data;
+    void *initial_data;
     u16 data_value;
 
     state_index = (s16)(state->transition_frame - 8);
@@ -42,19 +31,19 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
         initial_base = (s8 *)catalog_grid_layout;
         initial_offset = 0;
         do {
-            initial_entry = (s32 *)((u32)initial_offset + (unsigned long)initial_base);
+            initial_entry = (TownInitialPosition *)((u32)initial_offset + (unsigned long)initial_base);
             initial_offset += 8;
             object = catalog_display_node_slots[object_index];
-            initial_data = *initial_entry;
+            initial_data = initial_entry->data;
             object_index += 1;
-            object->unk_00 = initial_data;
+            object->handler = initial_data;
         } while (object_index < 0x1E);
     case 1:
     case 2:
     case 3:
         object_index = 0x1C;
         do {
-            object_data = ((CatalogObjectPayloadView *)(catalog_display_node_slots[object_index]))->aux;
+            object_data = (S_80125FB8_3 *)catalog_display_node_slots[object_index]->vector;
             data_value = object_data->unk_02;
             object_index += 1;
             object_data->unk_02 = (u16)(data_value - 0x100);
@@ -68,7 +57,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     case 7:
         object_index = 0x1C;
         do {
-            object_data = ((CatalogObjectPayloadView *)(catalog_display_node_slots[object_index]))->aux;
+            object_data = (S_80125FB8_3 *)catalog_display_node_slots[object_index]->vector;
             data_value = object_data->unk_02;
             object_index += 1;
             object_data->unk_02 = (u16)(data_value - 0x100);

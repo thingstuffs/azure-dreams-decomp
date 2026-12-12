@@ -8,34 +8,29 @@
 #include "town/scene/entry_output.h"
 #include "town/scene/indexed_values_data.h"
 
-typedef struct S_8001A86C_0 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} S_8001A86C_0;
+#include "town/scene/home_value_records.h"
+#include "town/scene/motion.h"
 
-extern void fill_records_from_selection_kinds(void *, void *);
-extern s32 func_8001E670(s32);
-extern u8 home_entry_list_kind_entries;
-extern u8 D_80017AE8;
-extern u8 D_80017AF4;
-extern u8 D_80017B00;
-extern u8 D_80017B0C;
-extern u8 D_80017B18;
-extern u8 town_selected_entry_output;
-extern u8 home_selected_record_kind_entries;
-extern u8 home_selected_record_output[];
-extern M2C_UNK D_80017B24;
-extern u8 home_four_record_output;
-extern u8 town_callback_output;
-extern u8 home_three_record_output;
+extern TownSpawnOffset *home_entry_list_kind_entries[3];
+extern TownSpawnOffset *D_80017AE8[3];
+extern TownSpawnOffset *D_80017AF4[3];
+extern TownSpawnOffset *D_80017B00[3];
+extern TownSpawnOffset *D_80017B0C[3];
+extern TownSpawnOffset *D_80017B18[3];
+extern TownSpawnOffset *D_80017B24[3];
+extern TownSpawnOffset *home_selected_record_kind_entries[3];
 
-/* Shared import declarations; data casts preserve each measured view. */
-extern void copy_callback_value_to_destination(void *, void *);
+/* The last record in each array carries the end flag. */
+extern TownSpawnEntry town_selected_entry_output[13];
+extern TownSpawnEntry home_selected_record_output[4];
+extern TownSpawnEntry home_four_record_output[5];
+extern TownSpawnEntry town_callback_output[3];
+extern TownSpawnEntry home_three_record_output[4];
 
 /* Functions defined in this translation unit. */
 #include "town/scene.h"
-s32 *build_four_record_value_block(void);
-s32 *build_two_record_value_block(void);
-s32 *build_three_record_value_block(void);
+TownSpawnEntry *build_four_record_value_block(void);
+TownSpawnEntry *build_two_record_value_block(void);
+TownSpawnEntry *build_three_record_value_block(void);
 
 #endif

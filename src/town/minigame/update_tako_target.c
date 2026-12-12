@@ -12,7 +12,6 @@
 
 extern u8 tako_minigame_sprites[16];
 
-
 /* Updates entity animation, vertical motion, particles, and timed removal. */
 void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     TakoMinigameState *cell = entity->parent;
@@ -67,10 +66,12 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     case 1:
         if (cell->flags & 1) {
             TakoProjectileBody effect;
-            u8 *effect_entry = tako_target_timing_table + cell->table_y * 400 + cell->table_x * 40 + (entity->column_index * 12 + 4);
-            effect.timer = *(u16 *)(effect_entry + 8);
-            effect.velocity_x = *(s32 *)(effect_entry + 0);
-            effect.acceleration_x = *(s32 *)(effect_entry + 4);
+            TakoRoundTiming *round = &tako_target_timing_table[cell->table_y][cell->table_x];
+            TakoThrowTiming *effect_entry = &round->throws[entity->column_index];
+
+            effect.timer = effect_entry->timer;
+            effect.velocity_x = effect_entry->velocity_x;
+            effect.acceleration_x = effect_entry->acceleration_x;
             effect.phase = 0;
             effect.flags = 0;
             effect.target = entity;
@@ -120,7 +121,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         s32 timer_left = entity->timer - 1;
         entity->timer = timer_left;
         if ((s16)timer_left <= 0) {
-            unlink_scene_list_node((u8 *)entity + 4);
+            unlink_scene_list_node(&entity->scene);
             (NODE_HEADER(entity))->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

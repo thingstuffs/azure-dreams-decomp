@@ -4,14 +4,12 @@
 
 #include "town/scene.h"
 
-typedef struct S_80480444_0 {
-    u8 pad_00[0x20];
-    s32 unk_20;
-    s32 unk_24;
-} S_80480444_0;   /* D_80019540 in read_registered_entry_pair */
+#include "town/scene/active_object_records_g00710.h"
 
-/* Save the referenced object's unk_24 in D_80019544 and return its unk_20. */
+/* Save the shop result at +24 and return the ID at +20. */
 s32 read_registered_entry_pair(void) {
-    D_80019544 = ((S_80480444_0 *)scene_registered_entry_handle)->unk_24;
-    return ((S_80480444_0 *)scene_registered_entry_handle)->unk_20;
+    TownShopHandle *handle = (TownShopHandle *)scene_registered_entry_handle;
+
+    D_80019544 = handle->unk_24;
+    return handle->unk_20;
 }

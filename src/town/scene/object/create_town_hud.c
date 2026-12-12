@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "town/scene.h"
+#include "town/paired_indicators.h"
 #include "town/scene/object.h"
 #include "town/data.h"
 #define AZ_FOREIGN_LOCAL_FUNC_8023FA58
@@ -23,6 +24,7 @@ void create_town_hud(void) {
     ObjectNodeHeader *controller;
     SlotMachineBody *parent;
     s8 *slot;
+    SlotGaugeBody *gauge;
     SlotReelBody *reel;
     ObjectPosition *position;
     s32 i;
@@ -50,7 +52,7 @@ void create_town_hud(void) {
     i = 2;
     do {
         object = func_800373DC(2);
-        *(void **)(slot + 0x4C) = object;
+        *(ObjectNodeHeader **)(slot + 0x4C) = object;
         if (object != NULL) {
             object->update_callback = child_handler;
             reel = NODE_BODY(object);
@@ -74,7 +76,8 @@ void create_town_hud(void) {
             union { s8 *v; } state = { *(s8 **)((s8 *)object + 0xC) };
 
             object->update_callback = D_8052DE94;
-            *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
+            gauge = NODE_BODY(object);
+            gauge->machine = parent;
             *(s16 *)(state.v + 0x1C) = 0x1000;
             *(s16 *)(state.v + 0x1E) = 0x1000;
             *(s16 *)(state.v + 0x20) = 0x1000;
@@ -93,8 +96,8 @@ void create_town_hud(void) {
             position->x.v = 0x04400000;
             position->y.v = 0x02C00000;
             position->z.v = 0;
-            *(u8 **)((s8 *)object + 0x70) = common_value;
-            func_8023FA58((s8 *)object + 0x28,
+            gauge->mode_data = common_value;
+            func_8023FA58(gauge->mode_record,
                           object->position, D_80530184, position);
         }
     }
@@ -103,24 +106,24 @@ void create_town_hud(void) {
         object = func_800373DC(0x100);
         if (object != NULL) {
             func_8003BC18(object, D_8052E1E0);
-            *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
+            ((PairedIndicators *)(object + 1))->owner = (IndicatorOwner *)parent;
             object->update_callback = D_8052DF68;
-            *(s16 *)((s8 *)object + 0x42) = (s16)i;
+            ((PairedIndicators *)(object + 1))->kind = (s16)i;
             object = NODE_BODY(object);
             switch (i) {
             case 0:
                 case_value = 1;
-                *(s16 *)((s8 *)object + 0x20) = (s16)case_value;
+                ((PairedIndicators *)object)->threshold = (s16)case_value;
                 break;
             case 1:
             case 2:
                 case_value = 2;
-                *(s16 *)((s8 *)object + 0x20) = (s16)case_value;
+                ((PairedIndicators *)object)->threshold = (s16)case_value;
                 break;
             case 3:
             case 4:
                 case_value = 3;
-                *(s16 *)((s8 *)object + 0x20) = (s16)case_value;
+                ((PairedIndicators *)object)->threshold = (s16)case_value;
                 break;
             default:
                 break;

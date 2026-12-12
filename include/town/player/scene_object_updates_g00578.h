@@ -34,16 +34,6 @@ typedef struct {
 /* The bicycle dispatcher passes the same Town body in its first two slots, followed by the node position and sprite. */
 typedef void (*EntityCallback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-/* start_bicycle_at_view_reference initializes the node's ObjectPosition slot
- * from view_reference_entity and clears its three motion increments. */
-
-typedef struct S_800A6994_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    u8 pad_14[0x24];
-    u16 unk_38;
-} S_800A6994_0;
-
 #include "engine/object.h"
 extern s8 D_800A6684[];
 extern s32 bike_default_position[];
@@ -60,9 +50,6 @@ extern void create_colored_scaled_effect(IntVector3 *position);
 extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"
-
-
-extern u8 D_800A5638[];
 
 extern void set_flagged_entry_values(u32 *record_lists, s32 value);
 extern s32 bike_saved_position[];

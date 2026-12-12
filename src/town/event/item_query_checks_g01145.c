@@ -5,6 +5,7 @@
 #include "town/player/record.h"
 #include "town/event/item_query_checks_g01145.h"
 #include "shared/object_node.h"
+#include "town/scene/collision.h"
 #include "shared/game_state.h"
 #include "town/event.h"
 #include "town/person/object.h"
@@ -121,14 +122,14 @@ s32 filter_entry_by_kind(s32 unused, u8 *entry) {
 }
 
 /* Returns the table entry for a group and record, with a special-case override. */
-s32 get_group_record_table_entry(s32 group_id, void *record) {
+u8 *get_group_record_table_entry(s32 group_id, void *record) {
     DungeonItemEntry *item = record;
     s32 table_index;
-    register s32 **table_slot;
-    s32 **tables;
+    u8 ***table_slot;
+    u8 ***tables;
     s32 row_index;
     s32 column;
-    s32 result;
+    u8 *result;
 
     table_index = find_sentinel_table_value_index(group_id);
     if ((table_index != -1) && (filter_entry_by_kind(group_id, record) != 0)) {
@@ -138,7 +139,7 @@ s32 get_group_record_table_entry(s32 group_id, void *record) {
                     u8 *special_result;
 
                     special_result = &takoyaki_item_response;
-                    return (s32)special_result;
+                    return special_result;
                 }
                 return 0;
             } else {
@@ -149,7 +150,7 @@ s32 get_group_record_table_entry(s32 group_id, void *record) {
         }
         row_index = classify_item_check_result(table_index);
         tables = item_query_group_response_tables;
-        table_slot = (s32 **)((table_index * 4) + (u8 *)tables);
+        table_slot = table_index + tables;
         result = (table_slot[0] + (row_index * 4))[column];
         return result;
     }
@@ -212,38 +213,41 @@ void *find_unflagged_node_by_key(s32 target_key)
 void delete_carry_item_and_retry_sound(void) {
     TownPlayerRecord *state_base;
     ObjectNodeHeader *node;
+    TownObjectRecord *carried;
 
     state_base = &scene_object_payload_alias;
     node = NODE_HEADER(state_base);
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
-        (state_base->carried_object != NULL) &&
-        (((S_800A9D00_2 *)state_base->carried_object)->unk_4C == 0xD04)) {
+        ((carried = state_base->carried_object) != NULL) &&
+        (*(u16 *)&carried->item_subtype == 0xD04)) {
         retry_sound_sequence_when_ready();
     }
     plt_carry_item_del_ext();
 }
 
 /* Selects a response for the source and target, storing any associated text. */
-void *select_response_text(void *source, void *target) {
+void *select_response_text(struct SceneCollider *source, TownObjectRecord *target) {
+    TownObjectRecord *person = (TownObjectRecord *)source;
     s32 response_kind;
-    void *data_base;
+    void *update;
 
     if ((source != 0) && (target != 0)) {
-        if (((*((u8 *)target + 0x14) == 4) ||
-             (*((u8 *)target + 0x4D) != 0)) &&
-            ((data_base = NODE_HEADER(source)->update_callback,
-              (data_base == update_object_position_or_cleanup)) ||
-             (data_base == update_object_motion_and_flags) ||
-             ((data_base == finalize_transform_object_or_callback) &&
-              (*(s32 *)((u8 *)source + 0x60) != 0)))) {
-            response_kind = *(s32 *)((u8 *)source + 0x60);
+        if ((((u8)target->scene_mode == 4) ||
+             (target->item_kind != 0)) &&
+            ((update = NODE_HEADER(source)->update_callback,
+              (update == update_object_position_or_cleanup)) ||
+             (update == update_object_motion_and_flags) ||
+             ((update == finalize_transform_object_or_callback) &&
+              (person->slot != 0)))) {
+            response_kind = person->slot;
             if (response_kind == 4) {
                 return D_8006C9E4;
             }
             if (response_kind == 5) {
-                void *text5;
-                if (*(u16 *)((u8 *)target + 0x4C) == 0xB05) {
+                u8 *text5;
+                void *data_base;
+                if (*(u16 *)&target->item_subtype == 0xB05) {
                     data_base = (void *)0x80100000;
                     text5 = D_8006C8F7;
                 } else {
@@ -252,8 +256,8 @@ void *select_response_text(void *source, void *target) {
                 }
                 *(void **)((u8 *)data_base + 0xE38) = text5;
             } else {
-                void *text_call;
-                text_call = get_group_record_table_entry(response_kind, (u8 *)target + 0x4C);
+                u8 *text_call;
+                text_call = get_group_record_table_entry(response_kind, &target->item_subtype);
                 D_80100E38[0] = text_call;
                 if (text_call == 0) {
                     return 0;

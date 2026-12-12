@@ -7,21 +7,19 @@
 /* Runs the current town cell's callback, or installs shared buffer pointers when the callback is absent. */
 void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
 {
-    void *ptr;
-    s32 callbackIndex;
+    Rec_D_80016000 *context = town_scene_root;
+    s32 index = context->entry_index;
+    CallbackEntry *entries = (CallbackEntry *)context->event_data;
+    Callback callback;
 
-    ptr = town_scene_root;
+    entries += index;
+    callback = entries->callback;
 
-    callbackIndex = ((Rec_D_80016000 *)ptr)->entry_index;
-    ptr = ((Rec_D_80016000 *)ptr)->event_data;
-    ptr = (u8 *)ptr + callbackIndex * sizeof(CallbackEntry);
-    ptr = *(void **)ptr;
-
-    if (ptr == 0) {
+    if (callback == 0) {
         set_shared_buffer_pointers(value0, value1);
         return;
     }
-    ((Callback)ptr)();
+    callback();
 }
 
 void set_shared_buffer_pointers(s32 unused0, s32 unused1) {

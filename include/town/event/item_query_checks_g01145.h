@@ -34,14 +34,6 @@ typedef struct S_80081498 {
     u16 field_1E;             /* 0x1E */
 } S_80081498;
 
-
-
-/* base in delete_carry_item_and_retry_sound */
-typedef struct S_800A9D00_2 {
-    u8 pad_00[0x4C];
-    u16 unk_4C;
-} S_800A9D00_2;
-
 struct DungeonItemEntry;
 
 extern s16 town_query_group_ids[];
@@ -50,7 +42,7 @@ extern s16 item_query_group_resident_flags[];
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
 extern u8 takoyaki_item_response;
-extern s32 *item_query_group_response_tables[];
+extern u8 **item_query_group_response_tables[];
 extern struct {
     S_80081498 *head;
     int pad[2];

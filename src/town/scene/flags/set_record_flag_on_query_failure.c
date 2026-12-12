@@ -3,9 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-typedef struct S_80017158_0 {
-    s32 unk_00;
-} S_80017158_0;   /* arg0 in set_record_flag_on_query_failure; pointer addresses record offset 0x1C */
+#include "town/scene/object.h"
 
 /* Set the record flag 0x8000 when the query returns zero and return the query result. */
 s32 set_record_flag_on_query_failure(TownObjectSet *record_field, s32 query_value) {
@@ -13,8 +11,7 @@ s32 set_record_flag_on_query_failure(TownObjectSet *record_field, s32 query_valu
 
     query_result = process_checked_entry(record_field, query_value);
     if (query_result == 0) {
-        ((S_80017158_0 *)((u8 *)record_field - 0x1C))->unk_00 = (s32) (((S_80017158_0 *)((u8 *)record_field
-            - 0x1C))->unk_00 | 0x8000);
+        record_field[-1].flags |= 0x8000;
     }
     return query_result;
 }

@@ -1,11 +1,10 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
-
 
 /* Updates motion and brightness, processes the visual, and marks flagged objects. */
 void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
@@ -25,7 +24,9 @@ void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFr
     }
     func_8003EA54(visual);
     if (visual->flags & 0x6000) {
-        (*(u16 *)((u8 *)object + -2)) = (u16) (((ObjectStatusPrefix16 *)object)[-1].flags | 0x8000);
+        u16 *flags = &NODE_HEADER(object)->flags;
+
+        *flags |= 0x8000;
         scene_object_flags |= 0x8000;
     }
 }

@@ -22,37 +22,21 @@
 #include "town/player.h"
 #include "town/player/state.h"
 
-   /* root in update_collection_cutscene_step */
-
-
-
-   /* work in update_collection_cutscene_step */
-
-typedef struct S_8002191C_5 {
-    u8 pad_00[0x68];
-    s16 unk_68;
-} S_8002191C_5;   /* part in update_collection_cutscene_step */
-
-   /* node in update_collection_cutscene_step */
-
-
-
-
-
 extern void return_zero_variadic(void *, s32);
 
-/* Town cutscene step machine: the 0x36 stage byte selects this frame's work -- seed the camera motion, run each animation phase in turn, and once past stage 4 clamp the camera to its limits. */
+/* The stage at +0x36 selects camera setup, animation and final camera clamping. */
 void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
     TownTextSpriteInit draw;
     CollectionLineVector pos[2];
     s32 color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
-    u8 *work;
+    ObjectPosition *work;
+    s16 *scores;
     ObjectNodeHeader *root = scene->owner;
     ObjectPosition *compare = root->position;
-    S_8002191C_5 *part = NODE_BODY(root);
-    s16 mode = scene->state.s;
+    TownCollectionActor *part = NODE_BODY(root);
+    s16 mode = scene->state;
     u16 value;
     u16 flags;
     s32 i;
@@ -69,7 +53,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->saved_x.u = (motion->x).w.i;
         t6 = motion->y.w.i;
         scene->timer_or_angle.u = 4;
-        scene->state.s = 1;
+        scene->state = 1;
         scene->saved_y.u = t6;
         motion->velocity_z.v = 0xFFE00000;
         motion->velocity_y.v = 0;
@@ -92,7 +76,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         scene->timer_or_angle.u = 0x10;
-        scene->state.s = 2;
+        scene->state = 2;
         motion = &view_reference_entity;
         motion->velocity_x.v =
             ((0x420 - scene->saved_x.s) << 16) /
@@ -127,7 +111,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        scene->state.s = 3;
+        scene->state = 3;
         break;
     }
 
@@ -137,8 +121,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         s32 m1;
         ObjectPosition *motion;
 
-        work = ((u8 *)(&view_reference_entity));
-        motion = (ObjectPosition *)work;
+        work = &view_reference_entity;
+        motion = work;
         if (motion->y.v <= lim) {
             motion->y.v += (0x04500000 - motion->y.v) >> 1;
         }
@@ -156,14 +140,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         tw_sd_sq_ld_call(0x24, 0x200);
-        scene->state.s = 4;
+        scene->state = 4;
         create_eight_linked_scene_sprites(scene);
         initialize_scene_action_record(global, work, &reference_tile_object);
         break;
 
     case 4:
-        if (part->unk_68 == 7) {
-            scene->state.s = 5;
+        if (part->state == 7) {
+            scene->state = 5;
         }
         break;
 
@@ -180,7 +164,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (service_script_controller() != 0) {
             break;
         }
-        if (part->unk_68 != 8) {
+        if (part->state != 8) {
             break;
         }
         global->facing = 0x800;
@@ -191,7 +175,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->saved_y.u = motion->y.w.i;
         scene->angle.u = 0;
         scene->flags &= 0x7FFF;
-        scene->state.s = 6;
+        scene->state = 6;
         break;
     }
 
@@ -232,13 +216,13 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             color[0] = 0x202020;
             pos[1].y = scene->saved_y.u - t / 24;
         }
-        if (part->unk_68 == 9) {
+        if (part->state == 9) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_action_handler_table);
             create_paired_vector_color_effect(D_80022454, pos, color, scene);
             scene->timer_or_angle.u = 0x200;
             scene->angle_step.u = 0;
-            scene->state.s = 7;
+            scene->state = 7;
             scene->flags &= 0x7FFF;
         } else {
             create_paired_vector_color_effect(D_8002241C, pos, color, scene);
@@ -273,36 +257,35 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->timer_or_angle.u =
             (scene->timer_or_angle.u + scene->angle_step.u + 0x1000) & 0xFFF;
         create_rotating_layered_line_cage(scene);
-        if (part->unk_68 != 0xA) {
+        if (part->state != 0xA) {
             break;
         }
         initialize_town_context_action();
         global->action_callback = update_actor_interaction_actions;
-        draw.x = scene->round_index.s * 0x10 + 0x64;
+        draw.x = scene->round_index * 0x10 + 0x64;
         draw.y = 0xB6;
         draw.blend_mode = 3;
         draw.color = 0x808080;
         draw.clut = 0x7C80;
         draw.flags &= 0xFFFE;
-        draw.text = &snowball_round_score_text[scene->round_index.s];
-        draw.value_source = &snowball_round_scores[scene->round_index.s];
+        draw.text = &snowball_round_score_text[scene->round_index];
+        draw.value_source = &snowball_round_scores[scene->round_index];
         draw.state = 0;
         draw.delay = 0;
         draw.owner = scene;
         create_text_sprite_object(tick_scene_value_text, &draw);
-        scene->state.s = 8;
+        scene->state = 8;
         break;
     }
 
     case 8:
         i = 7;
-        global = (TownPlayerRecord *)snowball_round_scores;
-        work = (u8 *)scene + 0x1C;
+        scores = snowball_round_scores;
         do {
-            void *node = ((ObjectPosition *)work)->z.v;
+            ObjectNodeHeader *node = scene->targets[i];
             SnowballTargetBody *target = NODE_BODY(node);
             u16 node_flags = target->flags;
-            ObjectPosition *node_pos = ((ObjectPayloadView *)node)->unk_08;
+            ObjectPosition *node_pos = node->position;
 
             if ((node_flags & 3) == 0) {
                 s32 delta0;
@@ -312,8 +295,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
                 delta1 = abs(node_pos->y.w.i - compare->y.w.i);
                 if (delta0 + delta1 < 0x20) {
                     target->flags = node_flags | 1;
-                    ((s16 *)global)[scene->round_index.s]++;
-                    if (((s16 *)global)[scene->round_index.s] < 7) {
+                    scores[scene->round_index]++;
+                    if (scores[scene->round_index] < 7) {
                         SD_Call(0x702);
                     } else {
                         SD_Call(0x703);
@@ -321,11 +304,10 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
                 }
             }
             i--;
-            work -= 4;
         } while (i >= 0);
-        if (part->unk_68 == 0xB) {
+        if (part->state == 0xB) {
             scene->timer_or_angle.u = 0x1E;
-            scene->state.s = 9;
+            scene->state = 9;
         }
         break;
 
@@ -333,7 +315,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         value = scene->timer_or_angle.u - 1;
         scene->timer_or_angle.u = value;
         if ((s16)value <= 0) {
-            scene->state.s = 0xA;
+            scene->state = 0xA;
         }
         break;
 
@@ -344,15 +326,15 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         scene->flags = flags & 0xFFFD;
         initialize_town_context_action();
-        value = scene->round_index.u + 1;
-        scene->round_index.u = value;
+        value = scene->round_index + 1;
+        scene->round_index = value;
         if ((s16)value == 8) {
             SD_Call(0xB1);
             scene->timer_or_angle.u = 0x78;
-            scene->state.s = 0xFF;
+            scene->state = 0xFF;
         } else {
             create_eight_linked_scene_sprites(scene);
-            scene->state.s = 4;
+            scene->state = 4;
         }
         break;
 
@@ -362,7 +344,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if ((s16)value <= 0) {
             tw_sd_sq_ld_call(0x20, 0x200);
             scene->flags |= TOWN_COLLECTION_FINISHED;
-            scene->state.u++;
+            scene->state++;
         }
         break;
 
@@ -374,7 +356,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     }
 
-    if (scene->state.s >= 4) {
+    if (scene->state >= 4) {
         s32 *motion = (s32 *)((u8 *)(&view_reference_entity));
 
         if (motion[0] <= 0x03CFFFFF) {

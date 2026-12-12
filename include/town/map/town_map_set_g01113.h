@@ -23,7 +23,7 @@ struct Source;
 extern void *find_free_pool_record(void);
 extern void clear_word(s32 *value);
 #include "engine/scene.h"
-extern void unlink_active_node(s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "engine/node.h"
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
 void unlink_node_if_registered(void *block_data);
 extern u8 town_map_tag;
@@ -37,10 +37,10 @@ extern TownMapUpdate D_800CFC44[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 void init_unit_scale_record(struct Rec_D_80081FDC *, s32);
-extern u8 town_map_status[];
+extern u8 town_map_status;
 
 /* Functions defined in this translation unit. */
-s32 town_map_set(s32 value_7c, s32 value_78);
+s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
 void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, struct ObjectNodeHeader *object, struct Rec_D_80081FDC *context);

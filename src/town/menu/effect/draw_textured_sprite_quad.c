@@ -10,7 +10,6 @@
 
    /* root in draw_textured_sprite_quad */
 
-
 typedef struct S_800A17CC_2 {
     u8 pad_00[0x12];
     u8 unk_12;
@@ -24,8 +23,6 @@ typedef struct S_800A17CC_2 {
     u16 unk_78;
     s16 unk_7A;
 } S_800A17CC_2;   /* arg0 in draw_textured_sprite_quad */
-
-
 
 /* Projection work at 0x1F800000 for this textured-quad renderer. The
  * four world vertices feed RotTransPers4 and its four packed screen outputs. */
@@ -82,7 +79,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
 
         textured_quad = state->packetCursor;
         quad_packet = textured_quad;
-        state->packetCursor = (u8 *)textured_quad + 0x28;
+        state->packetCursor = textured_quad + 1;
     }
     color |= 0x8080;
     /* Retail fills the four RGB/code bytes with one packed word store. */
@@ -192,7 +189,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
 
     render_state = g_game_work.draw_buffer;
     overlay_quad = render_state->packetCursor;
-    render_state->packetCursor = (u8 *)overlay_quad + 0x18;
+    render_state->packetCursor = overlay_quad + 1;
     overlay_quad->red = sprite->unk_12;
     overlay_quad->green = sprite->unk_12;
     overlay_quad->blue = sprite->unk_12;

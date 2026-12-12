@@ -11,7 +11,7 @@ void update_current_shop_page(struct ShopWindow *list) {
         if (entry_index >= list->entry_count) {
             break;
         }
-        set_shop_slot_colors((struct TownObject *)list, entry_index);
+        set_shop_slot_colors(list, entry_index);
     }
 
     for (; slot < 5; slot++) {

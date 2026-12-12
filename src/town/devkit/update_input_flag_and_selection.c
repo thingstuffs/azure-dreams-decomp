@@ -1,16 +1,9 @@
 #include "common.h"
 #include "town/devkit.h"
+#include "town/devkit/state.h"
 #include "town/devkit/flag_test_imports.h"
 
-
-typedef struct {
-    s32 words[12];
-    s32 flags;
-} State;
-
 extern InputTable devkit_globals_page;
-extern State *devkit_state_slots[3];
-
 
 /* Sets a selected bitmap bit for accepted input, or updates flag 0x40000000 from the status callback. */
 s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 input_c) {
@@ -27,9 +20,9 @@ s32 update_selection_mask_and_status(s32 index, s32 input_a, s32 input_b, s32 in
         return func_80701060(word, old_value);
     }
     if (devkit_callback_owner[0]->request(2) != 0) {
-        devkit_state_slots[0]->flags |= 0x40000000;
+        devkit_state_slots[0]->input_flags |= 0x40000000;
     } else {
-        devkit_state_slots[0]->flags &= ~0x40000000;
+        devkit_state_slots[0]->input_flags &= ~0x40000000;
     }
     return index;
 }

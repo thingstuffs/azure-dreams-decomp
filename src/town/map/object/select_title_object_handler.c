@@ -11,31 +11,22 @@
 #include "town/data.h"
 
 typedef struct {
-    u8 pad0[0x10];
-    s32 *update_callback;
-    u8 pad14[0x0C];
-    s32 *body_callback;
-} TownContext;
-
-typedef struct {
     u8 pad0[0x0C];
     s32 velocity_x;
     s32 velocity_y;
 } TownState;
 
-extern s32 D_800A5638;
-
-extern s32 D_800A5A98;
 extern TownState town_position_reference_state;
 
 /* Pick the title-screen object's next handler and timing from the current scene and progress flags. */
 void select_title_object_handler(MapSecondaryCallbackState *obj)
 {
-    TownContext *context = (TownContext *)&scene_object_list_anchor;
+    ObjectNodeHeader *context = &scene_object_list_anchor;
+    TownPlayerRecord *player = NODE_BODY(context);
 
-    if ((context->update_callback == &D_800A5638) &&
-        ((context->body_callback == &D_800A5A98) ||
-         (context->body_callback == update_object_view_transition))) {
+    if ((context->update_callback == D_800A5638) &&
+        ((player->action_callback == D_800A5A98) ||
+         (player->action_callback == update_object_view_transition))) {
         obj->current_y = 0x80;
         obj->current_z = 0x300;
         obj->select_title = set_fallback_record_handler;

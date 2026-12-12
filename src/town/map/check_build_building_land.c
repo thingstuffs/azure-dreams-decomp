@@ -6,13 +6,6 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 
-typedef struct S_800B83DC_1 {
-    u8 pad_00[0x33A4];
-    u8 unk_33A4;
-    u8 unk_33A5;
-} S_800B83DC_1;   /* pair_c in CheckBuildBuildingLand */
-
-
 /* Implements CheckBuildBuildingLand by checking pair assignments and matching land attributes. */
 s32 CheckBuildBuildingLand(s32 record_key) {
     s32 key;
@@ -24,7 +17,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
-    S_800B83DC_1 *slot_pair;
+    TownBuildingSlotCursor *slot_pair;
     TownBuildingSlotRectangle *entry;
     TownBuildingRecord *match_record;
     TownBuildingRecord *match_records;
@@ -82,11 +75,11 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         match_record = match_records + record_id;
         do {
             slot_index = slot & 0xFF;
-            slot_pair = (S_800B83DC_1 *)(slot_index * 2 + (unsigned long)slots_page);
-            first_id = slot_pair->unk_33A4;
+            slot_pair = (TownBuildingSlotCursor *)(slot_index * 2 + (unsigned long)slots_page);
+            first_id = slot_pair->building_id;
             if (first_id == record_id)
                 return 0;
-            second_id = slot_pair->unk_33A5;
+            second_id = slot_pair->palette;
             if (second_id == record_id)
                 return 0;
             entry = (TownBuildingSlotRectangle *)(slot_index * 8 + (unsigned long)entries);

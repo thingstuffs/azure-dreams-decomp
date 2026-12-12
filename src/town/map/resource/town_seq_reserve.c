@@ -5,9 +5,9 @@
 
 /* town_seq_reserve: reserve the town sequence pair. */
 void town_seq_reserve(s16 sequence_effect, s16 sequence_id) {
-    s16 *reserved_sound;
+    TownPendingSound *reserved_sound;
 
-    reserved_sound = town_pending_sound;
-    reserved_sound[2] = sequence_effect;
-    reserved_sound[3] = sequence_id;
+    reserved_sound = &town_pending_sound;
+    reserved_sound->stream_index = sequence_effect;
+    reserved_sound->sequence_command = sequence_id;
 }

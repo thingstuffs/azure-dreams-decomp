@@ -46,14 +46,14 @@ typedef struct ShopWindow {
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
     /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
     /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */
-    /* 0xD0 */ s32 part_buffer; /* first word of the buffer list the pool fills (released by the creator on failure) */
+    /* 0xD0 */ s32 part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
 extern M2C_UNK shop_window_sprite_commands;
 extern FrameNode shop_cursor_template;
 extern M2C_UNK shop_row_highlight_commands;
 extern s32 D_800B0824[];
-extern void initialize_shop_parts(void *, void *, void *);
+void initialize_shop_parts(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 /* Functions defined in this translation unit. */
 void initialize_shop_window_layout(ShopWindow *ui);

@@ -10,7 +10,6 @@
 #include "shared/dir_step.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/object_payload.h"
 #include "engine/node.h"
 
 /* arg0 in create_reverse_motion_effect */
@@ -40,8 +39,7 @@ typedef struct ReverseMotionSource {
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-
 /* Functions defined in this translation unit. */
-void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
+ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
 
 #endif

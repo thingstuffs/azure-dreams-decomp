@@ -58,7 +58,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             motion->velocity_y.v = motion_source->velocity_y.v;
             state->mode = 0x20;
         }
-        if (root->state.s != 10) {
+        if (root->state != 10) {
             break;
         }
         if (rand() & 1) {
@@ -131,7 +131,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         if ((u8)sprite->color.word < 0x20) {
             sprite->color.word = 0;
         }
-        if (root->state.s != 9) {
+        if (root->state != 9) {
             state->timer--;
             if (state->timer > 0) {
                 break;

@@ -8,10 +8,10 @@
 
 /* Initializes two child entries with data addresses and coordinate offsets. */
 void initialize_storage_menu_parts(StorageMenuObject *owner) {
-    owner->parts[30]->handler = owner->data + 0x48;
+    owner->parts[30]->handler = owner->data + 6;
     owner->parts[30]->position->x = -0x20;
     owner->parts[30]->position->y = -0x18;
-    owner->parts[31]->handler = owner->data + 0x90;
+    owner->parts[31]->handler = owner->data + 12;
     owner->parts[31]->position->x = -0x70;
     owner->parts[31]->position->y = -0x18;
 }
@@ -23,8 +23,8 @@ void load_entity_display_data(StorageMenuObject *object) {
 
     entry_index = 0;
     copy_contiguous_display_blocks(object->data);
-    copy_display_template_blocks(object->data + 0x48);
-    func_800B426C(object->data + 0x90);
+    copy_display_template_blocks(object->data + 6);
+    func_800B426C(object->data + 12);
     upload_three_color_gradient_palette(0x10, &entity_display_gradient_color, &entity_display_gradient_color, &entity_display_gradient_color, 0, 0xA);
     entry_data = storage_menu_command_layouts;
     do {

@@ -6,50 +6,38 @@
 #include "town/scene/record_actions.h"
 #include "town/data.h"
 
-typedef struct TownRecord {
-    u8 pad_00;
-    u8 flags;
-    u8 pad_02[2];
-    u8 value;
-    u8 pad_05[7];
-    s32 kind;
-    u8 pad_10[4];
-} TownRecord;
-
-typedef s32 (*TownIndexFunc)(s32);
-
 s32 apply_stored_value_17974(void);
 
 /* Populate town records and conditionally change the first kind-11 record to kind 10. */
-TownRecord *populate_records_and_normalize_kind(void)
+TownSpawnEntry *populate_records_and_normalize_kind(void)
 {
     s32 index;
-    s32 **source_table = D_80018868;
+    TownSpawnOffset **source_table = D_80018868;
     u8 **value_table = D_80018874;
-    s32 *source;
+    TownSpawnOffset *source;
     u8 *values;
 
     source = source_table[town_scene_root->services->callback_2D4(0)];
     index = 0;
     values = value_table[town_scene_root->services->callback_2D4(index)];
-    if (((((TownRecord *)((s32)(index * sizeof(TownRecord)) + (long)scene_record_list)))->flags & 0xC0) != 0x80) {
+    if (((((TownSpawnEntry *)((s32)(index * sizeof(TownSpawnEntry)) + (long)scene_record_list)))->flags & 0xC0) != 0x80) {
         register s32 next_addr_or_end;
         u8 value_or_flags;
         s32 record_flags;
-        TownRecord *record;
+        TownSpawnEntry *record;
 
         do {
-            s32 *copy_source = source + index;
-            TownRecord *write_record;
+            TownSpawnOffset *copy_source = source + index;
+            TownSpawnEntry *write_record;
 
-            record = (TownRecord *)((u8 *)scene_record_list + (index * sizeof(TownRecord)));
+            record = &scene_record_list[index];
             copy_town_record_pair_fields(record, copy_source);
-            write_record = (TownRecord *)((s32)(index * sizeof(TownRecord)) + (long)scene_record_list);
+            write_record = (TownSpawnEntry *)((s32)(index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
             value_or_flags = values[index];
-            write_record->value = value_or_flags;
+            write_record->facing_index = value_or_flags;
             index++;
-            next_addr_or_end = (s32)(index * sizeof(TownRecord)) + (s32)scene_record_list;
-            value_or_flags = ((TownRecord *)next_addr_or_end)->flags;
+            next_addr_or_end = (s32)(index * sizeof(TownSpawnEntry)) + (s32)scene_record_list;
+            value_or_flags = ((TownSpawnEntry *)next_addr_or_end)->flags;
             next_addr_or_end = 128;
             record_flags = value_or_flags;
             record_flags &= 0xC0;
@@ -60,18 +48,18 @@ TownRecord *populate_records_and_normalize_kind(void)
         s32 end_flags;
 
         for (;;) {
-            TownRecord *record = (TownRecord *)((s32)(scan_index * sizeof(TownRecord)) + (long)scene_record_list);
-            if (record->kind == 11) {
+            TownSpawnEntry *record = (TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
+            if (record->callback_id == 11) {
                 end_flags = 128;
                 if (apply_stored_value_17974() != 0)
                     break;
-                ((TownRecord *)((s32)(scan_index * sizeof(TownRecord)) + (long)scene_record_list))->kind = 10;
+                ((TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list))->callback_id = 10;
                 break;
             } else {
                 end_flags = 128;
             }
             scan_index++;
-            record = (TownRecord *)((s32)(scan_index * sizeof(TownRecord)) + (long)scene_record_list);
+            record = (TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
             if ((record->flags & 0xC0) == end_flags)
                 break;
         }

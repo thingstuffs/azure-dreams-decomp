@@ -14,22 +14,16 @@ typedef struct TownState {
     s32 flags;
 } TownState;
 
-/* extern */
-typedef struct S_800B3C74_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_800B3C74_0;
-
-typedef struct S_800B3C74_1 {
-    u8 pad_00[0x5C];
-    s32 * unk_5C;
-} S_800B3C74_1;
-
+/* The slot loop advances its cursor from menu + 8, twelve bytes
+ * behind the current choice_ticks element. */
+typedef struct StorageChoiceCounter {
+    u8 pad_00[12];
+    s32 ticks;
+} StorageChoiceCounter;
 
 /* Functions defined in this translation unit. */
 union SpriteColor;
 void move_color_channels_toward_neutral(union SpriteColor *channels);
 #include "town/shop.h"
-void fade_choice_slot_colors(void *state);
 
 #endif

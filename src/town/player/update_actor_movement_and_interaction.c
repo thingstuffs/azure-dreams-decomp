@@ -33,18 +33,13 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 
 extern s32 town_interaction_pending[];
 
-
-typedef struct S_800927EC_5 {
-    u8 pad_00[0x50];
-    s32 unk_50;
-} S_800927EC_5;   /* ((TownObjectRecord *)arg0)->unk_2C in update_actor_movement_and_interaction */
-
 /* Update the actor and dispatch town movement and interaction input. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *context) {
     GameWork *input = &g_game_work;
     s16 ground_height;
     u8 *response_script;
-    s32 target_handler;
+    TownObjectRecord *carried;
+    void *target_handler;
 
     resolve_collision_axis_order(position);
     store_input_angle(actor);
@@ -87,7 +82,8 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             init_motion_action_callback(actor, position, context);
-            target_handler = ((S_800927EC_5 *)(actor->carried_object))->unk_50;
+            carried = actor->carried_object;
+            target_handler = carried->state_callback.as_pv;
             if ((target_handler != &update_motion_toward_shared_target) && (target_handler != update_motion_toward_town_target)) {
                 if (target_handler != resolve_owner_position_and_dispatch) {
                     actor->carried_object = NULL;

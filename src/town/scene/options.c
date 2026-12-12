@@ -1,21 +1,11 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "m2c_compat.h"
 #include "shared/town_root.h"
-#include "shared/vector.h"
 #include "town/scene.h"
 #include "town/player.h"
 #include "town/scene/history.h"
 
-
-typedef struct S_806D85A0_1 {
-    u8 pad_00[0x2D0];
-    void * unk_2D0;
-    u8 pad_2D4[0x5D2C];
-    void * unk_6000;
-} S_806D85A0_1;
-
-extern s32 grandpa_house_event_cell_group_slots;
+extern Lookup grandpa_house_event_cell_group_slots[];
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_enabled_event_cells(void) {
@@ -33,9 +23,12 @@ void update_enabled_event_cells(void) {
     u32 initial_y;
     s32 initial_value;
     Rec_D_80016000 *context;
-    S_806D85A0_1 *dispatch_ptr;
-    void *entry_flags;
-    register SignedPair16 *position;
+    void *dispatch_ptr;
+    TownResidentPage *page;
+    TownServiceTable *services;
+    int (*set_cell)();
+    TownStateRecord *entry_flags;
+    register Entry *position;
     void *group_flags;
 
     entry_flags = town_scene_root->town_state;
@@ -49,31 +42,34 @@ void update_enabled_event_cells(void) {
         initial_y = initial_x;
         initial_value = 0;
         dispatch_ptr = (void *)0x80010000;
-        context = dispatch_ptr->unk_6000;
-        dispatch_ptr->unk_6000 = context;
+        page = dispatch_ptr;
+        context = page->scene_root;
+        page->scene_root = context;
         group_index = initial_value;
-        dispatch_ptr = (S_806D85A0_1 *)context->services;
+        dispatch_ptr = context->services;
     } else {
         variant = 0;
         initial_x = 4;
         initial_y = initial_x;
         initial_value = 0;
         dispatch_ptr = (void *)0x80010000;
-        context = dispatch_ptr->unk_6000;
-        dispatch_ptr->unk_6000 = context;
+        page = dispatch_ptr;
+        context = page->scene_root;
+        page->scene_root = context;
         group_index = initial_value;
-        dispatch_ptr = (S_806D85A0_1 *)context->services;
+        dispatch_ptr = context->services;
     }
     count_offset = variant * 8;
-    dispatch_ptr = dispatch_ptr->unk_2D0;
+    services = dispatch_ptr;
+    set_cell = services->callback_2D0;
     group_flags = entry_flags;
-    ((M2C_UNK (*)(M2C_UNK, M2C_UNK, M2C_UNK))dispatch_ptr)(initial_x, initial_y, initial_value);
+    set_cell(initial_x, initial_y, initial_value);
     do {
         entry_index = 0;
-        if ((*(s16 *)((u8 *)(&grandpa_house_event_cell_group_slots) + count_offset)) > 0) {
-            s16 *entry_counts;
+        if (((Lookup *)((u8 *)grandpa_house_event_cell_group_slots + count_offset))->flag > 0) {
+            u8 *entry_counts;
 
-            entry_counts = (s16 *)(D_80018FD0 + 0x10);
+            entry_counts = D_80018FD0 + 0x10;
             do {
                 if (((TownStateRecord *)(group_flags + entry_index))->history[0][0] != 0) {
                     position = get_indexed_vertex_and_trace(group_index, entry_index, variant);
@@ -83,8 +79,8 @@ void update_enabled_event_cells(void) {
                             y_offset = 0;
 y_cell:
                             cell_value = x_offset + y_offset;
-                            cell_x = position->x + x_offset;
-                            cell_y = position->y + y_offset;
+                            cell_x = position->vx + x_offset;
+                            cell_y = position->vy + y_offset;
                             town_scene_root->services->callback_2D0(cell_x,
                                 cell_y, cell_value);
                             y_offset += 1;
@@ -96,7 +92,7 @@ y_cell:
                 } else {
                     break;
                 }
-            } while (entry_index < (*(s16 *)((u8 *)((s8 *)(u32)count_offset) + (s32)entry_counts)));
+            } while (entry_index < ((Lookup *)((s8 *)(u32)count_offset + (s32)entry_counts))->flag);
         }
         count_offset += 0x18;
         group_index += 1;

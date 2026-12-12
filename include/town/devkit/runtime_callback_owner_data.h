@@ -2,6 +2,7 @@
 #define TOWN_DEVKIT_RUNTIME_CALLBACK_OWNER_DATA_H
 
 #include "common.h"
+#include "town/scene/list_setup.h"
 
 /* Callback owner in the 0x80700000-linked town devkit image. */
 typedef struct {
@@ -16,7 +17,7 @@ typedef struct {
 extern DevkitRuntimeCallbacks *devkit_runtime_callback_owner[3];
 
 extern s32 D_807003B0;
-extern u8 devkit_scene_list_rows[16];
+extern TownSceneListRow devkit_scene_list_rows[];
 extern s32 devkit_entry_list_busy_flag[3];
 extern u8 devkit_redraw_assert_format[16];
 extern s32 * devkit_row_key_remap_table_ptr[];

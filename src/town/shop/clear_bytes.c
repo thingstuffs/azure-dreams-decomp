@@ -2,7 +2,7 @@
 #include "town/shop.h"
 
 /* Clears length bytes in the buffer and returns the buffer. */
-s8 *clear_bytes(s8 *buffer, s32 length) {
+u8 *clear_bytes(u8 *buffer, s32 length) {
     s32 index;
 
     index = 0;

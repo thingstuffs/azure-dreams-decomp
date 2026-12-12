@@ -18,7 +18,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
     ObjectNodeHeader *object;
     void *resource_word;
 
-    object = (ObjectNodeHeader *)func_800373DC(0x136);
+    object = func_800373DC(0x136);
     if (object != NULL) {
         object->update_callback = D_8052F210;
         func_8003BC18(object, score_sprite_draw_callback_address);

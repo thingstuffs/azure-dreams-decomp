@@ -3,21 +3,20 @@
 #include "town/scene.h"
 #include "town/scene/list_setup.h"
 
-typedef s32 (*TownCallback3)(void *, void *, s32);
-typedef s32 (*TownCallback1)(s32);
+#include "town/data.h"
 
 typedef struct TownGlobals {
     u8 pad_0000[0x3514];
-    u8 data3514[0x28];
-    u8 data353C[4048];
-    u8 data450C[0xB4];
-    void *table[12];
+    char data3514[0x28];
+    char data353C[4048];
+    TownSceneListRow data450C[9];
+    TownSceneListRow *table[12];
     s32 flag45F0;
     u8 pad45F4[0x10];
-    void *state4604;
+    TownSceneListOwner *state4604;
     u8 pad4608[4];
     s32 *lookup460C;
-    void *callbacks4610;
+    TownOverlayTraceMethods *callbacks4610;
 } TownGlobals;
 
 extern TownGlobals D_town_data_view __asm__("D_00000000");
@@ -26,31 +25,32 @@ extern TownGlobals D_town_flag_load_view __asm__("D_00000000");
 
 /* Runs setup callbacks, chooses the mode-specific record list, and remaps fields until the terminator. */
 void load_record_list_by_mode(s32 table_index, s32 mode) {
-    void *entry_ptr;
+    TownSceneListRow *rows;
     s32 sentinel;
+    u8 *tags;
     s32 i;
-    TownSceneListRow *rec;
     if (D_town_flag_load_view.flag45F0 != 0) {
-        (*(TownCallback3 *)((u8 *)D_town_ptr_view.callbacks4610 + 0x64))(
+        D_town_ptr_view.callbacks4610->print(
             D_town_data_view.data3514, D_town_ptr_view.data353C, 0xE1);
-        (*(TownCallback1 *)((u8 *)D_town_ptr_view.callbacks4610 + 0x70))(1);
+        D_town_ptr_view.callbacks4610->set_mode(1);
     }
     D_town_data_view.flag45F0 = 1;
     shift_index_and_add_offset_b();
     if (mode == 2) {
-        *(void **)((u8 *)D_town_ptr_view.state4604 + 0x10) = D_town_ptr_view.data450C;
+        D_town_ptr_view.state4604->rows = D_town_ptr_view.data450C;
     } else {
-        *(void **)((u8 *)D_town_ptr_view.state4604 + 0x10) = D_town_ptr_view.table[table_index];
+        D_town_ptr_view.state4604->rows = D_town_ptr_view.table[table_index];
     }
-    entry_ptr = *(void **)((u8 *)D_town_ptr_view.state4604 + 0x10);
-    if (*((u8 *)entry_ptr + 1) != 0x80) {
+    rows = D_town_ptr_view.state4604->rows;
+    if (rows->tag != 0x80) {
         sentinel = 0x80;
-        rec = (TownSceneListRow *)((u8 *)entry_ptr + 1);
+        tags = &rows->tag;
         i = 0;
         do {
-            *(s32 *)((u8 *)&rec[i] + 0xB) =
-                D_town_ptr_view.lookup460C[*(s32 *)((u8 *)&rec[i] + 0xB)];
+            TownSceneListRow *row = (TownSceneListRow *)(tags + i * sizeof(*row) - 1);
+            row->key =
+                D_town_ptr_view.lookup460C[row->key];
             i++;
-        } while (rec[i].tag != sentinel);
+        } while (tags[i * sizeof(*rows)] != sentinel);
     }
 }

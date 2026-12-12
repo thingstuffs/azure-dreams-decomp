@@ -2,58 +2,32 @@
 #include "town/shop.h"
 #include "slus/data.h"
 
-typedef struct TownFlagWord {
-    u8 pad00[3];
-    u8 flags;
-} TownFlagWord;
-
-typedef struct TownColorNode {
-    u8 pad00[4];
-    s32 *color;
-} TownColorNode;
-
-typedef struct TownColorBank {
-    u8 pad00[0x24];
-    s32 *end[5];
-    TownColorNode *layer0[5];
-    TownColorNode *layer1[5];
-    TownColorNode *layer2[5];
-} TownColorBank;
-
-typedef struct TownObject {
-    u8 pad00[0x18];
-    s32 palette_index;
-    u8 pad1C[8];
-    TownFlagWord *flag_words;
-    u8 pad28[0xA4];
-    TownColorBank *color_bank;
-} TownObject;
-
+#include "town/shop/shop_window_layout_g00610.h"
 
 /* Set a color slot's layer and end colors from the indexed flags and object palette. */
-void set_shop_slot_colors(TownObject *object, s32 index)
+void set_shop_slot_colors(ShopWindow *object, s32 index)
 {
     s32 slot = index % 5;
-    u8 flags = object->flag_words[index].flags;
+    u8 flags = object->items[index].flags;
 
     if (flags & 0x20) {
-        object->color_bank->layer0[slot]->color[0] = 0x40C020;
-        object->color_bank->layer1[slot]->color[0] = 0x40C020;
-        object->color_bank->layer2[slot]->color[0] = 0x40C020;
-        object->color_bank->end[slot][0] = shop_selected_slot_end_colors[object->palette_index];
+        object->widgets->rows[2][slot]->position->color.word = 0x40C020;
+        object->widgets->rows[3][slot]->position->color.word = 0x40C020;
+        object->widgets->rows[4][slot]->position->color.word = 0x40C020;
+        object->widgets->rows[1][slot]->handler = shop_selected_slot_end_colors[object->price_mode];
         return;
     }
 
     if (flags & 0x80) {
-        object->color_bank->layer0[slot]->color[0] = 0x505050;
-        object->color_bank->layer1[slot]->color[0] = 0x505050;
-        object->color_bank->layer2[slot]->color[0] = 0x505050;
-        object->color_bank->end[slot][0] = 0;
+        object->widgets->rows[2][slot]->position->color.word = 0x505050;
+        object->widgets->rows[3][slot]->position->color.word = 0x505050;
+        object->widgets->rows[4][slot]->position->color.word = 0x505050;
+        object->widgets->rows[1][slot]->handler = 0;
         return;
     }
 
-    object->color_bank->layer0[slot]->color[0] = shared_primitive_color.word;
-    object->color_bank->layer1[slot]->color[0] = shared_primitive_color.word;
-    object->color_bank->layer2[slot]->color[0] = shared_primitive_color.word;
-    object->color_bank->end[slot][0] = 0;
+    object->widgets->rows[2][slot]->position->color.word = shared_primitive_color.word;
+    object->widgets->rows[3][slot]->position->color.word = shared_primitive_color.word;
+    object->widgets->rows[4][slot]->position->color.word = shared_primitive_color.word;
+    object->widgets->rows[1][slot]->handler = 0;
 }

@@ -5,11 +5,9 @@
 #include "town/scene/entry_output.h"
 #include "town/scene.h"
 
-
-
 // Updates the selected entry's value and signals the update when the state is 2.
 s32 store_entry_buffer_in_mode_two(TownObjectSet *set, s32 entryIndex) {
-    s32 *entryValue;
+    TownSpawnEntry *entryValue;
     TownSceneChoice *entriesBase;
 
     if (town_event_state->selection_mode == 2) {

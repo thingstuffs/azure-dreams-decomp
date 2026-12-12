@@ -45,7 +45,7 @@ typedef struct TownMapVariantRecord {
 typedef struct TownBuildingRecord {
     u8 tile_entry;
     u8 tile_entry_enabled;
-    u8 unk_02;
+    u8 type_flags;
     u8 kind;
     u8 slot_width;
     u8 slot_height;
@@ -55,6 +55,21 @@ typedef struct TownBuildingRecord {
     s16 marked;
     TownRectangle position_entry;
 } TownBuildingRecord;
+
+/* initialize_town_resource_context publishes this directory at root +0x30.
+ * The scene flags select bank 0 or 1 and a 32-byte row in that bank. */
+typedef struct TownSceneBanks {
+    TownBuildingRecord *buildings;
+    TownMapVariantRecord *variants;
+} TownSceneBanks;
+
+/* Two scans add the slot offset to the game page before accessing
+ * the pair at +0x33A4. Each step advances this address by two bytes. */
+typedef struct TownBuildingSlotCursor {
+    u8 pad_00[0x33A4];
+    u8 building_id;
+    u8 palette;
+} TownBuildingSlotCursor;
 
 /* The 34 eight-byte slots end where town_map_variants begins. */
 typedef struct TownBuildingSlotRectangle {

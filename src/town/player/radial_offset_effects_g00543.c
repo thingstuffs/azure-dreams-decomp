@@ -10,7 +10,7 @@
 #include "town/person/offset_effect_body.h"
 
 /* Creates an offset effect with randomized motion and initializes its appearance. */
-void *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle) {
+ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle) {
     u32 direction;
     SpriteFrameState *appearance;
     ObjectPosition *motion;
@@ -55,7 +55,7 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
     s32 angle_component;
     s32 y;
     u16 initial_y;
-    ObjectPayloadView *object;
+    ObjectNodeHeader *object;
 
     if (count != 0) {
         angle_step = 0x1000 / count;
@@ -87,7 +87,7 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
                 if (angle_component < 0) {
                     angle_component = -angle_component;
                 }
-                ((ObjectPosition *)object->unk_08)->velocity_z.v = -angle_component;
+                object->position->velocity_z.v = -angle_component;
             }
             angle += angle_step;
         }

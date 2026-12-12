@@ -1,16 +1,15 @@
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/devkit.h"
 #include "town/devkit/state.h"
 #include "town/devkit/shop_selection_data.h"
 
-extern s32 devkit_globals_page[];
-
 /* Returns the current entry value or fallback address after calling set_entry_bit_flag. */
 s32 read_flag_row_fallback(void) {
+    DevkitShopRow *rows;
     s32 selected_value;
     if (devkit_shop_selection == 0) {
-        selected_value = *(s32 *)((u8 *)devkit_globals_page + (devkit_selected_shop_row << 5) + 0x1E30);
+        rows = (DevkitShopRow *)(devkit_globals_page + 0x1E28);
+        selected_value = rows[devkit_selected_shop_row].entries[1].value;
     } else {
         selected_value = (s32)D_807014C8;
     }

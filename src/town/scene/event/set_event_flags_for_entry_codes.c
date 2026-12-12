@@ -3,12 +3,8 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-typedef struct Func806D835CRoot {
-    u8 pad0[0x38];
-    u8 *entries;
-} Func806D835CRoot;
-
-extern Func806D835CRoot *town_scene_root;
+#include "shared/record_ptrs.h"
+#include "shared/town_root.h"
 
 /* Selects IDs 0x9AF-0x9B6 from two entry codes and returns the match count. */
 s32 set_event_flags_for_entry_codes(void)
@@ -17,7 +13,7 @@ s32 set_event_flags_for_entry_codes(void)
     s32 entry_index;
     s32 entry_code;
     s32 selected_id;
-    u8 *entry_data;
+
     match_count = 2;
     clear_script_flag_bit(F_sbs35_pad04);
     clear_script_flag_bit(F_sbs35_pad05);
@@ -30,9 +26,7 @@ s32 set_event_flags_for_entry_codes(void)
 
     entry_index = 1;
     do {
-        entry_data = town_scene_root->entries;
-        entry_data += entry_index;
-        entry_code = entry_data[0x3608];
+        entry_code = town_scene_root->town_state->entry_codes[entry_index];
         switch (entry_code) {
         case 5:
             selected_id = 0x9AF;

@@ -4,8 +4,6 @@
 #include "town/scene/motion.h"
 #include "town/scene/motion/offset_sample_data.h"
 
-
-
 /*
  * Copies the position with its stored X offset subtracted and returns the minimum indexed query
  * over two D_800CFD58 entries.
@@ -13,8 +11,8 @@
 s16 min_sampled_position_minus_x_offset(ObjectPosition *position) {
     TownPositionQueryScratch record;
 
-    record.x = position->x.v - position->velocity_x.v;
-    record.y = position->y.v;
-    record.z = position->z.v;
-    return min_summed_vector_minus_base(&record.x, &D_800CFD58, 2);
+    record.position.x = position->x.v - position->velocity_x.v;
+    record.position.y = position->y.v;
+    record.position.z = position->z.v;
+    return min_summed_vector_minus_base(&record.position, D_800CFD58, 2);
 }

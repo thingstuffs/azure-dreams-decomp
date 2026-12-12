@@ -29,13 +29,6 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 #include "records/Rec_func_8009B828_arg0.h"
 #include "town/player/action_initializers.h"
 
-
-
-typedef struct S_80092A84_3 {
-    u8 pad_00[0x50];
-    void * unk_50;
-} S_80092A84_3;   /* entity in update_actor_position_and_interaction */
-
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {
     GameWork *input_state;
@@ -44,7 +37,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     s16 position;
     s32 input_flags;
     u8 *response_script;
-    S_80092A84_3 *entity;
+    TownObjectRecord *entity;
     void *handler;
 
     input_state = &g_game_work;
@@ -80,7 +73,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         init_motion_action_callback(actor, body, context);
 
         entity = actor->carried_object;
-        handler = entity->unk_50;
+        handler = entity->state_callback.as_pv;
         if ((handler != &update_motion_toward_shared_target) && (handler != &update_motion_toward_town_target)) {
             if (handler != resolve_owner_position_and_dispatch) {
                 actor->carried_object = 0;

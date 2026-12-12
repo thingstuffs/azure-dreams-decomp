@@ -11,7 +11,7 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
 
     if (tile_key_pair_count < 64) {
         if ((s16)has_tile_coordinate_pair((u16)first_value, (u16)second_value) == 0) {
-            entry = &tile_coordinate_records[0][tile_key_pair_count];
+            entry = &tile_coordinate_records[tile_key_pair_count];
             entry->a = (u8)first_value;
             entry->b = (u8)second_value;
             tile_key_pair_count++;
@@ -24,12 +24,12 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
 s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
         /* The six spilled locals. Declaration order == stack slot order:
        0x10, 0x18, 0x20, 0x28, 0x30, 0x34($sp). */
-    s32 map_base;
+    u16 *map_base;
     u16 reverse_dir;
     u16 fwd_count;
     u16 rev_count;
     s32 fwd_step_offset;
-    u16 *fwd_x_step;
+    s16 *fwd_x_step;
 
     s32 fwd_dir_offset;
     register s32 fwd_check_x;
@@ -55,7 +55,7 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     register u32 fwd_cell_flags;
     register u32 rev_cell_flags;
     s16 rev_x;
-    u8 *x_steps;
+    s16 *x_steps;
     s32 fwd_map_y;
     s32 fwd_dx;
     s32 rev_map_y;
@@ -65,13 +65,13 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     s32 rev_step_offset;
     s32 rev_dy;
     s32 fwd_map_x;
-    s32 fwd_map_base;
-    s32 rev_map_base;
+    u16 *fwd_map_base;
+    u16 *rev_map_base;
     s32 fwd_row_shift;
     s32 rev_row_shift;
     s32 rev_map_x;
     void *y_steps_addr;
-    u16 *rev_y_step;
+    s16 *rev_y_step;
     s32 rev_step_dir;
     grid = &scene_geometry;
     rev_blocked = 0;
@@ -83,13 +83,13 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     step_count = 0;
     one = 1;
     map_base = scene_geometry.map_base;
-    x_steps = (u8 *)((s8 *)dir_step_x);
+    x_steps = dir_step_x;
     rev_count = 0;
     fwd_count = 0;
     reverse_dir = (dir - 2) & 7;
-    fwd_dir_offset = ((dir + 2) & 7) << 1;
-    fwd_step_offset = fwd_dir_offset;
-    fwd_x_step = (u16 *)(x_steps + fwd_dir_offset);
+    fwd_dir_offset = (dir + 2) & 7;
+    fwd_step_offset = fwd_dir_offset << 1;
+    fwd_x_step = x_steps + fwd_dir_offset;
         /*
        * The initial assignment keeps the reverse direction read and shift inside the loop.
        */
@@ -113,22 +113,22 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
             fwd_map_y = (fwd_y << 0x10) >> 0x10;
             fwd_row_shift = grid->x_shift;
             fwd_map_base = map_base;
-            fwd_cell = (u16 *)(fwd_map_base +
-                ((fwd_map_x + (fwd_map_y << fwd_row_shift)) << 1));
+            fwd_cell = &fwd_map_base[fwd_map_x + (fwd_map_y << fwd_row_shift)];
             fwd_cell_flags = *fwd_cell;
             if (fwd_cell_flags & 0x8000) {
                 *fwd_cell = fwd_cell_flags | 0x4000;
                 append_valid_key_pair((u16)fwd_x, (u16)fwd_y, fwd_cell_flags);
                 {
                     u16 *fwd_y_step;
-                    u16 *fwd_x_step_ptr;
+                    s16 *fwd_x_step_ptr;
 
                     fwd_count += 1;
-                    y_steps_addr = ((s8 *)dir_step_x) + 0x10;
-                    fwd_y_step = (fwd_step_offset + y_steps_addr);
+                    /* This load uses the adjacent Y table via the X symbol. */
+                    y_steps_addr = dir_step_x + 8;
+                    fwd_y_step = fwd_step_offset + y_steps_addr;
                     fwd_x_step_ptr = fwd_x_step;
                     fwd_dy = *fwd_y_step;
-                    fwd_dx = *fwd_x_step_ptr;
+                    fwd_dx = (u16)*fwd_x_step_ptr;
                     fwd_y += fwd_dy;
                     fwd_x += fwd_dx;
                 }
@@ -154,8 +154,7 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
             rev_map_y = (rev_y << 0x10) >> 0x10;
             rev_row_shift = grid->x_shift;
             rev_map_base = map_base;
-            rev_cell = (u16 *)(rev_map_base +
-                ((rev_map_x + (rev_map_y << rev_row_shift)) << 1));
+            rev_cell = &rev_map_base[rev_map_x + (rev_map_y << rev_row_shift)];
             rev_cell_flags = *rev_cell;
             if (rev_cell_flags & 0x8000) {
                 *rev_cell = rev_cell_flags | 0x4000;
@@ -167,9 +166,9 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
                     rev_step_dir = reverse_dir;
                     rev_step_offset = rev_step_dir << 1;
                     rev_x_step = (u16 *)(rev_step_offset + (unsigned long)x_steps);
-                    rev_y_step = (u16 *)(rev_step_offset + (unsigned long)dir_step_y);
+                    rev_y_step = dir_step_y + rev_step_dir;
                     rev_dx = *rev_x_step;
-                    rev_dy = *rev_y_step;
+                    rev_dy = (u16)*rev_y_step;
                     rev_x += rev_dx;
                     rev_y += rev_dy;
                 }
@@ -194,35 +193,38 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
     s16 y;
     s16 x;
     s32 tile_x;
+    u16 *cell;
     s32 direction_offset;
     s32 steps_left;
     s16 flagged_count;
     s32 direction_shifted;
-    u16 *x_step;
-    u8 *x_steps;
-    u8 *y_steps = 0;
+    s16 *x_step;
+    s16 *x_steps;
+    s16 *y_steps = 0;
 
     x = start_x;
     y = start_y;
     steps_left = 0xA;
     flagged_count = 0;
     config = &g_game_work.map;
-    tiles = *(u16 **)((Config *)((u8 *)&g_game_work + 476));
+    tiles = config->cells;
     if (start_x < 0 || start_x >= (1 << config->shiftX) || start_y < 0 || start_y >= (1 << config->shiftY)) {
         return 0;
     }
     direction_shifted = direction << 0x10;
-    x_steps = (u8 *)dir_step_x;
+    x_steps = dir_step_x;
     direction_offset = direction_shifted >> 0xF;
-    x_step = (u16 *)(x_steps + direction_offset);
+    x_step = (s16 *)((u8 *)x_steps + direction_offset);
     do {
         tile_x = x;
-        if ((*(u16 *)((u8 *)tiles + ((tile_x + (y << config->shiftX)) << 1)) & 0x8000) &&
+        cell = tiles;
+        cell += tile_x + (y << config->shiftX);
+        if ((*cell & 0x8000) &&
             (flagged_count += 1,
              ((s16)count_flagged_cells_in_opposite_directions(direction_shifted >> 0x10, tile_x, y) >= 2))) {
             break;
         }
-        next_x = x + *x_step;
+        next_x = x + (u16)*x_step;
         x = next_x;
         if (next_x < 0) {
             break;
@@ -230,8 +232,8 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
         if (next_x >= (1 << config->shiftX)) {
             break;
         }
-        y_steps = (u8 *)dir_step_y;
-        next_y = y + *(u16 *)(y_steps + direction_offset);
+        y_steps = dir_step_y;
+        next_y = y + *(u16 *)((u8 *)y_steps + direction_offset);
         y = next_y;
         if (next_y < 0) {
             break;
@@ -250,22 +252,21 @@ void clear_flagged_cells_and_reset_list(void) {
     u16 *cell;
     u16 cellFlags;
     MapGrid *gridDescriptor;
-    u8 *gridBase;
+    u16 *gridBase;
 
     gridDescriptor = &g_game_work.map;
-    coordinateEntry = (u8 *)tile_coordinate_records[0];
+    coordinateEntry = (u8 *)tile_coordinate_records;
     gridBase = gridDescriptor->cells;
-    if (*coordinateEntry != 0) {
+    if (coordinateEntry[0] != 0) {
         do {
-            cell = (u16 *)(gridBase +
-                (coordinateEntry[0] + (coordinateEntry[1] << gridDescriptor->shiftX)) * 2);
+            cell = &gridBase[coordinateEntry[0] + (coordinateEntry[1] << gridDescriptor->shiftX)];
             cellFlags = *cell;
             coordinateEntry += 4;
             *cell = cellFlags & 0xBFFF;
-        } while (*coordinateEntry != 0);
+        } while (coordinateEntry[0] != 0);
     }
     tile_key_pair_count = 0;
-    tile_coordinate_records[0]->a = 0;
+    tile_coordinate_records->a = 0;
 }
 
 /* Clears visited tile flags, then scans from the camera's tile in a direction selected by the view angle. */

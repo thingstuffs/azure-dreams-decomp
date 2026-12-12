@@ -6,15 +6,10 @@
 #include "shared/vector.h"
 #include "town/scene/secondary_probe_samples_data.h"
 
-typedef struct {
-    SurfaceQueryPosition position;
-    s32 pad[3];
-} S_8008ECC0_Vec;
-
 /* Queries the lowest surface at an indexed offset and removes its Y offset, preserving sentinel 0x7FFF. */
 s16 evaluate_summed_position_minus_y_offset(IntVector3 *position, TownProbeSample *offsets, s32 offset_index)
 {
-    S_8008ECC0_Vec query_position;
+    SurfaceQueryScratch query_position;
     TownProbeSample *offset;
     s16 result;
 

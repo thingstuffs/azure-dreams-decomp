@@ -11,15 +11,18 @@ extern u8 D_80021CC0[];
 /* Selects a response buffer by request type, refreshing state for the initial request. */
 u8 *select_response_buffer(s32 context, s32 data, s32 request) {
     u8 *state_page;
+    TownEventState **slots;
+    const s32 state_index = -(0x16B0 / (s32)sizeof(*slots));
     u8 *response;
 
     if (request == 0) {
         state_page = (u8 *)0x80020000;
+        slots = (TownEventState **)state_page;
         set_ending_event_state();
-        if (check_event_value_in_list((*(TownEventState **)(state_page - 0x16B0))->selected_entry) == 0) {
-            (*(TownEventState **)(state_page - 0x16B0))->selected_entry = find_first_enabled_entry_id();
+        if (check_event_value_in_list(slots[state_index]->selected_entry) == 0) {
+            slots[state_index]->selected_entry = find_first_enabled_entry_id();
         }
-        if ((*(TownEventState **)(state_page - 0x16B0))->selected_entry != 0) {
+        if (slots[state_index]->selected_entry != 0) {
             D_8001E958 = 1;
             return D_80021CC0;
         }

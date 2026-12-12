@@ -192,7 +192,7 @@ void clear_flagged_cells_and_reset_list(void);
 void scan_flagged_tiles_from_camera(void);
 
 /* forward_surface_query_with_argument_g01117.c */
-s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out);
+s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
 void update_map_world_extents(void);
 
 /* grid_base.c */
@@ -246,7 +246,8 @@ void track_camera_midpoint(struct TownCameraState *state);
 void blend_camera_toward_midpoint(struct TownCameraState *state);
 
 /* min_summed_vector_minus_base.c */
-s16 min_summed_vector_minus_base(s32 context, void *data, s32 count);
+struct TownProbeSample;
+s16 min_summed_vector_minus_base(IntVector3 *context, struct TownProbeSample *data, s32 count);
 
 /* no_op_building_callback.c */
 void no_op_building_callback(struct GameWork *work, s32 size, s32 limit);
@@ -340,10 +341,10 @@ void start_raised_position_pair(TownObjectRecord *record_data, ObjectPosition *p
 /* shaded_tile_rendering_g00594.c */
 void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 texture_v);
 void render_shaded_map_tiles(void);
-void draw_empty_map_cell_quads(u32 packet_limit);
+void draw_empty_map_cell_quads(u8 *packet_limit);
 
 /* sound_selection_g00648.c */
-void copy_selected_sound_pair(void *output);
+void copy_selected_sound_pair(s16 *output);
 s16 *build_town_sound_selection(s32 unused, s32 index);
 void load_town_sound_selection(void);
 void apply_town_sound_selection(void);
@@ -405,7 +406,7 @@ void create_resource_display_object(s16 resource_index);
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value);
 
 /* town_map_set_g01113.c */
-s32 town_map_set(s32 value_7c, s32 value_78);
+s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
 void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, struct ObjectNodeHeader *object, struct Rec_D_80081FDC *context);

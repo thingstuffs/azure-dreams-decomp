@@ -93,7 +93,7 @@ create_child:
         select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
         draw_state->color.word = 0x00808080;
         child_state->resource = child_data;
-        init_scene_node_mode_1((u8 *)object + 0x24, object->position, tako_target_collision_bounds);
+        init_scene_node_mode_1(&child_state->scene, object->position, tako_target_collision_bounds);
     }
     index--;
     child_slot--;

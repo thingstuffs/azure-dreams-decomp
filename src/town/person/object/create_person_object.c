@@ -9,8 +9,7 @@
 #define NULL 0
 #endif
 
-struct IntVector3;
-extern void *create_town_effect_object(struct ObjectNodeHeader *parent, struct IntVector3 *position, void *update_callback, void *state_callback);
+#include "town/event/state.h"
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person.h"
 #include "engine/node.h"

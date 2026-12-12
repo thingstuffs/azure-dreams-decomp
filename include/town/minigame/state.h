@@ -25,7 +25,7 @@ typedef struct FixedInteractionEffectBody {
 typedef struct State8081FF68 {
     /* 0x00 */ u8 pad_00[0x48];
     /* 0x48 */ void *parent;
-    /* 0x4C */ void *slot[3];
+    /* 0x4C */ struct MinigameReelNode *slot[3];
     /* 0x58 */ s32 work;
     /* 0x5C */ s16 mode;
     /* 0x5E */ s16 timer;
@@ -45,19 +45,13 @@ typedef struct TerminalSceneTextObject {
     /* 0x1C */ u16 flags;
 } TerminalSceneTextObject;
 
-/* Body of a linked line effect retired when its owner reaches phase eight. */
-typedef struct RetiringLineEffectObject {
-    /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ void *linked_object;
-} RetiringLineEffectObject;
-
 /* Body shared by the zero-state text callback and its creator. */
 typedef struct TextEntryObject {
     /* 0x00 */ s16 state;
     /* 0x02 */ u8 pad_02[2];
     /* 0x04 */ char *text;
     /* 0x08 */ s16 *value;
-    /* 0x0C */ void *configuration;
+    /* 0x0C */ struct TakoMinigameState *configuration;
     /* 0x10 */ s32 color;
     /* 0x14 */ s16 x;
     /* 0x16 */ s16 y;
@@ -96,7 +90,8 @@ void retire_text_when_linked_removed(TerminalSceneTextObject *record);
 void retire_tile_when_linked_removed(struct SceneTileObject *record);
 
 /* retire_line_effect_on_linked_phase.c */
-void retire_line_effect_on_linked_phase(RetiringLineEffectObject *record);
+struct TownCollectionLine;
+void retire_line_effect_on_linked_phase(struct TownCollectionLine *record);
 
 /* retire_scene_label_after_completion_flag.c */
 struct TownTextSpriteInit;

@@ -16,7 +16,6 @@ struct SpriteFrameState;
 
 #include "engine/node.h"
 /* extern */
-extern u8 D_800A5638[];
 extern M2C_UNK bicycle_ride_direction_frames;
 
 /* Functions defined in this translation unit. */

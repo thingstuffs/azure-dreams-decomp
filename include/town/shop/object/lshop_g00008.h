@@ -8,15 +8,9 @@
 #include "shared/record_ptrs.h"
 #include "m2c_compat.h"
 
-typedef void (*TownCall3)(void *, void *, s32);
-
-typedef void (*TownCall1)(s32);
-
 typedef void TownFatal1(s32) __attribute__((noreturn));
 
-typedef struct Copy4 {
-    u8 bytes[4];
-} Copy4;
+#include "shared/dungeon_item_entries.h"
 
 extern u8 D_8001605C[];
 

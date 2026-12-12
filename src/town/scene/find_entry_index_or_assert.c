@@ -3,33 +3,29 @@
 #include "common.h"
 #include "town/scene.h"
 
-typedef struct Entry {
-    s16 key;
-    char pad2[2];
-    void *value;
-} Entry;
+#include "town/scene/position_entry.h"
 
 extern char scene_entry_lookup_assert_format[];
 extern char scene_entry_lookup_assert_filename[];
 
 /* Return the index of the matching key, or assert and terminate if absent. */
-s32 find_entry_index_or_assert(Entry *entries, s32 key)
+s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key)
 {
-    Entry *entry;
+    ScenePositionEntry *entry;
     s32 index;
 
     index = 0;
-    if (entries[0].value != 0) {
+    if (entries[0].result != 0) {
         entry = entries;
-        while (entry->value != 0) {
-            if (entry->key == key) {
+        while (entry->result != 0) {
+            if (entry->id == key) {
                 break;
             }
             entry++;
             index++;
         }
 
-        if (entries[index].value != 0) {
+        if (entries[index].result != 0) {
             return index;
         }
     }

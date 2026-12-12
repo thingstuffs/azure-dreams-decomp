@@ -19,7 +19,7 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
 
     switch (state) {
     case 0:
-        if (object->state.s != 0xFF) {
+        if (object->state != 0xFF) {
             break;
         }
         effect->panel.flags &= 0xFFFD;

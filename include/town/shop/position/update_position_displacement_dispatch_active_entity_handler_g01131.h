@@ -11,7 +11,6 @@ struct SpriteFrameState;
 
 #include "common.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_8009EE9C_arg0.h"
 #include "shared/entity_objects.h"
 #include "shared/entity.h"
 #include "records/Rec_D_800CFCB4.h"
@@ -23,36 +22,7 @@ struct SpriteFrameState;
 #define NULL 0
 #endif
 
-typedef struct S_8009EE9C_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s32 unk_14;
-} S_8009EE9C_0;
-
 struct SceneCollider;
-
-/* extern */
-struct TownObjectRecord;
-
-/* extern */
-
-/* extern */
-typedef struct S_8009F4C0_3 {
-    u8 pad_00[0xAC3];
-    u8 unk_AC3;
-} S_8009F4C0_3;
-
-typedef struct S_8009F4C0_4 {
-    u8 pad_00[0x983];
-    u8 unk_983;
-} S_8009F4C0_4;
-
-/* ((arg0->unk_95 * 4) + (u8 *)baseD) in snapshot_entity_slot_and_start_jitter */
-typedef struct S_8009F4C0_5 {
-    u8 pad_00[0xA94];
-    s32 unk_A94;
-} S_8009F4C0_5;
 
 struct PackedTownEntry {
     s32 word0;
@@ -71,18 +41,6 @@ typedef struct S_800423C0_Src S_800423C0_Src;
 
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 
-
-typedef struct S_8009F4C0_1 {
-    u8 pad_00[0x981];
-    s8 unk_981;
-} S_8009F4C0_1;
-
-typedef struct S_8009F4C0_2 {
-    u8 pad_00[0x981];
-    u8 unk_981;
-    u8 pad_982[0x1];
-    u8 unk_983;
-} S_8009F4C0_2;
 
 extern s32 pulsing_item_sync_timer_flag[];
 extern u8 D_8009EE9C[];

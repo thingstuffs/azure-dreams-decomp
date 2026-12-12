@@ -1,19 +1,13 @@
 #include "common.h"
 #include "town/devkit.h"
+#include "town/devkit/state.h"
 #include "town/scene/flags.h"
 #include "town.h"
 #define AZ_FOREIGN_LOCAL_FUNC_80700D84
 #include "town/devkit/flag_test_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80700D84
 
-
-typedef struct {
-    u8 pad[0x30];
-    s32 flags;
-} State;
-
 extern InputTable devkit_globals_page;
-extern State *devkit_state_slots[3];
 
 #define STATE_ROOT devkit_state_slots[0]
 
@@ -27,16 +21,16 @@ s32 record_devkit_input_and_advance_slot(s32 slot) {
         s32 old_value;
 
         value = devkit_globals_page.values[slot];
-        word = &((s32 *)STATE_ROOT)[value / 32];
+        word = &STATE_ROOT->words[value / 32];
         old_value = *word;
         *word = (1 << (value % 32)) | old_value;
         return func_80701060(word, old_value);
     }
 
     if (devkit_callback_owner[0]->request(2) != 0) {
-        STATE_ROOT->flags |= 0x40000000;
+        STATE_ROOT->input_flags |= 0x40000000;
     } else {
-        STATE_ROOT->flags &= ~0x40000000;
+        STATE_ROOT->input_flags &= ~0x40000000;
     }
     if (test_indexed_flag_bit(devkit_slot_reset_flag_id[0]) == 0) {
         callback = devkit_callback_owner[0]->request(2);

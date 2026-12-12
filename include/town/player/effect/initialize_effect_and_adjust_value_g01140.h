@@ -37,23 +37,6 @@ struct IntVector3;
 
 struct EntityRec;
 
-typedef struct {
-    void *callback;
-    u8 pad04[4];
-    u16 mode;
-    u16 timer;
-    u8 pad0C[4];
-    u16 direction;
-} State;
-
-typedef struct {
-    u8 pad00[10];
-    s16 height;
-    s32 x;
-    s32 y;
-    s32 value;
-} Actor;
-
 /* &D_800CFCEF in update_actor_effect_transition */
 
 
@@ -64,7 +47,6 @@ extern s32 effect_init_height_offset[];
 /* extern */
 /* extern */
 /* extern */
-extern s32 D_800A5A98;
 extern s16 town_scene_effect_flips[];
 extern u8 town_position_reference_state[];
 #include "engine/texture.h"
@@ -73,7 +55,7 @@ extern u8 town_position_reference_state[];
 #include "town/map/position.h"
 /* extern */
 extern u8 D_800D0000[];
-extern u8 D_800A5DF8;
+extern void D_800A5DF8(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/resource.h"
 #include "slus.h"
 void spawn_directional_effects(ObjectPosition *, s32);
@@ -84,6 +66,6 @@ extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 extern u8 D_800903FC[];
 extern s32 town_movement_speed;
 
-void update_actor_movement_and_actions(State *state, ObjectPosition *actor);
+void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *actor);
 
 #endif

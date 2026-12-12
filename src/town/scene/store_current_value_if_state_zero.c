@@ -1,19 +1,12 @@
 #include "shared/town_event_state.h"
 #include "common.h"
+#include "town/scene/object.h"
 #include "town/scene.h"
 
-typedef struct S_8001B960_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} S_8001B960_0;   /* obj in store_current_value_if_state_zero */
-
-   /* (index * 0x10) + ((S_8001B960_0 *)obj)->unk_10 in store_current_value_if_state_zero */
-
 /* Store the current handler in the object's table slot unless the global gate is set. */
-s32 store_current_value_if_state_zero(S_8001B960_0 *obj, s32 index) {
+s32 store_current_value_if_state_zero(TownObjectSet *set, s32 index) {
     if (town_event_state->selection_mode == 0) {
-        ((TownEventEntryValueView *)((index * 0x10) + obj->unk_10))->value =
-            build_three_value_block();
+        set->choices[index].value = build_three_value_block();
         return 0;
     }
     return 1;

@@ -35,13 +35,13 @@ void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *conte
 void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* spawn_and_flag_object_parts_g01128.c */
-void spawn_and_flag_object_parts(struct TownObjectRecord *object, s32 unused, s32 action_id);
+void spawn_and_flag_object_parts(struct TownObjectRecord *object, s32 unused, ObjectPosition *position);
 void unlink_and_remove_scene_object(void *object, void *unused_owner, void *unused_position, s32 unused_dispatch_param);
-void *create_town_effect_object(struct ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback);
+struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback);
 void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context);
 void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *appearance);
 void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *primitive);
-void spawn_randomized_effect_parts(struct TownObjectRecord *source_data, s32 spawn_arg);
+void spawn_randomized_effect_parts(struct TownObjectRecord *source_data, IntVector3 *origin);
 
 extern s32 selector_object_sprite_source[];
 

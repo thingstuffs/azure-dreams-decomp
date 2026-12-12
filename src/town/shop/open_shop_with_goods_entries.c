@@ -6,7 +6,7 @@
 
 /* Build the goods entries, open the shop and return its handle. */
 TownShopHandle *open_shop_with_goods_entries(void) {
-    clear_bytes((s8 *)shop_scene_entry_bytes, 0x100);
+    clear_bytes(shop_scene_entry_bytes, 0x100);
     build_shop_goods_entries(shop_scene_entry_bytes);
     /* The service returns the handle as an int. */
     return shop_scene_registration_handle = (TownShopHandle *)(unsigned long)

@@ -14,18 +14,12 @@ struct TownPlayerRecord;
 #include "shared/sprite_frame_state.h"
 #include "town/player/coordinates.h"
 
-typedef struct S_800917EC_2 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-} S_800917EC_2;
-
+#include "town/map.h"
 #include "town/player/action_initializers.h"
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
 #include "town/player.h"
-void spawn_radial_effect_objects();
-extern u8 periodic_radial_effect_spread[];
-extern s32 periodic_effect_position;
+extern IntVector3 periodic_radial_effect_spread;
+extern ObjectPosition periodic_effect_position;
 extern s32 periodic_action_direction_frames[];
 
 /* Functions defined in this translation unit. */

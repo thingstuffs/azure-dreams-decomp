@@ -24,6 +24,8 @@ void fade_and_grow_effect(void *record, s32 unused, struct SpriteFrameState *eff
 /* initialize_effect_and_adjust_value_g01140.c */
 void initialize_effect_and_adjust_value(struct TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite);
 s32 compute_height_based_offset(ObjectPosition *state);
+extern void D_800A5638(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
+extern void D_800A5A98(TownPlayerRecord *, ObjectPosition *);
 void update_object_view_transition(struct TownPlayerRecord *state_arg, ObjectPosition *object);
 void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);

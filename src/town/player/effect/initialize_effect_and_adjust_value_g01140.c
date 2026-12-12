@@ -69,15 +69,15 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     input_state = &g_game_work;
     clear_blocked_motion(transform);
     {
-        void *entity_type;
+        void (*entity_type)();
 
         entity_type = entity->action_callback;
-        if (entity_type == (u8 *)update_actor_movement_and_actions && (input_state->buttons & 0x2000)) {
+        if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x2000)) {
             target_angle = entity->facing;
             current_angle = entity->display_facing;
             target_angle -= 0x200;
             entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
-        } else if (entity_type == (u8 *)update_actor_movement_and_actions && (input_state->buttons & 0x8000)) {
+        } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x8000)) {
             target_angle = entity->facing;
             current_angle = entity->display_facing;
             target_angle += 0x200;
@@ -191,7 +191,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
 }
 
 /* Update actor movement, height, turning, and action state from input. */
-void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
+void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *actor) {
     GameWork *input;
     s32 speed;
     s16 height_limit;
@@ -203,13 +203,13 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
     resolve_collision_axis_order((actor));
 
     state->timer--;
-    if ((s16)state->timer <= 0) {
+    if (state->timer <= 0) {
         state->timer = scale_random_by_limit(3) + 5;
         spawn_directional_effects(actor, (u16)scale_random_by_limit(2) + 2);
     }
 
     direction = (((u16)input->view.camera_rotation.parts.viewAngle) + 0x800) & 0xFFF;
-    state->direction = direction;
+    state->facing = direction;
 
     if (((u32)input->buttons) & 0x20) {
         accelerate_toward_angle_capped(direction, town_movement_speed, actor);
@@ -295,16 +295,16 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
     }
 
     if ((((u32)input->pressed_buttons) & 0x10) && (town_actor_control.collider.pending_flags[0] == 0)) {
-        state->callback = &D_800A5DF8;
+        state->action_callback = D_800A5DF8;
         state->timer = 8;
-        state->mode = 1;
+        state->state = 1;
         return;
     }
 
     if (((u32)input->pressed_buttons) & 0x100) {
-        state->callback = &D_800A5DF8;
+        state->action_callback = D_800A5DF8;
         state->timer = 8;
-        state->mode = 0;
+        state->state = 0;
     }
 }
 

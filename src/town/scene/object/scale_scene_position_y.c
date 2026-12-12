@@ -1,17 +1,12 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
+#include "shared/town_pointees.h"
+
 /* Scale the linked object's value at offset 8 by 64 and add 0x220. */
 void scale_scene_position_y(void)
 {
-    void *object_data;
-    object_data = *(void **) ((s8 *) *((int *)(&town_scene_root)) + 0x1C);
-    *(s32 *) ((s8 *) object_data + 8) =
-        (*(s32 *) ((s8 *) object_data + 8) << 6) + 0x220;
+    TownPositionState *object_data;
+    object_data = *(TownPositionState **)((unsigned char *)town_scene_root + 0x1C);
+    object_data->y = (object_data->y << 6) + 0x220;
 }

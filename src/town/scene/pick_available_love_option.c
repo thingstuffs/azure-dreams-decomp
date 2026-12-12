@@ -4,15 +4,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-typedef struct TownCallbacks {
-    u8 pad0[0x54];
-    s32 (*select)(u32);
-} TownCallbacks;
-
-typedef struct TownRoot {
-    u8 pad0[0x20];
-    TownCallbacks *callbacks;
-} TownRoot;
+#include "shared/town_root.h"
 
 /* Selects an available option and triggers its associated action, or returns -1. */
 s32 pick_available_love_option(void)
@@ -50,7 +42,7 @@ s32 pick_available_love_option(void)
             s32 *available_flags = available;
 
             do {
-                choice = (*(TownRoot **)(root_page + 0x6000))->callbacks->select(4);
+                choice = (*(Rec_D_80016000 **)(root_page + 0x6000))->services->rand_sn(4);
             } while (available_flags[choice] == 0);
         }
         set_script_flag_bit(choice + 0x9B7);

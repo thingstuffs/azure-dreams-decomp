@@ -11,8 +11,8 @@ void clear_state_history_and_head_indices(void) {
     TownStateRecord *context_base;
 
     context_base = town_scene_root->town_state;
-    clear_bytes((s8 *)context_base->history, 0xC0);
-    clear_bytes((s8 *)context_base->headIndices, 0x10);
+    clear_bytes(context_base->history[0], 0xC0);
+    clear_bytes(context_base->headIndices, 0x10);
 }
 
 /* Process flagged type 0x18 entries, displaying messages and invoking their handlers. */

@@ -7,7 +7,7 @@
 #define NULL 0
 #endif
 
-extern void *create_town_effect_object(struct ObjectNodeHeader *parent, struct IntVector3 *position, void *update_callback, void *state_callback);
+#include "town/event/state.h"
 #include "town/menu.h"
 
 /* Creates a white effect with scale 0x1800 and installs its fade-and-shrink callback. */

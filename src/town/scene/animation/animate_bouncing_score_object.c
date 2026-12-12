@@ -9,20 +9,13 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-typedef struct BouncingScoreEntity {
-    u8 pad00[0x1e];
-    s16 ticks;
-    u16 flags20;
-} BouncingScoreEntity;
-
 extern u8 score_bounce_motion_data[];
 #include "town/scene/value_total_data.h"
-
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
 void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, SpriteFrameState *act)
 {
-    BouncingScoreEntity *entity;
+    BettingGame *entity;
     s16 dispatch_a1;
     TownRewardValues choices;
     s32 value;
@@ -34,7 +27,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
 
     dispatch_a1 = 1;
 
-    if (entity->flags20 & 8) {
+    if (entity->flags & 8) {
         state_slot = &st->state;
         *state_slot = 6;
     }
@@ -59,7 +52,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
             break;
         }
 
-        call_a0 = entity->ticks;
+        call_a0 = (s16)entity->bet_units;
         call_a0 /= dispatch_a1;
         {
             s32 quotient;

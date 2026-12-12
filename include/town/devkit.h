@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/town/devkit/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/scene/list_setup.h"
 
 /* The devkit's service table. devkit_callback_owner (in the 0x80700000-linked image) and devkit_kind_callback_owner
  * (at devkit_overlay_page + 0xF58) each point at one: the same routines in the two devkit images
@@ -14,10 +15,24 @@ typedef struct DevkitServiceTable {
     s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
     u8 pad_58[0x4];
     s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
+    u8 pad_60[4];
+    void (*print)(u8 *format, u8 *name, s32 value); /* +0x64 in the uncached image */
+    u8 pad_68[4];
+    void (*flush)(s32 mode); /* +0x6C in the uncached image */
 } DevkitServiceTable;
 
 extern DevkitServiceTable *devkit_callback_owner[4];
 extern DevkitServiceTable *devkit_kind_callback_owner[4];
+
+/* Slot zero at 0x80701968 owns the bitmap and the adjacent input and stage
+ * flags. Input handlers update bit 30 at +0x30, page handlers set bits at +0x34. */
+typedef struct DevkitFlagState {
+    s32 words[12];
+    s32 input_flags;
+    u32 stage_flags;
+} DevkitFlagState;
+
+extern DevkitFlagState *devkit_state_slots[];
 
 struct ObjectNodeHeader;
 struct CopyBlock;
@@ -25,8 +40,19 @@ typedef struct OvWork {
     s32 unk_00;
     s32 unk_04;
     s32 kind;
-    u8 pad_0C[0x28];
+    u8 pad_0C[0xC];
+    void *services; /* +0x18, the trace slots differ between images */
+    u8 pad_1C[0x18];
 } OvWork;
+
+/* The uncached flag handlers read the status byte through the pointer at
+ * 0xA0700F40 and the stage counter through the pointer at 0xA0700F5C. */
+typedef struct DevkitPageState {
+    u8 pad_00[0xE];
+    u8 status;
+} DevkitPageState;
+
+extern u8 devkit_overlay_page[];
 struct CardDevSlotDetails;
 
 /* advance_devkit_entry_step_152.c */
@@ -102,10 +128,10 @@ void copy_shop_runtime_callback_devkit(void);
 void copy_and_trace_overlay_work_record(struct OvWork *p);
 
 /* dev_copy_overlay_work_and_trace.c */
-void dev_copy_overlay_work_and_trace_47(s32 *p);
+void dev_copy_overlay_work_and_trace_47(OvWork *p);
 
 /* dev_copy_overlay_work_and_trace_48.c */
-void dev_copy_overlay_work_and_trace_48(s8 *overlay_state);
+void dev_copy_overlay_work_and_trace_48(OvWork *p);
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
@@ -330,10 +356,12 @@ extern s32 D_80701004;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
 extern s32 D_80702C14[];
-extern u8 devkit_block_override_scene_rows[];
-extern u8 *devkit_block_scene_row_tables[];
+/* The first slot is the list owner in the copied work record at +0x0C. */
+extern TownSceneListOwner *D_807030AC[];
+extern TownSceneListRow devkit_block_override_scene_rows[];
+extern TownSceneListRow *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
-extern u8 **devkit_block_row_index_lookup;
+extern s32 *devkit_block_row_index_lookup;
 extern s32 devkit_indexed_operation_offsets[];
 extern s16 devkit_leading_flag_ids[];
 
@@ -341,6 +369,9 @@ typedef struct {
     u8 pad[8];
     s32 *value;
 } ValueHolder;
+
+extern ValueHolder *devkit_stage_value_owner[3];
+
 typedef struct {
     u8 pad[0xBBC];
     s16 values[1];

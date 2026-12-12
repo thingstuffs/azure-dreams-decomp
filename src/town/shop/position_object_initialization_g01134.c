@@ -20,14 +20,14 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
 }
 
 /* Creates an object at the supplied position and initializes its graphics and state. */
-void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
+ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position) {
     u8 type;
     TownObjectRecord *state;
     SpriteFrameState *render;
     ObjectPosition *coords;
-    ProjectileObject *object;
+    ObjectNodeHeader *object;
 
-    object = (ProjectileObject *)allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }
@@ -43,15 +43,15 @@ void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     state->creation_argument = 0;
     state->spawn_active = 0;
     state->shared_animation = 0;
-    state->item_subtype = (u8) config->unk_00;
-    state->item_kind = (u8) config->unk_01;
-    state->unk_4E = (u8) config->unk_02;
-    state->unk_4F = (u8) config->unk_03;
+    state->item_subtype = config->subtype;
+    state->item_kind = config->kind;
+    state->unk_4E = (u8)config->amount;
+    state->unk_4F = config->flags;
     init_scene_node_mode_4(state, coords, &item_object_bounds);
     initialize_optional_object_state(state, coords, render, &item_object_state_handlers);
     type = state->item_kind;
     if (type == 0x12) {
-        (*(void **)((u8 *)state + 0xC)) = &tall_item_object_bounds;
+        ((SceneCollider *)state)->bounds = &tall_item_object_bounds;
     }
     if (type == 0x12 && type == state->item_kind) {
         render->source = &item_effect_descriptor;
@@ -80,14 +80,14 @@ void clear_shop_record_queue(void) {
 }
 
 /* Inserts a record into the first free slot, discarding the first record if full. */
-void enqueue_shop_record(TownRecord *record) {
-    TownRecord *dst;
+void enqueue_shop_record(DungeonItemEntry *record) {
+    QueuedTownItem *dst;
     s32 slot;
 
     slot = 0;
     dst = shop_record_queue;
     while (slot < 20) {
-        if (dst->bytes.unk1 == 0) {
+        if (dst->item.kind == 0) {
             break;
         }
         slot++;
@@ -100,15 +100,15 @@ void enqueue_shop_record(TownRecord *record) {
         }
     }
 
-    shop_record_queue[slot].bytes.unk0 = record->bytes.unk0;
-    shop_record_queue[slot].bytes.unk1 = record->bytes.unk1;
-    shop_record_queue[slot].bytes.unk2 = record->bytes.unk2;
-    shop_record_queue[slot].bytes.unk3 = record->bytes.unk3;
+    shop_record_queue[slot].item.subtype = record->subtype;
+    shop_record_queue[slot].item.kind = record->kind;
+    shop_record_queue[slot].item.amount = record->amount;
+    shop_record_queue[slot].item.flags = record->flags;
 }
 
 /* Returns the address of shop_record_queue. */
-s32 *get_shop_record_queue(void) {
-    return (s32 *)&shop_record_queue;
+DungeonItemEntry *get_shop_record_queue(void) {
+    return &shop_record_queue[0].item;
 }
 
 /*
@@ -117,15 +117,15 @@ s32 *get_shop_record_queue(void) {
  */
 void dequeue_shop_record(void) {
     s32 entry_index;
-    s32 *entries = (s32 *)&shop_record_queue[0];
-    s32 *write_entry;
-    s32 *src;
+    QueuedTownItem *entries = shop_record_queue;
+    QueuedTownItem *write_entry;
+    QueuedTownItem *src;
 
     entry_index = 0;
     write_entry = entries;
     src = entries + 1;
     while (entry_index < 19) {
-        if (((u8 *)write_entry)[1] == 0) {
+        if (write_entry->item.kind == 0) {
             break;
         }
         *write_entry = *src;
@@ -133,17 +133,17 @@ void dequeue_shop_record(void) {
         entry_index++;
         write_entry++;
     }
-    entries[entry_index] = 0;
+    *(s32 *)&entries[entry_index] = 0;
 }
 
 /* Run the follow-up action when the current record has an eligible type and passes the check. */
-void spawn_queued_item_object(s32 check_value) {
+void spawn_queued_item_object(ObjectPosition *position) {
     u8 record_type;
-    S_800A0504_0 *record;
+    DungeonItemEntry *record;
 
-    record = (S_800A0504_0 *)get_shop_record_queue();
-    record_type = record->unk_01;
-    if ((record_type != 0) && (record_type != 0x13) && (create_item_object_at(record, check_value) != 0)) {
+    record = get_shop_record_queue();
+    record_type = record->kind;
+    if ((record_type != 0) && (record_type != 0x13) && (create_item_object_at(record, position) != 0)) {
         dequeue_shop_record();
     }
 }
@@ -151,8 +151,8 @@ void spawn_queued_item_object(s32 check_value) {
 /* Process active type-4 town links that have no associated object. */
 void enqueue_unlinked_item_entries(void)
 {
-    TownLink *sentinel = (TownLink *)&town_actor_control.collider.head;
-    TownLink *link = sentinel->next;
+    SceneCollider *sentinel = &town_actor_control.collider.head;
+    SceneCollider *link = sentinel->next;
 
     if (is_map_state_in_special_range() != 0) {
         return;
@@ -163,8 +163,10 @@ void enqueue_unlinked_item_entries(void)
     }
 
     do {
-        if (link->type == 4 && link->state != -1 && link->object == 0) {
-            enqueue_shop_record((u8 *)link + 0x4C);
+        TownObjectRecord *object = (TownObjectRecord *)link;
+
+        if (link->mode == 4 && object->state_index != -1 && object->spawn_active == 0) {
+            enqueue_shop_record((DungeonItemEntry *)&object->item_subtype);
         }
         link = link->next;
     } while (link != sentinel);

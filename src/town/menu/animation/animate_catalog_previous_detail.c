@@ -1,42 +1,32 @@
 #include "common.h"
 #include "shared/item_menu.h"
 #include "town/menu/catalog.h"
-#include "records/Rec_func_801237A4_arg0.h"
-#include "shared/object_payload.h"
 #include "town/menu.h"
 #include "town/menu/animation.h"
-
-
-typedef struct S_801260E8_2 {
-    s32 unk_00;
-} S_801260E8_2;   /* destination in animate_catalog_previous_detail */
-
-
-
-typedef struct S_801260E8_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_801260E8_4;   /* object_data in animate_catalog_previous_detail */
-
 
 #include "town/menu/catalog_grid_data.h"
 
 extern void initialize_linked_value_records(void);
 extern void backup_and_clear_linked_values(void *);
 extern void restore_linked_values_from_backup(void *);
-extern void *catalog_display_node_slots[];
 
 /* Initializes, updates, or clears town objects according to the current action. */
+/* The display vector halfword at +2, read as master did through a local view. */
+typedef struct S_801260E8_4 {
+    u8 pad_00[0x2];
+    u16 unk_02;
+} S_801260E8_4;
+
 void animate_catalog_previous_detail(CatalogDisplay *context)
 {
     s32 action_index;
     s32 object_index;
     s32 initial_offset;
     s8 *initial_base;
-    s32 *initial_data;
-    S_801260E8_2 *target_object;
+    TownInitialPosition *initial_data;
+    ItemMenuPart *target_object;
     S_801260E8_4 *object_data;
-    s32 data_word;
+    void *data_word;
     u16 object_word;
 
     action_index = (s16)(context->transition_frame - 1);
@@ -53,17 +43,17 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
         backup_and_clear_linked_values(context);
         {
             s32 clear_index;
-            u8 *clear_base;
-            s32 **clear_cursor;
-            s32 *clear_entry;
+            ItemMenuPart **clear_base;
+            ItemMenuPart **clear_cursor;
+            ItemMenuPart *clear_entry;
 
             clear_index = 14;
-            clear_base = (u8 *)catalog_display_node_slots;
-            clear_cursor = (s32 **)(clear_base + 0x38);
+            clear_base = catalog_display_node_slots;
+            clear_cursor = &clear_base[14];
             do {
                 clear_entry = *clear_cursor++;
                 clear_index += 1;
-                *clear_entry = 0;
+                clear_entry->handler = 0;
             } while (clear_index < 16);
         }
         return;
@@ -72,19 +62,19 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
         initial_base = (s8 *)catalog_grid_layout;
         initial_offset = 0;
         do {
-            initial_data = (s32 *)((u32)initial_offset + (unsigned long)initial_base);
+            initial_data = (TownInitialPosition *)((u32)initial_offset + (unsigned long)initial_base);
             initial_offset += 8;
             target_object = catalog_display_node_slots[object_index];
-            data_word = *initial_data;
+            data_word = initial_data->data;
             object_index += 1;
-            target_object->unk_00 = data_word;
+            target_object->handler = data_word;
         } while (object_index < 16);
     case 8:
     case 9:
     case 10:
         object_index = 14;
         do {
-            object_data = ((CatalogObjectPayloadView *)(catalog_display_node_slots[object_index]))->aux;
+            object_data = (S_801260E8_4 *)catalog_display_node_slots[object_index]->vector;
             object_word = object_data->unk_02;
             object_index += 1;
             object_data->unk_02 = (u16)(object_word - 0x100);
@@ -97,7 +87,7 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
     case 14:
         object_index = 14;
         do {
-            object_data = ((CatalogObjectPayloadView *)(catalog_display_node_slots[object_index]))->aux;
+            object_data = (S_801260E8_4 *)catalog_display_node_slots[object_index]->vector;
             object_word = object_data->unk_02;
             object_index += 1;
             object_data->unk_02 = (u16)(object_word - 0x100);
@@ -107,17 +97,17 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
         swap_catalog_paired_entries(context);
         {
             s32 clear_index;
-            u8 *clear_base;
-            s32 **clear_cursor;
-            s32 *clear_entry;
+            ItemMenuPart **clear_base;
+            ItemMenuPart **clear_cursor;
+            ItemMenuPart *clear_entry;
 
             clear_index = 14;
-            clear_base = (u8 *)catalog_display_node_slots;
-            clear_cursor = (s32 **)(clear_base + 0x38);
+            clear_base = catalog_display_node_slots;
+            clear_cursor = &clear_base[14];
             do {
                 clear_entry = *clear_cursor++;
                 clear_index += 1;
-                *clear_entry = 0;
+                clear_entry->handler = 0;
             } while (clear_index < 28);
         }
     case 19:

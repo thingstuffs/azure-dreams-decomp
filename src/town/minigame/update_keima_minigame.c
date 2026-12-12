@@ -17,18 +17,16 @@
 /* The record behind a minigame object node (node + 0x20) and the base record D_800834B8 (the node's record half).
  * A ball node's body is a KeimaPathActor; the base record is the town player body (TownPlayerRecord). */
 
-
 /* The minigame state: four parallel pointer arrays (object 0 is the base record, 1..3 the balls) and the stage timers. */
 
 /* The same arrays walked with a stride of one pointer: the walker's rec/angle/node are its own index. */
 typedef struct MinigameSlot {
-    EntityRec *rec;
+    ObjectPosition *rec;
     u8 pad_04[0xC];
     s16 *angle;
     u8 pad_14[0x8];
     ObjectNodeHeader *node;
 } MinigameSlot;
-
 
 void func_80021120();   /* extern */
 void func_80023E6C(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);   /* extern */
@@ -38,24 +36,9 @@ s32 rand();                      /* extern */
 #include "town/shop/display_objects.h"       /* extern */
 extern s32 town_money;
 
-typedef struct DialogArgs {
-    s16 state;
-    s16 delay;
-    void *owner;
-    s32 color;
-    s16 x;
-    s16 y;
-    s16 width;
-    s16 height;
-    s16 tpage_mode;
-    s16 flags;
-    u8 unused[0x10];
-} DialogArgs;
-
-
 /* Updates the minigame state, pays out gold, and resolves object collisions. */
 void update_race_track_minigame(KeimaState *game) {
-    DialogArgs dialog_args;
+    KeimaFadeState dialog_args;
     s32 motion_mode;
     s32 init_flags;
     s32 x_or_distance;
@@ -78,7 +61,7 @@ void update_race_track_minigame(KeimaState *game) {
     s32 other_y;
     ObjectPosition *fall_position;
     ObjectPosition *drop_position;
-    ObjectNodeHeader *shuffle_object;
+    s32 initial_speed;
     s32 payout_amount;
     s32 payout_carry;
     s32 *payout_gold;
@@ -101,16 +84,17 @@ void update_race_track_minigame(KeimaState *game) {
     u16 result_timer;
     u16 effect_state;
     ObjectPosition *partner_position;
-    EntityRec *object_position;
+    ObjectPosition *object_position;
     KeimaPathActor *object_motion;
-    EntityRec *object_velocity;
+    ObjectPosition *object_velocity;
     ObjectPosition *partner_velocity;
     ObjectNodeHeader *init_object;
     ObjectNodeHeader *init_object_base;
     ObjectPosition *partner_xy;
-    EntityRec *object_xy;
+    ObjectPosition *object_xy;
     ObjectNodeHeader *fall_object;
     unsigned long init_slot_address;
+    ObjectPosition **init_slot;
     unsigned long zone_cursor;
     MinigameSlot *object_slot;
     MinigameSlot *position_slot;
@@ -142,7 +126,7 @@ void update_race_track_minigame(KeimaState *game) {
             object_motion->speed = 0;
             object_motion->progress.checkpoint_index = 0;
             object_motion->progress.lap_count = 0;
-            game->angle[object_index + 1] = &((EntityRec *)(init_object_base + 1))->facing;
+            game->angle[object_index + 1] = &object_motion->facing;
         }
         base_object->state = 0;
         object_index = 3;
@@ -152,10 +136,11 @@ void update_race_track_minigame(KeimaState *game) {
         init_slot_address = (unsigned long)&game->rec[3];
         init_value = 0x04A00000;
 loop_3:
-            (*((ObjectPosition **)init_slot_address))->x.v = init_flags;
+            init_slot = (ObjectPosition **)init_slot_address;
+            (*init_slot)->x.v = init_flags;
             object_index -= 1;
-            (*((ObjectPosition **)init_slot_address))->y.v = init_value;
-            init_position = *((ObjectPosition **)init_slot_address);
+            (*init_slot)->y.v = init_value;
+            init_position = *init_slot;
             init_slot_address -= sizeof(game->rec[0]);
             init_value += 0xFFC00000;
             init_position->velocity_z.v = 0;
@@ -187,7 +172,8 @@ loop_3:
             do {
                 fall_object = game->node[object_index];
                 object_index -= 1;
-                ((KeimaPathActor *)(fall_object + 1))->state = phase_value;
+                object_motion = NODE_BODY(fall_object);
+                object_motion->state = phase_value;
             } while (object_index >= 0);
         }
         if ((s16) game->timer < 0x10) {
@@ -240,14 +226,14 @@ loop_3:
             base_object->state = 3;
             object_index = 2;
             shuffle_value = 0x100;
-            shuffle_object = (ObjectNodeHeader *)0xC0000;
+            initial_speed = 0xC0000;
             do {
                 object_motion = NODE_BODY(game->node[object_index]);
                 object_motion->path_index = object_index;
                 object_index -= 1;
                 object_motion->state = shuffle_value;
                 object_motion->waypoint_index = 0;
-                object_motion->speed = (s32) shuffle_object;
+                object_motion->speed = initial_speed;
             } while (object_index >= 0);
             object_index = 0xA;
             do {
@@ -298,7 +284,7 @@ loop_3:
             dialog_args.tpage_mode = 2;
             dialog_args.flags = one;
             dialog_args.color = 0;
-            dialog_args.state = 0;
+            dialog_args.phase = 0;
             dialog_args.delay = 8;
             dialog_args.owner = game;
             func_80021120(&D_80022514, &dialog_args);
@@ -477,24 +463,24 @@ object_pairs:
                     near_y = abs(object_position->y.w.i - far_y);
                     near_x += near_y;
                     if (near_x < 0x38) {
-                        pair_value = object_position->unk_0C;
-                        collision_value = object_position->unk_10;
+                        pair_value = object_position->velocity_x.v;
+                        collision_value = object_position->velocity_y.v;
                         pair_value = abs(pair_value);
                         collision_value = abs(collision_value);
                         pair_value += collision_value;
                         if (pair_value <= 0x3FFFF) {
                             x_step = rcos(*position_slot->angle);
-                            position_slot->rec->unk_0C = (s32) (x_step << 6);
+                            position_slot->rec->velocity_x.v = (s32) (x_step << 6);
                             other_x = rsin(*position_slot->angle);
-                            position_slot->rec->unk_10 = (s32) (other_x << 6);
+                            position_slot->rec->velocity_y.v = (s32) (other_x << 6);
                         }
                         object_velocity = position_slot->rec;
                         partner_xy = game->rec[partner_index];
                         x_or_distance = object_velocity->x.w.i;
-                        x_step = ((s16 *) &object_velocity->unk_10)[1];
+                        x_step = object_velocity->velocity_y.w.i;
                         other_x = partner_xy->x.w.i;
                         pair_value = object_velocity->y.w.i;
-                        y_step = ((s16 *) &object_velocity->unk_0C)[1];
+                        y_step = object_velocity->velocity_x.w.i;
                         other_y = partner_xy->y.w.i;
                         phase_value = x_or_distance + x_step;
                         phase_value -= other_x;
@@ -511,11 +497,11 @@ object_pairs:
                         pair_value = abs(pair_value);
                         x_or_distance += pair_value;
                         if (x_or_distance < bounce_x) {
-                            x_or_distance = -object_velocity->unk_0C;
-                            bounce_x = object_velocity->unk_10;
+                            x_or_distance = -object_velocity->velocity_x.v;
+                            bounce_x = object_velocity->velocity_y.v;
                         } else {
-                            x_or_distance = object_velocity->unk_0C;
-                            bounce_x = -object_velocity->unk_10;
+                            x_or_distance = object_velocity->velocity_x.v;
+                            bounce_x = -object_velocity->velocity_y.v;
                         }
                         collision_value = 0x30000;
                         if (object_index != 0) {
@@ -530,7 +516,7 @@ object_pairs:
                             collision_value = collision_value < (other_speed_y + pair_value);
                             if (!collision_value) {
                                 x_step = rcos(*game->angle[partner_index],
-                                    (void *) x_or_distance, y_step, other_y);
+                                    x_or_distance, y_step, other_y);
                                 game->rec[partner_index]->velocity_x.v = (x_step << 6);
                                 other_x = rsin(*game->angle[partner_index]);
                                 game->rec[partner_index]->velocity_y.v = (other_x << 6);
@@ -572,7 +558,7 @@ object_pairs:
                         base_object->impulse_y = (s32) (base_object->impulse_y + x_or_distance);
                         break;
 object_collision:
-                        object_motion = (KeimaPathActor *)(game->node[partner_index - 1] + 1);
+                        object_motion = NODE_BODY(game->node[partner_index - 1]);
                         object_motion->impulse_x = (s32) (object_motion->impulse_x + bounce_x);
                         object_motion->impulse_y = (s32) (object_motion->impulse_y + x_or_distance);
                     }

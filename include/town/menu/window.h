@@ -32,27 +32,14 @@ typedef struct func_8009F880_S_8009CFE0_0 {
     TownSpawnEntry *spawn_entry;
 } func_8009F880_S_8009CFE0_0;
 
-typedef struct func_8009FE60_TownState {
-    s32 field0;
-    s32 field4;
-    s32 field8;
-    u8 pad0C[0xC];
-    void * field18;
-    s32 *script_variables;
-    void * field20;
-    void * field24;
-    u8 pad28[8];
-    void * field30;
-    void * field34;
-    void * field38;
-    void * field3C;
-    void * field40;
-} func_8009FE60_TownState;
+#include "town/scene/resource.h"
+#include "shared/town_pointees.h"
+#include "shared/town_services.h"
 
-typedef struct func_8009FE60_TownSystemScratch {
-    void *state;
+typedef struct TownScriptBuffer {
+    func_8009FE60_TownState *state;
     u8 payload[1];
-} func_8009FE60_TownSystemScratch;
+} TownScriptBuffer;
 
 typedef void (*func_8009FE60_InitCallback)(void *, s32, s32);
 
@@ -123,7 +110,7 @@ typedef struct func_800A10FC_S_8009E85C_6 {
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 
 #define NULL 0
-#define TOWN_SYSTEM_SCRATCH ((func_8009FE60_TownSystemScratch *)0x80016000U)
+#define TOWN_SYSTEM_SCRATCH ((TownScriptBuffer *)0x80016000U)
 #define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 
 void update_entry_builder(void);
@@ -160,8 +147,7 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
 #include "engine/object.h"
 s32 check_four_vector_half_turn_gaps();
 extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
-struct S_8008B23C_0;
-extern void ensure_packed_resource_list(struct S_8008B23C_0 *entries_in);
+
 void unlink_node_if_registered(void *block_data);
 #include "town/player/state.h"
 void register_node_if_unregistered(void *block_data, void *registration_id);
@@ -183,15 +169,15 @@ typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *posi
 extern TownObjectCallback town_object_callbacks[172];
 extern u16 town_facing_angles[];
 extern u8 window_node_list_storage[];
-extern u8 town_scene_bucket_banks[];
-extern u8 town_scene_service_callbacks[];
-extern u8 town_resource_links[];
-extern func_8009FE60_TownState town_resource_context;
+extern TownSceneBanks town_scene_bucket_banks;
+extern TownServiceTable town_scene_service_callbacks;
+extern TownResourceLinks town_resource_links;
 extern void *window_sprites[];
 extern s16 shared_animation_sprite_table_index;
 extern s32 item_effect_descriptor;
-extern u8 item_object_bounds[];
-extern u8 tall_item_object_bounds[];
+struct CollisionBounds;
+extern struct CollisionBounds item_object_bounds;
+extern struct CollisionBounds tall_item_object_bounds;
 extern u8 item_object_state_handlers[];
 extern u8 alternate_item_object_state_handlers[];
 extern void *D_80100B0C;
