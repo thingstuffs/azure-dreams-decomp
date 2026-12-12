@@ -1,4 +1,6 @@
 #include "common.h"
+#include "shared/object_node.h"
+#include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -69,6 +71,9 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_1,
     }
     effect->owner->child3 = 0;
     effect->owner->finished += 1;
-    *((u16 *)effect - 1) |= 0x8000;
+    {
+        u16 *flags = &NODE_HEADER(effect)->flags;
+        *flags |= NODE_REMOVE;
+    }
     D_800814A0_abs |= 0x8000;
 }

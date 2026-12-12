@@ -20,7 +20,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     ObjectNodeHeader *slot;
 
     slot_index = 0;
-    body = (CdCueSequenceBody *)NODE_BODY(node);
+    body = NODE_BODY(node);
     node->update_callback = play_timed_animation_sequence;
     body->owner = owner;
     body->state = 0;

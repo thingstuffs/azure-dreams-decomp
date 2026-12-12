@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/engine/script/vm/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "engine/message/controller.h"
 #include "sdk/libgpu_types.h"
 #include "shared/runtime_dispatch.h"
 
@@ -15,10 +16,6 @@ typedef struct MessageWindowImage {
     u8 pad00[4];
     RECT rect;
 } MessageWindowImage;
-
-/* A routine the script bytes install (opcode 0x4C by address, the service tables of opcodes 0x2E and
- * 0x2F): called with script variables 0-3, its result goes to variable 15. */
-typedef s32 (*ScriptNative)(s32, s32, s32, s32);
 
 /* Script addresses occupy one unsigned 32-bit word in the bytecode and variable bank. */
 static inline u8 *script_address_from_word(u32 address) {
@@ -95,7 +92,7 @@ void script_jump_by_choice(struct S_80039760_0 *vm);
 void script_jump_if_flag_clear(struct MessageWindow *state);
 
 /* vm_op_jump_if_flag_bit_set.c */
-u32 script_jump_if_flag_set(struct MessageWindow *state);
+u8 *script_jump_if_flag_set(struct MessageWindow *state);
 
 /* vm_op_jump_if_negative.c */
 void script_jump_if_negative(struct MessageWindow *window);

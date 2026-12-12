@@ -24,8 +24,8 @@ void init_animated_panel_elements(AnimatedMenuPanelBody *obj)
         obj->elements[i].block.words[1] = display_block_defaults.words[1];
         obj->elements[i].block.words[2] = display_block_defaults.words[2];
         obj->elements[i].block.words[3] = display_block_defaults.words[3];
-        obj->elements[i].link.self = &obj->elements[i];
-        obj->elements[i].link.parent = &obj->vector.unk0;
+        obj->elements[i].link.block = &obj->elements[i].block;
+        obj->elements[i].link.vector = &obj->vector;
     }
 
     tail = &obj->elements[0].link;

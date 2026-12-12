@@ -1,6 +1,7 @@
 #ifndef FRONTEND_LIBCARD_SLOT_MENU_H
 #define FRONTEND_LIBCARD_SLOT_MENU_H
 #include "common.h"
+#include "frontend/libcard/menu_callbacks.h"
 typedef struct CardSlotMenuState {
     struct ObjectNodeHeader *backdrop;
     struct ObjectNodeHeader *slots[5];
@@ -11,7 +12,7 @@ typedef struct CardSlotMenuState {
     s32 selected_slot;
     s32 copy_source_slot;
     s32 repeat_ticks;
-    void *saved_callback;
+    card_boot_menu_action_fn saved_callback;
     s32 dialog_response;
     s32 countdown;
     s32 progress_dialog_active;

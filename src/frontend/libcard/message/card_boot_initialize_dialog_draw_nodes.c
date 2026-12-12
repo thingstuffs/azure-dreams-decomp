@@ -13,14 +13,14 @@ void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 n
 
     for (i = 0; i < node_count; i++) {
         w0 = display_block_defaults.words[0];
-        entity->entries[i] = &entity->nodes[i].display;
+        entity->entries[i] = &entity->nodes[i];
         entity->blocks[i].words[0] = w0;
         w1 = display_block_defaults.words[1];
         entity->blocks[i].words[1] = w1;
         w2 = display_block_defaults.words[2];
         entity->blocks[i].words[2] = w2;
         w3 = display_block_defaults.words[3];
-        entity->nodes[i].display.block = &entity->blocks[i];
+        entity->nodes[i].block = &entity->blocks[i];
         entity->nodes[i].vector = &entity->vector;
         entity->blocks[i].words[3] = w3;
     }

@@ -81,10 +81,10 @@ s32 init_sequence_playback(void)
     case 2:
         audio_sequence_multitrack_mode[0] = 1;
         {
-            u8 *mode_data = audio_sequence_data_base[0];
-            audio_sequence_timing_division[0] = *(s32 *)(mode_data + 8);
-            audio_sequence_track_count[0] = *(s32 *)(mode_data + 0xC);
-            audio_sequence_stream_limit[0] = *(s32 *)(mode_data + 4);
+            PackedSequenceHeader *header = (PackedSequenceHeader *)audio_sequence_data_base[0];
+            audio_sequence_timing_division[0] = header->timing_division;
+            audio_sequence_track_count[0] = header->track_count;
+            audio_sequence_stream_limit[0] = header->stream_limit;
         }
         break;
     }

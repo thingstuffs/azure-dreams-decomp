@@ -2,32 +2,15 @@
 
 #include "engine/item.h"
 
-/* 20-byte item record; offset 0xC is the pointer this function shuffles. */
-typedef struct S_8004AA78_Rec {
-    u8 pad0[0xC];
-    s32 ptr;
-    u8 pad1[4];
-} S_8004AA78_Rec;
-
-/* 20-byte category-table entry: count @0x2, records pointer @0xC. */
-
-/* Stack workspace: indices[0x40] then ptrs[] at +0x40 (matches retail lw offset). */
-typedef struct S_8004AA78_Buf {
-    u8 indices[0x40];
-    s32 ptrs[0x40];
-} S_8004AA78_Buf;
-
-
 /* Shuffles nonzero item pointers among occupied records in a category. */
 void shuffle_category_item_data(s32 category) {
-    S_8004AA78_Buf shuffle;
+    ItemDataShuffle shuffle;
     s32 ptr_count;
     s32 index;
     s32 record_count;
-    S_8004AA78_Rec *records;
-    S_8004AA78_Rec *record;
-    u8 *packed_cursor;
-    s32 item_ptr;
+    ItemRecord *records;
+    ItemRecord *record;
+    void *item_ptr;
 
     ptr_count = 0;
     record_count = itemCategoryTable[category].count;
@@ -35,12 +18,10 @@ void shuffle_category_item_data(s32 category) {
     index = 0;
     if (record_count != 0) {
         record = records;
-        packed_cursor = shuffle.indices;
         do {
-            item_ptr = record->ptr;
+            item_ptr = record->data;
             if (item_ptr != 0) {
-                *(s32 *)(packed_cursor + 0x40) = item_ptr;
-                packed_cursor += 4;
+                shuffle.slots[ptr_count] = item_ptr;
                 ptr_count += 1;
             }
             index += 1;
@@ -61,14 +42,14 @@ void shuffle_category_item_data(s32 category) {
     ptr_count = 0;
     index = 0;
     if (record_count != 0) {
-                        /* Indexed form keeps base+0xC (avoids IV strength-reduce to &field). */
-        S_8004AA78_Buf *shuffle_buf = &shuffle;
+        /* Indexed form keeps base+0xC (avoids IV strength-reduce to &field). */
+        ItemDataShuffle *shuffle_buf = &shuffle;
         do {
-            item_ptr = records[index].ptr;
+            item_ptr = records[index].data;
             if (item_ptr != 0) {
-                item_ptr = shuffle_buf->ptrs[shuffle_buf->indices[ptr_count]];
+                item_ptr = shuffle_buf->slots[shuffle_buf->indices[ptr_count]];
                 ptr_count += 1;
-                records[index].ptr = item_ptr;
+                records[index].data = item_ptr;
             }
             index += 1;
         } while (index < record_count);

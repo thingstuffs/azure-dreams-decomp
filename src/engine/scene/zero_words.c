@@ -2,6 +2,7 @@
 #include "shared/game_state.h"
 #include "common.h"
 #include "engine/node.h"
+#include "engine/node/scene_slot.h"
 #include "engine/scene.h"
 #include "slus.h"
 
@@ -19,7 +20,9 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_head;
     ObjectNodeHeader *active_head;
-    u8 *buffer;
+    SceneNodeSlot *slot;
+    u8 *payload_end;
+    void *buffer;
     ObjectNodeHeader **freelist_ptr;
     ObjectNodeHeader **active_ptr;
     ObjectNodeHeader **active_ptr_early;
@@ -46,20 +49,22 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
 
         node->flags = flags | 0x4000;
 
-        buffer = (u8 *)node + 0x124;
+        slot = (SceneNodeSlot *)node;
+        payload_end = slot->payload + sizeof(slot->payload);
+        buffer = payload_end;
         if (flags & 0x100) {
-            buffer = (u8 *)node + 0xF4;
+            buffer = payload_end - 0x30;
             node->sprite = buffer;
         } else if (flags & 0x6) {
-            buffer = (u8 *)node + 0x100;
+            buffer = payload_end - 0x24;
             node->sprite = buffer;
         } else if (flags & 0x41) {
-            buffer = (u8 *)node + 0x10C;
+            buffer = payload_end - 0x18;
             node->sprite = buffer;
         }
 
         if (flags & 0x157) {
-            buffer = buffer - 0x18;
+            buffer = (u8 *)buffer - 0x18;
             node->position = buffer;
         }
 

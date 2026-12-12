@@ -4,14 +4,8 @@
 #include "slus.h"
 #include "slus/audio_sequence_state_data.h"
 
-typedef struct
-{
-    u8 pad00[0x4D];
-    u8 unk4D;
-    u8 pad4E[0x9C - 0x4E];
-}
-S_80084960;
-extern S_80084960 audio_channel_controls[];
+extern AudioChannelControl audio_channel_controls[];
+
 /* Dispatch a MIDI channel event and handle track state save, restore, and repeat controls. */
 void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_data, s32 second_data)
 {
@@ -79,7 +73,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
             }
         }
         if ((event_data & 0xFF) == 6) {
-            if (audio_channel_controls[channel & 0xFF].unk4D == 0x14) {
+            if (audio_channel_controls[channel & 0xFF].tone_parameter == 0x14) {
                 if (audio_sequence_multitrack_mode[0] != 0) {
                     if (audio_sequence_track_count[0] != 0) {
                         s32 repeat_count;

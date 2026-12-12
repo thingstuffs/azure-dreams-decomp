@@ -3,7 +3,7 @@
 #include "slus.h"
 
 /* Allocate an unregistered entity's slot, retrying after cleanup if needed; return NULL if already registered. */
-void *prepare_uncached_sprite_resource(s16 entity_index)
+SpriteBundle *prepare_uncached_sprite_resource(s16 entity_index)
 {
     s32 slot_index;
     s32 no_slot = -1;

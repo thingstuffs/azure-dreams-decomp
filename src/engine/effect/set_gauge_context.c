@@ -7,7 +7,7 @@ typedef struct {
     unsigned char pad4[0x1C - 4];
     void *field_1C;
     unsigned char pad20[0x2C - 0x20];
-    char *field_2C;
+    struct PrimitivePairEntry *field_2C;
 } S_800509C4;
 
 

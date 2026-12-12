@@ -1,31 +1,31 @@
 #include "common.h"
 #include "frontend/card.h"
+#include "slus/display_commands.h"
 
-/* Three template words for the selected-row packet, in the server's data. */
+/* Build the shaded fan followed by its terminating draw mode. */
+void *card_background_init_selected_prims(EllipseFanCommand *fan) {
+    DrawModeCommand *mode;
+    s32 extent;
+    s32 center_color;
+    s32 edge_color;
+    void *end;
 
-/* Build the selected-row packet and the boundary command after it; return the next free byte. */
-void *card_background_init_selected_prims(u8 *record)
-{
-    s32 word_04;
-    s32 word_0C;
-
-    record[1] = 0xB0;
-    /* BYTES: a typed two-record view lets gcc move the boundary-command stores ahead of the template word stores; the byte buffer with its 24-byte advance keeps the retail order */
-    *(s32 *)(record + 8) = D_80408CDC[0];
-    word_04 = D_80408CDC[2];
-    word_0C = D_80408CDC[1];
-    record[1] |= 2;
-    record[0] |= 0x41;
-    /* BYTES: as above, a word store into the byte buffer */
-    *(s32 *)(record + 4) = word_04;
-    /* BYTES: as above, a word store into the byte buffer */
-    *(s32 *)(record + 0xC) = word_0C;
-    record += 24;
-    record[1] = 0x81;
-    /* BYTES: as above, halfword stores into the boundary command of the byte buffer */
-    *(s16 *)(record + 4) = 32;
-    /* BYTES: as above, a halfword store into the byte buffer */
-    *(s16 *)(record + 6) = 0;
-    record[0] |= 0x80;
-    return record + 0xC;
+    fan->opcode = 0xB0;
+    extent = D_80408CDC[0];
+    fan->extent = extent;
+    center_color = D_80408CDC[2];
+    edge_color = D_80408CDC[1];
+    fan->opcode |= 2;
+    fan->flags |= 0x41;
+    fan->center_color = center_color;
+    fan->edge_color = edge_color;
+    fan++;
+    /* BYTES: advancing past the fan before treating the next command as draw mode keeps the template stores ahead of the mode stores. */
+    mode = (DrawModeCommand *)fan;
+    mode->opcode = 0x81;
+    mode->tpage = 0x20;
+    end = mode + 1;
+    mode->dither = 0;
+    mode->flags |= 0x80;
+    return end;
 }

@@ -3,22 +3,22 @@
 #include "engine/effect.h"
 
 /* Initialize four polygon edges for rasterization and return the aligned minimum y. */
-s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count) {
+s32 init_polygon_edges(SVECTOR *vertex_data, ScanEdge *edges, u16 *edge_count) {
     long bottom_vertex = (long)vertex_data;
     s32 min_y;
     s32 edge_index;      /* t1 */
     s32 grid_mask;  /* t5 */
     s32 *edge_state;    /* t0 */
-    s16 *vertex; /* t2 */
+    SVECTOR *vertex; /* t2 */
     long top_vertex;
-    s16 *vertices = vertex_data;
+    SVECTOR *vertices = vertex_data;
     s32 top_y;     /* a3 */
     s32 edge_value;
-    s32 *edge_x;
+    ScanEdge *edge;
     s32 edge_scratch;
     s32 signed_dx;
 
-    edge_x = &edges->x;
+    edge = edges;
     min_y = 0x7FFF;
     edge_index = 0;
     grid_mask = -0x40;
@@ -27,8 +27,8 @@ s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count) {
 
 loop_0:
     {
-        top_vertex = vertex[1];
-        top_vertex = top_vertex - vertex[5];
+        top_vertex = vertex[0].vy;
+        top_vertex = top_vertex - vertex[1].vy;
 
         if (top_vertex == 0) {
             *edge_state = -1;
@@ -44,7 +44,7 @@ loop_0:
 
             top_vertex <<= 3;
             top_vertex += (long)vertices;
-            *edge_x = ((s16 *)top_vertex)[0];
+            edge->x = ((s16 *)top_vertex)[0];
             top_y = (s16)(*(u16 *)(top_vertex + 2) & grid_mask);
             top_y = (top_y << 16) >> 16;
             edge_state[-1] = top_y;
@@ -63,7 +63,7 @@ loop_0:
             edge_state[-6] = edge_value;
 
             edge_value = ((s16 *)bottom_vertex)[0];
-            edge_scratch = *edge_x;
+            edge_scratch = edge->x;
             edge_value = edge_value - edge_scratch;
             edge_state[-2] = edge_value;
             edge_value = __builtin_abs(edge_value);
@@ -80,10 +80,10 @@ loop_0:
             edge_state[1] = edge_value;
             edge_state[2] = edge_value;
         }
-        vertex += 4;
+        vertex++;
         edge_index += 1;
-        edge_state = (s32 *)((char *)edge_state + 0x28);
-        edge_x = (s32 *)((char *)edge_x + 0x28);
+        edge_state += sizeof(*edges) / sizeof(*edge_state);
+        edge++;
     }
     if (edge_index < 4)
         goto loop_0;

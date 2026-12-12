@@ -1,8 +1,19 @@
 #ifndef FRONTEND_LIBCARD_COMMAND_PANEL_H
 #define FRONTEND_LIBCARD_COMMAND_PANEL_H
-#include "frontend/libcard/display_node.h"
-/* Observed command-panel prefix. Each column has four pointer slots; these
- * callbacks access the first three. The constructor owns a larger buffer. */
+#include "frontend/libcard/paired_choice.h"
+
+/* The constructor binds all eighteen slots. The three visible rows
+ * use the first three entries in each four-slot column. */
+enum {
+    CARD_COMMAND_HEADING = 0,
+    CARD_COMMAND_MARKER = 1,
+    CARD_COMMAND_LEFT = 2,
+    CARD_COMMAND_RIGHT = 6,
+    CARD_COMMAND_HIGHLIGHT = 10,
+    CARD_COMMAND_LABELS = 14,
+    CARD_COMMAND_ENTRIES = 18
+};
+
 typedef struct CardCommandPanelBody {
     struct ObjectNodeHeader *owner;
     u8 highlight_packets[0x78];
@@ -16,12 +27,10 @@ typedef struct CardCommandPanelBody {
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords node_vector;
-    MenuDisplayNode display;
-    CardMenuDisplayNode *heading;
-    CardMenuDisplayNode *marker;
-    CardMenuDisplayNode *left[4];
-    CardMenuDisplayNode *right[4];
-    CardMenuDisplayNode *highlight[4];
-    CardMenuDisplayNode *labels[4];
+    u8 sprite[0xC];
+    struct S_800491F4 *chain;
+    CardChoiceDisplayNode *entries[CARD_COMMAND_ENTRIES];
+    CardChoiceDisplayNode nodes[CARD_COMMAND_ENTRIES];
+    MenuDisplayBlock blocks[CARD_COMMAND_ENTRIES];
 } CardCommandPanelBody;
 #endif

@@ -2,19 +2,6 @@
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 
-typedef struct MainPacket12 {
-    u8 tag;
-    u8 code;
-    u8 pad2[2];
-    s16 x;
-    s16 y;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} MainPacket12;
-
-
 /* Initializes four drawing packets and returns the next free packet. */
 MainPacket12 *card_background_build_draw_packets(MainPacket12 *packet) {
     MainPacket12 *next_packet;

@@ -7,18 +7,16 @@
 u8 *func_80027080(u8 *packets, s32 width, s32 height);       /* extern */
 
 /* Initializes the object and positions its four components. */
-void card_boot_initialize_save_heading_layout(CardHeadingDrawState *object_arg) {
-    CardSaveHeadingDisplayPrefix *object = (CardSaveHeadingDisplayPrefix *)object_arg;
-
+void card_boot_initialize_save_heading_layout(CardHeadingDrawState *object) {
     format_save_heading_text(object);
     func_80027080(object->value_text, 0x36, 0x10);
     card_boot_bind_save_heading(object);
-    object->heading->block->fields.x = 0x8E;
-    object->heading->block->fields.y = 0x82;
-    object->left->block->fields.x = 9;
-    object->left->block->fields.y = 0xA;
-    object->right->block->fields.x = 0x42;
-    object->right->block->fields.y = 0xA;
-    object->value->block->fields.x = 0x24;
-    object->value->block->fields.y = 0xA;
+    object->links[SAVE_HEADING_TITLE]->block->fields.x = 0x8E;
+    object->links[SAVE_HEADING_TITLE]->block->fields.y = 0x82;
+    object->links[SAVE_HEADING_LEFT]->block->fields.x = 9;
+    object->links[SAVE_HEADING_LEFT]->block->fields.y = 0xA;
+    object->links[SAVE_HEADING_RIGHT]->block->fields.x = 0x42;
+    object->links[SAVE_HEADING_RIGHT]->block->fields.y = 0xA;
+    object->links[SAVE_HEADING_VALUE]->block->fields.x = 0x24;
+    object->links[SAVE_HEADING_VALUE]->block->fields.y = 0xA;
 }

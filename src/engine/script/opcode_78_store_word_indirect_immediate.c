@@ -14,7 +14,7 @@ void script_store_indirect(MessageWindow *state) {
     u32 addr_byte1;
     u32 addr_byte2;
     u32 addr_byte3;
-    u32 table_base;
+    ScriptController *table;
 
     cursor = state->cursor;
     source_entry = cursor[0];
@@ -28,7 +28,7 @@ void script_store_indirect(MessageWindow *state) {
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
     state->cursor = cursor + 5;
-    table_base = (u32)state->controller;
+    table = state->controller;
     dest_offset <<= 2;
     addr_byte1 <<= 8;
     /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
@@ -40,8 +40,6 @@ void script_store_indirect(MessageWindow *state) {
     addr_byte3 <<= 24;
     dest_lookup += addr_byte3;
     dest_lookup += dest_offset;
-    source_entry <<= 2;
-    source_entry += table_base;
     *(s32 *)(u32)*(u8 *)dest_lookup =
-        *(s32 *)(source_entry + 0x48);
+        table->variables[source_entry];
 }

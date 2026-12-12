@@ -2,22 +2,7 @@
 #include "engine/audio/transfer_cursor_data.h"
 #include "engine/audio/slots.h"
 #include "engine/audio/spu.h"
-
-typedef struct {
-    /* 0x00 */ s16 marker;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
-    /* 0x1A */ u8 unk1A;
-    /* 0x1B */ u8 unk1B;
-} S_80086A40;
-
-extern S_80086A40 audio_bank_slots[16];
+#include "engine/audio/sample_slot.h"
 
 /* Reserves a sound slot and transfers sample data to the requested sound RAM address. */
 s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requested_slot)
@@ -25,7 +10,7 @@ s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requ
     s16 slot_id;
     s16 selected_slot;
     s32 slot_index;
-    S_80086A40 *slot;
+    SoundSampleSlot *slot;
     s32 reserved_addr;
 
     sound_slot_transfer_cursor.value = 0;
@@ -44,29 +29,29 @@ s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requ
     } else {
         slot_id = selected_slot;
         if (audio_bank_slots[slot_id].marker != -1) {
-            release_sound_ram_block(audio_bank_slots[slot_id].unk10);
+            release_sound_ram_block(audio_bank_slots[slot_id].transfer.spu_address);
         }
     }
     slot_index = slot_id;
     slot = &audio_bank_slots[slot_index];
-    slot->unk14 = size;
+    slot->transfer.body_size = size;
     slot->marker = slot_id;
-    slot->unk04 = src_addr;
-    slot->unk08 = size;
-    slot->unk18 = 0x7F;
-    slot->unk1B = 0x40;
-    slot->unk10 = sound_addr;
-    reserved_addr = reserve_sound_ram_block(sound_addr, slot->unk14);
-    slot->unk10 = reserved_addr;
+    slot->source_address = src_addr;
+    slot->sample_size = size;
+    slot->transfer.volume = 0x7F;
+    slot->transfer.pan = 0x40;
+    slot->transfer.spu_address = sound_addr;
+    reserved_addr = reserve_sound_ram_block(sound_addr, slot->transfer.body_size);
+    slot->transfer.spu_address = reserved_addr;
     if (reserved_addr == -1) {
         return -1;
     }
     sound_addr = SpuSetTransferStartAddr(reserved_addr);
-    size = write_spu_transfer_data(src_addr, slot->unk14);
-    if (size != slot->unk14) {
+    size = write_spu_transfer_data(src_addr, slot->transfer.body_size);
+    if (size != slot->transfer.body_size) {
         return -1;
     }
-    slot->unk0C = src_addr;
-    slot->unk10 = sound_addr;
+    slot->transfer.body_address = src_addr;
+    slot->transfer.spu_address = sound_addr;
     return slot_index;
 }

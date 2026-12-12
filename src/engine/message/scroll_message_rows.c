@@ -22,7 +22,7 @@ scroll_row:
             (s16)(window->texture_rect.x + window->x_offset),
             (s16)(window->texture_rect.y + window->scroll_offset + row_heights[window->spacing] * (row + 1) + 2),
             window->width / 4,
-            *(s16 *)&row_heights[window->spacing],
+            (s16)row_heights[window->spacing],
             window->texture_rect.x + window->x_offset,
             window->texture_rect.y + window->scroll_offset + row_heights[window->spacing] * row
                 + 2);
@@ -43,7 +43,7 @@ scroll_row:
             (s16)(window->texture_rect.x + window->x_offset),
             (s16)(window->texture_rect.y + window->scroll_offset + *row_height * (window->row_count - 1) + 2),
             window->width / 4,
-            *(s16 *)row_height,
+            (s16)*row_height,
             0, 0, 0);
     }
     window->message_handler = update_message_window;

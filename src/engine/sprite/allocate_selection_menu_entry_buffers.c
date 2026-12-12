@@ -15,7 +15,7 @@ s32 allocate_selection_menu_entry_buffers(MenuSelectionBody *state, s32 allocati
     if (buffer_address != 0) {
         buffer_address = allocate_entry_slots(sub_buffers, 9, 0xC);
         if (buffer_address != 0) {
-            assign_menu_object_data_pointers((s32 *)state->widgets, buffer_address);
+            assign_menu_object_data_pointers(state->widgets, buffer_address);
             buffer_address = append_allocated_node_body(sub_buffers, 0xC);
             success = (buffer_address != 0);
             state->secondary_draw_commands = buffer_address;

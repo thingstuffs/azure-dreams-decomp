@@ -1,15 +1,15 @@
 #include "common.h"
 #include "frontend/card/menu_defaults.h"
-#include "frontend/card/server_menu.h"
+#include "frontend/card/command_panel.h"
 
 /* Devkit-server build of init_menu_entry_pointers: link each entry to its block and primitive words, copy the
  * primitive and settings defaults. */
-void card_dev_init_options_menu_entries(CardDevMenu18 *state, s32 entry_count)
+void card_dev_init_options_menu_entries(CardDevCommandPanel *state, s32 entry_count)
 {
     s32 i;
 
     for (i = 0; i < entry_count; i++) {
-        state->entries[i] = &state->entry_blocks[i];
+        state->entries[i] = &state->entry_blocks[i].display;
         state->primitives[i].words[0] = menu_primitive_defaults[0];
         state->primitives[i].words[1] = menu_primitive_defaults[1];
         state->primitives[i].words[2] = menu_primitive_defaults[2];

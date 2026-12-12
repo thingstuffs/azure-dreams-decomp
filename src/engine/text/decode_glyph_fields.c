@@ -11,9 +11,8 @@ extern u8 glyph_code_flags[];
 /* Sets a glyph entry's texture rectangle (u0, v0, width, height) from a code using its table-selected encoding:
  * four computed bytes, or in the word case the four bytes as one packed word. build_positioned_text_glyphs passes the
  * glyph entry it is filling (a textured part command). */
-void *decode_glyph_fields(void *record_ptr, s32 code)
+SpritePartTexture *decode_glyph_fields(SpritePartTexture *record, s32 code)
 {
-    SpritePartTexture *record = record_ptr;
     u8 code_index = (u8)code;
     u8 *flags_entry = glyph_code_flags + code_index;
     u8 flags = *flags_entry;

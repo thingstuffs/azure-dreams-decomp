@@ -10,6 +10,7 @@
  */
 void stamp_sprite_part_chain_values(SpritePartList *entries) {
     u8 *entry_pos;
+    u8 *list = entries->list;
     SpritePartCommand *node;
     SpritePartListEntry *entry;
     volatile u16 *value_ptr;
@@ -17,7 +18,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
     u32 masked_value;
     signed char value_mask;
 
-    entry_pos = entries->list + (entries->index << 2);
+    entry_pos = list + (entries->index << 2);
     if (entry_pos < entries->listEnd) {
         entry = (SpritePartListEntry *)entry_pos;
         value_mask = ~0x3F;
@@ -34,7 +35,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
                         /* BYTES: Loop note = full sched barrier: the second store is not ready one tick, so the add wins the sched2 hazard tie as in retail. */
                         do { *value_ptr = masked_value; } while (0);
                         *value_ptr = masked_value + 0xE;
-                        value_ptr = (u16 *)((u8 *)value_ptr + 0xC);
+                        value_ptr += sizeof(SpritePartCommand) / sizeof(*value_ptr);
                     } while (!((node++)->flags & 0x80));
                 }
             }

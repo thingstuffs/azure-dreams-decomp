@@ -17,8 +17,8 @@ void initialize_card_message_object_with_code_0xb(void *object);
 void run_slot_operation_code_five(void);
 
 /* clear_global_if_value_zero (row main/func_8001B93C) at 0x8040293C */
-struct S_8001B93C_0;
-void call_handler_with_zero_if_field_is_zero(struct S_8001B93C_0 *object);
+struct CardDevDialogDisplay;
+void call_handler_with_zero_if_field_is_zero(struct CardDevDialogDisplay *object);
 /* refresh_card_message_object (row main/func_8001C43C) at 0x8040343C */
 s32 process_global(s32 flag_linked_object);
 

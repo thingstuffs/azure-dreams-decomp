@@ -8,20 +8,20 @@
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
 /* Initializes frame data and ordering tables, then enables display output. */
 void init_frame_buffers(void)
 {
-    s32 saved_state;
+    u8 *buffer_base;
 
     runtime_dispatch_state.status_flags |= 1;
-    saved_state = gpu_scratch_buffer_base;
+    buffer_base = gpu_scratch_buffer_base;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
     do {
-        gpu_scratch_write_pointer = saved_state;
+        gpu_scratch_write_pointer = buffer_base;
     } while (0);
-    reset_node_pool(saved_state);
+    reset_node_pool(buffer_base);
     reset_scene_frame_callback_list();
     g_game_work.draw_buffer = upper_draw_context;
     ClearOTagR(upper_draw_context->orderTag, 0x218);

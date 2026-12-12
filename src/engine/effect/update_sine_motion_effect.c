@@ -3,6 +3,7 @@
 #include "shared/object_flags.h"
 
 #include "common.h"
+#include "shared/object_node.h"
 
 /* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
  * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
@@ -202,6 +203,9 @@ void update_sine_motion_effect(
 
     effect->parent->child1 = 0;
     effect->parent->finished++;
-    *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+    {
+        u16 *flags = &NODE_HEADER(effect)->flags;
+        *flags |= NODE_REMOVE;
+    }
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }

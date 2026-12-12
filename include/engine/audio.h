@@ -10,7 +10,21 @@
 struct Controller;
 struct ObjectNodeHeader;
 struct SoundTask;
-struct S_80055ADC_arg0;
+
+/* The two stream marker buffers each supply up to 16 selections.
+ * Records follow the count and have variable-size payloads. */
+typedef struct AudioSelectionBlock {
+    u8 pad_00[0x10];
+    s32 count;
+    u8 records[0];
+} AudioSelectionBlock;
+
+typedef struct AudioSelectionRecord {
+    u32 unk_00;
+    u32 payload_size;
+    u8 pad_08[8];
+    u8 payload[0];
+} AudioSelectionRecord;
 
 /* activate_pending_playback.c */
 void activate_pending_playback(void);
@@ -31,7 +45,7 @@ void update_cd_stream_ramp_and_completion(void);
 void audio_load_sound_effect_bank(s16 record_id);
 
 /* build_record_pointer_table.c */
-void build_record_pointer_table(struct S_80055ADC_arg0 *recordBlock, u32 tableIndex);
+void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index);
 
 /* check_cd_stream_end.c */
 void check_cd_stream_end(void);
@@ -52,8 +66,26 @@ void release_sound_channel_and_mark_pending(s16 channel);
 /* entry_test_sound_channel_availability.c */
 void stop_flagged_sound_voices(void);
 
+/* Alias at sound_sequence_task +0x0C. The separate symbol and twelve-byte
+ * declaration preserve absolute addressing. Only ramp_mode is used here. */
+typedef struct SequenceRampMode {
+    s32 ramp_mode;
+    u8 pad_04[8];
+} SequenceRampMode;
+
+extern SequenceRampMode audio_sequence_task_mode;
+
+/* Four-byte rows at game state +0x35C4. The two script setters update
+ * the active sound and, for a pair, the value restored after use. */
+typedef struct SpeakerSoundEntry {
+    u8 query_count;
+    u8 unk_01;
+    u8 current;
+    u8 fallback;
+} SpeakerSoundEntry;
+
 /* find_sound_table_entry.c */
-u32 *find_sound_table_entry(s32 sound_id);
+SpeakerSoundEntry *find_sound_table_entry(s32 sound_id);
 
 /* get_volume_scale_by_selector.c */
 s32 get_volume_scale_by_selector(s32 selector);

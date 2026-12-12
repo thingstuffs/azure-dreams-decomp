@@ -10,11 +10,10 @@ struct ObjectNodeHeader;
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
 #include "engine/menu/animated_panel.h"
+#include "engine/menu/backdrop.h"
 
 struct ColorCommand;
 struct AnimatedMenuPanelBody;
-struct S_800506BC_Ctx;
-struct S_800506BC_Obj;
 /* Fields consumed by the menu-line drawer for each registered body. */
 typedef struct MenuLinePanel {
     s32 color;
@@ -35,15 +34,8 @@ typedef struct MenuLineBody {
 /* Callback payload stored immediately after the animated selection owner node header. */
 typedef struct AnimatedSelectionMenuOwnerBody {
     /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ void *result;
+    /* 0x04 */ struct ObjectNodeHeader *result;
 } AnimatedSelectionMenuOwnerBody;
-
-typedef struct SevenEntryMenuBackdropNode {
-    /* 0x00 */ void *buffer;
-    /* 0x04 */ MenuDisplayBlock *display_block;
-    /* 0x08 */ DisplayPositionWords *position;
-    /* 0x0C */ s32 unk_0C;
-} SevenEntryMenuBackdropNode;
 
 /* Shared 0x31C-byte body installed on the seven-entry menu backdrop node. */
 typedef struct SevenEntryMenuBackdropBody {
@@ -52,14 +44,15 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x008 */ u8 ellipse_commands[0x78];
     /* 0x080 */ u8 upper_commands[0x78];
     /* 0x0F8 */ u8 lower_commands[0x78];
-    /* 0x170 */ u8 tile_page_commands[0x78];
+    /* 0x170 */ Prim12 tile_page_commands[4];
+    /* 0x1A0 */ u8 pad_1A0[0x48];
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ DisplayPositionWords template_vector;
     /* 0x204 */ DisplayPositionWords display_position;
     /* 0x210 */ u8 template_anchor[0x0C];
     /* 0x21C */ void *display_node_chain;
-    /* 0x220 */ SevenEntryMenuBackdropNode *node_pointers[7];
-    /* 0x23C */ SevenEntryMenuBackdropNode nodes[7];
+    /* 0x220 */ AnimatedPanelLink *node_pointers[7];
+    /* 0x23C */ AnimatedPanelLink nodes[7];
     /* 0x2AC */ MenuDisplayBlock blocks[7];
 } SevenEntryMenuBackdropBody;
 
@@ -85,12 +78,12 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node);
 s32 call_menu_state_callback(MenuSelectionBody *obj);
 
 /* create_animated_selection_menu.c */
-void *create_animated_selection_menu(void *init_data);
+struct ObjectNodeHeader *create_animated_selection_menu(s32 initial_id);
 
 /* create_animated_selection_menu_owner.c */
-void *create_animated_selection_menu_owner(void *unused, void *source);
+struct ObjectNodeHeader *create_animated_selection_menu_owner(struct ObjectNodeHeader *actor, s32 initial_id);
 /* Registered code-address alias of create_animated_selection_menu_owner. */
-void *D_8004F5F4(void *unused, void *source);
+struct ObjectNodeHeader *D_8004F5F4(struct ObjectNodeHeader *actor, s32 initial_id);
 
 /* create_menu_backdrop.c */
 struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
@@ -99,7 +92,7 @@ struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s3
 void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *object);
 
 /* find_resolved_selection_menu_index.c */
-s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, void *object);
+s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id);
 
 /* flag_object_and_release_inner.c */
 void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused);
@@ -129,7 +122,7 @@ void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *object, struct 
 void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
 
 /* allocate_selection_menu_entry_buffers.c */
-void assign_menu_object_data_pointers(s32 *objects, s32 *group_bases);
+void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, DisplayPositionWords **group_bases);
 
 /* interpolate_selection_menu_entry_coordinates.c */
 void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *state);
@@ -138,7 +131,8 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *sta
 void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *state);
 
 /* lookup_menu_value_for_flags.c */
-s32 lookup_menu_value_for_flags(s32 flags);
+struct SpritePartTexture *lookup_menu_value_for_flags(s32 flags);
+s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 
 /* lookup_item_category_mapped_value.c */
 void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
@@ -147,6 +141,8 @@ void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
 void reset_menu_slot_leaf_records(void *slots);
 
 /* reset_six_object_leaf_records_second.c */
+struct S_800506BC_Obj;
+struct S_800506BC_Ctx;
 void initialize_gauge_menu_display_rows(struct S_800506BC_Obj *obj, struct S_800506BC_Ctx *ctx, void *unused_data);
 
 /* run_state_callback_and_restore.c */

@@ -5,10 +5,12 @@
 #include "common.h"
 
 
-typedef struct {
-    s32 field_0;
-    s32 field_4;
-} S_80053CFC;
+/* Both cache installers supply a byte count followed by the CD location.
+ * The command copy replaces the count with a sector count and destination. */
+typedef struct CdReadDescriptor {
+    u32 byte_count;
+    u32 location;
+} CdReadDescriptor;
 
 extern s32 cd_read_command_second_word;
 

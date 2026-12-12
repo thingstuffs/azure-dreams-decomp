@@ -17,7 +17,8 @@ void run_image_load_commands(s32 data_base, void *scratch)
     s32 vram_offset, palette_count;
     s32 cmd_index;
     u16 *color;
-    void *src;
+    u16 *src;
+    s32 src_offset;
     void *src_addr;
     s32 flags;
     S_80041344 *command;
@@ -40,22 +41,23 @@ void run_image_load_commands(s32 data_base, void *scratch)
         case 1:
         vram_offset = entry->u.t.x;
         palette_count = entry->u.t.y;
-        src_addr = (void *)command->offset;
+        src_offset = command->offset;
         flags = (s16)entry->u.t.w;
-        src = (((void *)(data_base + (unsigned long)src_addr)));
+        src = (u16 *)(data_base + src_offset);
         goto call_tile;
         case 5:
         cmd_index = entry->u.t.w;
         vram_offset = entry->u.t.x;
         palette_count = entry->u.t.y;
-        src_addr = (void *)command->offset;
+        src_offset = command->offset;
         cmd_index |= 2;
-        src = (((void *)(data_base + (unsigned long)src_addr)));
+        src = (u16 *)(data_base + src_offset);
         goto sign_flags;
         case 6:
-        src = (void *)(data_base + command->offset);
+        src = (u16 *)(data_base + command->offset);
         item_count = entry->u.t.y << 4;
-        color = (u16 *)src + 1;
+        color = src;
+        color++;
         for (item_index = 1; item_index < item_count; item_index++) {
             *color |= 0x8000;
             color++;
@@ -66,7 +68,7 @@ void run_image_load_commands(s32 data_base, void *scratch)
         cmd_index |= 4;
         goto sign_flags;
         case 7:
-        src = (void *)(data_base + command->offset);
+        src = (u16 *)(data_base + command->offset);
         color = src;
         item_count = entry->u.t.y;
         for (item_index = 0; item_index < item_count; item_index++) {
@@ -89,20 +91,21 @@ call_tile:
         DrawSync(0);
         break;
         case 2:
-        src_addr = (void *)command->offset;
-        decompress_lz((void *)(data_base + (unsigned long)src_addr),
+        src_offset = command->offset;
+        decompress_lz((void *)(data_base + src_offset),
                       image_load_data_base + command->u.m.a);
         break;
         case 3:
         src_addr = (void *)0x80080000;
-        memcpy((void *)((u32 *)src_addr)[0x2A3],
+        memcpy(((u8 **)src_addr)[0x2A3],
                (void *)(data_base + command->offset),
                command->u.m.b + command->u.m.a);
         break;
         case 8:
         reloc_addr = data_base + command->offset;
         for (item_index = entry->u.t.x; item_index > 0; item_index--) {
-            *(s32 *)(reloc_addr + 4) = data_base + *(s32 *)(reloc_addr + 4);
+            s32 *target = (s32 *)(reloc_addr + 4);
+            *target = data_base + *target;
         }
         }
         entry_size = entry->size;

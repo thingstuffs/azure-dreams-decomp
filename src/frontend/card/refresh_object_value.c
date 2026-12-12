@@ -3,18 +3,17 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 
-
-/* Updates the object's indirect value and sets the object and global 0x8000 flags. */
-void refresh_object_value(void *object) {
-
+/* Refresh the linked value and request removal. */
+void refresh_object_value(CardDevAllocatedObject *object)
+{
     if (object != 0) {
-        **(s32 ***)(object + 0x20) = func_800484A4(*(s32 *)(object + 0x24) + 6, *(s32 *)(object + 0x20));
+        *object->body.value = func_800484A4(object->body.index + 6, object->body.value);
         {
-            u16 of = *(u16 *)(object + 0x1E);
-            s32 gf = card_ui_dirty_flags;
+            u16 object_flags = object->node.flags;
+            s32 global_flags = card_ui_dirty_flags;
 
-            *(u16 *)(object + 0x1E) = of | 0x8000;
-            card_ui_dirty_flags = gf | 0x8000;
+            object->node.flags = object_flags | 0x8000;
+            card_ui_dirty_flags = global_flags | 0x8000;
         }
     }
 }

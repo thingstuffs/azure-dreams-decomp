@@ -26,7 +26,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     s32 width;
     s32 scaledTime;
     CardSaveSlot *recordBase;
-    char *slot_titles;
+    u8 (*slot_titles)[0x80];
     CardSaveSlot *loop_base;
     u8 *asset0;
     u8 *asset1;
@@ -43,8 +43,8 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot = record->pointers[4];
     format_fullwidth_decimal(record->selected_slot + 1, (u8 *)textBuffer);
     strcat(textBuffer, card_slot_name_label_message);
-    slot_titles = (char *)card_slot_payload;
-    strcat(textBuffer, (record->selected_slot << 7) + slot_titles);
+    slot_titles = card_slot_payload;
+    strcat(textBuffer, (char *)slot_titles[record->selected_slot]);
     asset0 = record->text_buffers[0];
     decode_fullwidth_text(asset0, (u8 *)textBuffer, 1);
     assetSlot->display.payload.data = asset0;
@@ -57,7 +57,7 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.payload.data = asset1;
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
-    recordBase = (CardSaveSlot *)(slot_titles - 0xC);
+    recordBase = (CardSaveSlot *)(slot_titles[0] - 0xC);
     if (recordBase[record->selected_slot].halfwords[4] != 0) {
         number_text = &card_slot_detail_number_affixes;
         assetSlot = record->pointers[6];

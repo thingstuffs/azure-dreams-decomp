@@ -3,25 +3,6 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-/* Canonical status-block struct (established in w_800540A8.c / w_80054C58.c /
-   w_800559B4.c / w_8005440C.c). field1C added here (previously an unnamed
-   2-byte pad window) since this function reads it as a signed 16-bit value. */
-
-/* Canonical task/timer object struct (established in w_800559B4.c / w_800540A8.c
-   / w_80054C58.c). */
-
-/* Opaque scalar flag; only its address is taken (never dereferenced beyond a
-   single s32 write). Padded >8 bytes to force %hi/%lo addressing (matches the
-   target's lui+addiu/sw sequence rather than a $gp_rel store). */
-typedef struct S_80084904 {
-    /* 0x00 */ s32 v;
-    /* 0x04 */ u8 pad4[8];
-} S_80084904;
-
-/* Same shape/reasoning as S_80084904. */
-
-extern S_80084904 audio_sequence_task_mode;
-
 /* Handles byte opcodes to arm, commit, or cancel a countdown. */
 void audio_handle_stream_control_event(s32 event) {
     s32 opcode = event & 0xFF;
@@ -32,7 +13,7 @@ void audio_handle_stream_control_event(s32 event) {
         Control_CD(9, 0, 0);
         sound_playback_state.flags00 &= ~0x400;
         if (sound_playback_state.paused_sector == 0) {
-            audio_sequence_task_mode.v = 1;
+            audio_sequence_task_mode.ramp_mode = 1;
             sound_stream_task.fade_mode = 0;
             if (sound_playback_state.pending_start_sector != 0) {
                 s16 countdown = (s16)select_audio_mode_attenuation(sound_playback_state.stream_attenuation_mode);

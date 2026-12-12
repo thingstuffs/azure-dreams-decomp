@@ -1,27 +1,31 @@
 #include "common.h"
 #include "frontend/card.h"
+#include "slus/display_commands.h"
 
-// Initializes two adjacent records with global values and fixed fields, returning the end pointer.
-void *card_background_init_overlay_prims(u8 *record) {
-    s32 recordWord8;
-    s32 recordWord4;
-    s32 recordWordC;
+/* Build the shaded fan followed by its terminating draw mode. */
+void *card_background_init_overlay_prims(EllipseFanCommand *fan) {
+    DrawModeCommand *mode;
+    s32 *words = (s32 *)0x80408CD0;
+    s32 extent;
+    s32 center_color;
+    s32 edge_color;
     void *end;
 
-    *(record + 1) = 0xB0;
-    recordWord8 = *(s32 *)0x80408CD0;
-    *(s32 *)(record + 8) = recordWord8;
-    recordWord4 = *(s32 *)0x80408CD8;
-    recordWordC = *(s32 *)0x80408CD4;
-    *(record + 1) = *(record + 1) | 2;
-    *record = *record | 0x40;
-    *(s32 *)(record + 4) = recordWord4;
-    *(s32 *)(record + 0xC) = recordWordC;
-    record = record + 24;
-    *(record + 1) = 0x81;
-    *(s16 *)(record + 4) = 0x20;
-    end = record + 0xC;
-    *(s16 *)(record + 6) = 0;
-    *record = *record | 0x80;
+    fan->opcode = 0xB0;
+    extent = words[0];
+    fan->extent = extent;
+    center_color = words[2];
+    edge_color = words[1];
+    fan->opcode |= 2;
+    fan->flags |= 0x40;
+    fan->center_color = center_color;
+    fan->edge_color = edge_color;
+    fan++;
+    mode = (DrawModeCommand *)fan;
+    mode->opcode = 0x81;
+    mode->tpage = 0x20;
+    end = mode + 1;
+    mode->dither = 0;
+    mode->flags |= 0x80;
     return end;
 }

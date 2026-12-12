@@ -6,10 +6,10 @@
 
 struct S_8004D45C_Src;
 struct CameraRotationTarget;
-struct S_8004D75C;
+struct ViewSlot;
 
 /* advance_three_component_interpolation.c */
-void initialize_three_component_interpolation(void *state_data, u16 *target, s32 duration, u16 *values);
+void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *values);
 
 /* copy_camera_rotation.c */
 void copy_camera_rotation(void);
@@ -18,7 +18,7 @@ void copy_camera_rotation(void);
 s32 map_fullwidth_character_to_glyph_byte(s32 char_code);
 
 /* move_view_record.c */
-void move_view_record(struct S_8004D75C *dst, struct S_8004D75C *src);
+void move_view_record(struct ViewSlot *dst, struct ViewSlot *src);
 
 /* queue_view_slot.c */
 void queue_view_slot(int slot_selector);
@@ -30,10 +30,10 @@ void restore_view_slot(s32 record_selector);
 void run_view_callbacks(void);
 
 /* run_view_slot_callback.c */
-void run_view_slot_callback(void (**callback_slot)(void *), s32 *poll_enabled, s32 slot_selector);
+void run_view_slot_callback(struct ViewSlot *active, struct ViewSlot *queued, s32 slot_selector);
 
 /* set_camera_targets.c */
-void set_camera_targets(void *target_position, struct CameraRotationTarget *target_rotation, u16 transition_param);
+void set_camera_targets(s16 *target_position, struct CameraRotationTarget *target_rotation, u16 transition_param);
 
 /* set_camera_targets_packed.c */
 void set_camera_targets_packed(struct S_8004D45C_Src *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);

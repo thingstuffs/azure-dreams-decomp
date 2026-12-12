@@ -1,23 +1,12 @@
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 #include "slus/data.h"
 
-/* Comparator: subtracts two table-lookup values through two independent
-   record pointers. Known maspsx-fold-false-positive family
-   (see item_clear_recorded_category_pair/set_packed_2bit_flag siblings) — see comment below. */
-typedef struct {
-    u8 pad0;
-    u8 key;
-} S_8004AE68_Rec;
-
-typedef struct {
-    S_8004AE68_Rec *rec;
-} S_8004AE68_Outer;
-
-/*
- * Returns the left record_sort_key_weights value minus the right value, indexing through each
- * nested record key.
- */
-s32 compare_record_sort_weights(S_8004AE68_Outer *left, S_8004AE68_Outer *right)
+/* The sorter passes the addresses of two item pointers in the list. */
+s32 compare_record_sort_weights(void *left, void *right)
 {
-    return record_sort_key_weights[left->rec->key] - record_sort_key_weights[right->rec->key];
+    DungeonItemEntry **left_slot = left;
+    DungeonItemEntry **right_slot = right;
+
+    return record_sort_key_weights[(*left_slot)->kind] - record_sort_key_weights[(*right_slot)->kind];
 }

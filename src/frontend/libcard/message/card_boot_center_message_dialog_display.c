@@ -8,7 +8,7 @@
 /* Set the linked coordinates to (160, 120) and bind the object's data. */
 void card_boot_center_message_dialog_display(CardMessageDialogBody *object) {
     CardMessageDialogBody *dialog = object;
-    CardMenuDisplayNode *linked_state;
+    CardChoiceDisplayNode *linked_state;
 
     linked_state = dialog->entries[5];
     linked_state->block->fields.x = 0xA0;

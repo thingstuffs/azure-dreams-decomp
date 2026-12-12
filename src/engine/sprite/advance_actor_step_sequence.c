@@ -10,7 +10,7 @@ void advance_actor_step_sequence(SpriteFrameState *sprite)
 {
     u16 old_flags;
     s32 flags;
-    void *node;
+    AnimationFrameEntry *node;
     AnimationFrameEntry *step;
 
     old_flags = sprite->flags;
@@ -20,16 +20,15 @@ void advance_actor_step_sequence(SpriteFrameState *sprite)
         sprite->frame_ticks = ticks_left;
         if ((s8)ticks_left <= 0) {
             node = sprite->frame_entry;
-            if (((AnimationFrameEntry *)node)->kind != 0) {
+            if (node->kind != 0) {
                 s16 step_type;
-                node = (u8 *)node + 8;
-                step = (AnimationFrameEntry *)node;
+                step = node + 1;
                 step_type = step->kind;
                 if (step_type == 0) {
                     flags |= 0x5000;
                 } else {
                     if (step_type == 1) {
-                        step = (AnimationFrameEntry *)step->source;
+                        step = step->source;
                         flags |= 0x2000;
                         sprite->frame_index = 0;
                     } else {

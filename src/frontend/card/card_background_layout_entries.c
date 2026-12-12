@@ -4,22 +4,22 @@
 /* Initialize seven entries with layout values and pointers into their owner. */
 void card_background_layout_entries(CardBackgroundBody *owner) {
     CardDevMenuEntry *entry;
-    u8 *shared_data;
+    MainPacket12 *shared_data;
 
     entry = owner->entry_table[0];
     entry->display.block->fields.x = 6;
     entry->display.block->fields.y = 0x10;
-    entry->display.payload.data = owner->first_packets;
+    entry->display.payload.data = &owner->first_packets.commands;
 
     entry = owner->entry_table[5];
     entry->display.block->fields.x = 0;
     entry->display.block->fields.y = 0;
-    entry->display.payload.data = owner->alternate_packets;
+    entry->display.payload.data = &owner->alternate_packets.commands;
 
     entry = owner->entry_table[6];
     entry->display.block->fields.x = 0x68;
     entry->display.block->fields.y = 0;
-    entry->display.payload.data = owner->selected_packets;
+    entry->display.payload.data = &owner->selected_packets.commands;
 
     entry = owner->entry_table[1];
     entry->display.block->fields.x = 0xA0;

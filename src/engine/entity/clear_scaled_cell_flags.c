@@ -1,24 +1,19 @@
 #include "common.h"
 #include "shared/game_work.h"
+#include "dungeon/level/generation_cell.h"
 #include "engine/entity.h"
 
-typedef struct S_80043A68_entry {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ u16 flags;
-} S_80043A68_entry;
-
-
-/* Clears flag 0x8000 in four sub-tables at scaled indices 10 and 11. */
+/* Clear the two pairs of boundary tiles in each of rows 10 and 11. */
 void clear_scripted_boundary_cells(void)
 {
     MapGrid *table = &g_game_work.map;
-    u8 *base = table->cells;
+    DungeonGenerationCell *cells = table->cells;
     s32 index;
 
     for (index = 10; index < 12; index++) {
-        ((S_80043A68_entry *)(base + (index << table->shiftX) * 6 + 0x78))->flags &= 0x7FFF;
-        ((S_80043A68_entry *)(base + (index << table->shiftX) * 6 + 0x7E))->flags &= 0x7FFF;
-        ((S_80043A68_entry *)(base + (index << table->shiftX) * 6 + 0xFC))->flags &= 0x7FFF;
-        ((S_80043A68_entry *)(base + (index << table->shiftX) * 6 + 0x102))->flags &= 0x7FFF;
+        cells[(index << table->shiftX) + 20].flags &= 0x7FFF;
+        cells[(index << table->shiftX) + 21].flags &= 0x7FFF;
+        cells[(index << table->shiftX) + 42].flags &= 0x7FFF;
+        cells[(index << table->shiftX) + 43].flags &= 0x7FFF;
     }
 }

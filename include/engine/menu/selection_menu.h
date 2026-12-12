@@ -3,21 +3,27 @@
 #include "common.h"
 #include "shared/menu_display.h"
 
-/* Widget links consumed by the six-entry selection animation. */
+enum {
+    SELECTION_COUNT_ROW = 0,
+    SELECTION_FIRST_ENTRY = 1,
+    SELECTION_CURSOR = 8,
+    SELECTION_SECONDARY_CURSOR = 9,
+    SELECTION_SECONDARY_ENTRY = 10,
+    SELECTION_ROW_COUNT = 17
+};
+
+/* Each vector stores rotation x/y/z then translation x/y/z in six
+ * halfwords. The drawer and the defaults use three aligned word copies. */
 typedef struct MenuSelectionWidgets {
-    u8 pad_00[4];
-    MenuDisplayNode *entries[6];
-    u8 pad_1C[4];
-    MenuDisplayNode *cursor;
-    MenuDisplayNode *secondary_cursor;
-    MenuDisplayNode *secondary_entries[6];
+    MenuDisplayNode *rows[SELECTION_ROW_COUNT];
 } MenuSelectionWidgets;
+
 struct ObjectNodeHeader;
-struct SpritePartCommand;
+struct PrimitivePairEntry;
 
 /* Controller state shared by the input, fade and cleanup callbacks. */
 typedef struct MenuSelectionBody {
-    u8 pad_00[4];
+    void *callback; /* The leading dispatch switches from the gauge ramp to menu input. */
     void *saved_callback;
     s32 fade_ticks;
     s32 repeat_ticks;
@@ -28,7 +34,7 @@ typedef struct MenuSelectionBody {
     s32 result;
     void *pending_callback;
     struct ObjectNodeHeader *attachment;
-    struct SpritePartCommand *secondary_draw_commands;
+    struct PrimitivePairEntry *secondary_draw_commands;
     MenuDisplayBlock gauge_block;
     DisplayPositionWords gauge_vector;
     u8 pad_4C[0xC];

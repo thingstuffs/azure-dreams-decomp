@@ -5,20 +5,8 @@
 #include "engine/audio/spu.h"
 #include "slus.h"
 #include "slus/data.h"
-typedef struct S_80086A40
-{
-    s16 unk0;
-    s16 unk2;
-    u8 *unk4;
-    u8 pad08[0x10 - 0x08];
-    s32 unk10;
-    u8 pad14[0x18 - 0x14];
-    u8 unk18;
-    u8 pad19[0x1B - 0x19];
-    u8 unk1B;
-}
-S_80086A40;
-extern S_80086A40 audio_bank_slots[16];
+#include "engine/audio/bank_table.h"
+
 /* Allocates and configures voices for program tones matching the requested note. */
 void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 left_gain, s16 right_gain, s32 force_effect)
 {
@@ -27,8 +15,8 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
     u16 right_scale;
     s32 note;
     s32 used_programs;
-    u8 *bank_data;
-    u8 *bank_header;
+    SoundBankData *bank_data;
+    SoundBankData *bank_header;
     ProgAtr *program;
     VagAtr *tone;
     s32 bank_id;
@@ -40,7 +28,8 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
     s32 voice_status;
     s32 sample_offset;
     s32 sample_id;
-    s16 *sample_sizes;
+    u16 *sample_sizes;
+    u8 *bank_bytes;
     s32 pan;
     s32 volume;
     s32 left_volume;
@@ -57,30 +46,31 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
     audio_update_guard.value = 1;
     left_scale = left_gain;
     right_scale = right_gain;
-    bank_header = audio_bank_slots[(s16) bank_index].unk4;
+    bank_header = audio_bank_slots[(s16) bank_index].source;
     bank_id = bank_index;
     bank_data = bank_header;
     if (program_id != 0) {
-        program_cursor = bank_header;
+        /* Count populated programs by the leading tone count after the header. */
+        program_cursor = (u8 *)bank_header;
         do {
-            if (((ProgAtr *) (program_cursor + 0x20))->tones != 0) {
+            if (program_cursor[sizeof(VabHdr)] != 0) {
                 used_programs += 1;
             }
-            program_cursor += 0x10;
+            program_cursor += sizeof(ProgAtr);
             entry_index += 1;
         }
         while (entry_index < program_id);
     }
 
     tone_id = 0;
-    program = (ProgAtr *) (bank_data + ((program_id * 0x10) + 0x20));
+    program = &bank_data->programs[program_id];
     note = note_pitch >> 8;
     if (program->tones == 0) {
         audio_update_guard.value = 0;
         return;
     }
     do {
-        tone = (VagAtr *) (bank_data + ((((used_programs * 0x10) + tone_id) << 5) + 0x820));
+        tone = &bank_data->tones[used_programs * 16 + tone_id];
         if ((note >= ((s32) tone->min)) && (((s32) tone->max) >= note)) {
             voice_slot = 0;
             while (1) {
@@ -117,12 +107,13 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 while ((voice_status != 2) && (voice_status != 0));
                 entry_index = 0;
                 sample_offset = 0;
-                sample_sizes = (s16 *) ((audio_bank_slots[(s16) bank_id].unk4 + (((VabHdr *) bank_header)->ps << 9))
-                    + 0x820);
+                bank_bytes = audio_bank_slots[(s16) bank_id].source;
+                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << 9))
+                    + sizeof(SoundBankData));
                 sample_id = tone->vag;
                 if (sample_id > 0) {
                     do {
-                        sample_offset += *((u16 *) sample_sizes);
+                        sample_offset += *sample_sizes;
                         sample_sizes += 1;
                         entry_index += 1;
                     }
@@ -133,7 +124,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 voice_req.volmode.left = 0;
                 voice_req.volmode.right = 0;
                 voice_req.voice = audio_voice_masks[voice_slot];
-                voice_req.addr = audio_bank_slots[(s16) bank_id].unk10 + sample_offset;
+                voice_req.addr = audio_bank_slots[(s16) bank_id].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
                 voice_req.adsr1 = adsr1;
                 audio_voice_records[voice_slot].adsr1 = adsr1;
@@ -162,7 +153,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 audio_voice_records[voice_slot].tone_volume = tone->vol;
                 audio_voice_records[voice_slot].tone_pan = tone->pan;
                 audio_voice_records[voice_slot].bank_id = bank_id;
-                pan = ((audio_bank_slots[(s16) bank_id].unk1B + audio_voice_records[voice_slot].program_pan) + audio_voice_records[voice_slot].tone_pan)
+                pan = ((audio_bank_slots[(s16) bank_id].transfer.pan + audio_voice_records[voice_slot].program_pan) + audio_voice_records[voice_slot].tone_pan)
                 - 0x80;
                 if (pan < 0) {
                     pan = 0;
@@ -172,7 +163,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 }
                 audio_voice_records[voice_slot].unk_18 = pan;
                 volume =
-                    ((audio_bank_slots[(s16) bank_id].unk18 * audio_voice_records[voice_slot].program_volume) * audio_voice_records[voice_slot].tone_volume)
+                    ((audio_bank_slots[(s16) bank_id].transfer.volume * audio_voice_records[voice_slot].program_volume) * audio_voice_records[voice_slot].tone_volume)
                 >> 7;
                 if (pan >= 0x40) {
                     right_volume = volume;
@@ -182,8 +173,8 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                     left_volume = volume;
                     right_volume = (pan * (left_volume << 1)) >> 7;
                 }
-                left_volume = (left_volume * audio_bank_slots[(s16) bank_id].unk18) >> 7;
-                right_volume = (right_volume * audio_bank_slots[(s16) bank_id].unk18) >> 7;
+                left_volume = (left_volume * audio_bank_slots[(s16) bank_id].transfer.volume) >> 7;
+                right_volume = (right_volume * audio_bank_slots[(s16) bank_id].transfer.volume) >> 7;
                 scaled_left = left_volume * left_scale;
                 scaled_right = right_volume * right_scale;
                 audio_voice_records[voice_slot].left_volume = scaled_left >> 7;

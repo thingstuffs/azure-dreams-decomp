@@ -8,26 +8,17 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
-
-typedef struct {
-    u16 type;
-    u16 next;
-    u32 source;
-    u16 x;
-    u16 y;
-    s16 flags;
-} StreamCommand;
+#include "engine/graphics/image_scratch.h"
 
 /* Processes a command stream for VRAM uploads, tile caching, memory copies, and pointer relocation. */
 void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
 {
-    StreamCommand *cmd;
+    CdImageUploadCommand *cmd;
     u8 *base;
     u8 *buffer;
-    u8 *data;
+    CdImageRelocation *reloc;
     u16 *color;
-    u32 *words;
+    CdImageCommand *header;
     s32 item_idx;
     s32 color_idx;
     s32 flags;
@@ -37,7 +28,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     s32 src_addr;
     s32 vram_offset;
     s32 tile_count;
-    s32 buffer_addr;
+    u8 *buffer_base;
     void *tile_src;
     u32 *input;
 
@@ -50,37 +41,37 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     }
 
     base = (u8 *)(*input & 0x7FFFFF);
-    cmd = (StreamCommand *)((u32)base | 0x80000000);
+    cmd = (CdImageUploadCommand *)((u32)base | 0x80000000);
     base = (u8 *)cmd;
     DrawSync(0);
-    buffer_addr = gpu_scratch_buffer_base;
-    gpu_scratch_write_pointer = buffer_addr;
-    buffer = (u8 *)buffer_addr;
+    buffer_base = gpu_scratch_buffer_base;
+    gpu_scratch_write_pointer = buffer_base;
+    buffer = buffer_base;
 
     while (1) {
-        command_idx = cmd->type - 1;
-        words = (u32 *)cmd;
+        command_idx = cmd->header.type - 1;
+        header = &cmd->header;
         switch (command_idx) {
         default:
             return;
 
         case 0:
-        decompress_lz(base + words[1], buffer);
+        decompress_lz(base + header->source, buffer);
         LoadImage(&cmd->x, buffer);
         DrawSync(0);
-        if (cmd->next == 0) {
+        if (cmd->header.next == 0) {
             return;
         }
-        cmd = (StreamCommand *)((u8 *)cmd + cmd->next);
+        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
         continue;
 
         case 4:
-        LoadImage(&cmd->x, base + words[1]);
+        LoadImage(&cmd->x, base + header->source);
         DrawSync(0);
-        if (cmd->next == 0) {
+        if (cmd->header.next == 0) {
             return;
         }
-        cmd = (StreamCommand *)((u8 *)cmd + cmd->next);
+        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
         continue;
 
         case 1:
@@ -89,9 +80,9 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
 
             vram_offset = cmd->x;
             tile_count = cmd->y;
-            source_offset = words[1];
+            source_offset = header->source;
             flags = cmd->flags;
-            src_addr = (s32)(((void *)(base + source_offset)));
+            src_addr = (s32)(base + source_offset);
             upload_vram_row_and_cache(src_addr, vram_offset, tile_count, flags);
             DrawSync(0);
             break;
@@ -100,17 +91,17 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         item_count = (u16)cmd->flags;
         vram_offset = cmd->x;
         tile_count = cmd->y;
-        src_addr = words[1];
+        src_addr = header->source;
         item_count |= 2;
         tile_src = base + src_addr;
         src_addr = (s32)tile_src;
         goto convert_flags;
 
         case 6:
-        src_addr = (s32)(base + words[1]);
+        tile_src = base + header->source;
+        src_addr = (s32)tile_src;
         item_count = (s32)cmd->y << 4;
-        data = (u8 *)src_addr;
-        color = (u16 *)(data + 2);
+        color = (u16 *)tile_src + 1;
         item_idx = 1;
         while (item_idx < item_count) {
             *color |= 0x8000;
@@ -120,10 +111,10 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         goto masked_tile;
 
         case 7:
-        src_addr = (s32)(base + words[1]);
+        tile_src = base + header->source;
+        src_addr = (s32)tile_src;
         item_count = cmd->y;
-        data = (u8 *)src_addr;
-        color = (u16 *)data;
+        color = tile_src;
         item_idx = 0;
         if (item_count != 0) {
             do {
@@ -152,37 +143,39 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         break;
 
         case 2:
-        decompress_lz(base + words[1], (u8 *)words[2]);
-        if (cmd->next == 0) {
+        decompress_lz(base + header->source, ((CdImageCopyCommand *)header)->destination);
+        if (cmd->header.next == 0) {
             return;
         }
-        cmd = (StreamCommand *)((u8 *)cmd + cmd->next);
+        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
         continue;
 
         case 3:
-        memcpy((void *)words[2], base + words[1], words[3]);
-        if (cmd->next == 0) {
+        {
+            CdImageCopyCommand *copy = (CdImageCopyCommand *)header;
+            memcpy(copy->destination, base + header->source, copy->size);
+        }
+        if (cmd->header.next == 0) {
             return;
         }
-        cmd = (StreamCommand *)((u8 *)cmd + cmd->next);
+        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
         continue;
 
         case 8:
         item_idx = cmd->x;
-        data = base + words[1];
+        reloc = (CdImageRelocation *)(base + header->source);
         if (item_idx > 0) {
             u32 reloc_base = (u32)base | 0x80000000;
-            data += 4;
             do {
-                *(u32 *)data += reloc_base;
+                reloc->address += reloc_base;
                 item_idx--;
-                data += 8;
+                reloc++;
             } while (item_idx > 0);
         }
         }
-        if (cmd->next == 0) {
+        if (cmd->header.next == 0) {
             return;
         }
-        cmd = (StreamCommand *)((u8 *)cmd + cmd->next);
+        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
     }
 }

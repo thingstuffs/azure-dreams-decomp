@@ -5,15 +5,15 @@
 #include "engine/graphics.h"
 #include "engine/texture.h"
 
-/* Runs cleanup, allocates an entity slot, and starts loading it if available. */
+/* Reserve three slots for a sprite bundle after clearing marked entries. */
 void load_three_slot_sprite_resource(s16 entity_id) {
-    void * entity_slot;
+    SpriteBundle *bundle;
 
     mark_sprite_resources_for_purge();
     clear_marked_slot_entries();
-    entity_slot = prepare_uncached_sprite_resource(entity_id);
-    if (entity_slot != 0) {
+    bundle = prepare_uncached_sprite_resource(entity_id);
+    if (bundle != 0) {
         drain_cd_command_queue();
-        register_sprite_resource(entity_id, entity_slot);
+        register_sprite_resource(entity_id, bundle);
     }
 }

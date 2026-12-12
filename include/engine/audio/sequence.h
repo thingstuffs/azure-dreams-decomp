@@ -4,6 +4,15 @@
 
 #include "common.h"
 #include "engine/audio/channel_voice.h"
+#include "sdk/libsnd.h"
+
+/* The VAB program directory has 128 entries. Only populated programs have
+ * tone groups, each with 16 entries. The sample sizes follow the last group. */
+typedef struct SoundBankData {
+    VabHdr header;
+    ProgAtr programs[128];
+    VagAtr tones[0];
+} SoundBankData;
 
 /* Shared 0x9C-byte entry of audio_channel_controls. The modulation loop passes
  * each entry to sound_step_clamped_signed_ramp; start_channel_note uses the
@@ -29,7 +38,9 @@ typedef struct AudioChannelControl {
     /* 0x3A */ s16 vibrato_offset;
     u8 pad3C[0x40 - 0x3C];
     /* 0x40 */ s16 vibrato_limit;
-    u8 pad42[0x50 - 0x42];
+    u8 pad42[0x4D - 0x42];
+    /* 0x4D */ u8 tone_parameter;
+    u8 pad4E[2];
     /* 0x50 */ s16 portamento_time;
     /* 0x52 */ u16 portamento_offset;
     /* 0x54 */ s16 portamento_step;
@@ -157,6 +168,16 @@ typedef struct SequenceTrack {
 } SequenceTrack;
 
 extern SequenceTrack audio_sequence_tracks[32];
+
+/* The 0x4B format starts its first track at +0x50, after the length table. */
+typedef struct PackedSequenceHeader {
+    u8 format;
+    u8 unk_01[3];
+    s32 stream_limit;
+    s32 timing_division;
+    s32 track_count;
+    u16 track_lengths[32];
+} PackedSequenceHeader;
 
 s32 audio_compute_pitch_bend_offset(SoundVoiceRecord *scales, u32 level);
 void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data);

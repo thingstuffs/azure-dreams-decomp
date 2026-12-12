@@ -89,9 +89,11 @@ void set_audio_channel_program(unsigned char entry_index, unsigned char value) {
 }
 
 /* Sort the array of four-byte elements using compare_int_values. */
-void sort_signed_word_array(int count, void *base)
+void sort_signed_word_array(int count, int *words)
 {
-    sort_with_comparator(base, count, 4, compare_int_values);
+    void *base = words;
+
+    sort_with_comparator(base, count, sizeof(*words), compare_int_values);
 }
 
 /* Return the word at offset 0xC in the selected table entry. */

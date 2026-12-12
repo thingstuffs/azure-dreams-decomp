@@ -5,18 +5,19 @@
 #include "engine/menu.h"
 
 /* Creates a callback node and initializes its result, marking failure if initialization fails. */
-void *create_animated_selection_menu_owner(void *unused, void *source)
+ObjectNodeHeader *create_animated_selection_menu_owner(ObjectNodeHeader *actor, s32 initial_id)
 {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
-    void *result;
+    ObjectNodeHeader *result;
     AnimatedSelectionMenuOwnerBody *body;
     s32 global_flags;
     u8 *global_page;
+    ObjectFlagBlock *flags;
 
     if (node != 0) {
         node->update_callback = handle_animated_selection_menu_cancel;
-        body = (AnimatedSelectionMenuOwnerBody *)NODE_BODY(node);
-        result = (body->result = create_animated_selection_menu(source));
+        body = NODE_BODY(node);
+        result = (body->result = create_animated_selection_menu(initial_id));
         if (result == 0) {
             do {
                 node->flags |= 0x8000;
@@ -26,8 +27,8 @@ void *create_animated_selection_menu_owner(void *unused, void *source)
             global_flags |= 0x8000;
 
             global_page = (u8 *)0x80080000;
-
-            *(s32 *)(global_page + 0x14A0) = global_flags;
+            flags = (ObjectFlagBlock *)(global_page + 0x14A0);
+            flags->flags = global_flags;
         }
     }
     return node;

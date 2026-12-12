@@ -6,23 +6,10 @@
 #include "slus/data.h"
 #include "slus.h"
 #include "sdk/libspu.h"
-
-/* D_80084960: per-request channel record, stride 0x9C */
-
-
-/* D_80086A40: stride 0x1C */
-typedef struct Slot {
-    u8 pad00[4];
-    /* 0x04 */ u8 *f04;
-    u8 pad08[0x10 - 0x08];
-    /* 0x10 */ s32 f10;
-    u8 pad14[0x1C - 0x14];
-} Slot;
+#include "engine/audio/bank_table.h"
 
 extern AudioChannelControl audio_channel_controls[16];
-extern Slot audio_bank_slots[16];
 extern s32 D_80073734_late[4] __asm__("D_80073734");  /* second view: retail hoists the base per voice loop */
-
 
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
 void start_channel_note(u8 channel_id, s16 note, u8 velocity)
@@ -34,8 +21,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     s32 program_count;
     s32 program_limit;
     u16 program_id;
-    u8 *song_data;
-    VabHdr *song;
+    SoundBankData *song_data;
+    SoundBankData *song;
     ProgAtr *program;
     s32 voice_held;
     u32 note_key;
@@ -45,6 +32,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     SoundVoiceRecord *voice;
     u8 *program_data;
     u16 *sample_sizes;
+    u8 *bank_bytes;
     s16 start_note;
     s16 voice_idx;
     s32 entry_idx;
@@ -61,21 +49,22 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     program_count = 0;
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
-    song = (VabHdr *)audio_bank_slots[audio_current_bank_slot[0]].f04;
+    song = audio_bank_slots[audio_current_bank_slot[0]].source;
     program_id = channel->f00;
-    song_data = (u8 *)song;
+    song_data = song;
     if ((s32)program_id != 0) {
         program_limit = program_id;
-        program_data = song_data;
+        /* Count populated programs by the leading tone count after the header. */
+        program_data = (u8 *)song_data;
         do {
-            if (program_data[0x20] != 0) {
+            if (program_data[sizeof(VabHdr)] != 0) {
                 program_count++;
             }
-            program_data += 0x10;
+            program_data += sizeof(ProgAtr);
             entry_idx++;
         } while (entry_idx < program_limit);
     }
-    program = (ProgAtr *)(song_data + (program_id * 0x10 + 0x20));
+    program = &song_data->programs[program_id];
     start_note = (u8) note;
     tone_idx = 0;
     if (program->tones == 0) {
@@ -84,7 +73,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     note_key = note & 0xFF;
     channel_key = channel_id;
     do {
-        tone = (VagAtr *)(song_data + (((program_count * 0x10 + tone_idx) << 5) + 0x820));
+        tone = &song_data->tones[program_count * 16 + tone_idx];
         voice_held = 0;
         if ((note_key >= tone->min) && (tone->max >= note_key)) {
             voice_idx = -1;
@@ -241,7 +230,9 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 }
                 entry_idx = 0;
                 sample_offset = 0;
-                sample_sizes = (u16 *)((audio_bank_slots[audio_current_bank_slot[0]].f04 + (song->ps << 9)) + 0x820);
+                bank_bytes = audio_bank_slots[audio_current_bank_slot[0]].source;
+                sample_sizes = (u16 *)((bank_bytes + (song->header.ps << 9))
+                    + sizeof(SoundBankData));
                 sample_id = tone->vag;
                 for (; entry_idx < sample_id; entry_idx++) {
                     sample_offset += *sample_sizes;
@@ -252,7 +243,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.volmode.right = 0;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
                 sample_offset <<= 3;
-                audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot[0]].f10 + sample_offset;
+                audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot[0]].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
                 audio_voice_request.adsr1 = adsr1;
                 voice->adsr1 = adsr1;

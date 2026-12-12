@@ -1,4 +1,6 @@
 #include "common.h"
+#include "shared/object_node.h"
+#include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 #include "engine/effect.h"
@@ -58,7 +60,7 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
     }
     obj->owner->child0 = 0;
     obj->owner->finished = obj->owner->finished + 1;
-    status_word = (u16 *) obj - 1;
-    *status_word |= 0x8000;
+    status_word = &NODE_HEADER(obj)->flags;
+    *status_word |= NODE_REMOVE;
     D_800814A0_abs |= 0x8000;
 }

@@ -8,7 +8,7 @@
 void card_boot_layout_five_entry_list(CardMessageDialogBody *context)
 {
     s32 entry_index;
-    CardMenuDisplayNode *entry;
+    CardChoiceDisplayNode *entry;
 
     for (entry_index = 0; entry_index < 5; entry_index++) {
         entry = context->entries[entry_index];

@@ -8,13 +8,13 @@ void reset_menu_slot_leaf_records(void *slots)
     MenuSelectionWidgets *widgets = (MenuSelectionWidgets *)slots;
 
     for (slot_index = 0; slot_index < 6; slot_index++) {
-        widgets->entries[slot_index]->block->fields.x = 0;
-        widgets->secondary_entries[slot_index]->block->fields.x = 0x1E;
-        widgets->secondary_entries[slot_index]->block->color.r = 0x58;
-        widgets->secondary_entries[slot_index]->block->color.g = 0x58;
-        widgets->secondary_entries[slot_index]->block->color.b = 0x58;
-        widgets->entries[slot_index]->block->color.r = 0x58;
-        widgets->entries[slot_index]->block->color.g = 0x58;
-        widgets->entries[slot_index]->block->color.b = 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.x = 0;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.x = 0x1E;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->color.r = 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->color.g = 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->color.b = 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->color.r = 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->color.g = 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->color.b = 0x58;
     }
 }

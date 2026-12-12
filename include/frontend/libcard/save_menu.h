@@ -16,7 +16,7 @@ typedef struct CardSaveMenuBody {
     s32 state;
     s32 selection;
     s32 repeat_ticks;
-    void *saved_callback;
+    void (*saved_callback)(struct CardSaveMenuBody *menu);
     s32 overwrite_answer;
     s32 countdown;
     s32 progress_dialog_active;

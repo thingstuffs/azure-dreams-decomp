@@ -1,14 +1,7 @@
 #include "common.h"
 #include "engine/scene.h"
 #include "slus.h"
-#include "shared/object_node.h"
-
-/* One 0x124-byte slot of the scene node pool: an object node header and the payload area allocate_list_node carves
- * its sprite and position records from (the allocator clears 0x49 words of it). */
-typedef struct SceneNodeSlot {
-    ObjectNodeHeader header;
-    u8 payload[0x104];
-} SceneNodeSlot;
+#include "engine/node/scene_slot.h"
 
 extern SceneNodeSlot scene_node_pool[0x100];
 
@@ -19,7 +12,7 @@ extern void * free_node_list_head;
 extern void * active_node_list_head;
 
 /* Initialize the node pool free list and reset the pointer tables. */
-void reset_node_pool(s32 unused_mode)
+void reset_node_pool(u8 *unused_buffer)
 {
     s32 index;
     SceneNodeSlot *free_node;

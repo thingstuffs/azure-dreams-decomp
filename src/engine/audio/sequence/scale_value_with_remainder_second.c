@@ -14,7 +14,7 @@ s32 initialize_audio_sequence_tracks(void)
     SequenceTrack *entity;
     s32 offset;
     s32 length;
-    u8 *data;
+    PackedSequenceHeader *header;
     s32 start;
     s32 default_value;
     s32 packed_default;
@@ -66,8 +66,8 @@ s32 initialize_audio_sequence_tracks(void)
             } while (entity_index < audio_sequence_track_count[0]);
             return 0;
         }
-        offset = 0x50;
-        data = audio_sequence_data_base[0];
+        offset = sizeof(*header);
+        header = (PackedSequenceHeader *)audio_sequence_data_base[0];
         entity_index = 0;
         if (audio_sequence_track_count[0] == 0) {
             return 0;
@@ -76,7 +76,7 @@ s32 initialize_audio_sequence_tracks(void)
         do {
             entity = &audio_sequence_tracks[entity_index];
             entity->position = offset;
-            length = *(u16 *)(data + 0x10 + entity_index * 2);
+            length = header->track_lengths[entity_index];
             entity->step = length;
             entity->tick_step = packed_default;
             entity->tempo = packed_default;

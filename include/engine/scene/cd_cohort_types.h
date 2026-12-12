@@ -13,6 +13,13 @@ typedef struct {
 } SlusCdDriverPrefix;
 extern SlusCdDriverPrefix cd_driver_prefix[];
 
+/* The block copy at queue offset 8 includes the last byte checked by
+ * the stream completion handler. Callback entries only store a pointer. */
+typedef struct CdCommandParameters {
+    u8 parameters[15];
+    u8 stream_flag;
+} CdCommandParameters;
+
 typedef struct SlusCdQueueEntry {
     u8 unk00;
     u32 unk04;

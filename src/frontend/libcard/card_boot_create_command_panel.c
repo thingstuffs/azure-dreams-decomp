@@ -8,23 +8,11 @@
 #include "slus.h"
 #include "frontend/libcard/message.h"
 
-typedef struct CardCommandPanelState {
-    u8 pad_00[0x190];
-    u8 sprite[0xC];
-    struct S_800491F4 *chain;
-    struct S_800491F4 *nodes[18];
-} CardCommandPanelState;   /* work in card_boot_create_command_panel */
-
-#include "frontend/libcard/interfaces.h"
-
-
-
 /* Creates or resets the object, initializes its state, and runs its update callback. */
 ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner)
 {
     ObjectNodeHeader *object;
-    CardCommandPanelState *state;
-    void *body;
+    CardCommandPanelBody *state;
 
     object = card_command_panel_object;
     state = NODE_BODY(object);
@@ -37,12 +25,11 @@ ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner)
         bzero(state, 0x428);
     }
 
-    init_card_continue_nodes(state, 0x12);
+    init_card_continue_nodes(state, CARD_COMMAND_ENTRIES);
     object->sprite = state->sprite;
-    state->chain = card_boot_link_command_panel_nodes(state->nodes);
+    state->chain = card_boot_link_command_panel_nodes(state->entries);
     card_boot_init_command_panel(state, owner);
     object->update_callback = card_boot_animate_command_panel_selection;
-    body = state;
-    card_boot_animate_command_panel_selection(body);
+    card_boot_animate_command_panel_selection(state);
     return object;
 }

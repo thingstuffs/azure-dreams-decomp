@@ -5,16 +5,16 @@
 /* Moves the selected 0x44-byte dispatch record back to its callback slot and clears the source callback. */
 void restore_view_slot(s32 record_selector)
 {
-    char *dispatch_table = (char *)(&g_game_work.view);
-    void *dst;
-    void *src;
+    GameView *view = &g_game_work.view;
+    ViewSlot *dst;
+    ViewSlot *src;
 
     if (record_selector == 0) {
-        dst = dispatch_table + 0xB4;
-        src = dispatch_table + 0xF8;
+        dst = &view->slot[0];
+        src = &view->slot[1];
     } else {
-        dst = dispatch_table + 0x13C;
-        src = dispatch_table + 0x180;
+        dst = &view->slot[2];
+        src = &view->slot[3];
     }
     move_view_record(dst, src);
 }

@@ -4,15 +4,7 @@
 #include "engine/audio/staging_destinations_data.h"
 #include "slus/data.h"
 
-
-
-typedef struct {
-    s32 f0;
-    s32 f1;
-    s32 f2;
-    s32 f3;
-} S_80084768;
-extern S_80084768 audio_staging_sizes;
+extern s32 audio_staging_sizes[4];
 
 /* Initializes staging-buffer destinations and their parallel offset and size tables. */
 void init_audio_staging_buffers(void) {
@@ -29,8 +21,8 @@ void init_audio_staging_buffers(void) {
     audio_staging_spu_offsets[2] = third_offset;
     audio_staging_spu_offsets[3] = fourth_offset;
 
-    audio_staging_sizes.f0 = first_size;
-    audio_staging_sizes.f1 = second_size;
-    audio_staging_sizes.f2 = third_size;
-    audio_staging_sizes.f3 = 0xFA00;
+    audio_staging_sizes[0] = first_size;
+    audio_staging_sizes[1] = second_size;
+    audio_staging_sizes[2] = third_size;
+    audio_staging_sizes[3] = 0xFA00;
 }

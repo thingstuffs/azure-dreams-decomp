@@ -7,16 +7,7 @@
 #include "engine/audio/spu/sound_reverb.h"
 #include "slus/sound_dma_lifecycle.h"
 
-typedef struct
-{
-    s32 unk00;
-    u32 unk04;
-    u16 unk08;
-    u16 unk0A;
-    s32 unk0C;
-    s32 unk10;
-}
-S_8005DA88;
+#include "slus/jtbl_80057A94.h"
 
 extern s32 spu_reverb_mode[];
 extern u16 spu_reverb_depth_left[];
@@ -30,8 +21,9 @@ inline u8 *inline_fn_8005DA88(SoundReverbParameters *params)
 }
 
 /* Update reverb mode, depth, delay and feedback, optionally clearing its work area. */
-s32 SpuSetReverbModeParam(S_8005DA88 *settings)
+s32 SpuSetReverbModeParam(void *request)
 {
+    S_80057A94_msg *settings = request;
     SoundReverbParameters reverb_params;
     s32 flags;
     s32 update_all;
@@ -58,12 +50,12 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
     mode_changed = 0;
     delay_changed = 0;
     clear_work_area = 0;
-    flags = settings->unk00;
+    flags = settings->type;
     feedback_changed = 0;
     update_all = flags == 0;
     reverb_params.mask = 0;
     if (update_all || (flags & 1)) {
-        mode = settings->unk04;
+        mode = settings->f4;
         if (mode & 0x100) {
             mode &= ~0x100;
             clear_work_area = 1;
@@ -119,7 +111,7 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
                     while (delay_bytes != (-1));
                     reverb_params.mask = 0x0C011C00;
                 }
-                delay = settings->unk0C;
+                delay = settings->fc;
                 spu_reverb_delay[0] = delay;
                 delay_offset = (delay << 12) / 127;
                 reverb_params.p18 = (s16) (((delay << 13) / 127) - reverb_params.p04);
@@ -151,7 +143,7 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
                         reverb_params.mask |= 0x80;
                     }
                 }
-                feedback = settings->unk10;
+                feedback = settings->f10;
                 spu_reverb_feedback[0] = feedback;
                 reverb_params.p12 = (s16) ((feedback * 0x8100) / 127);
             }
@@ -167,12 +159,12 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
     }
     if (!mode_changed) {
         if (update_all || (flags & 2)) {
-            spu_registers->rvoll = settings->unk08;
-            spu_reverb_depth_left[0] = settings->unk08;
+            spu_registers->rvoll = settings->x;
+            spu_reverb_depth_left[0] = settings->x;
         }
         if (update_all || (flags & 4)) {
-            spu_registers->rvolr = settings->unk0A;
-            spu_reverb_depth_right[0] = settings->unk0A;
+            spu_registers->rvolr = settings->y;
+            spu_reverb_depth_right[0] = settings->y;
         }
     } else {
         spu_registers->rvoll = 0;

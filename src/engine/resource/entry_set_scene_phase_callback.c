@@ -2,7 +2,7 @@
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
 /*
  * Resets the GPU scratch write pointer and installs load_scene_dispatch_resources as the next

@@ -7,9 +7,8 @@
 #include "slus/display_commands.h"
 
 /* Build a textured Gouraud quad packet with tinted vertex colors and adjusted UV bounds. */
-void *build_gouraud_quad_packet(void *tint_a, void *tint_b, void *packet_arg, void *record, void *command_arg) {
-    TexturedCommand *command = command_arg;
-    POLY_GT4 *packet = (POLY_GT4 *)packet_arg;
+void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_GT4 *packet,
+                                void *record, TexturedCommand *command) {
     PacketColorWords *color_record;
     s8 u_end;
     s8 v_end;

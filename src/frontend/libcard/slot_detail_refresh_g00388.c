@@ -17,10 +17,10 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
     s32 state;
     s32 below_three;
     s32 selection;
+    s32 entry_index;
     s32 node_count;
     void *first_buffer;
     void *text_buffer;
-    s32 text;
 
     selection = context->mode;
     mode_one = selection == 1;
@@ -28,8 +28,7 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
     if (mode_one != 0 && card_boot_count_cached_slots() == 0) {
         decode_fullwidth_text(context->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
         text_buffer = context->text_buffers[1];
-        text = (s32)card_empty_slot_guidance_lines[1];
-        decode_fullwidth_text(text_buffer, (void *)text, 1);
+        decode_fullwidth_text(text_buffer, card_empty_slot_guidance_lines[1], 1);
         node_count = 2;
     } else {
         below_three = state < 3;
@@ -48,38 +47,35 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
             {
                 void **table;
                 table = card_available_space_guidance_lines;
-                decode_fullwidth_text(first_buffer, table[mode_one], 1);
+                entry_index = mode_one;
+                decode_fullwidth_text(first_buffer, table[entry_index], 1);
             }
             format_fullwidth_decimal(state / 3, (u8 *)number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);
             text_buffer = context->text_buffers[1];
-            text = (s32)text_buf;
-            decode_fullwidth_text(text_buffer, (void *)text, 1);
+            decode_fullwidth_text(text_buffer, (u8 *)text_buf, 1);
             node_count = 2;
         }
     }
     {
-        register s32 buffer_offset;
         register s16 node_value;
         s32 node_kind;
 
-        text = 0;
+        entry_index = 0;
         if (node_count != 0) {
             node_kind = 0xA9;
             node_value = 0x110;
-            buffer_offset = 0x84;
             do {
                 CardFileListEntry *node;
 
-                node = context->pointers[4 + text];
-                node->display.payload.data = (u8 *)context + buffer_offset;
+                node = context->pointers[4 + entry_index];
+                node->display.payload.data = context->text_buffers[entry_index];
                 node->display.block->fields.x = node_kind;
                 node->display.block->fields.y = node_value;
-                buffer_offset += 0x180;
-                text += 1;
+                entry_index += 1;
                 node_value += 0x10;
-            } while (text < node_count);
+            } while (entry_index < node_count);
         }
     }
 }
@@ -89,8 +85,6 @@ void card_boot_format_default_empty_slot_guidance(CardFileListPanel *context) {
     s32 entry_index;
     s16 x;
     s16 y;
-    s32 buffer_offset;
-    void *buffer;
     CardFileListEntry *entry;
     MenuDisplayBlock *position;
 
@@ -99,13 +93,10 @@ void card_boot_format_default_empty_slot_guidance(CardFileListPanel *context) {
     entry_index = 0;
     x = 0xA9;
     y = 0x110;
-    buffer_offset = 0x84;
     do {
-        buffer = (u8 *)context + buffer_offset;
         entry = context->pointers[4 + entry_index];
-        buffer_offset += 0x180;
         position = entry->display.block;
-        entry->display.payload.data = buffer;
+        entry->display.payload.data = context->text_buffers[entry_index];
         position->fields.x = x;
         entry_index += 1;
         entry->display.block->fields.y = y;

@@ -5,7 +5,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/data.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
 #ifndef NULL
 #define NULL 0

@@ -11,7 +11,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/animation_tick_data.h"
-#include "slus/gpu_scratch_data.h"
+#include "engine/graphics/image_scratch.h"
 #include "slus/scene_frame_data.h"
 
 /* Draw the current frame, swap draw buffers, and wait for optional vertical synchronization. */

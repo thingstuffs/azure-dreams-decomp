@@ -15,6 +15,7 @@ struct CardDevCommandPanel;
 #include "frontend/libcard/card_chooser.h"
 #include "frontend/libcard/save_menu.h"
 #include "shared/entity.h"
+#include "slus/display_commands.h"
 #include "shared/object_node.h"
 
 #include "frontend/card/save_slot.h"
@@ -24,11 +25,10 @@ extern s8 card_dev_effect_mode;
 
 struct ObjectNodeHeader;
 struct CardSlotMenuState;
-struct MainPacket12;
-struct MainValue;
+struct SettingsOwnerLinkedBody;
+struct SpriteFrameState;
 struct Menu;
 struct CardDevSaveMenuBody;
-struct S_8001B93C_0;
 struct S_8001B974_0;
 struct S_8001B974_1;
 struct S_8001B974_2;
@@ -51,15 +51,34 @@ struct S_80020D0C_0;
 struct S_80021394_0;
 struct ObjectNodeHeader;
 
+typedef struct MainPacket12 {
+    u8 tag;
+    u8 code;
+    u8 pad2[2];
+    s16 x;
+    s16 y;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} MainPacket12;
+
+/* The three fan lists occupy separate 0x78-byte display buffers. */
+typedef struct CardBackgroundGlow {
+    EllipseGlowCommands commands;
+    u8 pad_24[0x78 - 0x24];
+} CardBackgroundGlow;
+
 /* The background creator clears 0x304 bytes and binds its seven display rows.
  * The first, sixth and seventh rows draw distinct packet buffers. */
 typedef struct CardBackgroundBody {
     ObjectNodeHeader *owner;
     s32 *selection_flag;
-    u8 first_packets[0x78];
-    u8 alternate_packets[0x78];
-    u8 selected_packets[0x78];
-    u8 shared_packets[0x78];
+    CardBackgroundGlow first_packets;
+    CardBackgroundGlow alternate_packets;
+    CardBackgroundGlow selected_packets;
+    MainPacket12 shared_packets[4];
+    u8 pad_1A0[0x78 - 0x30];
     MenuDisplayBlock primary;
     DisplayPositionWords secondary;
     s32 settings[3];
@@ -70,7 +89,7 @@ typedef struct CardBackgroundBody {
 } CardBackgroundBody;
 
 /* bind_dialog_template.c */
-s32 bind_dialog_template(struct CardDisplayNode **entries);
+s32 bind_dialog_template(CardMenuDisplayNode **entries);
 
 /* build_memory_task_text.c */
 void build_memory_task_text(struct CardDevSlotDetails *panel);
@@ -85,10 +104,11 @@ s32 card_background_bind_dialog_template(struct CardDevMenuEntry **entries);
 s32 card_background_bind_template(CardDevMenuEntry **entries);
 
 /* card_background_build_border_packets.c */
-void *card_background_build_border_packets(void *buffer, s32 width, s32 height);
+struct CardShadedPanelPackets;
+void *card_background_build_border_packets(struct CardShadedPanelPackets *packets, s32 width, s32 height);
 
 /* card_background_build_draw_packets.c */
-struct MainPacket12 *card_background_build_draw_packets(struct MainPacket12 *packet);
+MainPacket12 *card_background_build_draw_packets(MainPacket12 *packet);
 
 /* card_background_init_components.c */
 void card_background_init_components(struct CardBackgroundBody *object);
@@ -97,13 +117,13 @@ void card_background_init_components(struct CardBackgroundBody *object);
 void card_background_init_entry_tables(struct CardBackgroundBody *object, s32 entry_count);
 
 /* card_background_init_overlay_prims.c */
-void *card_background_init_overlay_prims(u8 *record);
+void *card_background_init_overlay_prims(EllipseFanCommand *fan);
 
 /* card_background_init_prims.c */
-void *card_background_init_prims(u8 *record);
+void *card_background_init_prims(EllipseFanCommand *fan);
 
 /* card_background_init_selected_prims.c */
-void *card_background_init_selected_prims(u8 *record);
+void *card_background_init_selected_prims(EllipseFanCommand *fan);
 
 /* card_background_layout_entries.c */
 void card_background_layout_entries(struct CardBackgroundBody *owner);
@@ -129,7 +149,7 @@ void card_dev_begin_value_transition(ObjectNodeHeader *object, s32 new_value);
 
 
 /* card_dev_bind_panel_template.c */
-s32 card_dev_bind_panel_template(void *entries);
+s32 card_dev_bind_panel_template(CardMenuDisplayNode **entries);
 
 /* card_dev_bind_row_labels.c */
 void card_dev_bind_row_labels(struct CardDevCommandPanel *panel);
@@ -492,7 +512,7 @@ void center_view_on_object(CardDevDialogDisplay *dialog);
 void clear_card_selection_flag(void);
 
 /* clear_global_if_value_zero.c */
-void clear_global_if_value_zero(struct S_8001B93C_0 *object);
+void clear_global_if_value_zero(struct CardDevDialogDisplay *object);
 
 /* layout_slot_window_entries.c */
 void layout_slot_window_entries(CardDevMenu10 *window);
@@ -501,7 +521,7 @@ void layout_slot_window_entries(CardDevMenu10 *window);
 void fade_four_entries(CardDevDialogDisplay *dialog);
 
 /* set_value_output_position.c */
-void set_value_output_position(struct MainValue **value_slot, ObjectPosition *output, struct MainValue *value);
+void set_value_output_position(struct SettingsOwnerLinkedBody *body, ObjectPosition *output, struct SpriteFrameState *sprite);
 
 /* find_text_word_bounds.c */
 void find_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *total_out);
@@ -516,7 +536,7 @@ void * init_card_background_object(struct ObjectNodeHeader *owner, s32 *selectio
 void *init_card_info_object(struct ObjectNodeHeader *owner, s32 info_value);
 
 /* init_card_options_object.c */
-void * init_card_options_object(ObjectNodeHeader *owner);
+ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner);
 
 /* init_card_slot_object.c */
 ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner);
@@ -531,13 +551,13 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
 void init_dialog_object(struct CardDevDialogDisplay *object);
 
 /* init_frame_primitive_pairs.c */
-void *init_frame_primitive_pairs(void *buffer, struct CardDevDialogDisplay *dialog);
+ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDialogDisplay *dialog);
 
 /* init_menu_entry_pointers.c */
 void init_menu_entry_pointers(struct CardDevDialogDisplay *state, s32 entry_count);
 
 /* init_menu_row_entry.c */
-void *init_menu_row_entry(void *context, void *entry, s32 row_index);
+ColorCommand *init_menu_row_entry(CardDevDialogDisplay *context, ColorCommand *entry, s32 row_index);
 
 /* mark_node_for_removal.c */
 void func_80089A14(unsigned short *data);
@@ -546,8 +566,19 @@ void mark_node_for_removal(unsigned short *data);
 /* no_op_card_hook.c */
 void no_op_card_hook(s32 value);
 
-/* refresh_object_value.c */
-void refresh_object_value(void *object);
+/* The selected initializer receives the whole node. Its update receives the body at +0x20. */
+typedef struct CardDevLinkedValue {
+    s32 *value;
+    s32 index;
+} CardDevLinkedValue;
+
+typedef struct CardDevAllocatedObject {
+    ObjectNodeHeader node;
+    CardDevLinkedValue body;
+} CardDevAllocatedObject;
+
+CardDevAllocatedObject *create_card_object(s32 unused, s32 *init_data, s32 init_index);
+void refresh_object_value(CardDevAllocatedObject *object);
 
 /* reset_card_selection_state.c */
 void reset_card_selection_state(void);

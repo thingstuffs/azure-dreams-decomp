@@ -4,22 +4,21 @@
 
 /* Reset global state and clear flags in the primary and secondary entry arrays. */
 void reset_entry_flags(void) {
-    u8 *base;
+    GameState *state = GAME_STATE;
     s32 i;
 
-    base = (u8 *)0x80010000;
-    GAME_STATE->ending_requested = 0;
-    GAME_STATE->dungeon_mode_state = 0;
-    GAME_STATE->carry.familiar_items[0] = 0xFF;
-    GAME_STATE->carry.familiar_items[1] = 0xFF;
-    GAME_STATE->carry.player.f4C = 0xFF;
-    GAME_STATE->carry.player.f4D = 0xFF;
+    state->ending_requested = 0;
+    state->dungeon_mode_state = 0;
+    state->carry.familiar_items[0] = 0xFF;
+    state->carry.familiar_items[1] = 0xFF;
+    state->carry.player.f4C = 0xFF;
+    state->carry.player.f4D = 0xFF;
     for (i = 0; i < 20; i++) {
-        GAME_STATE->items[i].flags &= 0x5F;
-        *(s32 *)(base + 0x304 + i * 0x54) &= ~0x4000;
+        state->items[i].flags &= 0x5F;
+        *(s32 *)&state->item_monsters[i].pad0[0x14] &= ~0x4000;
     }
-    base = (u8 *)0x80010000;
+    state = GAME_STATE;
     for (i = 0; i < 64; i++) {
-        *(s32 *)(base + 0xA94 + i * 0x54) &= ~0x4000;
+        *(s32 *)&state->town_monsters[i].pad0[0x14] &= ~0x4000;
     }
 }

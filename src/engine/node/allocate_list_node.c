@@ -4,6 +4,7 @@
 #include "shared/sys_flags.h"
 
 #include "engine/node.h"
+#include "engine/node/scene_slot.h"
 #include "slus.h"
 
 /* Allocates and initializes a node with the requested flags and links it at the list head. */
@@ -11,7 +12,9 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *free_node;
-    u8 *payload_cursor;
+    SceneNodeSlot *slot;
+    u8 *payload_end;
+    void *payload_cursor;
 
     if ((GAME_STATE->log.head.flags & 0x2) && (flags & 0x200)) {
         return 0;
@@ -38,20 +41,22 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
 
         node->flags = (u16)(flags | NODE_ACTIVE);
 
-        payload_cursor = (u8 *)node + 0x124;
+        slot = (SceneNodeSlot *)node;
+        payload_end = slot->payload + sizeof(slot->payload);
+        payload_cursor = payload_end;
         if (flags & 0x100) {
-            payload_cursor = (u8 *)node + 0xF4;
+            payload_cursor = payload_end - 0x30;
             node->sprite = payload_cursor;
         } else if (flags & 0x6) {
-            payload_cursor = (u8 *)node + 0x100;
+            payload_cursor = payload_end - 0x24;
             node->sprite = payload_cursor;
         } else if (flags & 0x41) {
-            payload_cursor = (u8 *)node + 0x10C;
+            payload_cursor = payload_end - 0x18;
             node->sprite = payload_cursor;
         }
 
         if (flags & 0x157) {
-            payload_cursor = payload_cursor - 0x18;
+            payload_cursor = (u8 *)payload_cursor - 0x18;
             node->position = payload_cursor;
         }
 

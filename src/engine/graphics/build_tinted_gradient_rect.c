@@ -9,7 +9,7 @@
 void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteColor *tint)
 {
     u8 edge_color[4];
-    u8 center_color[4];
+    SpriteColor center_color;
     u32 top_edge;
     u32 bottom_edge;
     u32 top_center;
@@ -21,7 +21,7 @@ void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteCo
     const RECT *rect;
 
     memcpy(edge_color, gradient_rectangle_edge_color, 4);
-    memcpy(center_color, gradient_rectangle_center_color, 4);
+    memcpy(&center_color, gradient_rectangle_center_color, 4);
     bzero(cmd, 0x14);
 
     if ((tint->word & 0xFFFFFF) != 0x808080) {
@@ -29,9 +29,9 @@ void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteCo
         edge_color[1] = (edge_color[1] * tint->c.g) >> 7;
         edge_color[2] = (edge_color[2] * tint->c.b) >> 7;
         if ((tint->word & 0xFFFFFF) != 0x808080) {
-            center_color[0] = (center_color[0] * tint->c.r) >> 7;
-            center_color[1] = (center_color[1] * tint->c.g) >> 7;
-            center_color[2] = (center_color[2] * tint->c.b) >> 7;
+            center_color.c.r = (center_color.c.r * tint->c.r) >> 7;
+            center_color.c.g = (center_color.c.g * tint->c.g) >> 7;
+            center_color.c.b = (center_color.c.b * tint->c.b) >> 7;
         }
     }
 
@@ -39,7 +39,7 @@ void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteCo
     band = (ShadedQuadCommand *)cmd;
     band->command.code = 0x38;
     top_edge = *(u32 *)edge_color;
-    top_center = *(u32 *)center_color;
+    top_center = center_color.word;
     band->command.color = top_edge;
     band->colors.vertex1_color = top_edge;
     band->colors.vertex2_color = top_center;
@@ -52,7 +52,7 @@ void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteCo
     cmd += sizeof(ShadedQuadCommand);
     middle = (ColorCommand *)cmd;
     middle->code = 0x28;
-    middle->color = *(u32 *)center_color;
+    middle->color = center_color.word;
     middle->x = rect->x;
     middle->y = rect->y + rect->h / 4;
     middle->width = rect->w;
@@ -61,7 +61,7 @@ void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteCo
     cmd += sizeof(ColorCommand);
     band = (ShadedQuadCommand *)cmd;
     band->command.code = 0x38;
-    bottom_center = *(u32 *)center_color;
+    bottom_center = center_color.word;
     bottom_edge = *(u32 *)edge_color;
     band->command.color = bottom_center;
     band->colors.vertex1_color = bottom_center;

@@ -9,12 +9,12 @@ void card_dev_select_sub_block(CardBackgroundBody *object) {
     if (flag_ptr != NULL) {
         s32 flag = *flag_ptr;
         if (flag != 0) {
-            u8 *alt_block = object->selected_packets;
+            EllipseGlowCommands *alt_block = &object->selected_packets.commands;
             object->entries[5].display.payload.data = NULL;
             object->entries[6].display.payload.data = alt_block;
             return;
         }
-        object->entries[5].display.payload.data = object->alternate_packets;
+        object->entries[5].display.payload.data = &object->alternate_packets.commands;
         object->entries[6].display.payload.data = NULL;
     }
 }

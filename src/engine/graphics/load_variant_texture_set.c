@@ -6,7 +6,7 @@
 #include "sdk/libgpu.h"
 #include "slus/data.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 #include "town/map/variant_data.h"
 
 /* Loads shared and variant-specific resources, then processes the selected table entry. */
@@ -20,25 +20,25 @@ void load_variant_texture_set(void)
     Control_CD(6, scene_common_texture_resource_0, 0);
     Control_CD(0xFF, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands((void *)0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(6, scene_common_texture_resource_1, 0);
     Control_CD(0xFF, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands((void *)0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(6, scene_common_texture_resource_2, 0);
     Control_CD(0xFF, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands((void *)0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
     Control_CD(6, scene_common_texture_resource_3, 0);
     Control_CD(0xFF, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands((void *)0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
     load_status = 0;
 
@@ -94,7 +94,7 @@ void load_variant_texture_set(void)
     Control_CD(command, resource, 0);
     Control_CD(0xFF, set_byte_one, &load_status);
     drain_cd_command_queue();
-    run_image_load_commands((void *)0x80020000, gpu_scratch_write_pointer);
+    run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
     runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].entry_kind, town_map_resource_stream);
 }

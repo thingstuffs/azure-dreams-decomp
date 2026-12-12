@@ -4,49 +4,45 @@
 #include "frontend/libcard.h"
 
 /* Initializes four pairs of records from the value table and returns the buffer end. */
-void *card_boot_build_paired_dialog_packets(void *buffer, CardMessageDialogBody *unused)
+void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDialogBody *unused)
 {
     Bytes4 values;
     s32 value_index;
-    s32 first_x;
-    s32 first_y;
+    s32 first_width;
+    s32 first_height;
     s32 kind;
-    u32 address;
-    s32 second_x;
-    s32 second_y;
-    u8 *record;
-    Fields *fields;
-    Fields *fields2;
+    s32 line_color;
+    s32 second_width;
+    s32 second_height;
+    ColorCommand *record;
     u8 *value;
 
     record = buffer;
     values = *(Bytes4 *)card_dialog_window_packet_tags;
     value_index = 0;
-    first_x = 5;
-    first_y = first_x;
+    first_width = 5;
+    first_height = first_width;
     kind = 0x48;
-    address = 0x104058;
-    second_x = 6;
-    second_y = second_x;
+    line_color = 0x104058;
+    second_width = 6;
+    second_height = second_width;
     do {
-        fields = (Fields *)(record + 4);
-        fields->x = first_x;
-        fields->y = first_y;
-        ((u8 *)fields)[-3] = kind;
-        fields->address = address;
+        record->width = first_width;
+        record->height = first_height;
+        record->code = kind;
+        record->color = line_color;
         value = &values.bytes[value_index];
-        record[0] = *value;
-        record += 12;
-        fields2 = (Fields *)(record + 4);
-        fields2->x = second_x;
-        fields2->y = second_y;
-        ((u8 *)fields2)[-3] = kind;
-        fields2->address = address;
-        record[0] = *value;
-        record += 12;
+        record->flags = *value;
+        record++;
+        record->width = second_width;
+        record->height = second_height;
+        record->code = kind;
+        record->color = line_color;
+        record->flags = *value;
+        record++;
         value_index++;
     } while (value_index < 4);
-    record[-24] |= 0x80;
+    record[-2].flags |= 0x80;
     return record;
 }
 

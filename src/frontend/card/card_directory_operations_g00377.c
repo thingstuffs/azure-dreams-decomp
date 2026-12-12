@@ -7,12 +7,12 @@
 s32 count_entries_matching_search_path(void)
 {
     char search_path[32];
-    u8 *dir_entry;
+    MainCardDirectoryEntry *dir_entry;
     const char *const *path_ptr;
     s32 file_count;
 
     file_count = 0;
-    dir_entry = (*(u8 (*)[])(&boot_card_directory));
+    dir_entry = boot_card_directory;
     path_ptr = boot_card_paths;
     if (card_selected_channel_alias[0] != 0) {
         path_ptr++;
@@ -21,10 +21,10 @@ s32 count_entries_matching_search_path(void)
     strcpy(search_path, *path_ptr);
     strcat(search_path, D_80020084);
 
-    if (firstfile2(search_path, (*(u8 (*)[])(&boot_card_directory))) != 0) {
+    if (firstfile2(search_path, boot_card_directory) != 0) {
         do {
             file_count++;
-            dir_entry += 40;
+            dir_entry++;
         } while (nextfile(dir_entry) == dir_entry);
     }
 
@@ -33,21 +33,22 @@ s32 count_entries_matching_search_path(void)
 
 /* Returns the blocks remaining after summing the entry sizes in 8192-byte units. */
 s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
-    MainCardDirectoryEntry *entry;
+    const MainCardDirectoryEntry *entry;
     s32 total_size;
     s32 entry_index;
     s32 size_value;
+    const MainCardDirectoryEntry *base;
 
     entry_index = 0;
     total_size = entry_index;
-    size_value = (s32)&boot_card_directory[0];
+    base = boot_card_directory;
     if (entry_count > 0) {
-        entry = (MainCardDirectoryEntry *)size_value;
+        entry = base;
         do {
             size_value = entry->size;
-            entry_index += 1;
             total_size += size_value;
             entry += 1;
+            entry_index += 1;
         } while (entry_index < entry_count);
     }
     size_value = total_size;
@@ -60,13 +61,13 @@ s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
 {
     s32 record_index;
     s32 found;
-    u8 *records;
+    const MainCardDirectoryEntry *records;
 
     record_index = 0;
     found = record_index;
-    records = (*(u8 (*)[])(&boot_card_directory));
+    records = boot_card_directory;
     if (count > 0) {
-        u8 *record;
+        const MainCardDirectoryEntry *record;
 
         record = records;
         do {
@@ -82,7 +83,7 @@ s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
                 if (character == 0) {
                     break;
                 }
-                if (character != record[char_index]) {
+                if (character != record->name[char_index]) {
                     mismatch++;
                     break;
                 }
@@ -93,7 +94,7 @@ s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
                 break;
             }
             record_index++;
-            record += 0x28;
+            record++;
         } while (record_index < count);
     }
     return found;

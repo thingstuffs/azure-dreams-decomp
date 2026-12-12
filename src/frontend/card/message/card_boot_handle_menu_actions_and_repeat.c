@@ -4,23 +4,11 @@
 #include "frontend/card/server_aliases.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
-
-typedef struct S_804027F8_0 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    u8 pad_14[0xC];
-    s32 * unk_20;
-} S_804027F8_0;   /* arg0 in card_boot_handle_menu_actions_and_repeat */
-
-extern void resolve_apply(void *menu);
+#include "frontend/card/message_display.h"
 
 /* Handles menu actions and directional selection with key repeat. */
-void card_boot_handle_menu_actions_and_repeat(void *menu_arg)
+void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
 {
-    S_804027F8_0 *menu = menu_arg;
     s32 held_buttons;
     s32 pressed_buttons;
     s32 step;
@@ -36,16 +24,16 @@ void card_boot_handle_menu_actions_and_repeat(void *menu_arg)
                 s32 *result_out;
 
                 SD_Call_80063FF8(0x514);
-                if (menu->unk_20 != 0) {
+                if (menu->result_slot != 0) {
                     action_result = process_global(1);
-                    result_out = menu->unk_20;
+                    result_out = menu->result_slot;
                     *result_out = action_result;
                 } else {
                     process_global(1);
                 }
             } else if (held_buttons & 0xA000) {
                 if (pressed_buttons & 0xA000) {
-                    menu->unk_10 = 0;
+                    menu->repeat_ticks = 0;
                     pressed_buttons = boot_pad_state.pressed;
                     if (pressed_buttons & 0x8000) {
                         step = -1;
@@ -53,7 +41,7 @@ void card_boot_handle_menu_actions_and_repeat(void *menu_arg)
                         step = 1;
                     }
                 } else {
-                    repeat_ticks = menu->unk_10;
+                    repeat_ticks = menu->repeat_ticks;
                     if (repeat_ticks >= 3) {
                         if (held_buttons & 0x8000) {
                             step = -1;
@@ -61,7 +49,7 @@ void card_boot_handle_menu_actions_and_repeat(void *menu_arg)
                             step = 1;
                         }
                     } else {
-                        menu->unk_10 = repeat_ticks + 1;
+                        menu->repeat_ticks = repeat_ticks + 1;
                     }
                 }
             }
@@ -72,10 +60,10 @@ void card_boot_handle_menu_actions_and_repeat(void *menu_arg)
             s32 menu_type;
 
             SD_Call_80063FF8(0x502);
-            menu_type = menu->unk_08;
+            menu_type = menu->layout_index;
             selection = step_card_menu_selection_80056450(
-                menu->unk_00, step, D_80408ADE[menu_type * 4]);
-            menu->unk_00 = selection;
+                menu->selection, step, D_80408ADE[menu_type * 4]);
+            menu->selection = selection;
             resolve_apply(menu);
         }
     }

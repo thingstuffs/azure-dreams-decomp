@@ -4,9 +4,7 @@
 #include "slus/display_commands.h"
 
 /* Set entry fields for the given row and return the next entry address. */
-void *init_menu_row_entry(void *context, void *entry_arg, s32 row_index) {
-    ColorCommand *entry = entry_arg;
-
+ColorCommand *init_menu_row_entry(CardDevDialogDisplay *context, ColorCommand *entry, s32 row_index) {
     entry->code = 0x28;
     entry->width = (row_index * 0xC) + 4;
     entry->height = 0x15;

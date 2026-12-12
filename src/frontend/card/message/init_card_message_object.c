@@ -6,7 +6,7 @@
 #include "frontend/card/message_display.h"
 #include "frontend/libcard.h"
 
-s32 forward_target(MenuDisplayNode **entries);
+s32 forward_target(CardChoiceDisplayNode **entries);
 /* The initializer branch loads the dialog root into a1 before this call. */
 s32 process_global();
 

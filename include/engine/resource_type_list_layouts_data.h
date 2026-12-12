@@ -3,10 +3,12 @@
 
 #include "common.h"
 
+#include "engine/scene/cd_read_request.h"
+
 /* The loader uses the data pointer and count at +0/+4; list relocation uses
  * the second count at +6 and four word-scaled offsets at +8 through +E. */
 typedef struct ResourceTypeListLayout {
-    s32 *data;
+    ResourceChunkRequest *data;
     u16 packed_chunk_count;
     u16 relocation_count;
     u16 off8;

@@ -34,7 +34,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
     ObjectPosition *render_vector;
 
     object->update_callback = update_sine_motion_effect;
-    slot_state = (EffectState800517CC *)NODE_BODY(object);
+    slot_state = NODE_BODY(object);
     slot_state->parent = slot;
     slot_state->state = 0;
     slot_state->timer = 0;

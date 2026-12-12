@@ -8,15 +8,15 @@ void script_set_sound_entry_bytes(MessageWindow *parser)
 {
     u8 entry_key;
     u8 entry_value;
-    u8 *entry;
+    SpeakerSoundEntry *entry;
 
     entry_key = parser->cursor[0];
     parser->cursor = parser->cursor + 1;
     entry = find_sound_table_entry(entry_key);
     if (entry != 0) {
         entry_value = parser->cursor[0];
-        entry[2] = entry_value;
-        entry[3] = entry_value;
+        entry->current = entry_value;
+        entry->fallback = entry_value;
     }
     parser->cursor = parser->cursor + 1;
 }

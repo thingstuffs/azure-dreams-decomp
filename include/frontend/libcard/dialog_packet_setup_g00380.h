@@ -9,16 +9,6 @@
 
 typedef struct { u8 bytes[4]; } Bytes4;
 
-typedef struct {
-    u32 address;
-    u8 pad_04[2];
-    u8 x;
-    u8 y;
-    u8 next_value;
-    u8 next_kind;
-    u8 pad_0A[2];
-} Fields;
-
 extern u8 card_dialog_window_packet_tags[];
 #include "frontend/libcard/message.h"
 

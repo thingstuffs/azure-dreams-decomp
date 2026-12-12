@@ -17,7 +17,7 @@ typedef struct SpritePartListEntry {
 /* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then eight-byte
  * entries up to listEnd; passed to the chain stamper after relocation. */
 typedef struct SpritePartList {
-    u8 *list;
+    void *list; /* frame-group pointers followed by the frame entries themselves */
     s32 index;
     u8 *listEnd;
 } SpritePartList;
@@ -28,7 +28,7 @@ typedef struct SpritePartList {
  * row load_indexed_sprite_bundle uploads into both VRAM cache slots. */
 typedef struct SpriteBundle {
     /* 0x00 */ SpritePartList parts;
-    /* 0x0C */ s32 word_0C;
+    /* 0x0C */ u8 *image_data;
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 word_14;
     /* 0x18 */ s32 unk_18;

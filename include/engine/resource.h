@@ -34,7 +34,7 @@ u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start);
 void compose_and_install_camera_transform(void);
 
 /* entry_file_load_com.c */
-void mark_object_removal_for_inner_release(unsigned short *object);
+void mark_object_removal_for_inner_release(void *body);
 void adjust_gpu_scratch_ring_size(int amount);
 void load_scene_texture_resource(void);
 void flag_object_for_removal(unsigned short *object);
@@ -64,7 +64,7 @@ void load_dispatch_entry_files(u16 entry_index);
 s32 activate_resource_and_upload(s32 entry_group, s32 entry_index);
 
 /* reserve_gpu_scratch_tail.c */
-s32 reserve_gpu_scratch_tail(s32 byte_count);
+u8 *reserve_gpu_scratch_tail(s32 byte_count);
 
 /* run_dispatch_entry_callbacks.c */
 s32 run_dispatch_entry_callbacks(u16 entry_id);

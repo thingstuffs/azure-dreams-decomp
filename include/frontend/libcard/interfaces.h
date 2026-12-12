@@ -5,7 +5,6 @@
 struct CardChoiceOwner;
 struct CardSlotMenuState;
 struct CardMessageDialogBody;
-struct CardSaveHeadingDisplayPrefix;
 
 #include "common.h"
 #include "frontend/libcard/card_chooser.h"

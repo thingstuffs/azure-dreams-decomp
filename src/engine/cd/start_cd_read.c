@@ -15,9 +15,10 @@ void start_cd_read(u32 *source, u8 *buffer)
     u8 *saved_buffer;
     s32 low_bits;
     s32 *command;
+    const CdReadDescriptor *descriptor = (const CdReadDescriptor *)source;
 
     saved_buffer = buffer;
-    *(S_80053CFC *)&cd_read_command_words = *(const S_80053CFC *)source;
+    *(CdReadDescriptor *)&cd_read_command_words = *descriptor;
     low_bits = (unsigned long)saved_buffer & 0x7FFFFF;
     command = &cd_read_command_words;
     *command = ((((u32)*command + 0x7FF) >> 11) << 23) | low_bits;

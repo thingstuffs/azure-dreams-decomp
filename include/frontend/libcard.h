@@ -6,8 +6,7 @@ struct CardSaveImage;
 #include "frontend/libcard/message_dialog.h"
 struct ObjectNodeHeader;
 struct CardFileListPanel;
-struct CardSaveHeadingDisplayPrefix;
-struct CardHeadingDrawState;
+#include "frontend/libcard/save_heading.h"
 /* Prototypes of the functions defined in src/frontend/libcard/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -30,7 +29,7 @@ extern CardMenuEntry card_menu_entry_values[];
 /* Three command labels are read; the complete array bound is unestablished. */
 extern u8 *card_command_panel_label_messages[];
 /* Metadata +0xC byte view; slots are selected with a 0x80-byte stride. */
-extern u8 card_slot_payload[];
+extern u8 card_slot_payload[][0x80];
 /* Byte index sequences stop at their node limit; complete bounds are unestablished. */
 extern u8 card_choice_chain_indices[];
 extern u8 card_panel_chain_indices[];
@@ -110,7 +109,7 @@ void card_boot_begin_selected_value_transition(ObjectNodeHeader *panel, s32 valu
 void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel);
 
 /* card_boot_bind_save_heading.c */
-void card_boot_bind_save_heading(struct CardSaveHeadingDisplayPrefix *record);
+void card_boot_bind_save_heading(struct CardHeadingDrawState *record);
 
 /* card_boot_build_resident_bit_mask.c */
 s32 card_boot_build_resident_bit_mask(void);
@@ -194,7 +193,7 @@ void card_boot_initialize_paired_choice_panel(struct CardChoiceOwner *record, st
 void card_boot_initialize_save_heading_layout(struct CardHeadingDrawState *object);
 
 /* card_boot_init_command_panel.c */
-void card_boot_init_command_panel(void *record, ObjectNodeHeader *owner);
+void card_boot_init_command_panel(CardCommandPanelBody *panel, ObjectNodeHeader *owner);
 
 /* card_boot_layout_five_entry_list.c */
 void card_boot_layout_five_entry_list(struct CardMessageDialogBody *context);
@@ -206,10 +205,10 @@ void card_boot_layout_left_right_labels(struct CardChoiceOwner *owner);
 void card_boot_layout_command_panel(CardCommandPanelBody *panel);
 
 /* card_boot_link_choice_panel_nodes.c */
-struct S_800491F4 *card_boot_link_choice_panel_nodes(struct S_800491F4 **nodes);
+struct S_800491F4 *card_boot_link_choice_panel_nodes(CardChoiceDisplayNode **nodes);
 
 /* card_boot_link_command_panel_nodes.c */
-struct S_800491F4 *card_boot_link_command_panel_nodes(struct S_800491F4 **input);
+struct S_800491F4 *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **input);
 
 /* card_boot_mark_object_complete.c */
 void card_boot_mark_object_complete(struct ObjectNodeHeader *object);
@@ -349,7 +348,7 @@ void card_boot_wait_before_copying_slot(void *record_data);
 void card_boot_wait_before_formatting_card(CardFormatOperationBody *state);
 
 /* card_boot_wait_before_loading_slot.c */
-void card_boot_wait_before_loading_slot(Object_800128C8 *record_data);
+void card_boot_wait_before_loading_slot(CardSlotMenuState *record_data);
 
 
 /* create_save_heading.c */
@@ -359,7 +358,7 @@ ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner);
 ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 stored_value);
 
 /* dialog_packet_setup_g00380.c */
-void *card_boot_build_paired_dialog_packets(void *buffer, struct CardMessageDialogBody *unused);
+void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, struct CardMessageDialogBody *unused);
 void card_boot_init_dialog_packets(struct CardMessageDialogBody *record);
 
 /* dialog_selection_highlight_g00379.c */
@@ -445,37 +444,6 @@ void card_boot_refresh_copy_slot_markers(struct CardSlotMenuState *menu);
 void card_boot_release_slot_window_texts(struct CardSlotWindow *window);
 
 void init_card_file_list_panel(struct CardFileListPanel *panel, ObjectNodeHeader *parent);
-
-typedef struct CardHeadingTemplate {
-    s32 word0, word1, word2, word3;
-} CardHeadingTemplate;
-
-typedef struct CardHeadingCommon {
-    s32 word0, word1, word2;
-} CardHeadingCommon;
-
-typedef struct CardHeadingDrawNode {
-    s32 unused;
-    CardHeadingTemplate *command;
-    CardHeadingCommon *common;
-    s32 reserved;
-} CardHeadingDrawNode;
-
-typedef struct CardHeadingDrawState {
-    ObjectNodeHeader *owner;
-    u8 pad_04[0xB4];
-    MenuDisplayBlock display_block;
-    DisplayPositionWords display_vector;
-    CardHeadingCommon common;
-    u8 pad_E0[0x0C];
-    struct S_800491F4 *chain;
-    CardHeadingDrawNode *links[4];
-    CardHeadingDrawNode nodes[4];
-    CardHeadingTemplate commands[4];
-} CardHeadingDrawState;
-
-extern CardHeadingTemplate D_8002E5D8;
-extern CardHeadingCommon D_8002E5E8;
 
 void initialize_save_heading_draw_state(CardHeadingDrawState *work, s32 count);
 

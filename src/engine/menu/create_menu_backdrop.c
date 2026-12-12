@@ -23,7 +23,7 @@ ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *sele
     SevenEntryMenuBackdropBody *body = &menu_backdrop_node_storage.body;
 
     if (find_active_list_node(node) == 0) {
-        node = (ObjectNodeHeader *)initialize_scene_object_in_buffer(0, node, 0xCF);
+        node = initialize_scene_object_in_buffer(0, node, 0xCF);
         register_node(node, menu_backdrop_tag);
     } else {
         set_object_cleanup_flag(node);

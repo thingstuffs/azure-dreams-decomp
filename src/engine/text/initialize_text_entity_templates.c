@@ -3,16 +3,6 @@
 #include "shared/menu_display.h"
 #include "engine/text.h"
 
-/* Template struct copied wholesale (word-by-word) into a1's target. */
-
-/* Template struct copied wholesale (word-by-word) into a2's target. */
-
-/* The live entity struct that a1 points at: same 16 bytes as S_8002E5D8's
-   template, but the tail word(s) are reinterpreted/patched as smaller
-   fields right after the template copy. */
-
-
-
 /* Copy two templates into entity buffers, link them to the header, and apply defaults. */
 void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, DisplayPositionWords *aux_data) {
     MenuDisplayBlock *main_template = &display_block_defaults;

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "engine/node.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus/data.h"
@@ -11,11 +12,11 @@
 extern int D_800814A0;
 
 /* Sets bit 0x8000 in the object's preceding flags and global flags if non-NULL. */
-void mark_object_removal_for_inner_release(unsigned short *object)
+void mark_object_removal_for_inner_release(void *body)
 {
     unsigned short *flags;
-    if (object != 0) {
-        flags = object - 1;
+    if (body != 0) {
+        flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }

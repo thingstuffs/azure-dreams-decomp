@@ -50,10 +50,10 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
             while (text->text[char_index] != 0);
         }
         {
-            GpuLinkTag *draw_mode = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = ((u8 *) draw_mode) + 0xC;
+            DR_MODE *draw_mode = draw_work->draw_buffer->packetCursor;
+            draw_work->draw_buffer->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
-            draw_mode->addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
+            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
             ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr = (u32) draw_mode;
         }
         next_node = NODE_HEADER(text_record)->chain_next;

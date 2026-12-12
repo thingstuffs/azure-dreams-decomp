@@ -5,12 +5,12 @@
 
 /* Release the draw handle in each of the four text entries. */
 void fade_four_entries(CardDevDialogDisplay *dialog) {
-    MenuDisplayNode *item;
+    CardChoiceDisplayNode *item;
     s32 index = 0;
 
     do {
         item = dialog->entries[index];
         index++;
-        func_80051FBC(item->draw_commands);
+        func_80051FBC(item->payload.word);
     } while (index < 4);
 }

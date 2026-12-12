@@ -20,13 +20,12 @@ typedef struct {
  * byte fields and the per-id word from monster_native_trait_masks at obj+0x54, then runs apply_entity_effects. */
 void init_monster_from_stats(ActorRecord *obj, s16 monsterId)
 {
-    u8 *dst = (u8 *)obj;
     EntityInitialStats *rec = &initialStatsTable[monsterId];
     s32 *d6d8 = &monster_native_trait_masks[monsterId];
     u32 oldFlags, recFlags;
 
-    *(S_80042640_Block16 *)(dst + 0x00) = *(S_80042640_Block16 *)rec;
-    *(u32 *)(dst + 0x10) = ((u32 *)rec)[4];
+    *(S_80042640_Block16 *)obj = *(S_80042640_Block16 *)rec;
+    ((u32 *)obj)[4] = ((u32 *)rec)[4];
 
     oldFlags = obj->flags14;
     recFlags = rec->flags;

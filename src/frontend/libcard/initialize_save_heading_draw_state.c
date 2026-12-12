@@ -6,18 +6,16 @@ void initialize_save_heading_draw_state(CardHeadingDrawState *work, s32 count)
     s32 i;
 
     for (i = 0; i < count; i++) {
-        void *command;
-        s32 first_word = D_8002E5D8.word0;
+        s32 first_word = D_8002E5D8.words[0];
         work->links[i] = &work->nodes[i];
-        work->commands[i].word0 = first_word;
-        work->commands[i].word1 = D_8002E5D8.word1;
-        work->commands[i].word2 = D_8002E5D8.word2;
-        work->commands[i].word3 = D_8002E5D8.word3;
-        command = &work->commands[i];
-        work->nodes[i].command = command;
-        work->nodes[i].common = &work->common;
+        work->blocks[i].words[0] = first_word;
+        work->blocks[i].words[1] = D_8002E5D8.words[1];
+        work->blocks[i].words[2] = D_8002E5D8.words[2];
+        work->blocks[i].words[3] = D_8002E5D8.words[3];
+        work->nodes[i].block = &work->blocks[i];
+        work->nodes[i].vector = &work->common;
     }
-    work->common.word0 = D_8002E5E8.word0;
-    work->common.word1 = D_8002E5E8.word1;
-    work->common.word2 = D_8002E5E8.word2;
+    work->common.unk0 = D_8002E5E8.unk0;
+    work->common.unk4 = D_8002E5E8.unk4;
+    work->common.unk8 = D_8002E5E8.unk8;
 }

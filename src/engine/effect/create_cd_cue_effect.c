@@ -25,13 +25,13 @@ void create_cd_cue_effect(void)
 
     node = allocate_flagged_object_node(0);
     if (node != 0) {
-        slots = (Controller *)NODE_BODY(node);
+        slots = NODE_BODY(node);
         node->update_callback = update_scene_effect_controller;
         slots->state = 0;
         slots->timer = 0;
         slots->attached = 0;
         slots->finished = 0;
-        slots->script = cd_cue_effect_visual_data;
+        slots->script = &cd_cue_effect_visual_data;
         slots->child0 = 0;
         slots->child1 = 0;
         slots->child2 = 0;

@@ -5,9 +5,9 @@
 /* Opcode 0x3A: Store word: LE32(addr32 + 4 * u8) = v[var]. */
 void script_store_table_word(MessageWindow *state) {
     u8 *dst;
-    u8 *src;
+    ScriptController *controller;
     u8 *addr_bytes;
-    void *cursor;
+    u8 *cursor;
     u32 src_index;
     u32 dst_offset;
     u32 addr_byte0;
@@ -16,14 +16,14 @@ void script_store_table_word(MessageWindow *state) {
     u32 addr_byte3;
 
     cursor = state->cursor;
-    src_index = *(u8 *)cursor;
+    src_index = *cursor;
     cursor++;
     state->cursor = cursor;
-    dst_offset = *(u8 *)cursor;
+    dst_offset = *cursor;
     addr_bytes = (cursor + 1);
     state->cursor = addr_bytes;
 
-    addr_byte0 = *(u8 *)(cursor + 1);
+    addr_byte0 = cursor[1];
     addr_byte1 = addr_bytes[1];
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
@@ -33,10 +33,10 @@ void script_store_table_word(MessageWindow *state) {
     dst = (u8 *)(addr_byte0 + (addr_byte1 << 8) +
                  (addr_byte2 << 16) + (addr_byte3 << 24) +
                  dst_offset);
-    src = (u8 *)((src_index * 4) + (unsigned long)state->controller);
+    controller = state->controller;
 
-    dst[0] = *(s32 *)(src + 0x48);
-    dst[1] = *(s32 *)(src + 0x48) >> 8;
-    dst[2] = *(s32 *)(src + 0x48) >> 16;
-    dst[3] = *(s32 *)(src + 0x48) >> 24;
+    dst[0] = controller->variables[src_index];
+    dst[1] = controller->variables[src_index] >> 8;
+    dst[2] = controller->variables[src_index] >> 16;
+    dst[3] = controller->variables[src_index] >> 24;
 }

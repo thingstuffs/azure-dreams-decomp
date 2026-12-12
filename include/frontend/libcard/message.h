@@ -12,7 +12,7 @@ struct CardSaveImage;
 struct CardMessageDialogBody;
 struct CardSaveMenuBody;
 struct CardSlotMenuState;
-struct CardSaveHeadingDisplayPrefix;
+struct CardHeadingDrawState;
 struct CardSlotWindow;
 struct S_800491F4;
 struct CardCommandPanelBody;
@@ -55,13 +55,13 @@ void card_boot_release_command_panel_text(struct CardCommandPanelBody *panel);
 void card_boot_stop_slot_window_updates(struct CardSlotWindow *window);
 
 /* format_save_heading_text.c */
-void format_save_heading_text(struct CardSaveHeadingDisplayPrefix *heading);
+void format_save_heading_text(struct CardHeadingDrawState *heading);
 
 /* card_boot_store_save_icon_clut_and_frames.c */
 void card_boot_store_save_icon_clut_and_frames(struct CardSaveImage *save, s32 record_index);
 
 /* release_save_heading_text.c */
-void release_save_heading_text(struct CardSaveHeadingDisplayPrefix *object);
+void release_save_heading_text(struct CardHeadingDrawState *object);
 
 /* card_boot_update_save_slot_menu_input.c */
 void card_boot_update_save_slot_menu_input(struct CardSaveMenuBody *menu);
@@ -126,17 +126,13 @@ typedef struct CardFileListPanel {
 } CardFileListPanel;
 
 struct CardChoiceOwner;
-struct CardContinueNodes;
 struct CardSlotWindow;
 void card_boot_initialize_slot_window_frame(MenuDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
-void init_card_choice_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void init_card_choice_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
-void init_card_continue_nodes(struct CardContinueNodes *owner, s32 count);
+void init_card_continue_nodes(struct CardCommandPanelBody *owner, s32 count);
 void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
 void init_card_continue_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
-
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct CardContinueNodes;
 
 extern RECT card_boot_save_icon_frame_rect;
 extern CardMessageDialogBody D_80028808;

@@ -5,11 +5,11 @@
 
 /* Fills a field, appends two pattern bytes, and returns the appended position. */
 char *fill_wide_string_tail(u8 *dst, s32 field_width) {
-    u8 *field_end = dst;
+    char *field_end = (char *)dst;
     s32 width = field_width;
 
     fill_string_tail_and_detect_zero(dst, field_width);
     field_end = field_end + (width << 1);
-    strncpy((char *)field_end, (char *)&string_tail_fill_pattern, 2);
-    return (char *)field_end;
+    strncpy(field_end, (char *)&string_tail_fill_pattern, 2);
+    return field_end;
 }

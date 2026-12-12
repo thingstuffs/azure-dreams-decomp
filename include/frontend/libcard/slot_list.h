@@ -1,6 +1,8 @@
 #ifndef FRONTEND_LIBCARD_SLOT_LIST_H
 #define FRONTEND_LIBCARD_SLOT_LIST_H
 #include "shared/menu_display.h"
+#include "frontend/libcard/display_node.h"
+#include "frontend/libcard/paired_choice.h"
 /* Body of one save-slot window node (card_boot_create_slot_window: node
  * card_boot_slot_window_nodes + index * 0x3E4, body cleared as 0x3C4 bytes). The glyph and
  * panel buffers are bounded by the next field; their own extents are not
@@ -17,8 +19,8 @@ typedef struct CardSlotWindow {
     /* 0x234 */ DisplayPositionWords frame_vector;
     /* 0x240 */ DisplayPositionWords vector;
     /* 0x24C */ MenuDisplayNode frame;     /* the node header's sprite; unk_0C heads the slot chain */
-    /* 0x25C */ MenuDisplayNode *pointers[10];
-    /* 0x284 */ MenuDisplayNode nodes[10];
+    /* 0x25C */ CardChoiceDisplayNode *pointers[10];
+    /* 0x284 */ CardChoiceDisplayNode nodes[10];
     /* 0x324 */ MenuDisplayBlock blocks[10];
 } CardSlotWindow;
 

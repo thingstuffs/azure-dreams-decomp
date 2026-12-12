@@ -6,18 +6,13 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
-#include "frontend/card/server_menu.h"
-
-
-typedef void (*Callback)(CardDevCommandPanel *panel);
-
 
 /* Initializes or retrieves the memory card options object. */
-void * init_card_options_object(ObjectNodeHeader *owner) {
+ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
     s32 object_status;
-    u8 *object = card_dev_options_object;
+    ObjectNodeHeader *object = (ObjectNodeHeader *)card_dev_options_object;
     CardDevCommandPanel *subobject;
-    u8 *object_arg;
+    ObjectNodeHeader *object_arg;
 
     object_arg = object;
     subobject = NODE_BODY(object);
@@ -34,11 +29,11 @@ void * init_card_options_object(ObjectNodeHeader *owner) {
         D_80409CAE &= 0x7FFF;
         bzero_8007BFE0(subobject, 0x440);
     }
-    card_dev_init_options_menu_entries(subobject, 0x12);
-    (*(void * *)(object + (0xC))) = &subobject->template_node;
-    subobject->template_node.next = card_dev_bind_panel_template(&subobject->marker);
+    card_dev_init_options_menu_entries(subobject, CARD_OPTION_ENTRIES);
+    object->sprite = (struct SpriteFrameState *)&subobject->template_node;
+    subobject->template_node.next = card_dev_bind_panel_template(subobject->entries);
     card_dev_initialize_command_panel(subobject, owner);
-    (*(Callback *)(object + (0x10))) = card_animate_selection_marker_rows;
+    object->update_callback = card_animate_selection_marker_rows;
     card_animate_selection_marker_rows(subobject);
     return object;
 }

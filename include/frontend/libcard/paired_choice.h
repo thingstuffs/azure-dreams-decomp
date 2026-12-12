@@ -1,6 +1,6 @@
 #ifndef FRONTEND_LIBCARD_PAIRED_CHOICE_H
 #define FRONTEND_LIBCARD_PAIRED_CHOICE_H
-#include "frontend/libcard/message.h"
+#include "shared/menu_display.h"
 #include "shared/timed_stream.h"
 /* Choice nodes have the shared 16-byte display layout. The payload is
  * installed as a data pointer and cleared as a full word by animation. */
@@ -8,7 +8,7 @@ typedef struct CardChoiceDisplayNode {
     union { void *data; s32 word; } payload;
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;
-    s32 unk_0C;
+    struct S_800491F4 *next;
 } CardChoiceDisplayNode;
 
 /* card_boot_create_choice_panel clears 0xF0 bytes and initializes four display nodes. */
@@ -20,7 +20,7 @@ typedef struct CardChoiceOwner {
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords vector;
-    MenuDisplayNode display;
+    CardChoiceDisplayNode display;
     CardChoiceDisplayNode *pointers[4];
     CardChoiceDisplayNode nodes[4];
     MenuDisplayBlock blocks[4];

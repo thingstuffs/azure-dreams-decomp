@@ -26,7 +26,7 @@ typedef struct Func80035AF8State {
 void display_speaker_name_plate(Func80035AF8State *state) {
     u8 speaker_id;
     s32 display_value;
-    u32 *sound_entry;
+    SpeakerSoundEntry *sound_entry;
 
     speaker_id = state->read_ptr[1];
     if (speaker_id == 0) {
@@ -38,9 +38,9 @@ void display_speaker_name_plate(Func80035AF8State *state) {
     draw_glyph_row(state->x, state->y, 1, display_value);
     sound_entry = find_sound_table_entry(state->speaker_id);
     if (sound_entry != 0) {
-        state->sound_arg = ((u8 *)sound_entry)[2];
+        state->sound_arg = sound_entry->current;
         if (has_table_entry(state->speaker_id, state->sound_arg) != 0) {
-            ((u8 *)sound_entry)[2] = ((u8 *)sound_entry)[3];
+            sound_entry->current = sound_entry->fallback;
             clear_fade_manager();
             state->counter = 1;
             state->callback = activate_delayed_window_resource;

@@ -4,21 +4,18 @@
 #include "slus/data.h"
 
 /* Set 17 objects' data pointers using table-selected groups and 12-byte entries. */
-void assign_menu_object_data_pointers(s32 *objects, s32 *group_bases)
+void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, DisplayPositionWords **group_bases)
 {
     s32 object_index;
     u32 entry_index;
     u32 group_index;
-    long index_table;
 
     object_index = 0;
-    index_table = (long)menu_object_pointer_order;
     do {
-        entry_index = *(u8 *)(object_index + index_table);
+        entry_index = menu_object_pointer_order[object_index];
         group_index = entry_index / 21;
 
-        *(s32 *)(objects[object_index] + 8) = group_bases[(u8)group_index] + ((u8)(entry_index
-            - (group_index * 21)) * 12);
+        widgets->rows[object_index]->vector = &group_bases[(u8)group_index][(u8)(entry_index - group_index * 21)];
         object_index++;
-    } while (object_index < 17);
+    } while (object_index < SELECTION_ROW_COUNT);
 }

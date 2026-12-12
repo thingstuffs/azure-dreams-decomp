@@ -9,11 +9,6 @@
 #include "slus.h"
 #include "slus/data.h"
 
-typedef struct Pair80046E38 {
-    s32 first;
-    s32 second;
-} Pair80046E38;
-
 extern u8 *gpu_scratch_write_pointer;
 extern u8 *gpu_scratch_buffer_base[3];
 
@@ -21,7 +16,7 @@ extern u8 *gpu_scratch_buffer_base[3];
 /* Processes the selected entry stream and updates the drawing buffer and mode mask. */
 void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
 {
-    Pair80046E38 pair;
+    ResourceChunkRequest request;
     u8 *stream_start;
     long buffer_start;
     s32 data_offset;
@@ -30,7 +25,7 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     s32 index; /* BYTES: widening before the table lookup preserves the signed-index schedule. */
     ResourceTypeListLayout **entry_slot;
     ResourceTypeListLayout *entry;
-    s32 *entry_data;
+    ResourceChunkRequest *entry_data;
 
     stream_start = stream;
     gpu_scratch_write_pointer = gpu_scratch_buffer_base[0];
@@ -41,19 +36,19 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     table = resource_type_list_layouts;
     entry_slot = &table[index];
     entry_data = (*entry_slot)->data;
-    pair = *(Pair80046E38 *)entry_data;
+    request = *entry_data;
     entry = *entry_slot;
     remaining = entry->packed_chunk_count;
-    data_offset = entry->data[1];
+    data_offset = entry->data->words[CD_READ_START_SECTOR];
 
     if (remaining > 0) {
         do {
-            Control_CD(6, &pair, 0);
+            Control_CD(6, request.words, 0);
             data_offset += 0x10;
             drain_cd_command_queue();
             stream = decompress_lz(gpu_scratch_write_pointer, stream);
             remaining--;
-            pack_tagged_resource_descriptor(0x10, 0, (s32 *)&pair, data_offset);
+            pack_tagged_resource_descriptor(0x10, 0, request.words, data_offset);
         } while (remaining > 0);
     }
 

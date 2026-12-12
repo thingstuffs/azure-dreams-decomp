@@ -25,7 +25,7 @@ typedef struct CardDevLoadSlotScreen {
     s32 window_count;
     s32 selection;
     s32 repeat_ticks;
-    void *state_callback;
+    void (*state_callback)(struct CardDevLoadSlotScreen *screen);
     s32 dialog_answer;
     s32 countdown;
     s32 operation_state;

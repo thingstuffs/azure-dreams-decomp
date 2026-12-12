@@ -32,10 +32,10 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     if (fade->elapsed_frames >= fade->param) {
         return 1;
     }
-    tpage_pkt = (DR_MODE *)g_game_work.ctx->packetCursor;
-    g_game_work.ctx->packetCursor = (u8 *)tpage_pkt + 0xC;
-    poly = (POLY_F4 *)g_game_work.ctx->packetCursor;
-    g_game_work.ctx->packetCursor = (u8 *)poly + 0x18;
+    tpage_pkt = g_game_work.ctx->packetCursor;
+    g_game_work.ctx->packetCursor = tpage_pkt + 1;
+    poly = g_game_work.ctx->packetCursor;
+    g_game_work.ctx->packetCursor = poly + 1;
     blend_mode = (fade->blend_mode == 0) ? 2 : 1;
     tpage = GetTPage(0, blend_mode, 0, 0);
     SetDrawMode(tpage_pkt, 0, 0, tpage, 0);

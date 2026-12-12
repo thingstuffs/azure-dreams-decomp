@@ -9,7 +9,7 @@ typedef struct Bytes24 { u8 bytes[24]; } Bytes24;
 extern u8 card_dialog_window_packet_tags[];
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
-void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout_arg)
+void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout_arg)
 {
     CardMessageDialogBody *layout = layout_arg;
     Bytes4 record_flags;
@@ -22,18 +22,20 @@ void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody
     u32 fill_color;
     s32 entry_index;
     u8 record_tag;
-    u32 texture_data;
+    s32 line_color;
     CardMenuEntry *table_base;
     CardMenuEntry *entry;
-    u8 *record;
-    u8 *dimensions;
+    ColorCommand *record;
+    u8 *cursor;
+    ColorCommand *dimensions;
+    ShadedQuadCommand *fill;
     u8 *flags;
 
     record = buffer;
     record_flags = *(Bytes4 *)card_dialog_window_packet_tags;
     group_index = 0;
     record_tag = 0x48;
-    texture_data = 0x104058;
+    line_color = 0x104058;
     table_base = card_menu_entry_values;
     entry_index = layout->entry_index;
     entry = table_base + entry_index;
@@ -43,43 +45,45 @@ void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody
     outer_width = width + 10;
     layout->width = width + 8;
     layout->height = height + 8;
-    dimensions = record;
-    dimensions += height;
-    dimensions -= height;
-    dimensions += height;
-    dimensions -= height;
+    cursor = &buffer->flags;
+    cursor += height;
+    cursor -= height;
+    cursor += height;
+    cursor -= height;
+    dimensions = (ColorCommand *)cursor;
     do {
-        dimensions[10] = (width + 8) >> 1;
-        dimensions[11] = (height + 8) >> 1;
-        dimensions[1] = record_tag;
-        (*(u32 *)(dimensions + (4))) = texture_data;
-        dimensions += 12;
+        dimensions->width = (width + 8) >> 1;
+        dimensions->height = (height + 8) >> 1;
+        dimensions->code = record_tag;
+        dimensions->color = line_color;
+        dimensions++;
         fill_color = 0x90D0E0;
         flags = &record_flags.bytes[group_index];
         group_index++;
-        record[0] = *flags;
-        record += 12;
-        dimensions[10] = outer_width / 2;
+        record->flags = *flags;
+        record++;
+        dimensions->width = outer_width / 2;
         outer_height = height + 10;
         outer_height &= 0xFFFF;
-        dimensions[11] = outer_height >> 1;
-        dimensions[1] = record_tag;
-        (*(u32 *)(dimensions + (4))) = texture_data;
-        dimensions += 12;
-        record[0] = *flags;
-        record += 12;
+        dimensions->height = outer_height >> 1;
+        dimensions->code = record_tag;
+        dimensions->color = line_color;
+        dimensions++;
+        record->flags = *flags;
+        record++;
         *(Bytes24 *)record = *(Bytes24 *)card_message_window_fill_template;
-        (*(u32 *)(dimensions + (4))) = fill_color;
-        (*(u32 *)(dimensions + (12))) = fill_color;
-        (*(u32 *)(dimensions + (16))) = fill_color;
-        (*(u32 *)(dimensions + (20))) = fill_color;
-        dimensions[10] = (width + 8) >> 1;
-        dimensions[11] = (height + 8) >> 1;
-        record[0] = *flags;
-        dimensions += 24;
-        record += 24;
+        fill = (ShadedQuadCommand *)dimensions;
+        fill->command.color = fill_color;
+        fill->colors.vertex1_color = fill_color;
+        fill->colors.vertex2_color = fill_color;
+        fill->colors.vertex3_color = fill_color;
+        dimensions->width = (width + 8) >> 1;
+        dimensions->height = (height + 8) >> 1;
+        record->flags = *flags;
+        dimensions += 2;
+        record += 2;
         fill_color = 0;
     } while (group_index < 4);
-    record[-24] |= 0x80;
+    record[-2].flags |= 0x80;
     return record;
 }

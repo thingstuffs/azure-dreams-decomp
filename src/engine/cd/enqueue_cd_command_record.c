@@ -3,11 +3,7 @@
 #include "engine/cd_command_index.h"
 #include "engine/scene/cd_cohort_types.h"
 #include "slus.h"
-typedef struct
-{
-    u8 b[16];
-}
-S_8003E39C_blk16;
+
 /* Waits for queue space, fills an entry, and advances the write index. */
 SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload)
 {
@@ -32,21 +28,22 @@ SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, voi
     entries[write_index].unk04 = entry_value;
     entries[write_index].unk17 = 0;
     if ((entry_type & 0xFF) == sentinel) {
-        u8 *value_slot;
+        u8 *base = entries->unk08;
+        void **value_slot;
 
-        value_slot = entries->unk08;
-        value_slot += write_index * 24;
-        *((u32 *) value_slot) = (unsigned long)payload;
+        value_slot = (void **)(base + write_index * sizeof(*entries));
+        *value_slot = payload;
     }
     else if ((unsigned long)payload == 1) {
         entries[write_index].unk17 = sentinel;
     }
     else if (payload != 0) {
-        u8 *block_slot;
+        u8 *base = entries->unk08;
+        CdCommandParameters *block_slot;
+        const CdCommandParameters *parameters = payload;
 
-        block_slot = entries->unk08;
-        block_slot += write_index * 24;
-        *((S_8003E39C_blk16 *) block_slot) = *((S_8003E39C_blk16 *) payload);
+        block_slot = (CdCommandParameters *)(base + write_index * sizeof(*entries));
+        *block_slot = *parameters;
     }
     cd_command_write_index = (cd_command_write_index + 1) & 0x1F;
     return &cd_command_records[write_index];

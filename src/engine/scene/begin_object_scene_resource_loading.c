@@ -1,16 +1,9 @@
 #include "common.h"
 #include "engine/scene.h"
 #include "slus.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
-/*
- * Copies gpu_scratch_buffer_base's leading word into gpu_scratch_write_pointer and registers
- * load_object_scene_dispatch_resources as the next callback.
- *
- * Next function in the binary; its address is registered as the next per-frame callback.
- *
- * Registers a function-pointer callback (matched, gcc 2.8.1, src/code2.c).
- */
+/* Reset the scratch cursor before loading the next scene's resources. */
 void begin_object_scene_resource_loading(void)
 {
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;

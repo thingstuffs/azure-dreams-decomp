@@ -255,7 +255,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     s32 *ot_bucket;
 
                     packet->tag = (packet->tag & (u32)visible_0) |
-                        (*(s32 *)(scratchpad->ordering_table + scratchpad->sort_depth) & addr_mask);
+                        (scratchpad->ordering_table[scratchpad->sort_depth] & addr_mask);
                     /* the same slot as above, spelled as integer arithmetic: the pointer spelling allocates registers differently */
                     ot_bucket = (s32 *)(scratchpad->sort_depth * 4 + (unsigned long)scratchpad->ordering_table);
                     packet++;

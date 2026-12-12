@@ -2,6 +2,7 @@
 #include "shared/object_flags.h"
 
 #include "common.h"
+#include "shared/object_node.h"
 
 /* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
  * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
@@ -67,12 +68,12 @@ void update_scene_effect_controller(Controller *controller)
         return;
     case 1:
         if (controller->child2 != 0) {
-            if (controller->script[0] != controller->timer) {
+            if (controller->script->tick != controller->timer) {
                 return;
             }
             mark_fade_in_out_effect_complete(controller->child2);
-            controller->script = (s16 *)((u8 *)controller->script + 0x10);
-            if (controller->script[0] != 0) {
+            controller->script++;
+            if (controller->script->tick != 0) {
                 return;
             }
             controller->state++;
@@ -105,7 +106,10 @@ void update_scene_effect_controller(Controller *controller)
         third_zero = zero;
         runtime_dispatch_state.flags16 |= 0x8000;
         request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
-        *((u16 *)controller - 1) |= 0x8000;
+        {
+            u16 *flags = &NODE_HEADER(controller)->flags;
+            *flags |= NODE_REMOVE;
+        }
         D_800814A0 |= OBJECT_REMOVE_PENDING;
         return;
     default:
@@ -146,6 +150,9 @@ void update_scene_effect_controller(Controller *controller)
     }
     runtime_dispatch_state.flags16 |= 0x8000;
     request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
-    *((u16 *)controller - 1) |= 0x8000;
+    {
+        u16 *flags = &NODE_HEADER(controller)->flags;
+        *flags |= NODE_REMOVE;
+    }
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }

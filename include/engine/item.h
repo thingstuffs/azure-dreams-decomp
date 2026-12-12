@@ -16,13 +16,28 @@ s32 select_item_data(struct DungeonItemEntry *item, s32 *out_mode);
  * The last two halfwords are selected by calc_item_value and its callback. */
 typedef struct ItemRecord {
     u16 flags;
-    s16 unk_02;
+    s16 icon_index;
     const char *text_04;
     const char *text_08;
     void *data;
     u16 value0;
     u16 value1;
 } ItemRecord;
+
+/* Categories with a nonzero record format store three words per entry.
+ * The selector returns the encoded address at +4. The name reader uses +8. */
+typedef struct ShortItemRecord {
+    u16 unk_00;
+    s16 icon_index;
+    s32 text_address;
+    const char *text_08;
+} ShortItemRecord;
+
+/* Only occupied data slots participate in the category shuffle. */
+typedef struct ItemDataShuffle {
+    u8 indices[0x40];
+    void *slots[0x40];
+} ItemDataShuffle;
 
 /* Record format (+0) selects 20- versus 12-byte entries. Name format (+0x10)
  * independently selects the modifier/status text emitted by format_item_name.

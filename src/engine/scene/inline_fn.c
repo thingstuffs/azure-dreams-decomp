@@ -19,16 +19,15 @@ inline s32 inline_fn(s32 value)
 }
 
 /* Initializes a node, links it at the active list head, and assigns optional tail storage. */
-void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count)
+void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
 {
-    s32 flags = flags_or_addr | 0x80;
     ObjectNodeHeader *old_head;
     s32 *tail;
     ObjectNodeHeader *node;
 
-    flags_or_addr = (s32)buffer;
+    flags |= 0x80;
     node = buffer;
-    zero_words((int *)flags_or_addr, word_count);
+    zero_words(node, word_count);
     old_head = free_node_list_head.active_head;
     active_node_list_head = node;
     node->pprev = 0;
@@ -37,7 +36,8 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
         old_head->pprev = &node->next;
     }
     node->flags = inline_fn(flags) | 0x4000;
-    tail = ((s32 *)node) + word_count;
+    tail = buffer;
+    tail += word_count;
     if (flags & 6) {
         tail -= 0x24 / 4;
         node->sprite = tail;

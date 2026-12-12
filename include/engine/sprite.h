@@ -7,6 +7,7 @@ struct DungeonItemEntry;
 
 struct SpriteFrameState;
 struct MenuSelectionBody;
+struct SpriteBundle;
 
 /* advance_actor_step_sequence.c */
 void advance_actor_step_sequence(struct SpriteFrameState *sprite);
@@ -24,7 +25,7 @@ typedef struct SpritePackTile {
 } SpritePackTile;
 
 /* advance_scroll_and_upload_images.c */
-void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, u32 *image_ref, s32 operation_flags);
+void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */
 s32 *allocate_entry_slots(s32 *entries, u32 size, s32 skip_limit);
@@ -39,7 +40,8 @@ void *append_allocated_node_body(s32 *values, s32 lookup_key);
 s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *state, s32 allocation_arg);
 
 /* assign_sprite_pack_position.c */
-void assign_sprite_pack_position(SpritePackTile *state, s32 unused_mode);
+void assign_sprite_pack_position(SpritePackTile *state, struct SpriteBundle *unused_image);
+void upload_tile_texture(SpritePackTile *tile, struct SpriteBundle *image, s32 data_offset);
 
 /* Data declarations. */
 #include "engine/texture/gp_split_storage.h"

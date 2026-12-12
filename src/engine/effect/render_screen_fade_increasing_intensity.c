@@ -26,12 +26,12 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     s32 elapsed;
     s16 duration;
     s32 scaled_elapsed;
-    tpage = (DR_MODE *)g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor =  (((u8 *) tpage) + (sizeof(DR_MODE)));
+    tpage = g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor = tpage + 1;
     done = 0;
     main_state = &g_game_work;
-    poly = (POLY_F4 *)g_game_work.renderState->packetCursor;
-    g_game_work.renderState->packetCursor =  (((u8 *) poly) + (sizeof(POLY_F4)));
+    poly = g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor = poly + 1;
     blend_mode = 1;
     if (fade->blend_mode == 0) {
         blend_mode = 2;

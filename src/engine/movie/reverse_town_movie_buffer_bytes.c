@@ -3,7 +3,7 @@
 #include "engine/movie.h"
 
 /* Reverse the buffer bytes in place and return the original buffer pointer. */
-void *reverse_buffer_bytes(u8 *buffer, u16 length)
+u8 *reverse_buffer_bytes(u8 *buffer, u16 length)
 {
     u8 *buffer_start = buffer;
     u8 *last_byte = buffer_start + (length - 1);

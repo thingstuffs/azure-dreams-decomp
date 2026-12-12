@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
+#include "shared/entity.h"
 
 #include "engine/item.h"
 #include "slus.h"
@@ -12,7 +13,7 @@ int resolve_familiar_slot_value(int index)
     s32 value;
     s32 value_code;
     if (is_type_twenty(index)) {
-        value = *((s32 *) (((u8 *)primary_actor_record) + 0x124));
+        value = *(s32 *)&((PlayerRecord *)primary_actor_record)->unk_124;
     }
     else {
         value = familiar_record_slots[index];

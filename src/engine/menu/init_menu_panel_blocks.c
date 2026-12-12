@@ -15,24 +15,24 @@ void init_menu_panel_blocks(AnimatedMenuPanelBody *object, s32 x, s32 y, s16 ext
     block = &object->elements[0].block;
     x_offset = (s16)(x - 0xA0);
     y_offset = (s16)(y - 0x80);
-    object->elements[0].link.unk_00 = 0;
+    object->elements[0].link.draw_commands = 0;
     block->fields.x = x_offset;
     block->fields.y = y_offset;
     block->fields.depth = 0x200;
     block->fields.mode = 4;
 
     block = &object->elements[1].block;
-    object->elements[1].link.unk_00 = object->tag_values;
+    object->elements[1].link.draw_commands = object->style_commands;
     block->fields.x = 0xC;
     block->fields.y = 0xE;
 
     block = &object->elements[2].block;
-    object->elements[2].link.unk_00 = object->template_word;
+    object->elements[2].link.draw_commands = object->background;
     block->fields.x = extent / 2;
     block->fields.y = 8;
 
     block = &object->elements[3].block;
-    object->elements[3].link.unk_00 = object->resource_handle;
+    object->elements[3].link.draw_commands = object->label;
     block->fields.x = 0x94;
     block->fields.y = 0x81;
 }

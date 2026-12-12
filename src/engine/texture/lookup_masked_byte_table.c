@@ -1,17 +1,14 @@
 #include "common.h"
 #include "shared/entity.h"
 
-/* 8-byte buffer copied from a global and indexed by a masked byte offset */
-typedef struct {
-    u8 b[8];
-} S_800498A0_Buf8;
-
-extern S_800498A0_Buf8 texture_masked_byte_values[];
-
-/* Copies the global lookup table and returns the byte selected by the low three field bits. */
 #include "modules/dungeon_ovl_cb9000.h"
 
+extern u8 texture_masked_byte_values[];
+
+/* Select one of the eight bytes using the actor's low property bits. */
 s32 lookup_masked_byte_table(ActorRecord *actor) {
-    S_800498A0_Buf8 lookup_table = texture_masked_byte_values[0];
-    return lookup_table.b[actor->flags14 & 7];
+    u8 lookup_table[8];
+
+    __builtin_memcpy(lookup_table, texture_masked_byte_values, sizeof(lookup_table));
+    return lookup_table[actor->flags14 & 7];
 }

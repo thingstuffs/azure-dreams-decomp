@@ -4,7 +4,7 @@
 #include "engine/resource.h"
 #include "sdk/libgte.h"
 
-extern void apply_camera_shake(MATRIX *matrix);
+#include "engine/resource/camera_shake.h"
 
 /* Build and install the combined rotation and translation from global transform state. */
 void compose_and_install_camera_transform(void)

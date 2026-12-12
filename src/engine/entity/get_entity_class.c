@@ -13,13 +13,12 @@ s32 get_entity_class(ActorRecord *actor)
 
     if (flags & ACTOR_CLASS_ENABLED) {
         s32 entity_id = actor->species;
-        s32 stats_offset = entity_id << 1;
+        EntityInitialStats *stats;
         s32 shared_flags;
         s32 class_bits;
 
-        stats_offset += entity_id;
-        stats_offset <<= 3;
-        shared_flags = ((EntityInitialStats *)((u8 *)initialStatsTable + stats_offset))->flags & flags;
+        stats = &initialStatsTable[entity_id];
+        shared_flags = stats->flags & flags;
         class_bits = shared_flags & ACTOR_ELEMENT_MASK;
 
         if (class_bits != 0) {

@@ -7,7 +7,7 @@ u16 sprite_pack_row_cursor = 0;
 u16 sprite_pack_column_cursor = 0;
 u16 sprite_pack_max_row_step = 0;
 /* Assigns sprite packing coordinates and advances shared cursors, wrapping at 32 and 256. */
-void assign_sprite_pack_position(SpritePackTile *state, s32 unused_mode)
+void assign_sprite_pack_position(SpritePackTile *state, struct SpriteBundle *unused_image)
 {
     s32 row_step;
     s32 col_step;

@@ -20,10 +20,10 @@
  */
 void *create_gauge_with_selection_menu(s32 context)
 {
-    void *owner;
+    ObjectNodeHeader *owner;
     ObjectNodeHeader *object;
     MenuSelectionBody *state;
-    void *resource;
+    ObjectNodeHeader *resource;
 
     owner = allocate_flagged_object_node(0);
     if (owner == 0) {
@@ -39,8 +39,8 @@ void *create_gauge_with_selection_menu(s32 context)
             object->sprite = (struct SpriteFrameState *)&state->gauge;
             state->gauge.next = (s32)(unsigned long)link_selection_menu_entries(state->widgets);
             init_gauge_object(state, (void *) context);
-            object->update_callback = (void *) invoke_leading_object_callback;
-            resource = create_animated_selection_menu((void *) 2);
+            object->update_callback = invoke_leading_object_callback;
+            resource = create_animated_selection_menu(2);
             state->attachment = resource;
             if (resource != 0) {
                 enqueue_script_message_command();

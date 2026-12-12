@@ -6,12 +6,6 @@
 #include "engine/item.h"
 #include "engine/item/category_tables_data.h"
 
-typedef struct S_80042A80_Rec20
-{
-    u16 f0;
-    u8 pad[18];
-}
-S_80042A80_Rec20;
 /* Returns category-dependent item flags when the current mode is 2. */
 s32 get_item_category_flags(DungeonItemEntry *item)
 {
@@ -20,7 +14,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     u8 kind;
     s32 category_index;
     u16 category_id;
-    S_80042A80_Rec20 *records;
+    ItemRecord *records;
     if (runtime_dispatch_mode_alias[0] != 2) {
         return 0;
     }
@@ -44,7 +38,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
         return 0;
     }
     records = category->records;
-    category_index = records[item->subtype].f0;
+    category_index = records[item->subtype].flags;
     category_index &= 0x400;
     category_index <<= 16;
     category_index >>= 16;

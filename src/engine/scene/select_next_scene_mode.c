@@ -2,7 +2,7 @@
 #include "common.h"
 #include "engine/resource.h"
 #include "slus/data.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
 #include "engine/scene.h"
 
@@ -11,20 +11,20 @@ void select_next_scene_mode(void)
 {
     RuntimeDispatchState *state_ptr = &runtime_dispatch_state;
     RuntimeDispatchState *reset_state;
-    s32 saved_data_addr;
+    u8 *buffer_base;
     s32 buffer_size;
     s32 next_mode;
     u8 flags;
 
     buffer_size = 0x38000;
-    saved_data_addr = gpu_scratch_buffer_base;
+    buffer_base = gpu_scratch_buffer_base;
     gpu_scratch_ring_size = buffer_size;
-    gpu_scratch_write_pointer = saved_data_addr;
+    gpu_scratch_write_pointer = buffer_base;
     flags = state_ptr->current_entry;
     if (flags != 0) {
         next_mode = 3;
     } else {
-        gpu_scratch_buffer_base = (s32)gpu_scratch_ring_buffer;
+        gpu_scratch_buffer_base = gpu_scratch_ring_buffer;
         load_dispatch_entry_files(0);
         queue_mode_selected_resource_table();
         next_mode = read_combined_controller_buttons(0);

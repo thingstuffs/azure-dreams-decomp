@@ -2,26 +2,14 @@
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 #include "slus/audio_master_level.h"
-
-
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 unk18;
-    u8 pad19[2];
-    u8 unk1B;
-} S_800561D8_D80086A40;
-
-
-
-extern S_800561D8_D80086A40 audio_bank_slots[16];
+#include "engine/audio/bank_table.h"
 
 /* Compute voice pan and stereo volumes from channel gains and sound parameters. */
 void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChannelControl *sound_params)
 {
     SoundVoiceRecord *voice = voice_arg;
-    S_800561D8_D80086A40 *channels = audio_bank_slots;
-    S_800561D8_D80086A40 *channel;
+    SoundBankSlot *banks = audio_bank_slots;
+    SoundBankSlot *bank;
     s32 pan_value;
     s32 pan_value_2;
     s32 product;
@@ -30,8 +18,8 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     s32 scale;
     s32 pan_sum;
 
-    channel = &channels[((s32)(audio_current_bank_slot[0]))];
-    pan_sum = channel->unk1B + voice->program_pan;
+    bank = &banks[((s32)(audio_current_bank_slot[0]))];
+    pan_sum = bank->transfer.pan + voice->program_pan;
     pan_sum += voice->tone_pan;
     pan_value_2 = sound_params->unk_04;
     pan_sum += pan_value_2;
@@ -47,7 +35,7 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     }
     voice->unk_18 = pan_value;
 
-    product = channel->unk18 * audio_master_level.f0;
+    product = bank->transfer.volume * audio_master_level.f0;
     product *= sound_params->unk_14;
     product *= sound_params->unk_0C;
     product = (u32)product >> 0xE;

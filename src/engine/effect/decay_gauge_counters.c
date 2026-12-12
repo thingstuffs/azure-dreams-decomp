@@ -3,38 +3,23 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-
-typedef struct S_800504B4_Sub {
-    s8 pad0[2];
-    s16 val;
-} S_800504B4_Sub;
-
-typedef struct S_800504B4_Elem {
-    s8 pad0[8];
-    S_800504B4_Sub *sub;
-} S_800504B4_Elem;
-
-typedef struct S_800504B4 {
-    void (*func)(void *);
-    s8 pad0[0x64];
-    S_800504B4_Elem **arr;
-} S_800504B4;
-
 /* Decays six counters, switches callbacks when the last reaches zero, and updates the object. */
-void decay_gauge_counters(S_800504B4 *object, s32 unused_arg1, s32 unused_arg2)
+void decay_gauge_counters(MenuSelectionBody *object, struct ObjectPosition *position, MenuDisplayNode *gauge)
 {
     s32 elem_index;
-    for (elem_index = 1; elem_index < 7; elem_index++) {
-        S_800504B4_Elem *elem = object->arr[elem_index];
-        S_800504B4_Sub *counter = elem->sub;
-        if (counter->val > 0) {
-            counter->val = counter->val - 0x100;
+    for (elem_index = SELECTION_FIRST_ENTRY; elem_index < SELECTION_FIRST_ENTRY + 6; elem_index++) {
+        MenuDisplayNode *elem = object->widgets->rows[elem_index];
+        /* BYTES: the drawer copies three words, but the counter uses signed halfword loads and stores at vector +2. */
+        s16 *rotation = (s16 *)elem->vector;
+        if (rotation[1] > 0) {
+            rotation[1] = rotation[1] - 0x100;
         } else {
-            counter->val = 0;
+            rotation[1] = 0;
         }
     }
-    if (object->arr[6]->sub->val == 0) {
-        object->func = handle_selection_menu_object_input;
+    /* BYTES: test only rotation Y at +2 after the last store, leaving rotation X out of the comparison. */
+    if (((s16 *)object->widgets->rows[SELECTION_FIRST_ENTRY + 5]->vector)[1] == 0) {
+        object->callback = handle_selection_menu_object_input;
     }
     handle_selection_menu_input(object);
 }

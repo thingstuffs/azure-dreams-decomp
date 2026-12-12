@@ -20,13 +20,13 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *object)
     primary_table = cached_selection_row_left_template;
     secondary_table = cached_selection_row_middle_template;
     shared_data = object->highlight_packets;
-    object->heading->payload.data = kind_value;
-    object->marker->payload.data = menu_leaf_template_6;
+    object->entries[CARD_COMMAND_HEADING]->payload.data = kind_value;
+    object->entries[CARD_COMMAND_MARKER]->payload.data = menu_leaf_template_6;
     do {
-        object->left[slot_index]->payload.data = primary_table;
-        object->right[slot_index]->payload.data = secondary_table;
-        object->highlight[slot_index]->payload.data = shared_data;
-        object->labels[slot_index]->payload.data = object->label_text[slot_index];
+        object->entries[CARD_COMMAND_LEFT + slot_index]->payload.data = primary_table;
+        object->entries[CARD_COMMAND_RIGHT + slot_index]->payload.data = secondary_table;
+        object->entries[CARD_COMMAND_HIGHLIGHT + slot_index]->payload.data = shared_data;
+        object->entries[CARD_COMMAND_LABELS + slot_index]->payload.data = object->label_text[slot_index];
         slot_index++;
     } while (slot_index < 3);
 }

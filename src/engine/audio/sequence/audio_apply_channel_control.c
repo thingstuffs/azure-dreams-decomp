@@ -185,10 +185,10 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         break;
 
     case 64:
-        for (entry_idx = 0; entry_idx < *(s32 *)&audio_voice_count; entry_idx++) {
+        for (entry_idx = 0; entry_idx < audio_voice_count[0]; entry_idx++) {
             if (channel == audio_voice_records[entry_idx].channel) {
                 if (((u32) (control_value & 0xFF)) < 0x40) {
-                    for (voice_idx = 0; voice_idx < *(s32 *)&audio_voice_count; voice_idx++) {
+                    for (voice_idx = 0; voice_idx < audio_voice_count[0]; voice_idx++) {
                         if (((audio_voice_records[voice_idx].channel == channel) && (audio_voice_records[voice_idx].sustain_hold != 0))
                             && (audio_voice_records[voice_idx].velocity_flags & 0x80)) {
                             {
@@ -267,7 +267,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     {
         s32 needs_refresh = refresh_notes;
         if (needs_refresh) {
-            for (entry_idx = 0; entry_idx < *(s32 *)&audio_voice_count; entry_idx++) {
+            for (entry_idx = 0; entry_idx < audio_voice_count[0]; entry_idx++) {
                 if ((channel == audio_voice_records[entry_idx].channel) && (audio_voice_records[entry_idx].active != 0)) {
                     /* The channel table is still declared through its older view here (include/slus/jtbl_80057D20.h). */
                     audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], (AudioChannelControl *)&audio_channel_controls[channel]);

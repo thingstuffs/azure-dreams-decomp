@@ -43,17 +43,17 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     middle_x = 0x24;
     row_y = 0xA;
     lower_y = 0x82;
-    panel->marker->block->fields.y = 0x22;
+    panel->entries[CARD_OPTION_MARKER]->block->fields.y = 0x22;
     for (; row < 4; row++) {
-        panel->lower[row]->block->fields.x = lower_x;
-        panel->lower[row]->block->fields.y = lower_y;
-        panel->left[row]->block->fields.x = left_x;
-        panel->left[row]->block->fields.y = row_y;
-        panel->right[row]->block->fields.x = right_x;
-        panel->right[row]->block->fields.y = row_y;
-        panel->middle[row]->block->fields.x = middle_x;
+        panel->entries[CARD_OPTION_LOWER + row]->block->fields.x = lower_x;
+        panel->entries[CARD_OPTION_LOWER + row]->block->fields.y = lower_y;
+        panel->entries[CARD_OPTION_LEFT + row]->block->fields.x = left_x;
+        panel->entries[CARD_OPTION_LEFT + row]->block->fields.y = row_y;
+        panel->entries[CARD_OPTION_RIGHT + row]->block->fields.x = right_x;
+        panel->entries[CARD_OPTION_RIGHT + row]->block->fields.y = row_y;
+        panel->entries[CARD_OPTION_MIDDLE + row]->block->fields.x = middle_x;
         lower_y += 0x10;
-        panel->middle[row]->block->fields.y = row_y;
+        panel->entries[CARD_OPTION_MIDDLE + row]->block->fields.y = row_y;
         row_y += 0x10;
     }
     initialize_values(panel, row_y, lower_y, row);

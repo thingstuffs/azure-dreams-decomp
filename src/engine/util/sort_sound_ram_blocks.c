@@ -7,7 +7,7 @@
 /* Sort up to 16 entries before the first zero key in ascending key order. */
 void sort_sound_ram_blocks(void)
 {
-    s32 saved_entry[2];
+    SoundRamBlock saved_entry;
     s32 entry_count;
     s32 entry_index;
     s32 compare_index;
@@ -37,20 +37,19 @@ void sort_sound_ram_blocks(void)
         do {
             compare_index = entry_count - 1;
             if (entry_index < compare_index) {
-                register s32 compare_offset;
+                s32 swap;
 
                 sort_entry = entry;
                 for (; entry_index < compare_index; compare_index--) {
-                    compare_offset = compare_index * 8;
-                    compare_entry = (SoundRamBlock *)(compare_offset + (u8 *)entries);
-                    compare_offset = sort_entry->address > compare_entry->address;
-                    if (compare_offset != 0) {
-                        saved_entry[1] = sort_entry->size;
-                        saved_entry[0] = sort_entry->address;
+                    compare_entry = &entries[compare_index];
+                    swap = sort_entry->address > compare_entry->address;
+                    if (swap != 0) {
+                        saved_entry.size = sort_entry->size;
+                        saved_entry.address = sort_entry->address;
                         sort_entry->size = compare_entry->size;
                         sort_entry->address = compare_entry->address;
-                        compare_entry->size = saved_entry[1];
-                        compare_entry->address = saved_entry[0];
+                        compare_entry->size = saved_entry.size;
+                        compare_entry->address = saved_entry.address;
                     }
                 }
             }

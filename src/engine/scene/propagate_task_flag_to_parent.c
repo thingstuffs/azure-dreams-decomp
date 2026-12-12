@@ -16,7 +16,10 @@ void propagate_task_flag_to_parent(SceneLoadBody *record)
         load_variant_texture_set();
         entity = record->parent;
         entity->flags |= 0x2000;
-        *(u16 *)((u8 *)record - 2) |= NODE_REMOVE;
+        {
+            u16 *flags = &NODE_HEADER(record)->flags;
+            *flags |= NODE_REMOVE;
+        }
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -12,7 +12,7 @@
  * marked slots, retain_sprite_resource_in_cache clears the mark and find_free_sprite_resource_slot looks for an empty
  * resource word. */
 typedef struct SpriteResourceSlot {
-    /* 0x00 */ void *resource; /* loaded resource block; zero when the slot is free */
+    /* 0x00 */ SpriteBundle *resource; /* loaded resource block; zero when the slot is free */
     /* 0x04 */ u16 flags;      /* bit 0: marked for purge */
     /* 0x06 */ s16 id;         /* resource type id, matched by find_sprite_resource_slot_by_id */
 } SpriteResourceSlot;
@@ -30,7 +30,7 @@ struct SpritePartList;
 struct S_800491F4;
 
 /* build_reverse_indexed_chain.c */
-struct S_800491F4 *build_reverse_indexed_chain(struct S_800491F4 **node_table, const u8 *indices, s32 index_limit);
+struct S_800491F4 *build_reverse_indexed_chain(void *table, const u8 *indices, s32 index_limit);
 
 /* clear_marked_slot_entries.c */
 void clear_marked_slot_entries(void);
@@ -57,7 +57,7 @@ void mark_sprite_resources_for_purge(void);
 void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s32 x_offset);
 
 /* prepare_uncached_sprite_resource.c */
-void *prepare_uncached_sprite_resource(s16 entity_index);
+SpriteBundle *prepare_uncached_sprite_resource(s16 entity_index);
 
 /* queue_sprite_resource_in_free_slot.c */
 s32 queue_sprite_resource_in_free_slot(s32 value);

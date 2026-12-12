@@ -3,6 +3,12 @@
 
 #include "common.h"
 
-extern s16 cd_cue_effect_visual_data[8];
+/* A matching tick advances the fade sequence. A zero tick ends the list. */
+typedef struct CdCueVisualStep {
+    s16 tick;
+    u8 unk_02[0x0E];
+} CdCueVisualStep;
+
+extern CdCueVisualStep cd_cue_effect_visual_data;
 
 #endif

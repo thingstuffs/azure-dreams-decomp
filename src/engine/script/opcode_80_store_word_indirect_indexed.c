@@ -23,9 +23,7 @@ void script_store_indirect_by_variable(MessageWindow *state) {
     state->cursor = read_ptr;
     index_slot = read_ptr[0];
     table = state->controller;
-    index_slot <<= 2;
-    index_slot += (u32)table;
-    element_offset = *(u32 *)(index_slot + 0x48);
+    element_offset = table->variables[index_slot];
     addr_bytes = read_ptr + 1;
     state->cursor = addr_bytes;
     lookup_addr = read_ptr[1];

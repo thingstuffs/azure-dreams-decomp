@@ -7,10 +7,10 @@
 /* Opcode 0x19: Choice menu with u8 options; the answer goes to +0x27. */
 void script_choice_menu(MessageWindow *window) {
     u32 operand = (u32)window->cursor;
-    u32 read_addr = operand;
+    u8 *cursor = window->cursor;
 
     operand = *(u8 *)operand;
-    window->cursor = (u8 *)(read_addr + 1);
+    window->cursor = cursor + 1;
     window->choice_selection = 0;
     window->message_handler = wait_for_message_confirm_flag;
     window->choice_count = (u8)operand;

@@ -157,12 +157,12 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
 
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
                 u8 *slot_base;
-                u8 *slot_data;
+                DungeonItemEntry *slot_data;
                 int entity_index;
                 spawn_mode = find_linked_object_slot_index(actor);
-                slot_base = (u8 *)((s16)spawn_mode * 4 + (unsigned long)((u8 *)dungeon_actor_ring_anchor));
-                slot_data = *(u8 **)(slot_base + 0xD0);
-                entity_index = *(slot_data + 3) & 0x1F;
+                slot_base = (u8 *)((s16)spawn_mode * 4 + (unsigned long)dungeon_actor_ring_anchor);
+                slot_data = *(DungeonItemEntry **)(slot_base + 0xD0);
+                entity_index = slot_data->flags & 0x1F;
                 familiar_record_slots[entity_index] = spawn_result_2;
                 *(ActorRecord **)(slot_base + 0xAC) = spawn_result_2;
             }
@@ -171,10 +171,10 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 int attach_owner = has_owner;
                 if (attach_owner) {
                     ActorRecord *owned_ent = spawn_result_2;
-                    ActorRecord *owner_data;
-                    owner_data = dungeon_actor_ring_anchor;
-                    *(ActorRecord **)((u8 *)owner_data + 0x124) = spawn_result_2;
-                    spawn_result_2->target = owner_data;
+                    PlayerRecord *owner_data;
+                    owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
+                    owner_data->unk_124 = spawn_result_2;
+                    spawn_result_2->target = &owner_data->actor;
                     spawn_result_2->flags1C |= ACTOR_LIFTED;
                     /*
                      * BUG: the lifted replacement shares Koh's tile. This lift setup clears that tile again

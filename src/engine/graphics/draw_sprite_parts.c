@@ -226,10 +226,10 @@ next_part:
 
         {
             POLY_FT4 *draw_prim;
-            s32 ot_offset;
+            s32 ot_index;
             draw_prim = prim;
             prim++;
-            ot_offset = (s16)depth * 4;
+            ot_index = (s16)depth;
             {
                 u32 color_code;
                 color_code = sprite->color.unsigned_word;
@@ -240,7 +240,7 @@ next_part:
                 u32 *ot_base;
                 ot_base = scratch->ordering_table;
                 packet += 0x28;
-                AddPrim((u8 *)ot_base + ot_offset, draw_prim);
+                AddPrim(ot_base + ot_index, draw_prim);
             }
         }
     }

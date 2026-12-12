@@ -1,18 +1,11 @@
 #include "common.h"
 #include "slus/runtime_directory.h"
 #include "shared/item_ids.h"
+#include "shared/entity.h"
 #include "engine/item.h"
 #include "engine/text.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
-
-typedef struct
-{
-    u8 pad[0x28];
-    u8 unk28;
-}
-S_800492B0_Ret;
-
 
 /* Formats and displays item modifiers and status markers. */
 s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
@@ -37,8 +30,8 @@ s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
     if (kind == 3) {
         s32 subtype = item->flags & 0x1F;
         if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != 1)) {
-            S_800492B0_Ret *entry = resolve_familiar_slot_value(subtype);
-            if (entry->unk28 == 0) {
+            ActorRecord *entry = resolve_familiar_slot_value(subtype);
+            if (entry->hp == 0) {
                 text[0] = 0x7A;
             }
         }

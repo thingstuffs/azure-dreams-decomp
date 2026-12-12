@@ -9,7 +9,7 @@ void card_boot_release_command_panel_text(CardCommandPanelBody *panel) {
 
     entry_index = 0;
     do {
-        noop_release_notification(panel->labels[entry_index]->payload.word);
+        noop_release_notification(panel->entries[CARD_COMMAND_LABELS + entry_index]->payload.word);
         entry_index += 1;
     } while (entry_index < 3);
 }

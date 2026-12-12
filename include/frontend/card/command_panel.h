@@ -1,7 +1,19 @@
 #ifndef FRONTEND_CARD_COMMAND_PANEL_H
 #define FRONTEND_CARD_COMMAND_PANEL_H
 #include "common.h"
-#include "frontend/libcard/display_node.h"
+#include "frontend/card/server_menu.h"
+
+/* The factory builds a marker, a resource and four groups of four rows. */
+enum {
+    CARD_OPTION_MARKER = 0,
+    CARD_OPTION_RESOURCE = 1,
+    CARD_OPTION_LEFT = 2,
+    CARD_OPTION_RIGHT = 6,
+    CARD_OPTION_MIDDLE = 10,
+    CARD_OPTION_LOWER = 14,
+    CARD_OPTION_ENTRIES = 18
+};
+
 /* CARD_DEV's four-row panel has a distinct pointer-table layout. */
 typedef struct CardDevCommandPanel {
     struct ObjectNodeHeader *owner;
@@ -16,11 +28,11 @@ typedef struct CardDevCommandPanel {
     DisplayPositionWords secondary;
     s32 settings[3];
     MenuDisplayNode template_node;
-    CardMenuDisplayNode *marker;
-    CardMenuDisplayNode *resource_entry;
-    CardMenuDisplayNode *left[4];
-    CardMenuDisplayNode *right[4];
-    CardMenuDisplayNode *middle[4];
-    CardMenuDisplayNode *lower[4];
+    CardMenuDisplayNode *entries[CARD_OPTION_ENTRIES];
+    CardDevMenuEntry entry_blocks[CARD_OPTION_ENTRIES];
+    MenuDisplayBlock primitives[CARD_OPTION_ENTRIES];
 } CardDevCommandPanel;
+
+void card_dev_init_options_menu_entries(CardDevCommandPanel *state, s32 entry_count);
+
 #endif

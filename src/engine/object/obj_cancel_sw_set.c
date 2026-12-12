@@ -107,7 +107,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
         scratch->input.vy = object->unk_24;
         scratch->input.vz = object->unk_28;
 
-        if (*(u8 **)((u8 *)object + 0x4) == 0) {
+        if (object->unk_04 == 0) {
             scratch->translation.vx = transform->x.w.i;
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;

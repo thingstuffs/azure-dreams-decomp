@@ -8,20 +8,11 @@
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 
-typedef struct {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 pad2[2];
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s8 pad8[2];
-    /* 0x0A */ s8 unkA;
-    /* 0x0B */ s8 unkB;
-} Struct_8000F300;
-
+#include "frontend/libcard/message_dialog.h"
 #include "slus.h"
 #include "engine/text.h"
 
 /* Functions defined in this translation unit. */
-void *card_boot_build_slot_marker_packet(s32 unused, Struct_8000F300 *packet, s32 slot_index);
+ColorCommand *card_boot_build_slot_marker_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 slot_index);
 
 #endif

@@ -14,15 +14,16 @@ s32 relocate_sprite_metadata_pointers(void *object_addr)
 
     delta = 0;
     if (object_addr != obj->anchor) {
+        u8 *list = obj->parts.list;
         delta = (s32)object_addr - (s32)obj->anchor;
         obj->anchor = object_addr;
         /* These addresses can still be file offsets before relocation. */
-        obj->parts.list += delta;
+        obj->parts.list = list + delta;
         obj->parts.listEnd += delta;
-        obj->word_0C += delta;
+        obj->image_data += delta;
         obj->word_14 += delta;
         obj->payload_offset += delta;
-        cursor = (s32 *)obj->parts.list;
+        cursor = obj->parts.list;
         for (entry_index = 0; entry_index < obj->parts.index; entry_index++) {
             *cursor++ += delta;
         }

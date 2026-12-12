@@ -1,20 +1,5 @@
 #include "common.h"
-#include "m2c_compat.h"
-
-#include "shared/widget_views.h"
 #include "engine/menu.h"
-#include "shared/menu_display.h"
-
-
-typedef struct S_800500B4_10 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} S_800500B4_10; /* Low halfword of the third display-vector word. */
-
-typedef struct S_800500B4_18 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_800500B4_18; /* Low halfword of the second display-vector word. */
 
 /* Animate the selection cursor and the positions and brightness of six entries. */
 void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelectionBody *anim) {
@@ -34,15 +19,16 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
     start_index = anim->previous_selection;
     cursor_offset = (s32) ((anim->selected_entry - start_index) * (anim->animation_tick << 4)) / anim->animation_frames;
     cursor_offset = cursor_offset - 0x28;
-    (widgets->cursor->block)->fields.y =
+    widgets->rows[SELECTION_CURSOR]->block->fields.y =
         (s16) ((start_index << 4) + cursor_offset);
-    ((widgets->secondary_cursor)->block)->unsigned_position.y =
-        (u16) (widgets->cursor->block)->unsigned_position.y;
-    cursor_widget = widgets->cursor;
-    ((S_800500B4_10 *)(cursor_widget->vector))->unk_08 = (s16) ((cursor_widget->block)->unsigned_position.y - 2);
+    widgets->rows[SELECTION_SECONDARY_CURSOR]->block->unsigned_position.y =
+        (u16) widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y;
+    cursor_widget = widgets->rows[SELECTION_CURSOR];
+    ((s16 *)cursor_widget->vector)[4] = (s16) ((cursor_widget->block)->unsigned_position.y - 2);
     target_index = anim->selected_entry;
-    highlight_base = (u8 *) anim;
-    ((S_800500B4_18 *)(widgets->cursor->vector))->unk_04 =
+    /* Keep the body base here. Addressing highlight directly changes the loop registers. */
+    highlight_base = (u8 *)anim;
+    ((s16 *)widgets->rows[SELECTION_CURSOR]->vector)[2] =
         (s16) (-(target_index << 9) - ((s32) ((target_index - anim->previous_selection) * -(anim->animation_tick
         << 9)) / anim->animation_frames));
     for (entry_index = 0; entry_index < 6; entry_index++) {
@@ -58,21 +44,21 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
         }
         *highlight_ptr = next_highlight;
         highlight = highlight_base[entry_index + 0xA4];
-        ((widgets->entries[entry_index])->block)->fields.x =
+        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->fields.x =
             (s16) highlight;
-        ((widgets->secondary_entries[entry_index])->block)->fields.x =
+        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->fields.x =
             (s16) (highlight + 0x1E);
-        ((widgets->secondary_entries[entry_index])->block)->color.r =
+        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.r =
             (highlight_base[entry_index + 0xA4] * 5) + 0x58;
-        ((widgets->secondary_entries[entry_index])->block)->color.g =
+        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.g =
             (s8) ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        ((widgets->secondary_entries[entry_index])->block)->color.b =
+        widgets->rows[SELECTION_SECONDARY_ENTRY + entry_index]->block->color.b =
             (s8) ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        ((widgets->entries[entry_index])->block)->color.r =
+        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->color.r =
             (highlight_base[entry_index + 0xA4] * 5) + 0x58;
-        ((widgets->entries[entry_index])->block)->color.g =
+        widgets->rows[SELECTION_FIRST_ENTRY + entry_index]->block->color.g =
             (s8) ((highlight_base[entry_index + 0xA4] * 5) + 0x58);
-        entry_widget = widgets->entries[entry_index];
+        entry_widget = widgets->rows[SELECTION_FIRST_ENTRY + entry_index];
         entry_widget->block->color.b = (s8) ((highlight_base[entry_index + 0xA4] * 5)
             + 0x58);
     }

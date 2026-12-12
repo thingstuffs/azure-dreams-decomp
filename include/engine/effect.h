@@ -5,6 +5,7 @@ struct ObjectPosition;
 /* Prototypes of the functions defined in src/engine/effect/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "engine/effect/data.h"
 #include "engine/effect/fade_manager.h"
 #include "engine/effect/screen_fade.h"
 #include "shared/sprite_frame_state.h"
@@ -58,7 +59,7 @@ typedef struct Controller {
     s16 timer;
     s16 attached;
     s16 finished;
-    s16 *script;
+    CdCueVisualStep *script;
     CdCueEffectNode *child0; /* staged motion, init_arc_motion_sprite */
     ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
     CdCueEffectNode *child2; /* fade in and out, init_fade_in_out_effect */
@@ -75,8 +76,8 @@ struct Controller;
 struct EffectState800517CC;
 struct ObjectNodeHeader;
 struct AnimatedSelectionMenuBody;
-struct S_800504B4;
-struct S_80050640;
+struct MenuSelectionBody;
+struct CardDisplayNode;
 struct ObjectNodeHeader;
 struct S_80051E94;
 struct CdCueSequenceBody;
@@ -105,11 +106,10 @@ void create_cd_cue_effect(void);
 void schedule_deferred_resource_transition(struct ResourceTransitionBody *object);
 
 /* decay_gauge_counters.c */
-void decay_gauge_counters(struct S_800504B4 *object, s32 unused_arg1, s32 unused_arg2);
+void decay_gauge_counters(struct MenuSelectionBody *object, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
 /* fade_effect_parts.c */
-struct MenuSelectionBody;
-void fade_effect_parts(struct MenuSelectionBody *effect, void *unused, void *parts);
+void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
 /* fade_manager_step_black.c */
 void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *unused_state, SpriteFrameState *fade_state);
@@ -151,13 +151,13 @@ void reorder_selection_menu_entries(struct AnimatedSelectionMenuBody *list);
 void mark_group_for_removal(struct ObjectNodeHeader *node);
 
 /* resolve_animated_selection_menu.c */
-void *ensure_selection_menu_and_register_draw(struct ObjectNodeHeader *object);
+struct ObjectNodeHeader *ensure_selection_menu_and_register_draw(struct ObjectNodeHeader *object);
 
 /* init_shaded_line_effect.c */
 void init_shaded_line_effect(struct ObjectNodeHeader *node, s16 entry_index);
 
 /* init_polygon_edges.c */
-s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count);
+s32 init_polygon_edges(SVECTOR *vertex_data, ScanEdge *edges, u16 *edge_count);
 
 /* shallow.c */
 s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *result, s16 target_z);
@@ -172,7 +172,7 @@ s32 sync_saved_view_vectors(void);
 void initialize_shared_sprite_fade_display(void);
 
 /* start_gauge_ramp.c */
-void start_gauge_ramp(struct S_80050640 *obj);
+void start_gauge_ramp(struct MenuSelectionBody *obj);
 
 /* tick_screen_fade_slots.c */
 void tick_screen_fade_slots(void);
@@ -200,7 +200,7 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 void init_gauge_object(struct MenuSelectionBody *object, void *context);
-void init_gauge_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *object, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data);
+void init_gauge_blocks(struct MenuSelectionBody *owner, struct CardDisplayNode *object, MenuDisplayBlock *primary_data, DisplayPositionWords *vector);
 
 s32 calc_gauge_fill(ActorRecord *state);
 

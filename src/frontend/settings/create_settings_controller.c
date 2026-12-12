@@ -12,15 +12,10 @@
 #include "slus.h"
 #include "frontend/card.h"
 
-struct Dst;
-struct Elem;
-
-typedef struct { s32 a, b, c; } Desc3;
-
 /* Creates a controller and its linked sprites and effect objects. */
 void create_settings_controller(void) {
     SettingsVisualEffectBody *visual;
-    s32 sprite_ids[3];
+    SettingsSpriteSources sources;
     s32 child_index;
     s32 sprite_y;
     s32 start_delay;
@@ -31,11 +26,11 @@ void create_settings_controller(void) {
     ObjectNodeHeader *object;
     SettingsSyncObjectBody *effect_state;
     SettingsMenuBody *parent_state;
-    void *id_offset;
+    s32 id_offset;
     SettingsControllerChildNode **child_slot;
 
     parent_state = NULL;
-    *(Desc3 *)sprite_ids = *(Desc3 *)&settings_controller_child_sprite_sources;
+    sources = *(SettingsSpriteSources *)settings_controller_child_sprite_sources;
     animation_tick_scale = 1;
     object = allocate_flagged_object_node(0x11);
     if (object != NULL) {
@@ -55,7 +50,7 @@ void create_settings_controller(void) {
     do {
         object = allocate_flagged_object_node(0x111);
         child_slot[1] = (void *)object;
-        id_offset = (void *)(child_index << 2);
+        id_offset = child_index * sizeof(s32);
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
@@ -66,7 +61,7 @@ void create_settings_controller(void) {
             object->position->velocity_x.v = 0x150000;
             sprite->scale_y = unit_scale;
             sprite->scale_x = unit_scale;
-            sprite_id = *(s32 *)((s8 *)sprite_ids + (s32)id_offset);
+            sprite_id = sources.ids[id_offset / sizeof(s32)];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x808080;

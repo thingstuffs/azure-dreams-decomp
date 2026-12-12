@@ -5,8 +5,6 @@
 #include "frontend/card/message.h"
 #include "frontend/card/server_aliases.h"
 
-extern void resolve_apply(void *object);
-
 /* Initialize the object from its table entry and select its callback. */
 void init_menu_object(CardDevDialogDisplay *object) {
     void *callback;

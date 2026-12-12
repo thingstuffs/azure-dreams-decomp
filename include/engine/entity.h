@@ -22,8 +22,7 @@ extern s32 monster_native_trait_masks[];
 #include "engine/entity/experience_data.h"
 
 #include "engine/entity/effect_slots.h"
-struct S_800423C0_Obj;
-struct S_800423C0_Src;
+struct DungeonItemEntry;
 
 /* apply_entity_effects.c */
 void apply_entity_effects(void *entity);
@@ -39,7 +38,7 @@ void clear_scripted_boundary_cells(void);
 void replay_actor_status_slots(struct ActorRecord *object);
 
 /* apply_actor_template_and_direction.c */
-void apply_actor_template_and_direction(struct S_800423C0_Obj *obj, s16 unused, struct S_800423C0_Src *source);
+void apply_actor_template_and_direction(struct ActorRecord *obj, s16 unused, struct DungeonItemEntry *source);
 
 /* init_monster_from_stats.c */
 void func_80042640(void *obj, s16 monsterId);
@@ -54,7 +53,7 @@ s32 lookup_unpatterned_display_icon(s32 index);
 void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
 void set_audio_channel_program(unsigned char entry_index, unsigned char value);
-void sort_signed_word_array(int count, void *base);
+void sort_signed_word_array(int count, int *words);
 int read_audio_channel_control(int unused_0, short entry_index, int unused_2);
 
 /* reset_entry_flags.c */

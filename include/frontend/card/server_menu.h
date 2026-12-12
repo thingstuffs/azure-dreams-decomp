@@ -51,18 +51,6 @@ typedef struct CardDevMenu10 {
 
 void card_dev_init_slot_window_menu_entries(CardDevMenu10 *state, s32 entry_count);
 
-/* Devkit options menu body with shared settings, the heading and its rendered entries. */
-typedef struct CardDevMenu18 {
-    u8 unk_000[0x19C];
-    s32 settings[3];
-    CardDevMenuEntry heading;
-    CardDevMenuEntry *entries[18];
-    CardDevMenuEntry entry_blocks[18];
-    CardDevMenuPrimitive primitives[18];
-} CardDevMenu18;
-
-void card_dev_init_options_menu_entries(CardDevMenu18 *state, s32 entry_count);
-
 struct CardDevRowEntry;
 
 void card_dev_mark_row_entry_range(struct CardDevRowEntry *entries, s32 first, s32 count);

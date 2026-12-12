@@ -9,6 +9,17 @@
 #include "shared/sprite_frame_state.h"
 #include "frontend/settings/controller_body.h"
 
+/* Copied together before the controller allocates the three child nodes. */
+typedef struct SettingsSpriteSources {
+    s32 ids[3];
+} SettingsSpriteSources;
+
+/* Each temporary sprite from update_settings_effect stores its table index. */
+typedef struct SettingsElementBody {
+    u8 unk_00[0x0C];
+    s16 index;
+} SettingsElementBody;
+
 typedef struct SettingsEffectBlock {
     s32 w0;
     s32 w1;
@@ -99,8 +110,9 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
 /* create_settings_controller.c */
 void create_settings_controller(void);
 
+struct ObjectNodeHeader;
 /* create_settings_sprite_object.c */
-void *create_settings_sprite_object(struct SettingsPositionPair *position, s32 object_value, void *render_source, SettingsScreenBody *extra_value);
+struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void *update_callback, void *render_source, SettingsScreenBody *owner);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);

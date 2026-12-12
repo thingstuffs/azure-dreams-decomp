@@ -6,14 +6,14 @@
 
 /* Clears each of the twenty 0x64-byte records in runtime_object_pool. */
 void clear_object_pool_records(void) {
-    void *record;
+    Rec_D_80081FDC *record;
     s32 record_index;
 
-    record = runtime_object_pool;
+    record = (Rec_D_80081FDC *)runtime_object_pool;
     record_index = 0;
     do {
-        clear_word(record);
+        clear_word(&record->unk_00);
         record_index += 1;
-        record = ((u8 *)record + 0x64);
+        record++;
     } while (record_index < 0x14);
 }

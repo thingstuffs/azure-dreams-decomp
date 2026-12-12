@@ -27,28 +27,64 @@ struct DispatchVramRow;
 struct SpritePartCommand;
 struct S_80047694;
 struct S_80047784;
-struct S_8004C010;
-struct S_8004CC38_Node;
-struct S_80050550_Outer;
-struct S_800505BC;
+struct POLY_FT4;
+struct POLY_GT4;
+struct TexturedCommand;
+struct MenuSelectionBody;
 struct PrimitivePairEntry;
 struct CdCueSequenceFrame;
-struct Tint8004C080;
 
 /* advance_timed_tagged_stream.c */
 s32 advance_timed_tagged_stream(struct FrameState *state);
 
 /* apply_block_template_to_nodes.c */
-void apply_display_block_defaults(struct S_8004CC38_Node **nodes, s32 node_count);
+void apply_display_block_defaults(void *table, s32 node_count);
+
+/* The 0x80 display command encodes the texture window size minus one. */
+typedef struct TextureWindowCommand {
+    u8 flags;
+    u8 code;
+    u8 pad_02[6];
+    u8 x;
+    u8 y;
+    u8 width_minus_one;
+    u8 height_minus_one;
+} TextureWindowCommand;
+
+/* The projected corners already occupy the XY slots of a shaded quad.
+ * Flat quads and three-point lines compact them in the same buffer. */
+typedef struct DisplayQuadPacket {
+    u8 link[3];
+    u8 word_count;
+    SpriteColor color0;
+    s32 xy0;
+    SpriteColor color1;
+    s32 xy1;
+    SpriteColor color2;
+    s32 xy2;
+    SpriteColor color3;
+    s32 xy3;
+} DisplayQuadPacket;
+
+typedef struct DisplayFlatPacket {
+    u8 link[3];
+    u8 word_count;
+    SpriteColor color;
+    s32 xy0;
+    s32 xy1;
+    s32 xy2;
+    s32 xy3; /* terminator for a three-point line */
+} DisplayFlatPacket;
 
 /* apply_command_colors.c */
-void *apply_command_colors(void *tint0, void *tint1, void *packet, void *record, void *command, s32 *count);
+void *apply_command_colors(SpriteColor *tint0, void *tint1, void *packet, void *record, void *command, s32 *count);
 
 /* begin_sprite_resource_load.c */
 void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
-void *build_gouraud_quad_packet(void *tint_a, void *tint_b, void *packet, void *record, void *command);
+void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
+                                void *record, struct TexturedCommand *command);
 
 /* build_screen_outline.c */
 void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
@@ -150,7 +186,7 @@ void init_frame_buffers_for_scene(void);
 void init_graphics_state_fields(struct ScriptController *controller, s32 mode);
 
 /* init_panel_prims.c */
-void init_panel_prims(char *object);
+void init_panel_prims(struct PrimitivePairEntry *object);
 
 /* init_sixteen_packed_templates.c */
 void init_sixteen_packed_templates(void);
@@ -168,11 +204,32 @@ void load_three_slot_sprite_resource(s16 entity_id);
 void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y);
 
 /* multiply_rgb_tint_saturated.c */
-void * multiply_rgb_tint_saturated(u8 *color, struct S_8004C010 *tint);
+void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint);
 
 /* multiply_rgb_tint_saturated_second.c */
 struct EllipseFanCommand;
-void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives, void *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
+/* The fan replaces the projected quad in place. The vertices and colors
+ * are copied a word at a time. Only the shaded packet repeats the color. */
+typedef struct FlatFanTriangle {
+    u32 tag;
+    u32 color;
+    u32 center;
+    u32 edge_start;
+    u32 edge_end;
+} FlatFanTriangle;
+
+typedef struct ShadedFanTriangle {
+    u32 tag;
+    u32 center_color;
+    u32 center;
+    u32 start_color;
+    u32 edge_start;
+    u32 end_color;
+    u32 edge_end;
+} ShadedFanTriangle;
+
+void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_FT4 *primitives,
+                                    void *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
 
 /* read_vram_blocks_to_buffer.c */
 void read_vram_blocks_to_buffer(void);
@@ -217,10 +274,10 @@ void load_scene_texture_and_data(s8 *status);
 void load_variant_texture_set(void);
 
 /* set_gauge_color_ratio.c */
-void set_gauge_color_ratio(struct S_80050550_Outer *outputs, s32 numerator, s32 denominator);
+void set_gauge_color_ratio(struct CardDisplayNode *outputs, s32 numerator, s32 denominator);
 
 /* set_color_components_and_scaled_fields_second.c */
-void advance_gauge_ramp_and_decay(struct S_800505BC *state, s32 unused_1, s32 unused_2);
+void advance_gauge_ramp_and_decay(struct MenuSelectionBody *state, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
 /* set_sprite_animation_frame.c */
 void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 frame_index, s32 slot_index);

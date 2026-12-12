@@ -58,18 +58,18 @@ void card_boot_measure_dialog_choice_word(
 }
 
 /* Initializes a packet for the selected slot and returns the next packet. */
-void *card_boot_build_slot_marker_packet(s32 unused, Struct_8000F300 *packet, s32 slot_index) {
+ColorCommand *card_boot_build_slot_marker_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 slot_index) {
     s32 command = 0xA04010;
-    u8 flags = packet->unk0;
-    void *next_packet;
+    u8 flags = packet->flags;
+    ColorCommand *next_packet;
 
-    packet->unk1 = 0x28;
-    packet->unkA = (s8)(slot_index * 8 + 4);
-    packet->unkB = 0x13;
+    packet->code = 0x28;
+    packet->width = slot_index * 8 + 4;
+    packet->height = 0x13;
     next_packet = packet + 1;
-    packet->unk4 = command;
+    packet->color = command;
     flags |= 0x80;
-    packet->unk0 = flags;
+    packet->flags = flags;
     return next_packet;
 }
 
@@ -108,22 +108,22 @@ static __inline__ u32 calculate_x(
 void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value)
 {
     CardMessageDialogBody *state = context;
-    CardMenuDisplayNode *record;
-    void *position;
+    CardChoiceDisplayNode *record;
+    ColorCommand *position;
     u32 x;
     s32 saved_row_value;
 
     x = calculate_x(state, column);
-    position = state->marker_packet;
+    position = &state->marker_packet;
     record = state->entries[6];
     record->block->fields.x = (s16)x;
     record->block->fields.y =
         (s16)((row * 0x11) - (state->height / 2) + 0x7A);
     saved_row_value = *&row_value;
-    card_boot_build_slot_marker_packet((s32)state, position, mode);
-    record->payload.word = (s32)(unsigned long)position;
+    card_boot_build_slot_marker_packet(state, position, mode);
+    record->payload.data = position;
     card_boot_highlight_dialog_text_range(
-        (SpritePartTexture *)state->entries[row]->payload.data,
+        state->entries[row]->payload.data,
         saved_row_value,
         mode);
 }

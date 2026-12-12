@@ -4,10 +4,11 @@
 #include "engine/graphics.h"
 #include "shared/menu_display.h"
 #include "engine/effect.h"
+#include "engine/menu/selection_menu.h"
 
 /* Initialize the object and its two data blocks from defaults, then apply starting settings. */
 void init_gauge_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *object,
-                   MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data) {
+                       MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
     s32 *secondary_first;

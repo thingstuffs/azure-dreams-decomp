@@ -6,7 +6,7 @@
 #include "engine/util.h"
 
 /* Initializes three-component interpolation state and its update callback. */
-void initialize_three_component_interpolation(void *state_data, u16 *target, s32 duration, u16 *values) {
+void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *values) {
     CameraInterpolationBody *state = state_data;
     s32 delta_z;
 
@@ -23,7 +23,7 @@ void initialize_three_component_interpolation(void *state_data, u16 *target, s32
         state->target[2] = target[2];
         state->delta[0] = target[0] - values[0];
         state->delta[1] = target[1] - values[1];
-        delta_z = target[2] - values[2];
+        delta_z = (u16)target[2] - (u16)values[2];
         state->output = values;
         ((ViewSlot *)((u8 *)state - 4))->callback = advance_camera_interpolation;
         state->delta[2] = delta_z;

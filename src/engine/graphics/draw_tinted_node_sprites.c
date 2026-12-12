@@ -2,6 +2,7 @@
 #include "sdk/libgpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
+#include "shared/object_node.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
 #include "shared/menu_display.h"
@@ -20,7 +21,7 @@ typedef struct TintedSpriteWork {
     /* 0x040 */ VECTOR parent_scale; /* ScaleMatrix scale from the parent block */
     /* 0x050 */ SVECTOR rotation; /* RotMatrix angles */
     /* 0x058 */ SVECTOR corners[4]; /* quad corners loaded into the GTE for perspective transform */
-    /* 0x078 */ s32 parent_tint; /* colour word of the parent block, the first tint */
+    /* 0x078 */ SpriteColor parent_tint; /* colour word of the parent block, the first tint */
     /* 0x07C */ MATRIX sprite_matrix; /* parent matrix composed with the child matrix and both scales */
     /* 0x09C */ u8 pad_09C[0xC];
     /* 0x0A8 */ MenuDisplayBlock block; /* copy of the child node's block; its colour word is the second tint */
@@ -86,7 +87,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
             TransMatrix(parent_matrix, &work->translation);
             work->parent_scale.vx = node->block->fields.scale_x;
             work->parent_scale.vy = node->block->fields.scale_y;
-            work->parent_tint = node->block->words[0];
+            work->parent_tint.word = node->block->words[0];
             work->parent_depth = node->block->fields.mode;
 
             for (;;) {
@@ -242,7 +243,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                             *ot = (*ot & size_mask) | ((u32)packet & addr_mask);
                         }
                         {
-                            u8 packet_words = ((GpuLinkTag *)&packet->tag)->len;
+                            u8 packet_words = packet->tag >> 24;
                             u8 *packet_end;
                             cmd++;
                             packet_end = (u8 *)packet + (packet_words << 2);
@@ -270,7 +271,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                                     u8 packet_words;
                                     u8 *packet_end;
                                     remaining = packet_count;
-                                    packet_words = ((GpuLinkTag *)&packet->tag)->len;
+                                    packet_words = packet->tag >> 24;
                                     remaining = remaining - 1;
                                     packet_end = (u8 *)packet + (packet_words << 2);
                                     packet = (POLY_FT4 *)(packet_end + 4);
@@ -285,10 +286,10 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
         }
 
         {
-            u8 *next_parent = *(u8 **)(parent - 8);
+            ObjectNodeHeader *next_parent = NODE_HEADER(parent)->chain_next;
             if (next_parent != 0) {
-                parent = next_parent + 0x20;
-                node = *(MenuDisplayNode **)(next_parent + 0xC);
+                parent = NODE_BODY(next_parent);
+                node = (MenuDisplayNode *)next_parent->sprite;
                 continue;
             }
         }

@@ -14,14 +14,7 @@ typedef struct
     s32 f10;
 }
 S_8004AC3C_Rec20;
-typedef struct
-{
-    s16 a;
-    s16 b;
-    s32 f4;
-    s32 f8;
-}
-S_8004AC3C_Rec12;
+
 /* Select item data by category and state, and report its mode. */
 s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
 {
@@ -53,7 +46,8 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 categories = itemCategoryTable;
                 category = categories + item->kind;
                 data_addr = (category->record_format == 0)
-                    ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->subtype].f4);
+                    ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4)
+                    : (((ShortItemRecord *)category->records)[item->subtype].text_address);
             }
         }
     }
@@ -69,7 +63,8 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
         category_table = itemCategoryTable;
         category = category_table + item->kind;
         data_addr = (category->record_format == 0)
-            ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->subtype].f4);
+            ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4)
+            : (((ShortItemRecord *)category->records)[item->subtype].text_address);
     }
     return data_addr;
 }

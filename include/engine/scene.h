@@ -18,7 +18,6 @@ struct S_80041E28_Dst;
 struct S_80041E28_Src;
 struct S_800422DC_Other;
 struct S_800422DC_Self;
-struct DeferredResourceTransitionTask;
 
 /* Callback body for a deferred resource transition task. */
 typedef struct ScheduleDeferredResourceTransitionBody {
@@ -45,7 +44,7 @@ void change_map_by_home_rank_tertiary(void);
 void chg_map_second_house_sel(void);
 
 /* create_deferred_resource_transition_task.c */
-struct DeferredResourceTransitionTask *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context);
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context);
 
 /* entry_create_animated_selection_menu.c */
 void *create_gauge_with_selection_menu(s32 context);
@@ -144,7 +143,7 @@ void run_deferred_callbacks(struct MovieListNode *head);
 void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 
 /* reset_node_pool.c */
-void reset_node_pool(s32 unused_mode);
+void reset_node_pool(u8 *unused_buffer);
 
 /* scene_begin_transition_data_read.c */
 void scene_begin_transition_data_read(u8 *state);
@@ -205,21 +204,6 @@ extern s16 transition_runtime_slot_index;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, VECTOR *output_vec);
-
-typedef struct TaskPayload {
-    void *(*field_0)(void *);
-    void *resource;
-    s16 slot_index;
-    s16 state;
-    s16 slot_argument;
-} TaskPayload;
-
-typedef struct DeferredResourceTransitionTask {
-    u8 pad_00[0x10];
-    void (*callback)(void *);
-    u8 pad_14[0x0C];
-    TaskPayload payload;
-} DeferredResourceTransitionTask;
 
 /* Default records copied by the scene session reset. */
 typedef struct {

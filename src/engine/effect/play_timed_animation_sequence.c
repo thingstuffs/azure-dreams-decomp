@@ -1,5 +1,7 @@
 #include "engine/effect/cd_sequence.h"
 #include "common.h"
+#include "shared/object_node.h"
+#include "shared/object_flags.h"
 #include "engine/effect.h"
 #include "engine/graphics.h"
 #include "slus/data.h"
@@ -35,7 +37,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity_slot = (sequence->slot_index + 1) % 16;
                 sequence->slot_index = entity_slot;
                 anim_entity = sequence->children[entity_slot];
-                anim = (ShadedLineEffectBody *)NODE_BODY(anim_entity);
+                anim = NODE_BODY(anim_entity);
                 if (anim->activation_state == 0) {
                     anim->activation_state = 1;
                     anim->x = sequence->frame->x - 0x180;
@@ -68,7 +70,10 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 entity->flags |= 0x8000;
             }
 
-            *((u16 *) (((u8 *) sequence) - 2)) |= 0x8000;
+            {
+                u16 *flags = &NODE_HEADER(sequence)->flags;
+                *flags |= NODE_REMOVE;
+            }
             D_800814A0_tail = cleanup_flags;
         }
         break;

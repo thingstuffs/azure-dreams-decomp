@@ -10,7 +10,6 @@
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/slot_list.h"
 
-extern void func_8004E5A0(void *a0, s32 a1, void *a2);
 extern u8 D_80078FD0[16];
 extern s16 D_80027F7C;
 extern s16 card_alternate_slot_label_message;

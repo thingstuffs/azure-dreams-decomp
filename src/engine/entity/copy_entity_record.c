@@ -1,19 +1,8 @@
 #include "common.h"
 #include "engine/entity.h"
+#include "shared/entity.h"
 
-typedef struct
-{
-    u8 a;
-    u8 b;
-    u8 c;
-}
-Slot1_80042710;
-typedef struct
-{
-    s8 a;
-    s8 b;
-}
-Slot2_80042710;
+
 typedef union
 {
     u32 raw;
@@ -36,7 +25,7 @@ typedef struct
     u8 f04;
     u8 f05;
     u16 f06;
-    Slot1_80042710 slots1[3];
+    ActorAbility abilities[3];
     u8 f11;
     u8 f12;
     u8 f13;
@@ -50,7 +39,7 @@ typedef struct
     u8 f27;
     u8 f28;
     u16 f2a;
-    Slot2_80042710 slots2[4];
+    ActorStatusSlot status[4];
     u8 name[13];
     u8 pad41[2];
     u8 f43;
@@ -74,8 +63,8 @@ void copy_entity_record(S_80042710 *dst_record, S_80042710 *src_record)
     dst_record->f05 = src_record->f05;
     dst_record->f06 = src_record->f06;
     for (index = 2; index >= 0; index--) {
-        dst_record->slots1[index].a = src_record->slots1[index].a;
-        dst_record->slots1[index].c = src_record->slots1[index].c;
+        dst_record->abilities[index].id = src_record->abilities[index].id;
+        dst_record->abilities[index].stored_level = src_record->abilities[index].stored_level;
     }
     dst_record->f11 = src_record->f11;
     dst_record->f12 = src_record->f12;
@@ -91,17 +80,10 @@ void copy_entity_record(S_80042710 *dst_record, S_80042710 *src_record)
     dst_record->f28 = src_record->f28;
     dst_record->f2a = src_record->f2a;
     index = 3;
-    {
-        s8 *src_slot2 = (s8 *)src_record + 6;
-        s8 *dst_slot2 = (s8 *)dst_record + 6;
-        do {
-            *(Slot2_80042710 *)(dst_slot2 + 44) = *(Slot2_80042710 *)(src_slot2 + 44);
-            src_slot2 -= 2;
-            index--;
-            dst_slot2 -= 2;
-        }
-        while (index >= 0);
-    }
+    do {
+        dst_record->status[index] = src_record->status[index];
+        index--;
+    } while (index >= 0);
     index = 12;
     do {
         dst_record->name[index] = src_record->name[index];

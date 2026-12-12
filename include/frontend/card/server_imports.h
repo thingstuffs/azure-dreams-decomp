@@ -18,12 +18,17 @@
  */
 #include "common.h"
 struct CardDevDialogDisplay;
+struct ColorCommand;
 struct CardDevMenu10;
 struct CardDevMenuEntry;
 struct CardDisplayNode;
 union CardDisplayBlock;
 struct DisplayPositionWords;
 struct CardBackgroundBody;
+struct EllipseFanCommand;
+struct MainPacket12;
+void *initialize_consecutive(struct EllipseFanCommand *fan);
+struct MainPacket12 *initialize_drawing(struct MainPacket12 *packet);
 struct ObjectNodeHeader;
 
 typedef struct CardSlotScreenEffect CardSlotScreenEffect;
@@ -51,7 +56,7 @@ struct CardDevFadeRefs;
 void card_dev_fade_four_values(struct CardDevFadeRefs *object);
 struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
-void *initialize_four_paired_drawing_records(void *buffer, struct CardDevDialogDisplay *dialog);
+struct ColorCommand *initialize_four_paired_drawing_records(struct ColorCommand *buffer, struct CardDevDialogDisplay *dialog);
 void position_linked_dialog_and_bind_object_data(struct CardDevDialogDisplay *dialog);
 struct CardDevCommandPanel;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
@@ -88,12 +93,12 @@ struct FrameState;
 s32 advance_timed_tagged_stream_8004DCCC(struct FrameState *cursor);
 struct FrameNode;
 void initialize_scaled_entry_cursor_8004DDBC(struct FrameState *cursor, struct FrameNode *entry, s32 *output);
-s32 build_positioned_text_glyphs_80051520(void *, s32 *, s32);
+void *build_positioned_text_glyphs_80051520(void *, s32 *, s32);
 void func_80051804(s32, s32, s32 *);
 void format_int_zero_padded_8005184C(s32, s32, void *);
 void func_80051898(u32, void *);
 void remap_flagged_string_bytes_80051900(s32 *);
-s32 func_80051B50(void *, s32, s32);
+void *func_80051B50(void *, s32, s32);
 s32 step_card_menu_selection_80056450(s32 index, s32 step, u8 limit);
 s32 func_80056F14(s32);
 s32 advance_card_menu_index_80058FF0(s32 index, s32 delta, s32 limit);

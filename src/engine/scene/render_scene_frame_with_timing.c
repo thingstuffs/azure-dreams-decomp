@@ -12,7 +12,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/scene_frame_data.h"
-#include "slus/gpu_scratch_data.h"
+#include "engine/graphics/image_scratch.h"
 #include "slus/animation_tick_data.h"
 #include "sdk/libapi.h"
 #include "dungeon/player.h"
@@ -22,7 +22,7 @@
 /* Present the frame, switch draw buffers, and synchronize frame timing. */
 void render_scene_frame_with_timing(void)
 {
-    s32 copied_value;
+    u8 *buffer_base;
     void *current_buffer;
     GpuContext *next_buffer;
     void *ordering_table;
@@ -36,8 +36,8 @@ void render_scene_frame_with_timing(void)
     }
     service_cd_command_queue();
     drain_audio_commands_and_service_channels();
-    copied_value = gpu_scratch_buffer_base;
-    gpu_scratch_write_pointer = copied_value;
+    buffer_base = gpu_scratch_buffer_base;
+    gpu_scratch_write_pointer = buffer_base;
     run_frame_callbacks();
     update_controller_buttons_and_triggers();
 

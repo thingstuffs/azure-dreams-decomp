@@ -5,7 +5,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/data.h"
-#include "slus/gp_af3_pair.h"
+#include "engine/graphics/image_scratch.h"
 
 /* Reset callbacks, clear VRAM, and initialize buffer state. */
 void reset_callbacks_and_clear_vram(void)
@@ -18,7 +18,7 @@ void reset_callbacks_and_clear_vram(void)
     vram_rect[0] = 0;
     vram_rect[1] = 0x02000400;
     ClearImage(vram_rect, 0, 0, 0);
-    gpu_scratch_buffer_base = (s32) gpu_scratch_ring_buffer;
-    gpu_scratch_write_pointer = (s32) gpu_scratch_ring_buffer;
+    gpu_scratch_buffer_base = gpu_scratch_ring_buffer;
+    gpu_scratch_write_pointer = gpu_scratch_ring_buffer;
     gpu_scratch_ring_size = 0x38000;
 }
