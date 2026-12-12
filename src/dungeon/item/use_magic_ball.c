@@ -180,8 +180,7 @@ scan_next:
         status = &g_dungeon_status;
         status->active_actor = object;
         primary_actor_record->action_state_flags |= 0x80;
-        /* BYTES: read the unsigned charge byte before decrementing it. */
-        data->amount = (u8)data->amount - 1;
+        data->amount--;
 
         message_start = get_unused_text_buffer();
         message_end = copy_selected_text_without_terminator(data, message_start);

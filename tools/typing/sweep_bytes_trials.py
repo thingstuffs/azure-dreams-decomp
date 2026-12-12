@@ -35,6 +35,7 @@ sys.path.insert(0, str(TOOLS / 'lint'))
 sys.path.insert(0, str(TOOLS / 'build'))
 import affected
 import debt_check as debt
+import decoded_images
 import layout_compile_identity as compiler
 
 TRIAL_COLUMNS = ('file', 'routine', 'occurrence', 'site_text', 'plain_spelling',
@@ -125,8 +126,7 @@ def worklist(root, catalog):
     return [m.site for file in sources(root) for m in markers(file, source_path(root, file).read_text())]
 
 
-def comment_edit(text, marker):
-    lo, hi = marker.comment
+def removal_edit(text, lo, hi):
     bol = text.rfind('\n', 0, lo) + 1
     eol = text.find('\n', hi)
     if eol >= 0 and not text[bol:lo].strip() and not text[hi:eol].strip():
@@ -220,6 +220,22 @@ def require_build_graph(root):
     if compiler.production_recipes(root) is None:
         raise SystemExit(f'missing build graph {Path(root) / "build/.state/index.json"}: '
                          'build the tree first; the registry recipe lacks the linked assembler flags')
+
+
+def physical_recipes(root):
+    """Decoded images have their own manifest. Some also place ordinary image sources."""
+    physical, _ = compiler.recipes(root)
+    for image in decoded_images.manifests(root):
+        for unit in image['units']:
+            cell, flags = unit['compiler'], unit['flags']
+            recipe = physical.setdefault(unit['source'], dict(
+                kind='decoded', container='main', cell=cell, flags=flags.split(), asflags=[]))
+            # The decoded producer compiles once per source and recipe, even
+            # when the linker places that object more than once.
+            variants = recipe.setdefault('decoded', [])
+            if (cell, flags) not in variants:
+                variants.append((cell, flags))
+    return physical
 
 
 def desugared(node):
@@ -378,16 +394,554 @@ def packed_member_access(unit, node, parents, text, temporary):
     return start, end + 1, '{\n' + ''.join(indent + '    ' + line + '\n' for line in body) + indent + '}'
 
 
+def simple_value(unit, node):
+    """A side-effect-free name, field or subscript, including all intermediate loads."""
+    return ast.pure(node) and all(not unit.volatile(desugared(part)) and '_Atomic' not in desugared(part)
+                                  and not ast.in_macro(part)
+                                  for part, _ in ast.walk(node))
+
+
+def editable_range(node, text):
+    span = ast.node_range(node, text)
+    if not span or any(ast.in_macro(part) for part, _ in ast.walk(node)):
+        return None
+    source = text[slice(*span)]
+    return None if '/*' in source or '//' in source or '#' in source else span
+
+
+def narrow_difference(unit, node, text):
+    """In (short)((unsigned short)x - y), both forms keep the same low bits.
+
+    Restrict y to promoted narrow inputs (possibly shifted right) so that
+    the subtraction cannot overflow int with either spelling.
+    """
+    typ = plain_type(unit, node)
+    if typ not in ('signed char', 'short'):
+        return None
+    sub = ast.strip_parens(ast.kids(node)[0])
+    if sub['kind'] != 'BinaryOperator' or sub['opcode'] != '-' or plain_type(unit, sub) != 'int':
+        return None
+    left, right = map(ast.strip_implicit, ast.kids(sub))
+    if left['kind'] != 'CStyleCastExpr' or plain_type(unit, left) != UNSIGNED[unit.size(typ)]:
+        return None
+    value = ast.strip_implicit(ast.kids(left)[0])
+    if plain_type(unit, value) != typ or value['kind'] not in ast.POSTFIX_KINDS or not simple_value(unit, value):
+        return None
+    if right.get('opcode') == '>>':
+        right, shift = map(ast.strip_implicit, ast.kids(right))
+        if shift['kind'] != 'IntegerLiteral' or not 0 <= int(shift['value']) < 32:
+            return None
+    if plain_type(unit, right) not in ('signed char', 'unsigned char', 'short', 'unsigned short') \
+            or not simple_value(unit, right) or not editable_range(node, text):
+        return None
+    return (*ast.node_range(left, text), text[slice(*ast.node_range(value, text))])
+
+
+def low_part_store(unit, node, text):
+    """On the little-endian target a narrow destination already selects the low part."""
+    dest, rhs = ast.kids(node)
+    read = ast.strip_implicit(rhs)
+    if read['kind'] != 'UnaryOperator' or read['opcode'] != '*':
+        return None
+    cast = ast.strip_parens(ast.kids(read)[0])
+    if cast['kind'] != 'CStyleCastExpr' or cast.get('castKind') != 'BitCast':
+        return None
+    address = ast.strip_parens(ast.kids(cast)[0])
+    if address['kind'] != 'UnaryOperator' or address['opcode'] != '&':
+        return None
+    source = ast.strip_parens(ast.kids(address)[0])
+    types = [plain_type(unit, x) for x in (dest, read, source)]
+    if not all(SCALAR.fullmatch(t) for t in types) or not simple_value(unit, source) \
+            or not simple_value(unit, dest) or source['kind'] not in ast.POSTFIX_KINDS:
+        return None
+    width, part, whole = map(unit.size, types)
+    if width != part or part >= whole or not editable_range(read, text):
+        return None
+    return (*ast.node_range(read, text), text[slice(*ast.node_range(source, text))])
+
+
+def byte_array_address(unit, node, text):
+    """Turn (byte *)p + i + offsetof(field) into &p->field[i]."""
+    if node.get('opcode') != '+' or not unit.is_byte_pointer(desugared(node)):
+        return None
+    inner, offset = map(ast.strip_implicit, ast.kids(node))
+    if inner['kind'] != 'BinaryOperator' or inner['opcode'] != '+' or offset['kind'] != 'IntegerLiteral':
+        return None
+    cast, index = map(ast.strip_implicit, ast.kids(inner))
+    if cast['kind'] != 'CStyleCastExpr' or cast.get('castKind') != 'BitCast' \
+            or not simple_value(unit, index) or not SCALAR.fullmatch(plain_type(unit, index)):
+        return None
+    base = ast.strip_implicit(ast.kids(cast)[0])
+    layout = unit.layouts.get(unit.record_of_pointer(desugared(base)), {})
+    if layout.get('kind') != 'struct' or base['kind'] != 'DeclRefExpr' or not simple_value(unit, base) \
+            or re.search(r'\b(?:const|volatile)\b', desugared(base)) or not editable_range(node, text):
+        return None
+    for field in layout['kids']:
+        array = ast.ARRAY.fullmatch(field['type'])
+        if array and field['name'] and field['off'] == int(offset['value']) and not fold.PAD.search(field['name']) \
+                and 'const' not in array[1].split() and not unit.volatile(array[1]) \
+                and unit.canon(array[1]) + '*' == plain_type(unit, node):
+            i = text[slice(*ast.node_range(index, text))]
+            return (*ast.node_range(node, text), f"&{base['referencedDecl']['name']}->{field['name']}[{i}]")
+    return None
+
+
+def removal_flag(unit, marker, text, macros, nodes):
+    """Replace the halfword just before a node body by its declared header member."""
+    statement = normalize(marker.site.statement)
+    if not statement.endswith(('NODE_REMOVE;', '0x8000;', '0x8000);', 'NODE_REMOVE);')):
+        return None
+    match = re.fullmatch(r'(?:\*\(\(u16\*\)(?P<half>\w+)-1\)|'
+                         r'\(?\*\(u16\*\)\(\(u8\*\)(?P<byte>\w+)\+?-2\)\)?)'
+                         r'(?:\|=|=\(u16\)\(NODE_HEADER\((?P<read>\w+)\)->flags\|)'
+                         r'(?P<flag>NODE_REMOVE|0x8000)\)?;', statement)
+    if not match or any(x in text[marker.start:marker.end] for x in ('/*', '//', '#')):
+        return None
+    base = match['half'] or match['byte']
+    if match['read'] not in (None, base):
+        return None
+    refs = [n for n, _ in nodes if n.get('referencedDecl', {}).get('name') == base
+            and (span := ast.node_range(n, text)) and marker.start <= span[0] < marker.end]
+    if len(refs) != 1 or not simple_value(unit, refs[0]) or not plain_type(unit, refs[0]).endswith('*') \
+            or re.search(r'\b(?:const|volatile)\b', desugared(refs[0])):
+        return None
+    layout = unit.layouts.get('ObjectNodeHeader', {})
+    if layout.get('kind') != 'struct' or unit.canon('u16') != 'unsigned short' \
+            or match['byte'] and unit.canon('u8') != 'unsigned char':
+        return None
+    fields = [f for f in layout['kids'] if f['name'] == 'flags' and not f['bits']]
+    if len(fields) != 1 or fields[0]['off'] + 2 != layout.get('size') \
+            or unit.canon(fields[0]['type']) != 'unsigned short' or unit.volatile(fields[0]['type']):
+        return None
+    # A same-named macro in a different TU need not have this contract.
+    definitions = {name: (params, body) for pos, name, params, body, _ in macros if pos <= marker.start}
+    params, body = definitions.get('NODE_HEADER', (None, None))
+    if not body or not params or len(params) != 1 \
+            or normalize(body) != f'((ObjectNodeHeader*)({params[0]})-1)':
+        return None
+    return marker.start, marker.end, f"NODE_HEADER({base})->flags |= {match['flag']};"
+
+
+def byte_buffer_element(unit, node, text):
+    """Index an aligned scalar buffer by element number instead of counting bytes."""
+    cast = ast.strip_parens(ast.kids(node)[0])
+    if cast['kind'] != 'CStyleCastExpr' or cast.get('castKind') != 'BitCast':
+        return None
+    add = ast.strip_parens(ast.kids(cast)[0])
+    if add['kind'] != 'BinaryOperator' or add['opcode'] != '+' or not unit.is_byte_pointer(desugared(add)):
+        return None
+    base, offset = map(ast.strip_implicit, ast.kids(add))
+    typ = plain_type(unit, node)
+    if not SCALAR.fullmatch(typ) or base['kind'] != 'DeclRefExpr' or not simple_value(unit, base) \
+            or offset['kind'] != 'IntegerLiteral' or not editable_range(node, text) \
+            or not unit.is_byte_pointer(desugared(base)) or unit.volatile(desugared(base).rstrip('*')):
+        return None
+    width = unit.size(typ)
+    if width not in (2, 4) or not int(offset['value']) or int(offset['value']) % width:
+        return None
+    # Preserve the existing pointer type, including its qualifiers.
+    ptr = ast.C.qtype(cast)
+    if not re.fullmatch(r'[\w ]+\s*\*', ptr):
+        return None
+    return (*ast.node_range(node, text), f"(({ptr}){base['referencedDecl']['name']})[{int(offset['value']) // width}]")
+
+
+def scaled_index(unit, offset, size):
+    """Recognize a shift or multiply by exactly the declared element size."""
+    if offset.get('kind') != 'BinaryOperator' or offset['opcode'] not in ('<<', '*'):
+        return None
+    index, scale = map(ast.strip_implicit, ast.kids(offset))
+    if offset['opcode'] == '<<':
+        if scale['kind'] != 'IntegerLiteral' or not 0 <= int(scale['value']) < 32:
+            return None
+        stride = 1 << int(scale['value'])
+    else:
+        if index['kind'] in ('IntegerLiteral', 'UnaryExprOrTypeTraitExpr'):
+            index, scale = scale, index
+        if scale['kind'] == 'CStyleCastExpr' and plain_type(unit, scale) == 'int':
+            scale = ast.strip_parens(ast.kids(scale)[0])
+        if scale['kind'] == 'IntegerLiteral':
+            stride = int(scale['value'])
+        elif scale['kind'] == 'UnaryExprOrTypeTraitExpr' and scale.get('name') == 'sizeof':
+            arg = scale.get('argType') or {}
+            stride = unit.size(arg.get('qualType') or desugared(ast.kids(scale)[0]))
+        else:
+            return None
+    if stride == size and SCALAR.fullmatch(plain_type(unit, index)) and simple_value(unit, index):
+        return index
+    return None
+
+
+def indexed_address(unit, node, parents, text):
+    """Recover a typed subscript through a byte pointer or a full-width address sum."""
+    if node.get('castKind') not in ('BitCast', 'IntegralToPointer'):
+        return None
+    add = ast.strip_parens(ast.kids(node)[0])
+    if add['kind'] != 'BinaryOperator' or add.get('opcode') != '+':
+        return None
+    base, offset = map(ast.strip_implicit, ast.kids(add))
+    if offset['kind'] == 'CStyleCastExpr':
+        base, offset = offset, base
+    if base['kind'] != 'CStyleCastExpr':
+        return None
+    if node['castKind'] == 'BitCast':
+        if not unit.is_byte_pointer(desugared(base)):
+            return None
+    elif base.get('castKind') != 'PointerToIntegral' or plain_type(unit, base) != 'unsigned int':
+        return None
+    # Keep the array decay here. The original and final pointer must point
+    # to the very same element type, so any named member retains its offset.
+    source = ast.strip_parens(ast.kids(base)[0])
+    element = unit.T.pointee(desugared(source))
+    if not element or element != unit.T.pointee(desugared(node)) or not simple_value(unit, source) \
+            or unit.volatile(desugared(source).rstrip('*')) or unit.volatile(desugared(node).rstrip('*')) \
+            or 'const' in desugared(source).split() and 'const' not in desugared(node).split():
+        return None
+    size = unit.size(element)
+    index = scaled_index(unit, offset, size) if size else None
+    array = ast.strip_implicit(source)
+    if not index or array['kind'] not in ast.POSTFIX_KINDS:
+        return None
+    array_span, index_span = ast.node_range(array, text), ast.node_range(index, text)
+    if not array_span or not index_span:
+        return None
+    access = f'{text[slice(*array_span)]}[{text[slice(*index_span)]}]'
+    outer = node
+    while (parent := parents.get(id(outer))) and parent['kind'] == 'ParenExpr':
+        outer = parent
+    if parent and parent['kind'] == 'MemberExpr' and parent.get('isArrow'):
+        if ast.member_offset(unit, unit.record_of_pointer(desugared(node)), parent['name']) is None:
+            return None
+        node = parent
+        access += '.' + parent['name']
+    elif parent and parent['kind'] == 'UnaryOperator' and parent.get('opcode') == '*':
+        node = parent
+    else:
+        access = '&' + access
+    span = editable_range(node, text)
+    if not span:
+        return None
+    lo, hi = span
+    # A shorter comparison can now fit on one line.
+    end = len(text[:lo].rstrip())
+    if text[:end].endswith(('==', '!=')) and text[end:lo].count('\n') == 1:
+        prefix = text[text.rfind('\n', 0, end) + 1:end]
+        line = prefix + ' ' + access + text[hi:].partition('\n')[0]
+        if '//' not in prefix and len(line) <= 120:
+            return end, hi, ' ' + access
+    return lo, hi, access
+
+
+def packed_zero(unit, node, parent, text):
+    """Split a word comparison only when two named halfwords cover the whole record."""
+    word, zero = map(ast.strip_implicit, ast.kids(node))
+    if word['kind'] == 'IntegerLiteral':
+        word, zero = zero, word
+    if zero.get('kind') != 'IntegerLiteral' or zero['value'] != '0' or word.get('opcode') != '*' \
+            or word['kind'] != 'UnaryOperator' or plain_type(unit, word) not in ('int', 'unsigned int'):
+        return None
+    cast = ast.strip_parens(ast.kids(word)[0])
+    if cast['kind'] != 'CStyleCastExpr' or cast.get('castKind') != 'BitCast':
+        return None
+    address = ast.strip_parens(ast.kids(cast)[0])
+    if address.get('opcode') != '&' or address['kind'] != 'UnaryOperator':
+        return None
+    point = ast.strip_parens(ast.kids(address)[0])
+    layout = unit.layouts.get(unit.record_of_pointer(desugared(address)), {})
+    if layout.get('kind') != 'struct' or layout.get('size') != 4 or len(layout['kids']) != 2 \
+            or not simple_value(unit, point):
+        return None
+    span = editable_range(node, text)
+    if not span:
+        return None
+    tests = []
+    for offset, field in zip((0, 2), layout['kids']):
+        typ = field['type']
+        if field['off'] != offset or field['bits'] or not field['name'] or fold.PAD.search(field['name']) \
+                or unit.volatile(typ) or unit.canon(typ) not in ('short', 'unsigned short'):
+            return None
+        path = fold.member_text(unit, point, True, field['name'], text)
+        if not path:
+            return None
+        tests.append(f"{path} {node['opcode']} 0")
+    expression = (' && ' if node['opcode'] == '==' else ' || ').join(tests)
+    if parent['kind'] not in ('IfStmt', 'WhileStmt', 'ParenExpr', 'ReturnStmt'):
+        expression = '(' + expression + ')'
+    return (*span, expression)
+
+
+def cast_decrement(unit, node, text):
+    """Both narrow operands promote to int and the store keeps the same low bits."""
+    lhs, rhs = ast.kids(node)
+    sub = ast.strip_implicit(rhs)
+    if sub.get('opcode') != '-' or sub['kind'] != 'BinaryOperator' or plain_type(unit, sub) != 'int':
+        return None
+    cast, one = map(ast.strip_implicit, ast.kids(sub))
+    if cast['kind'] != 'CStyleCastExpr' or one['kind'] != 'IntegerLiteral' or one['value'] != '1':
+        return None
+    typ = plain_type(unit, lhs)
+    if typ not in ('signed char', 'char', 'short') or plain_type(unit, cast) != UNSIGNED[unit.size(typ)]:
+        return None
+    if lhs['kind'] not in ('DeclRefExpr', 'MemberExpr', 'ArraySubscriptExpr') or not simple_value(unit, lhs):
+        return None
+    if lhs['kind'] == 'MemberExpr':
+        record = unit.T.record(desugared(ast.kids(lhs)[0]))
+        if ast.member_offset(unit, record, lhs['name']) is None:
+            return None
+    read = ast.strip_implicit(ast.kids(cast)[0])
+    span, left, right = editable_range(node, text), ast.node_range(lhs, text), ast.node_range(read, text)
+    if not span or not left or not right or text[slice(*left)] != text[slice(*right)]:
+        return None
+    return (*span, text[slice(*left)] + '--')
+
+
+def dead_assignment(unit, node, block, nodes, text):
+    """Require an unescaped automatic local and a straight-line overwrite before any use."""
+    lhs, rhs = ast.kids(node)
+    if lhs['kind'] != 'DeclRefExpr' or not simple_value(unit, lhs) or not simple_value(unit, rhs):
+        return False
+    target = lhs['referencedDecl']['id']
+    local = next((part for part, _ in nodes if part.get('id') == target and part['kind'] == 'VarDecl'), None)
+    typ = plain_type(unit, lhs)
+    assignment = editable_range(node, text)
+    if not local or local.get('storageClass') in ('extern', 'static') or not assignment \
+            or not (SCALAR.fullmatch(typ) or typ.endswith('*')):
+        return False
+
+    def refers(expr):
+        return any(part.get('referencedDecl', {}).get('id') == target for part, _ in ast.walk(expr))
+
+    if refers(rhs) or any(part.get('opcode') == '&' and part['kind'] == 'UnaryOperator' and refers(part)
+                          for part, _ in nodes):
+        return False
+    statements = ast.kids(block)
+    for following in statements[statements.index(node) + 1:]:
+        if following['kind'] not in ('BinaryOperator', 'CompoundAssignOperator', 'CallExpr', 'UnaryOperator'):
+            return False
+        if any(part.get('kind') == 'StmtExpr' for part, _ in ast.walk(following)):
+            return False
+        if not refers(following):
+            continue
+        if following.get('opcode') != '=':
+            return False
+        dest, value = ast.kids(following)
+        span = ast.node_range(following, text)
+        return bool(span and dest.get('referencedDecl', {}).get('id') == target and not refers(value)
+                    and '#' not in text[assignment[1]:span[0]])
+    return False
+
+
+@dataclass(frozen=True)
+class LocalRewrite:
+    """Removing a temporary also requires replacing all its uses in the same trial."""
+    edits: tuple
+    reason: str
+
+
+def references(nodes, decl):
+    return [(n, p) for n, p in nodes if n.get('referencedDecl', {}).get('id') == decl['id']]
+
+
+def direct_read(parent):
+    return parent['kind'] == 'ImplicitCastExpr' and parent.get('castKind') == 'LValueToRValue'
+
+
+def address_alias(unit, decl, address, nodes, parents, text):
+    """Use the addressed object directly, or an in-scope pointer to the same global."""
+    obj = ast.strip_parens(ast.kids(address)[0])
+    if obj['kind'] != 'DeclRefExpr' or not simple_value(unit, obj) or plain_type(unit, decl) != plain_type(unit, address):
+        return None
+    target = obj['referencedDecl']
+    if target['kind'] != 'VarDecl' or any(n.get('name') == target['name'] and n.get('id') != target['id']
+                                          for n, _ in nodes):
+        return None
+    # Prefer an existing local over repeating a global member access.
+    aliases = []
+    for other, stmt in nodes:
+        if other is decl or other.get('kind') != 'VarDecl' or stmt['kind'] != 'DeclStmt' or not ast.kids(other):
+            continue
+        init = ast.kids(other)[0]
+        if init['kind'] == 'UnaryOperator' and init['opcode'] == '&' and ast.kids(init)[0].get('referencedDecl') == target \
+                and desugared(other) == desugared(decl) and not other.get('storageClass') \
+                and all(direct_read(p) for _, p in references(nodes, other)):
+            aliases.append((other, stmt))
+    edits = set()
+    for ref, read in references(nodes, decl):
+        if not direct_read(read):
+            return None
+        use = parents[id(read)]
+        if use.get('opcode') == '*' and use['kind'] == 'UnaryOperator':
+            span = editable_range(use, text)
+            if not span:
+                return None
+            edits.add((*span, target['name']))
+        elif use['kind'] == 'MemberExpr' and use.get('isArrow') and len(aliases) == 1:
+            other, stmt = aliases[0]
+            block = parents[id(stmt)]
+            if block['kind'] != 'CompoundStmt' or sum(n.get('name') == other['name'] for n, _ in nodes) != 1:
+                return None
+            # An argument may be expanded several times. Change only its
+            # original identifier, never a token in the macro definition.
+            loc = ref['range']['begin']
+            if loc.get('expansionLoc', {}).get('isMacroArgExpansion'):
+                loc = loc['spellingLoc']
+            pos = loc.get('offset')
+            scope, start = ast.node_range(block, text), ast.node_range(stmt, text)
+            if not text.isascii() or pos is None or not scope or not start or not start[1] <= pos < scope[1] \
+                    or text[pos:pos + len(decl['name'])] != decl['name']:
+                return None
+            edits.add((pos, pos + len(decl['name']), other['name']))
+        else:
+            return None
+    return LocalRewrite(tuple(sorted(edits)), 'remove redundant address local') if edits else None
+
+
+def cursor_member(unit, field, layout, stride, parents):
+    """Match either cursor->array[0] or a scalar view at that array's offset."""
+    record = unit.record_of_pointer(desugared(ast.kids(field)[0]))
+    if unit.layouts.get(record, {}).get('kind') != 'struct':
+        return None
+    offset = ast.member_offset(unit, record, field['name'])
+    access = field
+    parent = parents[id(field)]
+    if parent.get('castKind') == 'ArrayToPointerDecay':
+        access = parents[id(parent)]
+        if access['kind'] != 'ArraySubscriptExpr' or ast.kids(access)[0] is not parent:
+            return None
+        subscript = ast.strip_implicit(ast.kids(access)[1])
+        if subscript['kind'] != 'IntegerLiteral' or subscript['value'] != '0':
+            return None
+    for member in layout['kids']:
+        array = ast.ARRAY.fullmatch(member['type'])
+        if array and member['off'] == offset and member['name'] and not fold.PAD.search(member['name']) \
+                and not unit.volatile(array[1]) and unit.size(array[1]) == stride \
+                and unit.canon(array[1]) == plain_type(unit, access):
+            return access, member['name']
+    return None
+
+
+def array_cursor(unit, decl, cast, assignment, marker, block, nodes, parents, text):
+    """Eliminate a byte-stepped record pointer used only to index parallel arrays."""
+    add = ast.strip_parens(ast.kids(cast)[0])
+    if add.get('opcode') != '+' or add['kind'] != 'BinaryOperator' or not unit.is_byte_pointer(desugared(add)):
+        return None
+    byte, mul = map(ast.strip_implicit, ast.kids(add))
+    if byte['kind'] != 'CStyleCastExpr' or byte.get('castKind') != 'BitCast' \
+            or mul['kind'] != 'BinaryOperator' or mul['opcode'] != '*':
+        return None
+    base = ast.strip_implicit(ast.kids(byte)[0])
+    index, scale = map(ast.strip_implicit, ast.kids(mul))
+    layout = unit.layouts.get(unit.record_of_pointer(desugared(base)), {})
+    if layout.get('kind') != 'struct' or base['kind'] != 'DeclRefExpr' or scale['kind'] != 'IntegerLiteral' \
+            or plain_type(unit, cast) != plain_type(unit, decl) or not editable_range(cast, text) \
+            or re.search(r'\b(?:const|volatile)\b', desugared(base) + ' ' + desugared(cast)):
+        return None
+    # Recompute only a pure local index, optionally wrapped around the array.
+    operands = [base]
+    for part, _ in ast.walk(index):
+        if part['kind'] == 'DeclRefExpr':
+            operands.append(part)
+        elif part['kind'] == 'BinaryOperator' and part['opcode'] in ('+', '%'):
+            rhs = ast.strip_implicit(ast.kids(part)[1])
+            if rhs['kind'] != 'IntegerLiteral' or int(rhs['value']) <= 0:
+                return None
+        elif part['kind'] not in ('ParenExpr', 'ImplicitCastExpr', 'IntegerLiteral'):
+            return None
+    scope = ast.node_range(block, text)
+    index_span = ast.node_range(index, text)
+    if not scope or not index_span or len(operands) != 2:
+        return None
+    edits = []
+    for ref, read in references(nodes, decl):
+        if ref is assignment:
+            continue
+        if not direct_read(read):
+            return None
+        field = parents[id(read)]
+        if field['kind'] != 'MemberExpr' or not field.get('isArrow'):
+            return None
+        found = cursor_member(unit, field, layout, int(scale['value']), parents)
+        span = found and editable_range(found[0], text)
+        if not span or not marker.end <= span[0] < scope[1]:
+            return None
+        # A write after the last textual use can precede its next evaluation.
+        ancestor = field
+        while ancestor is not block:
+            ancestor = parents[id(ancestor)]
+            if ancestor['kind'] in ('ForStmt', 'WhileStmt', 'DoStmt'):
+                return None
+        new = f"{base['referencedDecl']['name']}->{found[1]}[{text[slice(*index_span)]}]"
+        edits.append((*span, new))
+    if not edits:
+        return None
+    last = max(hi for _, hi, _ in edits)
+    # No shadowing, address escapes or writes to either operand across the uses.
+    for operand in operands:
+        obj = operand['referencedDecl']
+        matches = [n for n, _ in nodes if n.get('name') == obj['name'] and n['kind'] in ('VarDecl', 'ParmVarDecl')]
+        if len(matches) != 1 or matches[0]['id'] != obj['id'] or matches[0].get('storageClass') \
+                or not simple_value(unit, operand):
+            return None
+        for ref, parent in references(nodes, obj):
+            if direct_read(parent):
+                continue
+            span = ast.node_range(ref, text)
+            while parent['kind'] == 'ParenExpr':
+                parent = parents[id(parent)]
+            if not span or parent.get('opcode') == '&' or marker.end <= span[0] < last:
+                return None
+    if assignment:
+        statement = parents[id(decl)]
+        span = editable_range(statement, text)
+        if statement['kind'] != 'DeclStmt' or parents[id(statement)]['kind'] != 'CompoundStmt' \
+                or len(ast.kids(statement)) != 1 or ast.kids(decl) \
+                or not span or span[1] > marker.start or not text[slice(*span)].endswith(';'):
+            return None
+        edits.append(removal_edit(text, *span))
+    return LocalRewrite(tuple(edits), 'index the declared arrays directly')
+
+
+def local_rewrite(unit, node, block, marker, nodes, parents, text):
+    assignment = None
+    if node['kind'] == 'DeclStmt' and len(ast.kids(node)) == 1:
+        decl = ast.kids(node)[0]
+        if decl['kind'] != 'VarDecl' or len(ast.kids(decl)) != 1:
+            return None
+        value = ast.kids(decl)[0]
+    elif node.get('opcode') == '=' and ast.kids(node)[0]['kind'] == 'DeclRefExpr':
+        assignment, value = ast.kids(node)
+        target = assignment['referencedDecl']['id']
+        decl = next((n for n, _ in nodes if n.get('id') == target and n['kind'] == 'VarDecl'), None)
+    else:
+        return None
+    if not decl or decl.get('storageClass') or not plain_type(unit, decl).endswith('*') \
+            or not editable_range(node, text) or unit.volatile(desugared(decl)):
+        return None
+    statement = parents[id(decl)]
+    if statement['kind'] != 'DeclStmt' or parents[id(statement)]['kind'] != 'CompoundStmt':
+        return None
+    scope = ast.node_range(parents[id(statement)], text)
+    if not scope or re.search(r'(?m)^\s*#', text[slice(*scope)]):
+        return None
+    if assignment is None and value['kind'] == 'UnaryOperator' and value['opcode'] == '&':
+        return address_alias(unit, decl, value, nodes, parents, text)
+    if value['kind'] == 'CStyleCastExpr' and value.get('castKind') == 'BitCast':
+        return array_cursor(unit, decl, value, assignment, marker, block, nodes, parents, text)
+    return None
+
+
 def typed_edits(root, physical_file, file, recipe, text, selected):
     unit, error = ast.clang_unit(root, physical_file, recipe)
     if unit is None or error:
         return None
     functions = {m.site.routine for m in selected}
+    statements = {m.start: m for m in selected if m.tokens[-1].value == ';'}
     identifiers = {t.value for t in debt.c.lex(text) if t.kind == 'id'}
     temporary = 'packed_value'
     while temporary in identifiers:
         temporary += '_'
     result = []
+    macros = None
     for rel, fn in unit.functions({file}):
         if fn['name'] not in functions:
             continue
@@ -395,9 +949,48 @@ def typed_edits(root, physical_file, file, recipe, text, selected):
         result.extend((x['start'], x['end'], x['new']) for x in folds)
         nodes = list(ast.walk(fn))
         parents = {id(node): parent for node, parent in nodes}
+        for marker in selected:
+            if marker.site.routine != fn['name'] or 'ObjectNodeHeader' not in unit.layouts \
+                    or not ('0x8000' in marker.site.statement or 'NODE_REMOVE' in marker.site.statement):
+                continue
+            if macros is None:
+                macros = debt.include_macro_events(root, root / file, text, {})
+            if edit := removal_flag(unit, marker, text, macros, nodes):
+                result.append(edit)
         result.extend(edit for node, _ in nodes if (edit := replace_expr(unit, node, parents, text)))
         result.extend(edit for node, _ in nodes
                       if (edit := packed_member_access(unit, node, parents, text, temporary)))
+        for node, parent in nodes:
+            kind = node.get('kind')
+            if kind == 'CStyleCastExpr':
+                edit = indexed_address(unit, node, parents, text) or narrow_difference(unit, node, text)
+            elif kind == 'UnaryOperator' and node['opcode'] == '*':
+                edit = byte_buffer_element(unit, node, text)
+            elif kind == 'BinaryOperator' and node['opcode'] == '+':
+                edit = byte_array_address(unit, node, text)
+            elif kind == 'BinaryOperator' and node['opcode'] in ('==', '!='):
+                edit = packed_zero(unit, node, parent, text)
+            elif (kind == 'DeclStmt' or kind == 'BinaryOperator' and node['opcode'] == '=') \
+                    and parent['kind'] == 'CompoundStmt':
+                span = ast.node_range(node, text)
+                marker = span and statements.get(span[0])
+                if not marker or (kind == 'DeclStmt' and span[1] != marker.end) \
+                        or (kind != 'DeclStmt' and text[span[1]:marker.end].strip() != ';') \
+                        or parents[id(parent)]['kind'] == 'StmtExpr':
+                    continue
+                local = local_rewrite(unit, node, parent, marker, nodes, parents, text)
+                if local:
+                    result.append((marker.start, marker.end, local))
+                    continue
+                if kind == 'DeclStmt':
+                    continue
+                edit = cast_decrement(unit, node, text) or low_part_store(unit, node, text)
+                if not edit and dead_assignment(unit, node, parent, nodes, text):
+                    edit = (marker.start, marker.end, '')
+            else:
+                continue
+            if edit:
+                result.append(edit)
     return result
 
 
@@ -421,20 +1014,36 @@ def derive(marker, text, edits):
                          if marker.start <= lo < hi <= marker.end}, key=lambda x: (x[0], -x[1]))
     chosen = []
     for lo, hi, new in candidates:
+        if isinstance(new, LocalRewrite):
+            return new, new.reason
         if chosen and lo < chosen[-1][1]:
             continue
         chosen.append((lo - marker.start, hi - marker.start, new))
     if not chosen:
         return None, 'no plain spelling derived from the declared types and statement'
     plain = substitute(text[marker.start:marker.end], chosen)
+    if plain == '':
+        return plain, 'remove overwritten local assignment'
     return plain, 'use declared type or typed member directly'
 
 
-def trial_text(text, marker, plain):
-    lo, hi, spelling = comment_edit(text, marker)
+def trial_edits(text, marker, plain):
+    if isinstance(plain, LocalRewrite):
+        delete = trial_edits(text, marker, '')
+        return delete + list(plain.edits) if delete else None
+    lo, hi = marker.comment
     if lo < marker.end and hi > marker.start:
         return None
-    return substitute(text, [(marker.start, marker.end, plain), (lo, hi, spelling)])
+    if plain == '':
+        first, last = sorted([marker.comment, (marker.start, marker.end)])
+        if not text[first[1]:last[0]].strip():
+            return [removal_edit(text, first[0], last[1])]
+    return [(marker.start, marker.end, plain), removal_edit(text, lo, hi)]
+
+
+def trial_text(text, marker, plain):
+    edits = trial_edits(text, marker, plain)
+    return substitute(text, edits) if edits else None
 
 
 @contextmanager
@@ -466,6 +1075,16 @@ def capture_tu(root, file, recipe):
     sections = {}
     hashes = compiler.capture_one(root, file, recipe,
                                   observe_object=lambda name, raw: sections.update({name: executable_sections(raw)}))
+    # Reproduce decoded_images.build as well as the regular capture, including
+    # when the same file has a different compiler in the ordinary registry.
+    for cell, flags in sorted(recipe.get('decoded', ())):
+        with tempfile.TemporaryDirectory(dir=root / 'build_ovl') as tmp:
+            obj = Path(tmp) / 'decoded.o'
+            compiler.command(['bash', 'build_ovl/tools/cc.sh', file, obj.relative_to(root), cell, flags], cwd=root)
+            raw = obj.read_bytes()
+        key = f'decoded {cell} {flags}'
+        hashes.setdefault('variant_raw_sha256', {})[key] = compiler.digest(raw)
+        sections[key] = executable_sections(raw)
     return hashes, sections
 
 
@@ -574,12 +1193,24 @@ def trial_file(root, file, selected, known, units, physical, saved, apply):
         if plain is None or not units:
             rows.append((site, 'open', reason if units else 'no registered compilation consumer', None))
             continue
-        replacement = trial_text(original, marker, plain)
-        if replacement is None or any(
+        changes = trial_edits(original, marker, plain)
+        if not changes or any(
                 other is not marker and (marker.start < other.comment[1] and other.comment[0] < marker.end
                 or marker.start < other.end and other.start < marker.end) for other in live):
             rows.append((site, 'open', 'overlapping BYTES markers', None))
             continue
+        # A use may be inside an open statement for which there is no
+        # spelling. Never invalidate an existing row or a separate trial.
+        if isinstance(plain, LocalRewrite) and any(
+                other not in active or duplicate[normalize(other.site.statement)] > 1
+                or derive(other, original, edits)[0] is not None
+                for other in live if any(lo < other.end and other.start < hi for lo, hi, _ in plain.edits)):
+            rows.append((site, 'open', 'local rewrite touches another trial', None))
+            continue
+        if any(lo < end and start < hi for lo, hi, _ in changes for start, end, _ in accepted):
+            rows.append((site, 'open', 'overlapping edits', None))
+            continue
+        replacement = substitute(original, changes)
         result, detail = compare_site(root, file, original, replacement, units, physical, baseline, saved)
         ledger = None
         if result == 'identical':
@@ -595,8 +1226,10 @@ def trial_file(root, file, selected, known, units, physical, saved, apply):
                 else:
                     result = 'dropped' if apply else 'would_drop'
                     duplicate[normalize(site.statement)] -= 1
-                    accepted.extend([(marker.start, marker.end, plain), comment_edit(original, marker)])
+                    accepted.extend(changes)
         elif result == 'upheld':
+            if isinstance(plain, LocalRewrite):
+                plain = ' ; '.join(dict.fromkeys(new for _, _, new in plain.edits if new))
             if all(map(publishable, (site.file, site.routine, site.statement, plain))):
                 ledger = (site, ' '.join(t.value for t in debt.c.lex(plain)), detail)
             else:
@@ -645,7 +1278,8 @@ def scope_stamp(root):
         return None
     if identity._git(root, 'ls-files', '--others', '--exclude-standard', '--', *inputs):
         return None
-    return identity._git(root, 'rev-parse', *(f'HEAD:{p}' for p in inputs)).decode().splitlines()
+    trees = identity._git(root, 'rev-parse', *(f'HEAD:{p}' for p in inputs)).decode().splitlines()
+    return ['with-decoded', *trees]
 
 
 def dependency_scope(root, files, physical, workers, cache=None):
@@ -716,7 +1350,7 @@ def main(argv=None):
     for site in worklist(root, args.sites):
         selected[site.file].append(site)
     require_build_graph(root)
-    physical, _ = compiler.recipes(root)
+    physical = physical_recipes(root)
     print(f'Scanning dependency closure for {sum(map(len, selected.values()))} sites in {len(selected)} files', flush=True)
     scopes = dependency_scope(root, set(selected), physical, args.workers, args.scope_cache)
     args.scratch.mkdir(parents=True, exist_ok=True)

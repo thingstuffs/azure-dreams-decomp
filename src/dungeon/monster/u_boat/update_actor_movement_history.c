@@ -188,10 +188,8 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
                                 history_index = 2;
                                 history_base = NODE_BODY(history_node);
                                 do {
-                                    /* BYTES: Keep the second coordinate lookup on its separately formed byte address. */
                                     if (history_x == history_base->history[history_index].x &&
-                                        history_base->history[1].y ==
-                                        ((UBoatMoveSample *)((u8 *)history_base->history + (history_index << 2)))->y) {
+                                        history_base->history[1].y == history_base->history[history_index].y) {
                                         motion->unk_B0.parts.phase = 3;
                                         motion->unk_B0.parts.step = 0;
                                         goto state3_test;

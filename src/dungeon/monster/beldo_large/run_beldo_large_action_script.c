@@ -12,15 +12,6 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "dungeon/monster/beldo_large_data.h"
 
-/* BYTES: retail stores single bytes (sb) at +0xAA, +0xAF and +0xB0; ActorRecord declares a halfword and two scratch unions there until those fields are settled (R16) */
-/* The ring script sets script_active at startup. The form transition sets phase 1
- * before the script advances it to 2. Both bytes belong to this actor. */
-typedef struct BeldoScriptTail {
-    u8 pad_AC[3];
-    u8 script_active;
-    u8 transition_phase;
-} BeldoScriptTail;
-
 extern void func_80170838(void);
 
 extern u8 beldo_pulse_fade_trigger;
@@ -31,7 +22,6 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
 {
     s32 angle_out[2];
     ActorRecord *actor;
-    BeldoScriptTail *tail;
     u8 *script;
     s32 command;
     s32 command_byte;
@@ -59,8 +49,8 @@ top:
     command = script[1];
     command_byte = (u8) command;
     if (command_byte == 0) {
-        tail = (BeldoScriptTail *)&entity->unk_AC;
-        tail->script_active = 0;
+        /* Clear the active flag set at script startup. */
+        entity->unk_AC.parts.motion_flag = 0;
     } else {
         duration = script[0];
         timer = (u16)(beldo_script_timer + 1);
@@ -262,8 +252,8 @@ top:
                 entity->action_phase++;
                 entity->action_timer = 0;
                 *(s8 *)&entity->unk_AA = 0; /* BYTES: sb into the halfword at +0xAA */
-                tail = (BeldoScriptTail *)&entity->unk_AC;
-                tail->transition_phase = 2;
+                /* Advance the form transition from phase 1. */
+                entity->unk_B0.parts.state = 2;
                 break;
             case 1:
             {

@@ -12,10 +12,10 @@ typedef struct ScratchQuad {
 
 /* Checks the quad's angular gaps against a half-turn limit. */
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
-    /* BYTES: The zero tests read each corner as one packed coordinate word. */
-    if (*(u32 *)&scratch->corners[0] == 0) {
+    if (scratch->corners[0].vx == 0 && scratch->corners[0].vy == 0) {
         return 1;
     }
+    /* BYTES: The zero test reads the corner as one packed coordinate word. */
     if (*(u32 *)&scratch->corners[3] == 0) {
         return 1;
     }
@@ -27,6 +27,7 @@ s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
     if (scratch->turn.gaps[2] >= 2049) {
         return 0;
     }
+    /* BYTES: The zero test reads the corner as one packed coordinate word. */
     if (*(u32 *)&scratch->corners[2] == 0) {
         return 1;
     }
@@ -37,6 +38,7 @@ s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
     if (scratch->turn.gaps[1] >= 2049) {
         return 0;
     }
+    /* BYTES: The zero test reads the corner as one packed coordinate word. */
     if (*(u32 *)&scratch->corners[1] == 0) {
         return 1;
     }

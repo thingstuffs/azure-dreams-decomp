@@ -37,9 +37,6 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
     int i, top, bottom, limit, phase, colour;
     int y, frame_y, h;
 
-    /* BYTES: Read the current draw context again after GPU calls. */
-    GameWork *draw_work = &g_game_work;
-
     depth = 0;
     for (;;) {
         GameWork *game = &g_game_work;
@@ -129,8 +126,8 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
                     colour = 0;
                 }
                 for (i = top; i <= bottom; i++) {
-                    poly = draw_work->draw_buffer->packetCursor;
-                    draw_work->draw_buffer->packetCursor = poly + 1;
+                    poly = game->draw_buffer->packetCursor;
+                    game->draw_buffer->packetCursor = poly + 1;
                     phase += 80 + n * 4;
                     if (body->ticks_left > 8) {
                         colour += 0x080808;
@@ -151,13 +148,13 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
                     poly->x2 = poly->x3 = poly->x0 + area.w - poly->u0;
                     poly->y0 = poly->y2 = i % 224 - n;
                     poly->y1 = poly->y3 = poly->y0 + 2;
-                    addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
+                    addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
                 }
             }
             if (top == 0) {
                 for (i = 4; i >= 0; i--) {
-                    poly = draw_work->draw_buffer->packetCursor;
-                    draw_work->draw_buffer->packetCursor = poly + 1;
+                    poly = game->draw_buffer->packetCursor;
+                    game->draw_buffer->packetCursor = poly + 1;
                     /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
                     *(s32 *)&poly->r0 = 0x808080;
                     SetPolyFT4(poly);
@@ -171,19 +168,19 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
                     poly->u2 = poly->u3 = area.w;
                     poly->v0 = poly->v2 = 0;
                     poly->v1 = poly->v3 = area.h;
-                    addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
+                    addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
                 }
             }
-            priority = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = priority + 1;
+            priority = game->draw_buffer->packetCursor;
+            game->draw_buffer->packetCursor = priority + 1;
             SetPriority(priority, 0, 0);
-            addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
-            move = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = move + 1;
+            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
+            move = game->draw_buffer->packetCursor;
+            game->draw_buffer->packetCursor = move + 1;
             SetDrawMove(move, &area, page_x, page_y);
-            addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
-            poly = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = poly + 1;
+            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
+            poly = game->draw_buffer->packetCursor;
+            game->draw_buffer->packetCursor = poly + 1;
             /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
             *(s32 *)&poly->r0 = 0x808080;
             SetPolyFT4(poly);
@@ -196,15 +193,15 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
             poly->u2 = poly->u3 = area.w;
             poly->v0 = poly->v2 = 0;
             poly->v1 = poly->v3 = area.h;
-            addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
-            priority = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = priority + 1;
+            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
+            priority = game->draw_buffer->packetCursor;
+            game->draw_buffer->packetCursor = priority + 1;
             SetPriority(priority, 0, 1);
-            addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
-            move = draw_work->draw_buffer->packetCursor;
-            draw_work->draw_buffer->packetCursor = move + 1;
+            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
+            move = game->draw_buffer->packetCursor;
+            game->draw_buffer->packetCursor = move + 1;
             SetDrawMove(move, &area, page_x, page_y);
-            addPrim(&draw_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
+            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
         }
         if (!NODE_HEADER(arg)->chain_next) {
             break;

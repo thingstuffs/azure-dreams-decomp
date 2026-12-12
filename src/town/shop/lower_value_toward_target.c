@@ -21,8 +21,7 @@ void lower_value_toward_target(FloatingNumberWidgetBody *widget) {
         adjustment >>= 2;
         state->x = current_bits + adjustment;
     } else {
-        /* BYTES: the low half of target_x is read again as its own halfword; storing target_value changes the compiled code. */
-        state->x = *(u16 *)&widget->target_x;
+        state->x = widget->target_x;
         NODE_HEADER(widget)->update_callback = refresh_money_display;
     }
 

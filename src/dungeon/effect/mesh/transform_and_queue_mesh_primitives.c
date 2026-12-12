@@ -1434,10 +1434,9 @@ loop_0:
             /* BYTES: Typed view of reused object pointer. */
             ObjectPosition *tpos = (ObjectPosition *)object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            /* BYTES: Reloading owner->target for each species lookup preserves schedule. */
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          (s16)((u16)tpos->z.w.i -
+                          (s16)(tpos->z.w.i -
                                 (entity_height_offsets[owner->target->species] >> 1)));
         }
         if (effect->timer >= 0x28) {
@@ -1465,10 +1464,9 @@ loop_0:
             /* BYTES: Typed view of reused object pointer. */
             ObjectPosition *tpos = (ObjectPosition *)object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            /* BYTES: Reloading owner->target for each species lookup preserves schedule. */
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          (s16)((u16)tpos->z.w.i -
+                          (s16)(tpos->z.w.i -
                                 (entity_height_offsets[owner->target->species] >> 1)));
         }
 

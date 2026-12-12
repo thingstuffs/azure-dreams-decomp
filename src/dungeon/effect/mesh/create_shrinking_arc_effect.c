@@ -151,8 +151,6 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         *((line_packet + 0xC)) = effect_data->red;
         *((line_packet + 0xD)) = effect_data->green;
         *((line_packet + 0xE)) = effect_data->blue;
-        /* BYTES: the origin pointer is stored before each component read. */
-        origin_ptr = origin;
         origin_coord = (u16)origin->x.w.i;
         projection->vertices[1].vx = origin_coord;
         projection->vertices[0].vx = origin_coord;
@@ -163,6 +161,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->vertices[0].vx += (start_step_offset * prev_step) >> 16;
         end_step_offset = projection->step_x / scale;
         projection->vertices[1].vx += (end_step_offset * step) >> 16;
+        /* BYTES: the origin pointer is stored before each component read. */
         origin_ptr = origin;
         origin_coord = (u16)origin->y.w.i;
         projection->vertices[1].vy = origin_coord;
@@ -179,6 +178,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         end_step_offset = projection->step_y / scale;
         render_ptr = (void **)&projection->depth_cue;
         projection->vertices[1].vy += (end_step_offset * step) >> 16;
+        /* BYTES: the origin pointer is stored before each component read. */
         origin_ptr = origin;
         origin_coord = (u16)origin->z.w.i;
         projection->vertices[1].vz = origin_coord;
@@ -239,11 +239,8 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
     scratch->ordering_table = &gfx->orderTag[GPU_ORDER_DEPTH_BASE];
     do {
         GpuContext **gfx_pool = &gfx_slot->draw_buffer;
-        /* BYTES: A separate byte cursor changes the setup of the two edge addresses. */
-        FivePointOrbitBody *start_point = (FivePointOrbitBody *)((u8 *)shape + edge * 4);
         POLY_G4 *packet;
         DR_MODE *mode_packet;
-        FivePointOrbitBody *end_point;
         s32 coord_delta;
         u16 coord;
         u16 vertex_y;
@@ -267,38 +264,36 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         packet->green3 = shape->green;
         packet->blue3 = shape->blue;
 
-        /* BYTES: Byte-stepped edge cursor preserves address setup. */
-        end_point = (FivePointOrbitBody *)((u8 *)shape + (((edge + 2) % 5) * 4));
         {
-            u16 start_x = (u16)start_point->x[0].w.i;
+            u16 start_x = (u16)shape->x[edge].w.i;
 
             scratch->vertices[2].vx = start_x;
             scratch->vertices[0].vx = start_x;
         }
 
-        coord_delta = end_point->x[0].v - start_point->x[0].v;
+        coord_delta = shape->x[(edge + 2) % 5].v - shape->x[edge].v;
         scratch->step_x = coord_delta;
         if (interpolate) {
             scratch->step_x = (coord_delta / divisor) * scale;
         }
 
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        coord = (u16)start_point->x[0].w.i + ((u16 *)&scratch->step_x)[1];
+        coord = (u16)shape->x[edge].w.i + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = coord;
         scratch->vertices[1].vx = coord;
 
-        vertex_y = (u16)start_point->y[0].w.i;
+        vertex_y = (u16)shape->y[edge].w.i;
         scratch->vertices[2].vy = vertex_y;
         scratch->vertices[0].vy = vertex_y;
 
-        coord_delta = end_point->y[0].v - start_point->y[0].v;
+        coord_delta = shape->y[(edge + 2) % 5].v - shape->y[edge].v;
         scratch->step_y = coord_delta;
         if (interpolate) {
             scratch->step_y = (coord_delta / divisor) * scale;
         }
 
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        vertex_y = (u16)start_point->y[0].w.i + ((u16 *)&scratch->step_y)[1];
+        vertex_y = (u16)shape->y[edge].w.i + ((u16 *)&scratch->step_y)[1];
         scratch->vertices[3].vy = vertex_y;
         scratch->vertices[1].vy = vertex_y;
 
@@ -405,7 +400,6 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     u16 start_y;
     u16 top_z;
     u16 next_start_x;
-    ovl_1930844_819112CC_S_819112CC_3 *point;
     s32 row_off;
     s32 modulo_result;
     s32 ot_slot;
@@ -557,29 +551,27 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->blue3 = row_off;
         modulo_result = next_index % 5;
         row_off = modulo_result;
-        /* BYTES: Indexing the point arrays directly changes the color and coordinate setup. */
-        point = (ovl_1930844_819112CC_S_819112CC_3 *)((u8 *)effect + row_off * 4);
-        next_start_x = point->unk_18.w.i;
+        next_start_x = effect->x[row_off].w.i;
         scratch->vertices[2].vx = next_start_x;
         scratch->vertices[0].vx = next_start_x;
-        next_delta_x = target_x - point->unk_18.v;
+        next_delta_x = target_x - effect->x[row_off].v;
         scratch->step_x = next_delta_x;
         if (interpolate != 0) {
             scratch->step_x = (next_delta_x / duration) * step;
         }
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        next_end_x = point->unk_18.w.i + ((u16 *)&scratch->step_x)[1];
+        next_end_x = effect->x[row_off].w.i + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = next_end_x;
         scratch->vertices[1].vx = next_end_x;
-        next_start_y = point->unk_2C.w.i;
+        next_start_y = effect->y[row_off].w.i;
         scratch->vertices[2].vy = next_start_y;
         scratch->vertices[0].vy = next_start_y;
-        next_delta_y = target_y - point->unk_2C.v;
+        next_delta_y = target_y - effect->y[row_off].v;
         scratch->step_y = next_delta_y;
         if (interpolate != 0) {
             scratch->step_y = (next_delta_y / duration) * step;
         }
-        next_end_y = point->unk_2C.w.i;
+        next_end_y = effect->y[row_off].w.i;
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
         y_step = ((u16 *)&scratch->step_y)[1];
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,

@@ -947,9 +947,9 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
                 packet->code = 0x2E;
             }
             packet_addr = (unsigned long)packet & 0xFFFFFF;
-            /* BYTES: Direct table indexing changes the draw routine. Keep the byte displacement. */
             packet->tag = (packet->tag & 0xFF000000) |
-                (*(u32 *)((scratch->unk_C0 * 4) + (unsigned long)scratch->ordering_table) & 0xFFFFFF);
+                (scratch->ordering_table[scratch->unk_C0] & 0xFFFFFF);
+            /* BYTES: Direct table indexing changes the draw routine. Keep the byte displacement. */
             ot_entry = (u32 *)((scratch->unk_C0 * 4) +
                                (unsigned long)scratch->ordering_table);
             packet++;

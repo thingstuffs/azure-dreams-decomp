@@ -27,12 +27,6 @@
 #include "sdk/rand.h"
 #include "sdk/libgpu_packets.h"
 #define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_819112CC_S_819112CC_3 {
-    u8 pad_00[0x18];
-    Fixed1616 unk_18;
-    u8 pad_1C[0x10];
-    Fixed1616 unk_2C;
-} ovl_1930844_819112CC_S_819112CC_3;
 typedef struct {} ovl_1930844_819112CC_EmptyArg;
 #define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
 typedef struct ovl_1930844_81912154_LocalStack {
