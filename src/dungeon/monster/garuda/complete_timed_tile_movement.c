@@ -44,9 +44,9 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        (sprite->frameTable) = D_801748A0;
+        (sprite->frameTable) = garuda_tile_move_start_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, D_801748A0[facing_index & 7], 0);
+        select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & 7], 0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_B0.halves.low = 5;
@@ -58,9 +58,9 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        (sprite->frameTable) = D_801748A8;
+        (sprite->frameTable) = garuda_tile_move_raised_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, D_801748A8[facing_index & 7], 0);
+        select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & 7], 0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_B0.halves.low = 5;

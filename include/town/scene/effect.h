@@ -36,6 +36,6 @@ extern u8 D_8052FA64[];
 extern u8 D_8052FD0C[];
 extern u8 D_8052FD60[];
 
-extern MovieListNode D_800D42CC;
+extern MovieListNode town_scene_movie_callback_node;
 
 #endif

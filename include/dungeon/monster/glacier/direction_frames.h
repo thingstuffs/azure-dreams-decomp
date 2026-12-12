@@ -4,14 +4,14 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 
-extern u8 D_801760AC[];
-extern u8 D_801760BC;
-extern u8 D_801760C4;
-extern u8 D_801760CC[];
-extern u8 D_801760D4;
-extern u8 D_801760DC[];
-extern u8 D_801760E4[];
-extern u8 D_801760FC[];
+extern u8 glacier_ready_action_frames[];
+extern u8 glacier_hop_takeoff_frames;
+extern u8 glacier_hop_landing_frames;
+extern u8 glacier_attack_direction_frames[];
+extern u8 glacier_recoil_display_frames;
+extern u8 glacier_spell_direction_frames[];
+extern u8 glacier_zero_mp_direction_frames[];
+extern u8 glacier_spell_effect_frames[];
 extern SpritePartTexture D_8017612C;
 
 #endif

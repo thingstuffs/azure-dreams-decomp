@@ -29,7 +29,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     s32 count;
 
     parent_link = NULL;
-    shared_data = &D_80020054;
+    shared_data = &gym_phase_sprite_shared_data;
     count = GAME_STATE->gym_high_score;
     if (count < 20) {
         GAME_STATE->gym_high_score = 20;

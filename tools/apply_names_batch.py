@@ -6,11 +6,11 @@ from source_layout import row_path, own_source, row_ids_for_paths
 from layout_dependencies import consumer_paths
 from apply_names_data import inline_plan
 
-def flush_journal(N,rows):
- """Journal rows reach ledger/names.jsonl only when the whole batch succeeded: one atomic, locked update (temp file in the
+def flush_journal(path,rows):
+ """Journal rows reach their destination only when the whole batch succeeded: one atomic, locked update (temp file in the
  same directory, fsync, rename), so a batch that fails verification or aborts leaves the file exactly as it found it."""
  if not rows:return
- atomic_io.append_rows(N.JOURNAL,[(json.dumps(r,separators=(',',':'))+'\n').encode() for r in rows])
+ atomic_io.append_rows(path,[(json.dumps(r,separators=(',',':'))+'\n').encode() for r in rows])
 
 def rewrite(text,pattern,mapping,code_only=False):
  if code_only:
@@ -223,7 +223,7 @@ def main(a,N):
    if a.proof_log:Path(a.proof_log).write_text(json.dumps(receipt,indent=2)+'\n')
    for rec in plan:
     if not rec['existing'] or changed:journal.append(dict(rec,outcome='staged-unverified',batch=True))
-   flush_journal(N,journal)
+   flush_journal(getattr(a,"staging_journal",None) or N.JOURNAL,journal)
    return receipt
   if any(p.parts[-2]=='slus' and p.suffix=='.c' for p in changed):
    gate=subprocess.run(['bash',str(N.ROOT/'tools/build/build_slus.sh'),'-j',str(a.workers)],cwd=N.ROOT,capture_output=True,text=True)
@@ -265,5 +265,5 @@ def main(a,N):
   if not rec['existing'] or direct:
    rec.update(files=len(direct),rows=sorted(ids),outcome='renamed' if rec.get('rename') else 'references-rewritten' if rec['existing'] else 'applied',batch=True)
    rec.pop('existing');rec.pop('rename',None);journal.append(rec)
- flush_journal(N,journal)
+ flush_journal(N.JOURNAL,journal)
  print('batch applied:',len(new),'new aliases;',len(touched_rows),'rows exact',flush=True)

@@ -144,10 +144,10 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        (sprite->frameTable) = D_80176648;
+        (sprite->frameTable) = manoeva_item_use_direction_frames;
         select_sprite_entry(sprite,
             *(u8 *)((uptr)(((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7) +
-                    (uptr)D_80176648),
+                    (uptr)manoeva_item_use_direction_frames),
             0);
         action->action_phase++;
         return;

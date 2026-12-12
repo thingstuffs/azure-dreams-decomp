@@ -70,7 +70,7 @@ extern WordTable18 race_track_pair_bet_option_labels;
 extern HalfTable0C race_track_pair_bet_masks;
 extern PairTable18 race_track_pair_bet_factor_indices;
 extern u8 D_800203D8[];
-extern u8 D_80021028[];
+extern u8 race_selection_second_panel_data[];
 extern s32 town_money;
 
 extern void func_800201C8(void *, void *);
@@ -131,7 +131,7 @@ void update_race_track_selection_menu(TownEntity *menu)
         panel_record.color = 0xB0B0B0;
         panel_record.active = 0;
         panel_record.owner = entity;
-        func_8002025C(D_80021028, &panel_record);
+        func_8002025C(race_selection_second_panel_data, &panel_record);
 
         text_color = 0x808080;
         text_record.x = 0xCC;

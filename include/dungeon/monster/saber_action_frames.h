@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern u8 D_80174E1C[];
-extern u8 D_80174E34[];
+extern u8 saber_timed_action_direction_frames[];
+extern u8 saber_item_effect_frames[];
 
 #endif

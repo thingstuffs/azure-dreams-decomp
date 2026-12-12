@@ -148,9 +148,9 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
         }
 
-        (sprite->frameTable) = D_8017540C;
+        (sprite->frameTable) = blume_status_wait_frames;
         select_sprite_entry(sprite,
-            D_8017540C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            blume_status_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         if (sprite->flags & 0x8000) {
             controller->unk_8C.handler = dispatch_blume_actions;

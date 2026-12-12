@@ -35,10 +35,10 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
         if (!(map_entity->flags & 0x6000)) {
             break;
         }
-        map_entity->frameTable = D_80174F20;
+        map_entity->frameTable = picket_jump_start_frames;
         select_sprite_entry(
             map_entity,
-            D_80174F20[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            picket_jump_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         jump_state->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;

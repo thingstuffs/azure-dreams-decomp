@@ -118,7 +118,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
 
         actor->action_state_flags &= 0xFFF3;
         if (stats->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, &D_80175F50)) {
+            if (begin_ready_actor_directional_action(actor, context, sprite, &golem_ready_action_frames)) {
                 return;
             }
         }
@@ -236,7 +236,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         case 1:
         case 2:
             consume_pending_flag(actor, stats);
-            begin_actor_spell_action(actor, context, sprite, &D_80175F60, update_golem_actor_behavior);
+            begin_actor_spell_action(actor, context, sprite, &golem_spell_direction_frames, update_golem_actor_behavior);
             return;
 
         default:

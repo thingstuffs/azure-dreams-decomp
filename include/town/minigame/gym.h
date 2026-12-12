@@ -38,9 +38,9 @@ typedef struct GymScoreObject {
 
 void update_gym_minigame(GymState *state_obj);
 
-extern s32 D_80020054;
+extern s32 gym_phase_sprite_shared_data;
 extern s32 gym_phase_sprite_collision_bounds;
-extern s16 D_80026F26;
+extern s16 gym_view_reference_x;
 extern char *gym_score_text_buffer_pointers[2];
 extern char *gym_finish_banner_text_pointer;
 extern u8 gym_object_callback[];

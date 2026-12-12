@@ -29,7 +29,7 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, D_801748C0);
+            begin_actor_display_action(action, motion, entity, garuda_zero_hp_display_frames);
             return;
         }
         if (entity->flags & 0x8000) {
@@ -63,7 +63,7 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, D_801748C0);
+            begin_actor_display_action(action, motion, entity, garuda_zero_hp_display_frames);
             return;
         } else {
             action->action_timer = 8;

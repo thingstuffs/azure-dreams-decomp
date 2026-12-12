@@ -72,7 +72,7 @@ void initialize_action_object_and_play_sound(TownPlayerRecord *record, ObjectPos
 
 /* Selects D_800D0118 and installs dispatch_actor_interaction_with_fallback with count 6. */
 void initialize_interaction_fallback_action(TownPlayerRecord *state, ObjectPosition *unused, SpriteFrameState *context) {
-    dispatch_selected_entry_if_nonzero(D_800D0118, state, context);
+    dispatch_selected_entry_if_nonzero(interaction_fallback_entries, state, context);
     state->action_callback = dispatch_actor_interaction_with_fallback;
     state->timer = 6;
 }
@@ -118,7 +118,7 @@ void initialize_input_driven_scene_object(TownPlayerRecord *record, ObjectPositi
 
 /* Selects D_800D0148 and installs update_threshold_object_with_interaction. */
 void initialize_threshold_interaction_object(TownPlayerRecord *record, void *unused, void *context) {
-    dispatch_selected_entry_if_nonzero(D_800D0148, record, context);
+    dispatch_selected_entry_if_nonzero(threshold_interaction_entries, record, context);
     record->action_callback = update_threshold_object_with_interaction;
 }
 

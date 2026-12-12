@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern s32 D_80017FD4[];
+extern s32 town_first_response_values[];
 extern void *D_80018094[];
 extern void *D_800180B4[];
 

@@ -8,7 +8,7 @@
 /* Registers the object in scene slot 47 using the four local setup tables. */
 void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 47, D_800D5AF8, D_800D5AFC, D_800D5AC8, D_800D5AD0);
+    register_object_slot_with_tables(object, 47, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables, librarian_shared_descriptor);
 }
 
 /*
@@ -16,8 +16,8 @@ void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *
  * clears flag 0x100 in halfword 10.
  */
 void init_librarian_person(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
-    register_object_slot_with_tables(context, 0x17, D_800D5AF8, D_800D5AFC, D_800D5AC8,
-                  D_800D5AD0);
+    register_object_slot_with_tables(context, 0x17, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables,
+                  librarian_shared_descriptor);
     stateWords->clut = 0x280;
     stateWords->flags &= ~0x100;
 }

@@ -13,8 +13,8 @@
  * entries, and binds optional state common_object_state_handlers.
  */
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state) {
-    state->source = D_800F8C80;
-    object->animation_tables.as_pv = D_800D0710;
+    state->source = town_resource_sprite_source;
+    object->animation_tables.as_pv = town_resource_animation_tables;
     init_scene_list_node(object, init_arg, &town_object_resource_table);
     initialize_optional_object_state(object, init_arg, state, common_object_state_handlers);
 }

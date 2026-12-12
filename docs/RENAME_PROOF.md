@@ -37,8 +37,13 @@ data. Use [source locations](SOURCE_LAYOUT.md),
 [executable modules](SLUS_MODULES.md) and [partitions](SLUS_PARTITIONS.md).
 
 Function/global renames also update the alias/evidence workflow in
-`config/names.tsv` and `ledger/names.jsonl`. Local/member spelling changes do
-not replace that workflow. Preserve canonical linked identities.
+`config/names.tsv` and `ledger/names.jsonl`. For a batch with deferred
+verification, use `--staging-journal build/staged_names.jsonl` to keep the
+unverified events alongside the comparison receipts. Preserve those events
+with the proof. Every alias and its evidence still go in `config/names.tsv`.
+The verified path continues to use the original journal. Local/member
+spelling changes do not replace that workflow. Preserve canonical linked
+identities.
 
 ## Acceptance
 

@@ -173,7 +173,7 @@ void baken_uriba(void)
         row_index = grid_index;
         if (grid_index < 3) {
             column_x = (grid_index * 0x28) + 0x3C;
-            row_factors = D_8002430A;
+            row_factors = race_betting_grid_row_factors;
             row_factor = row_factors + grid_index;
             row_factors = (grid_index * 0x10) + 0x24;
             row_y = row_factors;

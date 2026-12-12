@@ -26,7 +26,7 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, target, &D_801760D4);
+            begin_actor_display_action(action, motion, target, &glacier_recoil_display_frames);
             return;
         }
         if (!(target->flags & 0x8000)) {
@@ -62,7 +62,7 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, target, &D_801760D4);
+            begin_actor_display_action(action, motion, target, &glacier_recoil_display_frames);
             return;
         }
         {

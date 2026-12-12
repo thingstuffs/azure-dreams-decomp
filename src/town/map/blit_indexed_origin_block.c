@@ -12,7 +12,7 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, voi
     u16 value;
     u16 origin_y;
 
-    src = D_800D1868[(s16)image_id];
+    src = town_tile_blocks_by_image[(s16)image_id];
     row = 0;
     width = *src++;
     height = *src++;

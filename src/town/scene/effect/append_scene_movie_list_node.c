@@ -7,5 +7,5 @@
 
 /* Appends this scene's movie list node to the tail of town_movie_callback_list. */
 void append_scene_movie_list_node(void) {
-    append_list_tail(&town_movie_callback_list, &D_800D42CC);
+    append_list_tail(&town_movie_callback_list, &town_scene_movie_callback_node);
 }

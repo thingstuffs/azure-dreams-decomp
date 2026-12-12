@@ -250,7 +250,7 @@
         "display_resource_cache_keys": "0x80083d78",
         "D_800892C0": "0x80016018",
         "D_8008933C": "0x80016094",
-        "D_800D1790": "0x80024790",
+        "shop_mode_one_status_labels": "0x80024790",
         "DrawSync": "0x80067014",
         "LoadImage": "0x800672d8",
         "select_status_text": "0x800a652c",
@@ -425,7 +425,7 @@
       "flags": "-G0",
       "placement": "monster_status_initialization_g00634",
       "bindings": {
-        "D_800D17C8": "0x800247b0"
+        "shop_monster_type_sprite_commands": "0x800247b0"
       },
       "functions": [
         {

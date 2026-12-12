@@ -65,7 +65,7 @@ void initialize_building_scene_objects(void *draw_param) {
                 blit_tile_block_with_origin(0x38, 0xE, D_80127FA8, draw_param);
             }
         }
-        event_table = D_800D1910;
+        event_table = town_building_events_by_kind;
         event = entry_kind + event_table;
         if (event->texture_page != 0) {
             set_texture_quad_32_uv(event->texture_page, event->palette,

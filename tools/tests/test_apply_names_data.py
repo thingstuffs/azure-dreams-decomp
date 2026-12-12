@@ -48,6 +48,244 @@ class DataNamesTests(unittest.TestCase):
             names.main()
         return verified
 
+    def reviewed(self, name='current_total', stem='', function='func_80000000'):
+        self.proposed.write_text('symbol\tsource\tfunction\tnew_name\tevidence\tslot_stem\n'
+            f'D_80001234\tsrc/town/func_80000000.c\t{function}\t{name}\treads the total.\t{stem}\n')
+        return ('--batch', '--rewrite', '--defer-verification', '--from-readers')
+
+    def reader_sweep(self):
+        from name_scope import Location
+        sweep = mock.patch('rename_precheck.CalleeSweep')
+        instance = sweep.start().return_value
+        self.addCleanup(sweep.stop)
+        location = Location('town', 256)
+        instance.expected.return_value = {location}
+        instance.targets.return_value = [('town/engine', location)]
+        return instance
+
+    def test_deferred_journal_keeps_evidence_and_replays_once(self):
+        self.reader_sweep()
+        dest = self.root / 'build/staged_names.jsonl'
+        dest.parent.mkdir()
+        self.journal.write_text('{"outcome":"applied","old":"prior"}\n')
+        before = self.journal.read_bytes()
+        args = (*self.reviewed(), '--staging-journal', str(dest))
+        self.run_names(*args, '--dry-run')
+        self.assertFalse(dest.exists())
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        rec = json.loads(dest.read_text())
+        self.assertEqual(rec['outcome'], 'staged-unverified')
+        self.assertEqual(rec['new'], 'current_total')
+        self.assertIn(rec['evidence'], self.table.read_text())
+        self.assertEqual(before, self.journal.read_bytes())
+
+    def test_staging_path_cannot_replace_history_or_verification(self):
+        dest = self.root / 'build/staged_names.jsonl'
+        dest.parent.mkdir()
+        dest.write_text('{"outcome":"applied"}\n')
+        original = self.source.read_bytes(), self.table.read_bytes(), dest.read_bytes()
+        with contextlib.redirect_stderr(io.StringIO()):
+            for flags in ([], ['--batch', '--rewrite', '--defer-verification']):
+                for path in (self.journal, dest):
+                    with self.assertRaises(SystemExit):
+                        self.run_names(*flags, '--staging-journal', str(path))
+        self.assertEqual(original, (self.source.read_bytes(), self.table.read_bytes(), dest.read_bytes()))
+
+    def test_staging_journal_rollback_on_receipt_failure(self):
+        self.reader_sweep()
+        dest = self.root / 'work' / 'staged_names.jsonl'
+        dest.parent.mkdir()
+        before = self.source.read_bytes(), self.table.read_bytes()
+        with self.assertRaises(OSError):
+            self.run_names(*self.reviewed(), '--apply', '--staging-journal', str(dest),
+                           '--proof-log', str(dest.parent))
+        self.assertEqual(before, (self.source.read_bytes(), self.table.read_bytes()))
+        self.assertFalse(dest.exists())
+        self.assertFalse(self.journal.exists())
+
+    def test_reviewed_region_needs_one_reader_and_a_stable_scope(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        sweep.reviewed_region.return_value = {Location('town', 256)}
+        args = self.reviewed()
+        header, row = self.proposed.read_text().splitlines()
+        self.proposed.write_text(header + '\tregion_scope\n' + row + '\ttown:0x100\n')
+        other = self.source.with_name('other.c')
+        other.write_text('int second(void) { return D_80001234; }\n')
+        with self.assertRaisesRegex(ValueError, 'single reader'):
+            self.run_names(*args, '--apply')
+        other.unlink()
+        self.run_names(*args, '--apply')
+        before = self.table.read_text()
+        self.assertIn('\ttown:0x100\n', before)
+        self.run_names(*args, '--apply')
+        self.assertEqual(self.table.read_text(), before)
+        sweep.reviewed_region.return_value = {Location('town', 512)}
+        with self.assertRaisesRegex(ValueError, 'reviewed region changed'):
+            self.run_names(*args, '--apply')
+
+    def test_reader_writes_proven_location_and_replays(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        before = self.source.read_text()
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(self.source.read_text(), before)
+        self.assertEqual(self.table.read_text(), '# aliases\n')
+        self.run_names(*args, '--apply')
+        self.assertIn('return current_total;', self.source.read_text())
+        alias = self.table.read_text()
+        self.assertIn('src/town/func_80000000.c: func_80000000 reads the total.\ttown:0x100\n', alias)
+        self.run_names(*args, '--apply')
+        self.assertEqual(self.table.read_text(), alias)
+
+    def test_reader_rejects_changed_missing_and_unbound_locations(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        args = self.reviewed()
+        for loc in (None, Location('town', 512)):
+            sweep.targets.return_value = [('town/engine', loc)]
+            with self.assertRaisesRegex(ValueError, 'placement'):
+                self.run_names(*args, '--apply')
+            self.assertEqual(self.table.read_text(), '# aliases\n')
+        sweep.targets.return_value = [('town/engine', Location('town', 256))]
+        self.run_names(*args, '--apply')
+        sweep.expected.return_value = {Location('town', 512)}
+        sweep.targets.return_value = [('town/engine', Location('town', 512))]
+        with self.assertRaisesRegex(ValueError, 'scope has changed'):
+            self.run_names(*args, '--apply')
+
+    def test_reader_rejects_comment_declaration_wrong_function_and_conditional(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        for code in ('return 0; /* D_80001234 */', 'puts("D_80001234");', 'extern int D_80001234;',
+                     '\n#if ENABLED\nreturn D_80001234;\n#endif\n'):
+            self.source.write_text('extern int D_80001234;\nint func_80000000(void) { ' +
+                                   code + ' }\nint other(void) {return D_80001234;}\n')
+            with self.assertRaisesRegex(ValueError, 'reader'):
+                self.run_names(*args, '--apply')
+            self.assertEqual(self.table.read_text(), '# aliases\n')
+
+    def test_reader_refuses_local_or_member_instead_of_the_global(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        for body in ('int D_80001234 = 1; return D_80001234;', 'return p->D_80001234;'):
+            self.table.write_text('# aliases\n')
+            self.source.write_text('extern int D_80001234;\nint func_80000000(void) { ' + body + ' }\n')
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, 'cited reader'):
+                self.run_names(*args, '--apply')
+
+    def test_reader_scope_cannot_hide_an_existing_owner(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        path = self.root / 'paths.json'
+        path.write_text(json.dumps({'current_total': ['src/town/func_80000000.c']}))
+        original = self.source.read_bytes()
+        for suffix in ('', '\ttown:0x100'):
+            self.table.write_text('0x80001234\tD_80001234\tother_data\tprior evidence' + suffix + '\n')
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, 'owner'):
+                self.run_names(*args, '--scope-map', str(path), '--apply')
+            self.source.write_bytes(original)
+        self.table.write_text('0x80001234\tD_80001234\tother_data\tprior evidence\ttown:0x200\n')
+        self.run_names(*args, '--scope-map', str(path), '--apply')
+        self.assertIn('return current_total;', self.source.read_text())
+
+    def test_reader_checks_secondary_consumers_even_on_replay(self):
+        from name_scope import Location
+        sweep = self.reader_sweep()
+        args = self.reviewed()
+        second = self.source.with_name('second.c')
+        second.write_text('extern int D_80001234;\nint second(void) { return D_80001234; }\n')
+
+        def placements(file, address):
+            return [('town/engine', None if file.endswith('second.c') else Location('town', 256))]
+
+        sweep.targets.side_effect = placements
+        with self.assertRaisesRegex(ValueError, 'placement'):
+            self.run_names(*args, '--apply')
+        sweep.targets.side_effect = None
+        self.run_names(*args, '--apply')
+        sweep.targets.side_effect = placements
+        with self.assertRaisesRegex(ValueError, 'placement'):
+            self.run_names(*args, '--apply')
+
+    def test_scoped_review_must_include_the_reader(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        path = self.root / 'paths.json'
+        path.write_text(json.dumps({'current_total': ['include/other.h']}))
+        with self.assertRaisesRegex(ValueError, 'omits the cited reader'):
+            self.run_names(*args, '--scope-map', str(path), '--apply')
+
+    def decoded_sample(self, target='0x80016010'):
+        config = self.root / 'config/decoded'
+        (config / 'evidence').mkdir(parents=True)
+        manifest = config / 'test.json'
+        evidence = config / 'evidence/test.tsv'
+        unit = dict(source='src/town/func_80000000.c', placement='first', functions=[],
+                    bindings={'D_80001234': target})
+        manifest.write_text(json.dumps(dict(image='town/test', address='0x80016000', size=128,
+            symbols={}, units=[unit], binding_evidence='config/decoded/evidence/test.tsv'), indent=2))
+        evidence.write_text('symbol\taddress\tsize\tsha256\nD_80001234\t0x80016010\t4\t-\n')
+        return manifest, evidence
+
+    def test_decoded_placement_and_evidence_follow_source_only(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        files = self.decoded_sample()
+        before = [p.read_bytes() for p in files]
+        self.run_names(*args, '--dry-run')
+        self.assertEqual(before, [p.read_bytes() for p in files])
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        for p, data in zip(files, before):
+            self.assertEqual(p.read_bytes(), data.replace(b'D_80001234', b'current_total'))
+
+    def test_decoded_evidence_disagreement_refuses_the_whole_edit(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        files = (*self.decoded_sample('0x80016014'), self.source, self.table)
+        before = [p.read_bytes() for p in files]
+        with self.assertRaisesRegex(ValueError, 'binding evidence'):
+            self.run_names(*args, '--apply')
+        self.assertEqual(before, [p.read_bytes() for p in files])
+
+    def test_decoded_replay_rechecks_already_named_placement(self):
+        self.reader_sweep()
+        args = self.reviewed()
+        manifest, evidence = self.decoded_sample()
+        self.run_names(*args, '--apply')
+        evidence.write_text(evidence.read_text().replace('0x80016010', '0x80016014'))
+        before = manifest.read_bytes(), evidence.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'binding identity'):
+            self.run_names(*args, '--apply')
+        self.assertEqual(before, (manifest.read_bytes(), evidence.read_bytes()))
+
+    def test_slot_roles_require_matching_calls_and_live_stores(self):
+        from apply_names_data import SLOT_SOURCE
+        self.reader_sweep()
+        register = self.root / SLOT_SOURCE
+        register.parent.mkdir(parents=True)
+        signature = 'void register_object_slot_with_tables(Obj *o, int slot, int a, int b, int c, int d)'
+        body = '{o->state_handlers=a; o->indexed_handlers=b; o->animation_tables.as_pps32=c; o->descriptor=d;}'
+        args = self.reviewed(name='', stem='shop')
+        call = 'register_object_slot_with_tables(o, 4, first, second, D_80001234, last);'
+        source = 'extern int D_80001234;\nvoid func_80000000(void) {' + call + '}\n'
+        self.source.write_text(source)
+        register.write_text(signature + body.replace('=c;', '=d;'))
+        with self.assertRaisesRegex(ValueError, 'store changed'):
+            self.run_names(*args, '--apply')
+        register.write_text(signature + body)
+        for expr in ('D_80001234 + 1', 'f(D_80001234)', 'D_80001234, D_80001234'):
+            self.source.write_text(source.replace(call, call.replace('D_80001234', expr)))
+            with self.assertRaisesRegex(ValueError, 'registration|argument'):
+                self.run_names(*args, '--apply')
+        self.source.write_text(source)
+        self.run_names(*args, '--apply')
+        self.run_names(*args, '--apply')
+        self.assertIn('second, shop_animation_tables, last', self.source.read_text())
+        self.assertEqual(self.table.read_text().count('shop_animation_tables'), 1)
+
     def test_data_alias_appends_without_rewrite(self):
         before = self.source.read_text()
         self.assertEqual(self.run_names(), [])

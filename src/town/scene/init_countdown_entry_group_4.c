@@ -13,7 +13,7 @@
  */
 void init_countdown_entry_group_4(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *output)
 {
-    initialize_object_entries(object, output, D_800D77B8);
+    initialize_object_entries(object, output, scene_group_4_initial_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
     object->timer = 4;

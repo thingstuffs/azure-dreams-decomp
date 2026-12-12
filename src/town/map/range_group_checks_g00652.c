@@ -36,11 +36,11 @@ s32 check_masked_value_in_current_range(s32 value) {
         return find_containing_range_group(value, (s16 * *)(&default_terrain_height_range_groups));
     }
     if (map_runtime_state.map_index == 0xD) {
-        if (find_containing_range_group(value, (s16 * *)(&D_800D4658)) != 0) {
+        if (find_containing_range_group(value, (s16 * *)(&town_map_13_height_range_groups)) != 0) {
             return 6;
         }
     } else if (map_runtime_state.map_index == 0x2A) {
-        if (find_containing_range_group(value, (s16 * *)(&D_800D4660)) != 0) {
+        if (find_containing_range_group(value, (s16 * *)(&town_map_42_height_range_groups)) != 0) {
             return 7;
         }
     }

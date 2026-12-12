@@ -116,7 +116,7 @@ extern u8 D_80083220[];
 extern u8 race_track_step_format[];
 extern u8 race_track_ticket_label[];
 extern u8 race_track_payout_grid_heading_message[];
-extern s16 D_8002430A[];
+extern s16 race_betting_grid_row_factors[];
 /* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
 typedef struct RaceTrackTimeText {
     char chars[8];

@@ -139,7 +139,7 @@ void update_gym_minigame(GymState *state_obj) {
                 motion->y.v = 0x03800000;
                 (*(s32 *)((u8 *)motion + 0x10)) = 0;
                 gym_lane_delay = 0;
-                view_reference_entity.x.v = D_80026F26 << 16;
+                view_reference_entity.x.v = gym_view_reference_x << 16;
 
                 obj = allocate_list_node(one, list_head);
                 if (obj != NULL) {

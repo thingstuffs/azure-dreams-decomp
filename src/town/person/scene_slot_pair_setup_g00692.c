@@ -11,7 +11,7 @@
  */
 void initialize_scene_slot_83(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 83, D_800D74B4, D_800D74B8, D_800D7484, D_800D748C);
+    register_object_slot_with_tables(object, 83, town_slots_83_84_state_handlers, town_slots_83_84_indexed_handlers, town_slots_83_84_animation_tables, town_slots_83_84_descriptor);
     context->clut = 0x40;
 }
 
@@ -21,6 +21,6 @@ void initialize_scene_slot_83(TownObjectRecord *object, ObjectPosition *unused, 
  */
 void initialize_scene_slot_84(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 84, D_800D74B4, D_800D74B8, D_800D7484, D_800D748C);
+    register_object_slot_with_tables(object, 84, town_slots_83_84_state_handlers, town_slots_83_84_indexed_handlers, town_slots_83_84_animation_tables, town_slots_83_84_descriptor);
     context->clut = 0x40;
 }

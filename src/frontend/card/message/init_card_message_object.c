@@ -27,7 +27,7 @@ u8 *init_card_message_object(struct ObjectNodeHeader *message_param_1, s32 messa
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
         process_global(*(s32 *)0x80409534 != 2, root);
-        D_80409526 &= 0x7FFF;
+        card_message_object_flags &= 0x7FFF;
         bzero_8007BFE0(child, 0x764);
     }
 

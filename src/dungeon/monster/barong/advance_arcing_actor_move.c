@@ -43,7 +43,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        phase_anims = D_80175574;
+        phase_anims = barong_jump_takeoff_frames;
         (sprite->frameTable) = phase_anims;
         select_sprite_entry(sprite,
             phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -100,7 +100,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            phase_anims = D_8017557C;
+            phase_anims = barong_jump_landing_frames;
             (sprite->frameTable) = phase_anims;
             select_sprite_entry(sprite,
                 phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

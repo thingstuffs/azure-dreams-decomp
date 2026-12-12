@@ -35,10 +35,10 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
     switch (phase) {
     case 0:
         if (sprite->flags & 0x6000) {
-            sprite->frameTable = D_801762D8;
+            sprite->frameTable = pulunpa_hop_takeoff_frames;
             select_sprite_entry(
                 sprite,
-                D_801762D8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
+                pulunpa_hop_takeoff_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
                             9) &
                            7],
                 0);
@@ -91,10 +91,10 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
-            sprite->frameTable = D_801762E0;
+            sprite->frameTable = pulunpa_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                D_801762E0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
+                pulunpa_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
                             9) &
                            7],
                 0);

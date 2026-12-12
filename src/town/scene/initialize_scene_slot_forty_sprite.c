@@ -4,13 +4,13 @@
 #include "town/person/object.h"
 #include "town/scene.h"
 
-extern u8 D_800D6B14[];
-extern u8 D_800D6B18[];
-extern u8 D_800D6AE4[];
-extern u8 D_800D6AEC[];
+extern u8 town_actor_slots_70_to_73_shared_state_handlers[];
+extern u8 town_actor_slots_70_to_73_shared_indexed_handlers[];
+extern u8 town_actor_slots_70_to_73_shared_animation_tables[];
+extern u8 town_actor_slots_70_to_73_shared_descriptor[];
 
 void initialize_scene_slot_forty_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, 40, D_800D6B14, D_800D6B18, D_800D6AE4, D_800D6AEC);
+    register_object_slot_with_tables(object, 40, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables, town_actor_slots_70_to_73_shared_descriptor);
     sprite->clut = 2;
     sprite->flags &= ~0x100;
 }

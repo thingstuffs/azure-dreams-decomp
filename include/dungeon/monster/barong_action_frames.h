@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-extern u8 D_80175574[];
-extern u8 D_8017557C[];
-extern u8 D_801755BC[];
-extern u8 D_801755C4[];
+extern u8 barong_jump_takeoff_frames[];
+extern u8 barong_jump_landing_frames[];
+extern u8 barong_item_replacement_start_frames[];
+extern u8 barong_item_replacement_restored_scale_frames[];
 
 #endif

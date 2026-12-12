@@ -321,7 +321,7 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
 }
 
 /* Dim the effect's color and flag completion when its countdown expires. */
-void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *primitive) {
+void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *primitive) {
     u16 ticks_left = effect->ticks_left;
 
     particle_activity = 1;
@@ -1029,7 +1029,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     effect = (Effect *)allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 1;
-                        effect->node.update_callback = draw_effect_and_restore_clip;
+                        effect->node.update_callback = fade_staged_rectangle_sprite;
                         register_node(&effect->node, project_sprite_chain);
                         sprite = effect->node.sprite;
                         sprite->tpage_abr = 32;

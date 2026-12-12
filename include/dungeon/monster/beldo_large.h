@@ -175,11 +175,11 @@ extern u8 *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];
 extern u8 beldo_first_update_pool_script[];
 extern s32 beldo_encounter_cd_descriptor;
-extern void *D_80175D68;
+extern void *beldo_linked_item_effect_object;
 extern u8 beldo_script_equip_item_record[];
 
 extern u8 D_04816000;
-extern SpritePartTexture D_80173B28;
+extern SpritePartTexture beldo_overlay_texture_command;
 extern u8 beldo_large_frame_set_12[];
 extern u8 beldo_large_frame_set_9[];
 

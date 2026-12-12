@@ -45,9 +45,9 @@ void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callb
     if (state == 0) {
         node->bounds = &person_default_collision_bounds;
     } else if (state == 1) {
-        node->bounds = &D_800D5040;
+        node->bounds = &person_index_one_collision_bounds;
     } else {
-        node->bounds = &D_800D5058;
+        node->bounds = &person_fallback_collision_bounds;
     }
 
     ((FuncPtr)obj->state_callback.as_pm)(obj, callback_arg, motion);

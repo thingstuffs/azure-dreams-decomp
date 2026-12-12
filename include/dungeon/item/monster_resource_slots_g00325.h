@@ -10,7 +10,7 @@ extern u8 monster_resource_cache_slots[];
 extern s32 retain_sprite_resource_in_cache(s16 slot_id);
 extern s8 monster_resource_cache_ids[];
 extern u8 monster_fixed_resource_slot[];
-extern u8 D_800E3DD0[];
+extern u8 monster_type_three_resource_entries[];
 
 /* The bank's first word is a spawn entry; the slot caches that same address at +4. */
 typedef void *(*MonsterFactory)(s32 flags, s16 tile_x, s16 tile_y, s16 height);

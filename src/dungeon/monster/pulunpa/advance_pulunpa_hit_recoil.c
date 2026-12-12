@@ -34,7 +34,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
-                begin_actor_display_action(body, motion, sprite, D_80176378);
+                begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if ((u8)(body->unk_A8) != 0) {
                     u8 *mark_base;
 
@@ -44,7 +44,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
                 }
                 return;
             }
-            begin_actor_display_action(body, motion, sprite, D_80176318);
+            begin_actor_display_action(body, motion, sprite, pulunpa_default_recoil_frames);
             return;
         }
 
@@ -76,7 +76,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
-                begin_actor_display_action(body, motion, sprite, D_80176378);
+                begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if ((u8)(body->unk_A8) != 0) {
                     u8 *mark_base;
 
@@ -86,7 +86,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
                 }
                 return;
             }
-            begin_actor_display_action(body, motion, sprite, D_80176318);
+            begin_actor_display_action(body, motion, sprite, pulunpa_default_recoil_frames);
             return;
         }
         body->action_timer = 8;

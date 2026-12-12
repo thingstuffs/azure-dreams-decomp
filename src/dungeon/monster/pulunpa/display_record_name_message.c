@@ -17,7 +17,7 @@ void display_record_name_message(ActorRecord *record)
 
     text_arg = get_unused_text_buffer();
     message = text_arg;
-    cursor = expand_text_control_codes(D_80176440, message);
+    cursor = expand_text_control_codes(pulunpa_record_name_message_template, message);
     text_arg = record;
     clear_byte_and_advance(expand_text_control_codes(dungeon_pulunpa_collar_took_over_tail_message, append_entity_display_text(text_arg, cursor)));
     display_text_with_fullwidth_adjustment(message);

@@ -189,8 +189,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 effect_sprite->color.c.g = 0x80;
                 effect_sprite->color.c.r = 0x80;
                 register_node(effect_object, project_sprite_chain);
-                animation_id = D_801760FC[0];
-                effect_sprite->frameTable = D_801760FC;
+                animation_id = glacier_spell_effect_frames[0];
+                effect_sprite->frameTable = glacier_spell_effect_frames;
                 select_sprite_entry(effect_sprite, animation_id, 0);
                 effect_sprite->tpage_abr = 0x20;
                 effect_sprite->clut = 0xFF80;

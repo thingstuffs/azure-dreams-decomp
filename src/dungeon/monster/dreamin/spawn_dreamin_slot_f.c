@@ -53,7 +53,7 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
         mode = init_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = &D_8016D86C;
+        placement->frameTable = &dreamin_slot_f_spawn_frames;
         placement->tile_x = saved_x;
         if (mode == 1) {
             state_flags = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);

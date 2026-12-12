@@ -9,5 +9,5 @@
 
 void initialize_scene_slot_60_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 60, D_800D5EB0, D_800D5EB4, D_800D5E80, D_800D5E88);
+    register_object_slot_with_tables(object, 60, town_slot_60_context_state_handlers, town_slot_60_context_indexed_handlers, town_slot_60_context_animation_tables, town_slot_60_context_descriptor);
 }

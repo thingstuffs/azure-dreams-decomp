@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern u8 shop_display_presets[ ];
-extern u8 D_800D1630[];
+extern u8 shop_display_shade_presets[];
 
 #endif

@@ -52,7 +52,7 @@ void create_encounter_overlay(s32 variant)
             encounter_object_slots[0] = obj;
         } else {
 
-            copy_src = &D_80173B28;
+            copy_src = &beldo_overlay_texture_command;
             part->command = *copy_src;
             encounter_object_slots[1] = obj;
         }

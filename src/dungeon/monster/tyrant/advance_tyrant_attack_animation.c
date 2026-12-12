@@ -26,7 +26,7 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
             return;
         }
         if (action->action_state_flags & 0x8000) {
-            sprite->frameTable = D_80174010;
+            sprite->frameTable = tyrant_attack_hold_frames;
             ticks_left = 10;
         } else {
             sprite->frameTable = tyrant_attack_direction_frames;

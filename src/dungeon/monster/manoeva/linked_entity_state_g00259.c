@@ -128,10 +128,10 @@ void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, Sprite
         action->action_id = 0x17;
         action->action_phase = 0;
         action->unk_8C.word = 0;
-        animation->frameTable = D_80176670;
+        animation->frameTable = manoeva_action_23_direction_frames;
 
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(animation, D_80176670[direction], 0);
+        select_sprite_entry(animation, manoeva_action_23_direction_frames[direction], 0);
 
         action->action_timer = 0;
         entity->flags1C |= 0x10000000;

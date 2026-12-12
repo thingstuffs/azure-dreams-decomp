@@ -23,9 +23,9 @@ void invoke_enabled_entry_callback(s32 slot_id)
     s32 y;
 
     0 >> 0;
-    entry_index = D_8001F244[slot_id];
+    entry_index = scene_callback_entry_indices[slot_id];
     if (entry_index != 0x1C) {
-        u8 *entries = D_8001F288;
+        u8 *entries = scene_callback_coordinate_entries;
         entry = &entries[entry_index * 3];
         if (entry[2] != 0) {
             copy_scene_payload_position(position);

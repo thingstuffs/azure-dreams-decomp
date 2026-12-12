@@ -42,7 +42,7 @@ void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPositio
     } else if (dish_counter >= 21) {
         dish_counter = 20;
     }
-    record_holder->source = &washed_dish_sprite_sources[D_800D0E40[1]];
+    record_holder->source = &washed_dish_sprite_sources[washed_dish_sprite_indices[1]];
 }
 
 /* washed_dish_suu_set: Set and return the washed dish count. */

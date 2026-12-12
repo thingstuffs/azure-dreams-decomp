@@ -143,7 +143,7 @@ u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type) {
     entry_type <<= 16;
     entry_type >>= 16;
     if (entry_type == 3) {
-        entry = D_800E3DD0;
+        entry = monster_type_three_resource_entries;
         entry_index = 4;
     } else if (entry_type == 2) {
         return monster_fixed_resource_slot;

@@ -4,10 +4,10 @@
 #include "common.h"
 #include "town/scene/position_entry.h"
 
-extern ScenePositionEntry D_80017ED4[];
-extern ScenePositionEntry D_80017EDC[];
-extern ScenePositionEntry D_80017EE4[];
-extern u8 D_80017FA8[];
+extern ScenePositionEntry hospital_default_entries[];
+extern ScenePositionEntry hospital_event_override_entries[];
+extern ScenePositionEntry hospital_built_entries[];
+extern u8 hospital_entry_context[];
 extern u8 D_80017EFC[];
 extern void *D_80017FC0;
 

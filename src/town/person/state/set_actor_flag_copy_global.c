@@ -11,6 +11,6 @@
 void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused, struct SpriteFrameState *state) {
     actor->shared_animation = 1;
     state->animation_resource = loaded_town_resource_attributes[0];
-    register_object_slot_with_tables(actor, 2, D_800D61F4, D_800D6200, D_800D61C4,
-                  D_800D61CC);
+    register_object_slot_with_tables(actor, 2, town_slot_2_state_handlers, town_slot_2_indexed_handlers, town_slot_2_animation_tables,
+                  town_slot_2_descriptor);
 }

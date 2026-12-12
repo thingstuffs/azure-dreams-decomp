@@ -51,7 +51,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 0xA9;
     widget->block->fields.y = 0x110;
     widget = &panel->entries[5]->display;
-    memcpy(text_buf, D_80400668, 0x2A);
+    memcpy(text_buf, card_slot_details_text_source, 0x2A);
     func_80051B50(panel->text_buffers[1], text_buf, 1);
     widget->payload.data = panel->text_buffers[1];
     widget->block->fields.x = 0xBC;
@@ -105,7 +105,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 0xF2;
     widget->block->fields.y = 0x120;
     widget = &panel->entries[10]->display;
-    memcpy(text_buf, D_804006C0, 3);
+    memcpy(text_buf, card_slot_details_footer_source, 3);
     footer_buf = text_buf;
     remap_flagged_string_bytes_80051900(footer_buf);
     footer_text = panel->text_buffers[6];

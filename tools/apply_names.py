@@ -22,6 +22,18 @@ SHA-1 gate (tools/build/build_slus.sh); both are the proof of record.
 In --data mode, old must be D_<addr>; the row is appended without a defining function row.
 Source references are rewritten and verified only with --rewrite.
 
+For a reviewed data batch use --batch --data --rewrite --defer-verification
+--from-readers and either --dry-run or --apply. The tab-separated columns are
+symbol, source, function, new_name, evidence and optionally slot_stem.
+The cited function must use the object. A slot_stem instead of a new_name
+derives the table role from the registration argument and its destination.
+The batch records the reader's image scope and retains all placement checks.
+For a reader outside the production link views, region_scope may supply a
+separately verified location. This requires a single reading file, complete
+coverage by agreeing load regions and no conflicting header consumers.
+For deferred batches, --staging-journal may keep staged-unverified events
+with the comparison receipts. This does not redirect verified outcomes.
+
     python3 tools/apply_names.py --reword-evidence SYMBOL --evidence-file FILE [--scope SCOPE] [--dry-run]
 
 replaces the evidence text of exactly one existing row: SYMBOL is its old symbol (func_/D_<addr>), its new
@@ -187,6 +199,8 @@ def main():
     ap.add_argument("--resume-proof", type=Path, help="resume exact receipts only when --resume-context matches all source/build inputs")
     ap.add_argument("--resume-context", type=Path)
     ap.add_argument("--holds-log", type=Path, help="write the explicitly held reference sites as JSON")
+    ap.add_argument("--staging-journal", type=Path,
+                    help="with deferred verification, append staging events to a JSONL proof file in build or work")
     ap.add_argument("--proof-log", type=Path, help="with --batch, write every per-row result as JSONL")
     ap.add_argument("--identity-map", type=Path, help="JSON new name (or proposal symbol) -> {row, symbol}; validate an explicit current C definition when row metadata is stale")
     ap.add_argument("--rename-existing", action="store_true", help="with --batch, accept a new name for an already-named symbol (renames the names.tsv row and rewrites every reference to the old spelling)")
@@ -195,7 +209,11 @@ def main():
     ap.add_argument("--evidence-file", type=Path, help="with --reword-evidence, the new evidence text")
     ap.add_argument("--scope", help="with --reword-evidence, the row's scope cell (an address reused across images)")
     ap.add_argument("tsv", nargs="?"); ap.add_argument("--limit", type=int); ap.add_argument("--only")
-    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--workers", type=int, default=6)
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--apply", action="store_true", help="explicitly stage a deferred batch")
+    ap.add_argument("--from-readers", action="store_true", help="derive data scopes from cited uses in a reviewed TSV")
+    ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--data", action="store_true", help="accept D_<addr> data aliases without a defining function row")
     ap.add_argument("--rewrite", action="store_true", help="with --data, rewrite and verify source references")
     ap.add_argument("--defer-verification", action="store_true", help="with --batch, stage explicitly unverified aliases for independent complete-TU before/after proof and final gates; data also requires --rewrite")
@@ -205,6 +223,11 @@ def main():
     ap.add_argument("--reference-map", type=Path, help="explicit original-symbol reference sites for separately linked overlays")
     ap.add_argument("--restored-uses", type=Path, help="check address spellings restored in the named source files")
     a = ap.parse_args()
+    if a.apply and not (a.batch and a.defer_verification):
+        ap.error("--apply requires --batch --defer-verification")
+    if a.from_readers and not (a.batch and a.data and a.rewrite and a.defer_verification
+                               and (a.apply or a.dry_run) and not a.path_prefix):
+        ap.error("--from-readers requires a deferred data rewrite batch, --dry-run or --apply, and no path prefix")
     if a.reword_evidence or a.evidence_file or a.scope is not None:
         if not (a.reword_evidence and a.evidence_file) or a.tsv or a.batch or a.data or a.comments_only:
             ap.error("--reword-evidence SYMBOL --evidence-file FILE [--scope SCOPE] [--dry-run] takes no proposal table")
@@ -232,6 +255,22 @@ def main():
         ap.error("--rewrite requires --data (function renames always rewrite)")
     if a.defer_verification and not (a.batch and (not a.data or a.rewrite)):
         ap.error("--defer-verification requires --batch (and --rewrite for data)")
+    if a.staging_journal is not None:
+        if not a.defer_verification:
+            ap.error("--staging-journal requires --batch --defer-verification")
+        dest = a.staging_journal.resolve()
+        if (dest.suffix != ".jsonl" or not dest.parent.is_dir()
+                or not any(dest.is_relative_to(ROOT.resolve() / d) for d in ("build", "work"))
+                or dest == Path(a.tsv).resolve() or (a.proof_log and dest == a.proof_log.resolve())):
+            ap.error("choose a separate staging JSONL file in an existing build or work directory")
+        if dest.exists():
+            if not dest.is_file() or dest.stat().st_nlink != 1:
+                ap.error("expected a regular staging journal with a single link")
+            with dest.open() as records:
+                for line in records:
+                    if not line.endswith("\n") or json.loads(line).get("outcome") != "staged-unverified":
+                        ap.error("staging journal contains other records")
+        a.staging_journal = dest
     if a.batch and a.data:
         from apply_names_data import main as data_main
         return data_main(a, sys.modules[__name__])

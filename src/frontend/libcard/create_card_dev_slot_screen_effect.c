@@ -16,7 +16,7 @@ CardSlotScreenEffect *create_card_dev_slot_screen_effect(ObjectNodeHeader *reque
         ((effect = func_8003C714(0, effect, 0x19)) == 0 &&
          (printf_8007C040(D_8040086C, D_80400894, 0x173), exit_8007BEF0(1), 1))) {
         release_devkit_node_handles(&effect->node);
-        D_8040C5DE &= 0x7FFF;
+        card_slot_screen_effect_flags &= 0x7FFF;
         bzero_8007BFE0(work, 0x44);
     }
     set_record_values(work, request, mode);

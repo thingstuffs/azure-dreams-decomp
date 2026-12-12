@@ -4,7 +4,7 @@
 #include "common.h"
 #include "town/map/variant_data.h"
 
-extern u16 *D_800D17D8[];
+extern u16 *town_building_tile_variants[];
 extern TownRectangle D_800D43F0;
 
 #endif

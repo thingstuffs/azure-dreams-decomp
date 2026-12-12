@@ -96,7 +96,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         actor_state_in->action_state_flags &= 0xFFF3;
 
         if (actor_data->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_state_in, update_context_in, map_object, D_801765E0) != 0) {
+            if (begin_ready_actor_directional_action(actor_state_in, update_context_in, map_object, manoeva_ready_action_frames) != 0) {
                 return;
             }
         }
@@ -178,7 +178,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             target_actor = primary_actor_record;
             actor_data->facing = facing_angle;
             if (target_actor->action_id == 0x11) {
-                begin_actor_spell_action(actor_state_in, update_context_in, map_object, D_80176660, manoeva_action_resume_address);
+                begin_actor_spell_action(actor_state_in, update_context_in, map_object, manoeva_spell_direction_frames, manoeva_action_resume_address);
                 return;
             }
 
@@ -189,7 +189,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor_state_in, update_context_in, map_object, D_80176660, manoeva_action_resume_address);
+            begin_actor_spell_action(actor_state_in, update_context_in, map_object, manoeva_spell_direction_frames, manoeva_action_resume_address);
             return;
 
         case 11:

@@ -14,6 +14,6 @@ void initialize_directional_state_sprite(ActorRecord *state, ObjectPosition *unu
     state->action_id = 0x10;
     state->action_phase = 0;
     state->unk_9E = 3;
-    context->frameTable = D_801765E8;
-    select_sprite_entry(context, D_801765E8[((g_game_work.view.camera_rotation.parts.viewAngle + indexSource->facing + 0x100) >> 9) & 7], 0);
+    context->frameTable = manoeva_initial_direction_frames;
+    select_sprite_entry(context, manoeva_initial_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + indexSource->facing + 0x100) >> 9) & 7], 0);
 }

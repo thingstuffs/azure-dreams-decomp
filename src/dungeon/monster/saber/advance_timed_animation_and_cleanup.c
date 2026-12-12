@@ -41,9 +41,9 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
     case 1:
         if (++sequence->action_timer == 4 ||
             (sprite->flags & 0x8000)) {
-            sprite->frameTable = D_80174E1C;
+            sprite->frameTable = saber_timed_action_direction_frames;
             select_sprite_entry(sprite,
-                D_80174E1C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                saber_timed_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             sequence->action_timer = 0;
             sequence->action_phase++;

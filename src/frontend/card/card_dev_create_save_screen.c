@@ -14,7 +14,7 @@
 CardSaveScreenState *card_dev_create_save_screen(ObjectNodeHeader *request) {
     CardSaveScreenState *state;
 
-    state = func_8003C714(0, D_8040C628, 0x1C);
+    state = func_8003C714(0, card_save_screen_initial_data, 0x1C);
     {
         CardSaveOperationBody *body = &state->body;
         card_dev_run_init_hook(body, request);

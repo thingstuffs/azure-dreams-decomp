@@ -6,7 +6,7 @@
 
 /* Returns the indexed entry from D_800D17C8. */
 SpritePartCommand *get_monster_status_type_data(s32 index) {
-    return D_800D17C8[index];
+    return shop_monster_type_sprite_commands[index];
 }
 
 /* Initializes the record, resolves its type data, and runs its setup routine. */

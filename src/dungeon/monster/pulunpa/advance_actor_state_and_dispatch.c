@@ -55,9 +55,9 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
     case 1:
         if (actor->mp != 0) {
             if (body->unk_A4.bytes[3] != 0) {
-                sprite->frameTable = D_80176368;
+                sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
-                sprite->frameTable = D_80176308;
+                sprite->frameTable = pulunpa_default_active_frames;
             }
         } else {
             if (g_dungeon_status.flags & 0x1000) {
@@ -114,9 +114,9 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
             }
 
             if (body->unk_A4.bytes[3] != 0) {
-                sprite->frameTable = D_80176368;
+                sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
-                sprite->frameTable = D_80176308;
+                sprite->frameTable = pulunpa_default_active_frames;
             }
         }
         {

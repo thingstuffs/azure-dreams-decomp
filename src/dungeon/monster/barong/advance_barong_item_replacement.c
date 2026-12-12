@@ -52,9 +52,9 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         actor->flags14 = actor_flags & 0xFF7FFFFF;
         body->action_timer = 0;
         body->action_phase++;
-        (sprite->frameTable) = D_801755BC;
+        (sprite->frameTable) = barong_item_replacement_start_frames;
         select_sprite_entry(sprite,
-            D_801755BC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_item_replacement_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         play_sound_if_enabled(0x51E);
         return;
@@ -136,9 +136,9 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        (sprite->frameTable) = D_801755C4;
+        (sprite->frameTable) = barong_item_replacement_restored_scale_frames;
         select_sprite_entry(sprite,
-            D_801755C4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_item_replacement_restored_scale_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         play_sound_if_enabled(0x509);
         create_randomized_item_object(body, direction_data, sprite, actor);

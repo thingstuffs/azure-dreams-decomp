@@ -4,8 +4,8 @@
 #include "common.h"
 #include "shared/entity.h"
 
-extern ActorActionHandler D_80176380[];
-extern ActorActionHandler D_801763E0[];
-extern u8 D_80176440[9];
+extern ActorActionHandler pulunpa_default_action_handlers[];
+extern ActorActionHandler pulunpa_alternate_action_handlers[];
+extern u8 pulunpa_record_name_message_template[9];
 
 #endif

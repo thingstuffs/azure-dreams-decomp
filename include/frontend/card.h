@@ -629,7 +629,7 @@ extern s32 D_80408CDC[3];
 extern s32 D_80083834[];
 extern s32 D_8008DAB4_2[];
 
-extern u8 D_8040C628[0x1C];
+extern u8 card_save_screen_initial_data[0x1C];
 
 void card_dev_init_slot_entry_tables(CardDevSlotMenu *menu, s32 entry_count);
 

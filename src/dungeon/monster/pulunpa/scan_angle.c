@@ -73,8 +73,8 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
         actor->facing = get_rounded_facing_and_rounding_flag(actor_pos_arg->tile_x,
             actor_pos_arg->tile_y, target_pos->tile_x,
             target_pos->tile_y, &distance);
-        actor_pos_arg->frameTable = D_80176348;
-        select_sprite_entry(actor_pos_arg, D_80176348[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
+        actor_pos_arg->frameTable = pulunpa_target_facing_frames;
+        select_sprite_entry(actor_pos_arg, pulunpa_target_facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7], 0);
         display_actor_message(actor);
         result = 1;

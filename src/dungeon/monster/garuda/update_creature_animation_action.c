@@ -47,7 +47,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         if (sprite_arg->frameTable == garuda_frame_set_2) {
             return;
         }
-        anim_table = D_801748D8;
+        anim_table = garuda_zero_mp_direction_frames;
         sprite_arg->frameTable = anim_table;
         select_sprite_entry(sprite_arg, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + creature->facing) + 0x100) >> 9) & 7], 0);
         return;
@@ -61,7 +61,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             creature->flags1C = (creature->flags1C & (0xFFFBFFFF));
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, D_801748D8) != 0) {
+        if (reset_actor_action_state(actor, context, sprite, garuda_zero_mp_direction_frames) != 0) {
             return;
         }
     }
@@ -96,7 +96,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         creature->flags1C = (creature->flags1C | (0x40000));
         actor->action_state_flags &= 0xFFF7;
         if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, D_80174890) != 0) {
+            if (begin_ready_actor_directional_action(actor, context, sprite, garuda_hp_delta_direction_frames) != 0) {
                 return;
             }
         }

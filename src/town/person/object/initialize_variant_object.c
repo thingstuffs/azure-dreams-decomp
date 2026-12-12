@@ -5,10 +5,10 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/person/object.h"
-extern M2C_UNK D_800D69DC;
-extern M2C_UNK D_800D69E4;
-extern M2C_UNK D_800D6A0C;
-extern M2C_UNK D_800D6A10;
+extern M2C_UNK town_slot_8_variant_animation_tables;
+extern M2C_UNK town_slot_8_variant_descriptor;
+extern M2C_UNK town_slot_8_variant_state_handlers;
+extern M2C_UNK town_slot_8_variant_indexed_handlers;
 
 
 
@@ -16,6 +16,6 @@ extern M2C_UNK D_800D6A10;
 void initialize_variant_object(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *object = body;
 
-    register_object_slot_with_tables(object, 8, &D_800D6A0C, &D_800D6A10, &D_800D69DC, &D_800D69E4);
+    register_object_slot_with_tables(object, 8, &town_slot_8_variant_state_handlers, &town_slot_8_variant_indexed_handlers, &town_slot_8_variant_animation_tables, &town_slot_8_variant_descriptor);
     create_and_invoke_render_object(object, object->variant);
 }

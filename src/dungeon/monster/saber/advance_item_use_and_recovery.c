@@ -183,8 +183,8 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                     item_sprite->color.c.g = 0x80;
                     item_sprite->color.c.r = 0x80;
                     register_node(effect_handle, project_sprite_chain);
-                    animation_id = D_80174E34[0];
-                    item_sprite->frameTable = D_80174E34;
+                    animation_id = saber_item_effect_frames[0];
+                    item_sprite->frameTable = saber_item_effect_frames;
                     select_sprite_entry(item_sprite, animation_id, 0);
                     item_sprite->tpage_abr = 0x20;
                     item_sprite->clut = 0xFF80;

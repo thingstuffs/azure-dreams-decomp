@@ -43,9 +43,9 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_x.v =
                 motion->velocity_y.v =
                 motion->velocity_z.v = 0;
-            sprite->frameTable = D_80176600;
+            sprite->frameTable = manoeva_stopped_action_frames;
             select_sprite_entry(sprite,
-                D_80176600[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                manoeva_stopped_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             create_action_sprite_effect(NODE_HEADER(action));
             action->action_timer = 0;

@@ -17,10 +17,10 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
     case 13:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_80157E54;
+            selected_table = troll_slot_b_form_13_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_80157E24;
+            selected_table = troll_slot_b_form_13_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -31,10 +31,10 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
     case 14:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_80157E5C;
+            selected_table = troll_slot_b_form_14_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_80157E2C;
+            selected_table = troll_slot_b_form_14_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -69,31 +69,31 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
 
     switch (state->carried_item.subtype) {
     case 13:
-        if (display->frameTable != D_80157E54 ||
+        if (display->frameTable != troll_slot_b_form_13_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = D_80157DC4;
+        display->frameTable = troll_slot_b_form_13_wake_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, D_80157DC4[direction_index & 7], 0);
+        select_sprite_entry(display, troll_slot_b_form_13_wake_direction_frames[direction_index & 7], 0);
         return;
     case 14:
-        if (display->frameTable != D_80157E5C ||
+        if (display->frameTable != troll_slot_b_form_14_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = D_80157DCC;
+        display->frameTable = troll_slot_b_form_14_wake_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, D_80157DCC[direction_index & 7], 0);
+        select_sprite_entry(display, troll_slot_b_form_14_wake_direction_frames[direction_index & 7], 0);
         return;
     case 15:
         if (display->frameTable != troll_slot_b_ranged_form_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = D_80157DD4;
+        display->frameTable = troll_slot_b_form_15_wake_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-        select_sprite_entry(display, D_80157DD4[direction_index & 7], 0);
+        select_sprite_entry(display, troll_slot_b_form_15_wake_direction_frames[direction_index & 7], 0);
         return;
     default:
         return;

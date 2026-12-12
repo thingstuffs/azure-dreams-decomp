@@ -10,7 +10,7 @@ struct ShopFirstCallbackObject;
 #include "m2c_compat.h"
 #include "records/Rec_func_800B683C_arg0.h"
 
-extern SpritePartCommand *D_800D17C8[4];
+extern SpritePartCommand *shop_monster_type_sprite_commands[4];
 /* extern */
 
 extern void initialize_positioned_display_templates(void *owner, void *instance_data, void *instance1, s32 x, s32 y_arg, s32 z_arg);

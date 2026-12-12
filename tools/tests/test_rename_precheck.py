@@ -21,6 +21,41 @@ class EvidenceTests(unittest.TestCase):
 
 
 class ImageTests(unittest.TestCase):
+    def test_reader_region_requires_full_coverage_and_agreeing_consumers(self):
+        from name_scope import Image
+        source, other = 'src/town/a.c', 'src/town/b.c'
+        row = dict(id='town/a', container='town', foff=0x110, size=16)
+        peer = dict(id='town/b', container='town', foff=0x210, size=16)
+        address = 0x80016048
+        sweep = object.__new__(P.CalleeSweep)
+        sweep.rows_by_file = {source: [row], other: [peer]}
+        sweep.targets = Mock(return_value=[])
+        images = [Image('a', 'town', 0x100, 0x80, 0x80016000, 'region'),
+                  Image('b', 'town', 0x200, 0x80, 0x80016000, 'region')]
+        sweep.geometry = Geometry(Path('sample'), rows=[row, peer], images=Images(images))
+        self.assertEqual(sweep.reviewed_region(source, address, {source}), {Location('town', 0x148)})
+        with self.assertRaisesRegex(ValueError, 'different region owner'):
+            sweep.reviewed_region(source, address, {source, other})
+        with self.assertRaisesRegex(ValueError, 'unresolved region'):
+            sweep.reviewed_region(source, address + 0x80, {source})
+        sweep.rows_by_file[source].append(peer)
+        with self.assertRaisesRegex(ValueError, 'conflicting reader regions'):
+            sweep.reviewed_region(source, address, {source})
+        sweep.rows_by_file[source].pop()
+        row['size'] = 0x80
+        with self.assertRaisesRegex(ValueError, 'unresolved region'):
+            sweep.reviewed_region(source, address, {source})
+        row['size'] = 16
+        row['source_row'] = peer['id']
+        with self.assertRaisesRegex(ValueError, 'copied region'):
+            sweep.reviewed_region(source, address, {source})
+        del row['source_row']
+        sweep.targets.side_effect = lambda file, addr: [('town/engine', Location('town', 0x300))] if file == other else []
+        with self.assertRaisesRegex(ValueError, 'different production owner'):
+            sweep.reviewed_region(source, address, {source, other})
+        with self.assertRaisesRegex(ValueError, 'outside production views'):
+            sweep.reviewed_region(other, address, {other})
+
     def test_one_virtual_address_resolves_by_placement(self):
         target = 0x800a2000
         sweep = object.__new__(P.CalleeSweep)
@@ -112,6 +147,18 @@ class VisibilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'restored-use rename precheck'):
             P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
                             {self.header: self.header.read_text()}, changes)
+
+    def test_bulk_visibility_agrees_with_independent_checks(self):
+        pairs = [self.pair, ('src/caller.c', 'D_80000200')]
+        for body in ('return 0;', 'return func_800A2000();', 'return D_80000200;',
+                     '\n#ifdef OPTIONAL\nreturn D_80000200;\n#endif\n',
+                     '\n#define READ() func_800A2000()\nreturn READ();'):
+            with self.subTest(body=body):
+                edits = {self.header: '', self.caller: 'int use(void) { ' + body + ' }\n'}
+                separate = {}
+                for pair in pairs:
+                    separate.update(P.check_restored(self.root, edits, explicit=[pair]))
+                self.assertEqual(P.check_restored(self.root, edits, explicit=pairs), separate)
 
     def test_changed_export_with_surviving_block_extern_breaks_preflight(self):
         local = ('static inline int local(void) {\n'

@@ -9,5 +9,5 @@
 
 void init_vivian_pool_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 12, D_800D796C, D_800D7970, D_800D793C, D_800D7944);
+    register_object_slot_with_tables(object, 12, vivian_pool_state_handlers, vivian_pool_indexed_handlers, vivian_pool_animation_tables, vivian_pool_descriptor);
 }

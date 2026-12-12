@@ -71,7 +71,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
 
     index = 2;
     child_callback = D_8002582C;
-    child_data = D_80020148;
+    child_data = tako_minigame_child_resource;
     child_slot = (void **)&parent_state->objects[2];
 create_child:
     object = allocate_flagged_object_node(0x136);

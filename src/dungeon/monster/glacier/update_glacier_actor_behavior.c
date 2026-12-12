@@ -69,7 +69,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     if (stats->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, stats);
         if (sprite->frameTable != glacier_frame_set_2) {
-            u8 *state_table = D_801760E4;
+            u8 *state_table = glacier_zero_mp_direction_frames;
 
             (sprite->frameTable) = state_table;
             select_sprite_entry(sprite,
@@ -88,7 +88,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             stats->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, D_801760E4)) {
+        if (reset_actor_action_state(actor, context, sprite, glacier_zero_mp_direction_frames)) {
             return;
         }
     }
@@ -116,7 +116,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
         actor->action_state_flags &= 0xFFF3;
         if (stats->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, D_801760AC)) {
+            if (begin_ready_actor_directional_action(actor, context, sprite, glacier_ready_action_frames)) {
                 return;
             }
         }
@@ -193,7 +193,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                 player = primary_actor_record;
                 stats->facing = heading;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, D_801760DC, update_glacier_actor_behavior);
+                    begin_actor_spell_action(actor, context, sprite, glacier_spell_direction_frames, update_glacier_actor_behavior);
                     return;
                 }
                 break;
@@ -213,7 +213,7 @@ special_cleanup:
         return;
 
 aaf_cleanup:
-        begin_actor_spell_action(actor, context, sprite, D_801760DC, update_glacier_actor_behavior);
+        begin_actor_spell_action(actor, context, sprite, glacier_spell_direction_frames, update_glacier_actor_behavior);
         return;
 
 ordinary_cleanup:

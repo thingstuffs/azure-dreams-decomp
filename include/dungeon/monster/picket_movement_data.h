@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-extern u8 D_80174F20[];
-extern u8 D_80174F50[];
-extern u16 D_80174FC4[];
-extern u16 D_80174FD4[];
+extern u8 picket_jump_start_frames[];
+extern u8 picket_status_action_frames[];
+extern u16 picket_dash_scale_x_steps[];
+extern u16 picket_dash_scale_y_steps[];
 
 #endif

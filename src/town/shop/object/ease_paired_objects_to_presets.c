@@ -28,7 +28,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
 
     item_index = 0;
     preset_table = shop_display_presets;
-    shade_table = D_800D1630;
+    shade_table = shop_display_shade_presets;
     coord_offset = item_index;
     item_entry = (ObjectNodeHeader **)pair_state;
     do {

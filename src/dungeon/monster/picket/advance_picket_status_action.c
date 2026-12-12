@@ -47,7 +47,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             u8 *anim_table;
             DungeonGlobalStatus *system_state;
 
-            anim_table = D_80174F50;
+            anim_table = picket_status_action_frames;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -73,7 +73,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             {
                 u8 *anim_table;
 
-                anim_table = D_80174F50;
+                anim_table = picket_status_action_frames;
                 (in_sprite->frameTable) = anim_table;
                 select_sprite_entry(in_sprite,
                     anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -176,7 +176,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         {
             u8 *anim_table;
 
-            anim_table = D_80174F50;
+            anim_table = picket_status_action_frames;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

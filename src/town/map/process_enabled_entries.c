@@ -22,7 +22,7 @@ void load_and_apply_town_building_tiles(void) {
     TownBuildingRecord *entry;
     TownBuildingRecord *reloaded_entry;
 
-    Control_CD(6, D_800D1BF4, 0);
+    Control_CD(6, town_building_tiles_cd_parameters, 0);
     slot_index = 0;
     drain_cd_command_queue();
     clear_resident_bitmap_bit(F_funsui_sound);

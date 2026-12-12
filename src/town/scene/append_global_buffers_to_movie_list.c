@@ -4,9 +4,9 @@
 #include "shared/game_work.h"
 
 
-extern MovieListNode D_800D4284;
+extern MovieListNode town_movie_buffer_callback_node;
 /* Append the first town movie callback node. */
 void append_global_buffers_to_movie_list(void)
 {
-    append_list_tail(&town_movie_callback_list, &D_800D4284);
+    append_list_tail(&town_movie_callback_list, &town_movie_buffer_callback_node);
 }

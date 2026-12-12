@@ -81,6 +81,6 @@ extern s32 town_object_default_sprite_commands[];
 extern s32 town_object_alternate_sprite_commands[];
 extern s32 town_object_resource_sprite_commands[];
 
-extern IntVector3 D_80100D28;
+extern IntVector3 town_motion_start_position;
 
 #endif

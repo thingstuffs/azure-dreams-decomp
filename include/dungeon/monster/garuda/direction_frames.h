@@ -3,11 +3,11 @@
 
 #include "common.h"
 
-extern u8 D_80174890[];
-extern u8 D_801748A0[];
-extern u8 D_801748A8[];
-extern u8 D_801748B8[];
-extern u8 D_801748C0[];
-extern u8 D_801748D8[];
+extern u8 garuda_hp_delta_direction_frames[];
+extern u8 garuda_tile_move_start_frames[];
+extern u8 garuda_tile_move_raised_frames[];
+extern u8 garuda_attack_stop_frames[];
+extern u8 garuda_zero_hp_display_frames[];
+extern u8 garuda_zero_mp_direction_frames[];
 
 #endif

@@ -8,8 +8,8 @@
 
 extern s32 town_map_cell_range_groups;
 extern s16 *default_terrain_height_range_groups[];
-extern s16 *D_800D4658[];
-extern s16 *D_800D4660[];
+extern s16 *town_map_13_height_range_groups[];
+extern s16 *town_map_42_height_range_groups[];
 
 /* Functions defined in this translation unit. */
 #include "town/map.h"

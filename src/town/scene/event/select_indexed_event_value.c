@@ -22,7 +22,7 @@ s32 select_indexed_event_value(s32 unused_arg0, s32 unused_arg1, s32 selector)
     }
     if (town_event_state->response_latch == 0) {
         town_event_state->response_latch = 1;
-        return D_80017FD4[town_event_state->selected_entry];
+        return town_first_response_values[town_event_state->selected_entry];
     }
     return town_indexed_event_values[town_event_state->selected_entry];
 }

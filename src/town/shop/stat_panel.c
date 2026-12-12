@@ -79,7 +79,7 @@ s32 get_monster_status_label(ActorRecord *entry) {
     if (runtime_dispatch_state.mode != 1) {
         return select_status_text(entry);
     }
-    return D_800D1790[0];
+    return shop_mode_one_status_labels[0];
 }
 
 /* Builds and displays an entry's formatted text. */

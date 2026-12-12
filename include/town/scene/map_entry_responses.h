@@ -5,9 +5,9 @@
 
 extern u8 D_8001B924[];
 extern u8 D_8001B944[];
-extern s32 D_8001B964[];
-extern s32 D_8001B994[];
-extern u8 D_8001F244[];
-extern u8 D_8001F288[];
+extern s32 scene_pre_dispatch_responses[];
+extern s32 scene_started_dispatch_responses[];
+extern u8 scene_callback_entry_indices[];
+extern u8 scene_callback_coordinate_entries[];
 
 #endif

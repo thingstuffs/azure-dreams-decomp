@@ -45,6 +45,18 @@ class JournalAtomicity(unittest.TestCase):
             finally:
                 self.err = err.getvalue()
 
+    def test_deferred_batch_records_staging_separately(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, names, source, journal, rows, argv = self.setup(td)
+            dest = root / 'build/staged_names.jsonl'
+            dest.parent.mkdir()
+            before = journal.read_bytes()
+            argv += ['--defer-verification', '--apply', '--staging-journal', str(dest)]
+            self.run_main(root, names, rows, argv, None)
+            self.assertEqual(journal.read_bytes(), before)
+            self.assertEqual(json.loads(dest.read_text())['outcome'], 'staged-unverified')
+            self.assertIn('int readable(void)', source.read_text())
+
     def test_failed_verification_leaves_the_journal_untouched(self):
         with tempfile.TemporaryDirectory() as td:
             r, names, source, journal, rows, argv = self.setup(td)

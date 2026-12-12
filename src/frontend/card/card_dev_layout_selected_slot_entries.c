@@ -21,7 +21,7 @@ void card_dev_layout_selected_slot_entries(CardDevMenu10 *window) {
     element->display.block->fields.y = 0x91;
 
     element = window->entries[2];
-    element->display.payload.data = func_80051B50(window->label_text, (s32) &D_804005EC, 1);
+    element->display.payload.data = func_80051B50(window->label_text, (s32) &card_selected_slot_label_source, 1);
     element->display.block->fields.x = 0x160;
     element->display.block->fields.y = 0x91;
 

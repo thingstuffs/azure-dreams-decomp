@@ -22,7 +22,7 @@ extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this ca
 
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"
-extern u8 D_80176670[16];
+extern u8 manoeva_action_23_direction_frames[16];
 
 /* Functions defined in this translation unit. */
 #include "dungeon/monster/manoeva.h"

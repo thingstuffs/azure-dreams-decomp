@@ -64,6 +64,6 @@ void create_linked_object_position(void)
         render_state->color.c.g = 0x80;
         render_state->color.c.r = 0x80;
         render_state->source = &item_effect_descriptor;
-        D_80175D68 = object;
+        beldo_linked_item_effect_object = object;
     }
 }

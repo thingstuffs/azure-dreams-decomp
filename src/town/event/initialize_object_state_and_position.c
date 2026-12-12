@@ -27,8 +27,8 @@ void initialize_object_state_and_position(TownPlayerRecord *object, IntVector3 *
     town_mesh_scale = 0;
     town_event_motion_pair.angle = 0;
     town_event_motion_pair.angle_fraction = 0;
-    D_80100D28.x = start_position->x;
-    position = &D_80100D28.x;
+    town_motion_start_position.x = start_position->x;
+    position = &town_motion_start_position.x;
     position[1] = start_position->y;
     town_saved_motion_pointer = &town_motion_orbit_position;
     position[2] = start_position->z;

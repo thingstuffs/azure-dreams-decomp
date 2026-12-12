@@ -16,8 +16,8 @@ s32 *lookup_entry_with_fallback_level_20(TownObjectSet *entry_id, s32 unused, s3
     if (get_town_state_count() >= 0x14) {
         func_800179A0();
     }
-    entry = apply_entry_position(&D_80018964, &D_80018AD0, entry_id, context);
-    if (resolve_entry_flag(&D_80018964, entry_id, context) != 0) {
+    entry = apply_entry_position(&level_20_fallback_entries, &D_80018AD0, entry_id, context);
+    if (resolve_entry_flag(&level_20_fallback_entries, entry_id, context) != 0) {
         entry = &D_80019BD1;
     }
     return entry;

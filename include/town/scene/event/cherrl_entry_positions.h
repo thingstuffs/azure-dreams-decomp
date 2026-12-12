@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern s32 D_80018DFC;
-extern s8 D_80018EBC[];
+extern s8 scene_event_entries_by_index[];
 
 #endif

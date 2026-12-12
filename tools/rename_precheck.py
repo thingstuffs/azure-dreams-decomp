@@ -99,6 +99,41 @@ class CalleeSweep:
             else:
                 yield name, None
 
+    def reviewed_region(self, source, address, consumers):
+        """A non-production view can identify data only within its own load region.
+
+        Require a single physical reader, no placed copies and one raw location
+        in every region containing any row of that reader. Normalising a copy
+        would hide an alternative binding. Check the other header consumers
+        against both the region ledger and the usual production views.
+        """
+        rows = self.rows_by_file[source]
+        if not rows or any(self.targets(source, address)):
+            raise ValueError('region needs a reader outside production views: ' + source)
+        locations = set()
+        for row in rows:
+            images = self.geometry.images.with_foff(row['container'], row['foff'])
+            base = self.geometry.base_of(row)
+            if not images or row.get('source_row') or not row.get('size') or base is None:
+                raise ValueError('missing or copied region reader: ' + source)
+            for image in images:
+                if (image.delta != base - row['foff'] or not image.has_foff(row['foff'] + row['size'] - 1)
+                        or not image.has_vma(address) or self.geometry.in_placement(image.location(address))):
+                    raise ValueError('unresolved region for reader: ' + source)
+                locations.add(image.location(address))
+        if len(locations) != 1:
+            raise ValueError('conflicting reader regions: ' + source)
+        for file in sorted(consumers):
+            targets = set(self.targets(file, address))
+            if any(location and location not in locations for _, location in targets):
+                raise ValueError('different production owner: ' + file)
+            if not targets:
+                for row in self.rows_by_file[file]:
+                    for image in self.geometry.images.with_foff(row['container'], row['foff']):
+                        if image.has_vma(address) and image.location(address) not in locations:
+                            raise ValueError('different region owner: ' + file)
+        return locations
+
     def disagreements(self, old, address, expected, files):
         """Report differences with an actual loaded owner; preserve unresolved cases."""
         data = old.startswith('D_')
@@ -445,10 +480,25 @@ def check_restored(root, changes, retained=(), explicit=()):
     after = DeclarationVisibility(root, changes)
     explicit = set(explicit)
     issues = {}
-    for pair in sorted(explicit | set(retained)):
-        issue = after.issue(*pair)
-        if issue and (pair in explicit or issue == UNRESOLVED_DECLARATION or before.issue(*pair) != issue):
-            issues[pair] = issue
+    grouped = defaultdict(list)
+    for file, name in sorted(explicit | set(retained)):
+        grouped[file].append(name)
+    for file, names in grouped.items():
+        # A renamed header can remove many declarations from the same TU.
+        # expand uses the identifier only to *add* uncertainty. A certain
+        # expansion for their union is identical for each identifier, so a
+        # miss here is exactly issue()'s early return. If any macro, include
+        # or branch is uncertain, retain the individual checks for all names.
+        if len(names) > 1:
+            pattern = re.compile(r'\b(?:' + '|'.join(map(re.escape, names)) + r')\b')
+            clean, uncertain = after.expand(file, pattern, {}, set())
+            if not uncertain and not pattern.search(clean):
+                continue
+        for name in names:
+            pair = file, name
+            issue = after.issue(*pair)
+            if issue and (pair in explicit or issue == UNRESOLVED_DECLARATION or before.issue(*pair) != issue):
+                issues[pair] = issue
     return issues
 
 

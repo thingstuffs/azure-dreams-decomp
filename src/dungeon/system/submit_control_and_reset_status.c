@@ -5,13 +5,13 @@
 
 /* Submits D_800DF3DC as CD task 6 and invalidates spell_effect_selector_cache. */
 void submit_control_and_reset_status(void) {
-    Control_CD(6, &D_800DF3DC, 0);
+    Control_CD(6, &spell_cache_reset_cd_parameters, 0);
     spell_effect_selector_cache = -1;
 }
 
 /* Passes D_800DF3E4 to Control_CD with selector 6 and a zero final argument. */
 void submit_control_command_six(void) {
-    Control_CD(6, &D_800DF3E4, 0);
+    Control_CD(6, &control_command_six_parameters, 0);
 }
 
 /* Submit the indexed eight-byte entry and finalize the operation. */

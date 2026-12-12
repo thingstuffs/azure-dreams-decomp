@@ -42,8 +42,8 @@ void unlink_node_if_registered(void *block_data);
 #include "town/menu.h"
 
 extern struct CollisionBounds person_default_collision_bounds;
-extern struct CollisionBounds D_800D5040;
-extern struct CollisionBounds D_800D5058;
+extern struct CollisionBounds person_index_one_collision_bounds;
+extern struct CollisionBounds person_fallback_collision_bounds;
 #include "engine/object.h"
 #include "town/person/state_updates.h"
 

@@ -55,11 +55,11 @@ extern TownSceneListRow *devkit_indexed_scene_row_tables[];
 extern s32 devkit_indexed_list_entered_flag;
 extern s32 *devkit_indexed_row_index_lookup_pointer[];
 extern s32 countdown_follow_up_heading_entries[];
-extern s32 D_800D58E0[];
-extern s32 D_800D62BC[];
+extern s32 scene_group_9_initial_entries[];
+extern s32 scene_group_8_initial_entries[];
 extern s32 offset_target_motion_heading_entries[];
 extern s32 offset_town_position_heading_entries[];
-extern s32 D_800D6EFC[];
+extern s32 scene_group_28_initial_entries[];
 extern s32 countdown_handler_heading_entries[];
-extern s32 D_800D77B8[];
+extern s32 scene_group_4_initial_entries[];
 #endif

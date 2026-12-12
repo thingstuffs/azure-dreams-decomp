@@ -12,9 +12,9 @@ void select_response_by_scene_started(s32 value, s32 special_value, s32 code) {
     s32 *active_table;
 
     if (scene_dispatch_started[0] != 0) {
-        active_table = D_8001B994;
+        active_table = scene_started_dispatch_responses;
     } else {
-        active_table = D_8001B964;
+        active_table = scene_pre_dispatch_responses;
     }
     if ((u32)(code - 0x40) < 3U) {
         scene_dispatch_started[0] = 1;

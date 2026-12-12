@@ -33,9 +33,9 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        sprite->frameTable = D_801748B8;
+        sprite->frameTable = garuda_attack_stop_frames;
         select_sprite_entry(sprite,
-            D_801748B8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            garuda_attack_stop_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         body->action_phase++;
         body->action_timer = 0;

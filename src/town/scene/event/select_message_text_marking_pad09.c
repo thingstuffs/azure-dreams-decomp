@@ -6,7 +6,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-extern char D_8001BCB4[];
+extern char dialogue_close_default_script[];
 
 /* Selects a response string and triggers the event for selector 18. */
 char *select_message_text_marking_pad09(s32 unused, s32 passthru_1, s32 selector_id, s32 passthru_3)
@@ -18,7 +18,7 @@ char *select_message_text_marking_pad09(s32 unused, s32 passthru_1, s32 selector
     saved_selector = selector_id;
     switch (case_index) {
     case 7:
-        return D_8001BCB4;
+        return dialogue_close_default_script;
     case 6:
         set_script_flag_bit(F_sbs32_pad09);
         return D_80021484;

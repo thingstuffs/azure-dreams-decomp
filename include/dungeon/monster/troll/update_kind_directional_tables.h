@@ -5,14 +5,14 @@
 #include "shared/game_work.h"
 
 extern void func_801544BC(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
-extern u8 D_80157DC4[8];
-extern u8 D_80157DCC[8];
-extern u8 D_80157DD4[8];
-extern u8 D_80157E24[8];
-extern u8 D_80157E2C[8];
+extern u8 troll_slot_b_form_13_wake_direction_frames[8];
+extern u8 troll_slot_b_form_14_wake_direction_frames[8];
+extern u8 troll_slot_b_form_15_wake_direction_frames[8];
+extern u8 troll_slot_b_form_13_idle_direction_frames[8];
+extern u8 troll_slot_b_form_14_idle_direction_frames[8];
 extern u8 troll_slot_b_ranged_form_idle_direction_frames[8];
-extern u8 D_80157E54[8];
-extern u8 D_80157E5C[8];
+extern u8 troll_slot_b_form_13_dormant_direction_frames[8];
+extern u8 troll_slot_b_form_14_dormant_direction_frames[8];
 extern u8 troll_slot_b_ranged_form_dormant_direction_frames[8];
 
 #include "engine/graphics/select_sprite_entry_api.h"

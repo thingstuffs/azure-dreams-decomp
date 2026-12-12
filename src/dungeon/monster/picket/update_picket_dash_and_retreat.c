@@ -164,8 +164,8 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
 
     case 5:
         {
-            sprite->scale_x = D_80174FC4[state->action_timer];
-            sprite->scale_y = D_80174FD4[state->action_timer];
+            sprite->scale_x = picket_dash_scale_x_steps[state->action_timer];
+            sprite->scale_y = picket_dash_scale_y_steps[state->action_timer];
             if (state->action_timer == 4) {
                 play_sound_if_enabled(0x705);
             }

@@ -7,7 +7,7 @@
 /* Registers the object in scene slot 36 using the four local setup tables. */
 void initialize_scene_slot_36(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 36, D_800D6460, D_800D6464, D_800D6430, D_800D6438);
+    register_object_slot_with_tables(object, 36, town_slots_26_36_state_handlers, town_slots_26_36_indexed_handlers, town_slots_26_36_animation_tables, town_slots_26_36_descriptor);
 }
 
 /*
@@ -15,8 +15,8 @@ void initialize_scene_slot_36(TownObjectRecord *object, ObjectPosition *unused, 
  * clears flag 0x100 in halfword 10.
  */
 void configure_actor_slot_26_and_render_state(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
-    register_object_slot_with_tables(context, 0x1A, D_800D6460, D_800D6464, D_800D6430,
-                  D_800D6438);
+    register_object_slot_with_tables(context, 0x1A, town_slots_26_36_state_handlers, town_slots_26_36_indexed_handlers, town_slots_26_36_animation_tables,
+                  town_slots_26_36_descriptor);
     stateWords->clut = 0x2C0;
     stateWords->flags &= ~0x100;
 }

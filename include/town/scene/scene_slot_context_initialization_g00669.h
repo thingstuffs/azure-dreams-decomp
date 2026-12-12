@@ -6,9 +6,9 @@
 #include "common.h"
 #include "town/person.h"
 
-extern u8 D_800D5EF4[];
-extern u8 D_800D5EFC[];
-extern u8 D_800D5F24[];
-extern u8 D_800D5F28[];
+extern u8 town_slots_41_42_context_animation_tables[];
+extern u8 town_slots_41_42_context_descriptor[];
+extern u8 town_slots_41_42_context_state_handlers[];
+extern u8 town_slots_41_42_context_indexed_handlers[];
 
 #endif

@@ -48,10 +48,10 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
         timer = action->action_timer + 1;
         action->action_timer = timer;
         if (((s16)timer == 4) || (animation->flags & 0x8000)) {
-            animation->frameTable = D_801760CC;
+            animation->frameTable = glacier_attack_direction_frames;
             work = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
             work = ((s32)work >> 9) & 7;
-            work += (u32)D_801760CC;
+            work += (u32)glacier_attack_direction_frames;
             select_sprite_entry(animation,
                 *(u8 *)work,
                 0);

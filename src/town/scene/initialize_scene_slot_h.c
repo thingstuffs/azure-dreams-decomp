@@ -9,5 +9,5 @@
 
 void initialize_scene_slot_27(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 27, D_800D5F98, D_800D5F9C, D_800D5F68, D_800D5F70);
+    register_object_slot_with_tables(object, 27, town_slot_27_state_handlers, town_slot_27_indexed_handlers, town_slot_27_animation_tables, town_slot_27_descriptor);
 }

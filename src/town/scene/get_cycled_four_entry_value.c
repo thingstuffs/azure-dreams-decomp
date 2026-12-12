@@ -11,7 +11,7 @@ typedef struct {
     s32 last;
 } ValueTable;
 
-extern ValueTable D_80016028;
+extern ValueTable scene_cycled_choice_values;
 
 /* Return the selected value from a local copy of the global table. */
 #include "town/scene/milestone_rewards.h"
@@ -19,7 +19,7 @@ extern ValueTable D_80016028;
 s32 get_cycled_four_entry_value(void) {
     ValueTable table;
 
-    table = D_80016028;
+    table = scene_cycled_choice_values;
     return ((s32 *)&table)[read_script_flag_range(F_sbs34_pad16, 2)];
 }
 
