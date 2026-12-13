@@ -9,22 +9,6 @@
 #include "dungeon/monster/cyclone.h"
 #include "slus.h"
 
-typedef struct S_80175060_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x2];
-    s16 unk_08;
-    u8 pad_0A[0x2];
-    s32 unk_0C;
-    u16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x4];
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} S_80175060_1;
-
 /* Creates an object with randomized phase and rotation and copies its initial state. */
 /* Creates a gray effect at the owner's height with randomized rotation and phase, preserving the initial
  * motion origin. */
@@ -35,7 +19,9 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
     s32 rotation_rand;
     s32 biased_phase;
     s32 biased_rotation;
-    S_80175060_1 *part;
+    void *part;
+    RandomizedMotionObjectBody *body;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     ObjectPosition *state;
     u16 height;
@@ -46,24 +32,27 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
         biased_phase = rand();
         phase_rand = biased_phase;
         part = NODE_BODY(object);
+        body = part;
         if (phase_rand < 0) {
             biased_phase = phase_rand + 0xFFF;
         }
         color = 0x606060;
-        part->unk_04 = (s16) (phase_rand - ((biased_phase >> 0xC) << 0xC));
+        body->phase = (s16) (phase_rand - ((biased_phase >> 0xC) << 0xC));
         four = 4;
-        part->unk_08 = (s16) four;
+        body->radius_growth = four;
+        /* The temporary holds the sprite from here on. */
         part = object->sprite;
-        part->unk_0C = color;
-        part->unk_14 = (u16) (part->unk_14 | 0xC);
-        part->unk_10 = (u16) (part->unk_10 | 0x20);
-        select_record_entry_and_value(part, &secondary_sprite, 0);
-        advance_sprite_animation_and_textures(part);
+        object->sprite->color.word = color;
+        sprite = part;
+        sprite->flags |= 0xC;
+        sprite->tpage_abr |= 0x20;
+        select_record_entry_and_value(sprite, &secondary_sprite, 0);
+        advance_sprite_animation_and_textures(sprite);
         biased_rotation = rand();
         rotation_rand = biased_rotation;
-        part->unk_1A = (s16) (rotation_rand % 4096);
-        part->unk_1E = 0x1000;
-        part->unk_1C = 0x1000;
+        sprite->angle_z = (s16) (rotation_rand % 4096);
+        sprite->scale_y = 0x1000;
+        sprite->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
         {
             s32 copy_word_1;

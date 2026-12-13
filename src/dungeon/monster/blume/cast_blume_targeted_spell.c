@@ -88,29 +88,28 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         if (*item_slot != 0) {
             controller->action_state_flags &= 0xFF7F;
             {
+                SpriteFrameState *target_sprite;
                 s32 target_player;
 
                 target_player = use_player;
                 if (target_player != 0) {
-                    SpriteFrameState *item_data;
-
                     target_actor = primary_actor_record;
                     actor_body->target = target_actor;
-                    item_data = NODE_HEADER(target_actor)->sprite;
-                    actor_body->target_tile_x = item_data->tile_x;
-                    actor_body->target_tile_y = item_data->tile_y;
+                    target_sprite = NODE_HEADER(target_actor)->sprite;
+                    actor_body->target_tile_x = target_sprite->tile_x;
+                    actor_body->target_tile_y = target_sprite->tile_y;
                 } else {
                     u8 item_id;
-                    u32 item_data;
+                    u32 item_kind;
 
                     item_id = *item_slot;
-                    item_data = item_action_definitions[item_id].kind;
-                    if (item_data == 2) {
+                    item_kind = item_action_definitions[item_id].kind;
+                    if (item_kind == 2) {
                         target_actor = actor_body->target;
                         if (target_actor != 0) {
-                            item_data = (u32)NODE_HEADER(target_actor)->sprite;
-                            actor_body->target_tile_x = ((SpriteFrameState *)item_data)->tile_x;
-                            actor_body->target_tile_y = ((SpriteFrameState *)item_data)->tile_y;
+                            target_sprite = NODE_HEADER(target_actor)->sprite;
+                            actor_body->target_tile_x = target_sprite->tile_x;
+                            actor_body->target_tile_y = target_sprite->tile_y;
                         }
                     } else {
                         s32 dx;
@@ -220,8 +219,8 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                     sprite->flags |= 0x100;
                     effect_data->sprite_part = blume_spell_effect_commands;
                     sprite->source = &effect_data->sprite_part;
-                    effect_data->accumulated_step = 8;
-                    effect_data->late_countdown = 4;
+                    effect_data->height = 8;
+                    effect_data->width = 4;
                 }
             }
         }

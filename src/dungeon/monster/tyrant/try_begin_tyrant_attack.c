@@ -3,12 +3,15 @@
 #include "dungeon/monster/tyrant/try_begin_tyrant_attack.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect.h"
+#include "dungeon/item.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
 
 /* Checks action eligibility and updates the actor state and directional animation on success. */
 s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
-    s32 target_direction;
+    ActorRecord *target;
     u16 status_flags;
     u16 state_flag;
 
@@ -17,12 +20,12 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
         return -1;
     }
 
-    target_direction = probe_directional_neighbor(actor, sprite->tile_x,
+    target = probe_directional_neighbor(actor, sprite->tile_x,
         sprite->tile_y, actor->facing);
 
     if ((action_state->action_state_flags & 0x8000)
-        ? target_direction == 0
-        : (check_entity_interaction_compatibility(actor, target_direction) << 0x10) == 0) {
+        ? target == 0
+        : (check_entity_interaction_compatibility(actor, target) << 0x10) == 0) {
         return 0;
     }
 
@@ -36,7 +39,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
         }
     }
 
-    if ((u32)(((0 - get_actor_height_difference(target_direction, actor)) + 0x40) & 0xFFFF) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
         return 0;
     }
     if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
@@ -55,7 +58,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     state_flag = action_state->action_state_flags & 0x8000;
     /* BYTES: retail evidence: the test's operands survive (the arm compiled away); reconstructed as a conditional update of a local nothing reads in the retail build - any dead local set reproduces the bytes (decision 45, docs/evidence/r97_decisions.md) */
     if (state_flag) {
-        target_direction = 0;
+        target = 0;
     }
     (sprite->frameTable) = tyrant_direction_frames;
     select_sprite_entry(sprite,

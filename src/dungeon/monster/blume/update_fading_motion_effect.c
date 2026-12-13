@@ -15,20 +15,20 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
     next_value = effect->ticks_left - 1;
     effect->ticks_left = next_value;
     if ((s16)next_value < 8) {
-        effect->late_countdown = effect->late_countdown - 1;
+        effect->width = effect->width - 1;
     }
 
-    if ((s16)effect->late_countdown < 2) {
-        effect->late_countdown = 2;
+    if (effect->width < 2) {
+        effect->width = 2;
     }
 
     if ((s16)effect->ticks_left < 10) {
         next_value = effect->late_step + 1;
-        next_total = effect->accumulated_step + next_value;
+        next_total = effect->height + next_value;
         effect->late_step = next_value;
-        effect->accumulated_step = next_total;
+        effect->height = next_total;
     } else {
-        effect->accumulated_step = effect->accumulated_step + 1;
+        effect->height = effect->height + 1;
     }
 
     if ((s16)effect->ticks_left < 11) {

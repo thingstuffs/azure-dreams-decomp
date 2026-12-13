@@ -13,12 +13,6 @@
 #include "shared/game_work.h"
 
 
-typedef struct T_80170874_S_80DB9000_1 {
-    u8 pad_00[0x4E];
-    s16 unk_4E;
-    u16 unk_50;
-} T_80170874_S_80DB9000_1;
-
 typedef struct T_80170874_S_80DB9000_7 {
     u8 unk_00;
     u8 unk_01;

@@ -3,7 +3,7 @@
 #include "dungeon/effect/mesh.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
-#include "shared/dungeon_moving_views.h"
+#include "dungeon/data.h"
 #include "sdk/libc.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/baloon.h"
@@ -12,41 +12,20 @@
 #define NULL 0
 #endif
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_angled_random_velocity_effect */
-
+/* The installed decay callback scales the source RGB bytes by the remaining life. */
 typedef struct EffectBase {
-    u8 pad0[8];
+    s32 source_color;
+    u8 pad_04[4];
     s32 displayed_color;
-    u8 padC[8];
-    u16 field14;
-    u8 pad16[0x1C];
+    u8 pad_0C[8];
+    u16 angle;
+    u8 pad_16[0x1C];
     s16 life;
     s16 initial_life;
 } EffectBase;
 
-
-
-#include "dungeon/data.h"
-
-typedef struct S_80D659DC_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_80D659DC_0;
-
-
-
-
-
-
-
 /* Spawns an effect offset from the source with randomized velocity biased along the given angle. */
 void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s32 effect_param) {
-    void *allocation_head_address;
-    ObjectNodeHeader **allocation_head;
     ObjectPosition *position_x;
     ObjectPosition *position_y;
     ObjectPosition *velocity_x;
@@ -55,18 +34,13 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
     EffectBase *base;
     ObjectNodeHeader *effect;
 
-    allocation_head_address = &source->next;
-    allocation_head = allocation_head_address;
-    effect = allocate_list_node(0x211,allocation_head);
+    effect = allocate_list_node(0x211, &source->next);
     if (effect != NULL) {
         base = NODE_BODY(effect);
         effect->update_callback = &D_800D707C;
-        effect->position->x.w.i = (u16)
-        ((MovingPosition *)(source->position))->x;
-        effect->position->y.w.i = (u16)
-        ((MovingPosition *)(source->position))->y;
-        effect->position->z.w.i = (s16)
-        (((MovingPosition *)(source->position))->z - 0x58);
+        effect->position->x.w.i = source->position->x.w.i;
+        effect->position->y.w.i = source->position->y.w.i;
+        effect->position->z.w.i = source->position->z.w.i - 0x58;
         direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         position_x = effect->position;
         position_x->x.w.i = (u16)
@@ -93,11 +67,11 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s3
             velocity_y->velocity_y.v =
             (velocity_y->velocity_y.v +
                 (direction_y * 0x1C0000));
-            base->field14 = angle;
+            base->angle = angle;
             base->life = 0xC;
             base->initial_life = 0xC;
             register_node(effect, queue_projected_mesh_points_and_texture_packets);
-            ((S_80D659DC_0 *)effect)->unk_20 = effect_param;
+            base->source_color = effect_param;
             base->displayed_color = effect_param;
         }
     }

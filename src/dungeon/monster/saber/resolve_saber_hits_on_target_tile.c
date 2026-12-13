@@ -22,7 +22,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
     register ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
-    register void *owner_data = NODE_HEADER(head)->sprite;
+    register SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
     ObjectNodeHeader *next_link = head->next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
     u16 height_arg = target_height;
@@ -68,7 +68,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
                             (s16)owner->flags14,
                             (s32)(s16)angle);
                     } else {
-                        resolve_attack_damage_and_effects(owner, (SpriteFrameState *)owner_data,
+                        resolve_attack_damage_and_effects(owner, owner_data,
                             (s16)owner->facing, 1);
                     }
                 }

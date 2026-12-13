@@ -21,9 +21,7 @@ typedef struct MandaraStripMaterial {
 typedef struct MandaraWavyStripBody {
     u8 pad_00[0x96];
     s16 ticks_remaining;
-    u8 pad_98[0x2];
-    u8 state_9A;
-    u8 pad_9B[0x7];
+    u8 pad_98[0xA];
     s16 target_x;
     s16 target_y;
     u16 vertical_motion;
@@ -31,7 +29,12 @@ typedef struct MandaraWavyStripBody {
     u32 color;
 } MandaraWavyStripBody;
 
-
+/* Both 0x312 particle creators clear this byte after setting up the sprite.
+ * retire_finished_sprite_effect needs only the sprite and the node flags. */
+typedef struct MandaraParticleBody {
+    u8 pad_00[0x9A];
+    u8 unk_9A;
+} MandaraParticleBody;
 
 void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor);
 

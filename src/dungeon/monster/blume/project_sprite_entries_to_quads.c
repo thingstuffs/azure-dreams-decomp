@@ -3,14 +3,16 @@
 #include "dungeon/monster/blume/project_sprite_entries_to_quads.h"
 #include "dungeon/monster/garuda.h"
 #include "dungeon/monster/blume.h"
+#include "dungeon/monster/blume/fading_motion.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 
 /*
  * Projects flipped sprite quads with depth and screen checks, dispatches custom drawing entries,
- * and queues packets.
+ * and queues packets. The spell attaches the sprite commands to this same
+ * fading body. The motion callback shrinks its width and increases its height.
  */
-void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s32 screen_y3;
     register s32 view_rot_z;
     register s32 view_rot_x;
@@ -127,32 +129,32 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, Objec
             scratch_page->uv_u_extent = render_data->unk_08.u8.unk_02;
             scratch_page->uv_v_extent = render_data->unk_08.u8.unk_03;
             if ((render_data->unk_00 ^ scratch_page->render_flags) & 1) {
-                flipped_left_x = (0 - ((s32)(0 - sprite_size->unk_4E) / 2)) - scratch_page->sprite_offset_x;
+                flipped_left_x = (0 - ((s32)(0 - effect->width) / 2)) - scratch_page->sprite_offset_x;
                 scratch_page->vertices[2].vx = flipped_left_x;
                 scratch_page->vertices[0].vx = flipped_left_x;
-                right_x = flipped_left_x - sprite_size->unk_4E;
+                right_x = flipped_left_x - effect->width;
             } else {
-                neg_width = 0 - sprite_size->unk_4E;
+                neg_width = 0 - effect->width;
                 left_x = ((s32)(neg_width + (neg_width >> 0x1F)) >> 1) - scratch_page->sprite_offset_x;
                 scratch_page->vertices[2].vx = left_x;
                 scratch_page->vertices[0].vx = left_x;
-                coord_offset = (u16)sprite_size->unk_4E;
+                coord_offset = (u16)effect->width;
                 right_x = left_x + coord_offset;
             }
             scratch_page->vertices[3].vx = right_x;
             scratch_page->vertices[1].vx = right_x;
             if ((render_data->unk_00 ^ scratch_page->render_flags) & 2) {
-                flipped_top_y = sprite_size->unk_50 - scratch_page->sprite_offset_y;
+                flipped_top_y = effect->height - scratch_page->sprite_offset_y;
                 scratch_page->vertices[1].vy = flipped_top_y;
                 scratch_page->vertices[0].vy = flipped_top_y;
-                bottom_y = flipped_top_y - sprite_size->unk_50;
+                bottom_y = flipped_top_y - effect->height;
                 scratch_page->vertices[3].vy = bottom_y;
                 scratch_page->vertices[2].vy = bottom_y;
             } else {
-                top_y = (0 - sprite_size->unk_50) - scratch_page->sprite_offset_y;
+                top_y = (0 - effect->height) - scratch_page->sprite_offset_y;
                 scratch_page->vertices[1].vy = top_y;
                 scratch_page->vertices[0].vy = top_y;
-                coord_offset = sprite_size->unk_50;
+                coord_offset = effect->height;
                 bottom_y = top_y + coord_offset;
                 scratch_page->vertices[3].vy = bottom_y;
                 scratch_page->vertices[2].vy = bottom_y;
@@ -276,7 +278,7 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, Objec
         } else {
             draw_callback = (void *(*)(void *, void *, void *, void *, void *))render_data->unk_08.void_ptr;
             if (draw_callback != NULL) {
-                packet = draw_callback(sprite_size, position, sprite, render_data, packet);
+                packet = draw_callback(effect, position, sprite, render_data, packet);
             }
         }
         if ((s8)render_data->unk_00 < 0) {

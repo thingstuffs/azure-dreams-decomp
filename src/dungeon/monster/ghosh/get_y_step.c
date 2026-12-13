@@ -32,8 +32,6 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s
 #include "dungeon/actor/state.h"
 s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);          /* extern */
 
-extern u16 reference_tile_position_alias;
-
 
 /* Returns the unsigned byte at the supplied byte offset in dir_step_y. */
 static __inline__ u8 get_y_step(s16 byte_offset) {
@@ -58,17 +56,16 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
     s16 actor_distance;
     u16 tile_x_or_offset;
     u8 *x_offset_ptr;
+    s32 player_side;
     s32 move_value;
-    /* Also carries the neighboring actor address in the target branches. */
-    unsigned long initialized_bit;
+    ActorRecord *blocker;
     s32 actor_flags;
     s32 direction_offset;
     s32 result;
     s8 tile_index;
     s32 state_flags;
     SpriteFrameState *target_position;
-    void *x_offset;
-    u8 * active_actor;
+    void *active_actor;
     s32 path_status;
     s32 tile_y;
     s32 first_tile_y;
@@ -96,7 +93,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             return;
         }
         active_actor = g_dungeon_status.active_actor;
-        if ((void *)active_actor == actor) {
+        if (active_actor == actor) {
             path_status = 0xC008;
             actor->action_flags = path_status;
             return;
@@ -108,10 +105,10 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
         actor_flags = actor->flags1C;
         if (actor_flags & 0x410) {
             if (actor_flags & 0x400) {
-                initialized_bit = (unsigned long)(find_adjacent_actor(actor, position->tile_x, position->tile_y));
-                if ((void *)initialized_bit != NULL) {
+                blocker = find_adjacent_actor(actor, position->tile_x, position->tile_y);
+                if (blocker != NULL) {
                     source_x = position->tile_x;
-                    target_position = NODE_HEADER((ActorRecord *)initialized_bit)->sprite;
+                    target_position = NODE_HEADER(blocker)->sprite;
                     source_y = position->tile_y;
                     dest_x = target_position->tile_x;
                     dest_y = target_position->tile_y;
@@ -122,16 +119,16 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                 }
                 move_value = actor->flags14;
                 if (move_value >= 0) {
-                    initialized_bit = 0x80000000;
-                    move_value |= initialized_bit;
+                    actor_flags = 0x80000000;
+                    move_value |= actor_flags;
                     actor->flags14 = move_value;
                     result = generate_random_value();
                     actor->facing += (result & 7) << 9;
                 }
             } else {
-                x_offset = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
+                blocker = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
                     actor->facing);
-                if (x_offset != NULL) {
+                if (blocker != NULL) {
                     actor->movement_queue_state &= 0x7F;
                     return;
                 }
@@ -142,10 +139,10 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                     direction_offset = ((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) * 2;
                     world_x = reference_tile_object.tile_x;
                     world_y = reference_tile_object.tile_y;
-                    x_offset = (void *)((u16)dir_step_x[direction_offset >> 1]);
+                    source_x = (u16)dir_step_x[direction_offset >> 1];
                     y_offset = ((u16)dir_step_y[direction_offset >> 1]);
                     current_x = position->tile_x;
-                    target_x = world_x + ((s32)x_offset);
+                    target_x = world_x + source_x;
                     target_y = world_y + y_offset;
                     if ((current_x != (target_x & 0xFFFF)) || (position->tile_y != (target_y & 0xFFFF))) {
                         target_angle = get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, (s16) target_x,
@@ -177,11 +174,11 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             tile_index = position->room_index;
             if ((tile_index < 0) || !(dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM)) {
                 if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                    initialized_bit = (unsigned long)(probe_directional_neighbor(actor, position->tile_x, position->tile_y,
-                        actor->facing));
-                    if (((void *)initialized_bit == NULL)
-                        || !(((ActorRecord *)initialized_bit)->flags1C & ACTOR_PLAYER_SIDE)
-                        || (get_actor_height_difference((void *)initialized_bit, actor) >= 0x81)
+                    blocker = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
+                        actor->facing);
+                    if ((blocker == NULL)
+                        || !(blocker->flags1C & ACTOR_PLAYER_SIDE)
+                        || (get_actor_height_difference(blocker, actor) >= 0x81)
                         || ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF,
                         position->tile_x, position->tile_y,
                         (s16)(actor->ground_height - 0x20)) << 0x10) == 0)) {
@@ -241,12 +238,12 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                 actor->path_y[actor->movement_queue_state & 0x7F] =
                     (u8) position->tile_y;
                 next_path_index = actor->movement_queue_state + 1;
-                x_offset_ptr = (u8 *)(actor->flags1C & ACTOR_PLAYER_SIDE);
+                player_side = actor->flags1C & ACTOR_PLAYER_SIDE;
                 actor->movement_queue_state = next_path_index;
                 tile_x_or_offset = position->tile_x;
                 first_tile_y = position->tile_y;
                 old_tile_mask = 0x3000;
-                if ((s32)x_offset_ptr) {
+                if (player_side) {
                     old_tile_mask = 0x300;
                 }
                 update_map_cell_flags_with_item_limit(tile_x_or_offset, first_tile_y, old_tile_mask);

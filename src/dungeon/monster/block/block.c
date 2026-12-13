@@ -534,12 +534,12 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
     s16 detour_check;
     s32 actor_flags;
     s32 trial_angle;
-    long current_angle;   /* Also carries the blocker lookup results. */
+    s32 facing_or_flags;
     u16 turn_flags;
     s16 turn_index;
     s16 *turn_table;
     s32 step_offset;
-    EntityRec *blocker;
+    ActorRecord *blocker;
 
     if ((dungeon_flags & 0x4000) || (s8)actor_data->movement_queue_state >= 0) {
         if (actor_data->ai_mode >= 2 ||
@@ -560,8 +560,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
     actor_flags = actor_data->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
-            blocker = (EntityRec *)current_angle;
+            blocker = find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
             if (blocker != 0) {
                 SpriteFrameState *blocker_owner = NODE_HEADER(blocker)->sprite;
                 s16 target_angle = (s16)get_rounded_facing_and_rounding_flag(
@@ -631,8 +630,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
         select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
-        blocker = (EntityRec *)current_angle;
+        blocker = probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)get_actor_height_difference(blocker, actor_data) < 0x81) {
@@ -675,11 +673,11 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
 
     for (; turn_index < 8; turn_index++) {
         turn_flags = move_data->action_state_flags;
-        current_angle = actor_data->facing;
+        facing_or_flags = actor_data->facing;
         if (turn_flags & 2) {
-            trial_angle = current_angle - turn_table[turn_index];
+            trial_angle = facing_or_flags - turn_table[turn_index];
         } else {
-            trial_angle = current_angle + turn_table[turn_index];
+            trial_angle = facing_or_flags + turn_table[turn_index];
         }
 
         if (check_movement_clearance_and_height(trial_angle, position_data, actor_data, 0x20) > 0) {
@@ -737,8 +735,11 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
     }
 
     if (turn_index >= 8) {
-        actor_data->movement_queue_state &= 0x7F;
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        s32 progress = actor_data->movement_queue_state;
+        progress &= 0x7F;
+        actor_data->movement_queue_state = progress;
+        facing_or_flags = actor_data->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->action_flags = facing_or_flags;
         update_actor_status_and_mp(actor_data);
         return;
     }

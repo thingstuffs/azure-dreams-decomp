@@ -18,8 +18,8 @@ typedef struct BlumeFadingMotionBody {
     u8 pad_2E[0x6];
     SpritePartTexture sprite_part;
     u8 pad_40[0xE];
-    u16 late_countdown;
-    u16 accumulated_step;
+    s16 width;
+    u16 height;
 } BlumeFadingMotionBody;
 
 #endif

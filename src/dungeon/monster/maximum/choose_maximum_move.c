@@ -49,7 +49,8 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
     s32 dx;
     s32 dy;
     u32 table_offset;
-    void *angle;
+    ActorRecord *blocker;
+    s32 facing_or_flags;
     DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
     u16 *angle_context;
     u16 *follow_context;
@@ -77,10 +78,10 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
     flags = actor_arg->flags1C;
     if (flags & 0x410) {
         if (flags & 0x400) {
-            angle = find_adjacent_actor(actor_arg, position_arg->tile_x,
+            blocker = find_adjacent_actor(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y);
-            if (angle != 0) {
-                SpriteFrameState *other = ((ObjectNodeHeader *)angle - 1)->sprite;
+            if (blocker != 0) {
+                SpriteFrameState *other = NODE_HEADER(blocker)->sprite;
 
                 actor_arg->facing = get_rounded_facing_and_rounding_flag(
                     position_arg->tile_x, position_arg->tile_y,
@@ -102,10 +103,10 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                 }
             }
         } else {
-            angle = probe_directional_neighbor(actor_arg, position_arg->tile_x,
+            blocker = probe_directional_neighbor(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y,
                                   actor_arg->facing);
-            if (angle != 0) {
+            if (blocker != 0) {
                 actor_arg->movement_queue_state &= 0x7F;
                 return;
             }
@@ -173,10 +174,10 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
         }
 
         if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
-            angle = probe_directional_neighbor(actor_arg, position_arg->tile_x,
+            blocker = probe_directional_neighbor(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y, actor_arg->facing);
-            if ((angle != 0) && (((ActorRecord *)angle)->flags1C & ACTOR_PLAYER_SIDE) &&
-                (get_actor_height_difference(angle, actor_arg) < 0x81) &&
+            if ((blocker != 0) && (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
+                (get_actor_height_difference(blocker, actor_arg) < 0x81) &&
                 ((s16)check_diagonal_side_height(
                      (actor_arg->facing >> 9) & 0xFFFF,
                      position_arg->tile_x, position_arg->tile_y,
@@ -250,11 +251,11 @@ loop_setup:
     for (; turn_index < 8; turn_index++) {
         {
 
-            angle = (void *)(actor_arg->facing);
+            facing_or_flags = actor_arg->facing;
             if (move_state->action_state_flags & 2) {
-                next_angle = ((s32)angle) - turn_table[turn_index];
+                next_angle = facing_or_flags - turn_table[turn_index];
             } else {
-                next_angle = ((s32)angle) + turn_table[turn_index];
+                next_angle = facing_or_flags + turn_table[turn_index];
             }
         }
 
@@ -317,8 +318,11 @@ loop_setup:
     }
 
     if (turn_index >= 8) {
-        actor_arg->movement_queue_state &= 0x7F;
-        actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        s32 progress = actor_arg->movement_queue_state;
+        progress &= 0x7F;
+        actor_arg->movement_queue_state = progress;
+        facing_or_flags = actor_arg->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_arg->action_flags = facing_or_flags;
         update_actor_status_and_mp(actor_arg);
         return;
     }

@@ -19,18 +19,6 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 #include "dungeon.h"
-
-
-
-
-typedef struct S_80170F6C_4 {
-    ObjectNodeHeader node;
-    u8 pad_20[0x9A];
-    u8 unk_BA;
-} S_80170F6C_4;   /* object in update_mandara_behavior */
-
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/actor/callback.h"
@@ -168,7 +156,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             case 2:
             {
                 s32 scale;
-                S_80170F6C_4 *object;
+                ObjectNodeHeader *object;
+                MandaraParticleBody *particle;
                 SpriteFrameState *part;
                 ObjectPosition *payload;
                 u32 color;
@@ -186,16 +175,16 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 aux_entity->velocity_y.v = aux_entity->velocity_y.v +
                     (aux_entity->velocity_y.v * scale >> 9);
 
-                object = (S_80170F6C_4 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+                object = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (object != 0) {
-                    register_node(&object->node, project_sprite_chain);
-                    payload = object->node.position;
-                    object->node.update_callback = retire_finished_sprite_effect;
-                    part = object->node.sprite;
+                    register_node(object, project_sprite_chain);
+                    payload = object->position;
+                    object->update_callback = retire_finished_sprite_effect;
+                    part = object->sprite;
                     payload->x.v = aux_entity->x.v;
-                    payload = object->node.position;
+                    payload = object->position;
                     payload->y.v = aux_entity->y.v;
-                    payload = object->node.position;
+                    payload = object->position;
                     payload_word = ((u32)aux_entity->z.v);
                     color = 0x00800000;
                     payload->z.v = payload_word;
@@ -210,7 +199,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     part->frame_ticks = 0;
                     part->color.word = color;
                     part->source = texture_word;
-                    object->unk_BA = 0;
+                    particle = NODE_BODY(object);
+                    particle->unk_9A = 0;
                 }
 
                 {

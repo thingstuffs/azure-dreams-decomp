@@ -33,11 +33,11 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
     ObjectPosition *copy;
     s32 outer_index;
     s32 saved_kind;
-    s32 saved_copy_value;
+    s32 height_or_entry;
     s16 saved_tile_y;
     u16 saved_tile_x;
     ActorRecord *object;
-    void *outer;
+    ActorRecord *slot_base;
     ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
@@ -51,7 +51,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
     saved_tile_x = tile_x;
     allocation_pool = &scene_object_list_anchor.next;
 
-    saved_copy_value = copy_value;
+    height_or_entry = copy_value;
     saved_tile_y = tile_y;
     allocated = allocate_list_node(allocation_size, allocation_pool);
     kind_copy = saved_kind;
@@ -74,7 +74,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
             part_callback = univern_direction_frames;
             copy = root->position;
-            copy->z.w.i = saved_copy_value;
+            copy->z.w.i = height_or_entry;
             stable_object = object;
             part = root->sprite;
             part->frameTable = part_callback;
@@ -113,7 +113,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
         initialize_actor_sprite_and_animation(root, copy, part,(s16)((s16)kind_copy));
 
-        outer = stable_object;
+        slot_base = stable_object;
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
@@ -126,9 +126,8 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
         do {
 
-            saved_copy_value = (s32)allocate_list_node(0x112, &scene_object_list_anchor.next);
-            allocated = (void *)saved_copy_value;
-            ((ActorRecord *)outer)->unk_A4.address = allocated;
+            allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            slot_base->unk_A4.address = allocated;
             if (allocated != 0) {
                 s32 item_index;
                 register ActorRecord *outer_base;
@@ -138,14 +137,13 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                 saved_kind = (s32)NODE_BODY(allocated);
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
-                outer_base = outer;
+                outer_base = slot_base;
                 table = univern_frame_set;
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
                     s32 direction_index;
                     s32 part_value;
-                    s32 call_zero;
                     ObjectNodeHeader *outer_child;
 
                     block = (BlockSpriteBody *)saved_kind;
@@ -156,13 +154,13 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
                     outer_child = outer_base->unk_A4.address;
-                    call_zero = 0;
+                    height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     (*(void **)((u8 *)item + 0x2C)) = table;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
-                        *(u8 *)((R17_8017089C_uptr)direction_index + (R17_8017089C_uptr)table), call_zero);
+                        *(u8 *)((R17_8017089C_uptr)direction_index + (R17_8017089C_uptr)table), height_or_entry);
                     item_index++;
                     block->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
@@ -170,7 +168,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     block->owner_flags = &root->flags;
                 } while (more_items);
             }
-            outer = (u8 *)outer + 4;
+            slot_base = (ActorRecord *)((u8 *)slot_base + 4);
             {
                 s32 child_count;
 
@@ -693,7 +691,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
     s16 detour_check;
     s32 actor_flags;
     s32 trial_angle;
-    s32 current_angle;   /* also receives the blocker lookups below: retail keeps them in one register */
+    s32 facing_or_flags;
     u16 turn_flags;
     s16 turn_index;
     s16 *turn_table;
@@ -719,8 +717,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
     actor_flags = actor_data->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (s32)find_adjacent_actor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y));
-            blocker = (ActorRecord *)current_angle;
+            blocker = find_adjacent_actor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y));
             if (blocker != 0) {
                 SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
                 s16 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)(blocker_sprite->tile_x),(s16)(blocker_sprite->tile_y),
@@ -785,8 +782,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (s32)probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
-        blocker = (ActorRecord *)current_angle;
+        blocker = probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
@@ -822,11 +818,11 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
 
     do {
         turn_flags = move_data->action_state_flags;
-        current_angle = actor_data->facing;
+        facing_or_flags = actor_data->facing;
         if (turn_flags & 2) {
-            trial_angle = current_angle - turn_table[turn_index];
+            trial_angle = facing_or_flags - turn_table[turn_index];
         } else {
-            trial_angle = current_angle + turn_table[turn_index];
+            trial_angle = facing_or_flags + turn_table[turn_index];
         }
 
         if (((s16)check_directional_move_and_terrain((s16)(trial_angle), position_data, actor_data, 0x20)) > 0) {
@@ -881,8 +877,11 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
     } while (1);
 
     if (turn_index >= 8) {
-        actor_data->movement_queue_state &= 0x7F;
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        s32 progress = actor_data->movement_queue_state;
+        progress &= 0x7F;
+        actor_data->movement_queue_state = progress;
+        facing_or_flags = actor_data->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->action_flags = facing_or_flags;
         update_actor_status_and_mp(actor_data);
         return;
     }

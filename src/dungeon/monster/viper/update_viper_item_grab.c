@@ -10,6 +10,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "dungeon/actor/status.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/monster/viper/effect.h"
@@ -25,9 +26,6 @@
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern ObjectNodeHeader *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-
-struct SpriteFrameState;
-extern void spend_actor_mp(ActorRecord *, s32);
 
 /* Moves the entity forward, then returns it to its saved position and restores its callback. */
 void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *effect, ActorRecord *actor)

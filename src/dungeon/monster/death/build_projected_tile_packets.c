@@ -221,7 +221,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent_arg, regi
     register s32 offset_x = offset_x_arg;
     register s32 offset_y = offset_y_arg;
     register s32 offset_z = offset_z_arg;
-    S_80BC172C_1 *effect_data;
+    FadeEffect *effect_data;
     ObjectNodeHeader *effect;
     u16 parent_x;
 
@@ -242,12 +242,12 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent_arg, regi
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) << 7);
         effect_data = NODE_BODY(effect);
         effect->position->velocity_z.v = (((rand() & 0x7FFF) - 0x4000) << 7);
-        effect_data->unk_14 = effect_param;
-        effect_data->unk_32 = 5;
-        effect_data->unk_34 = 5;
+        effect_data->angle = effect_param;
+        effect_data->remaining = 5;
+        effect_data->total = 5;
         register_node(effect, build_projected_tile_packets);
-        ((S_80BC172C_0 *)effect)->unk_20 = state_value;
-        effect_data->unk_08 = state_value;
+        effect_data->base_color.word = state_value;
+        effect_data->output = state_value;
     }
 }
 

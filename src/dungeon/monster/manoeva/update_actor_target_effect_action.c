@@ -15,6 +15,7 @@
 #include "dungeon/item/message/text.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
+#include "dungeon/actor/state.h"
 #include "dungeon/effect/screen.h"
 
 
@@ -33,7 +34,6 @@ void unlink_entity_node();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
-void update_actor_status_and_mp();
 
 /* Updates target selection, effect creation, and the sprite fade-out sequence. */
 /* Selects an actor or item on the tile ahead, creates Manoeva's replacement, then fades the old sprite and

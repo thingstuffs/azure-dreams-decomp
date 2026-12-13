@@ -161,7 +161,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high = (u16) (primary_actor_record->unk_A4.halves.high - 1);
+        primary_actor_record->unk_A4.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         action->unk_8C.handler = &update_actor_animation_and_dispatch;

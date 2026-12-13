@@ -29,7 +29,7 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
     s16 detour_test;
     s32 actor_flags;
     s32 trial_angle;
-    s32 current_angle;   /* also receives the blocker lookups below: retail keeps them in one register */
+    s32 facing_or_flags;
     u16 turn_flags;
     s16 turn_index;
     s16 *turn_table;
@@ -55,9 +55,8 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
     actor_flags = actor_arg->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (s32)func_8009F09C(actor_arg, position_arg->tile_x,
+            blocker = func_8009F09C(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y);
-            blocker = (ActorRecord *)current_angle;
             if (blocker != 0) {
                 SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
                 s16 target_angle = func_8009F608(
@@ -129,10 +128,9 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
         find_active_rect_containing_point(position_arg, move_state_arg->route_room, actor_arg,
                       &move_state_arg->action_state_flags);
     } else if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (s32)func_8009F2E0(actor_arg, position_arg->tile_x,
+        blocker = func_8009F2E0(actor_arg, position_arg->tile_x,
                               position_arg->tile_y,
                               actor_arg->facing);
-        blocker = (ActorRecord *)current_angle;
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)func_8009EF24(blocker, actor_arg) < 0x81) {
@@ -174,11 +172,11 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
 
     while (++turn_index < 8) {
         turn_flags = move_state_arg->action_state_flags;
-        current_angle = actor_arg->facing;
+        facing_or_flags = actor_arg->facing;
         if (turn_flags & 2) {
-            trial_angle = current_angle - beldo_turn_angle_steps[turn_index];
+            trial_angle = facing_or_flags - beldo_turn_angle_steps[turn_index];
         } else {
-            trial_angle = current_angle + beldo_turn_angle_steps[turn_index];
+            trial_angle = facing_or_flags + beldo_turn_angle_steps[turn_index];
         }
 
         if (func_800996B0(trial_angle, position_arg, actor_arg, 0x20) > 0) {
@@ -228,8 +226,11 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
     }
 
     if (turn_index >= 8) {
-        actor_arg->movement_queue_state &= 0x7F;
-        actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        s32 progress = actor_arg->movement_queue_state;
+        progress &= 0x7F;
+        actor_arg->movement_queue_state = progress;
+        facing_or_flags = actor_arg->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_arg->action_flags = facing_or_flags;
         func_800A86C4(actor_arg);
         return;
     }

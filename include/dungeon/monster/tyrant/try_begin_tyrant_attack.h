@@ -12,9 +12,6 @@
 
 #include "engine/graphics/select_sprite_entry_api.h"
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-extern s32 get_actor_height_difference(s32, void *);
-extern s32 probe_directional_neighbor(void *, u8, u8, s16); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern s32 check_entity_interaction_compatibility(void *, s32);
 extern u8 tyrant_direction_frames[];
 s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

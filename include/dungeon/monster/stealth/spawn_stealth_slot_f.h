@@ -18,7 +18,7 @@ typedef s32 M2C_UNK;
 
    /* part_b in func_8016A854 */
 
-extern void func_8016AA8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
+extern void func_8016AA8C(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 extern u8 stealth_slot_f_direction_frames[];
 extern u8 stealth_slot_f_sleep_direction_frames[];
 extern void func_8016AF74(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);

@@ -6,32 +6,20 @@
 #include "dungeon/monster/golem.h"
 #include "sdk/libc.h"
 
-   /* context in draw_randomized_shaded_polylines */
+#include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 
+/* A three-point shaded polyline occupies eight words. The renderer sets
+ * the length byte separately before updating the low 24 bits of the tag. */
 typedef struct S_80175A90_2 {
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 unk_07;
-    u16 unk_08;
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u16 unk_12;
-    u8 unk_14;
-    u8 unk_15;
-    u8 unk_16;
-    u8 pad_17[0x1];
-    u16 unk_18;
-    u16 unk_1A;
-    u32 unk_1C;
-} S_80175A90_2;   /* prim in draw_randomized_shaded_polylines */
-
-#include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 r1, g1, b1, pad_0F;
+    u16 x1, y1;
+    u8 r2, g2, b2, pad_17;
+    u16 x2, y2;
+    u32 terminator;
+} S_80175A90_2;
 
 /*
  * Projects six jittered red three-point lines plus a center line between two positions, and queues
@@ -56,12 +44,12 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         s32 offset;
 
         prim = context->packetCursor;
-        context->packetCursor = (u8 *)prim + 0x20;
+        context->packetCursor = prim + 1;
 
-        prim->unk_07 = 0x58;
+        prim->code = 0x58;
         prim->unk_00.at03.v = 7;
-        prim->unk_1C = 0x55555555;
-        prim->unk_07 |= 2;
+        prim->terminator = 0x55555555;
+        prim->code |= 2;
 
         scratch->vertices[0].vx = start_pos->x.w.i;
         scratch->vertices[0].vy = start_pos->y.w.i;
@@ -114,27 +102,27 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
             break;
         }
 
-        prim->unk_05 = 0x40;
-        prim->unk_06 = 0x40;
-        prim->unk_0C = 0x40;
-        prim->unk_15 = 0x40;
-        prim->unk_16 = 0x40;
-        prim->unk_04 = endpoint_red;
-        prim->unk_0D = 0;
-        prim->unk_0E = 0;
-        prim->unk_14 = endpoint_red;
+        prim->g0 = 0x40;
+        prim->b0 = 0x40;
+        prim->r1 = 0x40;
+        prim->g2 = 0x40;
+        prim->b2 = 0x40;
+        prim->r0 = endpoint_red;
+        prim->g1 = 0;
+        prim->b1 = 0;
+        prim->r2 = endpoint_red;
 
         scratch->ot_index = func_80065530(
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
             &scratch->screen[0].x, &scratch->screen[1].x, &scratch->screen[2].x,
             &scratch->depth_cue, &scratch->gte_flag);
 
-        prim->unk_08 = scratch->screen[0].x;
-        prim->unk_0A = scratch->screen[0].y;
-        prim->unk_10 = scratch->screen[1].x;
-        prim->unk_12 = scratch->screen[1].y;
-        prim->unk_18 = scratch->screen[2].x;
-        prim->unk_1A = scratch->screen[2].y;
+        prim->x0 = scratch->screen[0].x;
+        prim->y0 = scratch->screen[0].y;
+        prim->x1 = scratch->screen[1].x;
+        prim->y1 = scratch->screen[1].y;
+        prim->x2 = scratch->screen[2].x;
+        prim->y2 = scratch->screen[2].y;
 
         {
             u32 depth = scratch->ot_index;

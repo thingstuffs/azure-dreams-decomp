@@ -99,6 +99,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
             if (effect != NULL) {
                 effect_data->remaining = 0x19;
                 effect_data->initial_count = 0x19;
+                /* This address holds damp_and_fade_effect_sprite in the Noise overlay. */
                 effect->update_callback = &project_sprite_entries_to_quads;
                 effect_data->anchor = motion;
                 effect_data->facing = actor->facing;

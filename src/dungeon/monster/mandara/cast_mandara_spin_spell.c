@@ -50,6 +50,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
     ActorRecord *rotating_object;
     ObjectPosition *particle_pos;
     ObjectNodeHeader *effect_alloc;
+    void *effect_body;
     MandaraWavyStripBody *effect_data;
     u8 *direction_table;
     SpriteFrameState *tile;
@@ -105,7 +106,8 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         }
         register_node(effect_alloc, draw_layered_wavy_object_strips);
         effect_alloc->update_callback = fade_out_timed_effect;
-        effect_data = NODE_BODY(effect_alloc);
+        effect_body = NODE_BODY(effect_alloc);
+        effect_data = effect_body;
         effect_data->target_x = (sprite->tile_x << 6) + 0x20;
         effect_data->target_y = (sprite->tile_y << 6) + 0x20;
         {
@@ -129,8 +131,10 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 (rotating_object->facing + 0x200) & 0x3FFF;
             effect_alloc = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect_alloc != 0) {
+                MandaraParticleBody *particle;
+
                 register_node(effect_alloc, project_sprite_chain);
-                effect_data = NODE_BODY(effect_alloc);
+                effect_body = NODE_BODY(effect_alloc);
                 tile = effect_alloc->sprite;
                 effect_alloc->update_callback = retire_finished_sprite_effect;
 
@@ -168,7 +172,8 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                     tile->color.word = 0x00208020;
                     tile->source = texture_word;
                 }
-                effect_data->state_9A = 0;
+                particle = effect_body;
+                particle->unk_9A = 0;
             }
         }
         ticks_left = (u16)effect->action_timer - 1;

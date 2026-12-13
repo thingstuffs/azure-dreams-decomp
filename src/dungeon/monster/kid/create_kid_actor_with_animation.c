@@ -19,11 +19,11 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
     ObjectPosition *copy;
     s32 outer_index;
     s32 saved_kind;
-    s32 saved_copy_value;
+    s32 height_or_entry;
     s16 saved_part_y;
     u16 saved_part_byte_24;
     ActorRecord *object;
-    void *outer;
+    ActorRecord *slot_base;
     ActorRecord *stable_object;
     s32 kind_copy;
     SpriteFrameState *part;
@@ -36,7 +36,7 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
     allocation_size = 0x112;
     saved_part_byte_24 = part_x;
     list_head = &scene_object_list_anchor.next;
-    saved_copy_value = copy_value;
+    height_or_entry = copy_value;
     saved_part_y = part_y;
     allocated = allocate_list_node(allocation_size, list_head);
     kind_copy = saved_kind;
@@ -60,7 +60,7 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
 
             part_callback = kid_direction_frames;
             copy = root->position;
-            copy->z.w.i = saved_copy_value;
+            copy->z.w.i = height_or_entry;
             stable_object = object;
             part = root->sprite;
             part->frameTable = part_callback;
@@ -99,7 +99,7 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
 
         initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
 
-        outer = stable_object;
+        slot_base = stable_object;
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
@@ -112,9 +112,8 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
 
         do {
 
-            saved_copy_value = (s32)allocate_list_node(0x112, &scene_object_list_anchor.next);
-            allocated = (void *)saved_copy_value;
-            ((ActorRecord *)outer)->unk_A4.address = allocated;
+            allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            slot_base->unk_A4.address = allocated;
             if (allocated != 0) {
                 s32 item_index;
                 register ActorRecord *outer_base;
@@ -124,14 +123,13 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                 saved_kind = (s32)NODE_BODY(allocated);
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
-                outer_base = outer;
+                outer_base = slot_base;
                 table = kid_direction_frames + 0x28;
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
                     s32 direction_index;
                     s32 part_value;
-                    s32 zero;
                     ObjectNodeHeader *outer_child;
 
                     block = (BlockSpriteBody *)saved_kind;
@@ -142,13 +140,13 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
                     outer_child = outer_base->unk_A4.address;
-                    zero = 0;
+                    height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     (*(void **)((u8 *)item + 0x2C)) = table;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
-                        *(u8 *)((uptr)direction_index + (uptr)table), zero);
+                        *(u8 *)((uptr)direction_index + (uptr)table), height_or_entry);
                     item_index++;
                     block->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
@@ -156,7 +154,7 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                     block->owner_flags = &root->flags;
                 } while (more_items);
             }
-            outer = (u8 *)outer + 4;
+            slot_base = (ActorRecord *)((u8 *)slot_base + 4);
             {
                 s32 child_count;
 

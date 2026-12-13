@@ -18,7 +18,8 @@
 
 
 
-extern M2C_UNK D_8014CA8C;
+/* Slot A places update_entity_callbacks_and_floor at this address. */
+extern void D_8014CA8C(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 extern M2C_UNK D_8014CF74;
 extern M2C_UNK stealth_slot_a_direction_frames;
 extern M2C_UNK stealth_slot_a_sleep_direction_frames;

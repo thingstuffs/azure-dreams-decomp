@@ -3,6 +3,7 @@ struct ObjectNodeHeader;
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sys_flags.h"
+#include "shared/actor_action_flags.h"
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
@@ -15,11 +16,12 @@ extern void func_8016E264(void);
 void leave_map_screen_and_release_objects(void)
 {
     s32 i;
-    void *object;
-    u8 *ptr;
+    ActorRecord *object;
+    ActorRecord *actor;
 
-    ptr = NODE_BODY(ghosh_actor_node);
-    *(u16 *)(ptr + 0x46) &= 0x7FFF;
+    actor = NODE_BODY(ghosh_actor_node);
+    /* The halfword cast keeps the body address separate from the field displacement. */
+    *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
     system_update_flags &= 0xFFF6;
     reset_timed_sequence_data();
