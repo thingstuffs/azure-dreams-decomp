@@ -5,10 +5,11 @@
 #define REC_D_80081FDC_H
 
 #include "common.h"
+#include "engine/graphics/sprite_scratch.h"
 
 typedef struct Rec_D_80081FDC {
     s32 unk_00;
-    s32 unk_04;
+    struct Rec_D_80081FDC *parent; /* null for a root, otherwise compose with the parent matrix */
     s16 rotation_x;
     s16 unk_0A;
     s16 unk_0C;
@@ -25,14 +26,7 @@ typedef struct Rec_D_80081FDC {
     s32 unk_34;
     s32 unk_38;
     u8 pad_3C[0x4];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-    s32 unk_5C;
+    SpriteLinkedMatrix matrix; /* cached by draw_linked_sprite_nodes before the view rotation */
     s32 unk_60;
 } Rec_D_80081FDC;
 

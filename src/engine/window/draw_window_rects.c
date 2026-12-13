@@ -20,7 +20,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     s32 depth;
     s32 transform_flags;
     TEX_RECT *textured;
-    RECTANGLE *solid;
+    TEX_RECT *solid;
     Rec_D_80081FDC *owner;
     POLY_FT4 *tex_quad;
     POLY_G4 *gradient_quad;
@@ -32,15 +32,15 @@ void draw_window_rects(DRAW_DESC *desc) {
     s32 page_y;
     s32 tex_v;
 
-    owner = desc->owner;
+    owner = desc->render.model;
     textured = &desc->textured;
     solid = &desc->solid;
     displays = &g_game_work.draw_buffer;
 
-    vertices[0].vx = vertices[2].vx = textured->x;
-    vertices[1].vx = vertices[3].vx = textured->x + textured->width;
-    vertices[0].vy = vertices[1].vy = textured->y;
-    vertices[2].vy = vertices[3].vy = textured->y + textured->height;
+    vertices[0].vx = vertices[2].vx = textured->origin.x;
+    vertices[1].vx = vertices[3].vx = textured->origin.x + textured->size.width;
+    vertices[0].vy = vertices[1].vy = textured->origin.y;
+    vertices[2].vy = vertices[3].vy = textured->origin.y + textured->size.height;
     vertices[0].vz = vertices[1].vz = vertices[2].vz = vertices[3].vz = 0;
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],
@@ -55,19 +55,19 @@ void draw_window_rects(DRAW_DESC *desc) {
         SetPolyFT4(tex_quad);
 
         tex_quad->clut = GetClut(textured->clut_x, textured->clut_y);
-        tex_quad->tpage = GetTPage(0, 0, textured->page_x, textured->page_y);
-        tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = textured->color;
+        tex_quad->tpage = GetTPage(0, 0, textured->page.x, textured->page.y);
+        tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = (u8)textured->color;
 
-        page_u = (textured->page_x % 64) * 4;
-        tex_u = textured->tex_x + page_u;
+        page_u = (textured->page.x % 64) * 4;
+        tex_u = (u8)textured->tex_x + page_u;
         tex_quad->u0 = tex_quad->u2 = tex_u;
-        tex_u += textured->tex_width;
+        tex_u += (u8)textured->texture_size.width;
         tex_quad->u1 = tex_quad->u3 = tex_u;
 
-        page_y = textured->page_y;
-        tex_v = (page_y %= 256) + textured->tex_y;
+        page_y = textured->page.y;
+        tex_v = (page_y %= 256) + (u8)textured->tex_y;
         tex_quad->v0 = tex_quad->v1 = tex_v;
-        tex_v += textured->tex_height;
+        tex_v += (u8)textured->texture_size.height;
         tex_quad->v2 = tex_quad->v3 = tex_v;
 
         /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
@@ -81,10 +81,10 @@ void draw_window_rects(DRAW_DESC *desc) {
         AddPrim(&g_game_work.draw_buffer->orderTag[owner->unk_60], tex_quad);
     }
 
-    vertices[0].vx = vertices[2].vx = solid->x;
-    vertices[1].vx = vertices[3].vx = solid->x + solid->width;
-    vertices[0].vy = vertices[1].vy = solid->y;
-    vertices[2].vy = vertices[3].vy = solid->y + solid->height;
+    vertices[0].vx = vertices[2].vx = solid->origin.x;
+    vertices[1].vx = vertices[3].vx = solid->origin.x + solid->size.width;
+    vertices[0].vy = vertices[1].vy = solid->origin.y;
+    vertices[2].vy = vertices[3].vy = solid->origin.y + solid->size.height;
     vertices[0].vz = vertices[1].vz = vertices[2].vz = vertices[3].vz = 0;
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],

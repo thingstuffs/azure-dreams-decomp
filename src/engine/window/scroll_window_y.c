@@ -1,24 +1,18 @@
 #include "common.h"
 
-#include "shared/position_views.h"
+#include "engine/window/choice_info.h"
 #include "engine/window.h"
 
-typedef struct S_80036110_0 {
-    void * unk_00;
-    u8 pad_04[0x64];
-    void (*unk_68)(void *);
-} S_80036110_0;   /* arg0 in scroll_window_y */
+/* Decreases the state field at offset 0x0A by 0x140, clamping below zero and advancing the handler. */
+void scroll_window_y(WindowOverlayBody *object) {
+    Rec_D_80081FDC *state;
+    Rec_D_80081FDC *updated_state;
 
-   /* Decreases the state field at offset 0x0A by 0x140, clamping below zero and advancing the handler. */
-void scroll_window_y(S_80036110_0 *object) {
-    UnsignedCountdownView *state;
-    UnsignedCountdownView *updated_state;
-
-    state = object->unk_00;
+    state = object->draw.render.model;
     state->unk_0A = (u16) (state->unk_0A - 0x140);
-    updated_state = object->unk_00;
+    updated_state = object->draw.render.model;
     if ((s16) updated_state->unk_0A < 0) {
         updated_state->unk_0A = 0U;
-        object->unk_68 = &select_menu_initializer_from_message_handler;
+        object->handler = &select_menu_initializer_from_message_handler;
     }
 }

@@ -20,8 +20,8 @@ void initialize_message_window_runtime_task(void)
     u8 *state_data;
     s32 index;
 
-    task = (ObjectNodeHeader *)initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
-    links = (MessageWindowLinks *)NODE_BODY(task);
+    task = initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
+    links = NODE_BODY(task);
     task->update_callback = sync_message_window_state;
     links->controller = &runtime_script_state;
     links->window = &runtime_script_state.window;

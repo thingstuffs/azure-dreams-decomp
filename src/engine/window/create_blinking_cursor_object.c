@@ -1,4 +1,4 @@
-#include "engine/window/cursor_source.h"
+#include "engine/window/choice_info.h"
 #include "engine/window/cursor_body.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -12,17 +12,9 @@
 #include "slus/blinking_cursor_data.h"
 #include "slus/window_node_list_data.h"
 
-
-
-
-
-
-
-
-
 /* Initializes and links a runtime node, then sets its record, state, and display data. */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_80081FDC *record, WindowCursorSource *config, s16 initial_mode, s32 initial_value,
-    void *setup_id) {
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_80081FDC *record, WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value,
+    struct ScriptController *owner) {
     WindowCursorBody *state;
     SpriteFrameState *display;
     ObjectNodeHeader *node;
@@ -32,21 +24,21 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_800
     register_node(node, &draw_linked_sprite_nodes);
     state = NODE_BODY(node);
     display = node->sprite;
-    state->script = config;
+    state->overlay = overlay;
     state->enabled = 1;
     state->cursor_offset = initial_mode;
-    init_unit_scale_record(record, config->initial_value);
+    init_unit_scale_record(record, overlay->draw.render.model);
     state->render.model = record;
     record->unk_60 = 6;
     state->render.model->unk_10 = 0x47;
     state->render.model->unk_14 = 2;
-    state->render.field_04 = 0;
+    state->render.image = 0;
     state->render.draw_callback = 0;
-    prepend_embedded_object_node(setup_id, state);
+    prepend_embedded_object_node(owner, state);
     display->color.word = 0xC0C0C0;
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
     display->source = &blinking_cursor_texture_descriptor_1.part;
     display->frame_entry = 0;
     display->frame_index = 0;

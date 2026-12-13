@@ -16,12 +16,9 @@ struct ObjectNodeHeader;
 
 struct Rec_D_80081FDC;
 
-struct Container;
+#include "engine/window/params.h"
 
-struct Source;
-
-extern void *find_free_pool_record(void);
-extern void clear_word(s32 *value);
+#include "engine/object.h"
 #include "engine/scene.h"
 #include "engine/node.h"
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
@@ -31,18 +28,17 @@ extern u8 D_80037714;
 extern u8 town_map_marker_sprite_source;
 
 extern s32 D_8008BA00;
-extern s32 D_800CFB74[];
+extern const WindowParameters *D_800CFB74[];
 extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
 /* Shared import declarations; data casts preserve each measured view. */
-void init_unit_scale_record(struct Rec_D_80081FDC *, s32);
 extern u8 town_map_status;
 
 /* Functions defined in this translation unit. */
 s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
-void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, struct ObjectNodeHeader *object, struct Rec_D_80081FDC *context);
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct Rec_D_80081FDC *context);
 
 #endif

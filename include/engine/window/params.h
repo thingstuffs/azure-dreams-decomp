@@ -1,12 +1,61 @@
 #ifndef ENGINE_WINDOW_PARAMS_H
 #define ENGINE_WINDOW_PARAMS_H
 
-struct Container;
-struct Source;
+#include "common.h"
+#include "engine/window/cursor_body.h"
+#include "shared/vector.h"
+
 struct ScriptController;
 
-/* Copy the template into a window parameter container. */
-void copy_window_params(struct Container *container, struct Source *source);
+/* Each pair is copied as a word. Layout and animation also access its two halves separately. */
+typedef SignedPair16 WindowPoint __attribute__((aligned(4)));
 
+typedef struct WindowSize {
+    u16 width;
+    u16 height;
+} __attribute__((aligned(4))) WindowSize;
+
+/* The drawer uses the low bytes of the texture dimensions, modulation and UV offsets. */
+typedef struct WindowTextureRect {
+    WindowPoint origin;
+    WindowSize size;
+    WindowPoint page;
+    WindowSize texture_size;
+    u32 color;
+    s16 clut_x;
+    s16 clut_y;
+    s16 tex_x;
+    s16 tex_y;
+} TEX_RECT;
+
+/* The attached window, overlay and map supply this prefix to the same extra draw callback. */
+typedef struct WindowDrawDescriptor {
+    WindowRenderPrefix render;
+    TEX_RECT textured;
+    TEX_RECT solid;
+} DRAW_DESC;
+
+/* Window templates have a 0x54-byte stride. The copy resets the two UV offsets in each layer. */
+typedef struct WindowParameters {
+    s16 ordering_depth;
+    u8 pad_02[2];
+    s16 offset_x;
+    s16 offset_y;
+    s16 offset_z;
+    u8 pad_0A[2];
+    s16 translation_x;
+    s16 translation_y;
+    s16 translation_z;
+    u8 pad_12[2];
+    u16 rotation_x;
+    u16 rotation_y;
+    u16 rotation_z;
+    u8 pad_1A[2];
+    TEX_RECT textured;
+    TEX_RECT solid;
+} WindowParameters;
+
+void copy_window_params(DRAW_DESC *draw, const WindowParameters *source);
 void create_default_window_object(struct ScriptController *value);
+
 #endif

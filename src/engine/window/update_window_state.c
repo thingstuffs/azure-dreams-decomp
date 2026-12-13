@@ -4,36 +4,23 @@
 #include "engine/node.h"
 #include "engine/object.h"
 #include "engine/window.h"
-
-typedef struct RuntimeObject {
-    void *sub;
-    u8 pad04[0x40];
-    u8 *base;
-    u8 active;
-    u8 pad49;
-    s16 index;
-    u8 state;
-    u8 state2;
-    u8 pad4E[0x1A];
-    void (*handler)(struct RuntimeObject *, s32, s32, s32);
-} RuntimeObject;
+#include "engine/window/choice_info.h"
 
 /* Handles active-object state transitions and dispatches the object's handler. */
-void update_window_state(RuntimeObject *object, s32 handler_arg1, s32 handler_arg2, s32 state)
+void update_window_state(WindowOverlayBody *object, ObjectPosition *position, SpriteFrameState *sprite, s32 state)
 {
-    u8 *entry;
+    WindowObjectBody *parent;
     ObjectNodeHeader *node;
     s32 unset = 0xFF;
 
     if (object->active != 0) {
-        entry = object->base;
-        entry += object->index;
-        state = entry[0x4C];
+        parent = object->parent;
+        state = parent->child_state[object->index];
 
         if (state == unset) {
-            entry[0x50] = 1;
-            clear_word(object->sub);
-            unlink_owner_list_node((u8 *)object + 0x54);
+            parent->finished[object->index] = 1;
+            clear_word(&object->draw.render.model->unk_00);
+            unlink_owner_list_node(&object->owner_link);
             node = NODE_HEADER(object);
             unlink_node(node);
             unlink_active_node(node);
@@ -41,11 +28,11 @@ void update_window_state(RuntimeObject *object, s32 handler_arg1, s32 handler_ar
         }
 
         if (state == 0xFE) {
-            object->state = unset;
-            object->state2 = unset;
+            object->cursor_state[WINDOW_ADVANCE_CURSOR] = unset;
+            object->cursor_state[WINDOW_CHOICE_CURSOR] = unset;
             object->handler = advance_cursor_extent;
         }
     }
 
-    object->handler(object, handler_arg1, handler_arg2, state);
+    object->handler(object, position, sprite, state);
 }

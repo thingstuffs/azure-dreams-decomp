@@ -1,89 +1,35 @@
-#include "common.h"
-#include "engine/window.h"
+#include "engine/window/params.h"
 
-typedef struct Source {
-    s16 f00;
-    unsigned char pad02[2];
-    s16 f04;
-    s16 f06;
-    s16 f08;
-    unsigned char pad0a[2];
-    s16 f0c;
-    s16 f0e;
-    s16 f10;
-    unsigned char pad12[2];
-    u16 f14;
-    u16 f16;
-    u16 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2c;
-    u16 f30;
-    u16 f32;
-    s32 f34;
-    s32 f38;
-    s32 f3c;
-    s32 f40;
-    s32 f44;
-    s32 f48;
-    u16 f4c;
-    u16 f4e;
-} Source;
+/* Apply the transform, copy both layers and reset their live texture offsets. */
+void copy_window_params(DRAW_DESC *draw, const WindowParameters *source) {
+    draw->render.model->unk_60 = source->ordering_depth;
+    draw->render.model->unk_10 = source->offset_x;
+    draw->render.model->unk_14 = source->offset_y;
+    draw->render.model->unk_18 = source->offset_z;
+    draw->render.model->unk_30 = source->translation_x;
+    draw->render.model->unk_34 = source->translation_y;
+    draw->render.model->unk_38 = source->translation_z;
+    draw->render.model->rotation_x = source->rotation_x;
+    draw->render.model->unk_0A = source->rotation_y;
+    draw->render.model->unk_0C = source->rotation_z;
 
+    draw->textured.origin = source->textured.origin;
+    draw->textured.size = source->textured.size;
+    draw->textured.page = source->textured.page;
+    draw->textured.texture_size = source->textured.texture_size;
+    draw->textured.color = source->textured.color;
+    draw->textured.clut_x = source->textured.clut_x;
+    draw->textured.clut_y = source->textured.clut_y;
+    draw->textured.tex_y = 0;
+    draw->textured.tex_x = 0;
 
-typedef struct Container {
-    WindowParameterTarget *ptr;
-    unsigned char pad04[8];
-    s32 f0c;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    u16 f20;
-    u16 f22;
-    u16 f24;
-    u16 f26;
-    s32 f28;
-    s32 f2c;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    u16 f3c;
-    u16 f3e;
-    u16 f40;
-    u16 f42;
-} Container;
-
-/* Copy source fields into the container and its destination, clearing four container fields. */
-void copy_window_params(Container *container, Source *source) {
-    container->ptr->f60 = source->f00;
-    container->ptr->f10 = source->f04;
-    container->ptr->f14 = source->f06;
-    container->ptr->f18 = source->f08;
-    container->ptr->f30 = source->f0c;
-    container->ptr->f34 = source->f0e;
-    container->ptr->f38 = source->f10;
-    container->ptr->f08 = source->f14;
-    container->ptr->f0a = source->f16;
-    container->ptr->f0c = source->f18;
-    container->f0c = source->f1c;
-    container->f10 = source->f20;
-    container->f14 = source->f24;
-    container->f18 = source->f28;
-    container->f1c = source->f2c;
-    container->f20 = source->f30;
-    container->f22 = source->f32;
-    container->f26 = 0;
-    container->f24 = 0;
-    container->f28 = source->f38;
-    container->f2c = source->f3c;
-    container->f30 = source->f40;
-    container->f34 = source->f44;
-    container->f38 = source->f48;
-    container->f3c = source->f4c;
-    container->f3e = source->f4e;
-    container->f42 = 0;
-    container->f40 = 0;
+    draw->solid.origin = source->solid.origin;
+    draw->solid.size = source->solid.size;
+    draw->solid.page = source->solid.page;
+    draw->solid.texture_size = source->solid.texture_size;
+    draw->solid.color = source->solid.color;
+    draw->solid.clut_x = source->solid.clut_x;
+    draw->solid.clut_y = source->solid.clut_y;
+    draw->solid.tex_y = 0;
+    draw->solid.tex_x = 0;
 }

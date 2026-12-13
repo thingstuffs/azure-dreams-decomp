@@ -3,8 +3,10 @@
 #include "common.h"
 #include "records/Rec_D_80081FDC.h"
 #include "engine/object/runtime_linked_node.h"
-struct WindowCursorSource;
+struct WindowOverlayBody;
 struct ScriptController;
+struct WindowDrawDescriptor;
+struct MessageWindowImage;
 
 /* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
  * the two town-map object initializers): its first word selects the model, the transform record made by
@@ -12,8 +14,8 @@ struct ScriptController;
  * node body. */
 typedef struct WindowRenderPrefix {
     Rec_D_80081FDC *model;
-    s32 field_04;
-    void *draw_callback;
+    struct MessageWindowImage *image;
+    void (*draw_callback)(struct WindowDrawDescriptor *);
 } WindowRenderPrefix;
 
 /* Body prefix shared by the cursor constructors (node + 0x20 of a window-list node); the cursor's sprite is
@@ -21,11 +23,13 @@ typedef struct WindowRenderPrefix {
 typedef struct WindowCursorBody {
     WindowRenderPrefix render;
     u8 pad_0C[0x38];
-    struct WindowCursorSource *script;
+    struct WindowOverlayBody *overlay;
     u8 enabled; /* nonzero while the cursor is live; unlink_cursor_when_finished tests it before checking the parent entry state */
     u8 pad_49;
     s16 cursor_offset;
-    u8 pad_4C[0x18];
+    u8 pad_4C[8];
+    RuntimeLinkedNode owner_link;
+    u8 pad_60[4];
     u16 blink_frame;
     s16 variant_offset;
 } WindowCursorBody;
@@ -38,10 +42,9 @@ typedef struct WindowCursorBody {
 typedef struct WindowObjectBody {
     WindowRenderPrefix render;
     u8 pad_0C[0x40];
-    u8 state;
-    u8 state2;
+    u8 child_state[2]; /* attached message window, then menu overlay */
     u8 pad_4E[2];
-    u16 finished_flags; /* two flag bytes (+0x50, +0x51), each set when a linked object finishes; wait_both_window_flags tests both together */
+    u8 finished[2] __attribute__((aligned(2))); /* two flag bytes (+0x50, +0x51), each set when a linked object finishes; wait_both_window_flags tests both together */
     u8 pad_52[2];
     RuntimeLinkedNode owner_link; /* prepend_embedded_object_node links the body into its controller's object list here */
     u8 pad_60[8];

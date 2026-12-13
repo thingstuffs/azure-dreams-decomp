@@ -21,7 +21,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
     ObjectNodeHeader *new_object;
     Rec_D_80081FDC *new_resource;
     s32 link_index;
-    s32 *linked_data;
+    TownMapBody *linked_data;
     TownMapBody *object_data;
 
     do {
@@ -92,27 +92,27 @@ s32 clear_town_map_status(void) {
 }
 
 /* Initializes a town object and its state for the selected type. */
-void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, ObjectNodeHeader *object, Rec_D_80081FDC *context)
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, Rec_D_80081FDC *context)
 {
-    s32 type_data;
-    s32 init_value;
+    const WindowParameters *type_data;
+    Rec_D_80081FDC *parent_model;
     TownMapBody *state;
     SpriteFrameState *render_data;
     ObjectPosition *transform;
-    s32 *type_table;
+    const WindowParameters **type_table;
     TownMapUpdate *value_table_base;
     TownMapUpdate *value_table;
-    s32 *type_entry;
+    const WindowParameters **type_entry;
     object->update_callback = run_map_object_callback;
     register_node(object, &town_map_tag);
-    init_value = 0;
+    parent_model = 0;
     transform = object->position;
     render_data = object->sprite;
     state = NODE_BODY(object);
-    if (init_value_ptr != 0) {
-        init_value = *init_value_ptr;
+    if (parent != 0) {
+        parent_model = parent->context;
     }
-    init_unit_scale_record(context, init_value);
+    init_unit_scale_record(context, parent_model);
     {
         s32 context_mode;
         context_mode = 2;
@@ -126,7 +126,7 @@ void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, ObjectNo
     type_data = *type_entry;
     if (type_data != 0) {
         state->window_callback = &D_80037714;
-        copy_window_params((struct Container *)state, (struct Source *)(type_data));
+        copy_window_params(NODE_BODY(object), type_data);
     }
     else {
         state->window_callback = 0;

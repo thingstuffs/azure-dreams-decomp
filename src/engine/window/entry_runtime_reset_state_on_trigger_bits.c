@@ -8,8 +8,8 @@
 
 /* Initialize the object's runtime state and set its next handler. */
 void create_window_cursor_and_install_reset(WindowOverlayBody *object) {
-    create_cursor_object(&triggered_cursor_node_storage, &triggered_cursor_record_storage, object, 0,
+    create_cursor_object(&triggered_cursor_node_storage, triggered_cursor_record_storage, object, WINDOW_ADVANCE_CURSOR,
         object->message->controller);
-    object->state = 0;
+    object->cursor_state[WINDOW_ADVANCE_CURSOR] = 0;
     object->handler = &reset_state_on_button_press;
 }

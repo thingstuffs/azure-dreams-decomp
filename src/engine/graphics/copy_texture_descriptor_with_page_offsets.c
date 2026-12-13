@@ -1,4 +1,4 @@
-#include "engine/window/cursor_source.h"
+#include "engine/window/choice_info.h"
 #include "common.h"
 #include "engine/graphics.h"
 #include "engine/window.h"
@@ -10,18 +10,16 @@
 /* Updates three data tables and selects an output value and flashing intensity. */
 void update_blinking_cursor_with_bright_idle(WindowCursorBody *input, ObjectPosition *unused, SpriteFrameState *output) {
     u8 flags;
-    WindowCursorSource *data;
 
     if (unlink_cursor_when_finished(&input->render) != 0) {
         return;
     }
 
-    copy_texture_descriptor_with_page_offsets(&input->script->texture, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
-    copy_texture_descriptor_with_page_offsets(&input->script->texture, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
-    copy_texture_descriptor_with_page_offsets(&input->script->texture, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
+    copy_texture_descriptor_with_page_offsets(&input->overlay->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
+    copy_texture_descriptor_with_page_offsets(&input->overlay->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
+    copy_texture_descriptor_with_page_offsets(&input->overlay->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
 
-    data = input->script;
-    flags = ((u8 *)data + input->cursor_offset)[0x4C];
+    flags = input->overlay->cursor_state[input->cursor_offset];
     if ((flags & 0x80) != 0) {
         s32 frame;
 

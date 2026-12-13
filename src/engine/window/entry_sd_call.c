@@ -1,5 +1,6 @@
 #include "shared/audio_commands.h"
 #include "common.h"
+#include "engine/message/controller.h"
 #include "engine/window.h"
 #include "engine/window/choice_info.h"
 #include "shared/game_work.h"
@@ -7,37 +8,37 @@
 #include "slus.h"
 
 /* Wrap the cursor on directional input and dispatch the selected action. */
-void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, s32 unused_1, s32 unused_2)
+void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GameWork *runtime;
-    u32 next_cursor;
-    u32 flags_or_count;
+    u32 flags;
+    u16 cursor;
+    u32 selection;
+    MessageWindow *message;
+    MessageWindow *wrap_message;
 
     runtime = &g_game_work;
-    flags_or_count = ((u32)runtime->pressed_buttons);
-    if (flags_or_count & 0x4000) {
+    flags = ((u32)runtime->pressed_buttons);
+    if (flags & 0x4000) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        next_cursor = window->cursor_index + 1;
-        flags_or_count = (u32)window->message;
-        window->cursor_index = next_cursor;
-        next_cursor = window->cursor_index;
-        flags_or_count = *(u8 *)(flags_or_count + 0x26);
-        flags_or_count = next_cursor % flags_or_count;
-        window->cursor_index = flags_or_count;
-    } else if (flags_or_count & 0x1000) {
+        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR] + 1;
+        message = window->message;
+        window->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
+        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR];
+        selection = cursor % (u32)message->choice_count;
+        window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
+    } else if (flags & 0x1000) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        flags_or_count = (u32)window->message;
-        flags_or_count = *(u8 *)(flags_or_count + 0x26);
-        next_cursor = window->cursor_index + flags_or_count;
-        next_cursor -= 1;
-        window->cursor_index = next_cursor;
-        flags_or_count = (u32)window->message;
-        next_cursor = window->cursor_index;
-        flags_or_count = *(u8 *)(flags_or_count + 0x26);
-        flags_or_count = next_cursor % flags_or_count;
-        window->cursor_index = flags_or_count;
+        message = window->message;
+        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR] + message->choice_count;
+        cursor -= 1;
+        window->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
+        wrap_message = window->message;
+        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR];
+        selection = cursor % (u32)wrap_message->choice_count;
+        window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
     }
     if (((u32)runtime->pressed_buttons) & 0x40) {
-        confirm_menu_choice(window, unused_1, unused_2);
+        confirm_menu_choice(window, position, sprite);
     }
 }

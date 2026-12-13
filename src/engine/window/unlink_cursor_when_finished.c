@@ -6,8 +6,8 @@
 #include "engine/object/runtime_linked_node.h"
 #include "engine/window.h"
 
-/* The cursor and attached-message bodies put the script, enabled flag, entry
- * index and owner-list link at the same offsets after their render prefix. */
+/* A cursor points to the overlay. An attached message points to the parent window.
+ * Both parents expose the indexed state at +0x4C and its completion byte at +0x50. */
 typedef struct WindowCleanupState {
     WindowRenderPrefix render;
     u8 pad_0C[0x38];

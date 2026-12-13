@@ -3,15 +3,11 @@
 #include "shared/game_work.h"
 #include "engine/message.h"
 #include "engine/window/choice_info.h"
-#include "engine/window/cursor_init.h"
-
+#include "engine/window.h"
 #include "slus.h"
 
-
-extern void confirm_list_menu_choice(WindowOverlayBody *, void *, void *);
-
 /* Move the two-column menu cursor and handle confirmation input. */
-void handle_two_column_menu_input(WindowOverlayBody *menu, void *unused_1, void *unused_2) {
+void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 next_cursor;
     s32 prev_cursor;
     s32 cursor;
@@ -20,7 +16,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, void *unused_1, void 
     GameWork *input_state;
 
     input_state = &g_game_work;
-    cursor = menu->cursor_index;
+    cursor = menu->cursor_state[WINDOW_CHOICE_CURSOR];
     buttons = ((u32)input_state->pressed_buttons);
     if ((buttons & 0x2000) ? 1 : (buttons & 0x8000) != 0) {
         next_cursor = cursor + 1;
@@ -57,11 +53,11 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, void *unused_1, void 
         }
     }
 
-    if (menu->cursor_index != cursor) {
+    if (menu->cursor_state[WINDOW_CHOICE_CURSOR] != cursor) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        menu->cursor_index = cursor;
+        menu->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
     }
     if (((u32)input_state->pressed_buttons) & 0x40) {
-        confirm_list_menu_choice(menu, unused_1, unused_2);
+        confirm_list_menu_choice(menu, position, sprite);
     }
 }

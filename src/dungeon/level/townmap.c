@@ -102,7 +102,7 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
         s8 *link_slots = town_map_link_slots;
         while (1) {
             s8 linked_slot = *(s8 *)(count + (unsigned long)link_slots);
-            void *linked_data;
+            TownMapBody *linked_data;
             if (linked_slot == count) {
                 linked_data = 0;
             } else {
@@ -136,15 +136,15 @@ s32 clear_town_map_status(void) {
 }
 
 /* Sets up a map object's runtime state, mode-specific sprite, callbacks, and selection data. */
-void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object) {
+void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object) {
     ObjectNodeHeader *context = init_context;
     Rec_D_80081FDC *object = target_object;
     TownMapBody *record;
     ObjectPosition *transform;
     SpriteFrameState *display;
-    s32 list_value;
-    u32 *mode_table;
-    u32 mode_entry;
+    Rec_D_80081FDC *parent_model;
+    const WindowParameters **mode_table;
+    const WindowParameters *mode_entry;
 
 
     context->update_callback = run_map_object_callback;
@@ -153,11 +153,11 @@ void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *ini
     display = context->sprite;
 
     record = NODE_BODY(context);
-    list_value = 0;
-    if (list != 0) {
-        list_value = *list;
+    parent_model = 0;
+    if (parent != 0) {
+        parent_model = parent->context;
     }
-    init_unit_scale_record(object, list_value);
+    init_unit_scale_record(object, parent_model);
     mode_table = D_800CFB74;
     record->context = object;
     object->unk_60 = 2;
@@ -166,7 +166,7 @@ void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *ini
     mode_entry = mode_table[mode];
     if (mode_entry != 0) {
         record->window_callback = &D_80037714;
-        copy_window_params(record, mode_entry);
+        copy_window_params(NODE_BODY(context), mode_entry);
     } else {
         record->window_callback = 0;
     }

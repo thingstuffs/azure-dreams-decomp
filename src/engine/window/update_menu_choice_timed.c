@@ -14,16 +14,16 @@ void update_menu_choice_timed(WindowOverlayBody *object) {
     ticks_left = object->countdown - 1;
     object->countdown = ticks_left;
     if ((s16)ticks_left <= 0) {
-        object->cursor_index = 0xff;
-        object->finished[1] = 0;
+        object->cursor_state[WINDOW_CHOICE_CURSOR] = 0xff;
+        object->finished[WINDOW_CHOICE_CURSOR] = 0;
         object->message->choice_selection = object->message->choice_count;
         object->handler = request_message_advance_on_second_flag;
     } else {
         if ((((u32)state->pressed_buttons)) & 0x20) {
-            object->cursor_index = object->message->choice_count - 1;
+            object->cursor_state[WINDOW_CHOICE_CURSOR] = object->message->choice_count - 1;
             confirm_timed_menu_choice(object);
         } else if ((((u32)state->pressed_buttons)) & 0x40) {
-            object->cursor_index = 0;
+            object->cursor_state[WINDOW_CHOICE_CURSOR] = 0;
             confirm_timed_menu_choice(object);
         }
     }

@@ -4,7 +4,7 @@
 #include "engine/node.h"
 #include "engine/script/vm.h"
 #include "engine/window/message.h"
-#include "engine/window/params.h"
+#include "engine/window/choice_info.h"
 #include "engine/window.h"
 #include "sdk/libgpu.h"
 #include "slus/data.h"
@@ -13,39 +13,11 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-typedef void (*Callback)(struct S_80036110_0 *);
-
-typedef struct S_func_80035E58_1 {
-    void *unk_00;
-    MessageWindowImage *image;
-    void (*unk_08)(DRAW_DESC *);
-    u8 pad_0C[0x6];
-    u16 unk_12;
-    u8 pad_14[0x1A];
-    u16 unk_2E;
-    u8 pad_30[0x6];
-    u16 unk_36;
-    u8 pad_38[0xC];
-    s32 *unk_44;
-    u8 unk_48;
-    u8 pad_49[0x1];
-    s16 unk_4A;
-    u8 pad_4C[0x1C];
-    Callback unk_68;
-    u8 pad_6C[0x8];
-    MessageWindow *message;
-} S_func_80035E58_1;
-
-typedef struct S_func_80035E58_5 {
-    u8 pad_00[0x34];
-    s32 unk_34;
-} S_func_80035E58_5;
-
-/* Initializes an actor-linked display node, clears its image region, and sets callbacks and rendering data. */
-void create_window_overlay_object(void *node_addr, void *display, MessageWindowImage *image, s32 *state_ref,
-                   s32 option, ScriptController *owner) {
+/* Link the menu overlay to the window, clear the image and select the mode-specific draw parameters. */
+void create_window_overlay_object(void *node_addr, Rec_D_80081FDC *display, MessageWindowImage *image, WindowObjectBody *parent,
+                                  s32 option, ScriptController *owner) {
     ObjectNodeHeader *node;
-    S_func_80035E58_1 *node_data;
+    WindowOverlayBody *overlay;
     SpriteFrameState *render_data;
     MessageWindow *message;
 
@@ -53,34 +25,34 @@ void create_window_overlay_object(void *node_addr, void *display, MessageWindowI
     node->update_callback = update_window_state;
     register_node(node, draw_linked_sprite_nodes);
 
-    node_data = NODE_BODY(node);
+    overlay = NODE_BODY(node);
     render_data = node->sprite;
-    node_data->unk_44 = state_ref;
-    node_data->unk_48 = 1;
-    node_data->unk_4A = (s16)option;
+    overlay->parent = parent;
+    overlay->active = 1;
+    overlay->index = (s16)option;
     ClearImage(&image->rect, 0, 0, 0);
 
-    init_unit_scale_record(display, *state_ref);
-    node_data->unk_00 = display;
-    node_data->image = image;
-    node_data->unk_08 = draw_window_rects;
-    copy_window_params(node_data, window_overlay_parameter_template);
-    prepend_embedded_object_node(owner, node_data);
+    init_unit_scale_record(display, parent->render.model);
+    overlay->draw.render.model = display;
+    overlay->draw.render.image = image;
+    overlay->draw.render.draw_callback = draw_window_rects;
+    copy_window_params(&overlay->draw, window_overlay_parameter_template);
+    prepend_embedded_object_node(owner, overlay);
 
-    node_data->unk_68 = scroll_window_y;
+    overlay->handler = scroll_window_y;
     message = &owner->window;
     render_data->color.word = 0x808080;
     render_data->source = window_overlay_default_render_data;
     render_data->frame_entry = 0;
     render_data->frame_index = 0;
     render_data->frame_ticks = 0;
-    node_data->message = message;
+    overlay->message = message;
 
-    node_data->unk_12 = window_overlay_field_12_values[message->controller->mode];
-    node_data->unk_2E = window_overlay_field_2e_values[message->controller->mode];
-    node_data->unk_36 = window_overlay_field_36_values[message->controller->mode];
-    copy_window_offset_rectangle((u8 *)node + 0x2C, node_data->message);
+    overlay->draw.textured.size.height = window_overlay_field_12_values[message->controller->mode];
+    overlay->draw.solid.size.height = window_overlay_field_2e_values[message->controller->mode];
+    overlay->draw.solid.texture_size.height = window_overlay_field_36_values[message->controller->mode];
+    copy_window_offset_rectangle(&overlay->draw.textured, overlay->message);
     render_data->source = window_overlay_render_variants[message->controller->mode];
-    ((S_func_80035E58_5 *)node_data->unk_00)->unk_34 =
+    overlay->draw.render.model->unk_34 =
         window_overlay_model_values[message->controller->mode];
 }

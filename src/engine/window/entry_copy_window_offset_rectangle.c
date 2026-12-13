@@ -22,6 +22,6 @@ void select_menu_initializer_from_message_handler(WindowOverlayBody *object) {
     } else if (source_handler == &noop_runtime_record_idle) {
         object->handler = &mark_menu_slot_used;
     }
-    copy_window_offset_rectangle((u8 *)object + 0xC, object->message);
+    copy_window_offset_rectangle(&object->draw.textured, object->message);
     object->message->active = 1;
 }

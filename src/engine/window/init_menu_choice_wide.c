@@ -1,4 +1,3 @@
-#include "engine/window/cursor_source.h"
 #include "common.h"
 #include "engine/message.h"
 #include "engine/window/choice_info.h"
@@ -20,12 +19,12 @@ void init_menu_choice_wide(WindowOverlayBody *state) {
     center_offset = ((message->choice_count + 1) >> 1) - 1;
     position = (s16)(position - center_offset);
     doubled_position = (s16) (position * 2);
-    state->cursor_index = marker;
+    state->cursor_state[WINDOW_CHOICE_CURSOR] = marker;
     init_cursor_sprite_object(
         &menu_choice_cursor_storage,
         &menu_choice_display_data,
-        &state->source,
-        1,
+        state,
+        WINDOW_CHOICE_CURSOR,
         doubled_position,
         state->message->controller);
     state->handler = handle_two_column_menu_input;

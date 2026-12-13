@@ -48,7 +48,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     void *translation;
     void *work_matrix;
     WindowRenderPrefix *node;
-    void (*callback)(void *);
+    void (*callback)(struct WindowDrawDescriptor *);
     s32 left_u;
     s32 top_v;
     s32 coord;
@@ -107,7 +107,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
         scratch->input.vy = object->unk_24;
         scratch->input.vz = object->unk_28;
 
-        if (object->unk_04 == 0) {
+        if (object->parent == 0) {
             scratch->translation.vx = transform->x.w.i;
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;
@@ -115,14 +115,14 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
 
-            object->unk_40 = scratch->matrix.rotation_row0_xy;
-            object->unk_44 = scratch->matrix.rotation_row0_z_row1_x;
-            object->unk_48 = scratch->matrix.rotation_row1_yz;
-            object->unk_4C = scratch->matrix.rotation_row2_xy;
-            object->unk_50 = scratch->matrix.rotation_row2_z_pad;
-            object->unk_54 = scratch->matrix.translation_x;
-            object->unk_58 = scratch->matrix.translation_y;
-            object->unk_5C = scratch->matrix.translation_z;
+            object->matrix.rotation_row0_xy = scratch->matrix.rotation_row0_xy;
+            object->matrix.rotation_row0_z_row1_x = scratch->matrix.rotation_row0_z_row1_x;
+            object->matrix.rotation_row1_yz = scratch->matrix.rotation_row1_yz;
+            object->matrix.rotation_row2_xy = scratch->matrix.rotation_row2_xy;
+            object->matrix.rotation_row2_z_pad = scratch->matrix.rotation_row2_z_pad;
+            object->matrix.translation_x = scratch->matrix.translation_x;
+            object->matrix.translation_y = scratch->matrix.translation_y;
+            object->matrix.translation_z = scratch->matrix.translation_z;
 
             scratch->translation.vx = object->unk_10;
             scratch->translation.vy = object->unk_14;
@@ -136,16 +136,17 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             TransMatrix(matrix, &object->unk_30);
             RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
-            CompMatrix(*(u8 **)((u8 *)object + 0x4) + 0x40, matrix, matrix);
+            /* The eight cached words are the packed rotation and translation of a MATRIX. */
+            CompMatrix((MATRIX *)&object->parent->matrix, matrix, matrix);
 
-            object->unk_40 = scratch->matrix.rotation_row0_xy;
-            object->unk_44 = scratch->matrix.rotation_row0_z_row1_x;
-            object->unk_48 = scratch->matrix.rotation_row1_yz;
-            object->unk_4C = scratch->matrix.rotation_row2_xy;
-            object->unk_50 = scratch->matrix.rotation_row2_z_pad;
-            object->unk_54 = scratch->matrix.translation_x;
-            object->unk_58 = scratch->matrix.translation_y;
-            object->unk_5C = scratch->matrix.translation_z;
+            object->matrix.rotation_row0_xy = scratch->matrix.rotation_row0_xy;
+            object->matrix.rotation_row0_z_row1_x = scratch->matrix.rotation_row0_z_row1_x;
+            object->matrix.rotation_row1_yz = scratch->matrix.rotation_row1_yz;
+            object->matrix.rotation_row2_xy = scratch->matrix.rotation_row2_xy;
+            object->matrix.rotation_row2_z_pad = scratch->matrix.rotation_row2_z_pad;
+            object->matrix.translation_x = scratch->matrix.translation_x;
+            object->matrix.translation_y = scratch->matrix.translation_y;
+            object->matrix.translation_z = scratch->matrix.translation_z;
 
             scratch->translation.vx = object->unk_10;
             scratch->translation.vy = object->unk_14;
@@ -357,7 +358,8 @@ sprite_loop:
 
         work->draw_buffer->packetCursor = scratch->packet_cursor;
         if (callback != 0) {
-            callback(node);
+            /* Only nodes with a draw descriptor install this callback. */
+            callback((struct WindowDrawDescriptor *)node);
         }
         scratch->packet_cursor = work->draw_buffer->packetCursor;
 

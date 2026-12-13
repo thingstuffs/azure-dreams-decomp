@@ -1,4 +1,4 @@
-#include "engine/window/cursor_source.h"
+#include "engine/window/choice_info.h"
 #include "common.h"
 
 #include "engine/window.h"
@@ -8,13 +8,13 @@
 #include "slus/window_choice_data.h"
 
 /* Initialize the object, install its color update callback, and run it once. */
-void init_cursor_color_object(MenuChoiceCursorStorage *object_arg, Rec_D_80081FDC *model, WindowCursorSource *data, s16 index, s16 table_index, void *list) {
+void init_cursor_color_object(MenuChoiceCursorStorage *object_arg, Rec_D_80081FDC *model, WindowOverlayBody *overlay, s16 index, s16 table_index, struct ScriptController *owner) {
     ObjectNodeHeader *node = &object_arg->node;
     WindowCursorBody *state;
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    create_blinking_cursor_object(node, model, data, index, table_index, list);
+    create_blinking_cursor_object(node, model, overlay, index, table_index, owner);
     state = NODE_BODY(node);
     position = node->position;
     sprite = node->sprite;

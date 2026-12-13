@@ -1,4 +1,4 @@
-#include "engine/window/cursor_source.h"
+#include "engine/window/choice_info.h"
 #include "engine/window/cursor_body.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -13,15 +13,9 @@
 #include "slus/data.h"
 #include "slus/window_node_list_data.h"
 
-
-
-
-
-
-
 /* Initializes a sprite node, links it to its owner, and applies its initial display state. */
-void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, Rec_D_80081FDC *transform, WindowCursorSource *script_data, s16 cursor_offset, s32 sprite_base,
-    void *owner) {
+void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, Rec_D_80081FDC *transform, WindowOverlayBody *overlay, s16 cursor_offset, s32 sprite_base,
+    struct ScriptController *owner) {
     ObjectPosition *render_data;
     WindowCursorBody *state;
     SpriteFrameState *sprite;
@@ -33,24 +27,24 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, Rec_D_80081FDC 
     state = NODE_BODY(node);
     render_data = node->position;
     sprite = node->sprite;
-    state->script = script_data;
+    state->overlay = overlay;
     state->enabled = 1;
     state->cursor_offset = cursor_offset;
-    init_unit_scale_record(transform, script_data->initial_value);
+    init_unit_scale_record(transform, overlay->draw.render.model);
     state->render.model = transform;
     transform->unk_60 = 6;
     state->render.model->unk_10 = 0x47;
     state->render.model->unk_14 = 2;
-    state->render.field_04 = 0;
+    state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(owner, state);
     sprite->color.word = 0xC0C0C0;
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_0, cursor_texture_descriptor_0);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_1, cursor_texture_descriptor_1);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_2, cursor_texture_descriptor_2);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_3, cursor_texture_descriptor_3);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_4, cursor_texture_descriptor_4);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, cursor_texture_template_5, cursor_texture_descriptor_5);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_3, cursor_texture_descriptor_3);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
     sprite->source = cursor_texture_descriptor_1;
     sprite->frame_entry = 0;
     sprite->frame_index = 0;

@@ -12,8 +12,8 @@ void remove_all_controller_nodes(ScriptController *controller) {
         WindowListObject *owner = node->object;
         ObjectNodeHeader *object;
 
-        if (owner->clear_target != 0)
-            clear_word(owner->clear_target);
+        if (owner->model != 0)
+            clear_word(&owner->model->unk_00);
         unlink_owner_list_node(node);
         object = NODE_HEADER(owner);
         unlink_node(object);

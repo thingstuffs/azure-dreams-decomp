@@ -26,7 +26,7 @@ void create_window_object(void *object_addr, Rec_D_80081FDC *model, ScriptContro
     model->unk_60 = 6;
     state->render.model->unk_10 = 0;
     state->render.model->rotation_x = 0x400;
-    state->render.field_04 = 0;
+    state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(config, state);
     state->handler = init_window_object;
@@ -44,4 +44,4 @@ void create_window_object(void *object_addr, Rec_D_80081FDC *model, ScriptContro
     appearance->source =
         window_variant_render_data[state->controller->mode];
 }
-void * current_window_object = 0;
+ObjectNodeHeader *current_window_object = 0;

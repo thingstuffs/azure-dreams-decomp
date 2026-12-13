@@ -1,4 +1,4 @@
-#include "engine/window/cursor_source.h"
+#include "engine/window/choice_info.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -14,16 +14,11 @@ void update_blinking_cursor_with_dark_idle(WindowCursorBody *state, ObjectPositi
         return;
     }
 
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
-    copy_texture_descriptor_with_page_offsets(&state->script->texture, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
+    copy_texture_descriptor_with_page_offsets(&state->overlay->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
 
-    {
-        u8 *entries = (u8 *)state->script + 0x4C;
-        s16 entry_index = state->cursor_offset;
-
-        entry = entries[entry_index];
-    }
+    entry = state->overlay->cursor_state[state->cursor_offset];
     if (entry & 0x80) {
         s32 count;
 

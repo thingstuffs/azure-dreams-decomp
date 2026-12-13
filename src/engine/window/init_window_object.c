@@ -6,7 +6,7 @@
 
 /* Initialize the object, clear its state byte, and set its next handler. */
 void init_window_object(WindowObjectBody *object) {
-    initialize_attached_message_window_node(&attached_window_node_storage, &attached_window_object_storage, (s32 *)object, 0, object->controller);
-    object->state = 0;
+    initialize_attached_message_window_node(&attached_window_node_storage, attached_window_object_storage, object, 0, object->controller);
+    object->child_state[0] = 0;
     object->handler = &scroll_window_x;
 }

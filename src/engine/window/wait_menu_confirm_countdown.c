@@ -11,8 +11,8 @@ void wait_menu_confirm_countdown(WindowOverlayBody *state) {
     countdown = state->countdown - 1;
     state->countdown = countdown;
     if ((countdown << 0x10) <= 0) {
-        state->cursor_index = 0xFF;
-        state->finished[1] = 0;
+        state->cursor_state[WINDOW_CHOICE_CURSOR] = 0xFF;
+        state->finished[WINDOW_CHOICE_CURSOR] = 0;
         state->handler = &request_message_advance_on_second_flag;
     }
 }

@@ -15,6 +15,7 @@ struct ResourceTransitionBody;
 #include "shared/sound_state.h"
 #include "engine/audio/spu/sound_range_records.h"
 #include "slus/window_choice_data.h"
+#include "engine/window/params.h"
 
 struct InputRecord;
 struct Rec_D_80081FDC;
@@ -69,7 +70,7 @@ extern u8 town_map_resource_stream[ ];
 extern u8 D_801D8D7A[ 12 ];
 extern u8 D_801E964E[ 12 ];
 extern u8 attached_window_node_storage[ ];
-extern u8 attached_window_object_storage[ ];
+extern struct Rec_D_80081FDC attached_window_object_storage[];
 extern s16 audio_active_sequence_sub_id[ 8 ];
 extern s16 audio_current_bank_slot[ 8 ];
 extern s32 audio_event_data_counts[ 16 ];
@@ -109,7 +110,7 @@ extern SpritePartCommand cursor_texture_template_2[];
 extern SpritePartCommand cursor_texture_template_3[];
 extern SpritePartCommand cursor_texture_template_4[];
 extern SpritePartCommand cursor_texture_template_5[];
-extern u8 cursor_variant_values[ ];
+extern s16 cursor_variant_values[];
 extern struct Rec_D_80081FDC default_window_model_storage;
 extern u8 default_window_node_storage[ ];
 extern char direct_load_resource_descriptor;
@@ -224,7 +225,7 @@ extern u8 scene_variant_texture_resource_6[ 8 ];
 extern u8 scene_variant_texture_resource_7[ 8 ];
 extern u8 scene_variant_texture_resource_8[ 8 ];
 extern s32 script_command_resource_indices[ 32 ];
-extern u8 scrolling_window_display_storage[ ];
+extern struct Rec_D_80081FDC scrolling_window_display_storage[];
 extern u8 scrolling_window_node_storage[ ];
 extern struct InputRecord *second_house_rank_map_table[];
 extern s32 secondary_mode_resource_table;
@@ -274,7 +275,7 @@ extern u8 town_transition_map_descriptor[ 12 ];
 extern u8 transition_data_resource;
 extern unsigned char transition_texture_resource[ 12 ];
 extern u8 triggered_cursor_node_storage[ ];
-extern u8 triggered_cursor_record_storage[ ];
+extern struct Rec_D_80081FDC triggered_cursor_record_storage[];
 extern s32 user_name_window_value[ ];
 extern s16 voice_packed_tone[ ];
 extern s16 voice_tremolo_left_volume_alias[ 8 ];
@@ -284,7 +285,7 @@ extern u16 window_overlay_field_12_values[ ];
 extern u16 window_overlay_field_2e_values[ ];
 extern u16 window_overlay_field_36_values[ ];
 extern s16 window_overlay_model_values[ ];
-extern u8 window_overlay_parameter_template[ ];
+extern const WindowParameters window_overlay_parameter_template[];
 extern void *window_overlay_render_variants[ ];
 
 

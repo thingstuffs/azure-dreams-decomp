@@ -11,7 +11,7 @@ s32 attached_node_initial_word_18 = 0x00100030;
 
 
 /* Registers an attached message-window node with fade, drawing and update callbacks and variant data. */
-void initialize_attached_message_window_node(void *node_storage, void *attached_object, s32 *init_data, s16 object_id, void *owner)
+void initialize_attached_message_window_node(void *node_storage, Rec_D_80081FDC *attached_object, WindowObjectBody *parent, s16 object_id, ScriptController *owner)
 {
     ObjectNodeHeader *node;
     AttachedMessageWindowBody *object;
@@ -25,16 +25,16 @@ void initialize_attached_message_window_node(void *node_storage, void *attached_
     object = NODE_BODY(node);
     aux_state = node->position;
     render_state = node->sprite;
-    object->parent_window = init_data;
+    object->parent_window = parent;
     object->active = 1;
     object->object_id = object_id;
 
-    init_unit_scale_record(attached_object, *init_data);
+    init_unit_scale_record(attached_object, parent->render.model);
 
-    object->render.model = attached_object;
-    object->render.field_04 = 0;
-    object->render.draw_callback = draw_window_rects;
-    copy_window_params(object, attached_node_default_parameters);
+    object->draw.render.model = attached_object;
+    object->draw.render.image = 0;
+    object->draw.render.draw_callback = draw_window_rects;
+    copy_window_params(&object->draw, (const WindowParameters *)attached_node_default_parameters);
     prepend_embedded_object_node(owner, object);
 
     {
@@ -44,11 +44,13 @@ void initialize_attached_message_window_node(void *node_storage, void *attached_
 
         color = 0x800000;
         initial_state_14 = attached_node_initial_word_14;
-        (*(void * *)((u8 *)object + 0x68)) = install_speaker_name_plate_handler;
-        (*(s32 *)((u8 *)object + 0x14)) = initial_state_14;
+        /* The first handler takes only the attached body. A direct slot store reorders the page write. */
+        *(void (**)(AttachedMessageWindowBody *))&object->handler = install_speaker_name_plate_handler;
+        /* Both packed pairs are initialized with one word each. */
+        *(s32 *)&object->draw.textured.page = initial_state_14;
         initial_state_18 = attached_node_initial_word_18;
         color |= 0x8080;
-        object->initial_state_18 = initial_state_18;
+        *(s32 *)&object->draw.textured.texture_size = initial_state_18;
         aux_state->x.w.i = 0;
         render_state->color.word = color;
         render_state->source = attached_node_default_render_data;
@@ -56,8 +58,8 @@ void initialize_attached_message_window_node(void *node_storage, void *attached_
         render_state->frame_index = 0;
         render_state->frame_ticks = 0;
         object->owner = owner;
-        object->speaker_id = ((Rec_func_80034F58_arg0 *)owner)->unk_01;
-        object->render.model->unk_34 =
-            attached_node_variant_data[((S_80035888_6 *)(object->owner))->unk_02];
+        object->speaker_id = owner->camera_target_slot;
+        object->draw.render.model->unk_34 =
+            attached_node_variant_data[object->owner->mode];
     }
 }

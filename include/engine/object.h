@@ -8,6 +8,7 @@
 #include "records/Rec_D_80081FDC.h"
 
 struct ScriptController;
+struct WindowObjectBody;
 struct InputRecord;
 struct RuntimeLinkedNode;
 struct S_80035090_0;
@@ -40,7 +41,7 @@ void set_resident_bits_for_matching_key(s16 key);
 s32 get_speaker_name(s32 entry_index);
 
 /* initialize_attached_render_node.c */
-void initialize_attached_message_window_node(void *node_storage, void *attached_object, s32 *init_data, s16 object_id, void *owner);
+void initialize_attached_message_window_node(void *node_storage, Rec_D_80081FDC *attached_object, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
 
 /* obj_cancel_sw_set.c */
 #include "slus/gp_shared_8099c.h"
@@ -57,7 +58,7 @@ void clear_word(s32 *value);
 void *find_free_pool_record(void);
 
 /* init_unit_scale_record.c */
-void init_unit_scale_record(Rec_D_80081FDC *state, s32 initialValue);
+void init_unit_scale_record(Rec_D_80081FDC *state, Rec_D_80081FDC *parent);
 
 /* is_node_registered.c */
 s32 is_node_registered(void *record_data);
@@ -66,7 +67,7 @@ s32 is_node_registered(void *record_data);
 s32 has_active_script_handler(struct ScriptController *controller);
 
 /* entry_runtime_prepend_doubly_linked_node.c: links the self-reference at body +0x54. */
-void prepend_embedded_object_node(void *owner, void *object_data);
+void prepend_embedded_object_node(struct ScriptController *owner, void *object_data);
 
 /* prepend_owner_list_node.c */
 void prepend_owner_list_node(struct ScriptController *controller, struct RuntimeLinkedNode *node);
