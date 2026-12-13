@@ -51,23 +51,19 @@ typedef struct CollectionLineVector {
  * initializer stores the actor node at controller +4 and stores the controller
  * body back at actor +0xAC. The paired callbacks exchange flags, angle and state
  * through that link. The collection-round callbacks use the same handshake.
- * Keep signed and unsigned halfword accesses explicit; +0x28 changes from a
- * countdown to an angular phase. This is an observed extent, not an allocation. */
-typedef union TownCollectionHalf {
-    s16 s;
-    u16 u;
-} TownCollectionHalf;
+ * The field at +0x28 changes from a countdown to an angular phase.
+ * This is an observed extent, not an allocation. */
 
 typedef struct TownCollectionSequence {
     /* 0x00 */ s32 speed;
     /* 0x04 */ struct ObjectNodeHeader *owner;
     /* 0x08 */ struct ObjectNodeHeader *targets[8]; /* populated by create_eight_linked_scene_sprites */
-    /* 0x28 */ TownCollectionHalf timer_or_angle;
+    /* 0x28 */ s16 timer_or_angle;
     /* 0x2A */ u16 flags; /* Bit zero is set when the terminal countdown expires. */
-    /* 0x2C */ TownCollectionHalf angle;
-    /* 0x2E */ TownCollectionHalf angle_step;
-    /* 0x30 */ TownCollectionHalf saved_x;
-    /* 0x32 */ TownCollectionHalf saved_y;
+    /* 0x2C */ s16 angle;
+    /* 0x2E */ s16 angle_step;
+    /* 0x30 */ s16 saved_x;
+    /* 0x32 */ s16 saved_y;
     /* 0x34 */ s16 round_index;
     /* 0x36 */ s16 state;
 } TownCollectionSequence;
@@ -105,7 +101,7 @@ typedef struct TownCollectionActor {
     /* 0x16 */ u8 pad_16[0x52];
     /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
-    /* 0x6C */ TownCollectionHalf timer;
+    /* 0x6C */ u16 timer;
     /* 0x6E */ u8 pad_6E[0x3A];
     /* 0xA8 */ s32 flags;
     /* 0xAC */ TownCollectionSequence *sequence;

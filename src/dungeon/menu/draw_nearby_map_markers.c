@@ -77,10 +77,15 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     colour.c.g = 0;
     if (entry != head) {
         for (; entry != head; entry = NODE_BODY(entry->next_actor_header)) {
+            /* UNION: The initialized entryFlag local receives the flag tested for this map entry. */
             union { s32 value; } entryFlag = {0};
+            /* UNION: The initialized entryType local holds the current entry type for both comparisons. */
             union { s32 value; } entryType = {0};
+            /* UNION: The initialized markerKind local preserves the choice across the drawing call. */
             union { long value; } markerKind = {0};
+            /* UNION: The initialized kind local accumulates the marker choice for this entry. */
             union { long value; } kind = {0};
+            /* UNION: The initialized object local holds the sprite used for visibility and tile coordinates. */
             union { SpriteFrameState *value; } object = {0};
             if ((s8)entry->species > 0) {
                 object.value = NODE_HEADER(entry)->sprite;

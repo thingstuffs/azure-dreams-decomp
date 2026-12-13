@@ -7,8 +7,8 @@
 s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    void **globals = ((void * *)(&g_game_work));
-    GpuContext *render_state = globals[0];
+    GameWork *globals = &g_game_work;
+    GpuContext *render_state = globals->draw_buffer;
     TILE_1 *first_packet = render_state->packetCursor;
     TILE_1 *packet;
     s32 ot_index;
@@ -75,6 +75,6 @@ s32 queue_linked_object_draw_packets(u8 *item_data, u16 *coords)
         }
     }
 
-    ((GpuContext *)globals[0])->packetCursor = scratch->packet_cursor;
+    globals->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }

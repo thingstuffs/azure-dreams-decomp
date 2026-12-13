@@ -62,7 +62,11 @@ typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 
 typedef struct R06_80174334_S_80174334_5 {
     u32 unk_00;
+    /* UNION: project_and_queue_textured_quad reserves a packet at packetCursor, copies the first color word
+     * and sets its command byte. */
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   
+    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy0.word
+     * and the bounds test reads both halves of that word. */
     union {
         s32 word;
         struct { s16 x; s16 y; } parts;
@@ -70,24 +74,36 @@ typedef struct R06_80174334_S_80174334_5 {
     u16 unk_0C;
     u16 unk_0E;
     u32 unk_10;
+    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy1.word
+     * and the bounds test reads both halves of that word. */
     union {
         s32 word;
         struct { u16 x; u16 y; } parts;
     } xy1;
+    /* UNION: project_and_queue_textured_quad writes the +0x18 UV pair on the packet reserved at packetCursor
+     * and decrements U by byte for reversed edges. */
     union { u16 u16; u8 u8; } unk_18;   
     u16 unk_1A;
     u32 unk_1C;
+    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy2.word
+     * and the bounds test reads both halves of that word. */
     union {
         s32 word;
         struct { u16 x; u16 y; } parts;
     } xy2;
+    /* UNION: project_and_queue_textured_quad writes the +0x24 UV pair on the packet reserved at packetCursor
+     * and decrements V by byte for reversed edges. */
     union { struct { u16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_24;   
     u8 pad_26[0x2];
     u32 unk_28;
+    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy3.word
+     * and the bounds test reads both halves of that word. */
     union {
         s32 word;
         struct { s16 x; s16 y; } parts;
     } xy3;
+    /* UNION: project_and_queue_textured_quad writes the +0x30 UV pair on the packet reserved at packetCursor
+     * and decrements U and V by byte for reversed edges. */
     union {
         struct { u16 v; } at00;
         struct { u8 v; } at00u;

@@ -75,6 +75,8 @@ typedef struct S_func_81856800_11 {
     u16 unk_08;
 } S_func_81856800_11;
 
+/* UNION: run_fading_sprite_projectile stores each multiplication in local product.value and reads
+ * product.words.hi for the quotient. */
 typedef union SignedProduct {
     long long value;
     struct {

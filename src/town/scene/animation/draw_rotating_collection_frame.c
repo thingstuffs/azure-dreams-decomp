@@ -21,9 +21,9 @@ void draw_rotating_collection_frame(TownCollectionSequence *object)
             s32 x;
             s32 y;
 
-            x = func_8006A3A4(object->timer_or_angle.s + angle_offset);
+            x = func_8006A3A4(object->timer_or_angle + angle_offset);
             corner[index].x = (x = (x >> 6) + origin[0]);
-            y = func_8006A470(object->timer_or_angle.s + angle_offset);
+            y = func_8006A470(object->timer_or_angle + angle_offset);
             corner[index].y = (y = (y >> 6) + origin[2]);
             corner[index].z = origin[4] - 0xA0;
         }
@@ -34,7 +34,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *object)
         center.y = origin[2];
         center.z = origin[4] - 0x60;
     }
-    index = ((s16)object->angle_step.u >> 1) + 0x80;
+    index = (object->angle_step >> 1) + 0x80;
     if (index < 0)
         index = 0;
     else if (index >= 0x100)

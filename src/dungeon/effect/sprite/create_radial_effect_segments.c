@@ -37,7 +37,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
     s32 scale = 3;
 
     segment = 0;
-    direction_table = (u8 *)&radial_effect_frames;
+    direction_table = radial_effect_frames;
     end_angle = 0x200;
     do {
         effect = allocate_list_node(0x112, &scene_object_list_anchor.next);

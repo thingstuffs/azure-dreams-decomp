@@ -227,6 +227,7 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
                    u32 *draw_bucket, s32 start_segment, s32 end_segment)
 {
     ovl_9c32d4_809A38E4_RingRadii radii;
+    /* UNION: The initialized segment_limit local holds the endpoint used by the ellipse loop. */
     union { u16 v; } segment_limit = {0};
     u16 segment;
     s32 scale_b_x;

@@ -26,8 +26,6 @@
 
    /* display in update_directional_actor_effect */
 
-   /* ((S_8002401C_0 *)obj)->unk_04 in update_directional_actor_effect */
-
 extern s32 D_80027328;
 extern u8 bright_effect_palette_work[];
 
@@ -56,25 +54,25 @@ void update_directional_actor_effect(void *object)
     u8 config_byte;
     void *created_obj;
     ActorRecord *display;
-    void *source_obj;
+    ActorRecord *source_obj;
     s32 dependency_scratch;
     s32 state;
 
-    state = object_bytes->unk_0A;
+    state = object_bytes->spell.phase;
     switch (state) {
     case 0:
         row_index = 0;
         brightening_effect_update_count.value = 1;
-        config_byte = object_bytes->unk_09;
+        config_byte = object_bytes->spell.variant;
         D_80027328 = 0;
-        source_obj = object_bytes->unk_00.s;
+        source_obj = object_bytes->spell.caster;
         bright_effect_config_byte = config_byte;
-        bright_effect_attacker_actor = object_bytes->unk_00.s;
+        bright_effect_attacker_actor = object_bytes->spell.caster;
         bright_effect_source_actor = source_obj;
 
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
-        (*(u8 *)&primary_actor_record->unk_A8) = object_bytes->unk_08;
+        (*(u8 *)&primary_actor_record->unk_A8) = object_bytes->spell.spell_id;
 
         clear_row = terrain_effect_cell_surfaces[0];
         do {
@@ -100,19 +98,19 @@ void update_directional_actor_effect(void *object)
                   (dir_step_x[direction_offset >> 1] * 4)),
             (s16)(reference_tile_object.tile_y +
                   (dir_step_y[direction_offset >> 1] * 4)));
-        object_bytes->unk_0A++;
+        object_bytes->spell.phase++;
                         /* fallthrough */
 
     case 1:
-        if ((((S_8002401C_4 *)(object_bytes->unk_04))->unk_00 & 0x80) != 0) {
-            source = object_bytes->unk_00.s;
+        if ((object_bytes->spell.context[0] & 0x80) != 0) {
+            source = object_bytes->spell.caster;
             created_obj = create_brightening_fading_effect(NODE_HEADER(source)->position, source);
             object_bytes->unk_0C = created_obj;
             if (created_obj != 0) {
                 display = primary_actor_record;
                 object_bytes->unk_1C = 0x10;
                 display->unk_A4.halves.high--;
-                object_bytes->unk_0A++;
+                object_bytes->spell.phase++;
             }
         }
         break;
@@ -123,13 +121,13 @@ void update_directional_actor_effect(void *object)
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        object_bytes->unk_0A++;
+        object_bytes->spell.phase++;
                             /* fallthrough */
 
     case 3:
         if ((s16)brightening_effect_update_count.value == 0) {
             restore_saved_map_tile_region();
-            object_bytes->unk_0A++;
+            object_bytes->spell.phase++;
         }
         break;
 

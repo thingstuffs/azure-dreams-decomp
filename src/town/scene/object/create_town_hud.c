@@ -68,11 +68,13 @@ void create_town_hud(void) {
     if (object != NULL) {
         /* Codegen-matching initializer (owner trade 10-12, cleanup candidate): at 2.6.3 only a NON-constant
          * initializer emits the CLOBBER that makes rgb a global allocno; the value is overwritten below. */
+        /* UNION: The initialized rgb local receives the color copied to the new display state. */
         union { s32 v; } rgb = { i };
 
         func_8003BC18(object, town_hud_object_template);
         position = object->position;
         {
+            /* UNION: The state initializer takes the new object's sprite pointer for the stores below. */
             union { s8 *v; } state = { (s8 *)object->sprite };
             LitMeshSprite *mesh = (LitMeshSprite *)state.v;
 

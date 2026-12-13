@@ -87,6 +87,45 @@ class SignPunRetireTest(unittest.TestCase):
         self.assertIn('return (u16)c->delta[i];', rewritten)
         self.assertEqual(cast_lines, [(3, 'u16')])
 
+    def test_typedef_trial_keeps_prior_edits_in_disjoint_consumers(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'include').mkdir()
+            (root / 'src').mkdir()
+            header = 'include/rec.h'
+            (root / header).write_text(
+                'typedef union Half { s16 s; u16 u; } Half;\n'
+                'typedef struct Rec { Half x; Half y; } Rec;\n')
+            users = {'src/x.c': 'x', 'src/y.c': 'y'}
+            for rel, field in users.items():
+                (root / rel).write_text(
+                    f'#include "rec.h"\nint f(Rec *r) {{ return r->{field}.s < 0; }}\n')
+            uid = header + '::Half.Half'
+            row = dict(id=uid, file=header, owner='Half', path='Half', kind='sign_pun', status='unproven',
+                       members=[dict(name='s', type='s16'), dict(name='u', type='u16')])
+            original = {rel: (root / rel).read_text() for rel in [header, *users]}
+
+            def compile_users(tus):
+                out = {}
+                decl = (root / header).read_text()
+                for tu in tus:
+                    name = users[tu]
+                    body = (root / tu).read_text()
+                    if (f'Half {name};' in decl) != (f'r->{name}.s' in body):
+                        raise ValueError('access and declaration disagree')
+                    signed = f'u16 {name};' not in decl or f'(s16)r->{name}' in body
+                    out[tu] = {'f': ['lh' if signed else 'lhu']}
+                return out
+
+            parents = {header: set(users)}
+            result = SPR.settle_union(root, uid, row, {uid: row}, ST.TypeIndex(root), parents,
+                                      compile_users, apply_changes=False)
+            self.assertEqual(result['status'], 'retired', result)
+            self.assertEqual(result['casts_kept'], 0)
+            self.assertEqual(result['units'], 2)
+            for rel, text in original.items():
+                self.assertEqual((root / rel).read_text(), text)
+
     def test_settle_typedef_union_and_unused_typedef(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

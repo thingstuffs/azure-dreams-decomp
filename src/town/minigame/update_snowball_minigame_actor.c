@@ -70,7 +70,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         motion->y.v = 0x01E00000;
         motion->z.w.i = query_lowered_transform_position(motion);
         object->scene_active = 0;
-        object->timer.u = 0x40;
+        object->timer = 0x40;
         object->state = 1;
                         /* fall through */
 
@@ -82,8 +82,8 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (object->flags & 1) {
             u16 timer;
 
-            timer = object->timer.u - 1;
-            object->timer.u = timer;
+            timer = object->timer - 1;
+            object->timer = timer;
             if ((s16)timer >= 0) {
                 motion->x.v =
                     (rsin((s16)timer << 7) << 7) + 0x03A00000;
@@ -136,7 +136,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
     case 5:
         if (player->action_callback == update_actor_with_interaction_state) {
-            object->timer.u = 7;
+            object->timer = 7;
             player->action_callback = update_actor_movement_and_interaction;
             object->scene_active = 0;
             object->state = 6;
@@ -159,8 +159,8 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         motion->velocity_z.v = (target_height - base_height) >> 1;
         add_motion_deltas_to_position(motion);
         player->action_callback = update_actor_movement_and_interaction;
-        (*(u16 *)((u8 *)object + 0x6C))--;
-        if ((s16)object->timer.u <= 0) {
+        object->timer--;
+        if ((s16)object->timer <= 0) {
             player->action_callback = update_actor_movement_and_interaction;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -209,15 +209,15 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
         motion->velocity_x.v =
             (actor->speed >> 12) *
-            rsin(actor->angle.s);
+            rsin(actor->angle);
         velocity_y = ((-actor->speed) >> 12) *
-            rcos(actor->angle.s);
+            rcos(actor->angle);
         motion->velocity_y.v = velocity_y;
         if (velocity_y > -0x40000) {
             motion->velocity_y.v = -0x40000;
         }
-        actor->angle.s =
-            actor->angle.u - ((s16)actor->angle_step.u >> 4);
+        actor->angle =
+            actor->angle - (actor->angle_step >> 4);
 
         if (motion->z.v > 0) {
             u16 flags;
@@ -244,7 +244,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                     motion->x.v = 0x04880000;
                 }
             }
-            actor->angle.s = -actor->angle.s >> 1;
+            actor->angle = -actor->angle >> 1;
         }
 
         if (motion->y.v <= 0x01E00000) {
@@ -290,7 +290,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            object->timer.u = 0x14;
+            object->timer = 0x14;
             object->state = 0xB;
         }
     }
@@ -303,7 +303,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 x;
 
         flags = sprite->flags;
-        if ((flags & 0x6000) && object->timer.s > 0) {
+        if ((flags & 0x6000) && (s16)object->timer > 0) {
             effect = snowball_actor_walk_frames;
             sprite->flags = flags | 0x800;
         }
@@ -315,9 +315,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         y = motion->y.v;
         motion->y.v = y + ((0x01E00000 - y) >> 1);
         {
-            s16 timer = object->timer.u - 1;
+            s16 timer = object->timer - 1;
 
-            object->timer.s = timer;
+            object->timer = timer;
             if (timer == 0) {
                 s32 actor_x;
 
@@ -345,7 +345,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             center_dist = motion->x.v;
             center_dist = center_dist - 0x03A00000;
             center_dist = abs(center_dist);
-            if (center_dist <= 0x80000 && object->timer.s < 0) {
+            if (center_dist <= 0x80000 && (s16)object->timer < 0) {
                 actor->flags |= 2;
                 motion->velocity_z.v = 0;
                 motion->velocity_y.v = 0;
@@ -389,15 +389,15 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         effect = snowball_actor_walk_frames;
         motion->velocity_y.v = 0x80000;
-        object->timer.u = 0x1E;
+        object->timer = 0x1E;
         object->state++;
     }
                         /* fall through */
 
     case 0x100:
     case 0x102:
-        object->timer.u--;
-        if ((s16)object->timer.u <= 0) {
+        object->timer--;
+        if ((s16)object->timer <= 0) {
             motion->velocity_y.v = 0;
             motion->velocity_z.v = -0x100000;
             object->state++;

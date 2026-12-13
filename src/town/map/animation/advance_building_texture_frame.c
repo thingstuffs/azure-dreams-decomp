@@ -14,13 +14,13 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
     s32 next_tick;
     s32 texture_phase;
 
-    next_tick = state->animation_tick.u + 1;
-    state->animation_tick.u = next_tick;
+    next_tick = (u16)state->animation_tick + 1;
+    state->animation_tick = next_tick;
     if ((s16)next_tick >= 24) {
-        state->animation_tick.u = 0;
+        state->animation_tick = 0;
     }
 
-    texture_phase = state->animation_tick.s % 24;
+    texture_phase = state->animation_tick % 24;
     switch (texture_phase) {
     case 0:
         rect = &building_upload_rect;
@@ -61,7 +61,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
         LoadImage(rect, upload_data);
     }
 
-    palette_phase = state->animation_tick.s % 6;
+    palette_phase = state->animation_tick % 6;
     switch (palette_phase) {
     case 0:
         rect = &building_upload_rect;

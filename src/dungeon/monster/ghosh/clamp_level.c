@@ -57,19 +57,6 @@ typedef struct S_8016B0E8_4 {
     s32 unk_3D7C;
 } S_8016B0E8_4;   /* page_e in update_ghosh_actor */
 
-typedef struct S_8016B0E8_14 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    s32 unk_2C;
-} S_8016B0E8_14;   /* arg2 in update_ghosh_actor */
-
-
 /* Caps unsigned levels of 26 or higher at 25 and returns the 16-bit result. */
 static __inline__ u16 clamp_level(u32 level)
 {
@@ -237,7 +224,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             prior_direction = entity->sprite_direction;
             direction_index = view_direction;
             if (prior_direction != direction_index) {
-                direction_animations = ((S_8016B0E8_14 *)sprite)->unk_2C;
+                direction_animations = sprite->frameTable;
                 if (direction_animations != 0) {
                     animation_id = *(direction_animations + direction_index);
                     select_indirect_table_entry(sprite, animation_id, sprite->frame_index);

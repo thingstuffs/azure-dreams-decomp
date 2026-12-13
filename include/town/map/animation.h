@@ -11,10 +11,9 @@
 /* VRAM rectangle the building texture and palette uploads fill and pass to LoadImage and StoreImage. */
 extern RECT building_upload_rect;
 
-typedef union TownMapAnimHalf { s16 s; u16 u; } TownMapAnimHalf;
 
 typedef struct BuildingSelectionHandlerBody {
-    /* 0x00 */ TownMapAnimHalf animation_tick;
+    /* 0x00 */ s16 animation_tick;
     /* 0x02 */ s16 selection_kind;
 } BuildingSelectionHandlerBody;
 
@@ -46,15 +45,15 @@ typedef union TownMapFallingMotion {
 
 typedef struct TownMapFallingObject {
     u8 pad_00[0xC];
-    TownMapAnimHalf tail_x;
+    s16 tail_x;
     s16 tail_y;
-    TownMapAnimHalf tail_z;
+    s16 tail_z;
     u8 pad_12[0xA];
     TownMapFallingMotion motion;
     u8 pad_34[0x14];
-    TownMapAnimHalf timer;
+    s16 timer;
     u8 pad_4A[2];
-    TownMapAnimHalf state;
+    u16 state;
 } TownMapFallingObject;
 
 typedef struct TownMapSpawnState {
@@ -64,7 +63,7 @@ typedef struct TownMapSpawnState {
     u8 pad_06[2];
     s16 base_y;
     s16 span_y;
-    TownMapAnimHalf state;
+    s16 state;
     u16 count;
 } TownMapSpawnState;
 

@@ -15,7 +15,7 @@ void initialize_object_from_motion_data(TownPlayerRecord *object, ObjectPosition
     dispatch_selected_entry_if_nonzero(motion_interpolation_direction_frames, object, sprite);
     town_action_reset_byte[0] = 0;
     object->move_target_x =
-        *(unsigned short *)((unsigned char *)initializationData + 2);
+        initializationData->x.w.i;
     secondaryValue = initializationData->y.w.i;
     object->timer = 8;
     object->sub_callback = interpolate_position_by_angle_offset;

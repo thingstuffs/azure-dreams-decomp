@@ -189,6 +189,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, 
         render_owner = effect->owner;
         create_colored_offset_sprite(render_owner, render_arg, color_out->color.word, effect);
     } else {
+        /* UNION: The initialized fade_out_red local supplies both fade products. */
         union { s32 v; } fade_out_red = {0};
 
         if (frame < 0x30) {
@@ -475,6 +476,8 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
     {
         s32 random_raw = rand();
         s32 div5_magic = 0x66666667;
+        /* UNION: draw_two_radial_effect_bands stores the outer_offset product in this local and uses its
+         * half.hi for the quotient. */
         union {
             long long full;
             struct { s32 hi; u32 lo; } half;
@@ -532,6 +535,8 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
             {
                 s32 random_raw = rand();
                 s32 div5_magic = 0x66666667;
+                /* UNION: draw_two_radial_effect_bands stores the arm_offset product in this local and uses
+                 * its half.hi for the quotient. */
                 union {
                     long long full;
                     struct { s32 hi; u32 lo; } half;

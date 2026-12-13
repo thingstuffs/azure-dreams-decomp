@@ -28,6 +28,8 @@ static __inline__ s32 advance_phase(s32 phase, s32 layer)
  * Projects linked objects into four layers of wavy textured strips and queues them at their
  * average depth.
  */
+/* UNION: draw_layered_wavy_object_strips initializes min_xy and max_xy by halves and updates those same
+ * local bounds as masked words. */
 typedef union {
     s32 word;
     struct { u16 x; u16 y; } parts;

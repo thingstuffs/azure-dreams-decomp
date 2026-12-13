@@ -48,10 +48,6 @@ typedef struct S_func_81832800_6 {
     s16 unk_4C;
 } S_func_81832800_6;
 
-typedef struct S_func_81832800_7 {
-    u8 pad_00[4];
-    s32 unk_04;
-} S_func_81832800_7;
 
 void (*const dungeon_1852800_entry)(S_func_81832800_1 *, ObjectPosition *, SpriteFrameState *) = decrement_flagged_item_parameters;
 
@@ -103,9 +99,9 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
     ActorRecord *found_target;
     ObjectPosition *height_position;
     u32 sprite_flags;
-    s32 texture_word;
+    void *texture_source;
     void *particle_callback;
-    S_func_81832800_7 *particle_texture;
+    SpriteSourceEntry *particle_texture;
 
     source = effect->spell.caster;
     source_sprite = NODE_HEADER(source)->sprite;
@@ -121,7 +117,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
             count = 5;
         }
         particle_callback = &update_shrinking_effect_sprite;
-        particle_texture = (S_func_81832800_7 *) &secondary_sprite;
+        particle_texture = &secondary_sprite;
         while (count >= 0) {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
@@ -176,11 +172,11 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                     sprite->frame_entry = particle_texture;
                     sprite_flags |= 0xC;
                     sprite->flags = sprite_flags;
-                    texture_word = particle_texture->unk_04;
+                    texture_source = particle_texture->source;
                 }
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->source = texture_word;
+                sprite->source = texture_source;
                 particle_data->unk_00 = effect;
                 particle_data->unk_4C = 0;
             }
@@ -300,10 +296,10 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                 sprite->frame_entry = homing_particle_sprite_entries;
                 sprite_flags |= 0xC;
                 sprite->flags = sprite_flags;
-                texture_word = (s32) ((S_func_81832800_7 *) homing_particle_sprite_entries)->unk_04;
+                texture_source = homing_particle_sprite_entries[0].source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->source = texture_word;
+                sprite->source = texture_source;
                 particle_data->unk_00 = effect;
                 particle_data->unk_4C = 0;
             }

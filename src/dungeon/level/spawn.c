@@ -404,7 +404,7 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     u8 *item_offset;
 
     rng_result = generate_random_value();
-    thresholds = (u16 *)spawn_category_weight_totals;
+    thresholds = spawn_category_weight_totals;
     random_weight = thresholds[19];
     random_weight = (rng_result & 0xFFFF) % random_weight;
     category_index = 1;

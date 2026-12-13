@@ -50,7 +50,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     x_extent = (u32)((rcos(angle) >> 4) * (s16)effect->extent) >> 8;
     y_extent = (u32)((rsin(angle) >> 4) * (s16)effect->extent) >> 8;
-    texture_v = (effect->elapsed_ticks.s16 % 4) << 3;
+    texture_v = (effect->elapsed_ticks % 4) << 3;
 
     quad_index = 0;
 

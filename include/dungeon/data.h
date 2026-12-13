@@ -86,7 +86,7 @@ extern u8 screen_transition_pixels[ ];
 
 extern u8 paired_random_effect_callback[ 12 ];
 extern u8 radial_effect_colors[ ];
-extern M2C_UNK radial_effect_frames;
+extern u8 radial_effect_frames[];
 extern u8 ring_effect_work[ ];
 extern u8 staged_glow_data[ ];
 

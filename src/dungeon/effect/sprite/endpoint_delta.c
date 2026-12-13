@@ -32,6 +32,8 @@ typedef struct S_800247D4_0 {
    /* ctx in draw_animated_shaded_lines */
 
 typedef struct S_800247D4_2 {
+    /* UNION: draw_animated_shaded_lines sets the length byte on the packet from packetCursor and preserves
+     * it when linking the tag word. */
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
     u8 unk_04;
     u8 unk_05;

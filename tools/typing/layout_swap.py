@@ -13,7 +13,10 @@ A *family* lists the generated views that census evidence identifies as views of
                  "views": ["src/town/scene/toggle.c:S_8077DC0C_1", "include/town/bar.h:S_800B0000_2"]}],
      "retype_fields": [{"header": "shared/town_root.h", "struct": "Rec_D_80016000", "field": "position",
                         "type": "TownPositionState *"}],
-     "require_anchor": true,                     (accept only views with typed-flow identity evidence)
+     "pointer_locals": true,                    (plain local copying a pointer between records)
+     "pointer_sinks": true,                     (word loaded directly into a data pointer)
+     "word_copies": true,                       (match both ends of a standalone opaque word copy)
+     "require_anchor": true,                     (require typed flow and reject integer-sourced view pointers)
      "hold": ["src/dungeon", "include/dungeon"]} (never edit these prefixes; their users refuse the view)
 A single-type file ({"type", "header", "views"}) is one group.
 
@@ -271,6 +274,152 @@ def pointee_key(unit, t):
     return unit.T.record(t)
 
 
+def pointer_sink(unit, parents, leaf, candidates):
+    """An integer view immediately converted back to the stored data pointer.
+
+    Accept only a full-width read and direct pointer conversion. On this
+    target both have the same representation. No integer value is observed
+    and the new member needs no integer conversion. Never infer a record
+    from this access alone.
+    """
+    t = C.qtype(leaf)
+    if unit.volatile(t) or unit.canon(t) not in ('int', 'unsigned int') or unit.size(t) != 4:
+        return None
+    consumer = parents.get(id(leaf))
+    while consumer and (consumer.get('kind') == 'ParenExpr' or consumer.get('castKind') == 'LValueToRValue'):
+        consumer = parents.get(id(consumer))
+    if not consumer or consumer.get('castKind') != 'IntegralToPointer' or A.in_macro(consumer):
+        return None
+    target = unit.canon(C.qtype(consumer))
+    if not target.endswith('*') or target.startswith('fnptr') or unit.size(C.qtype(consumer)) != 4:
+        return None
+    for have in candidates:
+        if have[1] in ('void*', target) and have[2] == 4 and not have[3]:
+            return have
+    return None
+
+
+def pointer_local(unit, parents, sources, decl, refs, file):
+    """A plain word relaying one view's pointer fields to void pointers.
+
+    Every write must be a standalone load of a matched field. Reject any
+    other observation of the word, including passing its address. Return
+    edits only for a complete chain in one source file.
+    """
+    stmt = parents.get(id(decl)) or {}
+    text = unit.text(file)
+    span = A.node_range(decl, text)
+    if not span or stmt.get('kind') != 'DeclStmt' or len(A.kids(stmt)) != 1 or A.kids(decl) or \
+            decl.get('storageClass') or unit.volatile(C.qtype(decl)) or unit.size(C.qtype(decl)) != 4:
+        return None
+    name = decl['name']
+    if not re.fullmatch(r'(?:s32|u32|int|unsigned int)\s+' + re.escape(name), text[span[0]:span[1]]):
+        return None
+    edits = [(*span, 'void *' + name)]
+    writes, reads = [], 0
+    for ref in refs:
+        if A.in_macro(ref):
+            return None
+        p = parents.get(id(ref)) or {}
+        if p.get('castKind') == 'LValueToRValue':
+            use = parents.get(id(p)) or {}
+            if use.get('castKind') != 'IntegralToPointer' or unit.canon(C.qtype(use)) != 'void*' or A.in_macro(use):
+                return None
+            reads += 1
+            continue
+        if p.get('kind') != 'BinaryOperator' or p.get('opcode') != '=' or A.kids(p)[0] is not ref or \
+                (parents.get(id(p)) or {}).get('kind') != 'CompoundStmt' or A.in_macro(p):
+            return None
+        rhs = A.strip_parens(A.kids(p)[1])
+        if rhs.get('kind') == 'CStyleCastExpr' and rhs.get('castKind') == 'NoOp':
+            outer, inner = A.node_range(rhs, text), A.node_range(A.kids(rhs)[0], text)
+            if not outer or not inner or not re.fullmatch(r'\(\s*(?:s32|u32|int|unsigned int)\s*\)\s*',
+                                                         text[outer[0]:inner[0]]):
+                return None
+            edits.append((outer[0], inner[0], ''))
+            rhs = A.kids(rhs)[0]
+        source = sources.get(id(A.strip_implicit(rhs)))
+        if not source or source['file'] != file or unit.canon(C.qtype(rhs)) != unit.canon(C.qtype(decl)):
+            return None
+        writes.append(source)
+    if reads and len({w['view'] for w in writes}) == 1:
+        return writes, [(s, e, text[s:e], new) for s, e, new in edits]
+
+
+def resolve_pointer_locals(unit, nodes, parents, sources, rel):
+    refs = collections.defaultdict(list)
+    for n, _ in nodes:
+        if n.get('kind') == 'DeclRefExpr':
+            refs[(n.get('referencedDecl') or {}).get('id')].append(n)
+    for decl, _ in nodes:
+        if decl.get('kind') != 'VarDecl' or not decl.get('name'):
+            continue
+        file = decl.get('_f') or rel
+        if file != rel or unit.canon(C.qtype(decl)) not in ('int', 'unsigned int'):
+            continue
+        result = pointer_local(unit, parents, sources, decl, refs[decl['id']], file)
+        if result:
+            writes, edits = result
+            for w in writes:
+                w.update(ok=True, pointer_local=decl['name'])
+                w.pop('why')
+            writes[0]['local_edits'] = edits
+
+
+def word_copy_peer(unit, parents, leaf, keys, assign):
+    """Recognize only a direct, unused void-pointer copy between two typed bases.
+
+    On this target a data pointer occupies a word. Neither operand interprets
+    that word as a pointer. The two new accesses must use the same integer
+    member of the same record, and both views must be replaced together.
+    """
+    node = leaf
+    p = parents.get(id(node))
+    while p and (p.get('kind') == 'ParenExpr' or p.get('castKind') == 'LValueToRValue'):
+        node, p = p, parents.get(id(p))
+    if not p or p.get('kind') != 'BinaryOperator' or p.get('opcode') != '=' or A.in_macro(p):
+        return None
+    if (parents.get(id(p)) or {}).get('kind') != 'CompoundStmt':
+        return None
+    specs = []
+    for operand in A.kids(p):
+        member = A.strip_implicit(operand)
+        t = C.qtype(member)
+        if member.get('kind') != 'MemberExpr' or not member.get('isArrow') or A.in_macro(member) or \
+                unit.canon(t) != 'void*' or unit.size(t) != 4 or unit.volatile(t):
+            return None
+        cast = A.strip_parens(A.kids(member)[0])
+        if cast.get('kind') != 'CStyleCastExpr' or A.in_macro(cast):
+            return None
+        key = unit.record_of_pointer(C.qtype(cast))
+        if key not in keys:
+            return None
+        spec = keys[key]
+        base = A.strip_implicit(A.kids(cast)[0])
+        if base.get('kind') != 'DeclRefExpr' or unit.record_of_pointer(C.qtype(base)) != unit.T.record(assign[spec]):
+            return None
+        specs.append((spec, A.member_offset(unit, key, member.get('name')), member is leaf))
+    (left, lo, lhs), (right, ro, rhs) = specs
+    if lhs == rhs or lo is None or lo != ro or assign[left] != assign[right]:
+        return None
+    return right if lhs else left
+
+
+def guard_word_copies(decisions):
+    """A refused partner invalidates the whole connected set of copies."""
+    accepted = {d['view'] for d in decisions if d['accepted'] and d['evidence'] == 'anchored'}
+    while True:
+        changed = False
+        for d in decisions:
+            if d['accepted'] and any('copy_peer' in u and (u['copy_peer'] not in accepted or d['view'] not in accepted)
+                                     for u in d['uses']):
+                d.update(accepted=False, reason='incomplete_word_copy')
+                accepted.discard(d['view'])
+                changed = True
+        if not changed:
+            return
+
+
 def scan_tu(args):
     root, rel, recipe, assign, files, shareds = args
     try:
@@ -288,13 +437,20 @@ def scan_tu(args):
     for node, parent in A.walk(unit.tree):
         nodes.append((node, parent))
     parents = {id(n): p for n, p in nodes}
+    sources = {}
     flow = variable_flow(unit, nodes)
     for node, parent in nodes:
         k = node.get('kind')
         f = node.get('_f') or rel
         if f not in files:
             continue
-        if k == 'MemberExpr':
+        if k in ('CStyleCastExpr', 'ImplicitCastExpr') and node.get('castKind') == 'IntegralToPointer':
+            # A later typed assignment cannot justify an earlier integer
+            # held in the same view pointer. NullToPointer is distinct.
+            key = unit.record_of_pointer(C.qtype(node))
+            if key in keys:
+                uses.append({'view': keys[key], 'file': f, 'line': node.get('_l'), 'kind': 'integer_source'})
+        elif k == 'MemberExpr':
             base = A.kids(node)[0]
             bt = C.qtype(base)
             key = unit.record_of_pointer(bt) if node.get('isArrow') else unit.T.record(bt)
@@ -353,8 +509,26 @@ def scan_tu(args):
                             and unit.T.resolve(C.qtype(leaf)) != 'fnptr*':
                         chosen = have
                         break
+            if chosen is None and rw == 'r' and shareds[assign[view]].get('pointer_sinks'):
+                chosen = pointer_sink(unit, parents, leaf, cands)
+                if chosen:
+                    rec['pointer_sink'] = True
+            if chosen is None and shareds[assign[view]].get('word_copies') and leaf is node:
+                peer = word_copy_peer(unit, parents, leaf, keys, assign)
+                if peer:
+                    chosen = next((h for h in cands if h[1] in ('int', 'unsigned int') and h[2] == 4 and not h[3]), None)
+                    if chosen:
+                        rec['copy_peer'] = peer
             if chosen is None:
-                uses.append(dict(rec, rw=rw, ok=False, why=why or 'no_exact_member'))
+                refused = dict(rec, rw=rw, ok=False, why=why or 'no_exact_member')
+                uses.append(refused)
+                if rw == 'r' and shareds[assign[view]].get('pointer_locals') and leaf is node and \
+                        unit.canon(C.qtype(leaf)) in ('int', 'unsigned int') and not unit.volatile(C.qtype(leaf)) \
+                        and unit.size(C.qtype(leaf)) == 4:
+                    field = next((h for h in cands if h[1] == 'void*' and h[2] == 4 and not h[3]), None)
+                    if field:
+                        refused.update(start=start, end=end, old=old, new=field[0])
+                        sources[id(leaf)] = refused
                 continue
             uses.append(dict(rec, rw=rw, ok=True, start=start, end=end, old=old, new=chosen[0]))
         elif k == 'CStyleCastExpr' and unit.record_of_pointer(C.qtype(node)) in keys:
@@ -425,6 +599,8 @@ def scan_tu(args):
             if key in keys and not r.endswith('*'):
                 uses.append({'view': keys[key], 'file': f, 'line': node.get('_l'), 'kind': 'size',
                              'size': unit.layouts[key].get('size')})
+    if sources:
+        resolve_pointer_locals(unit, nodes, parents, sources, rel)
     sizes = {spec: unit.layouts[key].get('size') for key, spec in keys.items()}
     return {'tu': rel, 'error': error, 'uses': uses, 'sees': sees, 'sizes': sizes}
 
@@ -469,6 +645,10 @@ def load_family(root, family):
             shareds[g['type']] = shared_type(root, g['type'], g['header'])
         for spec in g['views']:
             assign[spec] = g['type']
+    for info in shareds.values():
+        info['word_copies'] = family.get('word_copies', False)
+        info['pointer_locals'] = family.get('pointer_locals', False)
+        info['pointer_sinks'] = family.get('pointer_sinks', False)
     return assign, shareds
 
 
@@ -534,7 +714,11 @@ def plan(root, family, workers):
         anchors = collections.Counter(u['anchor'] for u in used if u['kind'] == 'anchor')
         evidence = 'anchored' if anchors.get(t) and len(anchors) == 1 else (
             'conflict' if anchors and t not in anchors else ('mixed' if len(anchors) > 1 else 'shape'))
-        if not reason and family.get('require_anchor') and evidence != 'anchored':
+        needs_anchor = family.get('require_anchor') or any(
+            u.get('pointer_sink') or u.get('pointer_local') or u.get('copy_peer') for u in used)
+        if not reason and needs_anchor and any(u['kind'] == 'integer_source' for u in used):
+            reason = 'integer_pointer_source'
+        if not reason and needs_anchor and evidence != 'anchored':
             reason = 'identity_' + evidence
         decisions.append({'view': spec, 'name': name, 'file': file, 'type': t, 'accepted': reason is None,
                           'evidence': evidence, 'anchors': dict(anchors),
@@ -542,6 +726,7 @@ def plan(root, family, workers):
                           'members': sum(1 for u in used if u['kind'] == 'member'),
                           'size_uses': sum(1 for u in used if u['kind'] == 'size'), 'size': sizes.get(spec),
                           'uses': used})
+    guard_word_copies(decisions)
     return shareds, decisions, {f: sorted(s) for f, s in sees.items()}, errors, files
 
 
@@ -607,6 +792,8 @@ def apply(root, shareds, decisions, sees, out):
         for u in d['uses']:
             if u['kind'] == 'member':
                 member_edits[u['file']][(u['start'], u['end'])] = (u['old'], u['new'])
+                for s, e, old, new in u.get('local_edits', []):
+                    member_edits[u['file']][(s, e)] = (old, new)
     touched = sorted({f for d in accepted for f in d['files']})
     originals = {f: (root / f).read_text() for f in touched}
     for f in touched:

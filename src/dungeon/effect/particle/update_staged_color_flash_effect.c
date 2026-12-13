@@ -82,7 +82,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     }
                     particle_data->owner = effect;
                     particle_data->timer = rand() & 3;
-                    particle_data->brightness_step.u = 8;
+                    particle_data->brightness_step = 8;
                     particle_data->state = 0;
                 }
                 particles_left--;
@@ -268,7 +268,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 }
                 particle_data->owner = effect;
                 particle_data->timer = rand() & 3;
-                particle_data->brightness_step.u = 16;
+                particle_data->brightness_step = 16;
                 particle_data->state = 0;
             }
             particles_left--;
@@ -318,6 +318,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
  * and global object flags for removal.
  */
 void update_staged_color_flash_effect(s32 effect_or_count) {
+    /* UNION: The initialized effect local holds the particle pointer used for each stage. */
     union { StagedColorFlashBody *v; } effect = {0};
     s32 i;
     u16 saved;
@@ -582,14 +583,14 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
-        if (sprite->color.c.r <= effect->brightness_step.s) {
+        if (sprite->color.c.r <= effect->brightness_step) {
             sprite->color.word = 0;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
         {
-            u8 brightness = sprite->color.c.b - effect->brightness_step.byte;
+            u8 brightness = sprite->color.c.b - effect->brightness_step;
             sprite->color.c.b = brightness;
             sprite->color.c.g = brightness;
             sprite->color.c.r = brightness;

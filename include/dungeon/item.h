@@ -10,7 +10,7 @@ typedef struct S_807B09A0_0 {
     u16 origin_y;
     u16 height;
     s16 facing;
-    union { u16 u16; u8 u8; } tick_count;
+    u16 tick_count;
 } TerrainParticleEmitterBody;
 
 /* Body of the linked particle controller node: create_linked_particle_controller allocates the node and installs

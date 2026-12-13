@@ -153,7 +153,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         if ((s16)bits > 0) {
             break;
         }
-        func_8023FB18((u8 *)object + 4);
+        func_8023FB18(&object->work[0]);
         {
             u16 *flags = &NODE_HEADER(object)->flags;
             *flags |= 0x8000;

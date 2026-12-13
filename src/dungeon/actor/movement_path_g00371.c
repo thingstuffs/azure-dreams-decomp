@@ -573,8 +573,8 @@ mask_and_return:
 void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource) {
     s32 direction;
 
-    *((u8 *)object + 0x9A) = 0x10;
-    *((u8 *)object + 0x9B) = 0;
+    object->action_id = 0x10;
+    object->action_phase = 0;
     tableTarget->frameTable = actor_movement_frames;
     direction = ((g_game_work.view.camera_rotation.parts.viewAngle + headingSource->facing + 0x100) >> 9) & 7;
     select_record_entry_and_value(tableTarget, actor_movement_frames[direction], 0);

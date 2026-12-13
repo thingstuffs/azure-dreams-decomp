@@ -12,7 +12,7 @@ void create_building_resource_object(void) {
     if (object != 0) {
         body = NODE_BODY(object);
         object->update_callback = advance_building_texture_and_palette;
-        body->animation_tick.s = 0;
+        body->animation_tick = 0;
         body->selection_kind = 0;
     }
 }

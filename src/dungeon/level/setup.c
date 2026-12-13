@@ -115,7 +115,7 @@ void reset_dungeon_runtime_state(void) {
     bzero(dungeon_ground_item_positions, sizeof(dungeon_ground_item_positions));
     g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = 0;
-    g_dungeon_status.trap_counts.parts.pending_trap_count = 0;
+    g_dungeon_status.trap_counts.pending_trap_count = 0;
     g_dungeon_status.active_actor = 0;
     g_dungeon_status.pending_display_owner = 0;
     g_dungeon_status.turn_scale = 0x100;

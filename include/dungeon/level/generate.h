@@ -170,7 +170,7 @@ extern u8 scene_geometry[];
 extern u8 floor_species_pool[];
 extern s16 generation_room_link_count[];
 extern DungeonRoomLink generation_room_link_pairs[];
-extern u8 generation_blocked_direction_marks[];
+extern s8 generation_blocked_direction_marks[];
 extern u8 generation_search_side_marks_alias[];
 void empty_dungeon_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount);
 #endif

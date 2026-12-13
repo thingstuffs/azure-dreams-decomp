@@ -25,12 +25,9 @@ typedef struct DungeonGlobalStatus {
     } activity_counts; /* two counters sharing a word; the player turn controller tests the pair together when waiting for idle */
     /* 0x0C */ void *active_actor; /* currently selected/active actor pointer, or null after reset */
     /* 0x10 */ void *pending_display_owner; /* actor/object pointer whose display work is pending, or null */
-    /* 0x014 */ union {
-        unsigned int word;
-        struct {
-            short pending_trap_count; /* outstanding trap work; cleared with the other activity counters */
-            short unk_16;            /* never accessed */
-        } parts;
+    /* 0x014 */ struct {
+        short pending_trap_count; /* outstanding trap work; cleared with the other activity counters */
+        short unk_16;            /* never accessed */
     } trap_counts;
     /* 0x18 */ unsigned char *monster_spawn_table; /* floor monster-spawn byte table selected by dungeon view setup */
     /* 0x1C */ short monster_count; /* live monster counter; reset to zero on floor runtime initialization */

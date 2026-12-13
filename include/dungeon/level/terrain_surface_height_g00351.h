@@ -35,6 +35,8 @@ typedef struct {
 
 /* Packed pair of tile-local corner coordinates in terrain-query scratch storage.
  * sample_terrain_surface_height fills it from a vertex and subtracts the query position. */
+/* UNION: sample_terrain_surface_height copies each vertex word into its scratchpad pair and subtracts the
+ * query coordinates from the two halves. */
 typedef union {
     u32 word; /* packed X/Y halfwords copied from the vertex */
     struct {

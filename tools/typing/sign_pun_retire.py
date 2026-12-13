@@ -810,11 +810,18 @@ class FieldTrial:
     stripped; `set_decl(text, dtype)` writes the declaration into the declaring file."""
 
     def __init__(self, root, compiler, decl_file, set_decl, field, resolver, texts, hints, units, site_units,
-                 type_index=None):
+                 type_index=None, pending=None):
+        self.pending = dict(pending or {})
         self.root, self.compiler, self.decl_file, self.set_decl = root, compiler, decl_file, set_decl
         self.field, self.resolver, self.texts, self.hints = field, resolver, texts, hints
         self.units, self.site_units, self.type_index = units, site_units, type_index
         self.before = baseline(compiler, units)
+
+    def _compare(self, texts, units):
+        # An earlier field of the same typedef may already be scalar in
+        # this header. Its users must see their matching edits even when
+        # they never mention the field currently being tried.
+        return compile_with(self.root, self.compiler, {**self.pending, **texts}, units, self.before)
 
     def _sites(self, rel, text):
         saved = self.type_index.enter(rel, text) if self.type_index is not None else {}
@@ -843,7 +850,7 @@ class FieldTrial:
             return texts, lines
 
         def bad_units(texts, subset):
-            return compile_with(self.root, self.compiler, texts, subset, self.before)
+            return self._compare(texts, subset)
 
         casts: dict[str, set[int]] = {}
         texts, _ = build(casts)
@@ -896,7 +903,7 @@ class FieldTrial:
                 trial = dict(texts)
                 trial[rel] = unwrap_stored_group(texts[rel][:start] + texts[rel][end:], start)
                 check = [rel] if rel.endswith('.c') else sorted(set(self.site_units))
-                if compile_with(self.root, self.compiler, trial, check, self.before):
+                if self._compare(trial, check):
                     index += 1
                 else:
                     texts = trial
@@ -912,14 +919,14 @@ class FieldTrial:
                 trial = dict(texts)
                 trial[rel] = tidy
                 check = [rel] if rel.endswith('.c') else sorted(set(self.site_units))
-                if not compile_with(self.root, self.compiler, trial, check, self.before):
+                if not self._compare(trial, check):
                     texts = trial
         out = dict(result, texts=texts)
         return out, dropped
 
     def verify(self, texts: dict) -> list[str]:
         """Units of the whole closure that differ with `texts`."""
-        return compile_with(self.root, self.compiler, texts, self.units, self.before)
+        return self._compare(texts, self.units)
 
 
 def prepare_texts(root, field, canon, resolver, texts: dict[str, str], type_index=None,
@@ -1131,7 +1138,7 @@ def settle_field(root, compiler, type_index, parents, decl_file, owner, field, r
                         detail=f'{field}: {loose} access(es) of the union as a whole')
     prepared, hints, stripped = prepare_texts(root, field, canon, resolver, texts, type_index, union_sites, mem_canon)
     trial = FieldTrial(root, compiler, decl_file, set_decl, field, resolver, prepared, hints, units, site_units,
-                       type_index)
+                       type_index, pending=decl_texts_override)
     failed = [tu for tu in site_units if trial.before.get(tu) is None]
     if failed:
         return dict(status='failed', reason='baseline_compile_error', detail=str(failed[:3]))

@@ -25,6 +25,8 @@ typedef struct S_func_800CDFD8_1 {
     u32 texture_height;
     u8 pad_18[0x8];
     u32 unk_20;
+    /* UNION: render_actor_sprite_parts saves the sprite flags at scratchpad +0x24 as a halfword and tests
+     * bits 2 and 3 of that same location as a word. */
     union {
         u32 unk_24_u32;
         u16 unk_24_u16;

@@ -4,6 +4,7 @@
     cast_fold.py --folder src/town/map [--file F ...] --out DIR [--apply] [--workers N]
     cast_fold.py --file F ... --function NAME ... --out DIR [--apply]
     cast_fold.py --file F ... --record ActorRecord --view-casts-only --out DIR [--apply]
+    cast_fold.py --addresses --only-plan reviewed.jsonl --out DIR [--dry-run | --apply]
 
 A *site* is an lvalue spelled through explicit pointer casts from a struct-typed base:
 
@@ -25,9 +26,13 @@ access as T:
 Union members are reached through their named views (`p->field.member`), first exact member wins.
 
 Nothing is folded when the base is untyped (void *, u8 *, an integer), when no exact member exists, or
-inside a macro.  Every refusal is counted by reason.  The output is a plan; `--apply` writes the edits.
-The edits are *expected* to be byte-identical; cast_wave.py proves each physical TU with tu_identity and
-rolls back any TU that changed.
+inside a macro definition. With --addresses a constant pointer sum used directly as an argument or
+stored pointer can become the address of an existing member. Review cursor uses for subobject bounds.
+--only-plan recomputes the sites in a reviewed plan, matching the function, record, offset and both
+expressions independently of line numbers. --check-objects temporarily stages each edit and checks
+all its physical consumers and per-function debt, including the combined effect of multiple edits.
+This requires a built checkout. --apply writes the edits. Without this check the caller must prove
+object identity separately.
 
 Outputs under --out: plan.jsonl (one record per folded site), refusals.tsv (reason counts per file),
 summary.json.
@@ -37,10 +42,13 @@ from __future__ import annotations
 import argparse
 import collections
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import re
+import signal
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
@@ -54,7 +62,22 @@ STATEMENT_PARENTS = {'CompoundStmt', 'IfStmt', 'ForStmt', 'WhileStmt', 'DoStmt',
 
 def pointer_type(t):
     t = (t or '').strip()
-    return t.endswith('*') or '(*)' in t
+    return t.endswith('*') or '(*)' in t or '(**)' in t
+
+
+def callback_spelling(unit, t):
+    """Keep the full prototype. Types.resolve collapses *all* callbacks to fnptr*."""
+    seen = set()
+    while t in unit.typedefs and t not in seen:
+        seen.add(t)
+        t = unit.typedefs[t]
+
+    def scalar(m):
+        word = m.group()
+        value = unit.typedefs.get(word)
+        return value if value in C.SCALAR_SIZE else word
+
+    return re.findall(r'\w+|\S', re.sub(r'\b\w+\b', scalar, t))
 
 
 def base_offset(unit, e):
@@ -78,6 +101,9 @@ def base_offset(unit, e):
         elif ia is not None and ib is None and e['opcode'] == '+':
             ptr, n = b, ia
         else:
+            return None
+        # int_value strips explicit casts. A narrowing cast can change the displacement.
+        if _has_cast(b if ptr is a else a):
             return None
         pointee = unit.T.pointee(C.qtype(ptr))
         if pointee is None:
@@ -143,9 +169,8 @@ def same_access(unit, want, have, store_only, rhs=None):
     if w.endswith('*') or h.endswith('*'):
         if not (w.endswith('*') and h.endswith('*')):
             return False, 'pointer_vs_integer'
-        if w == 'fnptr*' or h == 'fnptr*':
-            spell = lambda t: re.sub(r'\s+', '', unit.T.resolve(t) if t.strip() in unit.typedefs else t)
-            return (spell(want) == spell(have), 'function_pointer_differs')
+        if w.startswith('fnptr') or h.startswith('fnptr'):
+            return (callback_spelling(unit, want) == callback_spelling(unit, have), 'function_pointer_differs')
         if w == h:
             return True, ''
         if store_only and 'void*' in (w, h) and rhs is not None:
@@ -169,12 +194,35 @@ def same_access(unit, want, have, store_only, rhs=None):
     return False, 'width_differs'
 
 
+def identity_macro_range(node, text):
+    """Allow a single self-defined identifier at the base, never a macro body edit."""
+    if node.get('kind') != 'DeclRefExpr':
+        return None
+    name = node['referencedDecl']['name']
+    loc = node['range']['begin']
+    if loc != node['range']['end'] or 'spellingLoc' not in loc:
+        return None
+    spelling, expansion = loc['spellingLoc'], loc['expansionLoc']
+    if spelling.get('_f') != expansion.get('_f') or expansion.get('isMacroArgExpansion'):
+        return None
+    ranges = [A.node_range({'range': {'begin': p, 'end': p}}, text) for p in (spelling, expansion)]
+    if not all(r and text[slice(*r)] == name for r in ranges):
+        return None
+    start = ranges[0][0]
+    line = text[text.rfind('\n', 0, start) + 1:].split('\n', 1)[0]
+    if re.fullmatch(r'\s*#\s*define\s+' + re.escape(name) + r'\s+' + re.escape(name) + r'\s*', line):
+        return ranges[1]
+    return None
+
+
 def member_text(unit, leaf, address_of, path, text):
     inner = A.strip_implicit(leaf)
     # Redundant grouping around a postfix base is dropped: (a->b)->c -> a->b->c.
     rng = A.node_range(inner if inner.get('kind') in A.POSTFIX_KINDS else leaf, text)
     if rng is None:
-        return None
+        rng = identity_macro_range(inner, text)
+        if rng is None:
+            return None
     base = text[rng[0]:rng[1]].strip()
     grouped = base.startswith('(') and base.endswith(')') and A.balanced(base[1:-1])
     if inner.get('kind') not in A.POSTFIX_KINDS and not grouped:
@@ -182,7 +230,84 @@ def member_text(unit, leaf, address_of, path, text):
     return base + ('.' if address_of else '->') + path
 
 
-def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_only=False):
+def address_site(unit, file, fn, node, parents, records, refused):
+    """A direct pointer argument or stored address, never part of another access or sum."""
+    if node.get('kind') == 'BinaryOperator':
+        if node.get('opcode') not in ('+', '-') or not pointer_type(C.qtype(node)):
+            return
+    elif node.get('kind') != 'CStyleCastExpr':
+        return
+    outer = node
+    while parents[id(outer)].get('kind') == 'ParenExpr':
+        outer = parents[id(outer)]
+    parent = parents[id(outer)]
+    conversion = None
+    if parent.get('kind') == 'ImplicitCastExpr' and parent.get('castKind') in ('BitCast', 'NoOp'):
+        conversion = C.qtype(parent)
+        parent = parents[id(parent)]
+    if parent.get('kind') not in ('CallExpr', 'VarDecl') and not (
+            parent.get('kind') == 'BinaryOperator' and parent.get('opcode') == '='):
+        return
+    base = base_offset(unit, node)
+    if not base or not base[2]:
+        return
+    leaf, off, _, address_of = base
+    key = unit.T.record(C.qtype(leaf)) if address_of else unit.record_of_pointer(C.qtype(leaf))
+    if records and key not in records:
+        return
+    text = unit.text(file)
+    rng = A.node_range(outer, text)
+    if not rng or any(A.in_macro(n) for n, _ in A.walk(node)):
+        refused['address:macro'] += 1
+        return
+    if re.search(r'\b(?:const|volatile)\b', ' '.join((C.qtype(leaf), C.qtype(node), conversion or ''))):
+        refused['address:qualified'] += 1
+        return
+    want = unit.T.pointee(C.qtype(node))
+    if node.get('kind') == 'CStyleCastExpr':
+        # A cast of &obj immediately converted back to its declared record pointer.
+        operand = A.strip_parens(A.kids(node)[0])
+        if not (address_of and operand.get('opcode') == '&' and conversion
+                and unit.T.resolve(conversion) == unit.T.resolve(C.qtype(operand))):
+            return
+        span = A.node_range(operand, text)
+        if not span:
+            return
+        path, have, new = '', C.qtype(leaf), text[slice(*span)]
+    else:
+        dest = unit.T.resolve(conversion)
+        # A conversion between different byte pointers does not establish
+        # which subobject the consumer uses. It may walk across adjacent
+        # bytes, beyond the single matching field at this displacement.
+        if dest and dest != 'void*':
+            refused['address:other_destination'] += 1
+            return
+        # Match the pointer's actual element type, without integer width aliases.
+        # When the consumer already converts a byte address to void *, the
+        # address of the outer member itself converts to the same void *.
+        for path, have, _ in unit.leaves_at(key, off):
+            if PAD.search(path) or '[' in have or unit.volatile(have) or 'const' in have:
+                continue
+            if dest == 'void*' and want in A.BYTE_POINTEES:
+                break
+            if want == 'void' and not conversion and path.endswith(']'):
+                break
+            if want in C.SCALAR_SIZE and want == unit.T.resolve(have):
+                break
+        else:
+            refused['address:no_exact_member'] += 1
+            return
+        member = member_text(unit, leaf, address_of, path, text)
+        if member is None:
+            return
+        new = '&' + member
+    return dict(file=file, func=fn['name'], line=node.get('_l'), start=rng[0], end=rng[1],
+                old=text[slice(*rng)], new=new, record=key, offset=off, cast_type=C.qtype(node),
+                member_type=have, path=path, store_width_only=False, address=True)
+
+
+def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_only=False,
+                  addresses=False, sign_candidate=None):
     """Fold candidates and refusals in one function body."""
     text = unit.text(file)
     parents = {}
@@ -193,6 +318,10 @@ def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_onl
         k = node.get('kind')
         if view_only and k != 'MemberExpr':
             continue
+        if addresses and k in ('BinaryOperator', 'CStyleCastExpr'):
+            site = address_site(unit, file, fn, node, parents, records, refused)
+            if site:
+                sites.append(site)
         if k == 'UnaryOperator' and node.get('opcode') == '*':
             operand = A.kids(node)[0]
             stripped = A.strip_parens(A.strip_implicit(operand) if operand.get('kind') == 'ImplicitCastExpr'
@@ -202,7 +331,7 @@ def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_onl
         elif k == 'ArraySubscriptExpr':
             idx = C.int_value(A.kids(node)[1])
             base = A.strip_parens(A.kids(node)[0])
-            if idx is None:
+            if idx is None or _has_cast(A.kids(node)[1]):
                 continue
             chain = base
             while chain and chain.get('kind') == 'ImplicitCastExpr' and chain.get('castKind') in ('BitCast', 'NoOp', 'ArrayToPointerDecay'):
@@ -290,6 +419,12 @@ def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_onl
                 why = why or reason
             if chosen:
                 break
+        # Only an explicit trial can propose a sign-changing read or update.
+        sign_use = None
+        if not chosen and sign_candidate is not None and k != 'MemberExpr':
+            trial = sign_candidate(unit, want, candidates, holder, parents)
+            if trial:
+                chosen, sign_use = trial
         if not chosen:
             refused[tag + (why or 'no_exact_member')] += 1
             continue
@@ -308,6 +443,18 @@ def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_onl
             'old': text[rng[0]:rng[1]], 'new': new, 'record': key, 'offset': off, 'cast_type': want,
             'member_type': chosen[1], 'path': chosen[0], 'store_width_only': unit.canon(want) != unit.canon(chosen[1]),
         })
+        if sign_use:
+            site = sites[-1]
+            site['sign_use'] = sign_use
+            # Include a redundant outer value cast in the removal trial.
+            parent_cast = parents.get(id(holder)) or {}
+            if (sign_use == 'read' and parent_cast.get('kind') == 'CStyleCastExpr'
+                    and not A.in_macro(parent_cast) and unit.canon(C.qtype(parent_cast)) == unit.canon(want)):
+                span = A.node_range(parent_cast, text)
+                if span and span[1] == rng[1]:
+                    prefix = text[span[0]:rng[0]]
+                    if re.fullmatch(r'\(\s*[\w ]+\s*\)\s*', prefix):
+                        site.update(start=span[0], old=text[span[0]:span[1]], read_prefix=prefix)
     return sites, refused
 
 
@@ -319,7 +466,7 @@ def _has_cast(e):
 
 
 def scan_tu(args):
-    root, rel, recipe, files, store_width_only, functions, records, view_only = args
+    root, rel, recipe, files, store_width_only, functions, records, view_only, *options = args
     try:
         unit, error = A.clang_unit(root, rel, recipe)
     except Exception as exc:  # recorded as a refusal of the whole TU
@@ -330,7 +477,8 @@ def scan_tu(args):
     for file, fn in unit.functions(set(files)):
         if functions and fn.get('name') not in functions:
             continue
-        s, r = scan_function(unit, file, fn, store_width_only, records=records, view_only=view_only)
+        s, r = scan_function(unit, file, fn, store_width_only, records=records, view_only=view_only,
+                             addresses=bool(options and options[0]))
         sites.extend(s)
         refused[file].update(r)
     return {'tu': rel, 'error': error, 'sites': sites, 'refused': {f: dict(c) for f, c in refused.items()}}
@@ -356,19 +504,91 @@ def select_edits(sites):
     return out
 
 
+def edited_text(text, sites):
+    for s in sorted(sites, key=lambda s: -s['start']):
+        if text[s['start']:s['end']] != s['old']:
+            raise ValueError('stale plan for %s:%s' % (s['file'], s['line']))
+        text = text[:s['start']] + s['new'] + text[s['end']:]
+    return text
+
+
 def apply_edits(root, edits):
     """Write the planned replacements; returns {file: sites applied}."""
     done = {}
     for file, sites in edits.items():
         path = Path(root) / file
-        text = path.read_text()
-        for s in sorted(sites, key=lambda s: -s['start']):
-            if text[s['start']:s['end']] != s['old']:
-                raise ValueError('stale plan for %s:%s' % (file, s['line']))
-            text = text[:s['start']] + s['new'] + text[s['end']:]
-        path.write_text(text)
+        path.write_text(edited_text(path.read_text(), sites))
         done[file] = len(sites)
     return done
+
+
+def checked_edits(root, edits, refused, workers):
+    """Even an exact raw load or store can change scheduling when expressed as a field.
+
+    Check each site against the original source. Two identical expressions in
+    different statements can have different results. Recheck shared consumers
+    together so individually safe replacements cannot mask an interaction.
+    """
+    if not edits:
+        return {}
+    import layout_compile_identity as compiler
+    import sweep_bytes_trials as trials
+    import tu_identity as identity
+
+    trials.require_build_graph(root)
+    physical, _ = compiler.recipes(root)
+    scopes = trials.dependency_scope(root, set(edits), physical, workers)
+    original = {file: (root / file).read_text() for file in edits}
+    baseline = {}
+    debt, macros = {}, {}
+
+    def rises(file, sites):
+        # A field such as timer.u can trade a pointer cast for a sign view.
+        if file not in debt:
+            debt[file] = trials.debt_counts(root, file, original[file], macros)
+        after = trials.debt_counts(root, file, edited_text(original[file], sites), macros)
+        return trials.debt_rises(debt[file], after)
+
+    def changed(group, units):
+        for tu in units:
+            if tu not in baseline:
+                baseline[tu] = compiler.capture_one(root, tu, physical[tu])
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            for i, (file, sites) in enumerate(group.items()):
+                old = original[file]
+                new = edited_text(old, sites)
+                stack.enter_context(trials.staged_edit(root, file, old, new, Path(tmp) / f'{i}.patch'))
+            return {tu for tu in units if not identity.verdict(
+                baseline[tu], compiler.capture_one(root, tu, physical[tu]))[1]}
+
+    kept = {}
+    for file, sites in edits.items():
+        if not scopes[file]:
+            refused[file]['no_consumer'] += len(sites)
+            continue
+        for site in sites:
+            if changed({file: [site]}, scopes[file]):
+                reason = 'address' if site.get('address') else 'access'
+                refused[file][reason + ':object_changed'] += 1
+            elif rises(file, [site]):
+                refused[file]['debt_increase'] += 1
+            else:
+                kept.setdefault(file, []).append(site)
+        if len(kept.get(file, ())) > 1 and rises(file, kept[file]):
+            refused[file]['combined:debt_increase'] += len(kept.pop(file))
+
+    # Removing a file can change another TU's combination of edits.
+    while kept:
+        counts = collections.Counter(tu for file in kept for tu in scopes[file] for _ in kept[file])
+        shared = {tu for tu, count in counts.items() if count > 1}
+        group = {f: sites for f, sites in kept.items() if shared.intersection(scopes[f])}
+        bad = changed(group, sorted(shared)) if shared else set()
+        if not bad:
+            break
+        for file in group:
+            if bad.intersection(scopes[file]):
+                refused[file]['combined:object_changed'] += len(kept.pop(file))
+    return kept
 
 
 def physical_for(root, files):
@@ -389,10 +609,11 @@ def physical_for(root, files):
     return out, physical
 
 
-def plan(root, files, workers=6, store_width_only=True, functions=(), *, records=(), view_only=False):
+def plan(root, files, workers=6, store_width_only=True, functions=(), *, records=(), view_only=False, addresses=False):
     """Scan the TUs that compile `files`; returns (edits by file, refusals by file, errors)."""
     tus, _ = physical_for(root, files)
-    jobs = [(str(root), tu, recipe, sorted(files), store_width_only, frozenset(functions), frozenset(records), view_only)
+    jobs = [(str(root), tu, recipe, sorted(files), store_width_only, frozenset(functions), frozenset(records),
+             view_only, addresses)
             for tu, recipe in sorted(tus.items())]
     sites, refused, errors = [], collections.defaultdict(collections.Counter), []
     with ProcessPoolExecutor(max_workers=workers) if workers > 1 else _Inline() as ex:
@@ -425,6 +646,22 @@ def folder_files(root, folder, files=None):
     return sorted(p.relative_to(root).as_posix() for p in (root / folder).rglob('*.c'))
 
 
+def site_key(s):
+    return tuple(s[k] for k in ('file', 'func', 'record', 'offset', 'old', 'new'))
+
+
+def reviewed_edits(edits, reviewed):
+    """Skip a spelling if the tree has more copies than were reviewed."""
+    allowed = collections.Counter(map(site_key, reviewed))
+    counts = collections.Counter(site_key(s) for sites in edits.values() for s in sites)
+    result = {}
+    for file, sites in edits.items():
+        keep = [s for s in sites if counts[site_key(s)] <= allowed[site_key(s)]]
+        if keep:
+            result[file] = keep
+    return result
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--root', type=Path, default=HERE.parents[1])
@@ -434,14 +671,32 @@ def main(argv=None):
     ap.add_argument('--record', nargs='+', default=[], help='limit folds to these destination record names')
     ap.add_argument('--view-casts-only', action='store_true', help='fold member accesses through record view casts')
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--apply', action='store_true')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--apply', action='store_true')
+    mode.add_argument('--dry-run', action='store_true', help='only write the plan (default)')
+    ap.add_argument('--addresses', action='store_true', help='also fold direct member addresses')
+    ap.add_argument('--check-objects', action='store_true',
+                    help='temporarily stage and compile folds, refusing changes to any consumer')
+    ap.add_argument('--only-plan', type=Path, help='limit the fresh scan to reviewed sites in a previous plan.jsonl')
     ap.add_argument('--exact-stores', action='store_true', help='refuse width-only store matches')
     ap.add_argument('--workers', type=int, default=6)
     args = ap.parse_args(argv)
     root = args.root.resolve()
     files = folder_files(root, args.folder, args.file)
+    if args.only_plan:
+        reviewed = [json.loads(line) for line in args.only_plan.read_text().splitlines()]
+        files = sorted(set(files) & {s['file'] for s in reviewed})
     edits, refused, errors = plan(root, files, args.workers, not args.exact_stores, args.function,
-                                  records=args.record, view_only=args.view_casts_only)
+                                  records=args.record, view_only=args.view_casts_only, addresses=args.addresses)
+    if args.only_plan:
+        edits = reviewed_edits(edits, reviewed)
+    if args.check_objects:
+        import sweep_bytes_trials as trials
+        previous = signal.signal(signal.SIGTERM, trials.terminate)
+        try:
+            edits = checked_edits(root, edits, refused, args.workers) if not errors else {}
+        finally:
+            signal.signal(signal.SIGTERM, previous)
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / 'plan.jsonl', 'w') as fh:
         for file in sorted(edits):
@@ -456,6 +711,10 @@ def main(argv=None):
                 reasons[reason] += n
     summary = {'files': len(files), 'files_with_folds': len(edits), 'sites': sum(map(len, edits.values())),
                'refused': dict(reasons.most_common()), 'errors': errors[:20]}
+    if (args.apply or args.check_objects) and errors:
+        print('Refusing incomplete translation units', file=sys.stderr)
+        (args.out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+        return 1
     if args.apply:
         apply_edits(root, edits)
         summary['applied'] = True

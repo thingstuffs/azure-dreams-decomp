@@ -665,7 +665,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_sprite->tpage_abr = 0x20;
                     particle_sprite->frame_entry = homing_particle_sprite_entries;
                     particle_sprite->flags = (u16) (particle_sprite->flags | 0xC);
-                    particle_frames = ((SpriteSourceEntry *)homing_particle_sprite_entries)->source;
+                    particle_frames = homing_particle_sprite_entries[0].source;
                     particle_color |= 0x6060;
                     particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;

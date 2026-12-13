@@ -32,6 +32,15 @@ For each union row of ledger/unions.jsonl (an inline `union { ... } field;` insi
      written; a unit that differs or fails refuses the change.  The ledger row is updated by the tool:
      status, evidence (the trial in words), members as the census reads them, hold_reason for holds.
 
+  --mode scalar enumerates both signs and low-part value casts for plain integer fields. It refuses
+  partial stores and escapes. --mode fold --zero-stores also accepts opposite-sign leaves used only to
+  store zero. These modes leave refused rows intact. A trial always needs independent object comparison.
+
+  --mode prove --reviews TSV binds manual proofs to their definitions and witnesses. Columns: id, sites
+  (comma-separated src/file.c::function names), digest (review_digest, use - to request it), proof
+  (a single UNION: comment without delimiters). Check the functions and object identity before accepting
+  a digest. Select a subset with --id or --ids-file. Without --apply no files change.
+
   5. A row whose declaration the tool cannot find (any mode) is retired, without a trial, when its definition
      is gone: the census no longer finds the union and neither the row's file nor a file it includes defines
      the record or union type that held it (the row's owner; a same-named type elsewhere is another type).  The row reads `retired`, evidence "The record definition has no
@@ -679,8 +688,11 @@ class Trial:
         return live, SP.compile_with(self.root, self.compiler, texts, live, before)
 
     def offset(self, loc, units):
-        live = [u for u in units if SP.baseline(self.compiler, [u]).get(u) is not None]
-        return SP.field_offset(self.root, self.compiler, loc.rel, loc.owner, loc.names[0], live) if live else None
+        # field_offset probes only the first compilable host. check still compares the entire closure.
+        for u in units:
+            if SP.baseline(self.compiler, [u]).get(u) is not None:
+                return SP.field_offset(self.root, self.compiler, loc.rel, loc.owner, loc.names[0], [u])
+        return None
 
 
 def run_unused(trial: Trial, row: dict, loc: Loc) -> dict:
@@ -871,7 +883,8 @@ def refresh_rows(root: Path, ledger_path: Path, updates: dict[str, dict]) -> int
     still in the source take members, kind, uses and line from a fresh census of their file."""
     if not updates:
         return 0
-    current = {r['id']: r for r in UC.census(root)}
+    current = ({r['id']: r for r in UC.census(root)}
+               if any(v['status'] != 'retired' for v in updates.values()) else {})
     lines = [json.loads(l) for l in ledger_path.read_text().splitlines() if l.strip()]
     changed = 0
     for row in lines:
@@ -1034,7 +1047,7 @@ def main(argv=None) -> int:
     ap.add_argument('--skip-file', nargs='*', default=[], help='leave unions declared in these files alone')
     ap.add_argument('--prior-ledger', type=Path, help='with --mode restore: the ledger to take earlier evidence from')
     ap.add_argument('--into', help="with --mode fold: the shared type, e.g. include/shared/entity.h::Fixed1616")
-    ap.add_argument('--mode', choices=('unused', 'view', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove',
+    ap.add_argument('--mode', choices=('unused', 'view', 'scalar', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove',
                                        'amend', 'restate', 'recite'),
                     default='unused',
                     help='hold: record --hold-reason/--hold-detail on the rows without a trial (e.g. claimed)')
@@ -1043,7 +1056,11 @@ def main(argv=None) -> int:
     ap.add_argument('--reopen', action='store_true',
                     help='with --mode hold: a retired row whose union is back in the source (a reverted '
                          'retirement) is held again; its retired_to_cast is cleared')
-    ap.add_argument('--apply', action='store_true')
+    write = ap.add_mutually_exclusive_group()
+    write.add_argument('--apply', action='store_true')
+    write.add_argument('--dry-run', action='store_true', help='do not retain edits (default)')
+    ap.add_argument('--reviews', type=Path, help='with --mode prove: reviewed definitions and source witnesses')
+    ap.add_argument('--zero-stores', action='store_true', help='with --mode fold: allow sign-neutral zero stores')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report', type=Path)
     ap.add_argument('--value-cast', action='store_true',
@@ -1080,6 +1097,12 @@ def main(argv=None) -> int:
                 if l.strip() and not l.startswith('#')]
     if args.status:
         ids += [r['id'] for r in rows if r['status'] in args.status and (not args.kind or r['kind'] in args.kind)]
+    if args.zero_stores and args.mode != 'fold':
+        ap.error('--zero-stores requires --mode fold')
+    if args.reviews:
+        if args.mode != 'prove' or args.proof or args.skip or args.skip_file:
+            ap.error('--reviews needs --mode prove without --proof or skip options')
+        return reviewed_proofs(root, ledger_path, rows, ids, args)
     if not ids:
         ap.error('no rows selected')
 
@@ -1114,8 +1137,9 @@ def main(argv=None) -> int:
         for r in rows:
             if r['status'] == 'retired' and r.get('retired_to_cast') and r['path'] != r['owner']:
                 retired_inside.setdefault(r['file'], []).append(r)
-    runner = {'unused': run_unused, 'view': run_view, 'ptr_int': run_ptr_int,
-              'fold': lambda trial, row, loc: run_fold(trial, row, loc, shared, visible, retired_inside),
+    runner = {'unused': run_unused, 'view': run_view, 'scalar': run_scalar, 'ptr_int': run_ptr_int,
+              'fold': lambda trial, row, loc: run_fold(trial, row, loc, shared, visible, retired_inside,
+                                                         zero_stores=args.zero_stores),
               'hold': lambda trial, row, loc: dict(status='held', reason=args.hold_reason,
                                                    detail=args.hold_detail)}[args.mode]
 
@@ -1153,7 +1177,8 @@ def main(argv=None) -> int:
                 (root / rel).write_text(txt)
                 if rel.endswith('.h'):
                     type_index.add(txt, (root / rel).as_posix())
-        if res['status'] in ('retired', 'reduced', 'held'):
+        if res['status'] in ('retired', 'reduced') or (res['status'] == 'held' and
+                                                       args.mode != 'scalar' and not args.zero_stores):
             updates[uid] = res
         print(f"{res['status']}\t{uid}\t{res.get('how', res.get('reason', ''))}\t{res.get('detail', '')}".rstrip(),
               flush=True)
@@ -1228,6 +1253,118 @@ def view_decl(loc: Loc, keep: dict, total: int, offset: int | None) -> tuple[str
         return None
     body = ' '.join(inner[1].split())
     return f'struct {{ {body} }} {loc.field};', {name: f'{loc.field}.{name}' for name in leaves}
+
+
+def run_scalar(trial: Trial, row: dict, loc: Loc) -> dict:
+    """Try both full-width signs on a scalar union with low-part reads.
+
+    Each converted read has its own original type. A conversion at a smaller
+    width is a low-part access only on this little-endian target. Search by
+    increasing cast count per source, then check the combined include closure.
+    No sign inference from load counts, no cast on a store or an address.
+    """
+    from itertools import combinations
+
+    if loc.local or loc.typedef or len(loc.names) != 1 or not loc.members or any(
+            not m or m['wrapper'] or m['dims'] or m['type'] not in ST.CANON for m in loc.members):
+        return dict(status='held', reason='not_scalar_members')
+    total = union_size(loc.members)
+    if total not in (1, 2, 4):
+        return dict(status='held', reason='size_unknown')
+    field = loc.field
+    if not re.fullmatch(r'\s*' + re.escape(field) + r'\s*;', loc.text[loc.text.rfind('}', loc.start, loc.end) + 1:loc.end]):
+        return dict(status='held', reason='not_scalar_field')
+    kinds = {m['name']: ST.CANON[m['type']] for m in loc.members}
+    full = {kinds[m['name']] for m in loc.members if m['size'] == total}
+    needle = re.compile(r'(?:->|\.)\s*' + re.escape(field) + r'\b')
+    closure, texts = closure_texts(trial.root, loc.rel, trial.parents, needle)
+    resolver = SP._make_resolver(trial.type_index, loc.owner)
+    sites, unresolved, whole = member_sites(texts, trial.type_index, field, kinds, resolver)
+    if unresolved or whole or not sites:
+        reason = 'unresolved_base' if unresolved else 'whole_field_use' if whole else 'no_member_access'
+        return dict(status='held', reason=reason)
+    if any(not rel.endswith('.c') or rel == loc.rel for rel in sites):
+        return dict(status='held', reason='non_independent_sites')
+    reads = {}
+    for rel, ss in sites.items():
+        clean = SP.strip_comments_keep_len(texts[rel])
+        reads[rel] = []
+        for i, s in enumerate(ss):
+            before, after = clean[:s['start']].rstrip(), clean[s['end']:].lstrip()
+            where = f"{rel}:{ST.line_of(clean, s['start'])}"
+            # Refuse grouped lvalues such as &(x.f.m) and (x.f.m)++ as well.
+            while before.endswith('(') and after.startswith(')'):
+                before, after = before[:-1].rstrip(), after[1:].lstrip()
+            if s['addr_taken'] or before.endswith('&') or re.search(r'\bsizeof$', before):
+                return dict(status='held', reason='address_or_size', detail=where)
+            if s['is_lvalue'] or ST.WRITE_AFTER.match(after) or before.endswith(('++', '--')):
+                if kinds[s['member']] not in full or not re.match(r'=(?!=)', after):
+                    return dict(status='held', reason='partial_or_compound_store', detail=where)
+            else:
+                reads[rel].append(i)
+    if not any(kinds[s['member']] in full for ss in sites.values() for s in ss):
+        return dict(status='held', reason='no_full_access')
+    units = trial.units(closure)
+    if not set(sites).issubset(units):
+        return dict(status='held', reason='missing_consumer')
+    before = SP.baseline(trial.compiler, sorted(sites))
+    if any(v is None for v in before.values()):
+        return dict(status='held', reason='baseline_compile_error')
+
+    def candidate(dtype):
+        decl = f'{dtype} {field};'
+        changed = loc.text[:loc.start] + decl + loc.text[loc.end:]
+        out = {loc.rel: drop_census_comment(changed, loc.start + len(decl))}
+        casts = []
+        for rel, ss in sorted(sites.items()):
+            optional = [i for i in reads[rel] if kinds[ss[i]['member']] != dtype]
+            # A refusal keeps the search exact even on unusually large inputs.
+            if len(optional) > 6:
+                return dict(ok=False, reason='search_limit')
+            for size in range(len(optional) + 1):
+                for selected in combinations(optional, size):
+                    keep = {ss[i]['start'] for i in selected}
+
+                    def replace(site, seg, leaf, text):
+                        if site['start'] in keep:
+                            return f"({kinds[site['member']]}){site['base']}{seg}", False, True
+                        return seg, False, False
+
+                    body = respell_view(texts[rel], ss, replace)
+                    if not SP.compile_with(trial.root, trial.compiler, {loc.rel: out[loc.rel], rel: body},
+                                           [rel], before):
+                        out[rel] = body
+                        for i in selected:
+                            at = ST.line_of(texts[rel], ss[i]['start'])
+                            casts.append(f"{rel}:{at} ({kinds[ss[i]['member']]}) value cast of {field}")
+                        break
+                if rel in out:
+                    break
+            else:
+                return dict(ok=False, reason=rel)
+        return dict(ok=True, decl_type=dtype, texts=out, casts=len(casts), citations=casts)
+
+    signed, unsigned = SP.WIDTH_TYPES[next(iter(full))]
+    a, b = candidate(signed), candidate(unsigned)
+    if any(r.get('reason') == 'search_limit' for r in (a, b)):
+        return dict(status='held', reason='search_limit')
+    counts = ', '.join(f"{t} {r.get('casts', 'differs')}" for t, r in ((signed, a), (unsigned, b)))
+    if not a['ok'] and not b['ok']:
+        return dict(status='held', reason='bytes_need_both_views', detail=f"{counts}: {a['reason']}, {b['reason']}")
+    # A sole original full-width type breaks an equal-cost tie without a sign change.
+    decision = dict(sign=next(iter(full))) if len(full) == 1 else None
+    win, _, how = SP.pick(a, b, decision)
+    if not win:
+        return dict(status='held', reason=how, detail=counts)
+    live, differ = trial.check(win['texts'], units)
+    if differ or not live or len(live) != len(units):
+        return dict(status='held', reason='closure_differs', detail=str(differ[:3]))
+    t = win['decl_type']
+    tie = ' Retained the original full-width sign on a tie.' if how == 'decision' else ''
+    return dict(status='retired', how=f'scalar {t}', texts=win['texts'], units=len(live), casts=win['citations'],
+                detail=counts, evidence=f'Opposite-sign trial of {field} with low-part reads. '
+                f'Casts needed by declaration ({counts}).{tie} Chose {t} with {win["casts"]} value casts. '
+                f'All {len(live)} including units compile identically.')
 
 
 def run_view(trial: Trial, row: dict, loc: Loc) -> dict:
@@ -1598,6 +1735,96 @@ def recite(root: Path, ledger_path: Path, rows: list, ids: list, args) -> int:
     return 0
 
 
+def review_digest(root: Path, loc: Loc, witnesses: str) -> str:
+    """Bind a manual review to the declaration and the functions establishing object identity.
+
+    Comments and layout may move when neighbouring proofs are inserted.
+    A change to a reviewed expression needs fresh review, even if it compiles.
+    """
+    import hashlib
+    pieces = [loc.text[loc.start:loc.end]]
+    for witness in witnesses.split(','):
+        rel, _, name = witness.partition('::')
+        if not name or not rel.startswith('src/') or '..' in Path(rel).parts or not rel.endswith('.c'):
+            raise ValueError('expected src/file.c::function')
+        text = (root / rel).read_text()
+        clean = SP.strip_comments_keep_len(text)
+        span = ST.function_spans(clean).get(name)
+        if not span:
+            raise ValueError(f'missing witness {witness}')
+        pieces.extend((witness, text[span[0]:span[1] + 1]))
+    return hashlib.sha256('\0'.join(' '.join(SP.strip_comments_keep_len(p).split())
+                                    for p in pieces).encode()).hexdigest()
+
+
+def reviewed_proofs(root: Path, ledger_path: Path, rows: list, ids: list, args) -> int:
+    """Apply reviewed UNION comments and ledger evidence together, without inferring identity from counts."""
+    import textwrap
+    by_id = {r['id']: r for r in rows}
+    with args.reviews.open(newline='') as fh:
+        entries = list(csv.DictReader(fh, delimiter='\t'))
+    reviews = {entry['id']: entry for entry in entries}
+    if len(reviews) != len(entries):
+        raise SystemExit('duplicate review')
+    changes, updates = {}, {}
+    refused = 0
+    for uid in dict.fromkeys(ids or reviews):
+        try:
+            row, review = by_id[uid], reviews[uid]
+            if row['status'] == 'retired':
+                print(f'skipped\t{uid}\talready_retired')
+                continue
+            loc = Loc(root, row, by_id)
+            if not loc.found or len(loc.names) != 1:
+                raise ValueError('missing or shared declaration')
+            proof = review['proof'].strip()
+            if not re.fullmatch(r'UNION: [^\r\n]+', proof) or '/*' in proof or '*/' in proof or '\\' in proof or '??/' in proof:
+                raise ValueError('invalid proof text')
+            line = loc.text.rfind('\n', 0, loc.start) + 1
+            prefix = SP.strip_comments_keep_len(loc.text[line:loc.start])
+            if prefix.strip():
+                raise ValueError('declaration does not start a line')
+            digest = review_digest(root, loc, review['sites'])
+            if digest != review['digest']:
+                raise ValueError(f'review required {digest}')
+            indent = decl_line_indent(loc.text, loc.start)
+            lines = textwrap.wrap(proof, width=max(50, 106 - len(indent)), break_long_words=False,
+                                  break_on_hyphens=False)
+            comment = '/* ' + ('\n' + indent + ' * ').join(lines) + ' */'
+            above = loc.text[:line].rstrip()
+            if row.get('evidence') == proof and row['status'] == 'proven' and above.endswith(comment):
+                print(f'skipped\t{uid}\talready_proven')
+                continue
+            if re.search(r'/\*\s*UNION:[^*]*(?:\*(?!/)[^*]*)*\*/$', above):
+                raise ValueError('existing proof')
+            if row['status'] == 'proven' and row['kind'] != 'zero_init_idiom' and row['evidence'] != proof:
+                raise ValueError('existing ledger proof')
+            if row['kind'] == 'zero_init_idiom' and (not loc.local or len(loc.members) != 1
+                                                     or row['status'] != 'proven'):
+                raise ValueError('unverified initializer')
+            edits = changes.setdefault(loc.rel, {})
+            if line in edits:
+                raise ValueError('ambiguous declaration')
+            edits[line] = indent + comment + '\n'
+            updates[uid] = proof
+            print(f'prove\t{uid}')
+        except (KeyError, ValueError, OSError) as exc:
+            print(f'refused\t{uid}\t{exc}')
+            refused += 1
+    if args.apply and not refused and updates:
+        for rel, edits in changes.items():
+            body = (root / rel).read_text()
+            for pos, comment in sorted(edits.items(), reverse=True):
+                body = body[:pos] + comment + body[pos:]
+            (root / rel).write_text(body)
+        for uid, proof in updates.items():
+            by_id[uid].update(status='proven', evidence=proof)
+            by_id[uid].pop('hold_reason', None)
+        ledger_path.write_text(''.join(json.dumps(row, sort_keys=True) + '\n' for row in rows))
+    print(f'SUMMARY: proofs={len(updates)} refused={refused}')
+    return int(bool(refused))
+
+
 def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> int:
     """--mode cover: a folded row's evidence says the copy is COVERED by the shared type (its leaves a subset of
     the shared members), names the shared members the copy uses and the 16.16 evidence of --notes.
@@ -1945,7 +2172,7 @@ class SharedType:
                 return m['name']
         return None
 
-    def covers(self, members) -> str | None:
+    def covers(self, members, conversions=None) -> str | None:
         """None when every leaf of the copy has a leaf of the shared type at the same offset and type; else why."""
         if union_size(members) != self.size:
             return f'size {union_size(members)} vs {self.size}'
@@ -1953,7 +2180,7 @@ class SharedType:
             if m.get('named_type'):
                 return f'{m["name"]} is a record of its own type'
             for lname, leaf in leaf_table(m).items():
-                if self.map_leaf(leaf) is None:
+                if self.map_leaf(leaf) is None and (m['name'], lname) not in (conversions or {}):
                     return f'{m["name"]}{"." + lname if lname else ""} ({leaf["type"]} at +{leaf["offset"]}) has no member'
         return None
 
@@ -1988,7 +2215,46 @@ def fields_inside(retired_rows, members) -> list:
     return out
 
 
-def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set, retired_inside=None) -> dict:
+def zero_store_paths(shared, loc, sites):
+    """Permit a copied integer leaf of the other sign only for plain zero stores.
+
+    A constant zero is representable by both integer types. Require all accesses
+    to that leaf to be direct assignments, with no address, subscripts or use
+    of the wrapper as a whole. No other mismatch is eligible.
+    """
+    conversions = {}
+    for m in loc.members:
+        if not m['wrapper'] or m.get('named_type'):
+            continue
+        for name, leaf in leaf_table(m).items():
+            if shared.map_leaf(leaf) is not None or leaf['dims'] or leaf['type'] not in ST.FLIP:
+                continue
+            other = dict(leaf, type=ST.FLIP[leaf['type']])
+            target = shared.map_leaf(other)
+            if not target:
+                continue
+            stores = 0
+            for text, ss in sites:
+                for s in ss:
+                    if s['member'] != m['name']:
+                        continue
+                    sub, end = leaf_after(text, s)
+                    if not sub:
+                        return {}
+                    if sub != name:
+                        continue
+                    if (s['addr_taken'] or not s['is_lvalue'] or
+                            not re.match(r'\s*=\s*0\s*;', text[end:]) or
+                            not re.search(r'(?:^|[;{}])\s*$', text[:s['start']])):
+                        return {}
+                    stores += 1
+            if stores:
+                conversions[m['name'], name] = target
+    return conversions
+
+
+def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set, retired_inside=None,
+             zero_stores=False) -> dict:
     """Replace the copy's definition by the shared type and respell every access onto its member names."""
     root = trial.root
     if any(m is None or m['leaves'] is None for m in loc.members):
@@ -1999,7 +2265,8 @@ def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set
     if inside:
         return dict(status='held', reason='retired_field_inside', detail=inside[0]['id'])
     why = shared.covers(loc.members)
-    if why:
+    conversions = {}
+    if why and (not zero_stores or loc.local or loc.typedef):
         return dict(status='nothing', reason='not_same_shape', detail=why)
     by_name = {m['name']: m for m in loc.members}
     names = list(by_name)
@@ -2011,7 +2278,12 @@ def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set
         needle = re.compile(r'(?:->|\.)\s*' + re.escape(loc.field) + r'\b')
         closure, texts = closure_texts(root, loc.rel, trial.parents, needle)
         resolver = SP._make_resolver(trial.type_index, loc.owner)
-        sites, unresolved, _ = member_sites(texts, trial.type_index, loc.field, names, resolver)
+        sites, unresolved, whole = member_sites(texts, trial.type_index, loc.field, names, resolver)
+        if why and not whole and not unresolved:
+            conversions = zero_store_paths(shared, loc, [(texts[rel], ss) for rel, ss in sites.items()])
+            why = shared.covers(loc.members, conversions)
+        if why:
+            return dict(status='held', reason='not_same_shape', detail=why)
         notes = {}
     if unresolved:
         return dict(status='held', reason='unresolved_base',
@@ -2026,7 +2298,7 @@ def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set
         joint = '->' if site.get('arrow') else '.'
         if mem['wrapper'] and leaf:
             ml = leaf_table(mem).get(leaf)
-            path = shared.map_leaf(ml) if ml else None
+            path = conversions.get((mem['name'], leaf)) or (shared.map_leaf(ml) if ml else None)
             if path is None:
                 refusal.append(f'{mem["name"]}.{leaf}')
                 return None
@@ -2086,9 +2358,12 @@ def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set
         return dict(status='held', reason='fold_differs',
                     detail=f'{len(differ)} unit(s) differ, first {differ[0]}{included}')
     used = sorted({s['member'] for ss in sites.values() for s in ss})
+    match = 'its leaves are a subset of ' + shared.name + "'s"
+    if conversions:
+        match = 'same layout, opposite sign only for zero stores to ' + ', '.join(sorted(conversions.values()))
     return dict(status='retired', how=f'folded_into {shared.name}', texts=out, units=len(live),
-                evidence=(f'folded_into {shared.name} ({shared.rel}): {what} is covered by {shared.name} (its '
-                          f'leaves are a subset of {shared.name}\'s; members used: {", ".join(sorted(spelled)) or "none"}); '
+                evidence=(f'folded_into {shared.name} ({shared.rel}): {what} is covered by {shared.name} ('
+                          f'{match}; members used: {", ".join(sorted(spelled)) or "none"}); '
                           f'its definition is replaced by the shared '
                           f'type and the accesses of {", ".join(used) or "no member"} are spelled with '
                           f'{shared.name}\'s member names{included}; no cast added; all {len(live)} units that '

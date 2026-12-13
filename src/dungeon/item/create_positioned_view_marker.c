@@ -1304,7 +1304,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
         state->origin_y = tile_y * 0x40 + 0x20;
         state->height = (s16)sample_terrain_surface_height(state->origin_x, state->origin_y, -0x400);
         state->facing = initial_value;
-        state->tick_count.u16 = 0;
+        state->tick_count = 0;
     }
 }
 #include "shared/object_node.h"
@@ -1326,8 +1326,8 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *particle;
 
-    tick_count = emitter->tick_count.u16 + 1;
-    emitter->tick_count.u16 = tick_count;
+    tick_count = emitter->tick_count + 1;
+    emitter->tick_count = tick_count;
     if (tick_count & 1) {
         particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (particle != NULL) {
@@ -1425,7 +1425,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 pair_addr += (u32)scratch;
                 pair = (SVECTOR *)pair_addr;
                 pair[1].vz = (s32)draw_value;
-                coord_half = effect->tick_count.u16;
+                coord_half = effect->tick_count;
                 frame_remainder = (s16)coord_half;
                 frame_remainder %= 5;
                 draw_value += frame_remainder;
@@ -1458,7 +1458,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             ((SVECTOR *)pair_addr)->vy = caller_a1;
             draw_value = (u32)(effect->height);
             ((SVECTOR *)work)->vz = (s32)draw_value;
-            caller_a1 = effect->tick_count.u16;
+            caller_a1 = effect->tick_count;
             frame_remainder = (s16)caller_a1;
             frame_remainder %= 5;
             draw_value += frame_remainder;
@@ -1511,7 +1511,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         *(u32 *)&prim->x2 = verts[2];
         *(u32 *)&prim->x3 = verts[3];
 
-        draw_value = effect->tick_count.u16;
+        draw_value = effect->tick_count;
         draw_value &= 7;
         tex_coord = (draw_value & 3) << 5;
         tex_left = tex_coord - 0x80;
@@ -1579,7 +1579,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                     vertex_ptr->vy = coord - 0x20;
                 }
                 vertex_ptr->vz = effect->height;
-                tex_coord = (effect->tick_count.u8 & 3) * 8;
+                tex_coord = ((u8)effect->tick_count & 3) * 8;
                 color_ptr->c.b = tex_coord;
                 color_ptr->c.g = tex_coord;
                 color_ptr->c.r = tex_coord;

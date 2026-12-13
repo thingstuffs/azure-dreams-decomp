@@ -41,7 +41,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     display = state_arg->owner;
     prev_angle = (u16)effect_arg->rotation[2];
-    point = *(RECT *)spin_phase_icon_upload_rect;
+    point = *spin_phase_icon_upload_rect;
     dx_squared = dx * dx;
     dy_squared = dy * dy;
     distance = SquareRoot0(dx_squared + dy_squared);

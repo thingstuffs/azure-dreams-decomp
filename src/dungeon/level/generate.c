@@ -1746,7 +1746,7 @@ s16 filter_arg;
     saved_filter = filter_arg;
 
     if (((s16)x >= 0) && ((s16)x < generation_room_columns) && ((s16)y >= 0) &&
-        ((s16)y < generation_room_rows) && (((s8 *)generation_blocked_direction_marks)[facing_high >> 17] == 0)) {
+        ((s16)y < generation_room_rows) && (generation_blocked_direction_marks[facing_high >> 17] == 0)) {
         tile_index_u16 = x + (s16)y * generation_room_columns;
         tile_index = (s16)tile_index_u16;
         tile = tiles[tile_index];
@@ -1763,7 +1763,7 @@ s16 filter_arg;
     }
 
     if (failures != 0) {
-        ((s8 *)generation_blocked_direction_marks)[((s32)*facing << 16) >> 17] = 1;
+        generation_blocked_direction_marks[((s32)*facing << 16) >> 17] = 1;
         if ((s16)saved_radius < (s8)generation_search_forward_limit) {
             generation_search_forward_limit = saved_radius;
         }

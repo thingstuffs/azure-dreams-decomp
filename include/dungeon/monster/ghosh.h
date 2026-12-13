@@ -19,7 +19,7 @@ extern GhoshSpriteTemplate ghosh_sprite_payload_template;
 extern u8 *ghosh_script_cursor;
 extern s16 ghosh_script_repeat_count;
 extern u8 *ghosh_command_stream;
-extern s16 ghosh_command_ticks;
+extern u16 ghosh_command_ticks;
 
 typedef struct GhoshDirectionOffset {
     s16 x;

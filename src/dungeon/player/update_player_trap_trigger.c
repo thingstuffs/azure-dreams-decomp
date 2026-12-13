@@ -37,7 +37,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
         if (entry->subtype == 0) {
             restore_player_control_callback(actor, target);
             g_dungeon_status.active_actor = 0;
-            g_dungeon_status.trap_counts.parts.pending_trap_count--;
+            g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= 0xFFF7;
             return;
         }
@@ -64,14 +64,14 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
     if (floor_objects[actor->trap_index].subtype == 0) {
         restore_player_control_callback(actor, target);
         g_dungeon_status.active_actor = 0;
-        g_dungeon_status.trap_counts.parts.pending_trap_count--;
+        g_dungeon_status.trap_counts.pending_trap_count--;
         g_dungeon_status.flags &= 0xFFF7;
         return;
     } else {
         s16 result = (s16) call_slot_handler_and_update_status(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
         if (result != 0) {
             g_dungeon_status.active_actor = 0;
-            g_dungeon_status.trap_counts.parts.pending_trap_count--;
+            g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= 0xFFF7;
             if (result > 0) {
                 restore_player_control_callback(actor, target);

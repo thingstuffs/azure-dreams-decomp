@@ -144,7 +144,7 @@ typedef struct MapQuadScratch {
     u8 pad_172[0xA];
     SVECTOR normal;
     u8 pad_184[0x88];
-    union { u16 value; u8 low_byte; } uv_scroll;
+    u16 uv_scroll;
 } MapQuadScratch;
 
 

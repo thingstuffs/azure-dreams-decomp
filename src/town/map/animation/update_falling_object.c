@@ -16,29 +16,29 @@ void update_falling_object(TownMapFallingObject *object)
     ObjectNodeHeader *effect;
     SpriteFrameState *effect_sprite;
 
-    state = object->state.s;
-    object->timer.u = (u16) ((object->timer.u) - 1);
+    state = (s16)object->state;
+    object->timer = (object->timer) - 1;
     switch (state) {
     case 0:
-        object->timer.u = 3;
+        object->timer = 3;
         object->motion.fixed.velocity_x.w.i = -4;
         object->motion.fixed.velocity_z.w.i = 0x14;
-        object->state.u = (u16) ((object->state.u) + 1);
+        object->state = (object->state) + 1;
 
     case 1:
         object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
         object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
-        if ((object->timer.s) > 0) {
+        if ((object->timer) > 0) {
             return;
         }
-        object->state.u =
-            (u16) ((object->state.u) + 1);
+        object->state =
+            (object->state) + 1;
         return;
 
     case 2:
-        object->tail_x.u = (u16) ((object->tail_x.u)
+        object->tail_x = ((object->tail_x)
             + (((object->motion.fixed.velocity_x.w.i) * 3) >> 2));
-        object->tail_z.u = (u16) ((object->tail_z.u)
+        object->tail_z = ((object->tail_z)
             + (((object->motion.fixed.velocity_z.w.i) * 3) >> 2));
         object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
         object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
@@ -64,21 +64,21 @@ void update_falling_object(TownMapFallingObject *object)
             effect_sprite->frame_index = 0;
             effect_sprite->frame_ticks = 0;
         }
-        object->timer.u = 4;
-        object->state.u =
-            (u16) ((object->state.u) + 1);
+        object->timer = 4;
+        object->state =
+            (object->state) + 1;
         return;
 
     case 3:
-        object->tail_x.u = (u16) ((object->tail_x.u)
+        object->tail_x = ((object->tail_x)
             + (((object->motion.fixed.velocity_x.w.i) * 3) >> 2));
-        object->tail_z.u = (u16) ((object->tail_z.u)
+        object->tail_z = ((object->tail_z)
             + (((object->motion.fixed.velocity_z.w.i) * 3) >> 2));
-        if ((object->timer.s) > 0) {
+        if ((object->timer) > 0) {
             return;
         }
         {
-            u16 *state_field = &object->state.u;
+            u16 *state_field = &object->state;
             *state_field = 0xFF;
         }
         return;

@@ -421,6 +421,145 @@ void holder_of_object(void) {
     ((Actor *)*h)->hp = 2;
 }
 
+extern Box box;
+void zero_index(void) {
+    void **h = (void **)&box;
+    Other *x = h[0];
+
+    ((Other *)h[0])->word = x->word;
+}
+
+void nonzero_index(void) {
+    void **h = (void **)&box;
+    Other *x = h[1];
+}
+
+void index_store(void) {
+    void **h = (void **)&box;
+    h[0] = make_other();
+}
+
+void index_byte_walk(void) {
+    u8 **h = (u8 **)&box;
+    take_void(h[0] + 4);
+}
+
+void index_mismatch(void) {
+    void **h = (void **)&box;
+    take_actor(h[0]);
+}
+
+void split_body(ObjectNodeHeader *h, s32 kind) {
+    s32 x;
+
+    x = kind;
+    flag_of(x);
+    if (h) {
+        s32 count;
+
+        x = (s32)((u8 *)h + 0x20);
+        ((Actor *)x)->hp = 1;
+        count = ((Actor *)x)->flags;
+        take_void((u8 *)(void *)x + count);
+    }
+}
+
+void split_typed(Actor *actor, s32 k) {
+    s32 x = k;
+    Actor *a;
+    if (x) {
+        x = (s32)actor;
+        a = (void *)x;
+        take_actor(a);
+    }
+}
+
+void split_loop(Actor *actor, s32 k) {
+    s32 x = k;
+    while (x) {
+        x = (s32)actor;
+        ((Actor *)x)->hp = 2;
+    }
+}
+
+void split_in_loop(Actor *actor, s32 k) {
+    s32 x;
+    Actor *a;
+
+    x = k;
+    flag_of(x);
+    do {
+        x = (s32)actor;
+        a = (void *)x;
+        take_actor(a);
+    } while (--k);
+}
+
+void split_nested_in_loop(ObjectNodeHeader *h, s32 k) {
+    s32 x = k;
+    flag_of(x);
+    for (; k; --k) {
+        if (h) {
+            x = (s32)((u8 *)h + 0x20);
+            ((Actor *)x)->hp = 1;
+        }
+    }
+}
+
+void scalar_in_loop(s32 k) {
+    s32 x = k;
+    flag_of(x);
+    while (k--) {
+        x = k;
+        flag_of(x);
+    }
+}
+
+void split_before_loop(Actor *actor, s32 k) {
+    s32 x = k;
+    if (x) {
+        x = (s32)actor;
+        while (k--) {
+            ((Actor *)x)->hp = 2;
+        }
+    }
+}
+
+void split_after(Actor *actor, s32 k) {
+    s32 x = k;
+    if (x) {
+        x = (s32)actor;
+        ((Actor *)x)->hp = 2;
+    }
+    flag_of(x);
+}
+
+void split_escape(Actor *actor, s32 k) {
+    s32 x = k;
+    take_void(&x);
+    if (x) {
+        x = (s32)actor;
+        ((Actor *)x)->hp = 2;
+    }
+}
+
+void split_wrong_step(ObjectNodeHeader *h, s32 k) {
+    s32 x = k;
+    if (x) {
+        x = (s32)((u8 *)h + 4);
+        ((Actor *)x)->hp = 2;
+    }
+}
+
+void split_conflict(ObjectNodeHeader *h, s32 k) {
+    s32 x = k;
+    if (x) {
+        x = (s32)((u8 *)h + 0x20);
+        ((Actor *)x)->hp = 2;
+        ((Other *)x)->word = 0;
+    }
+}
+
 void holder_of_pointer(void) {
     void **h = (void **)&actor_ring;
 
@@ -551,6 +690,16 @@ class Fixture(unittest.TestCase):
         self.assertEqual(rows['x']['reason'], 'no_typed_source')
         self.assertEqual(rows['x']['untyped_kinds'], {'node_body': 1})
 
+    def test_header_pointer_step_can_feed_a_typed_body(self):
+        def source(fn):
+            rhs = next(A.kids(n)[1] for n, _ in A.walk(self.fns[fn])
+                       if n.get('kind') == 'BinaryOperator' and n.get('opcode') == '=')
+            return T.node_body_source(self.unit, rhs, self.text)
+
+        edit, removed = source('header_plus_one')
+        self.assertEqual((edit[2], removed), ('NODE_BODY(h)', 0))
+        self.assertIsNone(source('split_wrong_step'))
+
     def test_cursor_stride_names_the_mismatch(self):
         _, rows = self.plan('cursor')
         self.assertEqual(rows['x']['reason'], 'cursor_stride:4 vs 20')
@@ -675,6 +824,69 @@ class Fixture(unittest.TestCase):
         self.assertIn('ctx = h->draw;', out)
         self.assertIn('((Actor *)h->draw)->hp = 2;', out)     # a void * member read in place keeps its cast
 
+    def test_index_zero_loads_the_typed_first_member(self):
+        plans, rows = self.plan_holders('zero_index')
+        self.assertEqual(rows['h']['reason'], '')
+        self.assertEqual(rows['h']['pointee'], 'Other')
+        out = T.apply_text(self.text, plans[0]['edits'])
+        self.assertIn('Box *h = &box;', out)
+        self.assertIn('Other *x = h->other;', out)
+        self.assertIn('h->other->word = x->word;', out)
+
+    def test_indexed_holder_requires_zero_and_exact_load_context(self):
+        for f in ('nonzero_index', 'index_store', 'index_byte_walk', 'index_mismatch'):
+            with self.subTest(f=f):
+                plans, rows = self.plan_holders(f)
+                self.assertEqual(plans, [])
+                self.assertEqual(rows['h']['reason'], 'holder_use')
+
+    def request(self, name, target='Actor', var='x', split='child'):
+        f = 'src/a.c'
+        plans, rows = self.plan(name)
+        return T.requested_plans(self.unit, f, self.fns[name], plans, list(rows.values()),
+                                 {(f, name, var): (target, split)})
+
+    def test_split_integer_body_requires_dominated_pointer_uses(self):
+        for f, init in [('split_body', 'NODE_BODY(h)'), ('split_typed', 'actor')]:
+            plans, rows = self.request(f)
+            self.assertEqual(rows[0]['reason'], '')
+            out = T.apply_text(self.text, plans[0]['edits'])
+            self.assertIn('Actor *child = ' + init + ';', out)
+            if f == 'split_body':
+                self.assertIn('child->hp = 1;', out)
+                self.assertIn('take_void((u8 *)child + count);', out)
+                self.assertIn('x = kind;', out)
+            else:
+                self.assertIn('a = child;', out)
+
+    def test_split_rejects_repeated_pointer_assignment_after_scalar_use(self):
+        for name in ('split_in_loop', 'split_nested_in_loop'):
+            with self.subTest(name=name):
+                plans, rows = self.request(name)
+                self.assertEqual(rows[0]['reason'], 'loop_pointer_split')
+                self.assertFalse(plans)
+        self.assertEqual(self.request('scalar_in_loop')[1][0]['reason'], 'no_pointer_source')
+        # Only the reads repeat here. The pointer is initialized once.
+        plans, rows = self.request('split_before_loop')
+        self.assertEqual(rows[0]['reason'], '')
+        self.assertIn('child->hp = 2;', T.apply_text(self.text, plans[0]['edits']))
+
+    def test_split_rejects_escapes_and_mixed_uses(self):
+        for name, reason in [('split_loop', 'loop_carried'), ('split_escape', 'address_or_mutation'),
+                             ('split_after', 'not_local_to_block'), ('split_conflict', 'conflicting_cast'),
+                             ('split_wrong_step', 'not_body_step')]:
+            with self.subTest(name=name):
+                plans, rows = self.request(name)
+                self.assertEqual(rows[0]['reason'], reason)
+                self.assertFalse(plans)
+        self.assertEqual(self.request('split_typed', 'Other')[1][0]['reason'], 'source_type_mismatch')
+        self.assertEqual(self.request('split_typed', split='actor')[1][0]['reason'], 'name_in_use')
+
+    def test_requests_filter_existing_plans_by_type(self):
+        self.assertTrue(self.request('from_call_by_cast', split='')[0])
+        self.assertFalse(self.request('from_call_by_cast', 'Other', split='')[0])
+        self.assertEqual(self.request('from_call_by_cast', var='gone', split='')[1][0]['reason'], 'gone')
+
     def test_pointee_holder_of_a_pointer(self):
         plans, rows = self.plan_holders('holder_of_pointer')
         self.assertEqual((rows['h']['reason'], rows['h']['mode']), ('', 'pointer'))
@@ -740,6 +952,95 @@ class NodeBodyPass(unittest.TestCase):
             self.assertEqual(spelled, ['NODE_BODY(actor->next_header)', 'NODE_BODY(x->next_header)'])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class RequestTests(unittest.TestCase):
+    def test_a_function_gain_cannot_hide_a_second_local_without_a_gain(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td, patch.object(T, 'Prover') as prover:
+            src = Path(td) / 'u.c'
+            before = 'void f(void *a) { int *p; int b; p = (int *)a; }\n'
+            src.write_text(before)
+            prover.return_value.identical.return_value = (True, '')
+            prover.return_value.warning_rises.return_value = {}
+
+            def plan(var, old, new):
+                start = before.index(old)
+                return dict(func='f', var=var, type='Rec', scalar_reuse=0, split=var,
+                            edits=[(start, start + len(old), new)])
+
+            plans = [plan('a', '(int *)a', 'a'), plan('b', 'int b', 'int other')]
+            result = T.prove_file(td, 'u.c', plans, None, lambda msg: None, min_gain=1, individual=True)
+            self.assertEqual(result['dropped'], {'f:b': 'no_gain'})
+            self.assertEqual([p['var'] for p in result['kept']], ['a'])
+            self.assertEqual(src.read_text(), before.replace('(int *)a', 'a'))
+
+    def test_overlapping_plans_leave_independent_edits_eligible(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td, patch.object(T, 'Prover') as prover:
+            src = Path(td) / 'u.c'
+            before = 'void f(void) { int abc, def; }\n'
+            src.write_text(before)
+            prover.return_value.identical.return_value = (True, '')
+            prover.return_value.warning_rises.return_value = {}
+
+            def plan(var, old):
+                start = before.index(old)
+                return dict(func='f', var=var, type='Rec', scalar_reuse=0, split=var,
+                            edits=[(start, start + len(old), var)])
+
+            plans = [plan('a', 'abc'), plan('b', 'bc'), plan('c', 'def')]
+            result = T.prove_file(td, 'u.c', plans, None, lambda msg: None)
+            self.assertEqual(result['dropped'], {'f:b': 'overlapping_edits'})
+            self.assertEqual([p['var'] for p in result['kept']], ['a', 'c'])
+            self.assertEqual(src.read_text(), 'void f(void) { int a, c; }\n')
+
+    def test_only_unambiguous_reviewed_targets(self):
+        header = 'file\tfunction\tlocal\ttype\tsplit\n'
+        row = 'src/a.c\tf\tk\tTimer\tbody\n'
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / 'input.tsv'
+            for data in (row, header + row * 2, header + row.replace('src/', 'src/../'),
+                         header + row.replace('body', 'a+b'), header + row.replace('Timer', '')):
+                path.write_text(data)
+                with self.assertRaises(ValueError):
+                    T.read_targets(path)
+
+    def test_verified_subset_preserves_pointee_and_split(self):
+        targets = {('src/a.c', 'f', 'h'): ('Actor', ''),
+                   ('src/a.c', 'f', 'k'): ('Timer', 'body'),
+                   ('src/b.c', 'g', 'h'): ('Other', '')}
+        receipt = [dict(file='src/a.c', kept=[dict(func='f', var='h', type='Box'),
+                                             dict(func='f', var='k', type='Timer')]),
+                   dict(file='src/b.c', kept=[])]
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / 'verified.tsv'
+            T.write_verified(path, targets, receipt)
+            self.assertEqual(T.read_targets(path), {k: v for k, v in targets.items() if k[0] == 'src/a.c'})
+
+    def test_physical_source_reuses_recipe_but_fragment_needs_discovery(self):
+        from unittest.mock import patch
+        import layout_compile_identity as identity
+        rec = {'kind': 'row'}
+        with patch.object(identity, 'capture_one', return_value={}), patch.object(T.F, 'physical_for') as discover:
+            p = T.Prover(Path('.'), 'a.c', direct_recipe=rec)
+            self.assertEqual(p.tus, {'a.c': rec})
+            discover.assert_not_called()
+            discover.return_value = ({'owner.c': rec}, {})
+            p = T.Prover(Path('.'), 'fragment.c')
+            self.assertEqual(p.tus, {'owner.c': rec})
+            discover.return_value = ({}, {})
+            with self.assertRaises(ValueError):
+                T.Prover(Path('.'), 'missing.c')
+
+    def test_prover_checks_variant_objects(self):
+        from unittest.mock import patch
+        import layout_compile_identity as identity
+        base = dict(source='a.c', raw_sha256='r', canonical_assembly_sha256='a', canonical_object_sha256='o',
+                    variant_raw_sha256={'copy': 'r1'})
+        with patch.object(identity, 'capture_one', side_effect=[base, dict(base, variant_raw_sha256={'copy': 'r2'})]):
+            p = T.Prover(Path('.'), 'a.c', direct_recipe={'kind': 'row'})
+            self.assertEqual(p.identical(), (False, 'a.c'))
 
 
 class HostCheck(unittest.TestCase):

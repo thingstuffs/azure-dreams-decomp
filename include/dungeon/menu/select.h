@@ -285,7 +285,7 @@ extern s32 func_800656C0();
 extern void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 extern s16 selection_blink_timer[5];
-extern u16 selection_blink_target[5];
+extern s16 selection_blink_target[5];
 extern s16 selection_animation_counters[5];
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 #endif

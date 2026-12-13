@@ -468,7 +468,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
 
         created = allocate_list_node(0x112, &scene_object_list_anchor.next);
         /* The null check reuses the sprite register. */
-        object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0.at00_pv.v = created;
+        object = ((Rec_func_800A9E70_arg0 *)record)->unk_A0 = created;
         effect_node = created;
         if (object == 0) {
             return;

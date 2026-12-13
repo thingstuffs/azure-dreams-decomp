@@ -24,6 +24,8 @@ typedef struct IfritStripWork {
     s16 rotation_mode;
     u8 pad_44[4];
     u16 strip_heights[24];
+    /* UNION: render_linked_textured_strips supplies screen.word as the projection output and reads its two
+     * signed coordinates from the same stack member. */
     union {
         s32 word;
         struct { s16 x; s16 y; } parts;
@@ -51,6 +53,8 @@ extern void transform_rotated_vertices();
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
  * displacement.
  */
+/* UNION: render_linked_textured_strips initializes min_xy and max_xy by halves and updates those same local
+ * bounds as masked words. */
 typedef union {
     s32 word;
     struct { u16 x; u16 y; } parts;

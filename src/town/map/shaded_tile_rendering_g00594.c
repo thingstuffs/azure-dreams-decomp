@@ -682,7 +682,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     scratch->step_y = map_height;
     scratch->map_width = bound_x;
     scratch->map_height = bound_y;
-    scratch->uv_scroll.value = uv_scroll;
+    scratch->uv_scroll = uv_scroll;
 
     packet = render_state->packetCursor;
     scratch->color = state->view.tint.word;
@@ -879,17 +879,17 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             gte_ncds_nn();
                             gte_strgb(&quad->r0);
 
-                            uv_left = scratch->uv_scroll.low_byte;
+                            uv_left = (u8)scratch->uv_scroll;
                             quad->u2 = uv_left;
                             quad->u0 = uv_left;
-                            uv_right = scratch->uv_scroll.low_byte + 0x3F;
+                            uv_right = (u8)scratch->uv_scroll + 0x3F;
                             quad->u3 = uv_right;
                             quad->u1 = uv_right;
-                            uv_top = -(s32)scratch->uv_scroll.low_byte;
+                            uv_top = -(s32)(u8)scratch->uv_scroll;
                             red = quad->r0;
                             quad->v1 = uv_top;
                             quad->v0 = uv_top;
-                            v_scroll = scratch->uv_scroll.low_byte;
+                            v_scroll = (u8)scratch->uv_scroll;
                             quad->tpage = 0x2D;
                             quad->clut = 0x75C1;
                             quad->r0 = red >> 1;

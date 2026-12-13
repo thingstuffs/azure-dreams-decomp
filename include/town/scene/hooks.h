@@ -152,7 +152,7 @@ extern s16 D_80017A6C;
 extern s16 D_80017A74;
 struct InputRecord;
 extern struct InputRecord *D_800186B4[3];
-extern u8 devkit_clearable_flag_bits[];
+extern s16 devkit_clearable_flag_bits[];
 
 extern u8 scene_template_required_flags[];
 extern u8 D_80016CDC[];

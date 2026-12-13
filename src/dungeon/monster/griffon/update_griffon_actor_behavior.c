@@ -477,7 +477,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         SpriteSourceEntry *sprite_data;
 
         effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        ((Rec_func_800A9E70_arg0 *)actor)->unk_A0.at00_pv.v = effect;
+        ((Rec_func_800A9E70_arg0 *)actor)->unk_A0 = effect;
         /* The null check reuses the sprite register. */
         object = effect;
         effect_node = effect;

@@ -340,6 +340,100 @@ class TrialTest(unittest.TestCase):
         self.assertIn('union', (root / 'include/rec.h').read_text())
 
 
+    def scalar(self, members, body, name='x', extra=''):
+        root = self.fixture(f'typedef struct Rec {{ union {{ {members} }} {name}; }} Rec;\n',
+                            {'a.c': f'int f(Rec *p, int v) {{ {body} }}\n' + extra})
+        trial, _ = self.trial_of(root)
+        row = self.row('Rec', 'x')
+        loc = UVR.Loc(root, row, {row['id']: row})
+        result = UVR.run_scalar(trial, row, loc)
+        self.assertIn('union', (root / 'include/rec.h').read_text())
+        self.assertIn(body, (root / 'src/a.c').read_text())
+        return result
+
+    def test_low_byte_read_of_unsigned_half(self):
+        result = self.scalar('u16 all; u8 low;', 'p->x.all = v; return p->x.low + p->x.all;')
+        self.assertEqual(result['status'], 'retired', result)
+        self.assertEqual(result['how'], 'scalar u16')
+        self.assertIn('return (u8)p->x + p->x;', result['texts']['src/a.c'])
+        self.assertEqual(result['casts'], ['src/a.c:2 (u8) value cast of x'])
+
+    def test_width_trial_refuses_partial_store_and_addresses(self):
+        for statement in ['p->x.low = v;', '(p->x.low)++;', '++p->x.low;', 'p->x.all += v;',
+                          'g(&p->x.low);', 'g(&(p->x.all));', 'g(sizeof(p->x.low));', 'g(&p->x);']:
+            with self.subTest(statement=statement):
+                result = self.scalar('s16 all; u8 low;', statement + ' return p->x.all;')
+                self.assertEqual(result['status'], 'held', result)
+
+    def test_width_trial_does_not_guess(self):
+        for members in ['void *ptr; u8 low;', 's32 all; u8 low[4];', 'u16 all; struct { u8 low; } parts;']:
+            result = self.scalar(members, 'return 0;')
+            self.assertEqual(result['reason'], 'not_scalar_members', result)
+        result = self.scalar('s16 all; u8 low;', 'return p->x.all;', extra='int h(void) { return unknown->x.low; }')
+        self.assertEqual(result['reason'], 'unresolved_base', result)
+
+    def test_scalar_uses_fewest_casts_and_refuses_sign_ties(self):
+        result = self.scalar('s16 s; u16 u; u8 lo;', 'p->x.u = v; return p->x.s;')
+        self.assertEqual((result['how'], result['casts']), ('scalar s16', []))
+        result = self.scalar('s16 s; u16 u; u8 lo;', 'p->x.u = v; return p->x.lo;')
+        self.assertEqual(result['reason'], 'tie_held', result)
+
+    def test_fold_zero_is_not_a_general_sign_conversion(self):
+        root = self.fixture(
+            'typedef union Fix { int v; struct { u16 frac; s16 i; } w; } Fix;\n'
+            'typedef struct Rec { union { s32 v; struct { s16 lo; s16 hi; } pair; } x; } Rec;\n',
+            {'a.c': 'int f(Rec *p) { p->x.pair.lo = 0; return p->x.v; }\n'})
+        row = self.row('Rec', 'x')
+        loc = UVR.Loc(root, row, {row['id']: row})
+        shared = UVR.SharedType(root, 'include/rec.h::Fix')
+        trial, _ = self.trial_of(root)
+        args = (trial, row, loc, shared, {'include/rec.h'})
+        self.assertEqual(UVR.run_fold(*args)['reason'], 'not_same_shape')
+        folded = UVR.run_fold(*args, zero_stores=True)
+        self.assertEqual(folded['status'], 'retired', folded)
+        self.assertIn('p->x.w.frac = 0;', folded['texts']['src/a.c'])
+        for stmt in ('p->x.pair.lo = 1;', 'p->x.pair.lo++;', 'g(p->x.pair.lo);', 'g(&p->x.pair.lo);',
+                     'p->x.pair.lo = 0; g(p->x.pair.lo);', 'g(p->x.pair);', 'p->x.pair.lo = 0; g(&p->x);'):
+            with self.subTest(stmt=stmt):
+                (root / 'src/a.c').write_text('#include "rec.h"\nint f(Rec *p) { ' + stmt + ' return p->x.v; }\n')
+                self.assertEqual(UVR.run_fold(*args, zero_stores=True)['reason'], 'not_same_shape')
+
+    def test_review_is_bound_to_the_definition_and_witness(self):
+        import csv
+        root = self.fixture('typedef struct Rec {\n    union { s32 w; u16 h; } x;\n} Rec;\n',
+                            {'a.c': 'int f(Rec *p) { p->x.w = 1; return p->x.h; }\n'})
+        row = self.row('Rec', 'x')
+        uid = row['id']
+        loc = UVR.Loc(root, row, {uid: row})
+        source, header = root / 'src/a.c', root / row['file']
+        ledger = root / 'ledger/unions.jsonl'
+        manifest = root / 'review.tsv'
+        ledger.write_text(json.dumps(row) + '\n')
+        before = ledger.read_text(), header.read_text()
+        site = 'src/a.c::f'
+        digest = UVR.review_digest(root, loc, site)
+        proof = 'UNION: f writes x.w then reads x.h on the same object.'
+        with manifest.open('w', newline='') as fh:
+            writer = csv.writer(fh, delimiter='\t')
+            writer.writerow(['id', 'sites', 'digest', 'proof'])
+            writer.writerow([uid, site, digest, proof])
+        args = ['--root', str(root), '--mode', 'prove', '--reviews', str(manifest)]
+        self.assertEqual(UVR.main(args + ['--dry-run']), 0)
+        self.assertEqual((ledger.read_text(), header.read_text()), before)
+        original = source.read_text()
+        source.write_text(original.replace('= 1', '= 2'))
+        self.assertEqual(UVR.main(args + ['--apply']), 1)
+        self.assertEqual((ledger.read_text(), header.read_text()), before)
+        source.write_text(original)
+        header.write_text(before[1].replace('u16 h', 'u8 h'))
+        self.assertEqual(UVR.main(args + ['--apply']), 1)
+        header.write_text(before[1])
+        for _ in range(2):
+            self.assertEqual(UVR.main(args + ['--apply']), 0)
+            self.assertEqual(header.read_text().count(proof), 1)
+            self.assertEqual(json.loads(ledger.read_text())['status'], 'proven')
+            self.assertEqual(json.loads(ledger.read_text())['evidence'], proof)
+
     def test_fold_refuses_another_shape(self):
         root = self.fixture('typedef struct Rec {\n    union { s32 word; struct { s16 lo; s16 hi; } half; } pos;\n} Rec;\n',
                             {'a.c': 'int f(Rec *p) {\n    return p->pos.half.lo + p->pos.word;\n}\n'})

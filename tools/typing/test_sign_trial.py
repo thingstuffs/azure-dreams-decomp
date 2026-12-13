@@ -444,6 +444,70 @@ class TrialTests(Base):
         self.assertIn('(s16)r->timer', (self.root / 'src/a.c').read_text())
 
 
+class MemberAccessTests(Base):
+    def setUp(self):
+        super().setUp()
+        (self.root / 'include/rec.h').write_text('typedef unsigned short u16;\n' + HEADER)
+
+    def test_trial_only_with_unambiguous_member_and_safe_use(self):
+        import cast_fold as F
+        body = ('int f(Rec *p) {\n'
+                '    *(short *)((char *)p + 4) += 3;\n'
+                '    (*(short *)((char *)p + 4))--;\n'
+                '    *(short *)((char *)p + 4) += 0x10000;\n'
+                '    return *(short *)((char *)p + 4);\n}\n')
+        rel = self.source('a.c', body)
+        unit, error = F.A.clang_unit(str(self.root), rel, None)
+        self.assertIsNone(error)
+        (_, fn), = unit.functions({rel})
+        ordinary, _ = F.scan_function(unit, rel, fn)
+        self.assertEqual(ordinary, [])
+        sites, _ = F.scan_function(unit, rel, fn, sign_candidate=T.sign_member)
+        self.assertEqual([s['sign_use'] for s in sites], ['update', 'update', 'read'])
+        self.assertEqual({s['new'] for s in sites}, {'p->timer'})
+        for candidates in [[('x', 'u16'), ('y', 'u16')], [('x', 'u8')], [('x', 'volatile u16')]]:
+            self.assertIsNone(T.sign_member(unit, 'short', candidates, {'castKind': 'LValueToRValue'}, {}))
+
+    def test_outer_cast_removal_and_debt_guard(self):
+        from unittest.mock import patch
+        rel = self.source('a.c', 'int f(Rec *p) { return (short)(*(short *)((char *)p + 4)); }\n')
+        requests = [dict(file=rel, function='f', record='Rec', offset='4')]
+
+        def compile_tus(tus):
+            return {rel: {'f': ['unchanged']}}
+
+        with patch('cast_fold.physical_for', return_value=({rel: None}, {})):
+            result = T.access_trials(self.root, requests, compile_tus)
+            self.assertEqual(result[0]['new'], 'p->timer')
+            self.assertTrue(result[0]['old'].startswith('(short)'))
+            path = self.root / 'include/rec.h'
+            path.write_text(path.read_text().replace('timer', 'as_u16'))
+            result = T.access_trials(self.root, requests, compile_tus, apply=True)
+            self.assertEqual(result[0]['reason'], 'new_sign_view')
+            self.assertIn('*(short *)', (self.root / rel).read_text())
+            path.write_text('#error damaged source\n' + path.read_text())
+            result = T.access_trials(self.root, requests, compile_tus)
+            self.assertEqual(result[0]['reason'], 'parse_error')
+
+    def test_member_trial_restores_and_prunes(self):
+        from unittest.mock import patch
+        rel = self.source('a.c', 'int f(Rec *p) { return *(short *)((char *)p + 4); }\n')
+        path = self.root / rel
+        original = path.read_text()
+
+        def compile_tus(tus):
+            body = path.read_text()
+            return {rel: {'f': ['(short)' in body or '*(short *)' in body]}}
+        requests = [dict(file=rel, function='f', record='Rec', offset='4')]
+        with patch('cast_fold.physical_for', return_value=({rel: None}, {})):
+            result = T.access_trials(self.root, requests, compile_tus)
+            self.assertEqual(result[0]['new'], '(short)p->timer')
+            self.assertEqual(path.read_text(), original)
+            T.access_trials(self.root, requests, compile_tus, apply=True)
+            self.assertIn('return (short)p->timer;', path.read_text())
+            self.assertEqual(T.access_trials(self.root, requests, compile_tus)[0]['status'], 'held')
+
+
 class RemovalTests(Base):
     def test_noop_casts_are_found_one_at_a_time(self):
         self.source('a.c', 'void f(Rec *r) {\n    x = (s16)r->timer;\n}\n'

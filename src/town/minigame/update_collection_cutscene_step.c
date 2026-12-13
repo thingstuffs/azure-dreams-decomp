@@ -50,11 +50,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
         SD_Call(0xB1);
         motion = ((&view_reference_entity));
-        scene->saved_x.u = (motion->x).w.i;
+        scene->saved_x = (motion->x).w.i;
         t6 = motion->y.w.i;
-        scene->timer_or_angle.u = 4;
+        scene->timer_or_angle = 4;
         scene->state = 1;
-        scene->saved_y.u = t6;
+        scene->saved_y = t6;
         motion->velocity_z.v = 0xFFE00000;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -70,20 +70,20 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         ObjectPosition *motion;
 
         global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
-        value = scene->timer_or_angle.u - 1;
-        scene->timer_or_angle.u = value;
+        value = scene->timer_or_angle - 1;
+        scene->timer_or_angle = value;
         if ((s16)value > 0) {
             break;
         }
-        scene->timer_or_angle.u = 0x10;
+        scene->timer_or_angle = 0x10;
         scene->state = 2;
         motion = &view_reference_entity;
         motion->velocity_x.v =
-            ((0x420 - scene->saved_x.s) << 16) /
-            scene->timer_or_angle.s;
+            ((0x420 - scene->saved_x) << 16) /
+            scene->timer_or_angle;
         {
-            s32 n2 = (0x460 - scene->saved_y.s) << 16;
-            s32 d2 = scene->timer_or_angle.s;
+            s32 n2 = (0x460 - scene->saved_y) << 16;
+            s32 d2 = scene->timer_or_angle;
 
             motion->velocity_z.v = 0xFFF40000;
             motion->velocity_y.v = n2 / d2;
@@ -104,8 +104,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (h2 < 0x420) {
             motion->x.w.i = 0x420;
         }
-        value = scene->timer_or_angle.u - 1;
-        scene->timer_or_angle.u = value;
+        value = scene->timer_or_angle - 1;
+        scene->timer_or_angle = value;
         if ((s16)value > 0) {
             break;
         }
@@ -171,9 +171,9 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         stop_scene_player_and_defer_action_setup();
         apply_global_scene_value(movement_action_handler_table);
         motion = ((&view_reference_entity));
-        scene->saved_x.u = (motion->x).w.i;
-        scene->saved_y.u = motion->y.w.i;
-        scene->angle.u = 0;
+        scene->saved_x = (motion->x).w.i;
+        scene->saved_y = motion->y.w.i;
+        scene->angle = 0;
         scene->flags &= 0x7FFF;
         scene->state = 6;
         break;
@@ -186,11 +186,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         u16 selected_flags;
 
         if ((s16) scene->flags & 0x8000) {
-            scene->angle.u -= 0x20;
+            scene->angle -= 0x20;
         } else {
-            scene->angle.u += 0x20;
+            scene->angle += 0x20;
         }
-        magnitude = scene->angle.s;
+        magnitude = scene->angle;
         if (magnitude < 0) {
             magnitude = -magnitude;
         }
@@ -205,23 +205,23 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         pos[1].z = 0;
         pos[0].z = 0;
-        pos[0].x = scene->saved_x.u;
-        pos[0].y = scene->saved_y.u;
-        pos[1].x = scene->saved_x.u +
-                  rsin(scene->angle.s) / 24;
+        pos[0].x = scene->saved_x;
+        pos[0].y = scene->saved_y;
+        pos[1].x = scene->saved_x +
+                  rsin(scene->angle) / 24;
         {
-            s32 t = rcos(scene->angle.s);
+            s32 t = rcos(scene->angle);
 
             color[1] = 0x202020;
             color[0] = 0x202020;
-            pos[1].y = scene->saved_y.u - t / 24;
+            pos[1].y = scene->saved_y - t / 24;
         }
         if (part->state == 9) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_action_handler_table);
             create_paired_vector_color_effect(D_80022454, pos, color, scene);
-            scene->timer_or_angle.u = 0x200;
-            scene->angle_step.u = 0;
+            scene->timer_or_angle = 0x200;
+            scene->angle_step = 0;
             scene->state = 7;
             scene->flags &= 0x7FFF;
         } else {
@@ -237,11 +237,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         u16 selected_flags;
 
         if ((s16) scene->flags & 0x8000) {
-            scene->angle_step.u -= 4;
+            scene->angle_step -= 4;
         } else {
-            scene->angle_step.u += 4;
+            scene->angle_step += 4;
         }
-        magnitude = scene->angle_step.s;
+        magnitude = scene->angle_step;
         if (magnitude < 0) {
             magnitude = -magnitude;
         }
@@ -254,8 +254,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             }
             scene->flags = selected_flags;
         }
-        scene->timer_or_angle.u =
-            (scene->timer_or_angle.u + scene->angle_step.u + 0x1000) & 0xFFF;
+        scene->timer_or_angle =
+            (scene->timer_or_angle + scene->angle_step + 0x1000) & 0xFFF;
         create_rotating_layered_line_cage(scene);
         if (part->state != 0xA) {
             break;
@@ -306,14 +306,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             i--;
         } while (i >= 0);
         if (part->state == 0xB) {
-            scene->timer_or_angle.u = 0x1E;
+            scene->timer_or_angle = 0x1E;
             scene->state = 9;
         }
         break;
 
     case 9:
-        value = scene->timer_or_angle.u - 1;
-        scene->timer_or_angle.u = value;
+        value = scene->timer_or_angle - 1;
+        scene->timer_or_angle = value;
         if ((s16)value <= 0) {
             scene->state = 0xA;
         }
@@ -330,7 +330,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->round_index = value;
         if ((s16)value == 8) {
             SD_Call(0xB1);
-            scene->timer_or_angle.u = 0x78;
+            scene->timer_or_angle = 0x78;
             scene->state = 0xFF;
         } else {
             create_eight_linked_scene_sprites(scene);
@@ -339,8 +339,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         break;
 
     case 0xFF:
-        value = scene->timer_or_angle.u - 1;
-        scene->timer_or_angle.u = value;
+        value = scene->timer_or_angle - 1;
+        scene->timer_or_angle = value;
         if ((s16)value <= 0) {
             tw_sd_sq_ld_call(0x20, 0x200);
             scene->flags |= TOWN_COLLECTION_FINISHED;

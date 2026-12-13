@@ -19,8 +19,8 @@ void initialize_building_selection_handler(void) {
         body = NODE_BODY(obj);
         entry_table = town_map_variants;
         entry_indices = &town_map_variant;
-        body->animation_tick.s = 0;
-        entry_index = entry_indices[body->animation_tick.s];
+        body->animation_tick = 0;
+        entry_index = entry_indices[body->animation_tick];
         entry = &entry_table[entry_index];
         entry_kind = (body->selection_kind = entry->entry_kind);
 

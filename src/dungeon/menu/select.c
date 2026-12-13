@@ -691,7 +691,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     sprite->flags = (u16) (sprite->flags & 0xFFBF);
     position->x.w.i = (u16) (position->x.w.i + 0x100);
     position->y.w.i = (u16) (position->y.w.i + 0x100);
-    if ((s16)selection_blink_target[0] == object->slot) {
+    if (selection_blink_target[0] == object->slot) {
         draw_scale = ((*selection_blink_timer) << 9) + 0x400;
         object->draw_scale = draw_scale;
     } else {
@@ -1125,6 +1125,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     materials = (SVECTOR *)geometry->surface_planes;
     PushMatrix();
     {
+        /* UNION: The initialized cell_y local supplies the row offset for the projected vertices. */
         union { s32 value; } cell_y = {0};
         cell_y.value = -0x60;
         scratch = (Scratch *)0x1F800000;
@@ -1150,20 +1151,35 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
         row = 0;
         cell_index = 0;
         do {
+            /* UNION: The initialized mesh_index local selects the face list for this cell. */
             union { u32 value; } mesh_index = {0};
+            /* UNION: The initialized packed0 local combines the first vertex coordinates. */
             union { u32 value; } packed0 = {0};
+            /* UNION: The initialized x1 local holds the second vertex X coordinate. */
             union { u32 value; } x1 = {0};
+            /* UNION: The initialized packed1 local combines the second vertex coordinates. */
             union { u32 value; } packed1 = {0};
+            /* UNION: The initialized vert0_addr local locates the first vertex. */
             union { u32 value; } vert0_addr = {0};
+            /* UNION: The initialized vert1_addr local locates the second vertex. */
             union { u32 value; } vert1_addr = {0};
+            /* UNION: The initialized vert2_addr local locates the third vertex. */
             union { u32 value; } vert2_addr = {0};
+            /* UNION: The initialized vert2_ref local holds the third index and then its vertex address. */
             union { u32 value; } vert2_ref = {0};
+            /* UNION: The initialized vert3_addr local locates the fourth vertex. */
             union { u32 value; } vert3_addr = {0};
+            /* UNION: The initialized index1 local selects the second vertex for its height. */
             union { u32 value; } index1 = {0};
+            /* UNION: The initialized index1_xy local selects the second vertex for its coordinates. */
             union { u32 value; } index1_xy = {0};
+            /* UNION: The initialized index2 local selects the third vertex for its height. */
             union { u32 value; } index2 = {0};
+            /* UNION: The initialized index3 local selects the fourth vertex for its height. */
             union { u32 value; } index3 = {0};
+            /* UNION: The initialized y0_high local positions the first vertex Y in the upper half. */
             union { u32 value; } y0_high = {0};
+            /* UNION: The initialized facing local holds the orientation test for this face. */
             union { s32 value; } facing = {0};
             cell_x = -0x60;
             col = 0;

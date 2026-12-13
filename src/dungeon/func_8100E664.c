@@ -12,13 +12,7 @@
 typedef struct PairAction {
     u8 pad_00[0x8C];
     s32 *handler;
-    union {
-        s32 word;
-        struct {
-            u8 pad_90[2];
-            u16 integer;
-        } parts;
-    } heightOffset;
+    UFixed1616 heightOffset;
     u8 pad_94[2];
     s16 ticks;
     u16 flags;
@@ -37,13 +31,7 @@ typedef struct DirectionStep {
 typedef struct PartnerAction {
     u8 pad_00[0x8C];
     s32 handler;
-    union {
-        s32 word;
-        struct {
-            u8 pad_90[2];
-            u16 integer;
-        } parts;
-    } heightOffset;
+    UFixed1616 heightOffset;
     u8 pad_94[4];
     u16 flags;
 } PartnerAction;
@@ -213,7 +201,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
             entity_height = entity->ground_height;
             motion->velocity_z.v = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
                 << 0x10) / launch_ticks);
-            partner_actor->heightOffset.parts.integer = (u16) (partner_actor->heightOffset.parts.integer + partner->ground_height);
+            partner_actor->heightOffset.w.i = (u16) (partner_actor->heightOffset.w.i + partner->ground_height);
             partner->ground_height = 0U;
         }
         if (actor->ticks > 0) {
@@ -238,7 +226,7 @@ void restore_bank_actor_callback(PairAction *actor, ObjectPosition *motion, Spri
     case 2:
         motion->velocity_z.v = (s32) (motion->velocity_z.v + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->species];
-        partner_actor->heightOffset.parts.integer = (u16) ((motion->z.w.i + height_adjust) - 0x10);
+        partner_actor->heightOffset.w.i = (u16) ((motion->z.w.i + height_adjust) - 0x10);
         fall_ticks = (u16) actor->ticks - 1;
         actor->ticks = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -305,7 +293,7 @@ commit_tile_positions:
         partner_motion->y.v = world_coord;
         motion->y.v = world_coord;
         motion->z.v = (s32) ((partner->ground_height - 0x100) << 0x10);
-        partner_actor->heightOffset.word = (s32) actor->heightOffset.word;
+        partner_actor->heightOffset.v = (s32) actor->heightOffset.v;
         actor->ticks = 8;
         motion->velocity_z.v = (s32) ((s32) ((entity->ground_height << 0x10)
             - motion->z.v) / (s16) actor->ticks);
@@ -320,8 +308,8 @@ commit_tile_positions:
         actor->phase = actor->phase + 1;
         return;
     case 3:
-        partner_actor->heightOffset.parts.integer = (u16) (actor->heightOffset.parts.integer + 0x40);
-        if ((s16) actor->heightOffset.parts.integer < 0) {
+        partner_actor->heightOffset.w.i = (u16) (actor->heightOffset.w.i + 0x40);
+        if ((s16) actor->heightOffset.w.i < 0) {
             rise_ticks = (u16) actor->ticks - 1;
             actor->ticks = rise_ticks;
             if ((rise_ticks << 0x10) > 0) {
@@ -331,8 +319,8 @@ commit_tile_positions:
                 return;
             }
         }
-        actor->heightOffset.word = 0;
-        partner_actor->heightOffset.word = 0;
+        actor->heightOffset.v = 0;
+        partner_actor->heightOffset.v = 0;
         if (actor->flags & 0x1000) {
             partner->flags1C = (partner->flags1C | 0x40000);
         }

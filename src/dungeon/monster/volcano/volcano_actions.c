@@ -1438,7 +1438,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
             u8 *direction_anims;
 
             direction_anims = volcano_frame_set_2;
-            (*(void * *)((u8 *)sprite + 0x2C)) = direction_anims;
+            sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);
@@ -1529,7 +1529,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
             u8 *direction_anims;
 
             direction_anims = volcano_frame_set_1;
-            (*(void * *)((u8 *)sprite + 0x2C)) = direction_anims;
+            sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                 0);

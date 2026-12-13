@@ -27,7 +27,7 @@ extern u8 floor_species_pool[];
 extern s32 floor_loaded_content_flags[];
 extern s32 test_resident_bit(s16 value);
 extern s32 func_80033BC0(s32);
-extern s16 spawn_category_weight_totals[];
+extern u16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
 #include "dungeon/level/floor_object_positions.h"

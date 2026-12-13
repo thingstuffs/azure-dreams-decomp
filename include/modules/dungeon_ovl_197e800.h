@@ -5,6 +5,7 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "m2c_compat.h"
@@ -177,6 +178,8 @@ typedef struct TableEntry {
 typedef struct S_81960530_0 {
     u8 pad_00[0x140];
     TerrainQueryFields query;
+    /* UNION: select_containing_cell_surface copies vertex v0 to scratch +0x154 and subtracts the cell
+     * coordinates from both halves before is_point_in_quad. */
     union {
         struct { u32 v; } at00;
         struct { s16 v; } at00u;
@@ -184,6 +187,8 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; s16 v; } at02;
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_154;   /* overlapping accesses */
+    /* UNION: select_containing_cell_surface copies vertex v1 to scratch +0x158 and subtracts the cell
+     * coordinates from both halves before is_point_in_quad. */
     union {
         struct { u32 v; } at00;
         struct { s16 v; } at00u;
@@ -191,6 +196,8 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; s16 v; } at02;
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_158;   /* overlapping accesses */
+    /* UNION: select_containing_cell_surface copies vertex v3 to scratch +0x15C and subtracts the cell
+     * coordinates from both halves before is_point_in_quad. */
     union {
         struct { u32 v; } at00;
         struct { s16 v; } at00u;
@@ -198,6 +205,8 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; s16 v; } at02;
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_15C;   /* overlapping accesses */
+    /* UNION: select_containing_cell_surface copies vertex v2 to scratch +0x160 and subtracts the cell
+     * coordinates from both halves before is_point_in_quad. */
     union {
         struct { u32 v; } at00;
         struct { s16 v; } at00u;
@@ -357,18 +366,11 @@ typedef struct SettlingTileMeshBody {
     s16 starting_height;
 } SettlingTileMeshBody;
 typedef struct S_8002401C_0 {
-    union { void * s; u8 * u; } unk_00;   /* accessed as both */
-    u8 * unk_04;
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
+    SpellEffectHeader spell;
     void * unk_0C;
     u8 pad_10[0xC];
     s16 unk_1C;
 } S_8002401C_0;
-typedef struct S_8002401C_4 {
-    u16 unk_00;
-} S_8002401C_4;
 void update_directional_actor_effect(void *object);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

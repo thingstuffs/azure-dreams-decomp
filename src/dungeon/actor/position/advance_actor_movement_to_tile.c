@@ -16,12 +16,12 @@ extern u8 actor_motion_resume_address;
 /* Updates the actor and entity counter, then advances the entity or sets its callback. */
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, void *input_arg_1, void *input_arg_2, ActorRecord *actor_ptr)
 {
-    void *update_arg_1 = input_arg_1;
+    ObjectPosition *update_arg_1 = input_arg_1;
     void *update_arg_2 = input_arg_2;
     ActorRecord *actor = actor_ptr;
     u16 remaining_count;
 
-    if (update_actor_movement_to_tile(entity_ptr, (ObjectPosition *)update_arg_1, update_arg_2, actor) != 0) {
+    if (update_actor_movement_to_tile(entity_ptr, update_arg_1, update_arg_2, actor) != 0) {
         advance_status_timers(actor);
         remaining_count = entity_ptr->unk_B4.halves.high - 1;
         entity_ptr->unk_B4.halves.high = remaining_count;

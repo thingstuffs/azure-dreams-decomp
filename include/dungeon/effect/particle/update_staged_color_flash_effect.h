@@ -22,7 +22,7 @@ typedef struct FadingProjectileEffectBody {
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
     u16 timer;
-    union { u16 u; s16 s; u8 byte; } brightness_step;
+    s16 brightness_step;
     u16 state;
 } FadingProjectileEffectBody;
 

@@ -80,7 +80,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         motion->x.v = 0x03A00000;
         motion->y.v = 0x01E00000;
         motion->z.w.i = func_8025E01C(motion);
-        in0->timer.u = 0x40U;
+        in0->timer = 0x40U;
         in0->scene_active = 0;
         in0->state = 1;
     case 1:
@@ -89,8 +89,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             animation_descriptor = collection_actor_walk_frames;
         }
         if (in0->flags & 1) {
-            orbit_ticks = in0->timer.u - 1;
-            in0->timer.u = orbit_ticks;
+            orbit_ticks = in0->timer - 1;
+            in0->timer = orbit_ticks;
             if ((s16) orbit_ticks >= 0) {
                 motion->x.v = (s32) ((func_8006A3A4((s16) orbit_ticks << 7) << 7) + 0x03A00000);
             }
@@ -140,7 +140,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         break;
     case 5:
         if (*animation_or_scale == (s32)D_802430A8) {
-            in0->timer.u = 7U;
+            in0->timer = 7U;
             *animation_or_scale = (s32)D_80243200;
             in0->scene_active = 0;
             in0->state = 6;
@@ -155,8 +155,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         motion->velocity_z.v = state6_v0 >> 1;
         func_80245C10(motion);
         *animation_or_scale = (s32)D_80243200;
-        approach_ticks = in0->timer.u - 1;
-        in0->timer.u = approach_ticks;
+        approach_ticks = in0->timer - 1;
+        in0->timer = approach_ticks;
         if ((approach_ticks << 0x10) <= 0) {
             *animation_or_scale = (s32)D_80243200;
             motion->velocity_z.v = 0;
@@ -195,16 +195,16 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         break;
     case 10:
         velocity_component = (s32) (((s32) sequence->speed
-            >> 0xC) * func_8006A3A4(sequence->angle.s));
+            >> 0xC) * func_8006A3A4(sequence->angle));
         motion->velocity_x.v = velocity_component;
         velocity_component = ((s32) (0 - sequence->speed)
-            >> 0xC) * func_8006A470(sequence->angle.s);
+            >> 0xC) * func_8006A470(sequence->angle);
         motion->velocity_y.v = velocity_component;
         if (velocity_component > -0x40000) {
             motion->velocity_y.v = -0x40000;
         }
-        sequence->angle.s = (s16) ((u16) sequence->angle.s
-            - ((s32) (sequence->angle_step.u << 0x10) >> 0x14));
+        sequence->angle = (sequence->angle
+            - ((s32) ((u16)sequence->angle_step << 0x10) >> 0x14));
         if (motion->z.v > 0) {
             sequence_flags = sequence->flags;
             if (!(sequence_flags & 4)) {
@@ -227,7 +227,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                 clamped_x = 0x04880000;
                 motion->x.v = clamped_x;
             }
-            sequence->angle.s = (s16) ((s32) (0 - sequence->angle.s) >> 1);
+            sequence->angle = (s32) (0 - sequence->angle) >> 1;
         }
         if (motion->y.v <= 0x01E00000) {
             func_80058F88(0x1700);
@@ -260,13 +260,13 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            in0->timer.u = 0x14U;
+            in0->timer = 0x14U;
             in0->state = 0xB;
         }
         break;
     case 11:
         primitive_flags = primitive->flags;
-        if ((primitive_flags & 0x6000) && ((s16) in0->timer.u > 0)) {
+        if ((primitive_flags & 0x6000) && ((s16)in0->timer > 0)) {
             animation_descriptor = collection_actor_walk_frames;
             primitive->flags = (u16) (primitive_flags | 0x800);
         }
@@ -280,8 +280,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         primitive->flags = (u16)x_limit_flags_or_phase;
         current_y = motion->y.v;
         motion->y.v = (s32) (((s32) (0x01E00000 - current_y) >> 1) + current_y);
-        return_ticks = in0->timer.u - 1;
-        in0->timer.u = return_ticks;
+        return_ticks = in0->timer - 1;
+        in0->timer = return_ticks;
         if ((return_ticks << 0x10) == 0) {
             primitive->flags = (u16) (primitive->flags & 0xF7FF);
             current_x = motion->x.v;
@@ -303,7 +303,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         abs_v1 = 0xFC600000;
         delta = motion->x.v + abs_v1;
         if ((abs(delta)) <= 0x80000) {
-            if (((s32) (s16) in0->timer.u) < 0) {
+            if (((s32) (s16)in0->timer) < 0) {
                 sequence->flags = (u16) (sequence->flags | 2);
                 motion->velocity_z.v = 0;
                 motion->velocity_y.v = 0;
@@ -331,12 +331,12 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         animation_descriptor = collection_actor_walk_frames;
         motion->velocity_y.v = 0x80000;
-        in0->timer.u = 0x1EU;
+        in0->timer = 0x1EU;
         in0->state = (s16) ((u16) in0->state + 1);
     case 0x100:
     case 0x102:
-        high_phase_ticks = in0->timer.u - 1;
-        in0->timer.u = high_phase_ticks;
+        high_phase_ticks = in0->timer - 1;
+        in0->timer = high_phase_ticks;
         if ((high_phase_ticks << 0x10) <= 0) {
             motion->velocity_y.v = 0;
             motion->velocity_z.v = -0x100000;

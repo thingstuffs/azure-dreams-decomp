@@ -56,7 +56,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
     }
 
     duration = stream[0];
-    elapsed_ticks = *(u16 *)&ghosh_command_ticks + 1;
+    elapsed_ticks = ghosh_command_ticks + 1;
     ghosh_command_ticks = elapsed_ticks;
     if ((s32)duration < elapsed_ticks) {
         ghosh_command_stream = stream + 2;

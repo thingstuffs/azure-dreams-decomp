@@ -20,38 +20,7 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-typedef struct S_801728C4_3 {
-    u8 pad_00[0xC];
-    void *unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x2];
-    s32 unk_28;
-} S_801728C4_3;   /* parent in advance_item_use_with_impact_effect */
 
-typedef struct S_801728C4_4 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x3];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x2];
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x2];
-    s32 unk_28;
-    void * unk_2C;
-} S_801728C4_4;   /* arg2 in advance_item_use_with_impact_effect */
 
 
 
@@ -230,7 +199,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     target_sprite->scale_x = 0x1000;
                     target_sprite->flags = sprite->flags;
                     target_sprite->clut = sprite->clut;
-                    ((S_801728C4_3 *)target_sprite)->unk_0C = ((S_801728C4_4 *)sprite)->unk_0C;
+                    target_sprite->color.word = sprite->color.word;
                     select_sprite_entry(target_sprite, 0x2D, 0);
                 }
             }

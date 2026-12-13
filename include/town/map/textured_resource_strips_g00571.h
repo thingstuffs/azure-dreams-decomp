@@ -60,21 +60,29 @@ typedef struct TownStripScratch {
     u8 pad_8E[0x2];
     s32 unk_90;
     u8 pad_94[0x5C];
+    /* UNION: emit_bidirectional_angular_segments supplies the scratchpad. project_visible_textured_strips
+     * checks the two halves of unk_F0 and copies the same projection word. */
     union {
         struct { u16 v; } at00;
         struct { s32 v; } at00u;
         struct { u8 pad[0x2]; u16 v; } at02;
     } unk_F0;   /* overlapping accesses */
+    /* UNION: emit_bidirectional_angular_segments supplies the scratchpad. project_visible_textured_strips
+     * checks the two halves of unk_F4 and copies the same projection word. */
     union {
         struct { u16 v; } at00;
         struct { s32 v; } at00u;
         struct { u8 pad[0x2]; u16 v; } at02;
     } unk_F4;   /* overlapping accesses */
+    /* UNION: emit_bidirectional_angular_segments supplies the scratchpad. project_visible_textured_strips
+     * checks the two halves of unk_F8 and copies the same projection word. */
     union {
         struct { u16 v; } at00;
         struct { s32 v; } at00u;
         struct { u8 pad[0x2]; u16 v; } at02;
     } unk_F8;   /* overlapping accesses */
+    /* UNION: emit_bidirectional_angular_segments supplies the scratchpad. project_visible_textured_strips
+     * checks the two halves of unk_FC and copies the same projection word. */
     union {
         struct { u16 v; } at00;
         struct { s32 v; } at00u;

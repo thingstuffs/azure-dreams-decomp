@@ -41,6 +41,8 @@ typedef struct T_80170874_S_80DB9000_9 {
     s16 unk_0E;
     u16 unk_10;
     u16 unk_12;
+    /* UNION: project_sprite_entries_to_quads writes the +0x14 UV pair in the current packet from
+     * packetCursor, then corrects U by byte on that packet. */
     union {
         s16 s16;
         u8 u8;
@@ -48,6 +50,8 @@ typedef struct T_80170874_S_80DB9000_9 {
     u16 unk_16;
     u16 unk_18;
     u16 unk_1A;
+    /* UNION: project_sprite_entries_to_quads writes the +0x1C UV pair in the current packet from
+     * packetCursor, then corrects V by byte on that packet. */
     union {
         s16 s16;
         struct {
@@ -58,6 +62,8 @@ typedef struct T_80170874_S_80DB9000_9 {
     u8 pad_1E[0x2];
     u16 unk_20;
     s16 unk_22;
+    /* UNION: project_sprite_entries_to_quads writes the +0x24 UV pair in the current packet from
+     * packetCursor, then corrects U and V by byte on that packet. */
     union {
         s16 s16;
         struct {

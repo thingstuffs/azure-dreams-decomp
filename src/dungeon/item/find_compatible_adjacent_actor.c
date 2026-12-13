@@ -15,7 +15,7 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
     u16 *y_offsets;
     SpriteFrameState *entity_data;
-    void *entity_ptr;
+    ActorRecord *entity_ptr;
     u16 origin_x;
     u16 origin_y;
     void *candidate;
@@ -31,10 +31,10 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     direction = g_dungeon_status.turn_counter & 7;
     for (attempt = 0; attempt < 8; attempt++, direction = (direction + 1) & 7) {
         candidate = find_eligible_actor_at_tile_and_height(entity_ptr, (u16)(origin_x + x_offsets[direction]),
-            (u16)(origin_y + y_offsets[direction]), *(s16 *)((s8 *)entity_ptr + 0x88));
-        if (candidate != 0 && ((check_entity_interaction_compatibility((ActorRecord *)entity_ptr, candidate) << 16) != 0)) {
+            (u16)(origin_y + y_offsets[direction]), entity_ptr->ground_height);
+        if (candidate != 0 && ((check_entity_interaction_compatibility(entity_ptr, candidate) << 16) != 0)) {
             if (((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
-                (u16)*(s16 *)((s8 *)entity_ptr + 0x88) - 0x20) << 16) == 0)) {
+                (u16)entity_ptr->ground_height - 0x20) << 16) == 0)) {
                 continue;
             }
             entity_ptr = entity;

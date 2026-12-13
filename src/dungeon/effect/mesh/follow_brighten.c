@@ -215,6 +215,8 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
     GpuContext *ctx;
     s32 line_code;
     s32 div255_multiplier;
+    /* UNION: queue_shaded_line_segments writes the product to local wide_product.both and reads word.hi from
+     * that product for the phase. */
     union {
       s64 both;
       struct { s32 hi; u32 lo; } word;

@@ -164,9 +164,9 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     previous_input = &previous_dungeon_activity_snapshot;
     if ((status_base->activity_counts.word == previous_input->activity_counts) && (status_base->active_actor == previous_input->active_actor)
         && (status_base->pending_display_owner == previous_input->pending_display_owner)
-        && (status_base->trap_counts.parts.pending_trap_count == previous_input->pending_trap_count) && !(GAME_STATE->log.head.flags & 8)
+        && (status_base->trap_counts.pending_trap_count == previous_input->pending_trap_count) && !(GAME_STATE->log.head.flags & 8)
         && ((action_id = linked_actor->action_id) != 0x17) && (action_id != 0x27) && (action_id != 0x29)
-        && (dungeon_event_pending_flag == 0) && ((status_base->active_actor != 0) || (status_base->pending_display_owner != 0) || (status_base->trap_counts.parts.pending_trap_count != 0)
+        && (dungeon_event_pending_flag == 0) && ((status_base->active_actor != 0) || (status_base->pending_display_owner != 0) || (status_base->trap_counts.pending_trap_count != 0)
         || (((s32)(status_base->activity_counts.word)) != 0))) {
         player_idle_turn_count += 1;
     } else {
@@ -178,7 +178,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     if ((input_status->active_actor == 0) && (input_status->pending_display_owner == 0)) {
         input_flags = input_status->flags;
         if (!(input_flags & 8) && (input_status->activity_counts.parts.pending_movement_count == 0)
-            && (input_status->trap_counts.parts.pending_trap_count == 0) && !(dungeon_floor_flags & 0x100000)
+            && (input_status->trap_counts.pending_trap_count == 0) && !(dungeon_floor_flags & 0x100000)
             && ((s16)input_status->activity_counts.parts.pending_action_count == 0) && !(input_flags & 0x2E01)) {
             if ((set_monster_reachability_flag() << 0x10) != 0) {
                 create_record_with_effect_callback();
@@ -300,7 +300,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                 reset_base = &g_dungeon_status;
                 reset_base->activity_counts.parts.pending_movement_count = 0;
                 reset_base->activity_counts.parts.pending_action_count = 0;
-                reset_base->trap_counts.parts.pending_trap_count = 0;
+                reset_base->trap_counts.pending_trap_count = 0;
                 reset_base->active_actor = 0;
                 reset_base->pending_display_owner = 0;
                 reset_base->flags = 0U;
@@ -481,7 +481,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     if (early_status->flags & 0x800) {
         if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
             if ((s16) ((s32)(early_status->activity_counts.word)) == 0) {
-                if (early_status->trap_counts.parts.pending_trap_count == 0) {
+                if (early_status->trap_counts.pending_trap_count == 0) {
                     early_status->flags =
                         (u16) ((early_status->flags & 0xF7FF) | 0x2000);
                 }
@@ -596,9 +596,9 @@ begin_linked_pass:
                 next_record = actor->next_actor_header;
                 actor_update_node_cursor = next_record;
                 if (((repeat_pass == 0) || (actor->pending_turn_updates != 0)
-                    || (loop_status -> trap_counts . parts . pending_trap_count != 0)) && (*(s32 *)&record_or_page->update_callback > 0)) {
+                    || (loop_status->trap_counts.pending_trap_count != 0)) && (*(s32 *)&record_or_page->update_callback > 0)) {
                     pending_action = (s16)has_pending_actor_or_turn_action(0);
-                    if (loop_status->trap_counts.parts.pending_trap_count != 0) {
+                    if (loop_status->trap_counts.pending_trap_count != 0) {
                         if (pending_action == 0) {
                             if ((*(s32 *)&((ActorRecord *)NODE_BODY(record_or_page))->action_state_flags & 0xFFFF0000) == 0x150000) {
                                 loop_status->active_actor =  NODE_BODY(record_or_page);

@@ -26,8 +26,8 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect) {
 
     owner = effect->owner;
     owner->unk_14 = owner->unk_14 + 1;
-    tick = effect->elapsed_ticks.u16 + 1;
-    effect->elapsed_ticks.u16 = tick;
+    tick = effect->elapsed_ticks + 1;
+    effect->elapsed_ticks = tick;
     ticks = (s16)tick;
     scaled_step = effect->max_extent << 0xB;
     if (ticks >= 0x20) {
@@ -39,21 +39,21 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect) {
     }
 
     effect->extent = scaled_value;
-    phase = effect->elapsed_ticks.s16;
+    phase = effect->elapsed_ticks;
     if (phase >= 0x40) {
         NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
     if (phase < 0x10) {
-        effect->brightness = effect->elapsed_ticks.u8 << 3;
+        effect->brightness = effect->elapsed_ticks << 3;
     } else if (phase < 0x30) {
         effect->brightness = 0x80;
     } else {
         effect->brightness = -0x80 - ((phase - 0x30) * 8);
     }
 
-    phase = effect->elapsed_ticks.s16 % 4;
+    phase = effect->elapsed_ticks % 4;
     switch (phase) {
     case 0:
         cycle_value = 0x7DCF;

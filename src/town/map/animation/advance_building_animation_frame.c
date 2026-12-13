@@ -9,13 +9,13 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *state) {
     s32 tick_index;
     RECT *rect;
 
-    next_tick = state->animation_tick.u + 1;
-    state->animation_tick.u = next_tick;
+    next_tick = state->animation_tick + 1;
+    state->animation_tick = next_tick;
     if ((s16)next_tick >= 24) {
-        state->animation_tick.u = 0;
+        state->animation_tick = 0;
     }
 
-    tick_index = state->animation_tick.s % 24;
+    tick_index = state->animation_tick % 24;
     switch (tick_index) {
     case 0:
         rect = &building_upload_rect;

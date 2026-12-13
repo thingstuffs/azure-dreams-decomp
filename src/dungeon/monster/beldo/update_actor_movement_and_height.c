@@ -17,6 +17,8 @@
 typedef s32 M2C_UNK;
 
 
+/* UNION: update_actor_movement_and_height multiplies into local product.value and uses product.word.high to
+ * compute the height step. */
 typedef union {
     long long value;
     struct { s32 high; u32 low; } word;

@@ -593,7 +593,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         if (status->activity_counts.parts.pending_movement_count != 0) {
             return;
         }
-        if (status->trap_counts.parts.pending_trap_count != 0) {
+        if (status->trap_counts.pending_trap_count != 0) {
             return;
         }
         if (((u32)dungeon_floor_flags) & 0x100000) {

@@ -19,8 +19,7 @@ void select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 fo
     if (get_script_flag_mask(F_cheriru_first_cheriru) != 0) {
         entry_index = 8;
     } else {
-        entry_index = ((*(s32 (**)(s32))((s8 *)((void *)(town_scene_root->services))
-            + 0x54))(4) & 3) * 2;
+        entry_index = (town_scene_root->services->rand_sn(4) & 3) * 2;
     }
     apply_entry_position(scene_event_entries_by_index + (entry_index * 8), &scene_state_dispatch_context, forwarded_first, forwarded_last);
 }

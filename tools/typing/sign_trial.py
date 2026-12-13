@@ -3,6 +3,11 @@
 
     sign_trial.py include/x.h::Record.field [--root DIR] [--build-root DIR] [--tu src/a.c ...] [--json F]
     sign_trial.py include/x.h::Record.field --check-removal [...]
+    sign_trial.py --accesses FILE.tsv [--dry-run | --apply] [--json F]
+
+With --accesses, the TSV columns file, function, record, offset identify indirect accesses at
+a byte offset in a known record. Only a unique opposite-sign member is eligible. Test the direct
+access, then a value cast on a read if needed. Refuse increases in counted sign views.
 
 Raw lbu/lhu counts are a biased vote for a field's sign: under gcc 2.7.2 a signed field also compiles
 to lbu/lhu in increments, masks, same-width copies and shifts, so only a compile can say which declaration
@@ -37,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import json
 import os
 from pathlib import Path
@@ -950,9 +956,110 @@ def format_removal(result):
     return '\n'.join(lines)
 
 
+def sign_member(unit, want, candidates, holder, parents):
+    """Resolve only an unambiguous opposite-sign byte/halfword at the requested offset.
+
+    A read can keep the requested value type with a cast. Updates must be unused
+    expression statements. For small integer deltas both types promote to int,
+    the operation cannot overflow int and the stored low bits are identical.
+    """
+    import cast_ast as A
+    import field_census as C
+    w = unit.canon(want)
+    if w not in ('short', 'unsigned short', 'signed char', 'unsigned char') or unit.volatile(want):
+        return None
+    matches = [(path, t) for path, t in candidates if unit.canon(t) == FLIP[w]
+               and not unit.volatile(t) and 'const' not in t and unit.size(t) == unit.size(want)]
+    if len(matches) != 1 or not holder:
+        return None
+    if holder.get('castKind') == 'LValueToRValue':
+        return matches[0], 'read'
+    if (parents.get(id(holder)) or {}).get('kind') != 'CompoundStmt':
+        return None
+    if holder['kind'] == 'UnaryOperator' and holder.get('opcode') in ('++', '--'):
+        return matches[0], 'update'
+    if holder['kind'] == 'CompoundAssignOperator' and holder.get('opcode') in ('+=', '-='):
+        rhs = A.kids(holder)[1]
+        value = C.int_value(rhs)
+        if (rhs.get('kind') == 'IntegerLiteral' and unit.canon(C.qtype(rhs)) == 'int'
+                and value is not None and 0 <= value <= 65535):
+            return matches[0], 'update'
+    return None
+
+
+def access_trials(root, requests, compiler, apply=False):
+    """Replace indirect opposite-sign accesses to already declared members.
+
+    Use the field folder's typed AST, offset, macro and range checks. Each
+    replacement is compared against the same baseline with prior accepted
+    changes in place. Never keep a failed compile or a partially edited file.
+    """
+    import cast_fold as F
+    from lint import debt_check
+
+    def sign_views(rel, text):
+        return sum(s['counts']['sign_views'] for s in debt_check.analyze(rel, text)['scopes'].values())
+
+    root = Path(root).resolve()
+    by_file = collections.defaultdict(set)
+    for request in requests:
+        by_file[request['file']].add((request['function'], request['record'], int(request['offset'], 0)))
+    report = []
+    physical, _ = F.physical_for(root, by_file)
+    for rel, wanted in sorted(by_file.items()):
+        if rel not in physical:
+            report.append(dict(file=rel, status='held', reason='not_standalone'))
+            continue
+        unit, error = F.A.clang_unit(str(root), rel, physical[rel])
+        if unit is None or error:
+            report.append(dict(file=rel, status='held', reason='parse_error'))
+            continue
+        possible = []
+        functions = {item[0] for item in wanted}
+        for file, fn in unit.functions({rel}):
+            if fn['name'] not in functions:
+                continue
+            sites, _ = F.scan_function(unit, file, fn, sign_candidate=sign_member)
+            possible += [s for s in sites if s.get('sign_use') and (s['func'], s['record'], s['offset']) in wanted]
+        selected = F.select_edits(possible).get(rel, [])
+        if not selected:
+            report.append(dict(file=rel, status='held', reason='no_sign_access'))
+            continue
+        before = compiler([rel])[rel]
+        body = (root / rel).read_text()
+        with Edits(root) as edits:
+            for site in reversed(selected):
+                start, end = site['start'], site['end']
+                if body[start:end] != site['old']:
+                    raise ValueError('stale sign access')
+                choices = [site['new']]
+                if site['sign_use'] == 'read':
+                    choices.append(site.get('read_prefix', f"({site['cast_type']})") + site['new'])
+                if sign_views(rel, body[:start] + site['new'] + body[end:]) > sign_views(rel, body):
+                    report.append(dict(site, status='held', reason='new_sign_view'))
+                    continue
+                for replacement in choices:
+                    changed = body[:start] + replacement + body[end:]
+                    edits.write(rel, changed)
+                    try:
+                        identical = compiler([rel])[rel] == before
+                    except ValueError:
+                        identical = False
+                    if identical:
+                        body = changed
+                        report.append(dict(site, new=replacement, status='plan'))
+                        break
+                else:
+                    report.append(dict(site, status='held', reason='bytes_change'))
+        if apply and (root / rel).read_text() != body:
+            (root / rel).write_text(body)
+    return report
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('field', help='include/x.h::Record.field')
+    parser.add_argument('--accesses', type=Path, help='TSV file, function, record, offset for opposite-sign member trials')
+    parser.add_argument('field', nargs='?', help='include/x.h::Record.field')
     parser.add_argument('--root', type=Path, default=HERE.parents[1], help='private tree edited in place and restored')
     parser.add_argument('--build-root', type=Path, help='tree holding build/.state and toolchain/ (default --root)')
     parser.add_argument('--tu', action='append', help='explicit TUs instead of the include-closure users of the field')
@@ -960,7 +1067,9 @@ def main(argv=None):
     parser.add_argument('--place', action='store_true',
                         help='flip, strip both signs\' casts on the field and place the casts the flip needs '
                              '(pruned greedily one cast at a time, so the count is an upper bound)')
-    parser.add_argument('--apply', action='store_true', help='with --place: leave the flipped tree written when clean')
+    writes = parser.add_mutually_exclusive_group()
+    writes.add_argument('--dry-run', action='store_true', help='do not retain edits (default)')
+    writes.add_argument('--apply', action='store_true', help='keep accepted --place or --accesses edits')
     parser.add_argument('--identity', action='store_true',
                         help='with --check-removal: also check casts to the declared type itself')
     parser.add_argument('--stores', action='store_true',
@@ -970,6 +1079,17 @@ def main(argv=None):
     parser.add_argument('--fail-flip', action='store_true', help='exit 1 when the opposite sign is recommended')
     args = parser.parse_args(argv)
     compiler = RecipeCompiler(args.root, args.build_root, args.jobs)
+    if args.accesses:
+        if args.field or args.place or args.check_removal or args.tu:
+            parser.error('--accesses is a separate mode')
+        with args.accesses.open(newline='') as fh:
+            result = access_trials(args.root, csv.DictReader(fh, delimiter='\t'), compiler, args.apply)
+        if args.json:
+            args.json.write_text(json.dumps(result, indent=1) + '\n')
+        print(dict(collections.Counter(s['status'] for s in result)))
+        return 0
+    if not args.field:
+        parser.error('provide a field or --accesses')
     try:
         if args.place:
             result = place(args.root, args.field, compiler, args.tu, apply=args.apply,

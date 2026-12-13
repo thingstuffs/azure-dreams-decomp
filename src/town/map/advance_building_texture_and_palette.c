@@ -13,13 +13,13 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
     RECT *rect;
     s32 tile_width;
 
-    next_tick = state->animation_tick.u + 1;
-    state->animation_tick.u = next_tick;
+    next_tick = state->animation_tick + 1;
+    state->animation_tick = next_tick;
     if ((s16)next_tick >= 48) {
-        state->animation_tick.u = 0;
+        state->animation_tick = 0;
     }
 
-    phase = state->animation_tick.s % 24;
+    phase = state->animation_tick % 24;
     dispatch_index = phase;
     switch (dispatch_index) {
     case 0:
@@ -65,7 +65,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         break;
     }
 
-    phase = state->animation_tick.s % 16;
+    phase = state->animation_tick % 16;
     switch (phase) {
     case 0:
         rect = &building_upload_rect;
@@ -114,7 +114,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         }
     }
 
-    phase = state->animation_tick.s % 8;
+    phase = state->animation_tick % 8;
     switch (phase) {
     case 0:
         rect = &building_upload_rect;

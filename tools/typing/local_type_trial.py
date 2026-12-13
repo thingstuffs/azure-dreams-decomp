@@ -6,6 +6,16 @@
                                [--allow-scalar-reuse] [--cast-other-pointer] [--skip-list F] [--dry-run]
                                [--no-host-check] [--min-gain N]
 
+With --assume FILE, restrict trials to a tab-separated list of file, function, local and type (record name).
+The type has to match the inferred record or the loaded first member. An optional split column names a new
+pointer for an integer local's final block-local value. This requires a typed pointer source or a header to
+body step, matching uses, and at least one fewer pointer cast. The planner refuses a split inside a loop
+(`loop_pointer_split`) because repeated initialization can change code generation even when the earlier
+scalar is dead on entry. Repeating the list skips completed edits.
+In apply mode the subset that passed all checks is written to verified.tsv in the same format, including
+when --dry-run restores the inputs. Use that subset to sample actual gains. It is planned and checked
+afresh on each application. Locals retained together in a function also have to pass individually.
+
 A *candidate* is a function-local `void *x` / `u8 *x` or generated-view `S_<addr>_N *x` (one declarator; no
 static or extern; never a parameter, whose contract belongs to the prototype lanes).  A view local's member
 accesses are renamed onto the record's member at the same offset with the same type (never through a union);
@@ -44,7 +54,7 @@ A *pointee holder* is a local `u8 **h` / `void **h` that only ever holds `&objec
 (`vote` = `pointee_holder`).  Over a record object it becomes `R *` and each `*h` reads the record's first
 member (a void * member read in place keeps its cast); over a pointer variable `R *` it becomes `R **` and the
 casts of `*h` fold away.  An address of a member (`&g_game_work.draw_buffer`) is `follows_member:<member>`; any
-use of `h` other than `*h` is `holder_use`.
+use of `h` other than `*h` or a type-checked read of `h[0]` is `holder_use`.
 
 The local is refused when typed sources name two records (`sources_disagree`), none and no agreeing use
 (`no_typed_source`), or when a use would change meaning or need a new conversion after the retype: `++`/`--`/compound
@@ -93,6 +103,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 from concurrent.futures import ProcessPoolExecutor
 import json
 import os
@@ -588,9 +599,20 @@ def node_body_source(unit, rhs, text):
     if e.get('kind') == 'CStyleCastExpr' and unit.record_of_pointer(C.qtype(e)):
         e = A.strip_implicit(A.kids(e)[0])      # the (T *) a byte source was given by the retype
         removed = 1
-    if e.get('kind') != 'BinaryOperator' or e.get('opcode') != '+' or C.int_value(A.kids(e)[1]) != HEADER_SIZE:
+    if e.get('kind') != 'BinaryOperator' or e.get('opcode') != '+':
         return None
     left = A.strip_parens(A.kids(e)[0])
+    step = C.int_value(A.kids(e)[1])
+    if step == 1 and unit.record_of_pointer(C.qtype(left)) == 'ObjectNodeHeader':
+        # One complete header is exactly the byte displacement of the
+        # body. Keep its void-pointer conversion when the local is typed.
+        base = A.strip_implicit(left)
+        lr = A.node_range(base, text)
+        if not rng or not lr or base.get('kind') != 'DeclRefExpr' or unit.size('ObjectNodeHeader') != HEADER_SIZE:
+            return None
+        return (rng[0], rng[1], 'NODE_BODY(%s)' % text[lr[0]:lr[1]]), removed
+    if step != HEADER_SIZE:
+        return None
     byte_cast = False
     if left.get('kind') == 'CStyleCastExpr' and unit.is_byte_pointer(C.qtype(left)):
         removed += 1
@@ -1036,6 +1058,28 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
     return plans, rows
 
 
+def indexed_holder_read(unit, value, subscript, parents, member_type):
+    """Accept h[0] only as a load into the exact first member type.
+
+    A zero subscript has the same address as *h. The type of the loaded
+    pointer can change, so reject stores, escapes and arithmetic on that
+    pointer, even when the address calculation itself is harmless.
+    """
+    base, index = A.kids(subscript)
+    index = A.strip_parens(index)
+    if base is not value or index.get('kind') != 'IntegerLiteral' or C.int_value(index) != 0 or A.in_macro(index):
+        return False
+    _, load = up(parents, subscript)
+    if not load or load.get('castKind') != 'LValueToRValue' or unit.volatile(C.qtype(subscript)):
+        return False
+    _, use = up(parents, load)
+    if not use or A.in_macro(use) or unit.volatile(member_type):
+        return False
+    if use.get('kind') in ('CStyleCastExpr', 'ImplicitCastExpr') and use.get('castKind') in ('BitCast', 'NoOp'):
+        return unit.canon(C.qtype(use)) == unit.canon(member_type)
+    return False
+
+
 def plan_holders(unit, file, fn, text):
     """(plans, rows) for pointee holders: a local `u8 **h` / `void **h` that only ever holds `&object` of a known
     record.  Over a record object it becomes `R *` and each `*h` reads the record's first member; over a pointer
@@ -1131,7 +1175,8 @@ def plan_holders(unit, file, fn, text):
                     why = 'holder_use'
                     break
                 value, q = up(parents, p)
-                if q is None or q.get('kind') != 'UnaryOperator' or q.get('opcode') != '*':
+                indexed = q is not None and q.get('kind') == 'ArraySubscriptExpr' and mode == 'object'
+                if not indexed and (q is None or q.get('kind') != 'UnaryOperator' or q.get('opcode') != '*'):
                     why = 'holder_use'
                     break
                 # `*h`: the node q; its value is read once, possibly under a cast
@@ -1170,8 +1215,12 @@ def plan_holders(unit, file, fn, text):
                     why = 'no_member_at_offset'
                     break
                 pth, mt = first[0]
+                if indexed and not indexed_holder_read(unit, value, q, parents, mt):
+                    why = 'holder_use'
+                    break
                 new = v + '->' + pth
                 row['member'] = pth
+                row['pointee'] = named_record(unit, mt)
                 if cast is None:
                     edits.append((qr[0], qr[1], new))
                     continue
@@ -1191,6 +1240,13 @@ def plan_holders(unit, file, fn, text):
                                                unit.canon(target))):
                         ctx_ok = True
                 if same or ctx_ok:
+                    if indexed:
+                        # A member expression binds as tightly as the original subscript.
+                        stripped = strip_cast_edit(cast, text, parents)
+                        if stripped is None:
+                            why = 'use_in_macro'
+                            break
+                        cr = stripped[:2]
                     edits.append((cr[0], cr[1], new))
                     removed += 1
                 else:
@@ -1214,8 +1270,177 @@ def plan_holders(unit, file, fn, text):
     return plans, rows
 
 
+def split_pointer_tail(unit, fn, decl, text, target, new_name):
+    """Split the final pointer value out of an integer local.
+
+    The assignment must start a block and dominate all later references.
+    The assignment must be outside loops and the integer's address must
+    never escape. Only pointer sources and pointer uses qualify.
+    """
+    if unit.canon(C.qtype(decl)) not in ('int', 'unsigned int') or unit.volatile(C.qtype(decl)) or \
+            decl.get('storageClass') in ('static', 'extern') or A.in_macro(decl):
+        return None, 'not_plain_integer'
+    key = named_record(unit, target + ' *')
+    if not key or target not in unit.typedefs or target in load_denylist() or COPY_RECORD.match(target):
+        return None, 'unknown_record'
+    if re.search(r'\b%s\b' % re.escape(new_name), text):
+        return None, 'name_in_use'
+
+    parents, refs = {}, []
+    for node, parent in A.walk(fn):
+        parents[id(node)] = parent
+        if node.get('kind') in ('GotoStmt', 'IndirectGotoStmt', 'LabelStmt', 'SwitchStmt', 'GCCAsmStmt'):
+            return None, 'control_flow'
+        if node.get('kind') == 'DeclRefExpr' and (node.get('referencedDecl') or {}).get('id') == decl['id']:
+            refs.append(node)
+
+    def inside(node, block):
+        while node:
+            if node is block:
+                return True
+            node = parents.get(id(node))
+        return False
+
+    writes = []
+    for ref in refs:
+        node, p = up(parents, ref)
+        if A.node_range(ref, text) is None or not p:
+            return None, 'use_in_macro'
+        if p.get('kind') == 'BinaryOperator' and p.get('opcode') == '=' and A.kids(p)[0] is node:
+            writes.append((ref, p))
+        elif p.get('castKind') != 'LValueToRValue':
+            return None, 'address_or_mutation'
+    if not writes:
+        return None, 'no_assignment'
+    lhs, assign = writes[-1]
+    block = parents[id(assign)]
+    if block.get('kind') != 'CompoundStmt' or next((n for n in A.kids(block)
+                                                    if n.get('kind') != 'DeclStmt'), None) is not assign:
+        return None, 'not_block_start'
+    before = refs[:refs.index(lhs)]
+    after = refs[len(before) + 1:]
+    if not before or not after or any(not inside(r, block) or inside(r, assign) for r in after):
+        return None, 'not_local_to_block'
+    outer_loop = None
+    ancestor = parents.get(id(block))
+    while ancestor:
+        if ancestor.get('kind') in ('WhileStmt', 'DoStmt', 'ForStmt'):
+            outer_loop = ancestor
+        ancestor = parents.get(id(ancestor))
+    if any(inside(r, outer_loop or block) for r in before):
+        return None, 'loop_carried'
+
+    rhs = A.strip_parens(A.kids(assign)[1])
+    if rhs.get('kind') != 'CStyleCastExpr' or rhs.get('castKind') != 'PointerToIntegral':
+        return None, 'no_pointer_source'
+    src = A.strip_implicit(A.kids(rhs)[0])
+    span, sr = A.node_range(assign, text), A.node_range(src, text)
+    if not span or not sr or any(A.in_macro(n) for n, _ in A.walk(rhs)):
+        return None, 'source_in_macro'
+    if named_record(unit, C.qtype(src)) == key and src.get('kind') in ('DeclRefExpr', 'MemberExpr', 'CallExpr'):
+        value = text[sr[0]:sr[1]]
+    elif src.get('kind') == 'BinaryOperator' and src.get('opcode') == '+' and key != 'ObjectNodeHeader':
+        # Only a byte step over one complete header. Body identity must be
+        # corroborated by a member access through the proposed record below.
+        left, step = A.kids(src)
+        left = A.strip_parens(left)
+        if left.get('kind') != 'CStyleCastExpr' or not unit.is_byte_pointer(C.qtype(left)) or \
+                C.int_value(step) != HEADER_SIZE or unit.size('ObjectNodeHeader') != HEADER_SIZE:
+            return None, 'not_body_step'
+        header = A.strip_implicit(A.kids(left)[0])
+        if named_record(unit, C.qtype(header)) != 'ObjectNodeHeader' or header.get('kind') != 'DeclRefExpr':
+            return None, 'not_header'
+        body = node_body_source(unit, src, text)
+        if not body:
+            return None, 'not_body_step'
+        value = body[0][2]
+    else:
+        return None, 'source_type_mismatch'
+    edits = [(span[0], span[1], '%s *%s = %s' % (target, new_name, value))]
+    typed = False
+    for ref in after:
+        kind, cast = use_of(unit, ref, parents)
+        if kind != 'cast' or cast.get('castKind') != 'IntegralToPointer':
+            return None, 'non_pointer_use'
+        top, parent = up(parents, cast)
+        cr = A.node_range(cast, text)
+        if not cr or not parent or A.in_macro(parent):
+            return None, 'use_in_macro'
+        if named_record(unit, C.qtype(cast)) == key and parent.get('kind') == 'MemberExpr' and parent.get('isArrow'):
+            cr = A.node_range(top, text)
+            if not cr:
+                return None, 'use_in_macro'
+            typed = True
+        elif unit.canon(C.qtype(cast)) == 'void*':
+            if parent.get('kind') == 'ImplicitCastExpr' and named_record(unit, C.qtype(parent)) == key:
+                typed = True
+            elif parent.get('kind') != 'CStyleCastExpr' or not unit.is_byte_pointer(C.qtype(parent)):
+                return None, 'untyped_pointer_use'
+        else:
+            return None, 'conflicting_cast'
+        edits.append((cr[0], cr[1], new_name))
+    if not typed:
+        return None, 'no_typed_use'
+    if outer_loop:
+        # Splitting a repeated pointer assignment can change register
+        # allocation even when the scalar is dead on entry to the loop.
+        return None, 'loop_pointer_split'
+    return edits, ''
+
+
+def requested_plans(unit, file, fn, plans, rows, targets):
+    """Constrain ordinary plans to reviewed record names, optionally split integer locals."""
+    targets = {v: spec for (f, func, v), spec in targets.items() if (f, func) == (file, fn['name'])}
+    wanted, report = [], []
+    for var, (target, split) in targets.items():
+        decls = [n for n, _ in A.walk(fn) if n.get('kind') == 'VarDecl' and n.get('name') == var]
+        row = next((r for r in rows if r['var'] == var), None)
+        if row is None:
+            row = dict(file=file, func=fn['name'], var=var, line=decls[0].get('_l') if decls else None,
+                       declared=C.qtype(decls[0]) if decls else '', sources={}, casts_on_var=0,
+                       record=target, reason='not_candidate' if decls else 'gone')
+        if len(decls) > 1:
+            row['reason'] = 'shadowed_local'
+        elif split and decls:
+            edits, row['reason'] = split_pointer_tail(unit, fn, decls[0], unit.text(file), target, split)
+            if edits:
+                row.update(casts_on_var=len(edits), vote='pointer_tail', split=split)
+                wanted.append(dict(file=file, func=fn['name'], var=var, type=target, record=unit.T.record(target),
+                                   edits=edits, added_casts=0, casts_on_var=len(edits), scalar_reuse=0, split=split))
+        elif not row['reason']:
+            observed = row.get('pointee') or row['record']
+            if observed.removeprefix('struct ') != target:
+                row['reason'] = 'different_record'
+            else:
+                wanted.extend(p for p in plans if p['var'] == var)
+        row['verdict'] = 'refused' if row['reason'] else 'planned'
+        report.append(row)
+    return wanted, report
+
+
+def read_targets(path):
+    """Read the explicit file, function, local, type and optional split name columns."""
+    targets = {}
+    with path.open(newline='') as fh:
+        reader = csv.DictReader(fh, delimiter='\t')
+        if not {'file', 'function', 'local', 'type'}.issubset(reader.fieldnames or []):
+            raise ValueError('expected columns file, function, local, type')
+        for r in reader:
+            key = r['file'], r['function'], r['local']
+            pair = r['type'], r.get('split') or ''
+            names = [key[1], key[2], pair[0]] + ([pair[1]] if pair[1] else [])
+            if key in targets or not all(re.fullmatch(r'[A-Za-z_]\w*', s or '', re.ASCII) for s in names):
+                raise ValueError('invalid or duplicate target: %s' % (key,))
+            file = key[0] or ''
+            if not file.startswith('src/') or '..' in Path(file).parts or not file.endswith('.c') \
+                    or file != Path(file).as_posix():
+                raise ValueError('invalid source path: %s' % file)
+            targets[key] = pair
+    return targets
+
+
 def plan_tu(args):
-    root, rel, recipe, files, allow_scalar, cast_other, allow_untyped = args
+    root, rel, recipe, files, allow_scalar, cast_other, allow_untyped, targets = args
     try:
         unit, error = A.clang_unit(root, rel, recipe)
     except Exception as exc:  # noqa: BLE001 - recorded per TU
@@ -1225,19 +1450,21 @@ def plan_tu(args):
     plans, rows = [], []
     for file, fn in unit.functions(set(files)):
         p, r = plan_function(unit, file, fn, unit.text(file), allow_scalar, cast_other, allow_untyped)
-        plans.extend(p)
-        rows.extend(r)
-        p, r = plan_holders(unit, file, fn, unit.text(file))
+        hp, hr = plan_holders(unit, file, fn, unit.text(file))
+        p.extend(hp)
+        r.extend(hr)
+        if targets is not None:
+            p, r = requested_plans(unit, file, fn, p, r, targets)
         plans.extend(p)
         rows.extend(r)
     return {'tu': rel, 'error': error, 'plans': plans, 'rows': rows}
 
 
-def plan(root, files, workers=2, allow_scalar=False, tus=None, cast_other=False, allow_untyped=False):
+def plan(root, files, workers=2, allow_scalar=False, tus=None, cast_other=False, allow_untyped=False, targets=None):
     """Plans and census rows for `files` (each local once even when several TUs compile its file)."""
     if tus is None:
         tus, _ = F.physical_for(root, files)
-    jobs = [(str(root), tu, recipe, sorted(files), allow_scalar, cast_other, allow_untyped)
+    jobs = [(str(root), tu, recipe, sorted(files), allow_scalar, cast_other, allow_untyped, targets)
             for tu, recipe in sorted(tus.items())]
     plans, rows, errors, seen = [], [], [], set()
     pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else F._Inline()
@@ -1252,6 +1479,10 @@ def plan(root, files, workers=2, allow_scalar=False, tus=None, cast_other=False,
                 seen.add(k)
                 rows.append(r)
                 plans.extend(p for p in res['plans'] if (p['file'], p['func'], p['var']) == k)
+    if targets is not None:
+        for file, func, var in sorted(set(targets) - seen):
+            rows.append(dict(file=file, func=func, var=var, casts_on_var=0, verdict='refused',
+                             reason='not_seen_by_compiler'))
     return plans, rows, errors
 
 
@@ -1339,8 +1570,8 @@ def fold_sites(root, file, tus, kept, workers=1):
 
 
 def node_body_sites(root, file, tus, kept):
-    """NODE_BODY rewrites of `x = (u8 *)h + 0x20` / `x = h + 0x20` stores into kept body locals (run after the
-    folds, so the header expression is already folded; a macro argument is never folded)."""
+    """Rewrite a byte displacement or a single typed header step as NODE_BODY for kept body locals.
+    Fold the header expression first since a macro argument is never folded."""
     wanted = {(p['func'], p['var']) for p in kept if p['record'] != 'ObjectNodeHeader'}
     edits = []
     for tu, recipe in sorted(tus.items()):
@@ -1369,25 +1600,32 @@ def node_body_sites(root, file, tus, kept):
 # ---------------------------------------------------------------------- proof
 
 class Prover:
-    def __init__(self, root, file, port=None):
+    def __init__(self, root, file, port=None, direct_recipe=None):
         sys.path.insert(0, str(Path(root) / 'tools'))
         import layout_compile_identity as L
         self.L = L
         self.root = Path(root)
         self.file = file
         self.port = port
-        self.tus, _ = F.physical_for(root, [file])
+        # physical_for returns exactly this recipe when the source is
+        # itself a physical TU. Included fragments still need discovery.
+        if direct_recipe is None:
+            self.tus, _ = F.physical_for(root, [file])
+        else:
+            self.tus = {file: direct_recipe}
+        if not self.tus:
+            raise ValueError('no registered TU for ' + file)
         self.before = {tu: L.capture_one(root, tu, r) for tu, r in self.tus.items()}
         self.lint_before = self.lint() if port else None
 
     def identical(self):
-        import cast_wave as W
+        import tu_identity
         for tu, r in self.tus.items():
             try:
                 now = self.L.capture_one(self.root, tu, r)
             except Exception as exc:  # noqa: BLE001 - a compile failure is a difference
                 return False, '%s: %s' % (tu, str(exc)[-200:])
-            if not W.identical(self.before[tu], now):
+            if not tu_identity.verdict(self.before[tu], now)[1]:
                 return False, tu
         return True, ''
 
@@ -1452,14 +1690,15 @@ def functions_below_gain(rel, before, after, funcs, min_gain):
     return {f for f in funcs if total(b, f) - total(a, f) < min_gain}
 
 
-def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0):
+def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0, direct_recipe=None, individual=False):
     """Apply and prove one file's plans; returns a receipt row.  The file holds the last proven text."""
     path = Path(root) / file
     original = path.read_text()
-    prover = Prover(root, file, port)
+    prover = Prover(root, file, port, direct_recipe)
     result = {'file': file, 'casts_before': casts(file, original), 'kept': [], 'dropped': {}, 'folds': 0}
     active = list(plans)
     no_gain = set()
+    checked = set()
 
     def retype_text(chosen):
         return apply_text(original, [e for p in chosen for e in p['edits']])
@@ -1498,18 +1737,34 @@ def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0):
             except ValueError as exc:
                 ok, why = False, str(exc)
             if not ok:
+                # All these edits passed individually. A conflicting
+                # range must not disqualify unrelated edits or be
+                # reported as a compiler difference.
+                compatible = active[:1]
                 for p in active[1:]:
-                    result['dropped']['%s:%s' % (p['func'], p['var'])] = 'bytes_differ'
-                active = active[:1]
+                    key = '%s:%s' % (p['func'], p['var'])
+                    try:
+                        candidate = retype_text(compatible + [p])
+                    except ValueError:
+                        result['dropped'][key] = 'overlapping_edits'
+                        continue
+                    if prove(candidate)[0]:
+                        compatible.append(p)
+                    else:
+                        result['dropped'][key] = 'combined_difference'
+                active = compatible
                 text = retype_text(active)
                 ok, why = prove(text)
                 if not ok:
                     break
         proven = text
+        # The old integer in a split keeps its initial scalar uses. It
+        # must never be treated as a retyped base in the follow-up folds.
+        retyped = [p for p in active if not p.get('split')]
         # 2. folds (two passes)
         nfold = 0
-        for _ in range(2):
-            sites, refused = fold_sites(root, file, prover.tus, active)
+        for _ in range(2 if retyped else 0):
+            sites, refused = fold_sites(root, file, prover.tus, retyped)
             if not nfold:
                 result['fold_refusals'] = collections.Counter(refused)
             if not sites:
@@ -1539,7 +1794,7 @@ def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0):
             nfold += len(good)
             break
         path.write_text(proven)
-        bodies = node_body_sites(root, file, prover.tus, active)
+        bodies = node_body_sites(root, file, prover.tus, retyped) if retyped else []
         if bodies:
             ok, _ = prove(apply_text(proven, bodies))
             if ok:
@@ -1572,6 +1827,26 @@ def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0):
                 active = [p for p in active if p['func'] not in flat]
                 path.write_text(original)
                 continue
+            # A net reduction for the function can hide a second local
+            # that adds casts. Check each survivor against the original.
+            if individual:
+                counts = collections.Counter(p['func'] for p in active)
+                rejected = []
+                for p in active:
+                    key = '%s:%s' % (p['func'], p['var'])
+                    if counts[p['func']] < 2 or key in checked:
+                        continue
+                    path.write_text(original)
+                    trial = prove_file(root, file, [p], port, log, min_gain=min_gain, direct_recipe=direct_recipe)
+                    checked.add(key)
+                    if not trial['kept']:
+                        rejected.append(p)
+                        result['dropped'][key] = trial['dropped'].get(key, 'individual_trial_failed')
+                if rejected:
+                    active = [p for p in active if p not in rejected]
+                    path.write_text(original)
+                    continue
+                path.write_text(proven)
         if not drop:
             ok, why = prover.identical()
             if not ok:
@@ -1631,6 +1906,17 @@ def write_rows(out, rows):
             'casts_on_var_by_reason': dict(held.most_common())}
 
 
+def write_verified(path, targets, receipt):
+    """Export only proved edits, using the original proposed pointee and split names."""
+    with path.open('w', newline='') as fh:
+        writer = csv.writer(fh, delimiter='\t', lineterminator='\n')
+        writer.writerow(('file', 'function', 'local', 'type', 'split'))
+        for result in receipt:
+            for item in result['kept']:
+                key = result['file'], item['func'], item['var']
+                writer.writerow((*key, *targets[key]))
+
+
 def write_apply_rows(out, plans, rows, receipt):
     """apply_rows.tsv: one line per planned local with what the proof made of it."""
     by_key = {(r['file'], r['func'], r['var']): r for r in rows}
@@ -1663,6 +1949,8 @@ def main(argv=None):
     ap.add_argument('--root', type=Path, default=HERE.parents[1])
     ap.add_argument('--folder', default='src')
     ap.add_argument('--file', nargs='*', default=[])
+    ap.add_argument('--assume', type=Path, help='TSV of file, function, local, type (record name), optional split '
+                    'name for a final pointer value. Each proposed type must agree with the source and uses.')
     ap.add_argument('--only', nargs='*', default=[], help='FUNC:VAR locals to apply (default: every planned one)')
     ap.add_argument('--skip-list', type=Path, help='files other lanes own (one per line)')
     ap.add_argument('--out', type=Path, required=True)
@@ -1700,9 +1988,17 @@ def main(argv=None):
     skip = set()
     if args.skip_list:
         skip = {l.strip() for l in args.skip_list.read_text().splitlines() if l.strip()}
-    files = [f for f in files_of(root, args) if f not in skip]
-    plans, rows, errors = plan(root, files, args.workers, args.allow_scalar_reuse,
-                               cast_other=args.cast_other_pointer, allow_untyped=args.allow_untyped)
+    targets = read_targets(args.assume) if args.assume else None
+    if targets is not None:
+        args.file = sorted({k[0] for k in targets if not args.file or k[0] in args.file})
+        if not args.file:
+            ap.error('no requested files')
+        targets = {k: v for k, v in targets.items() if k[0] in args.file and k[0] not in skip}
+        args.min_gain = max(1, args.min_gain)
+    files = [f for f in files_of(root, args) if f not in skip and (targets is None or (root / f).is_file())]
+    tus, _ = F.physical_for(root, files)
+    plans, rows, errors = plan(root, files, args.workers, args.allow_scalar_reuse, tus=tus,
+                               cast_other=args.cast_other_pointer, allow_untyped=args.allow_untyped, targets=targets)
     for tu, err in errors:
         log('parse error %s: %s' % (tu, err))
     summary = write_rows(args.out, rows)
@@ -1721,7 +2017,8 @@ def main(argv=None):
         for file in sorted(originals):
             mine = [p for p in plans if p['file'] == file]
             log('%s: %d planned locals' % (file, len(mine)))
-            res = prove_file(root, file, mine, port, log, args.out, args.min_gain)
+            res = prove_file(root, file, mine, port, log, args.out, args.min_gain, tus.get(file),
+                             individual=targets is not None)
             log('%s: kept %d, folds %d, casts %d -> %d' % (file, len(res['kept']), res['folds'],
                                                              res['casts_before'], res['casts_after']))
             receipt.append(res)
@@ -1743,6 +2040,8 @@ def main(argv=None):
             fh.write('%s\t%d\n' % (k, n))
     summary['receipt'] = receipt
     write_apply_rows(args.out, plans, rows, receipt)
+    if targets is not None:
+        write_verified(args.out / 'verified.tsv', targets, receipt)
     (args.out / 'receipt.json').write_text(json.dumps(summary, indent=2, default=str) + '\n')
     print(json.dumps({'files': len(receipt), 'kept': sum(len(r['kept']) for r in receipt),
                       'casts_before': sum(r['casts_before'] for r in receipt),

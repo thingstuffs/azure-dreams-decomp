@@ -40,8 +40,8 @@ void (*const resource10_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion
 s32 draw_snowman_point_chain(u8 *item_data, u16 *coords)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    void **globals = ((void * *)(&g_game_work));
-    GpuContext *render_state = globals[0];
+    GameWork *globals = &g_game_work;
+    GpuContext *render_state = globals->draw_buffer;
     TILE_1 *first_packet = render_state->packetCursor;
     TILE_1 *packet;
     s32 ot_index;
@@ -108,7 +108,7 @@ s32 draw_snowman_point_chain(u8 *item_data, u16 *coords)
         }
     }
 
-    ((GpuContext *)globals[0])->packetCursor = scratch->packet_cursor;
+    globals->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -2009,7 +2009,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
     register ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
-    register void *owner_data = NODE_HEADER(head)->sprite;
+    register SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
     ObjectNodeHeader *next_link = head->next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
     u16 height_arg = target_height;
@@ -2051,7 +2051,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                                   ((s32)(offset->y << 16) >> 11))),(s16)((s16)(position->z.w.i - 0x20)),(s16)(owner->flags14),
                             (s32)(s16)angle);
                     } else {
-                        resolve_attack_damage_and_effects(owner, (SpriteFrameState *)owner_data,(s16)((s16)owner->facing),(s16)(1));
+                        resolve_attack_damage_and_effects(owner, owner_data,(s16)((s16)owner->facing),(s16)(1));
                     }
                 }
             }

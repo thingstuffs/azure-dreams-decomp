@@ -106,10 +106,16 @@ typedef struct StripQuad {
     u8 pad_00[0xC];
     s32 uv0;
     u8 pad_10[0x8];
+    /* UNION: project_depth_strips_and_quads initializes uv1 on the current packet as a word and adjusts U in
+     * its bytes. */
     union { s32 word; u8 u; } uv1;   /* accessed as both */
     u8 pad_1C[0x8];
+    /* UNION: project_depth_strips_and_quads initializes uv2 on the current packet as a halfword and adjusts
+     * V in its bytes. */
     union { s16 half; struct { u8 u; u8 v; } b; } uv2;   /* accessed as both */
     u8 pad_26[0xA];
+    /* UNION: project_depth_strips_and_quads initializes uv3 on the current packet as a halfword and adjusts
+     * U and V in its bytes. */
     union { s16 half; struct { u8 u; u8 v; } b; } uv3;   /* accessed as both */
 } StripQuad;
 

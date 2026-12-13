@@ -109,6 +109,8 @@ typedef struct
     s32 prev;
     u16 prev_z;
     u16 pad76;
+    /* UNION: draw_textured_ellipse_segments sets cur.v.x and cur.v.y in its scratchpad and copies cur.xy to
+     * prev there. */
     union { s32 xy; struct { u16 x; u16 y; } v; } cur;
     u16 cur_z;
 }

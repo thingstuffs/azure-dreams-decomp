@@ -26,7 +26,7 @@ s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPo
             init_value = 0x7DCF;
             init_state = NODE_BODY(obj);
             init_state->owner = source_effect->owner;
-            init_state->elapsed_ticks.s16 = 0;
+            init_state->elapsed_ticks = 0;
             init_state->unk_06 = 0;
             init_state->extent = 0;
             init_state->max_extent = offset;
