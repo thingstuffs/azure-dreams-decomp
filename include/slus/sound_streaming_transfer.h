@@ -7,8 +7,7 @@
 extern s32 spu_transfer_uses_fifo;
 #include "engine/audio/spu/sound_range_records.h"
 extern void (* volatile spu_transfer_callback)(u32);
-extern s32 spu_address_alignment_mask;
-extern s32 spu_transfer_complete;
+#include "slus/data.h"
 extern u8 spu_reverb_clear_buffer[];
 #include "engine/audio/spu/event_service_data.h"
 

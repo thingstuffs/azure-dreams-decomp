@@ -4,8 +4,7 @@
 #include "town/scene.h"
 #include "town/player.h"
 #include "town/scene/history.h"
-
-extern Lookup grandpa_house_event_cell_group_slots[];
+#include "town/scene/record_queries.h"
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_enabled_event_cells(void) {

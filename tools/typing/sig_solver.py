@@ -770,6 +770,115 @@ def owning_headers(census, prefix='include/'):
     return sorted(((h, a, b) for h, (a, b) in rows.items()), key=lambda x: (-x[1], x[0]))
 
 
+def align_parameters(root, decisions, apply=False):
+    """Stage definition-neutral parameter changes without moving existing declarations.
+
+    The owner's other declarations may conflict with unrelated consumers. Keep
+    each declaration in its original scope and recheck every signature against
+    the live definition or SDK contract. The caller proves the edited files.
+    """
+    import param_retype as R
+    import decl_agreement as D
+    names = {d['name'] for d in decisions}
+    floors = K.load_floors(root / FLOORS)
+    aliases = D.scalar_aliases(root)
+    _, _, sites = D.scan_sites(root, names)
+    texts = {}
+
+    def plan(d):
+        name = d['name']
+        if name in floors:
+            return {}, 'recorded_floor'
+        if d['status'] != 'unified' or d.get('choice') != 'D':
+            return {}, 'no_definition_consensus'
+        definition = d['definition']
+        key = definition.get('key')
+        if not key or key[1] is None or key[2]:
+            return {}, 'complex_signature'
+        reference = D.declarations(definition['proto'] + ';', {name}, aliases)
+        if len(reference) != 1:
+            return {}, 'unparsed_reference'
+        signature = D.show_signature(reference[0])
+        changes = {}
+        groups = [(rel, group) for (rel, symbol), group in sites.items() if symbol == name]
+        if not groups:
+            return {}, 'absent'
+        current = [s for _, group in groups for s in group]
+        if any(s['reference'] or (s['expected_at'] or '').split(':')[0] != definition['path']
+               for s in current):
+            return {}, 'definition_changed'
+        # A later edit can retype another formal across the entire family.
+        # Never replay an older decision on that signature, even in part.
+        expected = {s['expected'] for s in current}
+        if len(expected) == 1 and all(s['declared'] == s['expected'] for s in current):
+            return {}, 'already_agrees'
+        if expected != {signature}:
+            return {}, 'definition_changed'
+        for rel, group in groups:
+            if all(s['declared'] == signature for s in group):
+                continue
+            if (len({s['declared'] for s in group}) != 1 or any(s['scope'] for s in group)
+                    or rel.startswith('include/sdk/')):
+                return {}, 'ambiguous_site:' + rel
+            old = texts.get(rel)
+            if old is None:
+                old = (root / rel).read_text()
+            items = [it for it in C.cscan.scan(old).items if it.kind == 'decl' and
+                     any(x.name == name and x.is_function for x in it.decls)]
+            if (len(items) != len(group) or any(len(it.decls) != 1 or
+                    it.cond_depth > int(rel.endswith('.h')) for it in items)):
+                return {}, 'complex_declaration:' + rel
+            text = old
+            tags = set()
+            for axis, (before, after) in group[0]['types'].items():
+                if before == after:
+                    continue
+                if not axis.startswith('parameter '):
+                    return {}, 'return_or_arity:' + rel
+                index = int(axis.split()[1]) - 1
+                if not 0 <= index < len(key[1]):
+                    return {}, 'parameter_count:' + rel
+                base, depth, kind = key[1][index]
+                # Only narrow an untyped declaration. An opaque definition
+                # does not justify erasing a caller's more specific type.
+                if kind == 'ptr':
+                    if before != 'void*' or not after.endswith('*') or '(' in after:
+                        return {}, 'pointer_kind:' + rel
+                elif kind != 'int' or '*' in before:
+                    return {}, 'parameter_kind:' + rel
+                if not re.fullmatch(r'(?:struct )?[a-zA-Z_]\w*', base):
+                    return {}, 'complex_type:' + rel
+                # The solver key omits pointee qualifiers. Restore a leading
+                # const and check the entire result with declaration agreement.
+                prefix = 'const ' if after.startswith('const ') else ''
+                spelling = R.spelled(prefix + base + '*' * depth)
+                text = R.respell_in_text(text, name, index, spelling)
+                if not text:
+                    return {}, 'uneditable:' + rel
+                if base.startswith('struct ') and not re.search(
+                        r'\b' + re.escape(base) + r'\s*[;{]', C.cscan.mask(old[:items[0].start])):
+                    # A tag introduced inside a parameter list has prototype scope.
+                    tags.add(base)
+            if tags:
+                at = items[0].start
+                text = text[:at] + ''.join(t + ';\n' for t in sorted(tags)) + text[at:]
+            entries = D.declarations(text, {name}, aliases)
+            if len(entries) != len(group) or any(D.show_signature(e) != signature for e in entries):
+                return {}, 'incomplete_alignment:' + rel
+            changes[rel] = text
+        return changes, ''
+
+    report = []
+    for d in decisions:
+        changes, reason = plan(d)
+        texts.update(changes)
+        report.append(dict(name=d['name'], reason=reason, files=','.join(sorted(changes))))
+    if apply:
+        for rel, text in texts.items():
+            atomic_io.write_text(root / rel, text)
+    return report
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='mode', required=True)
@@ -797,6 +906,14 @@ def main(argv=None):
     sp.add_argument('--public-base', metavar='REV',
                     help='record the root HEAD as the floors\' evidence tree only when it is an ancestor of REV '
                          '(public history); otherwise the tree is null')
+    align = sub.add_parser('align', help='stage parameter agreement in place for neutral definition decisions')
+    align.add_argument('--root', type=Path, default=HERE.parents[2])
+    align.add_argument('--decisions', type=Path, required=True)
+    align.add_argument('--names', nargs='+')
+    align.add_argument('--out', type=Path, required=True, help='TSV of names, reasons and affected files')
+    mode = align.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--dry-run', action='store_true')
+    mode.add_argument('--apply', action='store_true', help='stage changes for external object and lint checks')
     hp = sub.add_parser('headers', help='owning headers with conflicting names under a prefix (batch planning)')
     hp.add_argument('--root', type=Path, default=HERE.parents[2])
     hp.add_argument('--prefix', default='include/')
@@ -826,6 +943,19 @@ def main(argv=None):
     ap_apply = sub.add_parser('apply', help='see tools/typing/sig_txn.py')
     ap_apply.add_argument('rest', nargs=argparse.REMAINDER)
     args = ap.parse_args(argv)
+    if args.mode == 'align':
+        import param_retype as R
+        decisions = json.loads(args.decisions.read_text())['decisions']
+        if args.names:
+            absent = set(args.names) - {d['name'] for d in decisions}
+            if absent:
+                ap.error('missing decisions: ' + ', '.join(sorted(absent)))
+            decisions = [d for d in decisions if d['name'] in args.names]
+        rows = align_parameters(args.root.resolve(), decisions, args.apply)
+        R.write_tsv(args.out, rows, ['name', 'reason', 'files'])
+        print('align: %d of %d names %s' % (sum(bool(r['files']) for r in rows), len(rows),
+                                            'staged' if args.apply else 'planned'))
+        return 0
     if args.mode == 'apply':
         import sig_txn
         return sig_txn.main(args.rest)

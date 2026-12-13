@@ -83,7 +83,6 @@ static __inline__ Resource10DirectionOffset *script_direction_at(Resource10Direc
 #include "engine/graphics/select_sprite_entry_api.h"         /* extern */
 #include "slus.h"
 s32 ground_items_lack_special_pair();                      /* extern */
-void create_rotating_clipped_sprite(u32 *, s16);             /* extern */
 struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, SpriteFrameState *);      /* extern */
 extern Table32 beldo_direction_steps;
 extern Table32 beldo_script_velocity_steps;
@@ -619,9 +618,12 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
                 facing_angle = quarter_turn - 0x1000;
             }
             owner_state->facing = (u16) facing_angle;
-            select_sprite_entry(sprite_in, *(*(u8 **)&sprite_in->frameTable
-                + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100)
-                    >> 9) & 7)), 0);
+            {
+                u8 *frame_table = sprite_in->frameTable;
+
+                select_sprite_entry(sprite_in, frame_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100)
+                        >> 9) & 7], 0);
+            }
         }
         break;
     case 34:
@@ -728,7 +730,9 @@ shared_tail:
         sprite_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_state->facing + 0x100) >> 9) & 7;
         if (state_in->sprite_direction != sprite_dir) {
-            select_indirect_table_entry(sprite_in, *(*(u8 **)&sprite_in->frameTable + sprite_dir),
+            u8 *frame_table = sprite_in->frameTable;
+
+            select_indirect_table_entry(sprite_in, frame_table[sprite_dir],
                 sprite_in->frame_index);
             state_in->sprite_direction = sprite_dir;
         }

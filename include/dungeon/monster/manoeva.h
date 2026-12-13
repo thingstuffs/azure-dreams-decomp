@@ -101,4 +101,6 @@ extern s32 D_80175D74;
 
 extern ActorActionHandler manoeva_callbacks[];
 
+void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *entity);
+
 #endif

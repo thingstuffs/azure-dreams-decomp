@@ -13,10 +13,7 @@ void *get_unused_text_buffer(void);
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
 s32 generate_random_value(void);
-void func_800250A4(void);
-void func_80025DF4(void);
-void func_80025D90(void);
 extern u8 attack_halved_message[38];
 extern u8 attack_halve_failed_message[26];
-void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record);
+void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *record);
 #endif

@@ -215,7 +215,6 @@ void reset_dungeon_runtime_state(void);
 void initialize_dungeon_floor_state(void);
 void initialize_dungeon_actor(void);
 void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height);
-void apply_state_index_tile_masks(void);
 void initialize_dungeon_record_kinds(void);
 void initialize_dungeon_region_records(void);
 void clear_dungeon_state_bytes(void);

@@ -9,4 +9,6 @@ extern u8 noise_frame_set[];
 extern u8 noise_frame_set_3[];
 extern u8 noise_spell_frame_set[];
 
+extern u8 noise_hurt_direction_frames[];
+
 #endif

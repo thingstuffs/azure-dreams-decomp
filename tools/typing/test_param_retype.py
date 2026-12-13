@@ -620,6 +620,104 @@ class Rows(unittest.TestCase):
         R.fold_touched = self.saved_fold
         self.tmp.cleanup()
 
+    def test_caller_supplies_header_only_for_a_proven_record(self):
+        (self.root / 'include/shared.h').write_text('typedef struct Body { int value; } Body;\n')
+        src = self.root / 'src/drive.c'
+        original = '#include "rows.h"\n#include "shared.h"\nint use(Body *b) { return first(b); }\n'
+        src.write_text(original)
+        row = dict(self.rows[0], type='Body *', type_header='include/shared.h')
+        path = self.root / 'review.tsv'
+        R.write_tsv(path, [row], R.ROW_FIELDS)
+        output = self.root / 'out'
+        output.mkdir()
+
+        def check(preview=True):
+            R.run_rows(self.root, output, path, (), 1, 1, not preview, None, lambda m: None, dry_run=preview)
+            return R.read_tsv(output / 'rows.tsv')[0]
+
+        self.assertEqual(check()['verdict'], 'planned')
+        self.assertEqual((self.root / 'src/rows.c').read_text(), ROWS_SRC)
+        self.assertEqual((self.root / 'include/rows.h').read_text(), ROWS_HEADER)
+        for extra in ('int again(void *p) { return first(p); }',
+                      'int again(Rec *p) { return first((Body *)p); }',
+                      'int again(Rec *p) { return first((void *)(Body *)p); }'):
+            src.write_text(original + extra + '\n')
+            self.assertIn('caller_type_not_proven', check()['reason'])
+        src.write_text(original.replace('first(b)', 'first(0)'))
+        self.assertIn('caller_type_not_proven', check()['reason'])
+        src.write_text(original)
+        self.assertEqual(check(False)['verdict'], 'accepted')
+        self.assertIn('first(Body *p)', (self.root / 'src/rows.c').read_text())
+        header = (self.root / 'include/rows.h').read_text()
+        self.assertIn('#include "shared.h"', header)
+        self.assertIn('first(Body *p)', header)
+        self.assertEqual(check()['reason'], 'nothing_to_change')
+        self.assertEqual((self.root / 'include/rows.h').read_text(), header)
+
+    def test_macro_argument_must_be_converted_before_use(self):
+        text = ROWS_SRC + """
+typedef struct Header { int flags; } Header;
+#define HEADER(p) ((Header *)(p) - 1)
+#define STEP(p) ((Header *)((p) + 4))
+#define BOTH(p) (HEADER(p)->flags + STEP(p)->flags)
+#define ADDRESS(p) (*(void **)&(p))
+s32 ok(void *p) { return HEADER(p)->flags + ((Rec *)p)->x; }
+s32 mixed(void *p) { return BOTH(p); }
+s32 offset(void *p) { return STEP(p)->flags; }
+void *address(void *p) { return ADDRESS(p); }
+"""
+        (self.root / 'src/rows.c').write_text(text)
+        unit = R.Units(self.root).get('src/rows.c')
+        target = R.Target(unit, 'Rec *')
+
+        def plan(name):
+            fn = R.find_function(unit, 'src/rows.c', name)
+            return R.plan_retype(unit, 'src/rows.c', fn, R.params_of(fn)[0], target)
+
+        result = plan('ok')
+        self.assertEqual(result['uses']['macro_pointer_cast'], 1)
+        self.assertIn('s32 ok(Rec *p) { return HEADER(p)->flags + p->x; }',
+                      R.apply_text_edits(text, result['edits']))
+        for name in ('mixed', 'offset', 'address'):
+            self.assertEqual(plan(name)['refused'], 'use_in_macro', name)
+
+    def test_slot_must_be_an_exact_immutable_binding(self):
+        row = dict(self.rows[0], slot='entry')
+        src = self.root / 'src/rows.c'
+
+        def plan(binding):
+            src.write_text(ROWS_SRC + binding + '\n')
+            batch = R.RowPlan(self.root, [row], lambda f: True, log=lambda m: None)
+            texts, _, _, held = batch.plan({'first'})
+            self.assertEqual(src.read_text(), ROWS_SRC + binding + '\n')
+            return texts, held
+
+        good = 's32 (*const entry)(void *) = first;'
+        texts, held = plan(good)
+        self.assertFalse(held)
+        self.assertIn('s32 (*const entry)(Rec *) = first;', texts['src/rows.c'])
+        for bad in (good.replace('const ', ''), good.replace('first', 'fourth'),
+                    good.replace('void *', 'Rec *'), good.replace('first', '(first)')):
+            self.assertIn('first', plan(bad)[1], bad)
+
+    def test_sync_requires_definition_and_compatible_callers(self):
+        src = self.root / 'src/rows.c'
+        src.write_text(ROWS_SRC + 's32 visit(void *x, Rec *p) { return p->x; }\n')
+        row = dict(self.rows[0], function='visit', sync='1')
+
+        def plan(other, actual):
+            caller = '#include "rows.h"\ns32 visit(void *, %s);\ns32 call(Rec *r) { return visit(r, %s); }\n'
+            (self.root / 'src/drive.c').write_text(caller % (other, actual))
+            batch = R.RowPlan(self.root, [row], lambda f: True, log=lambda m: None)
+            texts, _, _, held = batch.plan({'visit'})
+            return texts, held
+
+        texts, held = plan('void *', 'r')
+        self.assertFalse(held)
+        self.assertIn('s32 visit(Rec *, Rec *);', texts['src/drive.c'])
+        self.assertIn('visit', plan('void *', '&r->x')[1])
+        self.assertIn('visit', plan('s32 *', 'r')[1])
+
     def test_plan_applies_rows_in_order_and_restores_disk(self):
         batch = R.RowPlan(self.root, self.rows, lambda f: True, log=lambda m: None)
         names = {'first', 'second', 'third', 'fourth', 'fifth'}

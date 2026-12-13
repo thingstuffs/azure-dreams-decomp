@@ -282,4 +282,33 @@ extern u8 D_FFFFFE94[];
 extern s32 casino_slot_scene_record;
 extern u8 collection_cutscene_angle_format[];
 
+extern s32 level_line_indent[2];
+extern ItemMenuPart catalog_display_parts[98];
+extern u8 slot_machine_trigger_bounds[];
+extern SpriteSourceEntry bouncing_pickup_frames[6];
+extern u32 score_minigame_tint_color;
+extern s32 casino_override_response_entries;
+extern MovieListNode town_transition_music_hold_node;
+extern s16 scene_indexed_position_triples[];
+
+extern u8 scene_mode_event_data[];
+extern s32 pulsing_item_sync_timer_flag[];
+extern u8 dimmed_sprite_source[];
+extern s32 town_movement_speed;
+extern s16 town_scene_effect_flips[];
+extern u8 attack_defense_labels[8];
+extern u8 hp_label_text[8];
+extern u8 level_line_break_text[8];
+extern u8 stat_pair_separator[8];
+extern char stat_text_newline[];
+extern u8 devkit_report_scene_number_label[];
+extern u8 devkit_redraw_assert_filename[16];
+extern ItemMenuPartPosition catalog_display_part_positions[98];
+extern DisplayPositionWords catalog_display_part_vectors[98];
+extern MovieListNode town_movie_music_hold_node;
+extern s32 library_entry_count_response_entries;
+extern u8 nico_house_sero_repeat_response[];
+extern u8 nico_house_gated_cycle_response_entries[16];
+extern u32 scene_money_adjustment;
+
 #endif

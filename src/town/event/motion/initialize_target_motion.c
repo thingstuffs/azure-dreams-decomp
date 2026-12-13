@@ -11,7 +11,7 @@
 
 
 /* Initializes the target parameters and updates the owner's state. */
-void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused) {
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, SpriteFrameState *sprite) {
     s32 combinedValue;
 
     target->head.active = 0;

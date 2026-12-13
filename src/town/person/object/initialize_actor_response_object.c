@@ -4,7 +4,6 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 #include "town/person.h"
-extern void create_object_given_position_preset(void *position);
 
 
 // Sets up an object, clears its indexed flag, assigns its state pointer, and runs the follow-up update.

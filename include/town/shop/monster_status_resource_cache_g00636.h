@@ -16,7 +16,6 @@
 
 struct Rec_func_800B683C_arg0;
 
-extern s32 normalize_monster_status_species_code(s32);
 #include "engine/resource.h"
 extern void *bzero(void *dst, s32 size);
 extern s32 Control_CD(s32 event_code, void *event_data, void *payload);

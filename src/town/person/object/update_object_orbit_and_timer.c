@@ -10,7 +10,7 @@
 
 
 /* Update the object's orbit, apply a movement offset, and advance its timed state. */
-void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *position, void *update_arg, s32 check_param) {
+void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg, s32 check_param) {
     CollisionOverlap *motion_entry;
     s32 axis;
     u16 angle;

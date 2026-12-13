@@ -5,7 +5,6 @@
 #include "frontend/libcard.h"
 
 /* Placed copy of card_boot_enter_copying_progress. */
-extern void func_800263C0(CardSaveMenuBody *menu);
 
 
 /* Selects card_boot_update_save_slot_menu_input when the state field is nonzero or enters copying progress. */

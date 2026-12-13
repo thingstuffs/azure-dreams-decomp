@@ -8,6 +8,5 @@
 /* Directional entry-selection state inside a town object.
  * initialize_object_entries stores the list, counts it and selects output by heading. */
 
-void initialize_object_entries(TownObjectRecord *state, SpriteFrameState *output, s32 *entries);
 
 #endif

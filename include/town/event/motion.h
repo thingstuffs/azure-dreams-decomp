@@ -1,5 +1,6 @@
 #ifndef TOWN_EVENT_MOTION_H
 #define TOWN_EVENT_MOTION_H
+#include "shared/sprite_frame_state.h"
 struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/motion/ (one true prototype each; maintained by tools/headers). */
 
@@ -21,7 +22,7 @@ struct MovingCollider;
 void initialize_heading_motion(TownObjectRecord *owner, struct MovingCollider *object, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
-void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused);
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, SpriteFrameState *sprite);
 
 /* initialize_target_motion_state.c */
 void initialize_target_motion_state(TownObjectRecord *state, struct MovingCollider *status, ObjectPosition *values, struct SpriteFrameState *unused_sprite);

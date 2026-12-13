@@ -377,4 +377,23 @@ extern u8 zu_roar_direction_frames[];
 extern u8 zu_timed_effect_return_direction_frames[];
 extern u8 zu_timed_effect_wait_direction_frames[];
 
+extern ActorActionHandler gravity_motion_callbacks[];
+extern u8 zu_frame_set_3[];
+
+extern s16 particle_quad_count;
+extern ActorActionHandler floor_contact_callbacks[];
+extern ActorActionHandler actor_gravity_callbacks[];
+extern SpritePartTexture attached_effect_sprite_source;
+extern SpritePartTexture chasing_star_first_trail_sprite_command;
+extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
+extern RECT timed_rectangle_effect_rect_init;
+extern const u8 zu_slot_f_roar_suffix_text[20];
+extern u8 *beldo_reset_log_data_pointer;
+extern u8 view_marker_transition_log_script[];
+extern u8 monster_slot_g_module_base[];
+extern u8 mandara_wavy_strip_material[];
+extern u8 manoeva_transform_refused_lead_text[];
+extern s32 nyuel_cd_effect_resource_offsets;
+extern s32 nyuel_transition_sprite_source[];
+
 #endif

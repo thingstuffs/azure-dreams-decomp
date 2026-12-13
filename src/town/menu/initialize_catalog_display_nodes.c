@@ -11,9 +11,7 @@
 #define NULL 0
 #endif
 
-extern ItemMenuPart catalog_display_parts[98];
-extern ItemMenuPartPosition catalog_display_part_positions[98];
-extern DisplayPositionWords catalog_display_part_vectors[98];
+#include "town/data.h"
 
 
 

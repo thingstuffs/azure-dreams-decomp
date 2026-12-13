@@ -6,8 +6,7 @@
 
 extern void **D_80129758[];
 extern void **D_8012975C[];
-extern u8 catalog_scroll_up_indicator_commands[];
-extern u8 catalog_scroll_down_indicator_commands[];
+#include "town/menu/catalog_scroll_data.h"
 
 /* Set town slots from an active object's flags, or clear them when inactive. */
 void update_catalog_scroll_indicators(CatalogDisplay *object)

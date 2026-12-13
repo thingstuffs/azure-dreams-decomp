@@ -9,7 +9,7 @@
 
 #include "town/scene/flags.h"
 
-extern u8 nico_house_gated_cycle_response_entries[16];
+#include "town/data.h"
 
 /* Selects a response and advances the four-state counter for event 11. */
 s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)

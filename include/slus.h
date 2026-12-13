@@ -307,4 +307,6 @@ extern s32 runtime_directory_entry_count;
 #include "slus/saved_value_b98.h"
 extern int sound_payload_buffer;
 
+int main(void);
+
 #endif

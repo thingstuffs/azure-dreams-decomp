@@ -7,7 +7,7 @@
     param_retype.py callbacks --spec SPEC.json --scope ... --out DIR [--exclude P...]
     param_retype.py own-view --scope src/dungeon/monster --out DIR [--apply] [--min-casts 3]
     param_retype.py own-view --trial --scope src/dungeon/effect --exclude ... --out DIR [--limit 0] [--jobs 2]
-    param_retype.py rows --rows ROWS.tsv --out DIR [--exclude P...] [--workers 8] [--max-proofs 40] [--no-proof]
+    param_retype.py rows --rows ROWS.tsv --out DIR [--dry-run | --apply] [--workers 4] [--no-proof]
 
 A callee whose real prototype tools/proto cannot publish because a caller passes a value of another
 type ('u8 *' to 's32 *', 'int' to 'void *', 'u8 *' to 'Rec_D_80082E80 *', ...) usually carries a
@@ -70,7 +70,13 @@ rows  (opt-in, writes sources like apply; src/ and include/ must be committed)
   Caller-agreed parameter rows as ONE batch (tools/typing/caller_types.py class A after review: every caller,
   callback slot or installer passes the record).  ROWS.tsv has id, function, file (the definition), param,
   type ('ActorRecord *'), optional replace (a named current parameter type the evidence proves is the same
-  object, comma-separated) and evidence.  Every row is planned like a callback (plan_callback: definition,
+  object, comma-separated) and evidence. Optional type_header names a header under include/ if only callers
+  see the record. Every non-null direct argument must then provide that very type from that header.
+  An optional slot names a file-scope constant function pointer initialized directly from the definition.
+  Optional sync lists other zero-based parameter indices where void pointer declarations must follow
+  an existing record pointer in the definition. All direct arguments must be compatible.
+  --dry-run reports planned rows and restores the input texts without compiling. --apply is the default.
+  Every row is planned like a callback (plan_callback: definition,
   member renames, dropped casts, typed declarations, type include) on the text the earlier rows left, then
   cast_fold folds the touched functions; a row whose files' debt rises is held.  The whole set is proven by ONE
   tools/build/affected.py prove over every written file and its includers, and failures are settled the way
@@ -513,6 +519,24 @@ def cast_removal_edit(parents, cast, ref, text):
     return (rng[0], rng[1], text[vr[0]:vr[1]])
 
 
+def macro_pointer_cast(unit, parents, ref):
+    """A macro consumes the argument as a pointer of its own explicit type.
+
+    Follow the argument through parentheses and the lvalue read only. A cast
+    after arithmetic or an address-of would still depend on the formal type.
+    Each occurrence in a repeated argument is checked separately.
+    """
+    begin = ref.get('range', {}).get('begin', {})
+    if not begin.get('expansionLoc', {}).get('isMacroArgExpansion'):
+        return False
+    _, read = up(parents, ref)
+    if (read or {}).get('castKind') != 'LValueToRValue':
+        return False
+    _, cast = up(parents, read)
+    return ((cast or {}).get('kind') == 'CStyleCastExpr' and A.in_macro(cast)
+            and cast.get('castKind') == 'BitCast' and unit.record_of_pointer(C.qtype(cast)) is not None)
+
+
 def plan_retype(unit, file, fn, decl, target, edit_decl=True):
     """Edits that retype one variable (parameter or local) of `fn` to `target`, or a refusal reason.
 
@@ -587,6 +611,9 @@ def plan_retype(unit, file, fn, decl, target, edit_decl=True):
         removed += ok or 0
     for ref in refs:
         if A.in_macro(ref):
+            if old_c == 'void*' and target.key and macro_pointer_cast(unit, parents, ref):
+                uses['macro_pointer_cast'] += 1
+                continue
             if BYTE_MACROS and byte_macro_arg(ref, text):
                 uses['byte_macro'] += 1
                 continue
@@ -2240,7 +2267,97 @@ def apply_decls(root, prover, units, scope, exclude, symbols, log):
     return rows
 
 
-def plan_callback(root, units, index, symbol, param, spelling, editable, replace=(), own_view=False, drop_casts=False):
+def caller_target(calls, spelling, header):
+    """Source an otherwise invisible record from actual argument types.
+
+    Do not infer a record from an explicit cast or from void pointers. Require
+    the same complete record and defining header at every non-null call.
+    """
+    target = None
+    for _, unit, _, _, arg, _, null in calls:
+        if null:
+            continue
+        value = A.strip_implicit(arg)
+        while value.get('kind') == 'CStyleCastExpr':
+            value = A.strip_implicit(A.kids(value)[0])
+        candidate = Target(unit, spelling)
+        if (not candidate.key or candidate.home != header or not header.startswith('include/')
+                or unit.record_files.get(candidate.key) != header
+                or decay(unit.canon(C.qtype(value))) != candidate.canon
+                or (target and candidate.canon != target.canon)):
+            return None
+        target = candidate
+    return target
+
+
+def slot_edit(unit, file, fn, slot, param, spelling):
+    """Update an unnamed void pointer parameter in one immutable dispatch slot.
+
+    Require the original slot to match the function's whole type and a direct,
+    uncast initializer. Reject multiple declarations and complex declarators.
+    """
+    items = [d for d in A.kids(unit.tree) if d.get('kind') == 'VarDecl' and d.get('name') == slot]
+    if len(items) != 1 or items[0].get('_f') != file:
+        return None
+    item = items[0]
+    text = unit.text(file)
+    span = A.node_range(item, text)
+    if span is None:
+        return None
+    match = re.fullmatch(r'(?:static\s+)?[\w\s*]+\(\s*\*\s*const\s+' + re.escape(slot) +
+                         r'\s*\)\s*\(([^()]+)\)\s*=\s*' + re.escape(fn['name']), text[slice(*span)])
+    if not match:
+        return None
+    original = re.sub(r'\(\s*\*\s*const\s*\)', '', C.qtype(item), count=1)
+    if fn_signature(unit, original) != fn_signature(unit, C.qtype(fn)):
+        return None
+    parts = list(re.finditer('[^,]+', match[1]))
+    if len(parts) != len(params_of(fn)) or not re.fullmatch(r'\s*void\s*\*\s*', parts[param][0]):
+        return None
+    field = parts[param][0]
+    start = span[0] + match.start(1) + parts[param].start() + field.index('void')
+    return start, start + len(field.strip()), spelling.rstrip()
+
+
+def sync_void_decls(root, index, symbol, unit, params, calls, sync, texts, headers, editable):
+    """Narrow only stale void pointer declarations of already typed parameters."""
+    import decl_agreement as D
+    if len(index.definitions[symbol]) != 1 or index.empty.get(symbol):
+        return 'ambiguous_declaration'
+    for field in sync.split(','):
+        if not field.isdigit() or int(field) >= len(params):
+            return 'invalid_sync_index:' + field
+        i = int(field)
+        target = Target(unit, C.qtype(params[i]))
+        if not target.key or not (target.home or '').startswith('include/'):
+            return 'sync_not_shared_record:' + field
+        if any(not assignable(target.canon, u.canon(t), null) for _, u, _, _, _, t, null in calls.get(i, [])):
+            return 'sync_caller_incompatible:' + field
+        for f in sorted(index.typed.get(symbol, ())):
+            text = texts.get(f)
+            if text is None:
+                text = (root / f).read_text()
+            entries = [e for e in D.declarations(text, {symbol}, {}) if e[2] == 'decl']
+            if not entries or any(e[4] is None or len(e[4]) != len(params) for e in entries):
+                return 'sync_unparsed:' + f
+            current = {e[4][i] for e in entries}
+            want = D.normalize_type(target.spelling, {})
+            if current == {want}:
+                continue
+            if current != {'void*'} or not editable(f):
+                return 'sync_conflict:' + f
+            new = respell_in_text(text, symbol, i, target.spelling)
+            parsed = [e for e in D.declarations(new or '', {symbol}, {}) if e[2] == 'decl']
+            if len(parsed) != len(entries) or any(e[4][i] != want for e in parsed):
+                return 'sync_incomplete:' + f
+            texts[f] = new
+            if target.home != f:
+                headers[f].add(target.home)
+    return ''
+
+
+def plan_callback(root, units, index, symbol, param, spelling, editable, replace=(), own_view=False,
+                  drop_casts=False, type_header='', slot='', sync=''):
     """Plan one indirect-dispatch parameter retype: `symbol`'s parameter `param` becomes `spelling` (the object
     body type of its object kind, tools/typing/object_kinds.py).  Callbacks have no direct callers to vote, so
     the type comes from the kind; any direct caller must already pass a compatible value.
@@ -2260,13 +2377,16 @@ def plan_callback(root, units, index, symbol, param, spelling, editable, replace
     if fn is None:
         return None, 'definition_unparsed'
     params = params_of(fn)
-    if param >= len(params):
+    if not 0 <= param < len(params):
         return None, 'no_parameter_%d' % param
     pdecl = params[param]
     tgt = Target(dunit, spelling)
-    if not tgt.canon or tgt.home is None:
+    missing = not tgt.canon or tgt.home is None
+    if missing and not type_header:
         return None, 'type_not_visible:' + spelling
-    if tgt.home.startswith('src/'):
+    if type_header and not missing and tgt.home != type_header:
+        return None, 'unexpected_type_header:' + spelling
+    if (tgt.home or '').startswith('src/'):
         if not own_view or tgt.home != dpath:
             return None, 'private_type_in_' + tgt.home
         other_decls = index.typed.get(symbol, set()) - {dpath}
@@ -2288,6 +2408,12 @@ def plan_callback(root, units, index, symbol, param, spelling, editable, replace
     per_param, arity = gather_calls(units, callers, symbol, len(params))
     if arity:
         return None, arity[0]
+    if missing:
+        if len(index.definitions[symbol]) != 1 or any(units.get(f) is None for f in callers):
+            return None, 'caller_unresolved:' + symbol
+        tgt = caller_target(per_param.get(param, []), spelling, type_header)
+        if tgt is None:
+            return None, 'caller_type_not_proven:' + spelling
     bad = [x for x in per_param.get(param, []) if not assignable(tgt.canon, decay(x[1].canon(x[5])), x[6])]
     caller_edits, dropped = collections.defaultdict(list), 0
     for x in bad:
@@ -2304,6 +2430,11 @@ def plan_callback(root, units, index, symbol, param, spelling, editable, replace
     plan = plan_retype(dunit, dpath, fn, pdecl, target_in(dunit, tgt))
     if plan.get('refused'):
         return None, 'retype:' + plan['refused']
+    if slot:
+        edit = slot_edit(dunit, dpath, fn, slot, param, tgt.spelling)
+        if edit is None:
+            return None, 'unproven_slot:' + slot
+        plan['edits'].append(edit)
     texts, touched, headers = {}, collections.defaultdict(set), collections.defaultdict(set)
     try:
         texts[dpath] = apply_text_edits(dunit.text(dpath), plan['edits'] + caller_edits.pop(dpath, []))
@@ -2316,6 +2447,10 @@ def plan_callback(root, units, index, symbol, param, spelling, editable, replace
     if getattr(dt, 'needs_header', False):
         headers[dpath].add(tgt.home)
     why = respell_all(root, index, texts, headers, [(symbol, param, tgt.spelling, tgt.home, dpath)], editable)
+    if sync and not why:
+        if any(units.get(f) is None for f in callers):
+            return None, 'caller_unresolved:' + symbol
+        why = sync_void_decls(root, index, symbol, dunit, params, per_param, sync, texts, headers, editable)
     if why:
         return None, why
     for f, hs in headers.items():
@@ -2734,7 +2869,7 @@ def own_view_trial_run(root, out, scope, exclude, min_casts, limit, jobs, max_cl
 
 # ------------------------------------------------------------------------------------------- rows (batch)
 
-ROW_FIELDS = ['id', 'function', 'file', 'param', 'type', 'replace', 'evidence']
+ROW_FIELDS = ['id', 'function', 'file', 'param', 'type', 'replace', 'evidence', 'type_header', 'slot', 'sync']
 ROW_RESULT_FIELDS = ['id', 'function', 'file', 'param', 'type', 'verdict', 'reason', 'casts_removed', 'files']
 ROW_RETRY = re.compile(r'(direct_caller_incompatible|retype:converted_to|retype:passed_as)')
 
@@ -2868,7 +3003,9 @@ class RowPlan:
         """Plan and write one row on the current disk text: ('', info) or (reason, {})."""
         plan, why = plan_callback(self.root, self.units, self.index, '%s@%s' % (row['function'], row['file']),
                                   row['param'], row['type'], self.editable,
-                                  tuple(x for x in (row.get('replace') or '').split(',') if x), drop_casts=True)
+                                  tuple(x for x in (row.get('replace') or '').split(',') if x), drop_casts=True,
+                                  type_header=row.get('type_header', ''), slot=row.get('slot', ''),
+                                  sync=row.get('sync', ''))
         if plan is None:
             return why, {}
         before = {f: (self.root / f).read_text() for f in plan['texts']}
@@ -2959,8 +3096,8 @@ def read_rows(path):
 
 
 def run_rows(root, out, rows_path, exclude, workers, max_proofs, no_proof, affected, log, passes=2,
-             prover=None):
-    """rows mode: plan every row, one proof, bisection (sig_batch.Runner); writes the proven texts."""
+             prover=None, dry_run=False):
+    """Plan rows together. Restore the preview or prove and retain the accepted texts."""
     import types
     import sig_batch as SB
     root = Path(root).resolve()
@@ -2970,6 +3107,8 @@ def run_rows(root, out, rows_path, exclude, workers, max_proofs, no_proof, affec
     batch = RowPlan(root, rows, editable, log, passes)
     log('rows: %d rows over %d functions (index %.0fs)' % (len(batch.rows), len(batch.cands), time.time() - t0))
     screen = False
+    if dry_run:
+        no_proof = True
     if prover is None and not no_proof:
         prover = SB.Prover(root, affected, types.SimpleNamespace(corpus=batch.index.corpus), batch.originals,
                            workers, log)
@@ -2978,7 +3117,12 @@ def run_rows(root, out, rows_path, exclude, workers, max_proofs, no_proof, affec
         screen = 'select' in prover.mod.prove.__code__.co_varnames
     runner = SB.Runner(root, batch, out, prover=prover, log=log, no_proof=no_proof, max_proofs=max_proofs,
                        screen=screen)
-    final, entry, _ = runner.run()
+    try:
+        final, entry, _ = runner.run()
+        written = dict(runner.written)
+    finally:
+        if dry_run:
+            runner.restore()
     results = batch.row_results.get(frozenset(final), {}) if final else {}
     out_rows = []
     for r in batch.rows:
@@ -2993,16 +3137,18 @@ def run_rows(root, out, rows_path, exclude, workers, max_proofs, no_proof, affec
                     break
         else:
             verdict, why, casts, files = 'refused', 'not_planned', 0, []
+        if dry_run and verdict == 'accepted':
+            verdict = 'planned'
         out_rows.append(dict(id=r['id'], function=r['function'], file=r['file'], param=r['param'], type=r['type'],
                              verdict=verdict, reason=why, casts_removed=casts, files=','.join(files)))
     write_tsv(out / 'rows.tsv', out_rows, ROW_RESULT_FIELDS)
-    changed = sorted(runner.written)
+    changed = sorted(written)
     (out / 'changed_files.txt').write_text(''.join(f + '\n' for f in changed))
     summ = dict(rows=len(out_rows), verdicts=dict(collections.Counter(r['verdict'] for r in out_rows)),
                 reasons=dict(collections.Counter(re.split(r'[:@]', r['reason'])[0] for r in out_rows
                                                  if r['verdict'] != 'accepted')),
                 functions=len(final), proofs=runner.proofs, backoffs=runner.backoffs, changed_files=len(changed),
-                casts_removed=sum(casts_of(f, batch.originals[f] or '') - casts_of(f, runner.written[f] or '')
+                casts_removed=sum(casts_of(f, batch.originals[f] or '') - casts_of(f, written[f] or '')
                                   for f in changed if f.endswith(('.c', '.h'))))
     (out / 'summary.json').write_text(json.dumps(summ, indent=1, sort_keys=True, default=str) + '\n')
     log('rows: %s; %d functions, %d files, casts -%d, %d proofs' % (
@@ -3033,7 +3179,9 @@ def main(argv=None):
     ap.add_argument('--no-decls', action='store_true', help='retype only; do not publish prototypes')
     ap.add_argument('--no-owner', action='store_true', help='do not add prototypes to owning folder headers')
     ap.add_argument('--passes', type=int, default=3, help='re-run refused families while a pass accepts any')
-    ap.add_argument('--apply', action='store_true', help='own-view: prove and write selected candidates')
+    write = ap.add_mutually_exclusive_group()
+    write.add_argument('--apply', action='store_true', help='own-view or rows: write selected candidates')
+    write.add_argument('--dry-run', action='store_true', help='rows: preview edits without retaining them')
     ap.add_argument('--limit', type=int, default=20, help='own-view: at most this many candidate transactions')
     ap.add_argument('--min-casts', type=int, default=3, help='own-view: minimum member casts on a parameter')
     ap.add_argument('--plan', type=Path, help='own-view: reuse a dry plan from this unchanged base')
@@ -3043,6 +3191,8 @@ def main(argv=None):
     ap.add_argument('--skip-targets', nargs='*', default=[], help='own-view --trial: target type names to hold')
     ap.add_argument('--jobs', type=int, default=2, help='own-view --trial: parallel workers over TU-disjoint files')
     args = ap.parse_args(argv)
+    if args.dry_run and args.mode != 'rows':
+        ap.error('--dry-run is for rows')
     root = args.root.resolve()
     if root != ROOT:
         raise SystemExit('run the copy of this tool inside --root (tools/proto resolves ROOT from its own path)')
@@ -3071,8 +3221,8 @@ def main(argv=None):
         if not 1 <= args.workers <= 8:
             ap.error('between 1 and 8 workers on this host')
         summ = run_rows(root, out, args.rows, args.exclude, args.workers, args.max_proofs, args.no_proof,
-                        args.affected or root / 'tools/build/affected.py', log, args.passes)
-        return 0 if summ['functions'] else 1
+                        args.affected or root / 'tools/build/affected.py', log, args.passes, dry_run=args.dry_run)
+        return 0 if args.dry_run or summ['functions'] or set(summ['reasons']) <= {'nothing_to_change'} else 1
     if args.mode == 'own-view' and args.trial:
         own_view_trial_run(root, out, args.scope, args.exclude, args.min_casts, args.limit, args.jobs,
                            args.max_closure, log, args.plan, args.skip_targets)

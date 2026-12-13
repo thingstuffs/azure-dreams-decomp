@@ -69,4 +69,16 @@ extern u8 kewne_uncached_sleep_direction_frames[];
 extern u8 kewne_uncached_spell_direction_frames[];
 extern u8 kewne_uncached_turn_direction_frames[];
 
+void func_801550A8(ActorRecord *controller, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
+
+void func_8016F078(void *, void *, void *, void *);
+void func_8015D078(void *, void *, void *, void *);
+void func_80154510(void *motion, ObjectPosition *unused, SpriteFrameState *actor, void *path_state);
+void func_801546C8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
+s32 func_80154E10(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
+s32 func_801551CC(void *, void *, void *, void *);
+void func_80157078(void *, void *, void *, void *);
+void func_80169078(void *, void *, void *, void *);
+void func_80163078(void *, void *, void *, void *);
+
 #endif

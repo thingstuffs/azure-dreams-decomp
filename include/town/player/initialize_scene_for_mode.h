@@ -62,7 +62,6 @@ extern s32 player_reset_direction_frames;
 extern u8 window_node_list_storage[];
 
 
-extern s16 town_scene_effect_flips[];
 
 
 

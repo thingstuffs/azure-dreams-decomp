@@ -21,7 +21,6 @@ void init_input_action_fallback(struct TownPlayerRecord *record, struct ObjectPo
 void init_negative_x_step_action(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_player_countdown_action(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_countdown_handler_action(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void init_four_tick_record_action(TownObjectRecord *object, s32 motion_context, void *handler_context);
 void init_four_tick_target_action(struct TownPlayerRecord *object, struct ObjectPosition *motion_context, struct SpriteFrameState *sprite);
 void init_positive_x_step_action(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_twenty_one_tick_record_action(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -30,7 +29,6 @@ void init_twenty_one_tick_target_action(struct TownPlayerRecord *record, struct 
 void init_sixty_tick_target_action(struct TownPlayerRecord *object, struct ObjectPosition *motion_context, struct SpriteFrameState *sprite);
 void init_positive_y_step_action(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_sixteen_tick_record_action(struct TownPlayerRecord *object, struct ObjectPosition *motion_context, struct SpriteFrameState *sprite);
-void init_twenty_one_tick_record_action_b(TownObjectRecord *record, void *unused, void *handler_context);
 void start_record_action_countdown(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_motion_action_callback(void *record, struct ObjectPosition *position, void *sprite);
 

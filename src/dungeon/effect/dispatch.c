@@ -1554,30 +1554,29 @@ void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height
     }
 }
 
-/* Blend toward the entity target, then dispatch the next state. */
-void blend_entity_toward_target_state(void *entity_data) {
-    DungeonOpeningCameraWork *entity = (DungeonOpeningCameraWork *)entity_data;
+/* Move the camera toward its target, then dispatch the next state. */
+void blend_entity_toward_target_state(DungeonOpeningCameraWork *camera) {
     GameView *blend = &g_game_work.view;
-    s32 state = entity->phase;
+    s32 state = camera->phase;
 
     switch (state) {
     case 0:
-        if (entity->remaining_ticks > 0) {
+        if (camera->remaining_ticks > 0) {
             s16 half_ticks;
             s16 *table = camera_pitch_presets;
-            entity->depth_offset -= entity->depth_offset >> 2;
-            blend->view_offset.parts.view_offset_z = entity->target_depth + (u16)entity->depth_offset;
-            blend->camera_rotation.parts.camera_rotation_x = (u16)blend->camera_rotation.parts.camera_rotation_x + (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) / entity->remaining_ticks;
-            blend->camera_rotation.parts.viewAngle = (u16)blend->camera_rotation.parts.viewAngle + (0 - blend->camera_rotation.parts.viewAngle) / entity->remaining_ticks;
-            blend->camera_position.camera_position_x = (u16)blend->camera_position.camera_position_x + (entity->target_position->x.w.i - blend->camera_position.camera_position_x) / entity->remaining_ticks;
-            blend->camera_position.camera_position_y = (u16)blend->camera_position.camera_position_y + (entity->target_position->y.w.i - blend->camera_position.camera_position_y) / entity->remaining_ticks;
-            half_ticks = (s16)(u16)entity->remaining_ticks / 2;
+            camera->depth_offset -= camera->depth_offset >> 2;
+            blend->view_offset.parts.view_offset_z = camera->target_depth + (u16)camera->depth_offset;
+            blend->camera_rotation.parts.camera_rotation_x = (u16)blend->camera_rotation.parts.camera_rotation_x + (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) / camera->remaining_ticks;
+            blend->camera_rotation.parts.viewAngle = (u16)blend->camera_rotation.parts.viewAngle + (0 - blend->camera_rotation.parts.viewAngle) / camera->remaining_ticks;
+            blend->camera_position.camera_position_x = (u16)blend->camera_position.camera_position_x + (camera->target_position->x.w.i - blend->camera_position.camera_position_x) / camera->remaining_ticks;
+            blend->camera_position.camera_position_y = (u16)blend->camera_position.camera_position_y + (camera->target_position->y.w.i - blend->camera_position.camera_position_y) / camera->remaining_ticks;
+            half_ticks = (s16)(u16)camera->remaining_ticks / 2;
             if (half_ticks != 0) {
-                blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (entity->target_position->z.w.i - blend->camera_position.camera_position_z) / half_ticks;
+                blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (camera->target_position->z.w.i - blend->camera_position.camera_position_z) / half_ticks;
             }
             {
-                s16 ticks_left = (u16)entity->remaining_ticks - 1;
-                entity->remaining_ticks = ticks_left;
+                s16 ticks_left = (u16)camera->remaining_ticks - 1;
+                camera->remaining_ticks = ticks_left;
                 if (ticks_left > 0) {
                     return;
                 }
@@ -1588,8 +1587,8 @@ void blend_entity_toward_target_state(void *entity_data) {
             blend->camera_rotation.parts.camera_rotation_x = (u16)table[camera_pitch_index];
         }
         blend->camera_rotation.parts.viewAngle = 0;
-        blend->view_offset.parts.view_offset_z = entity->target_depth;
-        entity->phase += 1;
+        blend->view_offset.parts.view_offset_z = camera->target_depth;
+        camera->phase += 1;
         return;
     case 1:
         select_nearby_target_and_initialize_slot(NODE_HEADER(dungeon_actor_ring_anchor), ((&view_reference_entity)), 8, camera_depth_target[0]);

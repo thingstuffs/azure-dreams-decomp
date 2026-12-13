@@ -22,7 +22,12 @@ typedef struct ItemDataSlotRecord {
 /* The 84-byte encoded slot snapshot written by build_entity_slot_snapshot: ActorRecord +0x00..+0x4B copied as 0x13
  * words, then the two items[] indices of the equipped item pointers (+0x4C, +0x4D) and the +0x54 word. */
 typedef struct S_800422DC_Self {
-    unsigned char  pad0[0x4C];
+    unsigned char  pad0[0x14];
+    unsigned int   flags14;
+    unsigned char  pad18[0x2B];
+    unsigned char  town_monster_slot;
+    unsigned char  unk_44;
+    unsigned char  pad45[7];
     unsigned char  f4C;
     unsigned char  f4D;
     unsigned char  pad4E[2];

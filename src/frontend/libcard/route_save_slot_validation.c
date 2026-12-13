@@ -8,7 +8,6 @@
 #include "main/data.h"
 #include "main.h"
 
-void func_800264D8(void *context);
 
 /* Selects a state table or handler based on the context and current status. */
 void route_save_slot_validation(CardSaveMenuBody *context) {

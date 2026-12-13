@@ -56,7 +56,7 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
 continue_update:
     flags = entity->actor.unk_A0.parts.high;
     if (!(flags & 0x10)) {
-        if (*(u8 **)&sprite->frameTable != player_tile_motion_frames) {
+        if (sprite->frameTable != player_tile_motion_frames) {
             entity->actor.unk_A0.parts.high = flags | 1;
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(

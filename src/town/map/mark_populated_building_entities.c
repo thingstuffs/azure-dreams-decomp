@@ -5,7 +5,6 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 
-extern void func_800B7B48(s16 x, s16 y, u8 entry_index);
 /* Processes populated entity entries and sets their state field to 1. */
 void mark_populated_building_entities(void)
 {

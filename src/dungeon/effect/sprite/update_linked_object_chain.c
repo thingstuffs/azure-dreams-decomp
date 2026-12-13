@@ -19,9 +19,6 @@
 #include "dungeon/effect/sprite/linked_object_chain.h"
 #include "dungeon/data.h"
 
-s32 func_8002589C(ObjectNodeHeader *, s32, s32);        /* extern */
-void func_80026548(MATRIX *dest, LinkedSpriteFrame *source);                 /* extern */
-void func_800266D0(SpriteFrameState *sprite, s16 entry_index);                  /* extern */
 #include "dungeon/effect/sprite_effect_count_data.h"
 extern s32 D_800C9034();
 

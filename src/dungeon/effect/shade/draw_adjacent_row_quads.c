@@ -11,7 +11,7 @@
 typedef struct EmptyCallArg {
 } EmptyCallArg;
 
-extern s16 particle_quad_count;
+#include "dungeon/data.h"
 
 extern u32 RotTransPers4(
     u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *,

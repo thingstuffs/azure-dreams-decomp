@@ -4,8 +4,8 @@
 #include "shared/dungeon_floor.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo.h"
+#include "dungeon/system.h"
 
-extern void spawn_initial_floor_monsters(void);
 
 /*
  * Clears the floor and update flag bits, spawns the initial floor monsters and resets the timed

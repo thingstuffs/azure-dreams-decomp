@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "shared/runtime_dispatch.h"
 #include "slus/animation_tick_data.h"
+#include "slus.h"
 
 /* The startup loop increments the word at 0x8001021c once per rendered
  * field. The first user-RAM page precedes the SLUS load at 0x8002d000. */

@@ -6,8 +6,6 @@
 #include "town/scene/record_actions.h"
 #include "town/data.h"
 
-s32 apply_stored_value_17974(void);
-
 /* Populate town records and conditionally change the first kind-11 record to kind 10. */
 TownSpawnEntry *populate_records_and_normalize_kind(void)
 {

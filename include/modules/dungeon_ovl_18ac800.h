@@ -10,7 +10,6 @@ struct ActorRecord;
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "dungeon/data.h"
 extern u8 D_80026474[];
-extern s16 particle_quad_count;
 extern u8 D_80026484[];
 extern u8 D_80026490[];
 extern void draw_textured_ellipse(void *, GpuRect *, u16, u16);

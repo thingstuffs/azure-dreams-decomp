@@ -19,7 +19,6 @@ extern CollisionBounds view_reference_bounds;
 
 
 
-extern SpriteSourceEntry bouncing_pickup_frames[6];
 
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
 void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite)

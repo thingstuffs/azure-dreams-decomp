@@ -107,4 +107,11 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
 
 s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte);
 
+void save_or_restore_random_seed(s32 save_seed);
+
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *state);
+s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp);
+void restore_actor_blind_flag(void);
+void spawn_initial_floor_monsters(void);
+
 #endif

@@ -13,7 +13,7 @@
 #define NULL 0
 #endif
 
-extern s16 particle_quad_count;
+#include "dungeon/data.h"
 
 /* Spawn quad effects at cell centers with randomized motion, then clear the pending count. */
 void spawn_randomized_quad_effects(void) {

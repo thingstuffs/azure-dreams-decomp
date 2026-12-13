@@ -6,6 +6,7 @@
 
 
 #include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object.h"
 
 /* Advances a jump through ascent and descent, clamping the landing height. */
 void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity)

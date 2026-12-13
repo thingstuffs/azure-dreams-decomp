@@ -456,4 +456,6 @@ extern SpriteSourceEntry town_burst_particle_sprite_sources[];
 struct EventToriChildBody;
 void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPosition *motion, struct SpriteFrameState *actor_id);
 
+void func_800B7B48(s16 x, s16 y, u8 entry_index);
+
 #endif

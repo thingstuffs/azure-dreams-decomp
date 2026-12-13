@@ -47,7 +47,7 @@ extern s32 effect_init_height_offset[];
 /* extern */
 /* extern */
 /* extern */
-extern s16 town_scene_effect_flips[];
+#include "town/data.h"
 extern u8 town_position_reference_state[];
 #include "engine/texture.h"
 #include "sdk/abs.h"
@@ -58,13 +58,11 @@ extern u8 D_800D0000[];
 extern void D_800A5DF8(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/resource.h"
 #include "slus.h"
-void spawn_directional_effects(ObjectPosition *, s32);
 /* extern */
 extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern u8 D_800903FC[];
-extern s32 town_movement_speed;
 
 void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *actor);
 

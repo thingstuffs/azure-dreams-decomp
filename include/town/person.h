@@ -163,6 +163,6 @@ void *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
 
 /* Functions defined in this translation unit. */
-void turn_object_after_timeout(TownObjectRecord *object, s32 unused, void *updateContext);
+void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *updateContext);
 
 #endif

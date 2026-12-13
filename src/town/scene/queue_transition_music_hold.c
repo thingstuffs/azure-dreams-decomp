@@ -8,7 +8,7 @@
 #include "town/scene.h"
 #include "slus/data.h"
 
-extern MovieListNode town_transition_music_hold_node;
+#include "town/data.h"
 
 /* Appends the transition node to town_transition_callback_list, sets scene_music_hold and queues the transition sound. */
 void queue_transition_music_hold(void) {

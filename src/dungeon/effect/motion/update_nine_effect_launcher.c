@@ -24,7 +24,7 @@ void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition
     s32 state_or_frames;
     s32 result_or_state;
     u8 transition_kind;
-    void *transition_data;
+    ActorRecord *transition_data;
     GameWork *levels;
     ovl_19a332c_81982864_S_80024064_2 *active_state;
     ActorRecord *source_data;
@@ -174,7 +174,7 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
 
 /* Loads two effect textures and creates an object with copied coordinates, fixed sprite scales, and an
    owner link. */
-void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, void *owner_body)
+void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body)
 {
     GpuRectBuffer rect;
     s32 rect_size;

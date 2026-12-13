@@ -19,8 +19,8 @@
 
 
 
-extern u8 zu_frame_set_3[];
-extern u8 zu_slot_a_sleep_direction_frames[];
+#include "dungeon/data.h"
+#include "dungeon/monster/zu_frames.h"
 
 /* Creates a Zu actor at the supplied tile and height, then initializes mode flags, status, and callbacks. */
 void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, s16 field0A_input)

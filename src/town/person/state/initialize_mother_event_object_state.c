@@ -4,6 +4,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/state.h"
 #include "town/person/actor_output_state_g00671.h"
+#include "town/person/object.h"
 
 
 // Initializes the object with mother_event_object_state_heading_entries, clears its status, and sets state 0x62.

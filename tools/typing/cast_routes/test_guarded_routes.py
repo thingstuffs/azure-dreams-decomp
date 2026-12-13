@@ -80,6 +80,184 @@ unsigned short volatile_alias(GuardVolatileAlias *p) { return *(u16 *)&p->value;
 '''
 
 
+class MemberPointerTest(unittest.TestCase):
+    def test_conversion_sites(self):
+        source = r'''
+#include "common.h"
+#include "shared/game_state.h"
+typedef void (*Callback)(void);
+typedef struct Pointers {
+    void *table;
+    u8 *bytes;
+    void * volatile changing;
+    const void *fixed;
+    Callback callback;
+} Pointers;
+extern void pass(u8 *);
+extern void uncertain();
+extern void various(int, ...);
+int equal(Pointers *p, u8 *b) { return *(u8 **)&p->table == b; }
+int reverse(Pointers *p, u8 *b) { return b != (*(u8 **)&p->table); }
+void assign(Pointers *p, u8 *b) { *(u8 **)&p->table = b; }
+u8 *give(Pointers *p) { return *(u8 **)&p->table; }
+void argument(Pointers *p) { pass(*(u8 **)&p->table); }
+void init(Pointers *p) { u8 *b = *(u8 **)&p->table; }
+void to_void(Pointers *p) { void *b = *(void **)&p->bytes; }
+void unsafe(Pointers *p) { uncertain(*(u8 **)&p->table); }
+void variadic(Pointers *p) { various(0, *(u8 **)&p->table); }
+int byte(Pointers *p) { return (*(u8 **)&p->table)[3]; }
+u8 **address(Pointers *p) { return &*(u8 **)&p->table; }
+u8 *offset(Pointers *p) { return *(u8 **)&p->table + 5; }
+int number(Pointers *p) { return *(int *)&p->table; }
+u8 *changing(Pointers *p) { return *(u8 **)&p->changing; }
+u8 *qualifiers(Pointers *p) { return *(u8 **)&p->fixed; }
+u8 *callback(Pointers *p) { return *(u8 **)&p->callback; }
+s32 *mismatch(Pointers *p) { return *(s32 **)&p->bytes; }
+u8 *consumed(Pointers *p, u8 *b) { return (*(u8 **)&p->table = b); }
+u8 *effect(Pointers *p) { return *(u8 **)&(p++)->table; }
+#define LOOKUP(p) (*(u8 **)&(p)->table)
+u8 *macro(Pointers *p) { return LOOKUP(p); }
+void resident(void) { void *v = (void *)0x80010000; }
+void cursor(int i) { void *v = (void *)0x80010000 + i; }
+'''
+        with tempfile.TemporaryDirectory(dir=G.ROOT / 'build') as td:
+            path = Path(td) / 'member.c'
+            rel = path.relative_to(G.ROOT).as_posix()
+            path.write_text(source)
+            job = (G.ROOT, rel, None, [rel])
+            routes = {'pointer_member', 'game_state'}
+            self.assertFalse([p for p in G.scan(job)['plans'] if p['route'] in routes])
+            result = G.scan((*job, dict.fromkeys(routes, True)))
+            self.assertFalse(result['error'])
+            edits = [p for p in result['plans'] if p['route'] in routes]
+            self.assertEqual({p['function'] for p in edits},
+                             {'equal', 'reverse', 'assign', 'give', 'argument', 'init', 'to_void', 'resident'})
+            rewritten = source
+            for p in sorted(edits, key=lambda p: -p['start']):
+                self.assertIn(p['new'], ('p->table', 'p->bytes', 'GAME_STATE'))
+                rewritten = rewritten[:p['start']] + p['new'] + rewritten[p['end']:]
+            G.check_debt(rel, source, rewritten, len(edits))
+            path.write_text(rewritten)
+            second = G.scan((*job, dict.fromkeys(routes, True)))
+            self.assertFalse(second['error'])
+            self.assertFalse([p for p in second['plans'] if p['route'] in routes])
+
+    def test_scoped_byte_table(self):
+        source = r'''
+#include "common.h"
+typedef struct Tables { void *frameTable; void * volatile changing; int number; } Tables;
+extern void show(Tables *, int, int);
+extern int next(void);
+void direct(Tables *p, int i) {
+    show(p, (*(u8 **)&p->frameTable)[i], 0);
+}
+void sum(Tables *p, int i) {
+    i++;
+    show(p,
+         *(*(unsigned char **)&p->frameTable + (i + 1)), 0);
+}
+void refused(Tables *p, int i) {
+    show(p, (*(u8 **)&p->frameTable)[i], next());
+    show(p, (*(u8 **)&p->frameTable)[i++], 0);
+    show(p, (*(u8 **)&p->changing)[i], 0);
+    show(p, (*(u8 **)&p->number)[i], 0);
+    show(p, (*(u16 **)&p->frameTable)[i], 0);
+    show(p, i && (*(u8 **)&p->frameTable)[i], 0);
+    show(p, (*(u8 **)&p->frameTable)[i], p->changing != 0);
+    if (i)
+        show(p, (*(u8 **)&p->frameTable)[i], 0);
+}
+'''
+        with tempfile.TemporaryDirectory(dir=G.ROOT / 'build') as td:
+            path = Path(td) / 'view.c'
+            rel = path.relative_to(G.ROOT).as_posix()
+            path.write_text(source)
+            job = (G.ROOT, rel, None, [rel], dict(byte_table=True))
+            result = G.scan(job)
+            self.assertFalse(result['error'])
+            plans = [p for p in result['plans'] if p['route'] == 'byte_table']
+            self.assertEqual([p['function'] for p in plans], ['direct', 'sum'])
+            self.assertIn('u8 *frame_table = p->frameTable;', plans[0]['new'])
+            self.assertIn('frame_table[i + 1]', plans[1]['new'])
+            rewritten = source
+            for p in reversed(plans):
+                rewritten = rewritten[:p['start']] + p['new'] + rewritten[p['end']:]
+            G.check_debt(rel, source, rewritten, 2)
+            path.write_text(rewritten)
+            result = G.scan(job)
+            self.assertFalse(result['error'])
+            self.assertFalse([p for p in result['plans'] if p['route'] == 'byte_table'])
+
+    def test_plain_only_when_upper_bits_are_dead(self):
+        source = r'''
+#include "common.h"
+typedef struct Word { s16 half; u8 byte; } Word;
+int f(Word *p, u16 offset, int extra) {
+    u16 n;
+    n = *(u16 *)&p->half;
+    n = offset + *(u16 *)&p->half;
+    n = extra + *(u16 *)&p->half;
+    if ((*(u16 *)&p->half) & 0x8000) n++;
+    if ((*(u16 *)&p->half) & 0x10000) n++;
+    if (*(s8 *)&p->byte >= 0) n++;
+    return n + *(s8 *)&p->byte;
+}
+'''
+        with tempfile.TemporaryDirectory(dir=G.ROOT / 'build') as td:
+            path = Path(td) / 'bits.c'
+            rel = path.relative_to(G.ROOT).as_posix()
+            path.write_text(source)
+            result = G.scan((G.ROOT, rel, None, [rel], dict(plain_member=True)))
+            self.assertFalse(result['error'])
+            plans = [p for p in result['plans'] if p['route'] == 'plain_member']
+            self.assertEqual([p['line'] for p in plans], [6, 7, 9])
+            self.assertEqual({p['new'] for p in plans}, {'p->half'})
+
+    def test_plain_compound_requires_small_operands_and_unused_result(self):
+        source = r'''
+#include "common.h"
+typedef struct Word { s8 byte; s32 wide; } Word;
+int f(Word *p, u16 n, int extra) {
+    (*(u8 *)&p->byte) += (u8)n;
+    (*(u8 *)&p->byte) -= n;
+    (*(u8 *)&p->byte) += extra;
+    (*(u32 *)&p->wide) += n;
+    (*(u8 *)&p->byte) /= n;
+    return (*(u8 *)&p->byte) += n;
+}
+'''
+        with tempfile.TemporaryDirectory(dir=G.ROOT / 'build') as td:
+            path = Path(td) / 'compound.c'
+            rel = path.relative_to(G.ROOT).as_posix()
+            path.write_text(source)
+            result = G.scan((G.ROOT, rel, None, [rel], dict(plain_member=True)))
+            self.assertFalse(result['error'])
+            plans = [p for p in result['plans'] if p['route'] == 'plain_member']
+            self.assertEqual([p['new'] for p in plans], ['p->byte += (u8)n', 'p->byte -= n'])
+
+    def test_select_fresh_plans(self):
+        row = dict(file='src/a.c', function='f', route='pointer_member', reason='object_pointer_equality',
+                   old='*(u8 **)&p->table', new='p->table', start=12, end=29)
+        moved = dict(row, start=45, end=62)
+        self.assertEqual(G.restrict_plans([moved], [row]), [moved])
+        self.assertFalse(G.restrict_plans([row, moved], [row]))
+        for field in ('function', 'file', 'old', 'new', 'route', 'reason'):
+            self.assertFalse(G.restrict_plans([dict(row, **{field: 'changed'})], [row]))
+
+    def test_retire_unambiguous_alternative_before_counting_duplicate_reads(self):
+        cast = dict(file='src/a.c', function='f', route='numeric_member',
+                    reason='same_width_integer_member_load', old='*(s8 *)&p->n',
+                    new='((s8)(p->n))', start=10, end=22)
+        plain = dict(cast, route='plain_member', reason='low_bits_only', new='p->n')
+        second = dict(cast, start=60, end=72)
+        third = dict(cast, start=95, end=107)
+        requested = [dict(plain, start=15, end=27), dict(second, start=65, end=77)]
+        self.assertEqual(G.restrict_plans([cast, second, plain], requested), [plain, second])
+        self.assertEqual(G.restrict_plans([second, plain, cast, third], requested), [plain])
+        self.assertFalse(G.restrict_plans([cast, second], requested))
+        self.assertFalse(G.restrict_plans([cast, second, plain, dict(plain, start=60, end=72)], requested))
+
+
 class GuardedRoutesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

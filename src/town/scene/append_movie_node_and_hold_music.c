@@ -6,7 +6,7 @@
 #include "engine/movie.h"
 #include "town/scene.h"
 
-extern MovieListNode town_movie_music_hold_node;
+#include "town/data.h"
 /* Appends the scene node to town_movie_callback_list and sets scene_music_hold. */
 void append_movie_node_and_hold_music(void)
 {

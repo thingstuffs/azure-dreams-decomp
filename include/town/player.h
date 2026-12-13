@@ -138,11 +138,11 @@ void run_action_with_idle_fallback(struct TownPlayerRecord *value, ObjectPositio
 
 void update_countdown_and_fallback(struct TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite);
 
-void dispatch_fallback_request(struct TownPlayerRecord *request, void *request_data, void *request_param, s32 check_param);
+void dispatch_fallback_request(struct TownPlayerRecord *request, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
 void invoke_object_state_callback(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void initialize_record_and_select_active_data(struct TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *sprite);
-void initialize_shared_scene_data(struct TownPlayerRecord *out_ptr, void *unused_position, struct SpriteFrameState *unused_sprite);
+void initialize_shared_scene_data(struct TownPlayerRecord *out_ptr, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
 void update_ground_countdown_unless_busy(struct TownPlayerRecord *state, ObjectPosition *object, struct SpriteFrameState *sprite);
 
@@ -159,5 +159,7 @@ extern s32 player_target_y_bases[3];
 void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state);
 
 void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, struct SpriteFrameState *sprite);
+
+void spawn_directional_effects(ObjectPosition *source, s32 effect_count);
 
 #endif

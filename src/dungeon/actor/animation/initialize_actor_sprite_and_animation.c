@@ -67,10 +67,13 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     sprite->color.word = 0x2C808080;
     sprite->flags |= 0x8000;
 
-    select_sprite_entry(sprite,
-                  (*(u8 **)&sprite->frameTable)[
-                      ((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7],
-                  0);
+    {
+        u8 *frame_table = sprite->frameTable;
+
+        select_sprite_entry(sprite,
+                      frame_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7],
+                      0);
+    }
 
     insert_node_before_primary_actor(node);
     if ((entity_data->flags14 & 0x4000) == 0) {

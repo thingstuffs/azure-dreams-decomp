@@ -1,5 +1,6 @@
 #include "slus.h"
 #include "shared/game_state.h"
+#include "dungeon/effect/screen.h"
 
 struct ObjectPosition;
 #include "shared/dungeon_actor_callbacks.h"
@@ -24,7 +25,6 @@ struct ObjectPosition;
 
 extern s32 menu_action_argument[];
 s32 check_familiar_deployment_placement(); /* extern */
-void *create_familiar_selection_marker(ActorRecord **entity_ref);
 #include "dungeon/menu_cache_linked_actor.h"
 extern M2C_UNK D_80023C58;
 extern M2C_UNK D_80088904;

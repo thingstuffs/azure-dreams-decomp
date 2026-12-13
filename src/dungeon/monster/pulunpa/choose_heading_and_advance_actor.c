@@ -264,7 +264,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     }
     {
         movement->action_flags &= 0x7FFF;
-        body->route_room = *(u8 *)&sprite->room_index;
+        body->route_room = sprite->room_index;
         movement->pending_turn_updates = movement->pending_turn_updates - 1;
         g_dungeon_status.activity_counts.parts.pending_movement_count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1;
     }

@@ -190,7 +190,6 @@ void update_scene_effect_controller(struct Controller *controller);
 void update_shaded_line_effect(struct ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *entity);
 
 /* update_sine_motion_effect.c */
-void func_800517CC(struct EffectState800517CC *effect, struct VecState800517CC *motion, SpriteFrameState *color);
 void update_sine_motion_effect(struct EffectState800517CC *effect, ObjectPosition *motion, SpriteFrameState *color);
 
 /* update_staged_motion_effect.c */

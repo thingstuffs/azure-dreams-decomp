@@ -4,6 +4,10 @@
 The census is only a candidate index. Every edit is derived from fresh MIPS
 Clang facts, source hashes and debt-matcher locations. --discover-all scans
 all cast-bearing files instead of the four census candidate categories.
+Opt in to pointer_member for direct object pointer conversions, byte_table
+for scoped byte views, plain_member for reads that only use the low bits,
+and game_state for resident object accessors. With --only-plan, match a
+prior TSV against fresh expressions before overlap selection and proof.
 Complete folder batch/native/debt proof remains mandatory after this tool.
 """
 from __future__ import annotations
@@ -41,8 +45,8 @@ def setup_root(root):
 setup_root(ROOT)
 
 ROUTES = ('redundant', 'node_body', 'numeric_member', 'qualified_argument')
-# address_member is opt-in (--route address_member): it never runs in a default plan.
-OPT_IN_ROUTES = ('address_member',)
+# These routes need an explicit --route selection.
+OPT_IN_ROUTES = ('address_member', 'pointer_member', 'byte_table', 'game_state', 'plain_member')
 ALL_ROUTES = ROUTES + OPT_IN_ROUTES
 # Overlap precedence: the address rewrite replaces a whole expression, so it wins over a prefix-cast removal.
 ROUTE_ORDER = OPT_IN_ROUTES + ROUTES
@@ -280,6 +284,170 @@ def member_expression(base_text, path, is_array):
     return (base + '->' + path) if is_array else ('&' + base + '->' + path)
 
 
+def object_pointer(t):
+    """Unqualified data pointer only. Exclude function and array declarators, even through aliases."""
+    return t.endswith('*') and not re.search(r'[()\[\]]|\b(?:const|volatile|restrict|_Atomic)\b', t)
+
+
+def pointer_member(unit, declaration, parents, node, value, text):
+    """Fold *(T **)&p->member only where the declared pointer converts in the surrounding expression."""
+    canonical = lambda expr: census.canonical(C.qtype(expr), unit.typedefs)
+    have, want = canonical(value), canonical(node)
+    if not (object_pointer(have) and object_pointer(want)):
+        return None, 'not_unqualified_object_pointers'
+    if have != want and 'void*' not in (have, want):
+        return None, 'different_typed_pointers'
+    if (A.strip_implicit(value).get('kind') != 'MemberExpr' or not A.pure(value) or
+            any(A.in_macro(n) or unit.volatile(C.qtype(n)) for n, _ in A.walk(value))):
+        return None, 'impure_qualified_or_indirect_member'
+    span = A.node_range(value, text)
+    if not span:
+        return None, 'macro_member'
+    member = text[span[0]:span[1]]
+    top, holder, dest = context(parents, node, declaration, unit)
+    kind = (holder or {}).get('kind')
+    if kind == 'BinaryOperator' and holder.get('opcode') == '=' and A.kids(holder)[0] is top:
+        # The RHS already converts to want. Only a void * field can absorb a
+        # different pointer without also changing the assignment's value type.
+        rhs = A.strip_implicit(A.kids(holder)[1])
+        if (have == 'void*' and (parents.get(id(holder)) or {}).get('kind') == 'CompoundStmt'
+                and object_pointer(canonical(rhs))):
+            return member, 'object_pointer_store'
+        return None, 'consumed_or_incompatible_store'
+    expr = node
+    while (parents.get(id(expr)) or {}).get('kind') == 'ParenExpr':
+        expr = parents[id(expr)]
+    if (parents.get(id(expr)) or {}).get('castKind') != 'LValueToRValue':
+        return None, 'address_or_mutation'
+    if kind == 'BinaryOperator' and holder.get('opcode') in ('==', '!='):
+        left, right = A.kids(holder)
+        other = right if left is top else left
+        if object_pointer(canonical(other)) and (have == 'void*' or canonical(other) in (have, 'void*')):
+            return member, 'object_pointer_equality'
+    if object_pointer(dest) and (have in (dest, 'void*') or dest == 'void*'):
+        return member, 'object_pointer_conversion'
+    return None, 'typed_use_or_unprototyped_context'
+
+
+def byte_table_view(unit, parents, node, value, text):
+    """Give a void pointer its byte view at an unconditional, standalone call argument.
+
+    The initializer must read exactly once at this statement. No other operand may
+    call, write, short circuit the read or require volatile evaluation.
+    """
+    if (census.canonical(C.qtype(value), unit.typedefs) != 'void*' or
+            C.qtype(node) not in ('u8 *', 'unsigned char *') or
+            A.strip_implicit(value).get('kind') != 'MemberExpr' or not A.pure(value)):
+        return None
+    top, holder, _ = context(parents, node, {}, unit)
+    if not holder or not A.kids(holder) or A.kids(holder)[0] is not top:
+        return None
+    if holder.get('kind') == 'BinaryOperator' and holder.get('opcode') == '+':
+        _, read, _ = context(parents, holder, {}, unit)
+        if not read or read.get('kind') != 'UnaryOperator' or read.get('opcode') != '*':
+            return None
+        index = A.kids(holder)[1]
+    elif holder.get('kind') == 'ArraySubscriptExpr':
+        read, index = holder, A.kids(holder)[1]
+    else:
+        return None
+    arg, call, _ = context(parents, read, {}, unit)
+    if not call or call.get('kind') != 'CallExpr' or arg is A.kids(call)[0]:
+        return None
+    block = parents.get(id(call))
+    if not block or block.get('kind') != 'CompoundStmt':
+        return None
+    for expr, _ in A.walk(call):
+        if A.in_macro(expr) or unit.volatile(C.qtype(expr)):
+            return None
+        kind = expr.get('kind')
+        if expr is call or kind in A.PURE_KINDS or kind == 'CStyleCastExpr':
+            continue
+        if kind == 'UnaryOperator' and expr.get('opcode') in ('*', '&', '+', '-', '!', '~'):
+            continue
+        if kind == 'BinaryOperator' and expr.get('opcode') in ('+', '-', '*', '/', '%', '<<', '>>', '&', '^', '|'):
+            continue
+        return None
+    spans = [A.node_range(n, text) for n in (call, read, value, A.strip_parens(index))]
+    if not all(spans):
+        return None
+    (a, b), (i, j), (v, w), (x, y) = spans
+    indent = text[text.rfind('\n', 0, a) + 1:a]
+    if (indent.strip() or text[b:b+1] != ';' or re.search(r'/[*/]|#|\\', text[a:b]) or
+            not (a <= i <= v < w <= x < y <= j <= b)):
+        return None
+    member = text[v:w]
+    name = re.sub(r'(?<!^)(?=[A-Z])', '_', A.strip_implicit(value)['name']).lower()
+    if not SIMPLE_PATH.fullmatch(member) or not re.fullmatch(r'[a-z]\w*', name):
+        return None
+    # A block confines the view to this one call. Reject any shadowing,
+    # including identifiers inside the initializer or the subscript.
+    if '_' not in name or re.search(r'\b' + name + r'\b', text):
+        name += '_bytes'
+    if re.search(r'\b' + name + r'\b', text):
+        return None
+    init = C.qtype(node) + name + ' = ' + member + ';'
+    updated = text[a:i] + name + '[' + text[x:y] + ']' + text[j:b+1]
+    if A.kids(block)[0] is call:
+        replacement = init + '\n\n' + indent + updated
+    else:
+        updated = updated.replace('\n', '\n    ')
+        replacement = '{\n' + indent + '    ' + init + '\n\n' + indent + '    ' + updated + '\n' + indent + '}'
+    return (a, b+1), replacement
+
+
+SMALL_INTEGERS = {'char', 'signed char', 'unsigned char', 'short', 'unsigned short'}
+
+
+def low_bits_only(unit, parents, node):
+    """Same-width signedness does not affect a narrowing store or a masked truth test.
+
+    Small integer sums fit in the promoted int. The target compiler truncates
+    a conversion back to either signedness, still subject to object proof.
+    """
+    width = unit.size(C.qtype(node))
+    top, parent, _ = context(parents, node, {}, unit)
+    if not parent or parent.get('kind') != 'BinaryOperator':
+        return False
+    left, right = A.kids(parent)
+    other = A.strip_implicit(right if top is left else left)
+    if parent['opcode'] == '&':
+        condition, statement, _ = context(parents, parent, {}, unit)
+        return (other.get('kind') == 'IntegerLiteral' and int(other['value'], 0) < 1 << (8 * width)
+                and statement and statement.get('kind') == 'IfStmt' and A.kids(statement)[0] is condition)
+    if parent['opcode'] in ('+', '-') and width < 4 and unit.canon(C.qtype(other)) in SMALL_INTEGERS:
+        top, parent, _ = context(parents, parent, {}, unit)
+    if not parent or parent.get('kind') != 'BinaryOperator' or parent.get('opcode') != '=':
+        return False
+    target, rhs = A.kids(parent)
+    return (rhs is top and unit.canon(C.qtype(target)) in SMALL_INTEGERS and
+            unit.size(C.qtype(target)) <= width and not unit.volatile(C.qtype(target)))
+
+
+def restrict_plans(plans, requested):
+    """Intersect fresh candidates with prior spellings. Never use old offsets to edit changed source."""
+    def key(row):
+        return tuple(row[k] for k in ('file', 'function', 'route', 'reason', 'old', 'new'))
+
+    # A plain read and a value cast can be alternatives for the same
+    # freshly parsed expression. Count a lower-priority spelling only at
+    # spans not already matched by an unambiguous higher-priority one.
+    limits = Counter(map(key, requested))
+    groups = defaultdict(list)
+    for p in plans:
+        if key(p) in limits:
+            groups[p['route']].append(p)
+    selected, taken = [], set()
+    for route in ROUTE_ORDER:
+        available = [p for p in groups[route] if (p['file'], p['start'], p['end']) not in taken]
+        counts = Counter(map(key, available))
+        for p in available:
+            if counts[key(p)] <= limits[key(p)]:
+                selected.append(p)
+                taken.add((p['file'], p['start'], p['end']))
+    return selected
+
+
 def scan(job):
     root, tu, recipe, files = job[:4]
     options = job[4] if len(job) > 4 else {}
@@ -294,6 +462,14 @@ def scan(job):
     declarations=list(unit.functions(accepted_files))
     declarations.extend((d.get('_f') or tu,d) for d in unit.tree.get('inner',[]) if
                         d.get('kind')=='VarDecl' and (d.get('_f') or tu) in accepted_files)
+    fixed = defaultdict(list)
+    if options.get('game_state'):
+        import fixed_address_retire as FA
+        for file in {f for f, _ in declarations}:
+            for site in FA.census_unit(unit, file, None, {}, {}):
+                if site.cls == 'inside_record' and site.name == 'GAME_STATE' and site.edit:
+                    fixed[file, site.func].append(site)
+
     for file, declaration in declarations:
         text = unit.text(file)
         if file not in lexical_cache:
@@ -306,8 +482,8 @@ def scan(job):
             span = A.node_range(node, text)
             result['holds'].append(dict(file=file, route=route, line=text.count('\n', 0, span[0])+1 if span else '', reason=reason))
 
-        def emit(route, node, replacement, reason, prefix=False):
-            span = A.node_range(node, text)
+        def emit(route, node, replacement, reason, prefix=False, span=None):
+            span = span or A.node_range(node, text)
             if not span:
                 hold(route, node, 'macro_or_missing_source_range')
                 return
@@ -320,7 +496,7 @@ def scan(job):
                 covered = [lexical[a]]
             if not covered:
                 return
-            if '\n' in text[a:b] or '\n' in replacement:
+            if route != 'byte_table' and ('\n' in text[a:b] or '\n' in replacement):
                 hold(route, node, 'multiline_expression')
                 return
             # Some node access rewrites retain the final typed pointer cast.
@@ -388,6 +564,10 @@ def scan(job):
             if reason == 'member_address_cast_kept':
                 replacement = '(' + C.qtype(top) + ')' + replacement
             emit('address_member', top, replacement, reason)
+
+        for site in fixed.get((file, declaration.get('name')), []):
+            a, b, replacement = site.edit
+            emit('game_state', site.cast, replacement, 'resident_object', span=(a, b))
 
         for node, parent in A.walk(declaration):
             kind = node.get('kind')
@@ -473,6 +653,16 @@ def scan(job):
             if addr.get('kind') != 'UnaryOperator' or addr.get('opcode') != '&':
                 continue
             value = A.kids(addr)[0]
+            if options.get('byte_table'):
+                view = byte_table_view(unit, parents, node, value, text)
+                if view:
+                    emit('byte_table', node, view[1], 'scoped_byte_table_argument', span=view[0])
+            if options.get('pointer_member'):
+                replacement, reason = pointer_member(unit, declaration, parents, node, value, text)
+                if replacement:
+                    emit('pointer_member', node, replacement, reason)
+                else:
+                    hold('pointer_member', node, reason)
             want, have = C.qtype(node), C.qtype(value)
             scalars = {'char','signed char','unsigned char','short','unsigned short','int','unsigned int'}
             if unit.canon(want) not in scalars or unit.canon(have) not in scalars or unit.size(want) != unit.size(have):
@@ -515,6 +705,13 @@ def scan(job):
                     hold('numeric_member', node, 'unsupported_compound_operator')
                     continue
                 member = text[vspan[0]:vspan[1]]
+                # Both operands promote to int without overflow. The standalone
+                # update consumes only the low bits of the sum or difference.
+                if (options.get('plain_member') and not union_member and operator in ('+=', '-=') and
+                        unit.canon(have) in SMALL_INTEGERS and
+                        unit.canon(C.qtype(A.strip_implicit(rhs))) in SMALL_INTEGERS):
+                    emit('plain_member', holder, member+' '+operator+' '+text[slice(*rspan)],
+                         'low_bits_compound_statement')
                 replacement = member+' = ('+want+')(('+want+')('+member+') '+operator[:-1]+' ('+text[rspan[0]:rspan[1]]+'))'
                 if union_member:
                     replacement = union_member+' '+operator+' ('+text[rspan[0]:rspan[1]]+')'
@@ -537,6 +734,8 @@ def scan(job):
                 if holder and holder.get('kind') == 'UnaryOperator' and holder.get('opcode') in ('++','--','&'):
                     hold('numeric_member', node, 'mutating_or_address_context')
                     continue
+                if options.get('plain_member') and not union_member and low_bits_only(unit, parents, node):
+                    emit('plain_member', node, text[vspan[0]:vspan[1]], 'low_bits_only')
                 # C's same-width unsigned conversion preserves bits. A conversion
                 # back to signed is implementation-defined; production proof gates it.
                 replacement = union_member or '(('+want+')('+text[vspan[0]:vspan[1]]+'))'
@@ -585,7 +784,10 @@ def main():
                     help='address_member: when the member type differs from the site type keep one outer cast '
                          '(accepted only when casts still drop)')
     ap.add_argument('--reason', action='append', help='restrict to exact guard reasons for isolated trials')
-    ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--only-plan', type=Path, help='limit fresh discovery to files and exact rewrites in a plan TSV')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true', help='only write a plan (default)')
+    mode.add_argument('--apply', action='store_true')
     args = ap.parse_args()
     setup_root(args.root)
     folder = Path(args.folder)
@@ -595,13 +797,28 @@ def main():
     parse_exclusions(args.exclude_member)
     options = dict(address_member='address_member' in (args.route or ()), exclude_member=args.exclude_member,
                    keep_cast=args.keep_cast)
+    for route in ('pointer_member', 'byte_table', 'game_state', 'plain_member'):
+        options[route] = route in (args.route or ())
     if (args.exclude_member or args.keep_cast) and not options['address_member']:
         ap.error('--exclude-member and --keep-cast need --route address_member')
     out = args.out.resolve()
     assert out.is_relative_to(ROOT) and not out.is_relative_to(HERE)
     out.mkdir(parents=True,exist_ok=True)
     (out/'.ignore').write_text('*\n')
-    if args.census:
+    requested = None
+    if args.only_plan:
+        if args.file or args.census:
+            ap.error('--only-plan supplies its own files')
+        with args.only_plan.open(newline='') as stream:
+            requested = list(csv.DictReader(stream, delimiter='\t'))
+        files = sorted({r['file'] for r in requested})
+        for file in files:
+            if not file.startswith(args.folder + '/') or not (ROOT / file).resolve().is_relative_to((ROOT / folder).resolve()):
+                ap.error('file outside folder: ' + file)
+        files = [f for f in files if (ROOT / f).is_file()]
+    elif args.file:
+        files = []
+    elif args.census:
         with gzip.open(args.census, 'rt') as input_file:
             rows = [r for r in csv.DictReader(input_file, delimiter='\t') if r['file'].startswith(args.folder+'/')]
         files = sorted({r['file'] for r in rows if args.discover_all or r['category'] in CATEGORIES})
@@ -631,8 +848,11 @@ def main():
             continue
         key = (p['file'],p['start'],p['end'],p['new'],p['route'])
         unique.setdefault(key,p)
+    candidates = list(unique.values())
+    if requested is not None:
+        candidates = restrict_plans(candidates, requested)
     selected = defaultdict(list)
-    for p in sorted(unique.values(),key=lambda p:(ROUTE_ORDER.index(p['route']),p['file'],p['start'],-p['end'])):
+    for p in sorted(candidates,key=lambda p:(ROUTE_ORDER.index(p['route']),p['file'],p['start'],-p['end'])):
         if any(p['start'] < q['end'] and q['start'] < p['end'] for q in selected[p['file']]):
             holds.append(dict(file=p['file'],route=p['route'],line=p['line'],reason='overlap_with_earlier_route'))
             continue

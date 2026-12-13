@@ -30,10 +30,7 @@ extern void begin_tyrant_defeat(ActorRecord *, ObjectPosition *, SpriteFrameStat
 
 extern s32 tyrant_action_resume_address;
 extern u8 tyrant_direction_frames[];
-extern u8 tyrant_hurt_direction_frames[];
-extern u8 tyrant_spell_direction_frames[];
-extern u8 tyrant_dormant_direction_frames[];
-extern u8 tyrant_sleep_direction_frames[];
+#include "dungeon/monster/tyrant_frames.h"
 
 
 /* Updates a dungeon actor's behavior, facing, and animation from its current state. */

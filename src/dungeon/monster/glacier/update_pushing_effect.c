@@ -109,12 +109,12 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                 if (collision_flags & 0x8400) {
                     effect->unk_26 = 1;
                 }
-                (*(u8 *)&effect->tile_x) += (u8)glacier_direction_offsets[effect->direction].x;
+                effect->tile_x += (u8)glacier_direction_offsets[effect->direction].x;
                 collision_coord = effect->direction << 2;
                 collision_coord += (s32)glacier_direction_offsets;
                 next_tile = ((u8)effect->tile_y);
                 next_tile += ((S_func_810332A4_8 *)collision_coord)->unk_02;
-                (*(u8 *)&effect->tile_y) = next_tile;
+                effect->tile_y = next_tile;
                 step_x = effect->tile_x;
                 pos_y = effect->tile_y << 6;
                 step_x <<= 6;
@@ -150,8 +150,8 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                     }
                 }
                 if (effect->unk_26 == 1) {
-                    (*(s16 *)&effect->phase) = 10;
-                    (*(s16 *)&effect->timer) = 0;
+                    effect->phase = 10;
+                    effect->timer = 0;
                     motion->velocity_y.v = 0;
                     motion->velocity_x.v = 0;
                     object = effect->secondary;
@@ -247,8 +247,8 @@ void update_pushing_effect(GlacierPushEffectBody *effect, ObjectPosition *motion
                         cycle_map_cell_flags(display->tile_x, display->tile_y,
                                       (object_data->flags1C & 0x2000) ? 0x300 : 0x3000);
                         refresh_actor_proximity_state(object_data);
-                        (*(s16 *)&effect->phase) = 10;
-                        (*(s16 *)&effect->timer) = 0;
+                        effect->phase = 10;
+                        effect->timer = 0;
                         motion->velocity_y.v = 0;
                         motion->velocity_x.v = 0;
                         apply_attack_power_and_element_effects(object_data, 7, owner->level, 10,

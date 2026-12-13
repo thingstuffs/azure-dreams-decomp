@@ -19,6 +19,9 @@
 #include "slus/item_menu_primary_page_data.h"
 #include "slus/sort_rank_81540.h"
 #include "town/shop/item.h"
+#include "town/shop/position.h"
+#include "engine/graphics.h"
+
 
 static const u8 cached_item_marker_parts[4] = {36, 37};
 

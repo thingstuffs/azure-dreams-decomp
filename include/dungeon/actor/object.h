@@ -34,4 +34,6 @@ extern s32 long_countdown_heading_entries[];
 extern s32 D_80026E3C;
 extern s32 D_80027164;
 
+void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source);
+
 #endif

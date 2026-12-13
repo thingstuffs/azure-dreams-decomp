@@ -5,6 +5,7 @@
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
 #include "town/system.h"
+#include "town/person/object.h"
 
 
 /*

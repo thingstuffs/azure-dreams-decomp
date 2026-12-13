@@ -2,9 +2,9 @@
 #define INCLUDE_TOWN_SCENE_RECORD_QUERIES_H
 
 #include "common.h"
+#include "town/scene/history.h"
 
 s32 test_town_counter_threshold(void);
-s32 test_town_counter_threshold_b(void);
 
 s32 get_current_nested_record_value(void);
 s32 func_8001A220(void);
@@ -43,6 +43,7 @@ extern u8 D_8001ED0E[];
 extern u8 town_map_state_dependent_response_entries[];
 extern u8 D_80019AB6[];
 extern u8 D_80019DBC[];
+extern Lookup grandpa_house_event_cell_group_slots[];
 extern u8 grandpa_house_three_override_response_entries[];
 extern s32 grandpa_house_two_override_response_entries;
 extern u8 main_assert_format[16];

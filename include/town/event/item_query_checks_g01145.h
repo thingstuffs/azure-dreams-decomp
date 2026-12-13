@@ -18,11 +18,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_800A9C18_0 {
-    u8 pad_00[0x35C4];
-    u8 unk_35C4;
-} S_800A9C18_0;
-
 /* Singly-linked list node headed by D_80081498 (shared shape with
    func_80040418/remove_marked_active_nodes/find_active_list_node/flag_nodes_with_callback_for_removal): next ptr @0x0,
    a 32-bit id/value field @0x10, and a 16-bit flags field @0x1E. */

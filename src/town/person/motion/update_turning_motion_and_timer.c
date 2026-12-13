@@ -11,7 +11,7 @@
 
 
 /* Updates turning motion, applies a position adjustment, and checks the timer. */
-void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *position, void *update_param, s32 check_param) {
+void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *update_param, s32 check_param) {
     CollisionOverlap *adjustment;
     s32 axis;
     u16 angle;

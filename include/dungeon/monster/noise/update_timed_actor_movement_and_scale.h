@@ -23,7 +23,6 @@
 struct SpriteFrameState;
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
 extern u8 noise_hop_direction_frames[];
 extern u8 noise_landing_direction_frames[];
 void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

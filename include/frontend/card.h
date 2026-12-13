@@ -560,7 +560,6 @@ void init_menu_entry_pointers(struct CardDevDialogDisplay *state, s32 entry_coun
 ColorCommand *init_menu_row_entry(CardDevDialogDisplay *context, ColorCommand *entry, s32 row_index);
 
 /* mark_node_for_removal.c */
-void func_80089A14(unsigned short *data);
 void mark_node_for_removal(unsigned short *data);
 
 /* no_op_card_hook.c */

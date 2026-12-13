@@ -3,7 +3,7 @@
 #include "engine/node.h"
 #include "town/person/object.h"
 
-void register_object_and_apply_setup(TownObjectRecord *object, void *update_context, void *setup_context)
+void register_object_and_apply_setup(TownObjectRecord *object, ObjectPosition *update_context, void *setup_context)
 {
     register_node_if_unregistered(object, project_sprite_chain);
     object_index_slots[object->slot].motion_id = 0;

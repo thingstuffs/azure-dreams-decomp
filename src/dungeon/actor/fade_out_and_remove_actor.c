@@ -11,9 +11,9 @@ extern void unlink_entity_node(void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Fades the actor to black, then triggers an effect and marks it for removal. */
-void fade_out_and_remove_actor(void *actor_data_arg, s32 unused, SpriteFrameState *visual, void *current_actor)
+void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
 {
-    ActorRecord *actor_data = (ActorRecord *)actor_data_arg;
+    ActorRecord *actor_data = actor_data_arg;
     s32 actor_status;
     s32 actor_flags;
     s32 effect_size;
@@ -25,7 +25,7 @@ void fade_out_and_remove_actor(void *actor_data_arg, s32 unused, SpriteFrameStat
     ObjectNodeHeader *draw_node;
 
     state = actor_data->action_phase;
-    actor = (ActorRecord *)current_actor;
+    actor = current_actor;
     switch (state) {
     case 0:
         draw_node = NODE_HEADER(actor_data);

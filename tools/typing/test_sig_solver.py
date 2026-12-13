@@ -948,5 +948,80 @@ class StaticUnifiedDropTests(unittest.TestCase):
         rows, out = self.run_floors([self.hold()], drop_unified=True, replace_reviewed={'pick'})
         self.assertNotIn('pick', rows)
 
+class AlignParameters(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for directory in ('src', 'include', 'ledger'):
+            (self.root / directory).mkdir()
+        proto = 'int visit(struct Entry *record, struct Entry *other)'
+        (self.root / 'src/main.c').write_text('struct Entry;\n' + proto + ' { return 0; }\n')
+        self.header = self.root / 'include/local.h'
+        self.original = 'extern int visit(void *a, void *b);\n'
+        self.header.write_text(self.original)
+        key = (('s32', 0, 'int'), [('struct Entry', 1, 'ptr')] * 2, False)
+        self.decision = dict(name='visit', status='unified', choice='D',
+                             definition=dict(path='src/main.c', proto=proto, key=key))
+
+    def check(self, apply=True):
+        return V.align_parameters(self.root, [self.decision], apply)[0]['reason']
+
+    def test_preview_apply_and_repeat(self):
+        self.assertEqual(self.check(False), '')
+        self.assertEqual(self.header.read_text(), self.original)
+        self.assertEqual(self.check(), '')
+        self.assertEqual(self.header.read_text(), 'struct Entry;\nextern int visit(struct Entry *a, struct Entry *b);\n')
+        self.assertEqual(self.check(), 'already_agrees')
+
+    def test_repeat_after_another_parameter_is_consistently_retyped(self):
+        self.assertEqual(self.check(), '')
+        source = self.root / 'src/main.c'
+        source.write_text(source.read_text().replace('struct Entry *other', 'int other'))
+        self.assertEqual(self.check(), 'definition_changed')
+        changed = self.header.read_text().replace('struct Entry *b', 'int b')
+        self.header.write_text(changed)
+        self.assertEqual(self.check(), 'already_agrees')
+        self.assertEqual(self.header.read_text(), changed)
+
+    def test_changed_definition_or_reviewed_floor_is_held(self):
+        (self.root / V.FLOORS).write_text('{"name":"visit"}\n')
+        self.assertEqual(self.check(), 'recorded_floor')
+        (self.root / V.FLOORS).unlink()
+        (self.root / 'src/main.c').write_text('int visit(int a, int b) { return a; }\n')
+        self.assertEqual(self.check(), 'definition_changed')
+        self.assertEqual(self.header.read_text(), self.original)
+
+    def test_only_identical_repeated_prototypes_are_edited_together(self):
+        self.header.write_text(self.original + self.original.replace('void *a', 'struct Entry *a'))
+        self.assertIn('ambiguous_site', self.check())
+        self.header.write_text(self.original * 2)
+        self.assertEqual(self.check(), '')
+        self.assertEqual(self.header.read_text().count('struct Entry *a'), 2)
+        self.assertEqual(self.header.read_text().count('struct Entry;'), 1)
+
+    def test_opaque_definition_preserves_typed_declaration(self):
+        proto = 'int visit(void *record, void *other)'
+        (self.root / 'src/main.c').write_text(proto + ' { return 0; }\n')
+        self.decision['definition'].update(
+            proto=proto, key=(('s32', 0, 'int'), [('void', 1, 'ptr')] * 2, False))
+        typed = 'extern int visit(unsigned char *record, void *other);\n'
+        self.header.write_text(typed)
+        self.assertIn('pointer_kind', self.check())
+        self.assertEqual(self.header.read_text(), typed)
+
+    def test_refusal_at_one_site_preserves_the_whole_set(self):
+        other = self.root / 'src/other.c'
+        for arg in ('int', 'struct Other *'):
+            other.write_text('extern int visit(%s, void *);\n' % arg)
+            self.assertIn('pointer_kind', self.check())
+            self.assertEqual(self.header.read_text(), self.original)
+        other.write_text('void caller(void) { extern int visit(void *, void *); }\n')
+        self.assertIn('ambiguous_site', self.check())
+        self.assertEqual(self.header.read_text(), self.original)
+        self.decision['status'] = 'refused'
+        self.assertEqual(self.check(), 'no_definition_consensus')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -442,7 +442,6 @@ s32 get_item_sprite_source(void *item_data)
 
 
 extern s32 find_first_empty_floor_item_slot(void);
-extern ObjectNodeHeader * create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
 s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data) {

@@ -19,6 +19,7 @@
 #include "shared/audio_commands.h"
 #include "shared/game_work.h"
 #include "slus.h"
+#include "engine/graphics.h"
 
 /* Call the action for the selected row and return its completion result. */
 CachedPagedActionResult dispatch_paged_menu_action(CachedPagedMenu *menu)

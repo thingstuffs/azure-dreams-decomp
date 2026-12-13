@@ -6,8 +6,6 @@
 #include "town/data.h"
 
 extern void func_800B3558(void *ptr);
-extern void func_800B2F88(void *ptr);
-extern void func_800B331C(void *ptr);
 extern void arrange_ten_objects_in_columns(void *objects);
 
 /* Initialize slot data pointers and offsets, then set up the object. */

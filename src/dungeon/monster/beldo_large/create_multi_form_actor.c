@@ -10,9 +10,9 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
+#include "dungeon/effect/sprite.h"
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-extern s32 clear_center_tile_flags_when_enabled(void);
 
 extern M2C_UNK beldo_initial_direction_frames;
 

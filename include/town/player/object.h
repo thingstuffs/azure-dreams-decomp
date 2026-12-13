@@ -86,7 +86,7 @@ void D_80098104(struct TownPlayerRecord *state, ObjectPosition *context, s32 mod
 /* update_object_and_countdown.c */
 
 /* update_airborne_object_with_land_effects.c */
-void update_airborne_object_with_land_effects(struct TownPlayerRecord *context, ObjectPosition *object, void *update_arg);
+void update_airborne_object_with_land_effects(struct TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *update_arg);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/sprite_frame_state.h"

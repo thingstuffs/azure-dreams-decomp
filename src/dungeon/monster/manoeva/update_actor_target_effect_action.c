@@ -26,7 +26,7 @@ typedef struct S_80173D78_5 {
     u32 unk_10;
 } S_80173D78_5;   /* base in update_actor_target_effect_action */
 
-extern u8 manoeva_transform_refused_lead_text[];
+#include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
 
 void unlink_entity_node();

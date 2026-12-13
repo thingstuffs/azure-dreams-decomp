@@ -36,7 +36,6 @@ extern void func_800243C0(void *, void *);
 #include "dungeon/system.h"
 
 extern s16 get_surface_height_at_record(void *);
-extern void func_80025508(void *, void *);
 
 /* Advances the object effect through placement, animation, and cleanup states. */
 void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition *position_out)

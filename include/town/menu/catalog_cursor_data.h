@@ -13,4 +13,6 @@ extern u16 catalog_cursor_rows[];
 extern u8 catalog_number_marker[];
 extern void *catalog_normal_digits[];
 
+extern s8 catalog_cursor_commands[];
+
 #endif

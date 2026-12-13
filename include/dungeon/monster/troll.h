@@ -65,4 +65,6 @@ extern u8 D_80175DE4[8];
 extern u8 D_80175DF4[];
 extern u8 D_80175DFC[];
 
+void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state);
+
 #endif

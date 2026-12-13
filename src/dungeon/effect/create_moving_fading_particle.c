@@ -10,7 +10,6 @@
 #include "dungeon/effect/shade.h"
 
 
-extern s16 particle_quad_count;
 
 
 

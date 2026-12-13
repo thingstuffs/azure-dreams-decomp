@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "town/scene/position_entries.h"
+#include "town/scene/object.h"
 
 struct TownObjectSet;
 
@@ -22,7 +23,7 @@ void forward_to_process_checked_entry(struct TownObjectSet *context, s32 entry_i
 s32 process_entry_if_sbs22_pad29(struct TownObjectSet *context, s32 entryIndex);
 void *dispatch_entry_by_799_flag(void);
 s32 pass_or_process_entry(struct TownObjectSet *context, s32 entry_index);
-s32 mark_entry_and_process_if_sbs22_pad28(void *primaryInput, s32 secondaryInput);
+s32 mark_entry_and_process_if_sbs22_pad28(TownObjectSet *primaryInput, s32 secondaryInput);
 s32 snap_player_beside_actor(void);
 void select_handler_by_state_code_0x798(s32 slotIndex);
 s32 record_checked_entry_result(struct TownObjectSet *check_input_1, s32 check_input_2);
@@ -37,7 +38,6 @@ u8 *get_shared_scene_result(void);
 void *lookup_scene_entry_with_kind_overrides(struct TownObjectSet *key, s32 unused, s32 kind);
 s32 apply_scene_entry_values(struct TownObjectSet *entry, s32 entry_index);
 void apply_scene_record_value(struct TownObjectSet *context, s32 unused, s32 lookup_key);
-s32 lookup_entry_and_apply_record_code(void *table, void *context, s32 lookup_key);
 void dispatch_scene_entry_table(void);
 void forward_scene_entry_index_a(struct TownObjectSet *object, s32 entry_index);
 void forward_scene_entry_index_b(struct TownObjectSet *object, s32 entry_index);

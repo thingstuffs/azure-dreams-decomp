@@ -1,3 +1,4 @@
+#include "dungeon/effect/particle.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
@@ -12,9 +13,8 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, void *, void *) = run_fading_sprite_sequence;
+void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition *, void *) = run_fading_sprite_sequence;
 
-#include "dungeon/effect/particle.h"
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/gpu_packets.h"
@@ -677,7 +677,7 @@ extern SpritePartTexture visible_quad_payload_template;
 extern s32 rand(void);
 
 /* Advance the effect sequence, spawning sprites and particles along its sampled path. */
-void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, void *context_arg)
+void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition *owner, void *context_arg)
 {
     ObjectPosition *position;
     FadingSequenceChildBody *effect_data_m;

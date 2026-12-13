@@ -10,7 +10,6 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node/registration.h"
 
-extern void expand_fade(void *effect, void *position, void *sprite);
 typedef struct Row_819A1654_Blob12 {
     u8 pad_00[12];
 } __attribute__((packed)) Row_819A1654_Blob12;

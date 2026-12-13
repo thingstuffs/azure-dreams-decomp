@@ -160,15 +160,12 @@ u8 *get_group_record_table_entry(s32 group_id, void *record) {
 /* Increments the query group's count byte (0x800135C4 + group * 4) and caps it at three. */
 void increment_query_group_count_capped_at_three(s32 entry_index) {
     u8 count;
-    S_800A9C18_0 *entry;
-    void *table_base;
+    GameState *state = GAME_STATE;
 
-    table_base = (void *) 0x80010000;
-    entry = (entry_index * 4) + table_base;
-    count = entry->unk_35C4 + 1;
-    entry->unk_35C4 = count;
+    count = state->unk_35C4[entry_index][0] + 1;
+    state->unk_35C4[entry_index][0] = count;
     if ((u32) (count & 0xFF) >= 4U) {
-        entry->unk_35C4 = 3U;
+        state->unk_35C4[entry_index][0] = 3U;
     }
 }
 

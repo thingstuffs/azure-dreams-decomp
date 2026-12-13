@@ -25,7 +25,6 @@ typedef struct ActorSprite ActorSprite;
 
 
 void update_killer_motion_and_facing_slot_c(void *entity, R03_80170A28_S_80170A28_2 *motion, void *part);
-void update_the_entity_action_facing_direction_animation_dungeon_state(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 extern M2C_UNK killer_slot_c_direction_frames;
 extern M2C_UNK killer_slot_c_sleep_direction_frames;
 

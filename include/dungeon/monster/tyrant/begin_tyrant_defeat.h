@@ -12,6 +12,6 @@ extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"
 extern u8 tyrant_defeat_suffix_text[];
-extern u8 tyrant_frame_set_1[];
+#include "dungeon/data.h"
 void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFrameState *part_b_in, ActorRecord *actor);
 #endif

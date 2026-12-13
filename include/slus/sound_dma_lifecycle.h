@@ -62,11 +62,8 @@ extern s32 spu_dma_block_count;
 extern s32 *spu_dma_priority_register;
 extern s32 spu_transfer_uses_fifo;
 extern s32 D_80079978;
-extern s32 spu_address_alignment_enabled;
+#include "slus/data.h"
 #include "engine/audio/spu/sound_range_records.h"
-extern s32 spu_address_alignment;
-extern s32 spu_address_alignment_mask;
-extern s32 spu_transfer_complete;
 extern volatile s32 D_80079994;
 extern u16 spu_cold_start_sample[8];
 extern u16 spu_keyon_shadow[10];

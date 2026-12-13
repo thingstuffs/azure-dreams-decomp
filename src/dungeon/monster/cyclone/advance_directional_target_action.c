@@ -9,7 +9,6 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-extern void show_entity_message(s32, ActorRecord *);
 struct SpriteFrameState;
 
 /* Advances a timed actor state sequence and updates its sprite direction. */

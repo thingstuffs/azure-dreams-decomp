@@ -9,6 +9,7 @@
 #include "shared/game_work.h"
 #include "slus/menu_count_template.h"
 #include "slus.h"
+#include "engine/graphics.h"
 
 /* Restore the base positions and colors for the two command rows. */
 void style_selection_rows(CachedSelectionPanel *panel)

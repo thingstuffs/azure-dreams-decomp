@@ -25,7 +25,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
-extern void func_80163078(void *, void *, void *, void *);
 
 
 /* Updates actor animation, dispatches its action state, and adjusts facing toward the player. */

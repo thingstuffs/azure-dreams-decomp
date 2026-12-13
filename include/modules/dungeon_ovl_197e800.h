@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_197E800_H
 #define DUNGEON_OVL_197E800_H
+#include "slus/display_commands.h"
+#include "dungeon/effect/particle/terrain_tile_quad.h"
 struct SpriteFrameState;
 #include "common.h"
 #include "dungeon/effect/screen.h"
@@ -374,7 +376,7 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
 void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
-void project_height_grid_object_quad(void *unused, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
+void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
 struct TexturedCommand;
 s32 draw_seven_by_seven_tile_grid(struct TexturedCommand *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
@@ -387,7 +389,7 @@ void restore_saved_map_tile_region(void);
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
 void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode);
 void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s32 draw_depth);
-void update_rotating_fading_tile_quad(void *quad, ObjectPosition *motion, SpriteFrameState *effect);
+void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *effect);
 s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin);
 void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color);

@@ -4,8 +4,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
+#include "town/person/object.h"
 
-extern void run_record_countdown_follow_up(void *, s32, s32);
 
 /*
  * Initializes entries from countdown_follow_up_heading_entries, clears the indexed object slot, and installs

@@ -502,4 +502,9 @@ extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset);
 
+s32 clear_center_tile_flags_when_enabled(void);
+s32 func_8002589C(ObjectNodeHeader *, s32, s32);
+void func_80026548(MATRIX *dest, LinkedSpriteFrame *source);
+void func_800266D0(SpriteFrameState *sprite, s16 entry_index);
+
 #endif

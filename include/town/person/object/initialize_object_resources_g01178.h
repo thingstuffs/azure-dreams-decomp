@@ -36,7 +36,7 @@ extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struc
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern u8 D_800345B8[];
 extern u8 D_800C52D0[];
-extern u8 dimmed_sprite_source[];
+#include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
 #include "town/person/object_setup.h"

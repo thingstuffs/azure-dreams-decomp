@@ -24,7 +24,6 @@
 #include "dungeon/monster/manoeva/direction_frames.h"
 
 extern void func_801737B8(void *, void *, void *, void *);
-void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *entity);
 
 extern u8 manoeva_action_resume_address[];
 extern u8 manoeva_frame_set_1[];

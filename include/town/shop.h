@@ -174,4 +174,7 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
 struct ShopFirstCallbackObject;
 s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
 
+void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display);
+s32 normalize_monster_status_species_code(s32 value);
+
 #endif

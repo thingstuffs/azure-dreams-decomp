@@ -6,7 +6,6 @@
 #include "dungeon/data.h"
 #include "dungeon/item.h"
 
-extern u8 monster_slot_g_module_base[];
 
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */
 MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s32 wait_for_read) {

@@ -1,6 +1,5 @@
 #include "frontend/libcard.h"
 #include "shared/object_flags.h"
-extern void set_save_heading_owner(ObjectNodeHeader **dest, ObjectNodeHeader *owner);
 extern void func_800271C0(void *sprite, void *position, void *extra);
 
 void prepare_save_heading_layout(CardHeadingDrawState *work, ObjectNodeHeader *owner) {

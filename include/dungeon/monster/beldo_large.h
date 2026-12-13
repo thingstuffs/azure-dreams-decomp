@@ -197,4 +197,8 @@ void advance_multi_form_ring_phase(void);
 void advance_secondary_object_state(void);
 void apply_script_direction_record(ActorRecord *unused_0, ObjectPosition *record, SpriteFrameState *unused_2);
 void create_action_offset_object(void);
+s16 func_8016F428(void *arg);
+void func_8016ECFC(void);
+void func_80170838(void);
+
 #endif

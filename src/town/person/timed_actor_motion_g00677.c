@@ -4,7 +4,7 @@
 #include "town/person.h"
 
 /* Decrement the object's countdown and advance its state when the countdown expires. */
-void turn_object_after_timeout(TownObjectRecord *object, s32 unused, void *updateContext) {
+void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *updateContext) {
     u16 remainingTicks;
 
     remainingTicks = object->timer - 1;

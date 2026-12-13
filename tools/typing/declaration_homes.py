@@ -174,7 +174,8 @@ def promotion_call_risks(corpus, arities):
 
 class Sweep:
     def __init__(self, root, kind, leads, connect=False, publish=(), canonical_typedefs=False, homes=(),
-                 complete_arrays=False, check_compat_imports=False, shared_data_types=False):
+                 complete_arrays=False, check_compat_imports=False, shared_data_types=False,
+                 allow_include_prelude=False, allow_extern_marker=False):
         self.corpus = model.Corpus(root)
         self.kind = kind
         self.leads = leads
@@ -184,6 +185,8 @@ class Sweep:
         self.complete_arrays = complete_arrays
         self.check_compat_imports = check_compat_imports
         self.shared_data_types = shared_data_types
+        self.allow_include_prelude = allow_include_prelude
+        self.allow_extern_marker = allow_extern_marker
         self.aliases = (decl_agreement.scalar_aliases(root) if canonical_typedefs
                         else decl_agreement.FIXED_ALIASES)
         self.added_edges = defaultdict(set)
@@ -254,7 +257,8 @@ class Sweep:
 
     @cache
     def depth(self, path):
-        return header_depth(self.corpus.scan(path)) if path.endswith('.h') else 0
+        return (header_depth(self.corpus.scan(path), allow_include_prelude=self.allow_include_prelude)
+                if path.endswith('.h') else 0)
 
     @cache
     def include_edges(self, path):
@@ -326,8 +330,12 @@ class Sweep:
         line_end = sc.text.find('\n', site.end)
         if line_end < 0:
             line_end = len(sc.text)
+        tail = sc.text[site.end:line_end].strip()
+        # The exact storage marker merely repeats external linkage. Keep
+        # every other annotation, including a second comment, protected.
+        marker = self.allow_extern_marker and tail == '/* extern */'
         return (site.depth == self.depth(site.path) and not is_protected(site.text)
-                and not sc.text[line_start:site.start].strip() and not sc.text[site.end:line_end].strip())
+                and not sc.text[line_start:site.start].strip() and (not tail or marker))
 
     @cache
     def typedef_anchors(self, path):
@@ -737,24 +745,30 @@ class Sweep:
         if not homes:
             return
 
-        pattern = re.compile(r'\b(?:' + '|'.join(map(re.escape, sorted(homes))) + r')\b')
         uncovered = defaultdict(dict)
-        for path in self.source_paths:
-            scan = self.corpus.scan(path)
-            refs = [(hit[0], hit.start()) for hit in pattern.finditer(scan.masked)
-                    if not any(start <= hit.start() < end
-                               for start, end in declarations[path].get(hit[0], ()))]
-            for directive in scan.directives:
-                if directive.kind not in ('include', 'include_next', 'import'):
-                    refs.extend((hit[0], directive.start) for hit in pattern.finditer(cscan.mask(directive.arg)))
-            for name, at in refs:
-                if not self.sees(path, at, homes[name]):
-                    member = self.inline_member(path, at)
-                    key = path, member
-                    uncovered[name][key] = min(at, uncovered[name].get(key, at))
+        for name, path, at in self.references(homes, declarations):
+            if not self.sees(path, at, homes[name]):
+                member = self.inline_member(path, at)
+                key = path, member
+                uncovered[name][key] = min(at, uncovered[name].get(key, at))
         for name, sites in copies.items():
             if self.connect_prototype_users(name, homes[name], sites, uncovered[name]):
                 self.edits.extend(Edit(name, site, homes[name].path, '') for site in sites)
+
+    def references(self, names, declarations):
+        """Yield uses outside the supplied declaration spans, including preprocessor uses."""
+        names = set(names)
+        for path in self.source_paths:
+            scan = self.corpus.scan(path)
+            spans = declarations.get(path, {})
+            for hit in cscan.IDENT.finditer(scan.masked):
+                if hit[0] in names and not any(a <= hit.start() < b for a, b in spans.get(hit[0], ())):
+                    yield hit[0], path, hit.start()
+            for directive in scan.directives:
+                if directive.kind not in ('include', 'include_next', 'import'):
+                    for name in cscan.IDENT.findall(cscan.mask(directive.arg)):
+                        if name in names:
+                            yield name, path, directive.start
 
     def connect_prototype_users(self, name, home, copies, uncovered):
         pending = {}
@@ -1123,7 +1137,7 @@ class Sweep:
             return 'extern type or declaration is unavailable in the selected header'
         if connect:
             self.added_edges[target].add(dependency)
-        mark = len(self.additions[target])
+        mark = len(self.additions.get(target, ()))
         if not self.move_to_header(name, former, target, '' if retained else seed.text):
             if connect:
                 self.added_edges[target].discard(dependency)
@@ -1224,6 +1238,11 @@ class Sweep:
                     start = original.rfind('\n', 0, start) + 1
                     newline = original.find('\n', end)
                     end = len(original) if newline < 0 else newline + 1
+                elif self.allow_extern_marker and edit.replacement.startswith('#include '):
+                    newline = original.find('\n', end)
+                    stop = len(original) if newline < 0 else newline
+                    if original[end:stop].strip() == '/* extern */':
+                        end = stop
                 changes.append((start, end, edit.replacement))
             additions = defaultdict(dict)
             for start, _, home, line in self.additions[path]:

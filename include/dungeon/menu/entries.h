@@ -139,7 +139,6 @@ struct FrameNode; extern struct FrameNode name_list_cursor_template;
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(void *, void *);
 extern void release_null_terminated_entries(void *);
-extern int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct CardDisplayNode *node);
 extern int func_8004CAA0(void *object, int unused, void *data);
 extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;

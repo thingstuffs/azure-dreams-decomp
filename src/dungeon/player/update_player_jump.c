@@ -15,7 +15,6 @@
 #include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
 
-extern s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
 
 extern u8 player_throw_frame_set[8];

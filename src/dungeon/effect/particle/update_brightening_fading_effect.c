@@ -492,7 +492,7 @@ static __inline__ void set_v_width(HeightGridQuadScratch *scratch, s32 v, s32 wi
 }
 
 /* Project a textured object quad onto the height grid and add it to the ordering table. */
-void project_height_grid_object_quad(void *unused, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
+void project_height_grid_object_quad(TexturedCommand *tile_command, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
 {
     GpuContext **render_state = &g_game_work.draw_buffer;
     HeightGridQuadScratch *scratch = (HeightGridQuadScratch *)0x1F800000;
@@ -519,7 +519,7 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
     u16 page_offset;
     s32 scale_y;
 
-    (void)unused;
+    (void)tile_command;
     render_ctx = *render_state;
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->object_matrix.t[0] = origin->x.w.i + ((tile_x - 3) << 6);
@@ -1453,7 +1453,7 @@ s32 rand();
 #include "dungeon/effect/particle/terrain_tile_quad.h"
 
 /* Rotate and move a quad, fade its color in and out, then mark it for removal. */
-void update_rotating_fading_tile_quad(void *quad, ObjectPosition *motion, SpriteFrameState *effect) {
+void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *effect) {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     u16 rotation[3];
     s16 remaining_count;

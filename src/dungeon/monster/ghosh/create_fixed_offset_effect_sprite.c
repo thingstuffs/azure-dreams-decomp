@@ -33,7 +33,6 @@ typedef struct {
     s16 field_1E;
 } Sub;
 
-void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
 
 /* Creates and configures a node at a fixed offset from the given position. */
 void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite) {

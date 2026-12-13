@@ -303,4 +303,9 @@ extern s16 view_facing_angle_alias;
 /* Halfword coordinates copied from game work and scaled for town windows. */
 extern u16 scaled_window_quad_points[24];
 
+extern s32 spu_address_alignment;
+extern s32 spu_address_alignment_enabled;
+extern s32 spu_address_alignment_mask;
+extern s32 spu_transfer_complete;
+
 #endif

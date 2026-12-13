@@ -14,10 +14,4 @@ typedef struct TownItemSlotCopyInput {
     u8 unk_03;
 } TownItemSlotCopyInput;
 
-typedef struct TownItemSlotWork {
-    u8 pad_00[0x29C];
-    void * unk_29C;
-    s32 unk_2A0;
-} TownItemSlotWork;
-
 #endif

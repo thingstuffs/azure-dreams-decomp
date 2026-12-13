@@ -11,7 +11,6 @@ typedef struct {
     u8 unk68[8];
     TownFunc1 func_70;
 } TownState;
-extern void func_80000C8C(void);
 extern TownState *D_00000E68[];
 extern TownSceneListOwner *D_00000E5C[];
 

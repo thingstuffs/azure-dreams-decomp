@@ -147,7 +147,7 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance(void *, void *);
 
-s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
+s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void func_80065770();
 s32 ratan2(s32, s32);
@@ -193,7 +193,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
 void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source);
 void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object);
-void advance_arachne_hop_and_shrink(void *state, void *motion, void *position, void *actor);
+void advance_arachne_hop_and_shrink(ActorRecord *state, void *motion, void *position, void *actor);
 void advance_arachne_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *in_context, SpriteFrameState *sprite, ActorRecord *in_actor);

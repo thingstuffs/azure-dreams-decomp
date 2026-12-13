@@ -42,7 +42,6 @@ typedef struct S_800423C0_Src S_800423C0_Src;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 
 
-extern s32 pulsing_item_sync_timer_flag[];
 extern u8 D_8009EE9C[];
 /* arg1 in start_slot_entity_move_toward_view */
 extern u32 D_8009EF88;

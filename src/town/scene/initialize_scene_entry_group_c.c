@@ -4,6 +4,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
+#include "town/person/object.h"
 
 extern void func_800C899C(void *, s32, s32);
 

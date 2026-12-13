@@ -18,8 +18,8 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 #include "main.h"
+#include "dungeon/system.h"
 
-extern void restore_actor_blind_flag(void);
 
 
 

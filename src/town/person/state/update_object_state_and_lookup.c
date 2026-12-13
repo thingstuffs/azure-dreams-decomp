@@ -7,6 +7,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"                /* extern */
 #include "town/person/object_setup.h"
+#include "town/person/object.h"
 
 /* Update the object's state, clear its indexed flag, and store the lookup result. */
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

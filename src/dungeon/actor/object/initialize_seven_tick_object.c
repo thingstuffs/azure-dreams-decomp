@@ -4,6 +4,8 @@
 #include "shared/town_object.h"
 #include "dungeon/actor/object.h"
 #include "town/person/object/initialize_object_entries_api.h"
+#include "town/person/object.h"
+
 extern M2C_UNK D_800CB21C;
 
 

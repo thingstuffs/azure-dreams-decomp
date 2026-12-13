@@ -9,7 +9,7 @@ typedef struct ReactionState ReactionState;
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 /* Decrement the counter when the check returns zero and enter state 3 when it expires. */
-void tick_counter_and_enter_state_three(TownObjectRecord *object, void *context_a, void *context_b, s32 check_arg) {
+void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *context_a, void *context_b, s32 check_arg) {
     u16 remaining_count;
 
     if (select_object_setup_path(object, context_a, context_b) == 0) {

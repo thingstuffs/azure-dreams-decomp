@@ -3,8 +3,6 @@
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 
-extern s32 func_800006C4(s32);
-extern s32 func_80000754(s32);
 
 
 /* Returns the selected table entry's value plus the global offset after updating state. */

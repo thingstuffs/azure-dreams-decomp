@@ -93,4 +93,6 @@ extern u32 D_80175480;
 extern u8 D_8017573C;
 extern u8 cyclone_wait_direction_frames[];
 
+void show_entity_message(s32 alternate_message, ActorRecord *entity);
+
 #endif

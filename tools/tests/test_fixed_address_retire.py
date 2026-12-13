@@ -67,6 +67,34 @@ class CensusTest(unittest.TestCase):
             ('record_offset', ''),              # an index from the block's base
         ])
 
+    def test_void_base_needs_a_void_destination_and_the_accessor(self):
+        root = fixture(self, 'void f(int i) {\n'
+                             '    void *v = (void *)0x80010000;\n'
+                             '    u8 *bytes = (void *)0x80010000;\n'
+                             '    v = ((void *)0x80010000);\n'
+                             '    v = (void *)0x80010000 + i;\n'
+                             '    v = (void *)0x80010010;\n'
+                             '}\n')
+        _, sites = census(root)
+        self.assertEqual([s.edit[2] if s.edit else None for s in sites],
+                         ['GAME_STATE', None, 'GAME_STATE', None, None])
+        (root / 'include/state.h').write_text(HEADER.replace('0x80010000', '0x80010100'))
+        self.assertFalse(any(s.edit for s in census(root)[1]))
+
+    def test_indexed_record_requires_array_base_record_and_stride(self):
+        root = fixture(self, 'void f(int i, Log row) {\n'
+                             '    *(Log *)((u8 *)0x80010028 + (i * 8)) = row;\n'
+                             '    *(Log *)((u8 *)0x80010028 + (i * 4)) = row;\n'
+                             '    *(Log *)((u8 *)0x8001002C + (i * 8)) = row;\n'
+                             '    *(Log *)((u8 *)0x80010028 + (i++ * 8)) = row;\n'
+                             '    *(Log *)((u8 *)0x80010010 + (i * 8)) = row;\n'
+                             '    *(s32 *)((u8 *)0x80010028 + (i * 8)) = 0;\n'
+                             '}\n')
+        (root / 'include/state.h').write_text(HEADER.replace('words[4];', 'words[4]; Log rows[3];'))
+        _, sites = census(root)
+        self.assertEqual([s.edit[2] if s.edit else None for s in sites],
+                         ['GAME_STATE->rows[i]', None, None, None, None, None])
+
     def test_edits_apply(self):
         import int_pointer_retire as I
         root = fixture(self, 'int f(void) {\n    return ((Log *)0x80010010)->length + *(s32 *)0x80010018;\n}\n')
@@ -135,7 +163,7 @@ class StreamVerdictTest(unittest.TestCase):
 class TrialVerdictTest(unittest.TestCase):
     """trial_file keeps a relocation-only set (raw compare differs, a secondary column) and refuses other code."""
 
-    def run_trial(self, after_stream):
+    def run_trial(self, after_stream, require_raw=False):
         import int_pointer_retire as I
         import sign_pun_retire as SP
         from unittest import mock
@@ -152,13 +180,19 @@ class TrialVerdictTest(unittest.TestCase):
                 mock.patch.object(I, 'bridge_removed', return_value=None), \
                 mock.patch.object(F, 'debt_scopes', return_value=({}, {})):
             verdicts = F.trial_file(root, 'src/a.c', [site], None, None, lambda m: None, raw,
-                                    stream=lambda r, rel, t=None: streams[None] if t is None else after_stream)
+                                    stream=lambda r, rel, t=None: streams[None] if t is None else after_stream,
+                                    require_raw=require_raw)
         return verdicts[site], raw[site], (root / 'src/a.c').read_text()
 
     def test_relocation_only_is_kept_with_the_raw_column(self):
         verdict, raw, text = self.run_trial(NAMED)
         self.assertEqual((verdict, raw), ('same_code_relocation_only', 'object_differs'))
         self.assertIn('return saved_word;', text)
+
+    def test_raw_mode_rejects_relocations(self):
+        verdict, raw, text = self.run_trial(NAMED, require_raw=True)
+        self.assertEqual((verdict, raw), ('object_differs', 'object_differs'))
+        self.assertIn('0x800814A8', text)
 
     def test_code_differs_names_the_instruction_index_only(self):
         verdict, raw, text = self.run_trial(NAMED.replace('lhu', 'lh'))

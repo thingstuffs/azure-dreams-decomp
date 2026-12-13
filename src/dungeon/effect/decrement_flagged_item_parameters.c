@@ -131,7 +131,7 @@ void decrement_flagged_item_parameters(TintedSpriteCopySpell *action, ObjectPosi
         }
 
         action_flags = action->flags;
-        if ((*((s16 *) &action->flags)) & 0x8000) {
+        if ((s16)action->flags & 0x8000) {
             action->flags = action_flags & 0x7FFF;
             return;
         }

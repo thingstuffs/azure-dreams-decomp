@@ -5,7 +5,7 @@
 #include "common.h"
 
 #include "engine/audio/spu/sound_range_records.h"
-extern s32 spu_transfer_complete;
+#include "slus/data.h"
 extern void (*spu_transfer_callback)(u32);
 #include "engine/audio/spu/sound_reset_state.h"
 #include "engine/audio/spu/event_service_data.h"

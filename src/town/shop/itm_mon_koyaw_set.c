@@ -20,7 +20,7 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 r
     flags[0x983] = entry_flags[3];
 
     if (entry_flags[1] == 0x13) {
-        *(TownSlotSnapshot *)((u8 *)0x80010A80 + (slot * 0x54)) = *record;
+        GAME_STATE->town_monsters[slot] = *record;
         flags_offset = slot * 4;
         copy_page = (u8 *)0x80010000;
         copy_flags = copy_page + flags_offset;

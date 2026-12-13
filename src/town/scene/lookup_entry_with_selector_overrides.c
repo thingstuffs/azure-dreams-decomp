@@ -6,7 +6,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-extern u8 nico_house_sero_repeat_response[];
+#include "town/data.h"
 extern u8 D_8001A495[];
 
 extern s32 check_ready_or_run_followup(void);

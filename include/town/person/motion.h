@@ -1,5 +1,6 @@
 #ifndef TOWN_PERSON_MOTION_H
 #define TOWN_PERSON_MOTION_H
+#include "shared/sprite_frame_state.h"
 struct TownObjectRecord;
 struct SpriteFrameState;
 struct TownObjectRecord;
@@ -67,7 +68,7 @@ void update_jump_motion(TownObjectRecord *actor, struct ObjectPosition *motion, 
 void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *context);
 
 /* update_turning_motion_and_timer.c */
-void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, void *update_param, s32 check_param);
+void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *update_param, s32 check_param);
 
 
 extern s32 halfway_motion_heading_entries[];

@@ -38,7 +38,6 @@ typedef struct {
     u8 pad18[0xC];
     GteOffset offset;
 } ovl_18ca83c_818AAE60_Func818AAE60Scratch;
-extern void func_8002488C(void);
 #include "dungeon/effect/screen.h"
 #include "sdk/abs.h"
 #include "sdk/libgte.h"

@@ -16,7 +16,7 @@ extern u8 troll_slot_f_form_14_dormant_direction_frames[8];
 extern u8 troll_slot_f_ranged_form_dormant_direction_frames[8];
 
 #include "engine/graphics/select_sprite_entry_api.h"
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 
 
 void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);

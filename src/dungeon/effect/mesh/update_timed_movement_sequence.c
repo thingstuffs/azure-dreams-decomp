@@ -6,7 +6,6 @@
 #include "dungeon/effect/mesh.h"
 
 
-extern void func_800257B8(void);
 
 /* Advance the entity timers and dispatch its movement and state updates. */
 void update_timed_movement_sequence(InterpolatedLineBody *entity)

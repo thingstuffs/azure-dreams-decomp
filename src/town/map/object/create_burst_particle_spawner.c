@@ -2,11 +2,13 @@
 #include "shared/entity.h"
 #include "shared/game_work.h"
 #include "town/map.h"
+#include "engine/runtime.h"
 
-extern void clear_resident_bit(s16 flag_id);
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 
 /* Creates an object and initializes its data pointer and three input values. */
+#include "town/map/object.h"
+
 s32 create_burst_particle_spawner(struct ObjectPosition *origin)
 {
     ObjectNodeHeader *object;

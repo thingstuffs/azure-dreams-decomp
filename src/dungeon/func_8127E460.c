@@ -3,7 +3,6 @@
 #include "dungeon/stale_bank_imports.h"
 #include "shared/game_state.h"
 #include "dungeon/data.h"
-extern u8 *beldo_reset_log_data_pointer;
 
 typedef struct FlagsPage {
     u8 pad_00[0x3714];

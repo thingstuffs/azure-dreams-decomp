@@ -2,7 +2,7 @@
 
 typedef s32 (*Func8003875CHandler)(u32);
 
-extern u8 script_group_callback_tables[];
+#include "slus/data.h"
 
 /* Calls the selected handler and schedules the follow-up callback on a nonzero result. */
 void run_message_table_handler(MessageWindow *window) {

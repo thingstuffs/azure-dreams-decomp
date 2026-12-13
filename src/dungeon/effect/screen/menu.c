@@ -1484,8 +1484,10 @@ extern u32 RotAverage4(void *, void *, void *, void *, void *, void *,
                          void *, void *, void *, void *);
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
-extern void SetPolyF4(void *);
-extern void SetDrawMode(void *, s32, s32, s32, RECT *);
+struct POLY_F4;
+extern void SetPolyF4(struct POLY_F4 *);
+struct DR_MODE;
+extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 
 /* Project a quad and enqueue it with its draw mode when depth and screen bounds allow. */
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
@@ -1822,7 +1824,7 @@ extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 extern s32 RotTransPers(void *, void *, void *, void *);
 extern void AddPrim(void *, void *, ...);
-extern void SetDrawMode(void *, s32, s32, s32, RECT *);
+extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 extern s16 func_80069EF8(void);
 
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
@@ -1919,7 +1921,7 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
             AddPrim(&scratch->ordering_table[scratch->length],
                 packet_cursor);
             packet_cursor += sizeof(POLY_G4);
-            SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
+            SetDrawMode((DR_MODE *)packet_cursor, 0, 0, 96, 0);
             AddPrim(&scratch->ordering_table[scratch->length],
                 packet_cursor);
             {
@@ -2504,7 +2506,7 @@ extern u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, v
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyG4(struct POLY_G4 *);
-extern void SetDrawMode(void *, s32, s32, s32, RECT *);
+extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 
 /* Projects and queues a shaded quad with optional semitransparency. */
 void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value)

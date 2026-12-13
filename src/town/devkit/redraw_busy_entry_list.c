@@ -4,8 +4,7 @@
 #include "town/devkit/flag_test_imports.h"
 #include "town/devkit/runtime_callback_owner_data.h"
 #include "town/scene/list_setup.h"
-
-extern u8 devkit_redraw_assert_filename[16];
+#include "town/data.h"
 
 /* Devkit list redraw: raise the busy flag, rebuild the list and re-key every row. */
 void redraw_busy_entry_list(void) {

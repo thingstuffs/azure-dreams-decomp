@@ -25,7 +25,7 @@ extern D_800DF2A8_fn floor_trap_effect_handlers[];
 #include "dungeon/level/floor_object_sprite_sources.h"
 
 /* Functions defined in this translation unit. */
-s32 apply_speed_status_to_target(void *target);
+s32 apply_speed_status_to_target(ActorRecord *target);
 s32 clear_confusion_status(ActorRecord *object);
 
 #endif

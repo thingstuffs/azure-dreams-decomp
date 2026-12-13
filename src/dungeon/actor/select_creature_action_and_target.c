@@ -40,7 +40,6 @@ extern s32 get_tile_chebyshev_distance();
 #include "dungeon/actor/effect.h"
 #include "dungeon/item/actor_target.h"
 extern s32 check_entity_interaction_compatibility();
-extern s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 extern s32 check_left_tile_and_center_height();
 extern u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 

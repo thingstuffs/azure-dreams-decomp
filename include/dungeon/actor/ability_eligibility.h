@@ -70,7 +70,6 @@ extern s32 get_tile_chebyshev_distance(void *source, void *target);
 extern void end_status_effect_message(struct ActorRecord *actor, s16 effect_id);
 
 /* Functions defined in this translation unit. */
-s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 s32 get_element_advantage(s32 left_mask, s32 right_mask);
 s32 get_spell_range(s16 entry_index);
 

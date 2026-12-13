@@ -305,4 +305,10 @@ extern SpritePartCommand arc_trail_part_commands[7];
 extern SpritePartCommand player_trail_sprite_commands[];
 extern u8 D_80025940[];
 
+void func_80025508(void *, void *);
+
+void expand_fade(void *effect, void *position, void *sprite);
+void func_80024770(s32, s32, s32);
+void func_800257B8(void);
+
 #endif

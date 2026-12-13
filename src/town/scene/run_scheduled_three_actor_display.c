@@ -31,7 +31,6 @@
 
 extern void create_object_position_configures_color(u32, s32, s32, s32);
 
-extern u32 score_minigame_tint_color;
 extern u16 D_801328F8;
 extern u8 town_display_timing_table[0x1000];
 

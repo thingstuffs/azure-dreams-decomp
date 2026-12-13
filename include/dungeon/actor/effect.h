@@ -164,4 +164,6 @@ s32 select_random_eligible_item_entry(void *actor);
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
+ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
+
 #endif

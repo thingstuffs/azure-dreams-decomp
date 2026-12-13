@@ -28,6 +28,7 @@
 #include "engine/node/allocation.h"
 #include "shared/monster_ids.h"
 #include "slus.h"
+#include "engine/graphics.h"
 
 void show_cached_linked_actor_notice(void)
 {

@@ -61,7 +61,7 @@ typedef struct OriginFollowingFadeSpriteBody {
     u8 sprite_source[12];
 } OriginFollowingFadeSpriteBody;
 
-void run_fading_sprite_sequence(FadingSpriteSequenceBody *, void *, void *);
+void run_fading_sprite_sequence(FadingSpriteSequenceBody *, ObjectPosition *, void *);
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

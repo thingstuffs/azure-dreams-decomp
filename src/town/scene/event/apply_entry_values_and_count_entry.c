@@ -5,7 +5,7 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-extern s32 library_entry_count_response_entries;
+#include "town/data.h"
 extern s32 D_80019A30;
 
 /* Updates shared state and increments the current table entry if the selector-10 check returns zero. */

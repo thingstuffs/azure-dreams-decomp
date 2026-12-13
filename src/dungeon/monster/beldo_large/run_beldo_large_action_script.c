@@ -12,7 +12,6 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "dungeon/monster/beldo_large_data.h"
 
-extern void func_80170838(void);
 
 extern u8 beldo_pulse_fade_trigger;
 

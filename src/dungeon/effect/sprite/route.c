@@ -413,8 +413,7 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
 
    /* env in update_chasing_star_effect */
 
-extern SpritePartTexture chasing_star_first_trail_sprite_command;
-extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
+#include "dungeon/data.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */

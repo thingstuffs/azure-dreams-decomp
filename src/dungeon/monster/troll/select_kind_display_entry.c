@@ -7,9 +7,10 @@
 #include "dungeon/monster/troll.h"
 
 #include "shared/gpu_packets.h"
+#include "shared/entity.h"
 
 struct SpriteFrameState;
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 
 
 /* Updates the kind-specific display table and selects its direction entry. */

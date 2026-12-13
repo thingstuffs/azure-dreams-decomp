@@ -26,7 +26,6 @@ typedef struct S_80035888_6 {
 
 
 struct WindowRenderPrefix;
-extern void func_80037714(void);
 
 extern u8 attached_node_default_parameters[12];
 extern s16 attached_node_variant_data[];

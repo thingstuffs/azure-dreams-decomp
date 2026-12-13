@@ -43,7 +43,7 @@ extern s8 bicycle_slow_update_entries[];
 extern s8 bicycle_slow_start_entries[];
 extern s8 bicycle_fast_update_entries[];
 extern s8 bicycle_fast_start_entries[];
-extern s32 town_movement_speed;
+#include "town/data.h"
 extern void *D_80100E24_R;
 #include "town/player/state.h"
 extern void create_colored_scaled_effect(IntVector3 *position);

@@ -191,4 +191,6 @@ typedef struct DevCardDirectoryEntry {
 
 extern DevCardDirectoryEntry dev_card_directory[];
 
+extern u8 card_dialog_window_packet_tags[];
+
 #endif

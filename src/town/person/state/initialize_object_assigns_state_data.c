@@ -5,6 +5,7 @@
 #include "town/person/object/initialize_object_entries_api.h"                /* extern */
 #include "town/person/state_updates.h"
 #include "engine/window.h"
+#include "town/person/object.h"
 
 
 /* Initializes the object, assigns its state data, and sets a value in multiples of 21. */

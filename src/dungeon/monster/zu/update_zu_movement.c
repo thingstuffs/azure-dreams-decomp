@@ -2085,7 +2085,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 
 
 /* Update actor and sprite state after checking the target entity. */

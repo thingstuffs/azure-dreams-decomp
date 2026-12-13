@@ -14,7 +14,7 @@ void reserve_tw_mon_load(s32 request);
 void jyotyu_set_reserve_all(void);
 void jyotyu_set_reserve_dngn(void);
 void announce_familiar_defeat(ActorRecord *input_data);
-void fade_out_and_remove_actor(void *actor_data, s32 unused, SpriteFrameState *visual, void *current_actor);
+void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor);
 void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *target);
 s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 s32 check_active_object_state_567(void);
@@ -157,5 +157,7 @@ extern u8 D_800260DC[];
 
 s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr);
 s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *object);
+
+s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 
 #endif

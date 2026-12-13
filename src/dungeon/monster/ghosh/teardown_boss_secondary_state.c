@@ -9,7 +9,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 
 
-extern void func_80173ED0(void);
 
 /* Dungeon teardown: clear the on-screen/status flag bits, run both shutdown hooks, and release the two objects held in the actor table. */
 void teardown_boss_secondary_state(void) {

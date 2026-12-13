@@ -1530,7 +1530,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
 }
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void advance_arachne_hop_and_shrink(void *state, void *motion, void *position, void *actor)
+void advance_arachne_hop_and_shrink(ActorRecord *state, void *motion, void *position, void *actor)
 {
     update_actor_hop_and_shrink(state, motion, position, actor);
 }

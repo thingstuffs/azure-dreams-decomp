@@ -23,7 +23,7 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 
 /* Creates an offset object and initializes its source position and motion parameters. */
 void create_converging_fading_particle(
-    void *source, s32 initial_value, s32 duration, s32 offset_x,
+    ObjectNodeHeader *source, s32 initial_value, s32 duration, s32 offset_x,
     s32 offset_y, s32 offset_z)
 {
     ObjectNodeHeader *source_obj = source;

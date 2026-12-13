@@ -78,7 +78,6 @@ extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern s32 floor_loaded_content_flags;
-extern void apply_state_index_tile_masks(void);
 extern void bind_view_triplet_source(void *state);
 extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 extern void file_load_com();
@@ -114,7 +113,6 @@ extern s32 generation_room_rows;
 extern u16 generation_unflagged_room_count;
 extern u8 generation_search_forward_limit;
 extern s8 generation_search_turn_offsets[];
-extern void save_or_restore_random_seed(s32);
 extern u8 D_800E3549[];
 extern s32 generation_special_feature_placed;
 extern u8 resident_globals_page[];

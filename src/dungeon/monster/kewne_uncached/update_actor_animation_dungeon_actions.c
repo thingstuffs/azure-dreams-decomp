@@ -21,12 +21,6 @@
 #include "dungeon/monster/kewne_uncached_frames.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_80154510(void *motion, ObjectPosition *unused, SpriteFrameState *actor, void *path_state);
-extern void func_801546C8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-extern s32 func_80154E10(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
-extern void func_801550A8(ActorRecord *controller, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 func_801551CC(void *, void *, void *, void *);
-extern void func_80157078(void *, void *, void *, void *);
 
 
 /* Updates the actor animation and dispatches dungeon actions based on its state. */

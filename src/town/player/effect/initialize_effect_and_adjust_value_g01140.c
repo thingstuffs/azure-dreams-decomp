@@ -272,7 +272,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
         speed = rounded_speed >> 16;
     }
 
-    if ((*(u32 *)&input->buttons) & 0x2000) {
+    if (input->buttons & 0x2000) {
         {
             s32 angle;
             angle = ((u16)input->view.camera_rotation.parts.viewAngle);
@@ -283,7 +283,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
-    if ((*(u32 *)&input->buttons) & 0x8000) {
+    if (input->buttons & 0x8000) {
         {
             s32 angle;
             angle = ((u16)input->view.camera_rotation.parts.viewAngle);

@@ -11,7 +11,6 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "dungeon/system.h"
 
-extern void func_80170CE0(void);
 
 /* Delays an effect, then moves and fades its sprite before finishing. */
 void update_encounter_retreat_fade(void) {

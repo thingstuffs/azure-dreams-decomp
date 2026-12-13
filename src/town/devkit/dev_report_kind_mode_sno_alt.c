@@ -4,7 +4,7 @@
 
 typedef void (*TownCallback)(void *, void *, s32);
 
-extern u8 devkit_report_scene_number_label[];
+#include "town/data.h"
 extern s32 devkit_scene_mode[];
 extern s32 devkit_scene_list_length[];
 

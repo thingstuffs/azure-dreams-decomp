@@ -1,5 +1,6 @@
 #ifndef SLUS_JTBL_80042BDC_H
 #define SLUS_JTBL_80042BDC_H
+#include "shared/sprite_frame_state.h"
 
 
 struct ObjectNodeHeader;
@@ -45,7 +46,7 @@ extern void           set_troll_spawn_variant_code(ActorRecord *ent);
 extern void           copy_entity_record(void *obj, void *ent);
 extern void           update_actor_status_and_mp(ActorRecord *obj);
 extern void begin_actor_move_to_target_facing(ActorRecord *obj,void *a1, void *a2, ActorRecord *a3);
-extern s32 update_actor_transform_from_parent(ActorRecord *obj, void *a1, void *a2,void *a3);
+extern s32 update_actor_transform_from_parent(ActorRecord *obj, ObjectPosition *a1, SpriteFrameState *a2,ActorRecord *a3);
 extern void           unlink_entity_node(void *ent);
 extern void           cycle_map_cell_flags(int a0, int a1, int a2);
 

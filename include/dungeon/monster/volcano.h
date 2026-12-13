@@ -258,7 +258,7 @@ extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *positio
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
 extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, void *);
+extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 extern s16 sample_terrain_surface_height(s32,s32,s16);

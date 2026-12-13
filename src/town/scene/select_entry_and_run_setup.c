@@ -5,8 +5,6 @@
 extern s32 scene_captured_value;
 extern s32 scene_captured_flags;
 
-s32 select_table_entry_zero(void);                                /* extern */
-void process_table_pairs_one_three(void);
 
 /* Captures a value and its associated result, applies both, and returns the stored value. */
 s32 select_entry_and_run_setup(void) {

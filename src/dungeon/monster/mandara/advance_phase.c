@@ -15,7 +15,7 @@ typedef struct {
     s32 outer;
 } Scratch;
 
-extern u8 mandara_wavy_strip_material[];
+#include "dungeon/data.h"
 
 /* Adds 80 and four times the layer index to the phase. */
 static __inline__ s32 advance_phase(s32 phase, s32 layer)

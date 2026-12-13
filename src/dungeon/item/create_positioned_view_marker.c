@@ -19,6 +19,8 @@
 #include "sdk/rand.h"
 /* Dungeon tile actions, map boundary updates, actor transitions, and linked particle effects. */
 #include "shared/sprite_frame_state.h"
+#include "slus.h"
+
 #include "modules/dungeon_ovl_7ce800.h"
 #include "shared/monster_ids.h"
 #include "common.h"
@@ -73,7 +75,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-s32 read_sound_mode_blocking_status(s32 mode);
 
 typedef struct S_807AE960_6 {
     u8 pad_00[0x4];
@@ -282,7 +283,7 @@ void trigger_view_marker_rotation(void *data)
  * both pointers advance through their entries. */
 #include "shared/runtime_dispatch.h"
 #include "shared/sys_flags.h"
-extern u8 view_marker_transition_log_script[];
+#include "dungeon/data.h"
 
 typedef struct S_800F65CC_2 {
     u8 pad_00[0x4];

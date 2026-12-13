@@ -99,4 +99,6 @@ extern s16 record_flag_global_guard_flag_id;
 extern s32 *devkit_flag_bitset_pointer[];
 
 s32 get_referenced_object_active_flag(void);
+void func_80016CD8(void);
+
 #endif

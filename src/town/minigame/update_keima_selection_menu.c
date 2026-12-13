@@ -10,6 +10,7 @@
 #include "shared/game_state.h"
 #include "slus.h"
 #include "shared/object_node.h"
+#include "town/shop/object.h"
 
 typedef struct {
     s16 state;
@@ -77,7 +78,6 @@ extern void func_800201C8(void *, void *);
 extern void func_8002025C(void *, void *);
 extern void return_zero_variadic(void *, s32);
 extern ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y);
-extern void set_advance_inner_value_callback(ObjectNodeHeader *object);
 
 /* Updates the selection menu, quantity, payment, and closing state. */
 void update_race_track_selection_menu(TownEntity *menu)

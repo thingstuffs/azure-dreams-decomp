@@ -8,7 +8,6 @@
 
 #include "dungeon/data.h"
 struct ObjectNodeHeader;
-extern void func_801718E4(u8 *effect, s32 *motion);
 
 /* Creates an effect with direction-based position offsets and randomized velocity. */
 /* Creates a directional Ghosh particle with forward-biased velocity and wide or narrow random spread

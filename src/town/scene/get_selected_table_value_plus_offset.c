@@ -4,7 +4,6 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-extern s32 func_80000760(s32);
 extern s32 func_800007F0(s32);
 
 

@@ -8,7 +8,6 @@
 
 
 
-extern s16 func_8016F428(void *arg);
 
 
 

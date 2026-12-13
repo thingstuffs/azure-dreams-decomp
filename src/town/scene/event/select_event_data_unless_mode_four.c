@@ -4,7 +4,7 @@
 #include "town/scene/event.h"
 
 extern M2C_UNK scene_event_data;
-extern u8 scene_mode_event_data[];
+#include "town/data.h"
 extern M2C_UNK D_8002576F;
 
 /* Select data by mode, calling advance_event_dispatch_state for modes other than four and five. */

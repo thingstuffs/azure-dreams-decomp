@@ -17,7 +17,7 @@
 
 
 #include "dungeon/monster/metal.h"
-extern u8 metal_frame_set_1[];
+#include "dungeon/data.h"
 
 /*
  * Spawns a Metal actor on its 0x112 node: sets its default frames, applies the side flags the low

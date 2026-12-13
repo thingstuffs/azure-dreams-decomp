@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "town/map/variant_data.h"
+#include "shared/town_dispatch_data.h"
 
 struct TownObjectSet;
 struct TownVec;
@@ -281,7 +282,7 @@ struct ScenePositionEntry;
 void apply_entry_keyed_values(struct ScenePositionEntry *entryTable, struct TownObjectSet *resource, s32 entryKey);
 s32 find_entry_index_or_assert(struct ScenePositionEntry *entries, s32 key);
 s32 lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct TownObjectSet *context, s32 lookup_key);
-void process_flagged_entries_mode_append(void *entries);
+void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries);
 s32 *select_fallback_when_below_threshold(void *input);
 /* Address-qualified entries of distinct diagnostic devkit builds. */
 s32 is_next_entry_zero_after_skipping_80700ce8(s32 list_index);
@@ -374,5 +375,23 @@ s32 advance_mia_bikou_counter(TownObjectSet *fallback_arg_a, s32 fallback_arg_b)
 void *select_record_by_mode(TownObjectSet *unused_a, s32 unused_b, s32 selector);
 
 s32 dispatch_first(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
+
+void *func_80017C34(SquareSceneEntry *, s32, s32);
+void process_table_pairs_one_three(void);
+
+void *dispatch_through_table_bb_5_c(SquareSceneEntry *, s32, s32);
+void *dispatch_through_table_bb_64(SquareSceneEntry *, s32, s32);
+void *dispatch_through_table_bb_74(SquareSceneEntry *, s32, s32);
+void *dispatch_through_table_bbc_4(SquareSceneEntry *, s32, s32);
+void *func_80017B5C(SquareSceneEntry *, s32, s32);
+s32 func_80017D74(SquareSceneEntry *, s32);
+void *forward_values_to_fixed_data_handler(SquareSceneEntry *, s32, s32);
+s32 func_80000760(s32);
+s32 func_800006C4(s32);
+s32 func_80000754(s32);
+void run_record_countdown_follow_up(void *, s32, s32);
+void func_80000C8C(void);
+s32 apply_stored_value_17974(void);
+s32 select_table_entry_zero(void);
 
 #endif

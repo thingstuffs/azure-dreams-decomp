@@ -6,7 +6,6 @@
 
 typedef struct Bytes4 { u8 bytes[4]; } Bytes4;
 typedef struct Bytes24 { u8 bytes[24]; } Bytes24;
-extern u8 card_dialog_window_packet_tags[];
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
 void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout_arg)

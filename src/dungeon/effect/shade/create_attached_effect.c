@@ -13,7 +13,6 @@
 
 
 
-extern SpritePartTexture attached_effect_sprite_source;
 
 
 /* Creates an effect linked to the owner with an offset position and initialized render data. */

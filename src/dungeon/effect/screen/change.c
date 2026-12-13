@@ -239,7 +239,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     message_start = get_unused_text_buffer();
     message_cursor = message_start;
-    attacker_kind = *(s8 *)&attacker->species;
+    attacker_kind = attacker->species;
     kind_check = attacker->species;
     if (attacker_kind >= 0) {
         target_data = NODE_HEADER(target)->sprite;
@@ -267,7 +267,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     if (attacker->flags14 & 0x04000000) {
         create_actor_value_popup(3, target, -1, 0);
-        if (*(s8 *)&attacker->species >= 0) {
+        if ((s8)attacker->species >= 0) {
             signed_value = message_state << 16;
             modifier = signed_value >> 16;
             if (modifier == 0) {

@@ -16,10 +16,10 @@
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, void *) = run_ground_trail_projectile;
+void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = run_ground_trail_projectile;
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
-void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, void *source_data) {
+void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *source_data) {
     GroundTrailSpell *state_obj;
     ObjectNodeHeader *owner;
     SpriteFrameState *source;
@@ -46,7 +46,7 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     s32 coord_y;
     u16 duration;
     state_obj = spell;
-    source = (SpriteFrameState *)source_data;
+    source = source_data;
     actor = state_obj->spell.caster;
     owner = NODE_HEADER(actor);
     facing = (u16)actor->facing;

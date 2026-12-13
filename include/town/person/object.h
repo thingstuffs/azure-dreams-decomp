@@ -146,7 +146,7 @@ void initialize_transform_object_values(TownObjectRecord *object, ObjectPosition
 s32 is_default_object_data(TownObjectRecord *object);
 
 /* process_checked_transform_object.c */
-void process_checked_transform_object(void *object, s32 check_value_1, s32 check_value_2, s32 check_value_3);
+void process_checked_transform_object(TownObjectRecord *object, s32 check_value_1, s32 check_value_2, s32 check_value_3);
 
 /* process_transform_object_on_zero.c */
 void process_transform_object_on_zero(void *object, s32 value, s32 options, s32 mode);
@@ -194,7 +194,7 @@ void store_object_slot_and_dispatch(TownObjectRecord *object, ObjectPosition *up
 void update_entity_countdown_completion(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_object_orbit_and_timer.c */
-void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPosition *position, void *update_arg, s32 check_param);
+void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg, s32 check_param);
 
 /* update_person_object.c */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display);
@@ -242,5 +242,7 @@ extern PersonDescriptor mia_descriptor;
 extern TownIndexedHandler mia_script_action_handlers[];
 extern PersonDescriptor D_800D55F0;
 extern TownIndexedHandler D_800D561C[];
+
+void create_object_given_position_preset(void *position);
 
 #endif

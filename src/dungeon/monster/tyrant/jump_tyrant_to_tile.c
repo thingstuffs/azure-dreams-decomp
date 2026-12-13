@@ -19,8 +19,7 @@
 
 
 #include "dungeon/data.h"
-extern u8 tyrant_slot_f_hop_start_direction_frames[];
-extern u8 tyrant_slot_f_landing_direction_frames[];
+#include "dungeon/monster/tyrant_frames.h"
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

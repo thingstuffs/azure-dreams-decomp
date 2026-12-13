@@ -22,11 +22,7 @@ extern s32 shop_mode_one_status_labels[2];
 extern s32 D_800892C0[3];
 extern u8 D_8008933C[];
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
-extern s32 level_line_indent[2];
-extern u8 level_line_break_text[8];
-extern u8 hp_label_text[8];
-extern u8 stat_pair_separator[8];
-extern u8 attack_defense_labels[8];
+#include "town/data.h"
 extern u8 hp_mp_stat_line_separator[8];
 
 extern char *strcat(char *dst, const char *src);
@@ -36,8 +32,6 @@ extern char *strcat(char *dst, const char *src);
 #include "town/shop/stat_panel_callbacks_api.h"
 void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value);
 s32 get_monster_status_label(ActorRecord *entry);
-void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display);
-s32 normalize_monster_status_species_code(s32 value);
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel);
 
 #endif

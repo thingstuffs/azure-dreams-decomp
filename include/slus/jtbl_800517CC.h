@@ -33,6 +33,5 @@ typedef struct ColorState800517CC {
 
 /* Update the effect motion state and detach it from its parent when finished. */
 
-void func_800517CC( EffectState800517CC *effect, VecState800517CC *motion, SpriteFrameState *color);
 
 #endif

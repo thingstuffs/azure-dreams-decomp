@@ -6,7 +6,7 @@
  * While F_sbs22_pad28 is set, runs func_80019880 and returns func_80019814 of the supplied values;
  * otherwise applies the signed indexed value and returns one.
  */
-s32 mark_entry_and_process_if_sbs22_pad28(void *primaryInput, s32 secondaryInput) {
+s32 mark_entry_and_process_if_sbs22_pad28(TownObjectSet *primaryInput, s32 secondaryInput) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad28) != 0) {

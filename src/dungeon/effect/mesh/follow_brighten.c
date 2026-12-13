@@ -17,7 +17,7 @@ void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, Object
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
-void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, void *record) {
+void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *record) {
     if (try_trigger_target_record_effect(entity, 4, record) == 0) {
         s32 base_gain;
         s16 bonus;

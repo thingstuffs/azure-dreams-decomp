@@ -57,8 +57,6 @@ void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer
 void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void func_8017487C(u8 *task, void *context, SpriteFrameState *input);
-extern s32 nyuel_cd_effect_resource_offsets;
-extern s32 nyuel_transition_sprite_source[];
 
 /* Updates the turning, color fade, effect, and model replacement sequence. */
 /* Loads Nyuel's transition effects, fades the view tint and creates a cylinder, then replaces the actor

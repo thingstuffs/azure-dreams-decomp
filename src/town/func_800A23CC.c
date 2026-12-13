@@ -7,6 +7,7 @@
 #include "sdk/libc.h"
 #include "town.h"
 #include "town/data.h"
+#include "shared/game_state.h"
 
 typedef struct S_800422DC_Other S_800422DC_Other;
 typedef struct S_800422DC_Self S_800422DC_Self;
@@ -21,14 +22,12 @@ void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the de
 
 /* Copies an entry into a slot, creating an associated record for type 0x13. */
 void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
-    u8 *copy_dst;
     TownSlotSnapshot *copy_src;
     s32 record_index;
+    GameState *state;
     void *detail_dst;
     DungeonItemEntry *entry;
     void *detail_src;
-    TownItemSlotWork *slot;
-    void *slot_base;
 
     entry = find_unused_default_pool_slot();
     entry->subtype = source_entry->unk_00;
@@ -46,16 +45,14 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
             build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         }
         record_index = find_first_vacant_record((void *)0x800102F0, 0x14);
-        copy_dst = (record_index * 0x54) + (u8 *)0x800102F0;
-        *(TownSlotSnapshot *)copy_dst = *copy_src;
+        GAME_STATE->item_monsters[record_index] = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->subtype);
         *(TownSlotModeDetails *)detail_dst = *(TownSlotModeDetails *)detail_src;
         entry->flags = (u8) ((entry->flags & 0xC0) | record_index);
     }
-    slot_base = (void *)0x80010000;
-    slot = (slot_index * 4) + slot_base;
-    slot->unk_29C = entry;
-    slot->unk_2A0 = 0;
+    state = GAME_STATE;
+    state->item_list[slot_index] = entry;
+    state->item_list[slot_index + 1] = 0;
     return entry;
 }

@@ -46,7 +46,6 @@ void load_race_track_resource(void) {
     drain_cd_command_queue();
 }
 
-s32 func_80020300(s32, s32, s32, s32);
 
 /* start_keima_func: Prepare and start the keima event. */
 void start_keima_func(void) {

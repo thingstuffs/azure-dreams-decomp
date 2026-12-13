@@ -31,7 +31,7 @@ extern u8 D_80016178[3];
 extern s32 D_80017720[3];
 extern ScenePointerStorage birth_step_data_slot;
 
-extern u8 scene_mode_event_data[];
+#include "town/data.h"
 extern s32 D_80017E66[3];
 
 extern s32 D_800177C8;

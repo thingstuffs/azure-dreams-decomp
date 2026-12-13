@@ -189,6 +189,18 @@ extern func_800A0C74_S_8009E3D4_0 *active_item_view;
 extern s32 storage_window_handle;
 extern u8 D_80010000[];
 extern u8 T_80010000[];
-extern s32 pulsing_item_sync_timer_flag[];
+
+void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_12_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void select_object_state_by_mode_2(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+
+void func_800C60DC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_cherrl_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_selfi_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_1(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_11(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_11_context_variant(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_18_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void initialize_scene_slot_6_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 #endif

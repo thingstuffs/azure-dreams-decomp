@@ -4,7 +4,7 @@
 
 
 
-extern ActorActionHandler actor_gravity_callbacks[];
+#include "dungeon/data.h"
 
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 

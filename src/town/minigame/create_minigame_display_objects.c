@@ -23,7 +23,6 @@
 
 extern u8 D_80020224[];
 
-extern u8 slot_machine_trigger_bounds[];
 
 /* Creates parent and child display objects and uploads their graphics data. */
 void create_minigame_display_objects(void)

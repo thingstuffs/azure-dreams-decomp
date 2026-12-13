@@ -6,6 +6,7 @@
 
 
 #include "shared/object_index_slots.h"
+#include "town/person/object.h"
 
 
 /* Initialize the object's state, clear its slot flag, and set its counter to six. */

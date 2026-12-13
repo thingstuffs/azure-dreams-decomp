@@ -14,7 +14,6 @@
 #include "dungeon/data.h"
 
 
-extern s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
 
 extern u8 player_carry_frames[8];

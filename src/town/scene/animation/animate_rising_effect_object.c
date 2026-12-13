@@ -17,7 +17,6 @@
 #endif
 
 extern void create_object_position_configures_color(s32 color, s32 x, s32 y, s32 z);
-extern u32 score_minigame_tint_color;
 extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */

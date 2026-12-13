@@ -202,4 +202,9 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
 void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s16 tail_value_in, s16 mode_in);
 s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action);
 s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg);
+void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
+void func_801718E4(u8 *effect, s32 *motion);
+void func_80173ED0(void);
+void func_80170CE0(void);
+
 #endif

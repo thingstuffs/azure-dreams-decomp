@@ -6,7 +6,7 @@
 
 
 /* Tries to halve the actor's byte at 0x26, displaying a message and value popup for the result. */
-void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record) {
+void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *record) {
     s32 random;
     void *value;
     void *aux;

@@ -100,9 +100,13 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
             {
                 u8 *phase_page;
                 phase_page = (u8 *)0x80080000;
-                select_sprite_entry(visual_data,
-                    (*(u8 **)&visual_data->frameTable)[((*(s16 *)(phase_page + 0x3228) + actor->facing + 0x100)
-                    >> 9) & 7], 0);
+                {
+                    u8 *frame_table = visual_data->frameTable;
+
+                    select_sprite_entry(visual_data,
+                        frame_table[((*(s16 *)(phase_page + 0x3228) + actor->facing + 0x100)
+                        >> 9) & 7], 0);
+                }
             }
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, visual_data, actor->facing, 1, 0);

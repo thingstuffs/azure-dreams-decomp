@@ -1054,7 +1054,6 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
 }
 
 /* Initializers selected by the low callback id in scene object records. */
-extern void select_object_state_by_mode_2(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_optional_scene_state_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_optional_scene_state_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_optional_scene_state_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
@@ -1065,18 +1064,8 @@ extern void initialize_flagged_actor_action_d(TownObjectRecord *, ObjectPosition
 extern void initialize_projected_sprite_chain_a(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_projected_sprite_chain_b(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void initialize_projected_sprite_chain_c(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void func_800C60DC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void func_800C620C(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void init_cherrl_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_6_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern void func_800C83F0(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_11(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_18_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void init_selfi_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_11_context_variant(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_1(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-extern void initialize_scene_slot_12_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 TownObjectCallback town_object_callbacks[172] = {
     set_actor_flag_copy_global, /* 0 */

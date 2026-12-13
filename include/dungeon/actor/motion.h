@@ -41,9 +41,8 @@ void run_terrain_tile_interpolation(ActorRecord *owner, ObjectPosition *motion, 
 
 struct CallbackOwner;
 struct Rec_D_80082E80;
-s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, void *actor);
+s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
-void install_actor_action_handler_after_thrown_travel(struct CallbackOwner *owner, ObjectPosition *position, void *tile, ActorRecord *actor);
 
 s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 

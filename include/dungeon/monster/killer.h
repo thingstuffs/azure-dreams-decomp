@@ -50,4 +50,6 @@ extern u8 D_80170A7C[];
 void *spawn_killer_slot_a(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 void *spawn_killer_slot_e(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 
+void update_the_entity_action_facing_direction_animation_dungeon_state(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+
 #endif

@@ -6,6 +6,7 @@
 #include "town/person/object_setup.h"
 #include "town/person/motion.h"
 #include "town/person/position.h"
+#include "town/person/object.h"
 
 /* Initialize the object's animation, clear its record flag, and update its facing. */
 void initialize_object_animation_and_facing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

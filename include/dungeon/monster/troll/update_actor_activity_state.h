@@ -48,7 +48,7 @@ extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unuse
 extern s32 begin_ready_actor_directional_action(ActorRecord *, ObjectPosition *, SpriteFrameState *, u8 *);
 extern void begin_actor_move_to_target_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 extern void create_tracked_attachment_sprite();
-extern s32 update_actor_transform_from_parent(ActorRecord *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 #include "dungeon/monster/troll_frames.h"
 

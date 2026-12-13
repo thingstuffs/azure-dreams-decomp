@@ -119,7 +119,6 @@ s32 func_80019814(void *object, s32 index);
 s32 func_8001A220(s32, s32, s32);
 #include "town/scene.h"
 s32 select_response_with_count_override(s32 context, s32 check_value, s32 selector);
-s32 select_scene_result_with_overrides(s32 context, s32 check_value, s32 selector);
 void *select_lookup_with_progress_threshold(s32 selector, s32 check_value, s32 lookup_value);
 s32 select_lookup_with_count_threshold(s32 object, s32 check_value, s32 selection);
 void invoke_handler_with_code_7_a_0(void);
@@ -140,11 +139,9 @@ s32 select_one_time_interaction_response(struct TownObjectSet *object, s32 check
 s32 select_event_response_with_flag_overrides(s32 object, s32 request, s32 context);
 s32 select_mode_nine_lookup(s32 input, s32 context, s32 mode);
 s32 check_ready_or_run_followup(void);
-s32 lookup_entry_with_fallback_c(s32 context, s32 check_value, s32 selector);
 void mark_progress_state_ready(void);
 s32 install_progress_interaction_once(S_80017824_0 *obj, s32 index);
 s32 install_progress_interaction_or_apply(S_800178B4_0 *menu, s32 index);
-s32 lookup_entry_with_fallback_after_refresh(s32 input, s32 check_value, s32 context);
 s32 lookup_entry_with_fallback_e(s32 context, s32 check_value, s32 selector);
 void apply_takoyaki_reward_entry(struct TownObjectSet *handler_id, s32 handler_arg);
 void invoke_handler_with_code_780(void);

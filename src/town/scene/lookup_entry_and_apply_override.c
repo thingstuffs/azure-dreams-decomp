@@ -7,7 +7,7 @@
 #include "town/scene/flags.h"
 
 
-extern s32 casino_override_response_entries;
+#include "town/data.h"
 
 /* Looks up entry data and applies entry-specific overrides. */
 s32 lookup_entry_and_apply_override(TownObjectSet *lookup_key, s32 unused, s32 entry_id)

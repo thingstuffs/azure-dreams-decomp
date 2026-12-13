@@ -7,8 +7,8 @@
 #include "engine/node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "town/data.h"
 
-extern u8 dimmed_sprite_source[];
 /* Initializes object and render state from indexed parameter tables. */
 void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, SpriteFrameState *render_state)
 {

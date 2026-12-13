@@ -15,7 +15,7 @@ typedef struct Work {
     SignedPair16 pos;
 } Work;
 
-extern RECT timed_rectangle_effect_rect_init;
+#include "dungeon/data.h"
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite)

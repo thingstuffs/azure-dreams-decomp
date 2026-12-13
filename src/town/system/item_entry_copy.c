@@ -24,11 +24,10 @@ void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the de
 static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
     TownSlotSnapshot *copy_src;
     s32 record_index;
+    GameState *state;
     void *detail_dst;
     DungeonItemEntry *entry;
     TownSlotModeDetails *detail_src;
-    TownItemSlotWork *slot;
-    void *slot_base;
 
     entry = find_unused_default_pool_slot();
     entry->subtype = source_entry->unk_00;
@@ -52,10 +51,9 @@ static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *sour
         *(TownSlotModeDetails *)detail_dst = *detail_src;
         entry->flags = (u8) ((entry->flags & 0xC0) | record_index);
     }
-    slot_base = (void *)0x80010000;
-    slot = (slot_index * 4) + slot_base;
-    slot->unk_29C = entry;
-    slot->unk_2A0 = 0;
+    state = GAME_STATE;
+    state->item_list[slot_index] = entry;
+    state->item_list[slot_index + 1] = 0;
     return entry;
 }
 

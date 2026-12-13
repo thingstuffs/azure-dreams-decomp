@@ -17,7 +17,6 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/system.h"
 
-extern const u8 zu_slot_f_roar_suffix_text[20];
 #include "dungeon/data.h"
 
 /* Start the actor's action with the roar frames, then post its name followed by the roar suffix text. */

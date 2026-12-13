@@ -6,6 +6,8 @@
 #include "town/person/object/object_entries_aliases.h"
 #include "town/scene/event.h"
 #include "town/data.h"
+#include "town/person/object.h"
+
 extern s32 primary_reaction_entries;
 
 

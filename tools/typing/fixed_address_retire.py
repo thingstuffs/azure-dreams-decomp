@@ -15,6 +15,9 @@ from the clang AST of the file as it stands).  Classes:
                      member of type T (or an array of T: its first element), or A at the base of an existing
                      scratch accessor macro whose type is T: respelled `&GAME_STATE->member` /
                      the accessor.  The cast moves into the header accessor: counted MOVED, not removed.
+                     A whole GameState address may also initialize a void pointer. The destination must
+                     perform the conversion before any arithmetic. A byte offset into an array of records
+                     must match the declared element, stride and complete dereference.
   named_same_type    a name the tree already gives address A (config/names.tsv new names, or the D_<A>
                      spelling) is declared in a header the unit includes with type T or T[]: `&name` / `name`.
   named_other_type   such a name exists, of another type (listed with both types), or the address is in the
@@ -39,6 +42,7 @@ is resolved: a D_<address> symbol (ccproc writes every named data object back as
                              operands changed from constants to the symbol at that same address.  A candidate:
                              the change is kept and only an image proof of the file confirms it.
   code_differs:<n>           the code differs at instruction n (0-based, in stream order); never the text.
+With --require-raw, a different raw object immediately refuses the set, including relocation-only changes.
 A set is also refused when the counted casts rise in a function or the host build gains a warning; a failing set
 is retried one site at a time.
 
@@ -214,14 +218,87 @@ def census_file(root, rel, functions, names, accessors):
     unit, err = A.clang_unit(root, rel)
     if unit is None:
         return None, [], 'clang: ' + (err or '')
+    return unit, census_unit(unit, rel, functions, names, accessors), err
+
+
+def void_destination(cast, parents):
+    """A complete initializer or RHS whose destination is itself void *, never a typed cursor."""
+    node, parent = cast, parents.get(id(cast))
+    while parent and parent.get('kind') in ('ImplicitCastExpr', 'ParenExpr'):
+        node, parent = parent, parents.get(id(parent))
+    if not parent:
+        return False
+    if parent.get('kind') == 'VarDecl':
+        return qt(parent) == 'void *'
+    return (parent.get('kind') == 'BinaryOperator' and parent.get('opcode') == '=' and
+            A.kids(parent)[1] is node and qt(A.kids(parent)[0]) == 'void *')
+
+
+def indexed_record(unit, site, parents, text):
+    """Recognize *(Record *)((u8 *)base + i * stride) at a declared GameState array.
+
+    Match the whole dereference, including the exact array start, element
+    record and stride. Never substitute an array for a free byte cursor.
+    """
+    def above(expr):
+        parent = parents.get(id(expr))
+        while parent and parent.get('kind') == 'ParenExpr':
+            parent = parents.get(id(parent))
+        return parent or {}
+
+    if unit.canon(site.ptype) != 'unsigned char' or unit.volatile(site.ptype):
+        return None
+    add = above(site.cast)
+    if add.get('kind') != 'BinaryOperator' or add.get('opcode') != '+':
+        return None
+    base, step = A.kids(add)
+    step = A.strip_parens(step)
+    if (A.strip_parens(base) is not site.cast or step.get('kind') != 'BinaryOperator'
+            or step.get('opcode') != '*'):
+        return None
+    index, stride = A.kids(step)
+    index = A.strip_implicit(index)
+    stride = A.strip_parens(stride)
+    if (index.get('kind') != 'DeclRefExpr' or unit.canon(qt(index)) != 'int' or
+            unit.volatile(qt(index)) or stride.get('kind') != 'IntegerLiteral'):
+        return None
+    cast = above(add)
+    access = above(cast)
+    if (cast.get('kind') != 'CStyleCastExpr' or cast.get('castKind') != 'BitCast' or
+            access.get('kind') != 'UnaryOperator' or access.get('opcode') != '*'):
+        return None
+    record = unit.record_of_pointer(qt(cast))
+    if (not record or unit.volatile(qt(access)) or unit.layouts[record].get('size') != int(stride['value'], 0)
+            or any(A.in_macro(n) for n, _ in A.walk(access))):
+        return None
+    gs = unit.T.record('GameState')
+    paths = []
+    for path, t, _ in unit.leaves_at(gs, site.addr - GAME_STATE_BASE):
+        array = A.ARRAY.fullmatch(t.strip())
+        if (array and array[1].strip() == qt(access) and unit.T.record(array[1]) == record and
+                re.fullmatch(r'[a-zA-Z_]\w*', path) and not path.startswith(('pad', '_pad'))):
+            paths.append(path)
+    span = A.node_range(access, text)
+    sub = A.node_range(index, text)
+    if len(paths) != 1 or not span or not sub or re.search(r'/[*/]', text[slice(*span)]):
+        return None
+    return span[0], span[1], 'GAME_STATE->%s[%s]' % (paths[0], text[slice(*sub)])
+
+
+def census_unit(unit, rel, functions, names, accessors):
+    """Classify literal sites in an already parsed unit, with source ranges for the debt matcher."""
     text = unit.text(rel)
     externs = externs_of(unit)
     gs = unit.T.record('GameState')
     gs_size = (unit.layouts.get(gs) or {}).get('size') if gs else None
+    header = unit.record_files.get(gs)
+    has_base = header and any(m and m.groups() == ('GAME_STATE', 'GameState', '0x80010000')
+                              for m in map(ACCESSOR.match, unit.text(header).splitlines()))
     sites = []
     for f, fn in unit.functions({rel}):
         if functions and fn.get('name') not in functions:
             continue
+        first = len(sites)
         parents = {}
         for node, parent in A.walk(fn):
             parents[id(node)] = parent
@@ -237,17 +314,24 @@ def census_file(root, rel, functions, names, accessors):
             site = Site(rel, fn.get('name'), node, a, t.rstrip()[:-1].strip(), None)
             classify(unit, site, names, accessors, externs, gs_size)
             sites.append(site)
-        for site in sites:
-            how = stepped(site.cast, parents) if site.replacement and site.func == fn.get('name') else ''
+        for site in sites[first:]:
+            if has_base and gs_size and GAME_STATE_BASE <= site.addr < GAME_STATE_BASE + gs_size:
+                if site.addr == GAME_STATE_BASE and site.ptype == 'void' and void_destination(site.cast, parents):
+                    site.cls, site.name, site.replacement = 'inside_record', 'GAME_STATE', '*GAME_STATE'
+                indexed = indexed_record(unit, site, parents, text)
+                if indexed:
+                    site.cls, site.name, site.edit = 'inside_record', 'GAME_STATE', indexed
+                    continue
+            how = stepped(site.cast, parents) if site.replacement else ''
             if how == 'arith' or (how == 'stored' and unit.canon(site.ptype) in ('char', 'signed char', 'unsigned char')):
                 # the address starts a byte or element walk over the block, it is not the member there
                 site.cls, site.name, site.replacement = 'record_offset', site.name + ' (pointer arithmetic)', ''
                 continue
-            if site.replacement and site.func == fn.get('name'):
+            if site.replacement:
                 site.edit = respell(site, parents, text)
                 if site.edit is None:
                     site.verdict = 'in_macro'
-    return unit, sites, err
+    return sites
 
 
 def stepped(cast, parents):
@@ -485,7 +569,7 @@ def debt_scopes(rel, text):
     return I.debt_scopes(rel, text)
 
 
-def trial_file(root, rel, sites, compiler, port, log, raw=None, stream=assembly_stream):
+def trial_file(root, rel, sites, compiler, port, log, raw=None, stream=assembly_stream, *, require_raw=False):
     """Keep the largest passing set of a file's sites; {site: verdict}.  `raw` (a dict) receives each tried
     site's raw object compare (object_equal / object_differs), the secondary column."""
     import int_pointer_retire as I
@@ -517,6 +601,8 @@ def trial_file(root, rel, sites, compiler, port, log, raw=None, stream=assembly_
         differs = bool(SP.compile_with(Path(root), compiler, {rel: text}, units, before))
         for s in ss:
             raw[s] = 'object_differs' if differs else 'object_equal'
+        if differs and require_raw:
+            return 'object_differs', None
         code = 'same_code'
         if differs:
             # a relocation where a constant stood always changes the raw object: the code decides
@@ -594,6 +680,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--port', default=os.environ.get('AZURE_PORT_TREE'))
+    ap.add_argument('--require-raw', action='store_true', help='refuse even relocation-only object changes')
     ap.add_argument('--no-native', action='store_true')
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
@@ -630,7 +717,7 @@ def main(argv=None):
                 s.verdict = s.verdict or 'claimed'
         if args.mode == 'apply':
             verdicts = trial_file(root, rel, [s for s in sites if s.cls in ('inside_record', 'named_same_type')],
-                                  compiler, port, log, raw)
+                                  compiler, port, log, raw, require_raw=args.require_raw)
         for s in sites:
             rows.append(dict(package=pkg[0], file=rel, function=s.func, address='0x%08X' % s.addr, type=s.ptype,
                              cls=s.cls, name=s.name, name_type=s.name_type, replacement=s.edit[2] if s.edit else '',

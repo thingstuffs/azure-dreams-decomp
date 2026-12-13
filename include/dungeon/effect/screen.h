@@ -131,4 +131,6 @@ extern ActorRecord *menu_effect_cached_actor;
 
 extern SpritePartCommand arcing_effect_default_commands[];
 
+void *create_familiar_selection_marker(ActorRecord **entity_ref);
+
 #endif

@@ -7,7 +7,7 @@
 
 
 
-extern s16 scene_indexed_position_triples[];
+#include "town/data.h"
 
 
 /* Pass the callback-selected eight-byte table entry to set_scene_position_triple. */

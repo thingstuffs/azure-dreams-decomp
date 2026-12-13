@@ -17,7 +17,7 @@
 
 extern u8 tyrant_direction_frames[];
 extern s32 tyrant_action_resume_address;
-extern u8 tyrant_hop_start_direction_frames[];
+#include "dungeon/monster/tyrant_frames.h"
 extern M2C_UNK tyrant_landing_direction_frames;
 
 /* Run the actor's eight-step sink animation, advancing its state and swapping the sprite each step. */

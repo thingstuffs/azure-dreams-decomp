@@ -178,7 +178,7 @@ extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, void *owner_body);
+void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
 void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
 void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
 void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *color);

@@ -6,7 +6,7 @@
 #include "dungeon/actor.h"
 
 
-extern ActorActionHandler floor_contact_callbacks[];
+#include "dungeon/data.h"
 
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 

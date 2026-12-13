@@ -7,7 +7,7 @@
 #include "engine/graphics.h"
 
 
-extern s32 update_actor_transform_from_parent(ActorRecord *, void *, void *, void *);
+extern s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 struct SpriteFrameState;
 

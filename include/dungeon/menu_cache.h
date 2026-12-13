@@ -54,7 +54,6 @@ ItemMenuPart *link_menu_entries(ItemMenuPart **entries);
 void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 void invoke_menu_callback(ShopFirstCallbackObject *state);
 struct CardDisplayNode;
-int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct CardDisplayNode *node);
 void release_null_terminated_entries(u16 **resources);
 ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 void release_menu_entry_object(ObjectNodeHeader *object);
@@ -104,7 +103,6 @@ typedef struct MenuPanelState {
 } MenuPanelState;
 
 
-void position_item_menu_side_indicators(ItemMenuPart **parts);
 ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner);
 void update_item_page_bounds(MenuPanelState *display);

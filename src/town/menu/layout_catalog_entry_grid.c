@@ -3,8 +3,7 @@
 #include "town/menu/catalog_parts.h"
 #include "town/menu/catalog_grid_data.h"
 #include "town/menu.h"
-
-extern s8 catalog_cursor_commands[];
+#include "town/menu/catalog_cursor_data.h"
 
 /* Initialize town object data, grid positions, and display dimensions. */
 void layout_catalog_entry_grid(void)

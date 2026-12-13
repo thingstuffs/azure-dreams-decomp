@@ -61,7 +61,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
             if (entity->item_kind == 0x13) {
                 GameState *game = GAME_STATE;
                 s32 record_index = game->town_monster_entries[slot].flags & 0x3F;
-                game->town_monsters[record_index].pad0[0x44] = 1;
+                game->town_monsters[record_index].unk_44 = 1;
                 linked_flag = entity->spawn_active;
                 if (linked_flag != NULL) {
                     *linked_flag = 0;
@@ -230,11 +230,11 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     game = GAME_STATE;
     game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & 0xC0) | record_index;
     /* The first 0x4C bytes of a snapshot are copied from the actor. */
-    ((ActorRecord *)&game->town_monsters[record_index])->town_monster_slot = slot_index;
+    game->town_monsters[record_index].town_monster_slot = slot_index;
     entity->item_kind = game->town_monster_entries[slot_index].kind;
     entity->unk_4F = game->town_monster_entries[slot_index].flags;
     record_index = game->town_monster_entries[entity->item_slot].flags & 0x3F;
-    record_value = ((ActorRecord *)&game->town_monsters[record_index])->flags14;
+    record_value = game->town_monsters[record_index].flags14;
     func_8003E188(entity->item_subtype, 1);
     set_window_sprite_for_mode(entity, context, entity->item_subtype, record_value);
     entity->state_callback.as_pm = &jitter_and_pulse_entity_scale;

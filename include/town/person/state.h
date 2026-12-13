@@ -121,7 +121,7 @@ void set_person_status_and_code(TownObjectRecord *context, struct S_800AAE00_0 *
 void switch_actor_state(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* tick_counter_and_enter_state_three.c */
-void tick_counter_and_enter_state_three(TownObjectRecord *object, void *context_a, void *context_b, s32 check_arg);
+void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *context_a, void *context_b, s32 check_arg);
 
 /* update_object_state_and_lookup.c */
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

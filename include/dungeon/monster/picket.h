@@ -49,4 +49,7 @@ extern DungeonItemEntry D_80162FE4[];
 extern u8 D_80170CC8[];
 
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *origin, ActorRecord *actor);
+
+void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, SpriteFrameState *part, ActorRecord *actor);
+
 #endif

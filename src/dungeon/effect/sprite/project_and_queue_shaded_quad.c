@@ -369,7 +369,7 @@ void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s
 
 /* Creates a gray animated sprite at a random offset within 16 units of the origin and gives it a
    14-update lifetime. */
-void create_random_offset_effect(void *unused, ObjectPosition *origin, SpriteFrameState *unused_sprite)
+void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s32 flags;
     SpriteFrameState *render_control;

@@ -27,16 +27,11 @@ extern Text5 stat_gauge_text_prefix;
 extern u8 stat_gauge_half_unit_marker[];
 extern u8 stat_gauge_text_suffix[];
 /* extern */
-extern char stat_text_newline[];
 extern Vec3s compared_stats_text_prefix;
 extern char stat_text_format_separator[];
 extern char compared_attack_value_prefix[];
 extern char attack_defense_value_separator[];
-extern s32 level_line_indent[2];
-extern u8 level_line_break_text[];
-extern u8 hp_label_text[];
-extern u8 stat_pair_separator[];
-extern u8 attack_defense_labels[];
+#include "town/data.h"
 #include "sdk/bzero.h"
 #include "town/shop/position.h"
 

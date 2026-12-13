@@ -10,7 +10,6 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 
 
-extern void func_8016ECFC(void);
 
 /* End the floor: clear the visible flags, run the two teardown passes and release both resident objects. */
 void finish_multi_form_actor_sequence(void)

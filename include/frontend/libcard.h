@@ -460,4 +460,10 @@ extern char card_slot_name_label_message[0x100];
 
 extern CardChooser card_boot_chooser_node;
 
+void func_800264D8(void *context);
+
+void func_800263C0(CardSaveMenuBody *menu);
+void func_80024BB4(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void set_save_heading_owner(ObjectNodeHeader **dest, ObjectNodeHeader *owner);
+
 #endif

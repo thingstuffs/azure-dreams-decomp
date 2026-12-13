@@ -20,9 +20,9 @@
 
 
 /* Updates the actor's position and facing relative to its parent. */
-s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, void *actor_body) {
+s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_body) {
 
-    ActorRecord *actor = (ActorRecord *)actor_body;
+    ActorRecord *actor = actor_body;
     SVECTOR offset;
     u16 dest_x;
     u16 dest_y;

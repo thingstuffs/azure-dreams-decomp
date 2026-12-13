@@ -7,7 +7,7 @@
 #include "dungeon/system.h"
 
 extern s32 D_800892C0[3];
-extern char stat_text_newline[];
+#include "town/data.h"
 
 typedef struct {
     s32 unk0;

@@ -9,7 +9,7 @@
 
 typedef struct { u8 bytes[4]; } Bytes4;
 
-extern u8 card_dialog_window_packet_tags[];
+#include "main/data.h"
 #include "frontend/libcard/message.h"
 
 

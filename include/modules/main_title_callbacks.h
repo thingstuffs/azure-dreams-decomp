@@ -9,7 +9,6 @@ struct MainValue;
 struct ColorEffect;
 struct ObjectPosition;
 #include "frontend/libcard.h"
-void func_80089A14(unsigned short *data);
 void set_output(struct MainValue **value_slot, u8 *output, struct MainValue *value);
 void cycle_owner_effect_color(struct ColorEffect *effect);
 #endif

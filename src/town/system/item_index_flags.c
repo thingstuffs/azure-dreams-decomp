@@ -5,6 +5,7 @@
 #include "town/shop/item_lookup.h"
 #include "town/scene/object.h"
 #include "town/shop/item.h"
+#include "town/shop.h"
 
 /* Sibling of w_800510DC.c / code9.c / code10.c: sets the "used"/flag bit
  * (0x8000) on a 16-bit flags field 2 bytes before a0, and on the global
@@ -13,7 +14,6 @@
  * lui before the store), the "array/struct >8B" codegen shape noted in
  * w_800510DC.c rather than the two-independent-lui -G0 shape. */
 
-extern void install_slot_record_with_extra_data(s32 entry_index, void *source);
 
 /*
  * Initializes tagged data in the object payload, unlinks the object from both scene lists, and
