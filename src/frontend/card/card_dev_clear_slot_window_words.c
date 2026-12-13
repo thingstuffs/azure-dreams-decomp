@@ -9,8 +9,8 @@ void card_dev_clear_slot_window_words(CardDevMenu10 *window)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        func_80051FBC(window->entries[i + 1]->display.payload.word);
-        window->entries[i + 1]->display.payload.word = 0;
+        func_80051FBC(window->entries[i + 1]->display.payload.data);
+        window->entries[i + 1]->display.payload.data = 0;
     }
-    window->entries[4]->display.payload.word = 0;
+    window->entries[4]->display.payload.data = 0;
 }

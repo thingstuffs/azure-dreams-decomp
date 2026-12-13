@@ -38,11 +38,6 @@ struct SpriteFrameState;
 #include "sdk/rand.h"
 
 
-typedef struct {
-    u8 pad_00[0x40];
-    ActorRecord *actor;
-} CL_CCB000_8017087C_Body;
-
 #include "dungeon/monster/block/expand_shrink_effect.h"
 
 
@@ -156,10 +151,6 @@ typedef struct {
 
 
 
-typedef struct CL_CCB000_80172BCC_Copy12 {
-    u8 bytes[12];
-} CL_CCB000_80172BCC_Copy12;
-
 /* Advance the actor's item action, spawn its effect, and restore its position when finished. */
 
 /* Advance the action wait states, then reset motion and switch scripts. */
@@ -219,10 +210,6 @@ typedef struct CL_CCB000_80172BCC_Copy12 {
 /* Run this action and restore the main state CL_CCB000_80173BD4_handler when it completes. */
 
 /* Fade the primitive color and flag the effect when its countdown expires. */
-
-typedef struct {
-    u32 word[3];
-} __attribute__((packed)) CL_CCB000_80173CFC_Copy12;
 
 
 
@@ -322,10 +309,10 @@ extern u8 ccb000_status_frames[];
 extern s32 block_slot_c_image_commands;
 extern s16 block_slot_c_linked_effect_initial_state;
 extern u8 block_slot_c_replacement_effect_offsets[];
-extern u8 block_slot_c_gray_sprite_source[12];
+extern SpritePartTexture block_slot_c_gray_sprite_source;
 extern u8 block_slot_c_ring_segment_source[12];
 extern ActorActionHandler block_slot_c_callbacks[];
-extern CL_CCB000_80172BCC_Copy12 block_slot_c_spell_sprite_source;
+extern SpritePartTexture block_slot_c_spell_sprite_source;
 extern u8 block_slot_c_image_load_done;
 extern u8 block_slot_c_effect_load_done;
 extern s32 block_slot_c_replacement_source_word;
@@ -408,7 +395,7 @@ void finish_block_thrown_travel_slot_c(ActorRecord *body, ObjectPosition *positi
 void finish_block_terrain_move_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_spinning_fall_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void spin_and_fade_gray_sprite_slot_c(GrayFadeSpriteBody *effect, s32 unused, SpriteFrameState *sprite);
+void spin_and_fade_gray_sprite_slot_c(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
 void create_gray_fading_sprite_slot_c(void *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_c(RadialBandSegment *quad, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_c(void *point, ObjectPosition *position, SpriteFrameState *color);

@@ -11,7 +11,7 @@
 
 /* Copied together before the controller allocates the three child nodes. */
 typedef struct SettingsSpriteSources {
-    s32 ids[3];
+    void *ids[3];
 } SettingsSpriteSources;
 
 /* Each temporary sprite from update_settings_effect stores its table index. */
@@ -19,28 +19,6 @@ typedef struct SettingsElementBody {
     u8 unk_00[0x0C];
     s16 index;
 } SettingsElementBody;
-
-typedef struct SettingsEffectBlock {
-    s32 w0;
-    s32 w1;
-    s32 w2;
-    s32 w3;
-} SettingsEffectBlock;
-
-/* Two four-word copies followed by two final words, forty bytes in total. */
-typedef struct SettingsEffectTable {
-    SettingsEffectBlock blocks[2];
-    s32 tail[2];
-} SettingsEffectTable;
-
-/* Per-sprite state, countdown and selection index for the settings effect children. */
-typedef struct SettingsEffectObjectBody {
-    /* 0x00 */ void *owner;
-    /* 0x04 */ u8 pad_04[4];
-    /* 0x08 */ s16 state;
-    /* 0x0A */ u16 ticks;
-    /* 0x0C */ s16 index;
-} SettingsEffectObjectBody;
 
 typedef struct SettingsSyncObjectBody {
     /* 0x00 */ s16 state;
@@ -51,7 +29,7 @@ typedef struct SettingsSyncObjectBody {
 
 /* Controller body for the settings color and rotation effect. */
 typedef struct SettingsVisualEffectBody {
-    /* 0x00 */ void *owner;
+    /* 0x00 */ SettingsMenuBody *owner;
     /* 0x04 */ s32 color;
     /* 0x08 */ s16 phase;
     /* 0x0A */ u16 ticks;

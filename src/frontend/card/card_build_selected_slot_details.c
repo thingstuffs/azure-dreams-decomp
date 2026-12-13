@@ -15,7 +15,7 @@
 
 /* Build the selected slot's text fields and position its status icons. */
 void card_build_selected_slot_details(CardDevSlotDetails *panel) {
-    s16 text_buf[32];
+    u8 text_buf[64];
     s16 number_buf[8];
     s16 time_buf[4];
     s16 icon_x;
@@ -30,21 +30,21 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     u32 minute_quotient;
     u32 secs;
     u32 second_quotient;
-    void *slot_text;
-    void *detail_text;
-    void *value_text;
-    void *time_text;
-    void *count_text;
-    void *footer_text;
+    u8 *slot_text;
+    u8 *detail_text;
+    u8 *value_text;
+    u8 *time_text;
+    u8 *count_text;
+    u8 *footer_text;
     CardMenuDisplayNode *widget;
 
-    void *footer_buf;
+    u8 *footer_buf;
     s32 *icon_table;
 
     widget = &panel->entries[4]->display;
     func_8003830C(panel->selected_slot + 1, text_buf);
     func_8007BF50(text_buf, card_slot_title_separator_text);
-    func_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].halfwords);
+    func_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].bytes);
     slot_text = panel->text_buffers[0];
     func_80051B50(slot_text, text_buf, 1);
     widget->payload.data = slot_text;

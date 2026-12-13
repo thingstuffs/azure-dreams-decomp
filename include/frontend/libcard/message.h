@@ -37,7 +37,7 @@ void card_boot_layout_empty_slot_window(struct CardSlotWindow *object);
 struct S_800491F4 *card_boot_link_message_display_entries(struct S_800491F4 **input);
 
 /* card_boot_link_slot_window_entries.c */
-struct S_800491F4 *card_boot_link_slot_window_entries(struct S_800491F4 **value);
+struct S_800491F4 *card_boot_link_slot_window_entries(CardChoiceDisplayNode **value);
 
 /* card_boot_measure_dialog_choice_word.c */
 void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
@@ -127,7 +127,7 @@ typedef struct CardFileListPanel {
 
 struct CardChoiceOwner;
 struct CardSlotWindow;
-void card_boot_initialize_slot_window_frame(MenuDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
+void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
 void init_card_choice_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
 void init_card_continue_nodes(struct CardCommandPanelBody *owner, s32 count);

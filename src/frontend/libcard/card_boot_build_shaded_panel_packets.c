@@ -39,7 +39,7 @@ void *card_boot_build_shaded_panel_packets(CardShadedPanelPackets *packets, u32 
         quad->color3 = dark_color;
         quad->half_width = half_x;
         quad->half_height = x;
-        *packet = *table_entry;
+        quad->id = *table_entry;
         packet += sizeof(*quad);
     } while (packet_index < 4);
     end = (CardPanelBoundary *)packet;

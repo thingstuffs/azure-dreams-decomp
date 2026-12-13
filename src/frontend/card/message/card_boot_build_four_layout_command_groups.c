@@ -7,8 +7,7 @@
 
 /* Builds four groups of drawing commands sized from the selected layout. */
 ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, CardDevDialogDisplay *layout) {
-    u32 command_ids;
-    u32 ids_limit;
+    u8 command_ids[4];
     s32 width_extent;
     s32 layout_offset;
     s32 layout_index;
@@ -27,16 +26,16 @@ ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, C
     ColorCommand *sized;
     ShadedQuadCommand *quad;
     ColorCommand *command;
-    u8 * stack_end;
+    u8 *stack_end;
 
     command = buffer;
-    memcpy(&command_ids, D_80400000 + 0x544, 4);
+    memcpy(command_ids, D_80400000 + 0x544, 4);
     do {
         opcode = 0x48;
         shade = 0x101010;
-        id_ptr = (u8 *)&command_ids;
+        id_ptr = command_ids;
         layout_index = layout->layout_index;
-        stack_end = (u8 *)&ids_limit;
+        stack_end = command_ids + sizeof(command_ids);
     } while (0);
     layout_offset = layout_index * 4;
     /* The size cursor advances from the height byte at +0x0B in each command. */

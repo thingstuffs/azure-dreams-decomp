@@ -51,6 +51,12 @@ extern u32 D_800814A0_scalar;
 extern s32 D_800814A0_store;
 extern s32 D_800814A0_tail;
 extern u16 D_80083164[ ];
+/* Copied as one nine-byte lookup set by is_message_byte_in_lookup_set. */
+typedef struct MessageAdvanceBytes {
+    s8 bytes[9];
+} MessageAdvanceBytes;
+extern MessageAdvanceBytes message_advance_lookup_bytes;
+
 extern u8 D_80084548[ ];
 extern short D_800847F6[ 8 ];
 extern s32 D_8008485C[ 3 ];
@@ -163,6 +169,17 @@ extern u32 object_header_a_default_word_0c[ 4 ];
 extern s32 object_header_b_default_word_04[ ];
 extern s32 object_header_b_default_word_08[ ];
 extern s32 object_header_b_default_word_0c[ ];
+/* These are three adjacent imported words. Only the leading word at
+ * each symbol is used. Padding keeps the original 12-byte declarations
+ * above the compiler's small-data threshold. */
+typedef struct BackdropGlowWord {
+    s32 value;
+    u8 pad_04[8];
+} BackdropGlowWord;
+
+extern BackdropGlowWord object_header_c_default_word_04;
+extern BackdropGlowWord object_header_c_default_word_08;
+extern BackdropGlowWord object_header_c_default_word_0c;
 extern u8 object_render_rotation_angles[ ];
 extern u8 orbit_motion_sprite_source[ 12 ];
 extern SpriteColor panel_gradient_primitive_template[1];

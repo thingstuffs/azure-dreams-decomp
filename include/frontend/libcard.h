@@ -39,11 +39,7 @@ extern struct FrameNode card_choice_cursor_data;
 
 typedef struct CardChooser {
     ObjectNodeHeader header;
-    s32 mode;
-    s32 unk24;
-    u8 pad28[0x18];
-    s32 unk40;
-    s32 unk44;
+    CardChooserBody body;
 } CardChooser;
 
 void card_boot_destroy_card_chooser(ObjectNodeHeader *node);
@@ -255,7 +251,7 @@ void card_boot_select_copy_source_slot(struct CardSlotMenuState *menu);
 u8 *card_boot_set_centered_rectangle(u8 *target, s32 width, s32 height);
 
 /* card_boot_set_menu_choice.c */
-void card_boot_set_menu_choice(s32 object_addr, s32 state_value);
+void card_boot_set_menu_choice(CardChooser *object, s32 state_value);
 
 /* card_boot_set_paired_choice_animations.c */
 void card_boot_set_paired_choice_animations(struct CardChoiceOwner *object, s32 *enable_flags, s32 *active_flags);

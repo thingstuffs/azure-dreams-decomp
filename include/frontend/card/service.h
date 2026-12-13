@@ -31,7 +31,7 @@ s32 *card_devkit_debounce_channel_status(void);
 s32 card_devkit_dispatch_polled_event(void);
 
 /* card_devkit_has_directory_name_prefix.c */
-s32 card_devkit_has_directory_name_prefix(s32 count, u8 *text);
+s32 card_devkit_has_directory_name_prefix(s32 count, const u8 *text);
 
 /* card_devkit_poll_first_software_event.c */
 s32 card_devkit_poll_first_software_event(void);

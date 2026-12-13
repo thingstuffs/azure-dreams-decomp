@@ -23,7 +23,7 @@
 /* Create or reset the shared node and initialize its request and mode. */
 CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) {
     CardChooser *node = &card_boot_chooser_node;
-    void *node_data = NODE_BODY(node);
+    CardChooserBody *node_data = &node->body;
 
     if (find_active_list_node(node) == 0) {
         node = (CardChooser *)initialize_scene_object_in_buffer(0, node, 25);

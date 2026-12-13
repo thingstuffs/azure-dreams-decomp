@@ -27,7 +27,7 @@ void card_boot_position_four_display_items(CardDevDialogDisplay *state)
         vertical_offset += 0x11;
         item->payload.data = func_80051B50(
             draw_buffer,
-            (s32)(unsigned long)item_table[state->layout_index][item_index],
+            item_table[state->layout_index][item_index],
             1);
         item_index++;
     } while (item_index < 4);

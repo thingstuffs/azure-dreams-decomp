@@ -57,7 +57,7 @@ s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
 }
 
 /* Return whether any record matches text through its terminator or the first 21 bytes. */
-s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
+s32 card_boot_has_directory_name_prefix(s32 count, const char *text)
 {
     s32 record_index;
     s32 found;
@@ -79,7 +79,7 @@ s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
             do {
                 u8 character;
 
-                character = text[char_index];
+                character = (u8)text[char_index];
                 if (character == 0) {
                     break;
                 }

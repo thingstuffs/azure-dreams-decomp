@@ -32,7 +32,7 @@ void initialize_block_sprite_copy_slot_c(ObjectNodeHeader *object, ActorRecord *
 {
     SpriteFrameState *part;
     ObjectPosition *copy;
-    CL_CCB000_8017087C_Body *body;
+    ExpandShrinkEffectBody *body;
 
     body = NODE_BODY(object);
     body->actor = owner;
@@ -119,7 +119,6 @@ void *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_heig
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
-        result = (void *)object;
         result = NODE_BODY(object);
         object->update_callback = update_block_motion_and_facing_slot_c;
         result->species = 20;
@@ -575,7 +574,7 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
-                u8 *turn_data;
+                u16 *turn_flags_ptr;
                 {
                     SpriteFrameState *target_position = &reference_tile_object;
                     s32 target_facing = ((u16)primary_actor_record->facing);
@@ -593,15 +592,15 @@ void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, S
                     return;
                 }
 
-                turn_data = (u8 *)&move_data->action_state_flags;
+                turn_flags_ptr = &move_data->action_state_flags;
                 target_angle = (s16)get_rounded_facing_and_rounding_flag(
                     position_data->tile_x, position_data->tile_y,
-                    (s16)target_x, (s16)target_y, (u16 *)turn_data);
+                    (s16)target_x, (s16)target_y, turn_flags_ptr);
                 actor_data->facing = target_angle;
                 if (check_movement_clearance_and_height(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
                         position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, (u16 *)turn_data);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, turn_flags_ptr);
                 }
                 if ((s16)test_neighbor_position_relation(
                         position_data->tile_x, position_data->tile_y,
@@ -1235,8 +1234,8 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             frame_state->color.c.b = 0;
             frame_state->color.c.g = 0;
             frame_state->color.c.r = 0;
-            *(CL_CCB000_80172BCC_Copy12 *)((u8 *)spawned + 0x9A) = block_slot_c_spell_sprite_source;
-            frame_state->source = (u8 *)spawned + 0x9A;
+            transform->sprite_source = block_slot_c_spell_sprite_source;
+            frame_state->source = &transform->sprite_source;
         }
         play_sound_if_enabled(0x703);
         break;
@@ -1354,7 +1353,7 @@ void update_block_value_reaction_slot_c(ActorRecord *state, ObjectPosition *moti
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action->tile_x, action->tile_y);
-        if (((s32)g_dungeon_status.pending_display_owner) == ((u8 *)entity - 0x20)) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
         next_script = dispatch_block_turn_actions_slot_c;
@@ -1683,20 +1682,20 @@ void finish_block_fade_in_slot_c(ActorRecord *state,ObjectPosition *position,Spr
 }
 
 /* Spins a sprite and scales its RGB values by the remaining lifetime, removing it when the timer expires. */
-void spin_and_fade_gray_sprite_slot_c(GrayFadeSpriteBody *effect, s32 unused, SpriteFrameState *sprite)
+void spin_and_fade_gray_sprite_slot_c(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite)
 {
     u16 ticks_left;
 
     sprite->angle_z += 0x320;
     sprite->color.c.r =
-        (effect->base_r * effect->ticks_left) / 5;
+        (effect->red * effect->ticks) / 5;
     sprite->color.c.g =
-        (effect->base_g * effect->ticks_left) / 5;
+        (effect->green * effect->ticks) / 5;
     sprite->color.c.b =
-        (effect->base_b * effect->ticks_left) / 5;
+        (effect->blue * effect->ticks) / 5;
 
-    ticks_left = effect->ticks_left - 1;
-    effect->ticks_left = ticks_left;
+    ticks_left = effect->ticks - 1;
+    effect->ticks = ticks_left;
     if ((ticks_left << 16) <= 0) {
         ObjectFlagBlock *global_flags = &object_flag_block;
 
@@ -1709,14 +1708,14 @@ void spin_and_fade_gray_sprite_slot_c(GrayFadeSpriteBody *effect, s32 unused, Sp
 void create_gray_fading_sprite_slot_c(void *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale)
 {
     ObjectNodeHeader *effect;
-    GrayFadeSpriteBody *effect_part;
+    TimedPrimitiveFade *effect_part;
     SpriteFrameState *effect_data;
     ObjectPosition *effect_pos;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect_part = NODE_BODY(effect);
-        effect_part->ticks_left = 5;
+        effect_part->ticks = 5;
         (effect->update_callback) = spin_and_fade_gray_sprite_slot_c;
         register_node(effect, project_sprite_chain);
         effect_data = effect->sprite;
@@ -1730,15 +1729,15 @@ void create_gray_fading_sprite_slot_c(void *unused_context, ObjectPosition *sour
         effect_data->depth_bias = 6;
         effect_data->scale_y = scale;
         effect_data->scale_x = scale;
-        effect_part->base_g = 0x30;
-        effect_part->base_b = 0x30;
-        effect_part->base_r = 0x30;
+        effect_part->green = 0x30;
+        effect_part->blue = 0x30;
+        effect_part->red = 0x30;
         effect_data->color.c.b = 0x30;
         effect_data->color.c.g = 0x30;
         effect_data->color.c.r = 0x30;
         effect_data->angle_z = rand() & 0xFFF;
-        (*(CL_CCB000_80173CFC_Copy12 *)((u8 *)effect + 0x9A)) = (*(CL_CCB000_80173CFC_Copy12 *)(block_slot_c_gray_sprite_source + 0));
-        effect_data->source = (u8 *)effect + 0x9A;
+        effect_part->sprite_source = block_slot_c_gray_sprite_source;
+        effect_data->source = &effect_part->sprite_source;
     }
 }
 

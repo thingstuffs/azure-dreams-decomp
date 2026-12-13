@@ -32,7 +32,7 @@ s32 card_boot_dispatch_event_callbacks(void)
     } else if (mode == 1) {
         result = card_boot_take_hardware_status();
         if (result != 0) {
-            result = (*(card_event_callback_fn *)((u8 *)first_callbacks + (result * 4) + 0x18))();
+            result = callback_sets.second.value[result]();
         }
     }
     return result;

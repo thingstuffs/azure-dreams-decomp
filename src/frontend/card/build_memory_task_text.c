@@ -6,17 +6,13 @@
 #include "frontend/card/server_imports.h"
 #include "sdk/memory.h"
 
-typedef struct Local64 { s32 word; s8 byte; u8 pad[59]; } Local64;
-typedef struct Local16 { u8 data[16]; } Local16;
-
-
 /* Builds count-dependent text and sets its display position. */
 void build_memory_task_text(CardDevSlotDetails *panel) {
     s32 count;
-    Local64 count_text;
-    Local16 number_text;
-    Local64 *count_text_ptr;
-    Local16 *number_text_ptr;
+    u8 count_text[64];
+    u8 number_text[16];
+    u8 *count_text_ptr;
+    u8 *number_text_ptr;
     s32 line_index;
     CardDevMenuEntry *text_entry;
     void *join_dst;
@@ -28,10 +24,10 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
         join_dst = panel->text_buffers[1];
         join_src = card_dev_low_blocks_bottom_message;
     } else {
-        memcpy(&count_text, &card_dev_remaining_saves_lead_message, 5);
-        number_text_ptr = &number_text;
+        memcpy(count_text, &card_dev_remaining_saves_lead_message, 5);
+        number_text_ptr = number_text;
         func_8003830C(count / 3, number_text_ptr);
-        count_text_ptr = &count_text;
+        count_text_ptr = count_text;
         func_8007BF50(count_text_ptr, number_text_ptr);
         func_8007BF50(count_text_ptr, card_dev_remaining_saves_suffix_text);
         join_dst = panel->text_buffers[0];

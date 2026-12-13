@@ -1,15 +1,24 @@
 #ifndef FRONTEND_SETTINGS_CONTROLLER_BODY_H
 #define FRONTEND_SETTINGS_CONTROLLER_BODY_H
+#include "common.h"
 #include "shared/object_node.h"
 #include "shared/transition_slots.h"
-/* Prefix of the two child node families, whose body state is at node+0x28.
- * The slots hold node headers rather than callback body addresses. */
+struct Obj;
+/* The sliding sprites and the two selection markers share the controller
+ * link and state. The controller keeps their headers in both slot arrays. */
+typedef struct SettingsEffectObjectBody {
+    /* 0x00 */ struct Obj *owner;
+    /* 0x04 */ u8 pad_04[4];
+    /* 0x08 */ s16 state;
+    /* 0x0A */ u16 ticks;
+    /* 0x0C */ s16 index;
+} SettingsEffectObjectBody;
+
 typedef struct SettingsControllerChildNode {
     ObjectNodeHeader header;
-    void *owner;
-    unsigned char pad_24[4];
-    short state;
+    SettingsEffectObjectBody body;
 } SettingsControllerChildNode;
+
 /* Created and dispatched by create_settings_controller. */
 typedef struct Obj {
     unsigned char pad_00[4];

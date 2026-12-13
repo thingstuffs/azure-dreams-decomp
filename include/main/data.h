@@ -3,6 +3,7 @@
 /* Imported data declarations for this image; maintained by tools/headers. */
 
 #include "common.h"
+#include "shared/object_node.h"
 #include "frontend/card/server_text.h"
 #include "shared/timed_stream.h"
 #include "frontend/settings.h"
@@ -14,7 +15,9 @@ extern s16 D_80011F48;
 
 extern M2C_UNK D_80025398;
 
-extern s32 D_80025788;
+/* Address alias for card_boot_apply_slot_deletion_response. */
+struct CardSlotMenuState;
+void D_80025788(struct CardSlotMenuState *menu);
 extern M2C_UNK D_800261C0[ ];
 extern M2C_UNK D_800261F0;
 extern M2C_UNK D_800262BC;
@@ -63,10 +66,10 @@ extern s32 card_dev_selected_slot_marker_commands[ ];
 extern s32 card_dev_slot_option_sprite_commands;
 extern s32 card_dev_selected_slot_sprite_commands;
 extern s32 card_dev_title_layout_sprite_commands;
-extern s32 settings_controller_child_sprite_sources[3];
-extern SettingsEffectTable settings_effect_element_sprite_sources;
-extern s32 settings_effect_element_radii[5];
-extern SettingsEffectTable settings_effect_color_masks;
+extern void *settings_controller_child_sprite_sources[3];
+extern void *settings_effect_element_sprite_sources[10];
+extern s16 settings_effect_element_radii[10];
+extern s32 settings_effect_color_masks[10];
 
 
 extern M2C_UNK settings_phase_right_child_frames;
@@ -124,9 +127,10 @@ extern u8 D_80408ADD[ ] [ 4 ];
 extern u8 D_80408ADE[ ];
 extern u8 D_80408ADF[ ];
 extern M2C_UNK D_80408C84;
-extern s32 card_dev_command_panel_row_label_pointers;
+/* First pointer of the four row labels. */
+extern u8 *card_dev_command_panel_row_label_pointers;
 extern M2C_UNK card_dev_command_panel_template;
-extern s32 D_80408CB0[ ];
+extern u8 *D_80408CB0[ ];
 extern M2C_UNK card_dev_slot_window_template;
 extern M2C_UNK card_background_dialog_template;
 extern u8 card_background_border_packet_tag_bytes[ ];
@@ -161,9 +165,9 @@ extern s32 D_804094EC_2[ ];
 extern s32 card_stable_slot_state[ ];
 extern s32 card_debounced_channel_flags[ ];
 extern s32 card_dev_hardware_status;
-extern u8 card_message_object[ ];
+extern ObjectNodeHeader card_message_object[];
 extern u16 card_message_object_flags;
-extern u8 card_dev_options_object[ ];
+extern ObjectNodeHeader card_dev_options_object[];
 extern u16 card_options_object_flags;
 extern u8 card_dev_window_slot_objects[ ];
 extern u8 card_dev_slot_object[ ];

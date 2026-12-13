@@ -40,6 +40,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 #include "dungeon/monster/block/expand_shrink_effect.h"
+#include "dungeon/modules.h"
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -196,15 +197,6 @@ struct SpriteFrameState;
 /* Run this action and restore the main state CB_80173BD4_handler when it completes. */
 
 /* Fade the primitive color and flag the effect when its countdown expires. */
-
-/* Color and lifetime of the rotating primitive created by the Block burst. */
-typedef struct TimedPrimitiveFade {
-    u8 red, green, blue;
-    u8 pad_03[0x21];
-    s16 ticks;
-    u8 pad_26[0x54];
-    SpritePartTexture sprite_source;
-} TimedPrimitiveFade;
 
 /* Creates an effect at an offset from the source position with randomized rotation. */
 

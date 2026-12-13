@@ -4,7 +4,6 @@
 #include "shared/dungeon_effect_status.h"
 struct ObjectPosition;
 struct SpriteFrameState;
-struct GrayFadeSpriteBody;
 struct RadialBandSegment;
 struct ObjectPosition;
 struct ActorRecord;
@@ -18,7 +17,7 @@ void begin_block_hop_slot_a(ActorRecord *state, ObjectPosition *unused_position,
 void update_block_attack_slot_a(ActorRecord *action, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_spell_slot_a(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
     struct ActorRecord *actor);
-void spin_and_fade_gray_sprite_slot_a(struct GrayFadeSpriteBody *effect, s32 unused, SpriteFrameState *sprite);
+void spin_and_fade_gray_sprite_slot_a(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
 void create_gray_fading_sprite_slot_a(void *unused_context, struct ObjectPosition *source_pos, s32 unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_a(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_a(void *point, struct ObjectPosition *position, SpriteFrameState *color);

@@ -686,7 +686,7 @@ void format_reversed_decimal_space_padded(int value, unsigned short width, char 
 }
 
 /* Return without performing any work. */
-void noop_release_notification(s32 unused_value) {
+void noop_release_notification(void *text) {
 }
 
 /* Update the object when its pointer is non-NULL. */
@@ -698,7 +698,7 @@ void flag_optional_object_for_removal(void *object)
 }
 
 /* Update the object when its pointer is non-NULL. */
-void flag_optional_object_for_removal_b(void *object) {
+void flag_optional_object_for_removal_b(unsigned short *object) {
     if (object != 0) {
         flag_object_for_removal(object);
     }

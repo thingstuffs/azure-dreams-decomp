@@ -127,7 +127,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
                 *volume_c = volume_or_red;
                 sound_set_sequence_volume_scale((s16)*volume_a);
                 sound_set_voice_gain_scale((s16)*volume_b);
-                sound_set_cd_playback_volume_scale(*((s16 *) (&saved_cd_playback_volume_scale)));
+                sound_set_cd_playback_volume_scale((s16)*volume_c);
                 break;
             case 4:
             case 5:

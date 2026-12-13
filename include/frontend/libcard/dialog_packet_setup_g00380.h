@@ -7,8 +7,6 @@
 #include "m2c_compat.h"
 #include "frontend/libcard/message_dialog.h"
 
-typedef struct { u8 bytes[4]; } Bytes4;
-
 #include "main/data.h"
 #include "frontend/libcard/message.h"
 

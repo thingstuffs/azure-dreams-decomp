@@ -34,7 +34,7 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
         below_three = state < 3;
         first_buffer = context->text_buffers[0];
         if (below_three != 0) {
-            void **table;
+            u8 **table;
             void *message_buffer;
 
             decode_fullwidth_text(first_buffer, card_low_space_heading_message, 1);
@@ -45,7 +45,7 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
             node_count = 3;
         } else {
             {
-                void **table;
+                u8 **table;
                 table = card_available_space_guidance_lines;
                 entry_index = mode_one;
                 decode_fullwidth_text(first_buffer, table[entry_index], 1);

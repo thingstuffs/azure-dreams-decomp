@@ -13,16 +13,8 @@
 #include "sdk/libgte.h"
 #include "frontend/card.h"
 
-typedef struct {
-    s32 w0;
-    s32 w1;
-    s32 w2;
-    s32 w3;
-    s32 w4;
-} __attribute__((packed)) Packed20;
-
 typedef struct SettingsVisualLookup {
-    s32 source_words[10];
+    void *sources[10];
     s16 radii[10];
     u8 pad_3C[4];
     s32 masks[10];
@@ -31,9 +23,10 @@ typedef struct SettingsVisualLookup {
 /* Updates effect brightness and rotation and spawns ten visual elements. */
 void update_settings_effect(SettingsVisualEffectBody *effect) {
     SettingsVisualLookup effect_tables;
-    SettingsEffectBlock *style_src;
-    SettingsEffectBlock *mask_src;
-    SettingsEffectBlock *copy_dst;
+    void **source;
+    void **source_dst;
+    s32 *mask;
+    s32 *mask_dst;
     s16 phase_frame;
     s32 phase;
     s32 color_step_or_index;
@@ -46,26 +39,26 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     SettingsElementBody *element_state;
     SpriteFrameState *sprite;
     SettingsMenuBody *owner;
-    void *callback;
+    void (*callback)(unsigned short *);
 
-    copy_dst = (SettingsEffectBlock *)&effect_tables.source_words[0];
-    style_src = settings_effect_element_sprite_sources.blocks;
+    source_dst = effect_tables.sources;
+    source = settings_effect_element_sprite_sources;
     owner = effect->owner;
     do {
-        *copy_dst = *style_src;
-        style_src++;
-        copy_dst++;
-    } while (style_src != &settings_effect_element_sprite_sources.blocks[2]);
-    __builtin_memcpy(copy_dst, style_src, sizeof(settings_effect_element_sprite_sources.tail));
-    *(Packed20 *)(&effect_tables.radii[0]) = *(Packed20 *)&settings_effect_element_radii;
-    copy_dst = (SettingsEffectBlock *)&effect_tables.masks[0];
-    mask_src = settings_effect_color_masks.blocks;
+        __builtin_memcpy(source_dst, source, 4 * sizeof(*source));
+        source += 4;
+        source_dst += 4;
+    } while (source != &settings_effect_element_sprite_sources[8]);
+    __builtin_memcpy(source_dst, source, 2 * sizeof(*source));
+    __builtin_memcpy(effect_tables.radii, settings_effect_element_radii, sizeof(effect_tables.radii));
+    mask_dst = effect_tables.masks;
+    mask = settings_effect_color_masks;
     do {
-        *copy_dst = *mask_src;
-        mask_src++;
-        copy_dst++;
-    } while (mask_src != &settings_effect_color_masks.blocks[2]);
-    __builtin_memcpy(copy_dst, mask_src, sizeof(settings_effect_color_masks.tail));
+        __builtin_memcpy(mask_dst, mask, 4 * sizeof(*mask));
+        mask += 4;
+        mask_dst += 4;
+    } while (mask != &settings_effect_color_masks[8]);
+    __builtin_memcpy(mask_dst, mask, 2 * sizeof(*mask));
     if (owner->flags & 1) {
         effect->phase = 0xFF;
     }
@@ -112,7 +105,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         break;
     }
     color_step_or_index = 9;
-    callback = (void *)mark_node_for_removal;
+    callback = mark_node_for_removal;
     do {
         element = allocate_flagged_object_node(0x111);
         if (element != NULL) {
@@ -137,7 +130,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             }
             sprite->tpage_abr = 0x60;
             sprite->flags = (u16) (sprite->flags | 0xC);
-            sprite->source = (s32) effect_tables.source_words[color_step_or_index];
+            sprite->source = effect_tables.sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word =

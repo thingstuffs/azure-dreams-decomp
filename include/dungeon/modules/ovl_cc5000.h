@@ -4,7 +4,6 @@
 #include "shared/dungeon_effect_status.h"
 struct ObjectPosition;
 struct SpriteFrameState;
-struct GrayFadeSpriteBody;
 struct RadialBandSegment;
 struct ActorRecord;
 struct SpriteFrameState;

@@ -7,7 +7,7 @@
 
 /* Frame buffers and strip state used by the decoder callback and playback loop. */
 typedef struct {
-    void *frame_buffers[2];
+    u32 *frame_buffers[2];
     s32 frame_buffer_index;
     void *output;
     RECT screen[2];
@@ -62,7 +62,7 @@ extern void func_80067688(void *);
 extern void func_800678E0(void *);
 /* LIBPRESS public entries; signatures agree with its shared header. */
 extern void set_movie_decode_mode(s32);
-extern void configure_decoder_command_flags(s32 *, s32);
+extern void configure_decoder_command_flags(u32 *, s32);
 extern void request_decoder_output_dma(s32, u32);
 extern s32 register_mode_one_callback(void (*)(void));
 /* The unregistered VLC routine is an external platform boundary. */

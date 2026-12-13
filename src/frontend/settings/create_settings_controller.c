@@ -20,17 +20,18 @@ void create_settings_controller(void) {
     s32 sprite_y;
     s32 start_delay;
     s32 unit_scale;
-    s32 sprite_id;
+    void *sprite_source;
     SettingsEffectObjectBody *child_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     SettingsSyncObjectBody *effect_state;
     SettingsMenuBody *parent_state;
-    s32 id_offset;
+    u32 source_offset;
     SettingsControllerChildNode **child_slot;
+    SettingsControllerChildNode *child;
 
     parent_state = NULL;
-    sources = *(SettingsSpriteSources *)settings_controller_child_sprite_sources;
+    __builtin_memcpy(sources.ids, settings_controller_child_sprite_sources, sizeof(sources.ids));
     animation_tick_scale = 1;
     object = allocate_flagged_object_node(0x11);
     if (object != NULL) {
@@ -49,10 +50,11 @@ void create_settings_controller(void) {
     child_slot = &parent_state->slotsA[1];
     do {
         object = allocate_flagged_object_node(0x111);
-        child_slot[1] = (void *)object;
-        id_offset = child_index * sizeof(s32);
+        child = (SettingsControllerChildNode *)object;
+        child_slot[1] = child;
+        source_offset = child_index * sizeof(*sources.ids);
         if (object != NULL) {
-            child_state = NODE_BODY(object);
+            child_state = &child->body;
             sprite = object->sprite;
             object->update_callback = update_settings_effect_object;
             register_node(object, &draw_linked_sprites);
@@ -61,11 +63,11 @@ void create_settings_controller(void) {
             object->position->velocity_x.v = 0x150000;
             sprite->scale_y = unit_scale;
             sprite->scale_x = unit_scale;
-            sprite_id = sources.ids[id_offset / sizeof(s32)];
+            sprite_source = sources.ids[source_offset / sizeof(*sources.ids)];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x808080;
-            sprite->source = sprite_id;
+            sprite->source = sprite_source;
             child_state->owner = parent_state;
             child_state->index = child_index;
             child_state->ticks = start_delay;
@@ -93,9 +95,10 @@ void create_settings_controller(void) {
     child_index = 1;
     do {
         object = allocate_flagged_object_node(0x111);
-        parent_state->slotsB[child_index] = (void *)object;
+        child = (SettingsControllerChildNode *)object;
+        parent_state->slotsB[child_index] = child;
         if (object != NULL) {
-            child_state = NODE_BODY(object);
+            child_state = &child->body;
             sprite = object->sprite;
             object->update_callback = update_settings_phase_motion;
             register_node(object, &draw_linked_sprites);

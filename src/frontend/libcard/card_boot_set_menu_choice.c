@@ -3,20 +3,13 @@
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 
-typedef struct S_80027DF4_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    u8 pad_10[0x14];
-    ObjectNodeHeader *unk_24;
-} S_80027DF4_0;
+/* Keep the channel in the chooser and its paired-choice panel in sync. */
+void card_boot_set_menu_choice(CardChooser *object, s32 state_value) {
+    CardChooserBody *state;
 
-/* Sets an object's state value and passes its linked value to card_boot_set_paired_choice_selection. */
-void card_boot_set_menu_choice(s32 object_addr, s32 state_value) {
-    S_80027DF4_0 *state;
-
-    if (object_addr != 0) {
-        state = object_addr + 0x20;
-        state->unk_0C = state_value;
-        card_boot_set_paired_choice_selection(state->unk_24, state_value);
+    if (object != 0) {
+        state = &object->body;
+        state->selected_channel = state_value;
+        card_boot_set_paired_choice_selection(state->choices, state_value);
     }
 }

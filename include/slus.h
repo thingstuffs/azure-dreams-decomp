@@ -91,9 +91,9 @@ void clear_win_sw0_resident_bit(void);
 void set_glyph_style_index(struct SpritePartTexture *glyph, int index);
 unsigned char *read_decimal_digit_value(unsigned char *text, int *digit);
 void format_reversed_decimal_space_padded(int value, unsigned short width, char *buf);
-void noop_release_notification(s32 unused_value);
+void noop_release_notification(void *text);
 void flag_optional_object_for_removal(void *object);
-void flag_optional_object_for_removal_b(void *object);
+void flag_optional_object_for_removal_b(unsigned short *object);
 void noop_display_setup_hook(void);
 void clear_card_server_initialized_flag(void);
 
@@ -175,7 +175,8 @@ void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int valu
 void reset_scene_frame_callback_list(void);
 void bind_view_triplet_source(void *state);
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
-void bind_global_triplet_source(void *state);
+struct Vec3s;
+void bind_global_triplet_source(struct Vec3s *state);
 int audio_enable_mono_mix(void);
 void audio_set_all_track_tempo_steps(int unused, int value);
 void set_current_and_previous_menu_selection(void *object, s32 value);

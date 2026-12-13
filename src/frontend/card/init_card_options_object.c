@@ -10,7 +10,7 @@
 /* Initializes or retrieves the memory card options object. */
 ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
     s32 object_status;
-    ObjectNodeHeader *object = (ObjectNodeHeader *)card_dev_options_object;
+    ObjectNodeHeader *object = card_dev_options_object;
     CardDevCommandPanel *subobject;
     ObjectNodeHeader *object_arg;
 

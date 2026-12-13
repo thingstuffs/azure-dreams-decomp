@@ -43,8 +43,8 @@ CardSlotScreenEffect *create_card_dev_slot_screen_effect(struct ObjectNodeHeader
 struct CardDevRowEntry;
 void set_card_grid_row_mode_80051DE4(struct CardDevRowEntry *entries, s32 mode);
 void set_card_grid_entry_mode_800514A8(struct CardDevRowEntry *entry, s32 mode);
-/* devkit executable: release one text word (the card UI's own build calls noop_release_notification here) */
-void func_80051FBC(s32 value);
+/* devkit executable: release one glyph list (the card UI's own build calls noop_release_notification here) */
+void func_80051FBC(void *text);
 
 /* server functions at their true addresses */
 s32 card_dev_event_ioe_handler_804009C0(void);
@@ -93,12 +93,12 @@ struct FrameState;
 s32 advance_timed_tagged_stream_8004DCCC(struct FrameState *cursor);
 struct FrameNode;
 void initialize_scaled_entry_cursor_8004DDBC(struct FrameState *cursor, struct FrameNode *entry, s32 *output);
-void *build_positioned_text_glyphs_80051520(void *, s32 *, s32);
-void func_80051804(s32, s32, s32 *);
+void *build_positioned_text_glyphs_80051520(u8 *, const u8 *, s32);
+void func_80051804(s32, s32, u8 *);
 void format_int_zero_padded_8005184C(s32, s32, void *);
 void func_80051898(u32, void *);
-void remap_flagged_string_bytes_80051900(s32 *);
-void *func_80051B50(void *, s32, s32);
+void remap_flagged_string_bytes_80051900(u8 *);
+void *func_80051B50(void *, const void *, s32);
 s32 step_card_menu_selection_80056450(s32 index, s32 step, u8 limit);
 s32 func_80056F14(s32);
 s32 advance_card_menu_index_80058FF0(s32 index, s32 delta, s32 limit);

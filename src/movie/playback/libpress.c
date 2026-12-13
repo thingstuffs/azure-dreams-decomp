@@ -27,8 +27,6 @@ static const char ovm_press_dma[] = "\t DMA=(%d,%d), ADDR=(0x%08x->0x%08x)\n";
 static const char ovm_press_fifo[] = "\t FIFO=(%d,%d),BUSY=%d,DREQ=(%d,%d),RGB24=%d,STP=%d\n";
 static const char ovm_press_timeout[] = "%s timeout:\n";
 #define movie_decoder_option_format ovm_press_option[0]
-#define movie_decoder_input_sync_label ovm_press_input[0]
-#define movie_decoder_output_sync_label ovm_press_output[0]
 #define movie_decoder_dma_format ovm_press_dma[0]
 #define movie_decoder_fifo_format ovm_press_fifo[0]
 #define movie_decoder_timeout_format ovm_press_timeout[0]
@@ -126,8 +124,8 @@ DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *env) {
         dst++;
     } while (word_index != -1);
 
-    start_decoder_input_dma((s32 *)ovm_press_iq, 0x20);
-    start_decoder_input_dma((s32 *)ovm_press_coefficient, 0x20);
+    start_decoder_input_dma(ovm_press_iq, 0x20);
+    start_decoder_input_dma(ovm_press_coefficient, 0x20);
     return data_start;
 }
 
@@ -140,7 +138,7 @@ s32 read_decoder_word_count(u16 *command) {
 
 
 /* Apply option flags to a command word and dispatch its update. */
-void configure_decoder_command_flags(s32 *command, s32 flags)
+void configure_decoder_command_flags(u32 *command, s32 flags)
 {
     if (flags & 1) {
         *command &= ~0x08000000;
@@ -154,7 +152,7 @@ void configure_decoder_command_flags(s32 *command, s32 flags)
         *command &= ~0x02000000;
     }
 
-    start_decoder_input_dma(command, *(u16 *)command);
+    start_decoder_input_dma(command, (u16)*command);
 }
 /* Calls start_decoder_output_dma with destination, words. */
 void request_decoder_output_dma(s32 destination, u32 words) { start_decoder_output_dma(destination, words); }
@@ -196,8 +194,8 @@ static void reset_decoder_and_load_tables(s32 mode) {
         *(volatile u32 *)movie_mdec_input_dma_control = 0;
         *(volatile u32 *)movie_mdec_output_dma_control = 0;
         *(volatile u32 *)movie_mdec_status_register = 0x60000000;
-        start_decoder_input_dma((s32 *)ovm_press_iq, 0x20);
-        start_decoder_input_dma((s32 *)ovm_press_coefficient, 0x20);
+        start_decoder_input_dma(ovm_press_iq, 0x20);
+        start_decoder_input_dma(ovm_press_coefficient, 0x20);
         return;
     case 1:
         *(volatile u32 *)movie_mdec_status_register = 0x80000000;
@@ -214,7 +212,7 @@ static void reset_decoder_and_load_tables(s32 mode) {
 
 
 /* Writes the command word and starts a transfer of the remaining input data. */
-static void start_decoder_input_dma(s32 *input_data, u32 word_count) {
+static void start_decoder_input_dma(u32 *input_data, u32 word_count) {
     wait_for_decoder_input_dma();
     *movie_dma_priority_register |= 0x88;
     *movie_mdec_input_dma_address = input_data + 1;
@@ -241,7 +239,7 @@ static s32 wait_for_decoder_input_dma(void) {
     if (*movie_mdec_status_register & 0x20000000) {
         do {
             if (--polls_left == -1) {
-                report_decoder_error_and_reset((const char *)&movie_decoder_input_sync_label);
+                report_decoder_error_and_reset(ovm_press_input);
                 return -1;
             }
         } while (*movie_mdec_status_register & 0x20000000);
@@ -254,7 +252,7 @@ static s32 wait_for_decoder_output_dma(void) {
     if (*movie_mdec_output_dma_control & 0x01000000) {
         do {
             if (--polls_left == -1) {
-                report_decoder_error_and_reset((const char *)&movie_decoder_output_sync_label);
+                report_decoder_error_and_reset(ovm_press_output);
                 return -1;
             }
         } while (*movie_mdec_output_dma_control & 0x01000000);
@@ -265,7 +263,7 @@ static s32 wait_for_decoder_output_dma(void) {
 
 /* Reads the MDEC status word through movie_mdec_status_register. */
 static u32 read_decoder_status_register(void) {
-    return *(s32 *)movie_mdec_status_register;
+    return *movie_mdec_status_register;
 }
 
 

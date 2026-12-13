@@ -4,14 +4,11 @@
 #include "main/data.h"
 #include "frontend/libcard/message_dialog.h"
 
-typedef struct Bytes4 { u8 bytes[4]; } Bytes4;
-typedef struct Bytes24 { u8 bytes[24]; } Bytes24;
-
 /* Builds four groups of display records and stores the padded layout dimensions. */
 void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout_arg)
 {
     CardMessageDialogBody *layout = layout_arg;
-    Bytes4 record_flags;
+    u8 record_flags[4];
     s32 group_index;
     u32 row_count;
     u32 height;
@@ -31,7 +28,7 @@ void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDi
     u8 *flags;
 
     record = buffer;
-    record_flags = *(Bytes4 *)card_dialog_window_packet_tags;
+    __builtin_memcpy(record_flags, card_dialog_window_packet_tags, sizeof(record_flags));
     group_index = 0;
     record_tag = 0x48;
     line_color = 0x104058;
@@ -57,7 +54,7 @@ void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDi
         dimensions->color = line_color;
         dimensions++;
         fill_color = 0x90D0E0;
-        flags = &record_flags.bytes[group_index];
+        flags = &record_flags[group_index];
         group_index++;
         record->flags = *flags;
         record++;
@@ -70,7 +67,7 @@ void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDi
         dimensions++;
         record->flags = *flags;
         record++;
-        *(Bytes24 *)record = *(Bytes24 *)card_message_window_fill_template;
+        __builtin_memcpy(record, card_message_window_fill_template, sizeof(*fill));
         fill = (ShadedQuadCommand *)dimensions;
         fill->command.color = fill_color;
         fill->colors.vertex1_color = fill_color;

@@ -18,7 +18,7 @@ typedef struct CardSlotWindow {
     /* 0x224 */ MenuDisplayBlock frame_block;
     /* 0x234 */ DisplayPositionWords frame_vector;
     /* 0x240 */ DisplayPositionWords vector;
-    /* 0x24C */ MenuDisplayNode frame;     /* the node header's sprite; unk_0C heads the slot chain */
+    /* 0x24C */ CardChoiceDisplayNode frame; /* the node header's sprite, with the chain head at +0x0C */
     /* 0x25C */ CardChoiceDisplayNode *pointers[10];
     /* 0x284 */ CardChoiceDisplayNode nodes[10];
     /* 0x324 */ MenuDisplayBlock blocks[10];

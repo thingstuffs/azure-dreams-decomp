@@ -5,16 +5,16 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Body of the gray fading sprite node: each module's create_gray_fading_sprite allocates it, sets a 0x30 gray and a
- * five-update lifetime and installs spin_and_fade_gray_sprite, which scales the gray into the sprite color by
- * ticks_left / 5 each update and removes the node when ticks_left reaches zero. */
-typedef struct GrayFadeSpriteBody {
-    /* 0x00 */ u8 base_r; /* red level before fading */
-    /* 0x01 */ u8 base_g; /* green level before fading */
-    /* 0x02 */ u8 base_b; /* blue level before fading */
+#include "shared/sprite_part_command.h"
+
+/* Color and lifetime of the rotating primitive created by the Block burst. */
+typedef struct TimedPrimitiveFade {
+    u8 red, green, blue;
     u8 pad_03[0x21];
-    /* 0x24 */ s16 ticks_left; /* updates left before removal */
-} GrayFadeSpriteBody;
+    s16 ticks;
+    u8 pad_26[0x54];
+    SpritePartTexture sprite_source;
+} TimedPrimitiveFade;
 
 /* Body of one segment of the radial effect bands (the block's effect, also placed in the module images):
  * create_radial_effect_bands allocates the node with flags 0x12, which puts the node's position record 0xC8

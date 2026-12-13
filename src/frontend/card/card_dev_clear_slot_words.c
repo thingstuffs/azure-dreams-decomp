@@ -8,11 +8,11 @@ void card_dev_clear_slot_words(CardDevSlotDetails *object)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        func_80051FBC(object->entries[4 + i]->display.payload.word);
-        object->entries[4 + i]->display.payload.word = 0;
+        func_80051FBC(object->entries[4 + i]->display.payload.data);
+        object->entries[4 + i]->display.payload.data = 0;
     }
     for (i = 0; i < 4; i++) {
-        object->entries[7 + i]->display.payload.word = 0;
+        object->entries[7 + i]->display.payload.data = 0;
     }
     for (i = 0; i < 10; i++) {
         object->entries[11 + i]->display.payload.word = 0;

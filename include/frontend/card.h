@@ -46,7 +46,6 @@ struct S_8001D668_0;
 struct S_8001EC4C_0;
 struct S_8001F568_0;
 struct S_8001FF0C_0;
-struct CardDevChoicePanelPrefix;
 struct S_80020D0C_0;
 struct S_80021394_0;
 struct ObjectNodeHeader;
@@ -90,6 +89,7 @@ typedef struct CardBackgroundBody {
 
 /* bind_dialog_template.c */
 s32 bind_dialog_template(CardMenuDisplayNode **entries);
+s32 forward_target(CardChoiceDisplayNode **entries);
 
 /* build_memory_task_text.c */
 void build_memory_task_text(struct CardDevSlotDetails *panel);
@@ -465,7 +465,7 @@ void card_devkit_set_window_selection_marker(CardDevSlotWindow *panel, s32 flag)
 /* card_directory_operations_g00377.c */
 s32 count_entries_matching_search_path(void);
 s32 card_boot_calc_remaining_8k_blocks(s32 entry_count);
-s32 card_boot_has_directory_name_prefix(s32 count, u8 *text);
+s32 card_boot_has_directory_name_prefix(s32 count, const char *text);
 s32 card_boot_format_card_and_wait(s32 card_slot);
 void card_boot_build_slot_path(char *dest, s32 suffix_index);
 
@@ -513,6 +513,7 @@ void clear_card_selection_flag(void);
 
 /* clear_global_if_value_zero.c */
 void clear_global_if_value_zero(struct CardDevDialogDisplay *object);
+void layout_last_row_item(CardDevDialogDisplay *object);
 
 /* layout_slot_window_entries.c */
 void layout_slot_window_entries(CardDevMenu10 *window);

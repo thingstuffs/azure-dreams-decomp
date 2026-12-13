@@ -8,7 +8,7 @@ void card_boot_release_five_message_entries(CardMessageDialogBody *record) {
 
     entry_index = 0;
     do {
-        noop_release_notification(record->entries[entry_index]->payload.word);
+        noop_release_notification(record->entries[entry_index]->payload.data);
         entry_index += 1;
     } while (entry_index < 5);
 }

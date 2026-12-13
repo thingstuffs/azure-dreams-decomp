@@ -6,7 +6,7 @@
 /* Initializes four pairs of records from the value table and returns the buffer end. */
 void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDialogBody *unused)
 {
-    Bytes4 values;
+    u8 values[4];
     s32 value_index;
     s32 first_width;
     s32 first_height;
@@ -18,7 +18,7 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
     u8 *value;
 
     record = buffer;
-    values = *(Bytes4 *)card_dialog_window_packet_tags;
+    __builtin_memcpy(values, card_dialog_window_packet_tags, sizeof(values));
     value_index = 0;
     first_width = 5;
     first_height = first_width;
@@ -31,7 +31,7 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
         record->height = first_height;
         record->code = kind;
         record->color = line_color;
-        value = &values.bytes[value_index];
+        value = &values[value_index];
         record->flags = *value;
         record++;
         record->width = second_width;

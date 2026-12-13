@@ -5,10 +5,10 @@
 
 struct Menu;
 struct MainTitleValueEntry;
-struct MainValue;
+struct SettingsOwnerLinkedBody;
 struct ColorEffect;
 struct ObjectPosition;
 #include "frontend/libcard.h"
-void set_output(struct MainValue **value_slot, u8 *output, struct MainValue *value);
+void set_output(struct SettingsOwnerLinkedBody *body, struct ObjectPosition *output, struct SpriteFrameState *sprite);
 void cycle_owner_effect_color(struct ColorEffect *effect);
 #endif

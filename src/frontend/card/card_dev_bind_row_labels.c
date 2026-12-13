@@ -7,14 +7,14 @@
 
 // Process four entries spaced 0x3C bytes apart using consecutive table values.
 void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
-    s32 *tableValue;
-    s32 entryIndex;
+    u8 **labels;
+    s32 entry_index;
 
-    entryIndex = 0;
-    tableValue = &card_dev_command_panel_row_label_pointers;
+    entry_index = 0;
+    labels = &card_dev_command_panel_row_label_pointers;
     do {
-        func_80051B50(panel->labels[entryIndex], *tableValue, 1);
-        tableValue++;
-        entryIndex++;
-    } while (entryIndex < 4);
+        func_80051B50(panel->labels[entry_index], *labels, 1);
+        labels++;
+        entry_index++;
+    } while (entry_index < 4);
 }

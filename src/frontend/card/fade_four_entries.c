@@ -11,6 +11,6 @@ void fade_four_entries(CardDevDialogDisplay *dialog) {
     do {
         item = dialog->entries[index];
         index++;
-        func_80051FBC(item->payload.word);
+        func_80051FBC(item->payload.data);
     } while (index < 4);
 }

@@ -65,10 +65,10 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             return;
         }
         for (slot = 2; slot >= 0; slot--) {
-            obj->slotsA[slot]->state = 1;
+            obj->slotsA[slot]->body.state = 1;
         }
         for (slot = 1; slot >= 0; slot--) {
-            obj->slotsB[slot]->state = 1;
+            obj->slotsB[slot]->body.state = 1;
         }
         obj->counter = 95;
         obj->state = 3;
@@ -128,10 +128,10 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
 
     case 19:
         for (slot = 2; slot >= 0; slot--) {
-            obj->slotsA[slot]->state = 16;
+            obj->slotsA[slot]->body.state = 16;
         }
         for (slot = 1; slot >= 0; slot--) {
-            obj->slotsB[slot]->state = 2;
+            obj->slotsB[slot]->body.state = 2;
         }
         obj->counter = 1800;
         obj->state = 4;

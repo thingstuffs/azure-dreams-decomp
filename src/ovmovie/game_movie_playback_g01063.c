@@ -119,25 +119,25 @@ void initialize_movie_decoder_and_start_stream(MovieState *movie, void (*playbac
     set_movie_decode_mode(0);
     active_movie->done = 0;
     register_mode_one_callback(playback_option);
-    func_80060B04((u8 *)active_movie + 0x40, 0x20);
+    func_80060B04(active_movie + 1, 0x20);
     func_800636AC(movie_rgb24_mode & 1, 1, -1, 0, 0);
     start_movie_cd_stream_and_wait_ready(movie);
 }
 
 /* Initializes movie buffer pointers and frame rectangles for the current mode. */
 void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y, s32 next_frame_x, s32 next_frame_y) {
-    s32 buffer_offset = 0x15A40;
-    s32 next_buffer_offset = 0x22AB0;
-    s32 work_offset = 0x10040;
-    u8 *buffer_base = (u8 *)active_movie;
-    s32 movie_flags = *(s32 *)((u8 *)&movie_rgb24_mode + 0);   /* read through a plain pointer: the array spelling sets MEM_IN_STRUCT_P and reschedules the two global loads */
+    s32 buffer_words = 0x15A40 / sizeof(u32);
+    s32 next_buffer_words = 0x22AB0 / sizeof(u32);
+    s32 work_words = 0x10040 / sizeof(u32);
+    u32 *buffer_base = (u32 *)active_movie;
+    s32 movie_flags = movie_rgb24_mode;
 
     movie->frame_buffer_index = 0;
     movie->screen_index = 0;
     movie->ready = 0;
-    movie->frame_buffers[0] = buffer_base + buffer_offset;
-    movie->frame_buffers[1] = buffer_base + next_buffer_offset;
-    movie->output = buffer_base + work_offset;
+    movie->frame_buffers[0] = buffer_base + buffer_words;
+    movie->frame_buffers[1] = buffer_base + next_buffer_words;
+    movie->output = buffer_base + work_words;
     if (movie_flags & 1) {
         movie->screen[0].w = 0x1E0;
         movie->screen[1].w = 0x1E0;
@@ -266,8 +266,6 @@ s32 poll_movie_frame_and_update_dimensions(MovieBuffer *display) {
 void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
     volatile s32 timeout;
     s32 entry_index;
-    u16 *entry;
-    s32 entry_stride;
 
     timeout = 0x800000;
     if (entity->ready == 0) {
@@ -277,10 +275,8 @@ void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
                 entity->ready = 1;
                 entry_index = entity->screen_index == 0;
                 entity->screen_index = entry_index;
-                entry = (u16 *) ((u8 *) entity + (entry_index * 8) + 0x10);
-                entry_stride = 8;
-                entity->strip.x = *entry;
-                entity->strip.y = *(u16 *) ((u8 *) entity + (entity->screen_index * entry_stride) + 0x12);
+                entity->strip.x = entity->screen[entry_index].x;
+                entity->strip.y = entity->screen[entity->screen_index].y;
             }
         } while (entity->ready == 0);
     }

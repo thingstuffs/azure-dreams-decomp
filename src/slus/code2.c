@@ -106,7 +106,7 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 
 
 /* Registers the state pointer and the default callback copy_view_source_position. */
-void bind_global_triplet_source(void *state)
+void bind_global_triplet_source(struct Vec3s *state)
 {
     game_view_state_alias.slot[0].unk_04 = state;
     game_view_state_alias.slot[0].callback = copy_view_source_position;

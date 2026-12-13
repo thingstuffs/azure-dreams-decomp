@@ -2,12 +2,10 @@
 #include "frontend/card.h"
 #include "main/data.h"
 
-typedef struct { u8 bytes[4]; } Bytes4;
-
 /* Initializes four pairs of records from card_frame_pair_record_values and marks the final pair. */
 ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDialogDisplay *dialog)
 {
-    Bytes4 values;
+    u8 values[4];
     s32 i;
     u32 width;
     u32 height;
@@ -16,7 +14,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
     ColorCommand *record;
 
     record = buffer;
-    values = *(Bytes4 *)card_frame_pair_record_values;
+    __builtin_memcpy(values, card_frame_pair_record_values, sizeof(values));
     width = 2;
     height = 2;
     outer_width = width + 10;
@@ -26,7 +24,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         record->height = (height + 8) >> 1;
         record->code = 0x48;
         record->color = 0x101010;
-        record->flags = values.bytes[i];
+        record->flags = values[i];
         record++;
         record->width = outer_width / 2;
         outer_height = height + 10;
@@ -34,7 +32,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         record->height = outer_height >> 1;
         record->code = 0x48;
         record->color = 0x101010;
-        record->flags = values.bytes[i];
+        record->flags = values[i];
         record++;
         i++;
     } while (i < 4);
