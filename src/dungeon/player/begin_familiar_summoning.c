@@ -9,14 +9,6 @@
 #include "engine/graphics.h"
 #include "dungeon/player/familiar_frames.h"
 
-
-typedef struct S_80095854_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-} S_80095854_1;
-
-
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Starts the summoning animation and finds a nearby tile, reserving space for an existing linked familiar. */
@@ -31,7 +23,7 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     s32 direction_index;
     s32 condition;
     s8 next_y;
-    S_80095854_1 *child;
+    CarriedThrowParameters *child;
 
     status = 0;
     child = ((PlayerRecord *)record)->unk_124;
@@ -39,7 +31,7 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     record->action_phase = 0;
     record->unk_8C.word = 0;
     if (child != 0) {
-        value = child->unk_13;
+        value = child->species;
         value = value > 0;
         status = value;
     }

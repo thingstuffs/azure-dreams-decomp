@@ -24,14 +24,14 @@ extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped:
 #include "shared/dungeon_floor.h"
 
 /* Handles a target or active-slot update and decrements the shared count on completion. */
-s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_type, s32 action_param)
+s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, s16 action_type, s32 action_param)
 {
     s32 slot_index;
     DungeonItemPosition *slot_data;
     DungeonItemEntry *slot_state;
     u8 *table_base;
     DungeonGlobalStatus *status;
-    s32 first_arg;
+    s32 mode;
     u8 *cursor;
     u8 *buffer;
     void *saved_context;
@@ -48,10 +48,9 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
 
     if ((u32)target <= 0x9FFFFFFF) {
         cursor = get_unused_text_buffer();
-        first_arg = action;
         buffer = cursor;
         saved_context = buffer;
-        cursor = append_item_name_with_value(first_arg, buffer);
+        cursor = append_item_name_with_value(action, buffer);
         cursor = expand_text_control_codes(ground_item_to_gold_middle_text, cursor);
         cursor = append_entity_display_text(target, cursor);
         cursor = expand_text_control_codes(ground_item_to_gold_period, cursor);
@@ -59,8 +58,8 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(saved_context);
 
-        first_arg = entity_action_selectors[target->species] & 3;
-        if (feed_actor_restore_mp(target, first_arg, action) == 0) {
+        mode = entity_action_selectors[target->species] & 3;
+        if (feed_actor_restore_mp(target, mode, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }

@@ -426,14 +426,14 @@ extern u8 item_effect_descriptor[];
 /* Resolve the item's description: kind 0x12 uses the fixed table, everything else is looked up. */
 s32 get_item_sprite_source(void *item_data)
 {
-    u8 *item = item_data;
+    const DungeonItemEntry *item = item_data;
     s32 result;
 
-    if (item[1] == 0x12) {
+    if (item->kind == ITEM_KIND_EGG) {
 
         result = item_effect_descriptor;
     } else {
-        result = (s32)(unsigned long)lookup_item_category_mapped_value(item[1], item[0]);
+        result = (s32)(unsigned long)lookup_item_category_mapped_value(item->kind, item->subtype);
     }
     return result;
 }
@@ -474,7 +474,7 @@ s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *obj
                 record->height = (u16)tile_value;
                 record->sprite_source_word = get_item_sprite_source(object_data);
                 cycle_map_cell_flags(tile_x, tile_y, TILE_HAS_ITEM);
-                select_position_data_and_update_owner(((u8 *)(&reference_tile_object)), (dungeon_actor_ring_anchor));
+                select_position_data_and_update_owner(&reference_tile_object, dungeon_actor_ring_anchor);
             }
             return 1;
         }

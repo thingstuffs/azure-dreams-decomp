@@ -6,17 +6,12 @@
 #include "m2c_compat.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
-
-
-
-
-void update_map_cell_flags_with_item_limit();                 /* extern */
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Move the position one step in the actor's direction and update movement state. */
 void begin_pushed_actor_move(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 next_x;
     s32 direction_index;
-    s32 tile_mask;
     s32 move_mask;
 
     state->action_id = 0xA;
@@ -26,14 +21,13 @@ void begin_pushed_actor_move(ActorRecord *state, ObjectPosition *unused, SpriteF
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         move_mask = 0x300;
     }
-    tile_mask = move_mask & 0xFFFF;
-    update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, tile_mask);
+    update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, move_mask);
     direction_index = (actor->movement_facing >> 8) & 0xE;
     next_x = sprite->tile_x + (u8)dir_step_x[direction_index >> 1];
     next_x = (u8) next_x;
     sprite->tile_x = next_x;
     sprite->tile_y = (u8) (sprite->tile_y + dir_step_y[direction_index >> 1]);
-    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, tile_mask);
+    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, move_mask);
     actor->flags1C = (actor->flags1C & ~ACTOR_PUSH_PENDING);
     state->action_timer = 0x21;
     state->action_state_flags = (u16) (state->action_state_flags | 8);

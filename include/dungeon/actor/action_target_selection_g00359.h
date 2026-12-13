@@ -27,8 +27,8 @@ void update_actor_status_and_mp(ActorRecord *entity);
 /* object in try_attack_target_tile */
 #include "dungeon/level/tile_flags.h"
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-extern s32 get_actor_height_difference(s32, void *);
-extern s16 try_claim_dungeon_action_slot(void *);
+#include "dungeon/item/get_actor_height_difference_api.h"
+#include "dungeon/player/object/action_state.h"
 
 extern s16 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 

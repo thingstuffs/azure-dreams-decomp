@@ -20,7 +20,7 @@
 
 
 /* Dispatches an action handler after processing special cases and updating dungeon state. */
-s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mode, s32 handler_param) {
+s32 dispatch_dungeon_category_action(ActorRecord *actor, void *action, s16 dispatch_mode, s32 handler_param) {
     s32 action_index;
     s32 type_index;
     u32 handler_entry;
@@ -40,7 +40,7 @@ s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mod
     if (*((u8 *)action + 1) == ITEM_KIND_TRAP) {
         linked_entity = NODE_HEADER(actor)->sprite;
         result = find_entry_at_tile_coordinates(linked_entity->tile_x, linked_entity->tile_y,
-            *((s16 *)((u8 *)actor + 0x88)));
+            actor->ground_height);
         if (result < 0) {
             return -1;
         }

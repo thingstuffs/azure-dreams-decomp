@@ -171,7 +171,7 @@ check_flag_8:
         goto fail;
     }
 
-    if ((u32)((-get_actor_height_difference((s32)(unsigned long)target_actor, actor) + 0x40) & 0xFFFF) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target_actor, actor) + 0x40) >= 0x81U) {
         return 0;
     }
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
@@ -184,13 +184,9 @@ check_flag_8:
     }
 
     {
-        void *action_actor;
-        void *action_target;
         s32 actor_param;
         s32 action_mode;
 
-        action_actor = actor;
-        action_target = target;
         object->action_phase = 0;
         object->unk_8C.word = 0;
         object->action_id = 0x11;
@@ -200,7 +196,7 @@ check_flag_8:
         actor->attack_bonus = 0;
         actor->flags14 |= 0x2000;
         actor->flags1C |= 0x2000;
-        prepare_directional_attack(action_actor, action_target, actor_param, action_mode, 0);
+        prepare_directional_attack(actor, target, actor_param, action_mode, 0);
     }
     actor->flags14 &= clear_action_flag;
     actor->flags1C &= clear_action_flag;

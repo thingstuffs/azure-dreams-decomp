@@ -72,8 +72,9 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
         frames_left = animation->action_timer - 1;
         animation->action_timer = frames_left;
         if (frames_left < 0) {
-    /* MATCH: retain these views for production byte identity. */
-            (*(s32 *)((u8 *)motion + 0x14)) = 0;
+            s32 *velocity = &motion->velocity_z.v;
+
+            *velocity = 0;
             render->ground_height = actor_hop_target_height;
             motion->z.w.i = (u16)actor_hop_target_height;
             animation->height_offset.parts.high = 0;

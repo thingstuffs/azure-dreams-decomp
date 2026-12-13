@@ -6,14 +6,15 @@
 
 /* Probe for an eligible actor at the directional neighbor and current height. */
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction) {
+    ActorRecord *actor = entity;
     s32 direction_bits;
     s32 direction_offset;
 
     direction_bits = direction >> 8;
     direction_offset = direction_bits & 0xE;
     return find_eligible_actor_at_tile_and_height(
-        entity,
+        actor,
         ((u16)dir_step_x[direction_offset >> 1] + x) & 0xFFFF,
         ((u16)dir_step_y[direction_offset >> 1] + y) & 0xFFFF,
-        *(s16 *)((u8 *)entity + 0x88));
+        actor->ground_height);
 }

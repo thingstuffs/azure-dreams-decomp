@@ -496,7 +496,7 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
     current_flags = (u32) dungeon_floor_flags;
     if (!(current_flags & 0x01000000)) {
         dungeon_floor_flags = current_flags & 0xFDFFFFFF;
-        *(s16 *)((s8 *)ramp - 2) |= 0x8000;
+        *(s16 *)&NODE_HEADER(ramp)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

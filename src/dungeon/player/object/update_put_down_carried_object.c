@@ -8,17 +8,10 @@
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
 #include "dungeon/level.h"
+#include "dungeon/player.h"
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/player/held_item_kind_data.h"
-
-
-
-
-typedef struct S_8008F878_3 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-} S_8008F878_3;
 
 /* Initializes an actor action and completes it when the action flags are set. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *action_data, ActorRecord *actor) {
@@ -26,8 +19,8 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
     s32 event_id;
     s32 state;
     s32 saved_value;
-    S_8008F878_3 *target;
-    ActorRecord *target_flags;
+    CarriedThrowParameters *target;
+    CarriedThrowParameters *target_flags;
 
     state = action->actor.action_phase;
     if (state != 1) {
@@ -38,11 +31,11 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             if (find_flagged_record_by_id((SpriteAttachmentEntry *)action_data->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
-                if (target->unk_13 <= 0) {
+                if (target->species <= 0) {
                     player_put_down_target = 0;
                 }
                 target_flags = action->unk_124;
-                target_flags->flags1C = (target_flags->flags1C & 0xFFF7FFFF);
+                target_flags->state_flags = (target_flags->state_flags & 0xFFF7FFFF);
                 actor->flags1C = (actor->flags1C & 0xFFEFFFFF);
                 get_offset_map_cell_value_and_flags(action_data->tile_x,
                     action_data->tile_y, (actor->facing >> 9) & 7, &query_flags);

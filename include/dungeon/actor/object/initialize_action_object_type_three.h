@@ -9,7 +9,7 @@
 #include "records/Rec_func_8009431C_arg0.h"
 struct TownPlayerRecord;
 struct SpriteFrameState;
-void dispatch_selected_entry_if_nonzero();
+#include "shared/town_handler.h"
 extern void update_movement_and_expire_state(void);
 extern s32 type_three_action_handler_table[];
 void play_sound_by_height_range(void);

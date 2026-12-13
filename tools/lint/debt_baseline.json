@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":556,"goto":223,"local_externs":2304,"m2c_macros":218,"pointer_casts":5743,"sign_views":764,"volatile":48},"by_file":{
+{"by_class":{"generated_layouts":551,"goto":223,"local_externs":2300,"m2c_macros":218,"pointer_casts":5721,"sign_views":764,"volatile":48},"by_file":{
 "src/dungeon":{
 "D_80283000.c":[150,{"<global>":[150,0,0,0,0,0,13]}],
 "D_80283034.c":[200,{"<global>":[200,0,0,0,0,0,18]}],
@@ -19,7 +19,7 @@
 },
 "src/dungeon/actor":{
 "ability_eligibility.c":[4922,{"check_active_object_state_567#1":[119,0,0,0,0,0,1],"choose_best_eligible_entry#1":[458,0,0,0,0,0,2],"choose_usable_ability_or_attack#1":[818,0,0,0,0,0,4],"get_selected_item_data#1":[59,0,0,0,0,0,2],"has_empty_status_slot#1":[68,0,1,0,0,0,2],"select_highest_value_item#1":[304,0,0,0,0,0,2],"select_position_data_and_update_owner#1":[326,0,0,0,0,0,11]}],
-"action_target_selection_g00359.c":[1500,{"try_attack_target_tile#1":[365,0,0,0,4,0,1]}],
+"action_target_selection_g00359.c":[1473,{"try_attack_target_tile#1":[338,0,0,0,4,0,1]}],
 "advance_actor_action_controller.c":[621,{"<global>":[11,1]}],
 "advance_actor_pending_action.c":[162,{"advance_actor_pending_action#1":[162,0,0,0,0,0,1]}],
 "advance_actor_removal.c":[1373,{"<global>":[32,4,0,2],"advance_actor_removal#1":[1341,0,1,0,0,0,11]}],
@@ -58,7 +58,7 @@
 "resolve_actor_turn_status.c":[194,{"resolve_actor_turn_status#1":[194,0,0,0,0,0,1]}],
 "resolve_monster_move_choice.c":[226,{"<global>":[17,1]}],
 "rotate_actor_movement_queue.c":[309,{"rotate_actor_movement_queue#1":[309,0,0,0,0,0,6]}],
-"select_creature_action_and_target.c":[6529,{"<global>":[57,5],"select_creature_action_and_target#1":[6387,0,0,0,5,0,29,1]}],
+"select_creature_action_and_target.c":[6421,{"<global>":[45,3],"select_creature_action_and_target#1":[6291,0,0,0,5,0,23,1]}],
 "set_default_action_after_floor_trap.c":[51,{"<global>":[4,1]}],
 "spawn_salam_particles.c":[334,{"<global>":[4,1,0,1]}],
 "spell_resource_ids_g01008.c":[1349,{"create_actor_spell_effect#1":[769,0,0,0,0,0,4],"load_spell_effect_code#1":[367,0,0,0,0,0,3],"resolve_alternate_spell_id#1":[137,0,0,0,0,0,2],"resolve_spell_effect_resource_id#1":[76,0,0,0,0,0,1]}],
@@ -70,7 +70,6 @@
 "update_actor_floor_contact.c":[504,{"<global>":[14,1]}],
 "update_actor_gravity.c":[552,{"<global>":[11,1]}],
 "update_actor_gravity_motion.c":[588,{"<global>":[11,1]}],
-"update_actor_hop_and_shrink.c":[509,{"update_actor_hop_and_shrink#1":[509,0,0,0,0,0,2]}],
 "update_falling_motion.c":[307,{"update_falling_motion#1":[287,0,0,0,0,0,2]}],
 "update_spinning_actor_fall.c":[377,{"update_spinning_actor_fall#1":[374,0,0,0,0,0,1]}],
 "update_timed_state_effect.c":[357,{"<global>":[16,0,1],"update_timed_particle_arrays#1":[341,0,1,0,0,0,1]}]
@@ -85,19 +84,17 @@
 "advance_damage_effect_and_particles.c":[931,{"<global>":[4,1],"advance_damage_effect_and_particles#1":[927,0,0,0,0,0,0,4]}],
 "alternate_effect_shade_and_decay.c":[205,{"alternate_effect_shade_and_decay#1":[205,0,0,0,0,0,1]}],
 "create_owner_linked_pulsing_effect.c":[457,{"<global>":[13,2,0,1]}],
-"effect.c":[8119,{"<global>":[140,3,1],"create_dropped_item_object#1":[380,0,0,0,0,0,1],"mark_category_items#1":[230,0,0,0,0,0,2],"place_item_at_valid_floor_position#1":[290,0,0,0,0,0,2],"remove_floor_items_at_tile#1":[129,0,0,0,0,0,1],"render_floor_items#1":[2108,0,0,0,0,0,13,1],"select_random_eligible_item_entry#1":[301,0,0,0,0,0,6],"snapshot_item_flag_bitmap#1":[229,0,1,0,0,0,2],"update_dropped_object_motion#1":[1875,0,0,0,1,0,11],"update_floor_object_motion#1":[330,0,0,0,0,0,1]}],
+"effect.c":[8107,{"<global>":[140,3,1],"create_dropped_item_object#1":[380,0,0,0,0,0,1],"mark_category_items#1":[230,0,0,0,0,0,2],"place_item_at_valid_floor_position#1":[280,0,0,0,0,0,1],"remove_floor_items_at_tile#1":[129,0,0,0,0,0,1],"render_floor_items#1":[2108,0,0,0,0,0,13,1],"select_random_eligible_item_entry#1":[301,0,0,0,0,0,6],"snapshot_item_flag_bitmap#1":[229,0,1,0,0,0,2],"update_dropped_object_motion#1":[1875,0,0,0,1,0,11],"update_floor_object_motion#1":[330,0,0,0,0,0,1]}],
 "render_actor_sprite_parts.c":[3255,{"<global>":[245,0,3,2],"render_actor_sprite_parts#1":[3010,0,3,0,0,1,101]}],
 "update_owner_linked_pulsing_effect.c":[533,{"<global>":[24,1,1],"update_owner_linked_pulsing_effect#1":[509,0,1,0,0,0,1]}]
 },
 "src/dungeon/actor/motion":{
-"begin_pushed_actor_move.c":[226,{"<global>":[5,1]}],
 "update_actor_commands_and_facing.c":[1417,{"<global>":[26,3],"update_actor_commands_and_facing#1":[1391,0,0,0,0,0,2,1]}],
 "update_actor_facing_and_lifecycle.c":[981,{"<global>":[13,1],"update_actor_facing_and_lifecycle#1":[968,0,0,0,0,0,3]}],
 "update_airborne_actor_motion.c":[790,{"update_airborne_actor_motion#1":[787,0,0,0,0,0,1]}],
 "update_rising_landing_effect.c":[4289,{"<global>":[111,4],"update_directional_actor_effect#1":[1746,0,0,0,0,0,12],"update_homing_trail_particle#1":[1220,0,0,0,0,0,4],"update_rising_landing_effect#1":[1023,0,0,0,0,0,1]}]
 },
 "src/dungeon/actor/object":{
-"count_occupied_entity_slots.c":[98,{"count_occupied_entity_slots#1":[98,0,0,0,0,0,2]}],
 "find_actor_ring_slot_by_value.c":[84,{"find_actor_ring_slot_by_value#1":[84,0,0,0,0,0,1]}],
 "has_anchor_linked_object_flag.c":[104,{"has_anchor_linked_object_flag#1":[104,0,0,0,0,0,2]}],
 "has_blindness_protection.c":[94,{"has_blindness_protection#1":[94,0,0,0,0,0,1]}],
@@ -340,13 +337,13 @@
 "src/dungeon/item":{
 "advance_countdown_and_complete.c":[64,{"<global>":[24,0,1],"advance_countdown_and_complete#1":[40,0,1]}],
 "animate_orbiting_effect_particle.c":[656,{"animate_orbiting_effect_particle#1":[656,0,0,0,0,0,2]}],
-"append_entity_display_text.c":[281,{"<global>":[41,0,2],"append_entity_display_text#1":[240,0,1,0,0,0,9]}],
+"append_entity_display_text.c":[255,{"<global>":[17,0,1],"append_entity_display_text#1":[238,0,1,0,0,0,8]}],
 "append_packed_action_record.c":[534,{"append_packed_action_record#1":[534,0,0,0,0,0,1]}],
 "apply_equipped_item_upgrade.c":[480,{"apply_equipped_item_upgrade#1":[477,0,0,0,0,0,2]}],
 "apply_familiar_call_item.c":[346,{"<global>":[11,1],"apply_familiar_call_item#1":[335,0,0,0,0,0,4]}],
 "apply_familiar_magic_drain_item.c":[345,{"apply_familiar_magic_drain_item#1":[345,0,0,0,0,0,2]}],
 "apply_frog_transformation_item.c":[572,{"apply_frog_transformation_item#1":[566,0,0,0,0,0,1]}],
-"apply_genus_change_item.c":[611,{"apply_genus_change_item#1":[611,0,0,0,0,0,1]}],
+"apply_genus_change_item.c":[587,{"apply_genus_change_item#1":[587,0,0,0,0,0,1]}],
 "apply_monster_egg_reversion_item.c":[629,{"apply_monster_egg_reversion_item#1":[626,0,0,0,0,0,5]}],
 "apply_monster_equipment_item.c":[607,{"apply_monster_equipment_item#1":[604,0,0,0,0,0,3]}],
 "apply_monster_location_reveal_item.c":[169,{"<global>":[11,1],"apply_monster_location_reveal_item#1":[158,0,0,0,0,0,1]}],
@@ -356,7 +353,7 @@
 "apply_sleep_item.c":[168,{"<global>":[15,1],"apply_sleep_item#1":[153,0,0,0,0,0,1]}],
 "begin_familiar_restoration_effects_g01015.c":[1203,{"begin_familiar_restoration_effects#1":[106,0,0,0,0,0,2],"update_familiar_restoration_effect#1":[694,0,0,0,0,0,2],"use_item_to_draw_full_recovery_circle#1":[211,0,0,0,0,0,1]}],
 "begin_return_magic_for_player_and_familiars.c":[129,{"<global>":[8,1],"begin_return_magic_for_player_and_familiars#1":[121,0,0,0,0,0,3]}],
-"convert_ground_items_to_gold.c":[365,{"<global>":[11,1],"convert_ground_items_to_gold#1":[354,0,0,0,0,0,2]}],
+"convert_ground_items_to_gold.c":[362,{"<global>":[11,1],"convert_ground_items_to_gold#1":[351,0,0,0,0,0,2]}],
 "create_positioned_view_marker.c":[9965,{"<global>":[271,9,2,2],"advance_linked_particle_effect_state#1":[237,0,0,0,0,0,1],"create_linked_particle_controller#1":[94,0,0,0,0,0,2],"create_reverse_direction_particle#1":[284,0,0,0,0,0,6],"create_slot_positioned_effect#1":[237,0,0,0,0,0,1],"create_terrain_particle_emitter#1":[118,0,0,0,0,0,2],"draw_linked_particle_effect_primitives#1":[766,0,0,0,0,0,16],"emit_scattered_animated_particles#1":[302,0,0,0,0,0,1],"lift_scripted_map_boundary#1":[625,0,0,0,0,0,10],"mark_scripted_map_boundary#1":[278,0,0,0,0,0,1],"move_actor_beside_player#1":[1115,0,0,0,0,0,2,6],"render_particle_effect_object#1":[2192,0,0,0,1,0,38],"start_view_marker_transition#1":[335,0,1,0,0,0,1],"trigger_view_marker_rotation#1":[142,0,0,0,0,0,1],"update_owner_attached_color_effect#1":[531,0,0,0,0,0,6],"update_view_marker_rotation#1":[662,0,1]}],
 "direction_matches.c":[1169,{"select_actor_route_target#1":[1102,0,0,0,2,0,5]}],
 "dispatch_item_target_action.c":[273,{"<global>":[13,1],"dispatch_item_target_action#1":[260,0,0,0,0,0,1]}],
@@ -372,7 +369,6 @@
 "load_monster_resource_data.c":[474,{"load_monster_code_module#1":[474,0,0,0,0,0,5]}],
 "make_floor_traps_invisible.c":[296,{"make_floor_traps_invisible#1":[296,0,0,0,0,0,1]}],
 "monster_resource_slots_g00325.c":[963,{"find_or_retain_sprite_resource_slot#1":[509,0,0,0,2,0,1]}],
-"place_actor_at_directional_neighbor.c":[90,{"probe_directional_neighbor#1":[90,0,0,0,0,0,2]}],
 "process_resolved_item_value.c":[1201,{"<global>":[65,2],"process_resolved_item_value#1":[1136,0,0,0,0,0,1]}],
 "queue_projected_rectangle_chain.c":[223,{"queue_projected_rectangle_chain#1":[223,0,0,0,0,0,1]}],
 "read_monster_script_entry.c":[145,{"read_monster_script_entry#1":[145,0,0,0,0,0,2]}],
@@ -1100,7 +1096,7 @@
 "advance_category_action_callback.c":[254,{"advance_category_action_callback#1":[254,0,0,0,0,0,2]}],
 "advance_direction_gated_actor_action.c":[485,{"<global>":[49,1]}],
 "begin_familiar_command_selection.c":[311,{"<global>":[7,1]}],
-"begin_familiar_summoning.c":[399,{"<global>":[16,0,1],"begin_familiar_summoning#1":[383,0,1,0,0,0,1]}],
+"begin_familiar_summoning.c":[383,{"begin_familiar_summoning#1":[383,0,0,0,0,0,1]}],
 "begin_parameterized_actor_action.c":[72,{"begin_parameterized_actor_action#1":[72,0,0,0,0,0,1]}],
 "begin_player_damage_reaction.c":[217,{"<global>":[6,1],"begin_player_damage_reaction#1":[211,0,0,0,0,0,1]}],
 "begin_player_pickup_animation.c":[355,{"<global>":[7,1],"begin_player_pickup_animation#1":[348,0,0,0,0,0,2]}],
@@ -1110,7 +1106,7 @@
 "check_familiar_deployment_placement.c":[370,{"<global>":[23,1,1],"check_familiar_deployment_placement#1":[347,0,1,0,0,0,1]}],
 "clear_player_linked_action_flags.c":[105,{"clear_player_linked_action_flags#1":[105,0,0,0,0,0,3]}],
 "create_familiar_deployment_overlay.c":[265,{"<global>":[30,2]}],
-"dispatch_dungeon_category_action.c":[390,{"dispatch_dungeon_category_action#1":[390,0,0,0,0,0,9]}],
+"dispatch_dungeon_category_action.c":[377,{"dispatch_dungeon_category_action#1":[377,0,0,0,0,0,7]}],
 "frame_render.c":[1367,{"<global>":[53,3,2],"dispatch_object_renderers#1":[560,0,0,0,2,0,3],"queue_framebuffer_strip_quads#1":[649,0,1,0,0,0,8]}],
 "get_clamped_adjusted_value.c":[83,{"get_clamped_adjusted_value#1":[83,0,0,0,0,0,1]}],
 "process_dungeon_menu_selection.c":[1583,{"<global>":[53,6,0,2],"process_dungeon_menu_selection#1":[1530,0,0,0,4,0,7]}],
@@ -1124,7 +1120,7 @@
 "set_linked_actor_pending_value.c":[64,{"set_linked_actor_pending_value#1":[64,0,0,0,0,0,1]}],
 "store_recalled_familiar.c":[368,{"<global>":[7,1],"store_recalled_familiar#1":[361,0,0,0,0,0,3]}],
 "update_carrying_player_step.c":[783,{"<global>":[6,1],"update_carrying_player_step#1":[777,0,0,0,0,0,4]}],
-"update_familiar_command_selection.c":[1171,{"<global>":[47,6,0,4]}],
+"update_familiar_command_selection.c":[1159,{"<global>":[42,5,0,4]}],
 "update_familiar_deployment_change.c":[1404,{"<global>":[73,7],"update_familiar_deployment_change#1":[1331,0,0,0,0,0,9]}],
 "update_familiar_summoning.c":[934,{"<global>":[16,3]}],
 "update_floor_exit_transition.c":[960,{"<global>":[68,3,2,1],"update_floor_exit_transition#1":[892,0,2,0,0,0,15]}],
@@ -1162,8 +1158,8 @@
 "register_item_object_in_free_slot.c":[510,{"register_item_object_in_free_slot#1":[510,0,0,0,0,0,18]}],
 "try_begin_lift_object.c":[423,{"<global>":[6,1],"try_begin_lift_object#1":[417,0,0,0,0,0,5]}],
 "try_begin_put_down_carried_object.c":[321,{"<global>":[18,1]}],
-"update_lift_object.c":[770,{"<global>":[7,1],"update_lift_object#1":[763,0,0,0,0,0,7]}],
-"update_put_down_carried_object.c":[347,{"<global>":[16,0,1],"update_put_down_carried_object#1":[331,0,1,0,0,0,4]}],
+"update_lift_object.c":[744,{"<global>":[7,1],"update_lift_object#1":[737,0,0,0,0,0,2]}],
+"update_put_down_carried_object.c":[331,{"update_put_down_carried_object#1":[331,0,0,0,0,0,4]}],
 "update_throw_carried_object.c":[764,{"<global>":[14,2],"update_throw_carried_object#1":[750,0,0,0,0,0,10]}]
 },
 "src/dungeon/player/position":{
@@ -1199,7 +1195,7 @@
 "set_item_data_from_lookup.c":[177,{"set_item_data_from_lookup#1":[177,0,0,0,0,0,2]}],
 "store_unique_text_record.c":[245,{"store_unique_text_record#1":[245,0,0,0,0,0,2]}],
 "upload_town_movie_pixel_data.c":[43,{"<global>":[7,1]}],
-"util.c":[5017,{"<global>":[144,12,0,3],"advance_timed_intensity_ramp#1":[137,0,0,0,0,0,2],"count_matching_packed_entity_keys#1":[83,0,0,0,0,0,1],"create_pulsing_effect_object#1":[214,0,0,0,0,0,2],"create_textured_ellipse_effect#1":[156,0,0,0,0,0,0,1],"draw_expanding_screen_rectangle#1":[275,0,0,0,0,0,3],"draw_fullscreen_grayscale_quad#1":[182,0,0,0,0,0,1],"has_recorded_value_pair#1":[99,0,0,0,0,0,1],"place_actor_item#1":[107,0,0,0,0,0,1],"release_entity_slot_and_update_flags#1":[288,0,1,0,0,0,4],"restore_marked_item_flags#1":[211,0,0,0,0,0,3],"select_status_text#1":[179,0,0,0,0,0,4],"update_pulsing_effect_brightness#1":[476,0,0,0,0,0,0,19]}]
+"util.c":[5015,{"<global>":[144,12,0,3],"advance_timed_intensity_ramp#1":[135,0,0,0,0,0,1],"count_matching_packed_entity_keys#1":[83,0,0,0,0,0,1],"create_pulsing_effect_object#1":[214,0,0,0,0,0,2],"create_textured_ellipse_effect#1":[156,0,0,0,0,0,0,1],"draw_expanding_screen_rectangle#1":[275,0,0,0,0,0,3],"draw_fullscreen_grayscale_quad#1":[182,0,0,0,0,0,1],"has_recorded_value_pair#1":[99,0,0,0,0,0,1],"place_actor_item#1":[107,0,0,0,0,0,1],"release_entity_slot_and_update_flags#1":[288,0,1,0,0,0,4],"restore_marked_item_flags#1":[211,0,0,0,0,0,3],"select_status_text#1":[179,0,0,0,0,0,4],"update_pulsing_effect_brightness#1":[476,0,0,0,0,0,0,19]}]
 },
 "src/engine/audio":{
 "audio_dispatch_stream_request_second.c":[129,{"<global>":[7,1]}],
@@ -2664,4 +2660,4 @@
 "paged_entry_brightness.c":[312,{"<global>":[8,1],"populate_paged_entries_with_brightness#1":[258,0,0,0,0,0,1]}],
 "shop_object_value_format.c":[277,{"<global>":[6,1]}]
 }
-},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":206,"file_local_macro_casts":36,"generic_index_views":109,"header_macro_casts":6626,"signedness_unions":10,"source_local_single_function_types":221,"unions_total":183},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/dungeon/monster/block.h::CB_80174D14_S_80C97514_7.unk_0C#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/records/Rec_D_80082D58.h::Rec_D_80082D58.unk_98#1","include/records/Rec_func_8008ACDC_arg0.h::Rec_func_8008ACDC_arg0.unk_8C#1","include/records/Rec_func_8009431C_arg0.h::Rec_func_8009431C_arg0.unk_00#1","include/records/Rec_func_8009EE9C_arg0.h::Rec_func_8009EE9C_arg0.unk_50#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1","include/town/shop/item_menu_cursor_transition_g00601.h::ItemMenuTransition.rows#1","src/dungeon/actor/create_six_trailing_effects.c::create_six_trailing_effects.pointers#1","src/dungeon/monster/cyclone/update_radial_motion_or_complete.c::update_radial_motion_or_complete.body_view#1","src/dungeon/monster/kid/advance_actor_replacement_sequence.c::S_80174B20_9.unk_0C#1","src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1#1"],"schema_version":3}
+},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":206,"file_local_macro_casts":36,"generic_index_views":109,"header_macro_casts":6627,"signedness_unions":10,"source_local_single_function_types":221,"unions_total":183},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/dungeon/monster/block.h::CB_80174D14_S_80C97514_7.unk_0C#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/records/Rec_D_80082D58.h::Rec_D_80082D58.unk_98#1","include/records/Rec_func_8008ACDC_arg0.h::Rec_func_8008ACDC_arg0.unk_8C#1","include/records/Rec_func_8009431C_arg0.h::Rec_func_8009431C_arg0.unk_00#1","include/records/Rec_func_8009EE9C_arg0.h::Rec_func_8009EE9C_arg0.unk_50#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1","include/town/shop/item_menu_cursor_transition_g00601.h::ItemMenuTransition.rows#1","src/dungeon/actor/create_six_trailing_effects.c::create_six_trailing_effects.pointers#1","src/dungeon/monster/cyclone/update_radial_motion_or_complete.c::update_radial_motion_or_complete.body_view#1","src/dungeon/monster/kid/advance_actor_replacement_sequence.c::S_80174B20_9.unk_0C#1","src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1#1"],"schema_version":3}

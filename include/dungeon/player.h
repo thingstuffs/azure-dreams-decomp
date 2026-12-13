@@ -21,7 +21,9 @@ typedef struct FamiliarItemSlotView {
  * During a throw both bodies receive these flags, bytes and step count.
  * The player's link itself also holds unrelated objects in other actions. */
 typedef struct CarriedThrowParameters {
-    u8 pad_00[0x1C];
+    u8 pad_00[0x13];
+    s8 species; /* Positive for a carried creature, -1 for a dropped item. */
+    u8 pad_14[8];
     u32 state_flags;
     u8 pad_20[0x64];
     u8 unk_84;
@@ -45,7 +47,7 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_position, SpriteFrameState *target_ptr, ActorRecord *angle_ptr);
 void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
-s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mode, s32 handler_param);
+s32 dispatch_dungeon_category_action(ActorRecord *actor, void *action, s16 dispatch_mode, s32 handler_param);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
 void select_player_motion_animation(void *entity, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *state);
 void set_familiar_formation_offset(s32 entry_index, s8 value);

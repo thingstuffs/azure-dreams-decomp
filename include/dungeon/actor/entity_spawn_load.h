@@ -44,8 +44,7 @@ typedef MonsterFactory SpawnFunc;
 extern s32 generate_random_value(void);
 extern s32 func_8003E188();
 extern s32 Control_CD();
-extern void replay_actor_status_slots();
-extern s32 func_80042640();
+#include "engine/entity.h"
 extern void copy_entity_record();
 #include "engine/node.h"
 extern void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);

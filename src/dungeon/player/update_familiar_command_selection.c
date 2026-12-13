@@ -24,7 +24,9 @@ struct ObjectPosition;
 
 
 extern s32 menu_action_argument[];
-s32 check_familiar_deployment_placement(); /* extern */
+/* BYTES: request_familiar_deployment_change needs an s16 return declaration. */
+s32 check_familiar_deployment_placement(void *actor, void *unused, SpriteFrameState *sprite,
+                                       s16 *out_x, s16 *out_y, DungeonItemEntry *item);
 #include "dungeon/menu_cache_linked_actor.h"
 extern M2C_UNK D_80023C58;
 extern M2C_UNK D_80088904;
@@ -90,9 +92,8 @@ void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *posi
                 if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->flags1C & 0x100000)) {
                     actor->unk_8A = state->selected_familiar != state->actor.unk_AC.address;
                     selected_item_record_alias.item = 0;
-                    /* The placement check receives the slot encoded in the item word. */
-                    if ((check_familiar_deployment_placement(state, position, sprite, &action_id, &action_arg, (s32)(unsigned long)selected_item_record_alias.item) << 0x10)
-                        != 0) {
+                    if ((check_familiar_deployment_placement(state, position, sprite, &action_id, &action_arg,
+                            selected_item_record_alias.item) << 0x10) != 0) {
                         display_formatted_context_message(&dungeon_familiar_collar_lost_command_message);
                     } else {
                         enqueue_script_message_command();

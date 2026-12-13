@@ -23,13 +23,13 @@
 
 
 /* Changes the target's element, updates its slots, and displays the result. */
-s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s32 value)
+s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mode, s32 unused)
 {
-    
+
     u8 *message;
     u8 *message_end;
     s32 slot_index;
-    u8 *slot;
+    ActorAbility *slot;
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = event;
@@ -37,11 +37,8 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s32 va
         return 0;
     }
     if ((u32)target <= 0x9FFFFFFF) {
-        void *body = target;
-        ActorRecord *actor = body;
-
-        display_item_status_message(target, event, (s16)value);
-        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
+        display_item_status_message(target, event, mode);
+        if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {
             place_actor_item(target, event);
             return 1;
         }
@@ -79,19 +76,19 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s32 va
         }
         update_owner_class_bits(target);
 
-        slot = &target->abilities[0].id;
-        for (slot_index = 0; slot_index < 3; slot_index++, slot += 3) {
-            if (slot[0] != 0) {
-                s32 item = slot[0];
+        slot = target->abilities;
+        for (slot_index = 0; slot_index < 3; slot_index++, slot++) {
+            if (slot->id != 0) {
+                s32 item = slot->id;
                 s32 flags = target->flags14;
 
                 if (((item_action_definitions[item].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
                     if (flags & ACTOR_ELEMENT_FIRE) {
-                        slot[0] = ((item - 1) / 3) * 3 + 1;
+                        slot->id = ((item - 1) / 3) * 3 + 1;
                     } else if (flags & ACTOR_ELEMENT_WATER) {
-                        slot[0] = ((item - 1) / 3) * 3 + 2;
+                        slot->id = ((item - 1) / 3) * 3 + 2;
                     } else if (flags & ACTOR_ELEMENT_WIND) {
-                        slot[0] = ((item - 1) / 3) * 3 + 3;
+                        slot->id = ((item - 1) / 3) * 3 + 3;
                     }
                 }
             }

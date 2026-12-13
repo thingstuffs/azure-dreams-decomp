@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern void *player_put_down_target;
+extern struct CarriedThrowParameters *player_put_down_target;
 extern u8 player_lift_frames[];
 
 #endif

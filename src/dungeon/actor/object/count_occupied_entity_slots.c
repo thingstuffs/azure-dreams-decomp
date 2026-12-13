@@ -18,13 +18,14 @@ s32 count_occupied_entity_slots(void *entity) {
         slot_index = 1;
         slot_base = entity + 4;
         do {
+            FamiliarItemSlotView *slot = slot_base;
             /*
              * BUG: this counts familiar slots but tests Koh's talent flags. Test each familiar instead; their
              * Strength increased bonus is otherwise lost.
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((((FamiliarItemSlotView *)slot_base)->familiar != 0) && (((ActorRecord *)entity)->status_flags & 8)) {
+            if ((slot->familiar != 0) && (dungeon_actor_ring_anchor->status_flags & 8)) {
                 active_count += 1;
             }
             slot_index -= 1;
