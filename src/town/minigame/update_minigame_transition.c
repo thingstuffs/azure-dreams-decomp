@@ -11,7 +11,7 @@
 /* Updates the object transition state, height, and display values. */
 #include "town/minigame.h"
 
-void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, SpriteFrameState *display) {
+void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display) {
     s16 state;
     s16 transition_pending;
     s32 transition;
@@ -27,7 +27,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
         if (test_three_axis_box_overlap(casino_digit_bounds, position) != 0) {
             transition = 1;
         } else {
-            display->source = transition_mode_sources[digit->index];
+            display->mesh_index = transition_mode_sources[digit->index];
         }
     }
 
@@ -48,7 +48,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
         if (transition_pending) {
             if (digit->owner->phase == 3) {
                 owner->flags |= 1;
-                display->source = casino_digit_source_ids[digit->index];
+                display->mesh_index = casino_digit_source_ids[digit->index];
                 owner->phase = digit->index;
             }
         }
@@ -74,7 +74,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
         flags = owner->flags;
         if (flags & 1) {
             owner->flags = flags | 1;
-            display->source = casino_digit_source_ids[digit->index];
+            display->mesh_index = casino_digit_source_ids[digit->index];
         }
         return;
     default:

@@ -58,7 +58,7 @@ typedef struct TownObjectSet {
 /* A zero header address terminates the scene's CD header lookup table. */
 typedef struct TownCdHeaderEntry {
     s32 key;
-    u32 header_address;
+    s32 *header_address; /* the matching object set supplies its CD header */
 } TownCdHeaderEntry;
 
 extern TownCdHeaderEntry scene_object_image_data[];
@@ -86,7 +86,9 @@ void create_value_object(s16 object_value);
 
 void build_object_set_and_select_lists(struct TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
-void *get_or_init_masked_entry(void *context, struct TownObjectSet *descriptor);
+TownCdHeaderEntry *find_entry_by_paired_key(TownCdHeaderEntry *entries, s32 key);
+TownCdHeaderEntry *find_masked_record_and_initialize(TownCdHeaderEntry *entries, TownObjectSet *source);
+TownCdHeaderEntry *get_or_init_masked_entry(TownCdHeaderEntry *entries, TownObjectSet *descriptor);
 
 void init_runtime_pointers_from_shared_buffer(void);
 
@@ -133,8 +135,8 @@ extern u8 object_count_trace_format[];
 extern u8 object_select_count_expression_label[];
 extern u8 object_set_count_expression_label[];
 extern s16 repeat_entry_source_flag_id;
-extern s32 rev_b_keyed_entry_table;
-extern s32 D_80016FCC;
+extern TownCdHeaderEntry rev_b_keyed_entry_table[];
+extern s32 *D_80016FCC; /* first header address in rev_b_keyed_entry_table */
 extern TownSpawnEntry *scene_object_select_list[];
 extern TownSpawnEntry rev_b_object_set_records[];
 

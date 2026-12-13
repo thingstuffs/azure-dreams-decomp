@@ -42,7 +42,7 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
                         entry->choices[choice_index].value,
                         choice_flags, entry_index);
                     if ((next_record - 1) != p) {
-                        get_or_init_masked_entry(&rev_b_keyed_entry_table, entry);
+                        get_or_init_masked_entry(rev_b_keyed_entry_table, entry);
                         entry->object_record = p;
                         p = next_record;
                     }
@@ -101,18 +101,18 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
     }
 
     {
-        s32 has_cd_headers = D_80016FCC;
+        s32 *first_header = D_80016FCC;
         TownCdHeaderEntry *cd_header;
         s32 cdhd_cnt;
 
-        if (has_cd_headers != 0) {
+        if (first_header != 0) {
             cd_header = D_80016F88.headers;
             cdhd_cnt = 1;
         } else {
             cd_header = D_80016F88.headers;
             cdhd_cnt = 1;
         }
-        if (has_cd_headers != 0) {
+        if (first_header != 0) {
             do {
                 cd_header++;
                 cdhd_cnt++;

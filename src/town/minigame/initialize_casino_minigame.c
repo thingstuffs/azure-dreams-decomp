@@ -29,11 +29,11 @@ s32 initialize_casino_minigame(void)
     TownEffect *display = 0;
     RECT rect = casino_palette_rect_init;
     void *callback_data = D_80020014;
-    CasinoNode *node;
+    ObjectNodeHeader *node;
     SpinPhaseWork *main;
     MinigameTransitionObject *digit;
     ObjectPosition *position;
-    SpriteFrameState *sprite;
+    LitMeshSprite *mesh;
     s32 index;
 
     noop_display_setup_hook();
@@ -41,36 +41,38 @@ s32 initialize_casino_minigame(void)
     initialize_minigame_display(casino_banner_glyph_buffer);
     set_resident_bit(0xA4);
 
-    node = (CasinoNode *)allocate_flagged_object_node(2);
+    node = allocate_flagged_object_node(2);
     if (node != 0) {
-        display = &node->body.display;
-        node->header.update_callback = update_betting_effect;
+        CasinoNode *root = (CasinoNode *)node;
+
+        display = &root->body.display;
+        root->header.update_callback = update_betting_effect;
     }
 
-    node = (CasinoNode *)allocate_flagged_object_node(0x136);
-    display->child = &node->header;
+    node = allocate_flagged_object_node(0x136);
+    display->child = node;
     if (node != 0) {
-        main = &node->body.main;
-        register_node(&node->header, draw_linked_lit_meshes);
-        position = node->header.position;
-        sprite = node->header.sprite;
-        node->header.update_callback = update_effect_position_spin_phases;
+        main = NODE_BODY(node);
+        register_node(node, draw_linked_lit_meshes);
+        position = node->position;
+        mesh = (LitMeshSprite *)node->sprite;
+        node->update_callback = update_effect_position_spin_phases;
         main->owner = display;
-        sprite->scale_x = ONE;
-        sprite->scale_y = ONE;
-        sprite->offset_x = ONE;
-        sprite->depth_bias = 3;
-        sprite->source = 45;
-        sprite->clut = 0;
-        sprite->flags = 0;
-        sprite->tpage_abr = 0;
-        sprite->angle_x = 0;
-        sprite->angle_y = 0;
-        sprite->angle_z = 0;
-        sprite->frame_entry = 0;
-        sprite->frame_index = 0;
-        sprite->frame_ticks = 0;
-        sprite->color.word = 0x00808080;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = ONE;
+        mesh->depth_bias = 3;
+        mesh->mesh_index = 45;
+        mesh->clut = 0;
+        mesh->flags = 0;
+        mesh->tpage_abr = 0;
+        mesh->rotation[0] = 0;
+        mesh->rotation[1] = 0;
+        mesh->rotation[2] = 0;
+        mesh->frame_entry = 0;
+        mesh->frame_index = 0;
+        mesh->frame_ticks = 0;
+        mesh->color.word = 0x00808080;
         position->x.v = 0x03600000;
         position->y.v = 0x03600000;
         position->z.v = 0;
@@ -81,30 +83,30 @@ s32 initialize_casino_minigame(void)
 
     index = 2;
     do {
-        node = (CasinoNode *)allocate_flagged_object_node(0x136);
-        display->digit_nodes[index] = &node->header;
+        node = allocate_flagged_object_node(0x136);
+        display->digit_nodes[index] = node;
         if (node != 0) {
-            register_node(&node->header, draw_linked_lit_meshes);
-            digit = &node->body.digit;
-            position = node->header.position;
-            node->header.update_callback = update_minigame_transition;
+            register_node(node, draw_linked_lit_meshes);
+            digit = NODE_BODY(node);
+            position = node->position;
+            node->update_callback = update_minigame_transition;
             digit->owner = display;
             digit->index = index;
-            sprite = node->header.sprite;
-            sprite->clut = 0;
-            sprite->flags = 0;
-            sprite->tpage_abr = 0;
-            sprite->angle_x = 0;
-            sprite->angle_y = 0;
-            sprite->angle_z = 0;
-            sprite->frame_entry = 0;
-            sprite->frame_index = 0;
-            sprite->frame_ticks = 0;
-            sprite->scale_x = ONE;
-            sprite->scale_y = ONE;
-            sprite->offset_x = ONE;
-            sprite->color.word = 0x00808080;
-            sprite->source = casino_digit_source_ids[digit->index];
+            mesh = (LitMeshSprite *)node->sprite;
+            mesh->clut = 0;
+            mesh->flags = 0;
+            mesh->tpage_abr = 0;
+            mesh->rotation[0] = 0;
+            mesh->rotation[1] = 0;
+            mesh->rotation[2] = 0;
+            mesh->frame_entry = 0;
+            mesh->frame_index = 0;
+            mesh->frame_ticks = 0;
+            mesh->scale[0] = ONE;
+            mesh->scale[1] = ONE;
+            mesh->scale[2] = ONE;
+            mesh->color.word = 0x00808080;
+            mesh->mesh_index = casino_digit_source_ids[digit->index];
             position->x.v = (index << 23) + 0x04600000;
             position->y.v = 0x03600000;
             position->z.v = 0;

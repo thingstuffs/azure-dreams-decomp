@@ -10,13 +10,13 @@ typedef struct ItemMenuInput {
     u8 entry_ids[4]; /* entry flags set when the controller is created */
     ObjectNodeHeader *object; /* child display object from create_item_menu_child_at_position */
     ItemMenuStateNode *owner;
-    void *callback_arg; /* the creator's configuration address, passed as the entry callbacks' argument */
+    struct DungeonItemEntry *callback_arg; /* the selected item passed to the entry callback */
     s32 repeat_ticks; /* held-direction repeat counter */
     s32 display_config;
     s32 init_result;
 } ItemMenuInput;
 
-void release_item_menu_object(ItemMenuParameters *parameters);
+void release_item_menu_object(ItemMenuState *state);
 /* Code-address alias installed by set_item_menu_secondary_handler. */
 
 

@@ -1,27 +1,12 @@
 #include "common.h"
 #include "town/scene/collection.h"
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "shared/object_links.h"
-#include "town/paired_indicators.h"
+#include "shared/object_node.h"
+#include "town/scene.h"
 #include "town/scene/object.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
-
-/* Work passed with the node's motion and sprite parts. The callback integrates
- * and bounces the position, then awards the value selected by kind. */
-typedef struct FallingTownWork {
-    IndicatorOwner *owner;
-    u16 state;
-    u16 timer;
-    u8 motion_node[0x15];
-    s8 unk_1D;
-    u8 pad_1E[0x36];
-    s16 kind;
-} FallingTownWork;
-
 
 typedef struct {
     s32 v[3];
@@ -34,7 +19,7 @@ extern Copy12 falling_object_kind_values;
 extern u8 falling_object_update_address[16];
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
-void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, SpriteFrameState *part) {
+void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
     Copy12 values;
     s32 *valuep;
     s32 object_value;
@@ -51,14 +36,14 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    obj->owner->blink_flags |= 2;
+    obj->machine->win_flags |= 2;
     state = ((s16)obj->state);
 
     switch (state) {
     case 0:
         func_8003EA54(part);
         motion->velocity_z.v += 0x40000;
-        obj->unk_1D = 0;
+        obj->mode_record[0x15] = 0;
         if (motion->z.v < 0) {
             return;
         }
@@ -96,7 +81,7 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (((s16)obj->timer) < 0) {
-                object_value = falling_object_settled_sprite_sources[obj->kind];
+                object_value = falling_object_settled_sprite_sources[obj->place];
                 part->clut = 0;
                 part->frame_index = 0;
                 part->frame_ticks = 0;
@@ -110,9 +95,12 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         }
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
         if (call_result != 0) {
-            scene_value_total = values.v[obj->kind] * 1000 + scene_value_total;
+            scene_value_total = values.v[obj->place] * 1000 + scene_value_total;
             /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
-            U16_AT(obj, 4) = 255;
+            {
+                u16 *state_word = &obj->state;
+                *state_word = 255;
+            }
             return;
         }
         return;
@@ -126,17 +114,23 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         }
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);
         if (call_result != 0) {
-            scene_value_total = valuep[obj->kind] * 1000 + scene_value_total;
+            scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
             /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
-            U16_AT(obj, 4) = 255;
+            {
+                u16 *state_word = &obj->state;
+                *state_word = 255;
+            }
             return;
         }
         return;
     case 4:
         if (func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state) != 0) {
-            scene_value_total = valuep[obj->kind] * 1000 + scene_value_total;
+            scene_value_total = valuep[obj->place] * 1000 + scene_value_total;
             /* BYTES: the state is stored through a computed address; a member store is scheduled across the scene_value_total update, which changes the store order */
-            S16_AT(obj, 4) = 255;
+            {
+                u16 *state_word = &obj->state;
+                *state_word = 255;
+            }
         }
         if ((obj->timer >> 2) & 1) {
             part->flags |= 0x80;
@@ -152,9 +146,11 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         obj->state = 255;
         return;
     case 255:
-        func_8023FB18(obj->motion_node);
-        /* BYTES: the node header flag (the word before the body) is stored through a computed address; a member store is scheduled across the scene_object_flags update, which changes the store order */
-        U16_AT(obj, -2) |= 0x8000;
+        func_8023FB18(obj->mode_record);
+        {
+            u16 *flags = &NODE_HEADER(obj)->flags;
+            *flags |= 0x8000;
+        }
         scene_object_flags |= 0x8000;
         return;
     }

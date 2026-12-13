@@ -32,7 +32,6 @@
 extern void create_object_position_configures_color(u32, s32, s32, s32);
 
 extern u16 D_801328F8;
-extern u8 town_display_timing_table[0x1000];
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
 void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
@@ -66,7 +65,7 @@ void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
     case 1:
         if (town_state->panels[0]->panel.mode == 1) {
             town_state->counter = 0;
-            town_state->timer = *(u16 *)&town_display_timing_table[town_state->area * 400 + town_state->index * 40];
+            town_state->timer = town_display_timing_table[town_state->area][town_state->index].delay;
             town_state->state = 2;
         }
         break;
@@ -84,7 +83,7 @@ void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
                 town_state->timer = 30;
                 return;
             }
-            town_state->timer = *(u16 *)&town_display_timing_table[town_state->area * 400 + town_state->index * 40];
+            town_state->timer = town_display_timing_table[town_state->area][town_state->index].delay;
             return;
         }
 

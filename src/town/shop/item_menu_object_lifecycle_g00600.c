@@ -8,7 +8,7 @@
 #include "shared/game_state.h"
 
 /* Create an object (linked at list_head when one is given) and initialize its state, releasing the state if setup fails. */
-void * create_item_menu_object(ObjectNodeHeader **list_head) {
+ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
     ObjectNodeHeader *object;
     ItemMenuState *state;
     DungeonItemEntry **initializer;
@@ -33,8 +33,8 @@ void * create_item_menu_object(ObjectNodeHeader **list_head) {
         }
         set_message_mode(1);
         call_message_mode_handler();
-        result = create_item_menu_child_object((ItemMenuStateNode *)object);
-        state->menu_object = (ItemMenuObjectNode *)result;
+        state->menu_object = create_item_menu_child_object((ItemMenuStateNode *)object);
+        result = state->menu_object;
         if (result != 0) {
             result = create_floating_number_widget(object, 0x48, -0x5C);
             state->dual_buffer_object = result;
@@ -43,18 +43,18 @@ void * create_item_menu_object(ObjectNodeHeader **list_head) {
     if (object == 0 || result != 0) {
         return object;
     }
-    release_item_menu_object((ItemMenuParameters *)state);
+    release_item_menu_object(state);
     return 0;
 }
 
 /* Marks the menu object for removal, schedules child cleanup, and resumes message and selection handling. */
-void release_item_menu_object(ItemMenuParameters *parameters) {
-    ItemMenuObjectNode *firstParameter = parameters->menu_object;
-    NODE_HEADER(parameters)->flags |= NODE_REMOVE;
+void release_item_menu_object(ItemMenuState *state) {
+    ItemMenuObjectNode *child = state->menu_object;
+    NODE_HEADER(state)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    release_item_menu_child_object(firstParameter);
-    schedule_item_menu_child_release(parameters->display_controller);
-    set_advance_inner_value_callback(parameters->dual_buffer_object);
+    release_item_menu_child_object(child);
+    schedule_item_menu_child_release(state->display_controller);
+    set_advance_inner_value_callback(state->dual_buffer_object);
     enqueue_script_message_command();
     create_selected_town_object();
 }

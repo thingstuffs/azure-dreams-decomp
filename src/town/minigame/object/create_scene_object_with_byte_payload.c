@@ -17,7 +17,9 @@ void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTex
 
     obj = allocate_list_node(1, &scene_object_list_anchor.next);
     if (obj != NULL) {
-        *((TownTextSpriteInit *)NODE_BODY(obj)) = *init_data;
+        TownTextSpriteInit *label = NODE_BODY(obj);
+
+        *label = *init_data;
         obj->update_callback = update_callback;
         register_node(obj, &text_sprite_builder_address);
     }

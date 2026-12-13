@@ -11,7 +11,7 @@
 
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
-void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg)
+void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg)
 {
     ObjectPosition *world_pos = &view_reference_entity;
     ObjectPosition *close_pos;
@@ -40,7 +40,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     u32 phase;
 
     display = state_arg->owner;
-    prev_angle = effect_arg->angle_z;
+    prev_angle = (u16)effect_arg->rotation[2];
     point = *(RECT *)spin_phase_icon_upload_rect;
     dx_squared = dx * dx;
     dy_squared = dy * dy;
@@ -120,11 +120,11 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             state_arg->phase_value = speed_limit;
             state_arg->phase = 2;
         }
-        effect_arg->angle_z += state_arg->phase_value;
+        effect_arg->rotation[2] += state_arg->phase_value;
         break;
 
     case 2:
-        effect_arg->angle_z += speed_limit;
+        effect_arg->rotation[2] += speed_limit;
         if (distance >= 161 && view_reference_entity.y.v > 0x03600000 && display->state == 5) {
             state_arg->phase_value = speed_limit;
             state_arg->phase = 3;
@@ -132,7 +132,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         break;
 
     case 3:
-        dx = effect_arg->angle_z & 0x7FF;
+        dx = effect_arg->rotation[2] & 0x7FF;
         if (dx >= 0x6AB) {
             display->phase2 = 0;
         } else {
@@ -162,7 +162,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         value_decel = ((s16)state_arg->phase_value) >> dx;
         reduced_speed = state_arg->phase_value - value_decel;
         state_arg->phase_value = reduced_speed;
-        effect_arg->angle_z += state_arg->phase_value;
+        effect_arg->rotation[2] += state_arg->phase_value;
         display->timer += state_arg->phase_value;
         if (((s16)state_arg->phase_value) < (1 << dx)) {
             state_arg->stop_ticks = 0;
@@ -171,7 +171,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         break;
 
     case 5:
-        effect_arg->angle_z += state_arg->phase_value;
+        effect_arg->rotation[2] += state_arg->phase_value;
         display->timer += state_arg->phase_value;
         value_stop = state_arg->stop_ticks + 1;
         state_arg->stop_ticks = value_stop;
@@ -202,8 +202,8 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     }
 
-    value_wrap = effect_arg->angle_z & 0xFFF;
-    effect_arg->angle_z = value_wrap;
+    value_wrap = effect_arg->rotation[2] & 0xFFF;
+    effect_arg->rotation[2] = value_wrap;
     if ((prev_angle >> 8) != ((u32)value_wrap >> 8)) {
         SD_Call(0x701);
     }

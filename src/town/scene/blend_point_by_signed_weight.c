@@ -3,15 +3,9 @@
 #include "sdk/libc.h"
 #include "town/scene.h"
 
-   /* other in blend_point_2s_by_signed_weight */
-
-typedef struct S_8001A8DC_1 {
-    u16 unk_00;
-    u16 unk_02;
-} S_8001A8DC_1;   /* base in blend_point_2s_by_signed_weight */
-
-   /* Blend two points using the signed weight over the absolute weight sum; return the scaled y delta. */
-s32 blend_point_2s_by_signed_weight(void *base_point, void *other_point, s32 blend_weight, s32 other_weight, void *result_point)
+/* Blend two points using the signed weight over the absolute weight sum; return the scaled y delta. */
+s32 blend_point_2s_by_signed_weight(SignedPair16 *base_point, SignedPair16 *other_point,
+                                    s32 blend_weight, s32 other_weight, SignedPair16 *result_point)
 {
     s32 scaled_y_delta;
     s32 other_x;
@@ -19,7 +13,7 @@ s32 blend_point_2s_by_signed_weight(void *base_point, void *other_point, s32 ble
     s32 abs_other_weight;
     s32 base_x;
     s32 base_y;
-    S_8001A8DC_1 *base;
+    SignedPair16 *base;
     SignedPair16 *other;
     s32 weight;
     s32 total_weight;
@@ -35,14 +29,14 @@ s32 blend_point_2s_by_signed_weight(void *base_point, void *other_point, s32 ble
     abs_other_weight = abs(abs_other_weight);
     total_weight += abs_other_weight;
     other_x = other->x;
-    base_x = base->unk_00;
+    base_x = (u16)base->x;
     out->x =
         base_x
-    + ((other_x - (s16)base->unk_00) * weight) / total_weight;
+    + ((other_x - base->x) * weight) / total_weight;
     other_y = other->y;
-    base_y = base->unk_02;
+    base_y = (u16)base->y;
     scaled_y_delta =
-        (other_y - (s16)base->unk_02) * weight;
+        (other_y - base->y) * weight;
     out->y =
         base_y + scaled_y_delta / total_weight;
     return scaled_y_delta;

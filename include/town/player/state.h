@@ -71,7 +71,7 @@ void reset_player_slot_state(struct TownPlayerRecord *object, struct ObjectPosit
 
 /* run_the_action_sequence_context_unless_flag_a_set.c */
 struct ObjectNodeHeader;
-s32 create_item_menu_unless_minigame(struct ObjectNodeHeader **list_head);
+struct ObjectNodeHeader *create_item_menu_unless_minigame(struct ObjectNodeHeader **list_head);
 
 /* select_next_item_state.c */
 void select_next_item_state(struct TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *context);

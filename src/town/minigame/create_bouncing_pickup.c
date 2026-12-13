@@ -4,11 +4,11 @@
 #include "town/minigame.h"
 
 /* Creates a bouncing pickup from copied source and motion data and initializes its sprite. */
-void create_bouncing_pickup(minigame_pickup_source *source_data, minigame_pickup_initial *initial_data)
+void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition *initial_data)
 {
     ObjectNodeHeader *object;
     ObjectNodeHeader *allocated;
-    Payload88 *payload;
+    minigame_pickup_source *payload;
     SpriteFrameState *part;
     u8 *table;
 
@@ -17,9 +17,9 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, minigame_pickup
     object = allocated;
     if (object != 0) {
         payload = NODE_BODY(object);
-        *payload = *(Payload88 *)source_data;
+        *payload = *source_data;
         object->update_callback = update_bouncing_pickup;
-        **(Initial24 * *)&object->position = *(Initial24 *)initial_data;
+        *object->position = *initial_data;
         register_node(object, project_sprite_chain);
         part = object->sprite;
         part->scale_y = 0x1000;
@@ -29,7 +29,7 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, minigame_pickup
         part->frame_ticks = 0;
         part->color.word = 0x808080;
         part->flags |= 0x80;
-        *(void **)((u8 *)payload + 0x50) = table;
-        init_scene_node_mode_1((u8 *)payload + 8, object->position, minigame_source_bounds);
+        payload->callback_data = table;
+        init_scene_node_mode_1(&payload->scene, object->position, minigame_source_bounds);
     }
 }

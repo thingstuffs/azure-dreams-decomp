@@ -4,16 +4,17 @@
 #include "town/scene.h"
 #include "town/scene/motion.h"
 #include "town/scene/map_scene_data.h"
-typedef struct Vec3s { s16 x; s16 y; s16 z; s16 pad; } Vec3s;
+#include "shared/vector.h"
+
 typedef void (*ReportValue)(const char *, const char *, s32);
 
 #include "shared/object_node.h"
 /* Blends s0 and s1 into s, reports their x values, and stores the result coordinates. */
 void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight)
 {
-    Vec3s s0;
-    Vec3s s1;
-    Vec3s s;
+    SignedPair16 s0;
+    SignedPair16 s1;
+    SignedPair16 s;
     Rec_D_80016000 *root;
     const char *first_format;
     const char *second_format;

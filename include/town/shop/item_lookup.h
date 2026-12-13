@@ -10,7 +10,7 @@ struct TownObjectRecord;
 int remove_object_if_item_found(struct TownObjectRecord *object, void *subject, struct ObjectPosition *motion,
                                 struct SpriteFrameState *sprite, int *work);
 DungeonItemEntry *find_item_by_kind_and_type(int item_kind, int item_type);
-int find_first_vacant_record(const unsigned char *records, int count);
+int find_first_vacant_record(const TownSlotSnapshot *records, int count);
 
 int find_slot_index_by_address(DungeonItemEntry *target, DungeonItemEntry *slots, int slot_count);
 

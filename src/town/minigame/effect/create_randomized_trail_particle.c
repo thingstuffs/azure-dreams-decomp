@@ -4,7 +4,6 @@
 #include "shared/sprite_source.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "shared/dungeon_projectile_views.h"
 #include "sdk/libc.h"
 #include "town/minigame/effect.h"
 
@@ -20,9 +19,9 @@ s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads
 void create_randomized_trail_particle(ObjectPosition *source) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
-    ProjectileObject *effect;
+    ObjectNodeHeader *effect;
 
-    effect = (ProjectileObject *)allocate_flagged_object_node(0x136);
+    effect = allocate_flagged_object_node(0x136);
     if (effect != NULL) {
         effect->update_callback = D_800268DC;
         register_node(effect, project_sprite_chain);

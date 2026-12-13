@@ -1,45 +1,28 @@
 #include "common.h"
+#include "shared/game_work.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
-#include "m2c_compat.h"
 #include "town/scene.h"
-
-
-typedef struct S_8001A51C_0 {
-    u8 pad_00[0x1DC];
-    u16 * unk_1DC;
-} S_8001A51C_0;
-
-typedef struct S_8001A51C_1 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
-} S_8001A51C_1;   /* arg1 in blit_nonzero_u16_rectangle */
-
-typedef struct S_8001A51C_2 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-} S_8001A51C_2;
+#include "town/scene/map_scene_data.h"
 
 /* Copy nonzero 16-bit values from the source into the destination rectangle. */
-void blit_nonzero_u16_rectangle(u16 *source, S_8001A51C_1 *rect) {
+void blit_nonzero_u16_rectangle(u16 *source, TownBlitRect *rect) {
     s32 col;
     s32 row;
     s32 dst_index;
     u16 *dst_base;
-    s8 *grid_info;
-    S_8001A51C_0 *buffer_state;
+    MapGrid *map;
+    GameWork *work;
     u16 *src_cursor;
 
     src_cursor = source;
-    buffer_state = town_scene_root->unk_24->unk_70;
-    grid_info = (s8 *)buffer_state + 0x1DC;
-    dst_base = buffer_state->unk_1DC;
-    for (row = 0; row < rect->unk_06; row++) {
-        for (col = 0; col < rect->unk_04; col++) {
-            dst_index = rect->unk_00 + col + ((rect->unk_02 + row) << ((S_8001A51C_2 *)grid_info)->unk_14);
+    work = town_scene_root->unk_24->unk_70;
+    map = &work->map;
+    dst_base = work->map.cells;
+    for (row = 0; row < rect->height; row++) {
+        for (col = 0; col < rect->width; col++) {
+            dst_index = rect->origin.x + col + ((rect->origin.y + row) << map->shiftX);
             if (*src_cursor != 0) {
                 dst_base[dst_index] = *src_cursor;
             }

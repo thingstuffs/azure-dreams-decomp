@@ -1,29 +1,21 @@
 #include "shared/object_node.h"
+#include "shared/entity.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "slus.h"
 
-typedef struct {
-    s32 field0;
-    s32 field4;
-    s32 field8;
-    s32 fieldC;
-    s32 field10;
-    s32 field14;
-} S_8081C8DC;
-
 /* Advances the position and propagates flags from the processed result. */
-void move_particle_until_animation_ends(void *object_data, S_8081C8DC *motion, SpriteFrameState *result)
+void move_particle_until_animation_ends(void *object_data, ObjectPosition *motion, SpriteFrameState *result)
 {
     s32 delta_y;
     s32 delta_z;
 
-    delta_y = motion->field10;
-    delta_z = motion->field14;
-    motion->field0 += motion->fieldC;
-    motion->field4 += delta_y;
-    motion->field8 += delta_z;
+    delta_y = motion->velocity_y.v;
+    delta_z = motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += delta_y;
+    motion->z.v += delta_z;
     advance_sprite_animation_and_textures(result);
     if (result->flags & 0x6000) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;

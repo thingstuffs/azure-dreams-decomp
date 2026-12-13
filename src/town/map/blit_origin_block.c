@@ -2,7 +2,7 @@
 #include "town/map.h"
 
 /* Blit nonzero pixels using source header offsets and a 128-pixel destination stride. */
-void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, void *dst) {
+void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
     register s16 col;
     register s16 row;
     u16 height;
@@ -23,7 +23,7 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, void *dst) {
         while (col < (s16) width) {
             offset_or_pixel = *src;
             if (offset_or_pixel != 0) {
-                ((u16 *) dst)[((row + (s16) dst_y) << 7) + col + (s16) dst_x] = offset_or_pixel;
+                dst[((row + (s16) dst_y) << 7) + col + (s16) dst_x] = offset_or_pixel;
             }
             src++;
             col++;

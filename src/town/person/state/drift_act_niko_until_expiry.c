@@ -9,18 +9,12 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
 
-typedef struct S_800CA458_0 {
-    s32 unk_00;
-    s32 unk_04;
-} S_800CA458_0;   /* arg1 in drift_act_nico_until_expiry */
-
-
 /* Adjust the state values and trigger completion when the object's countdown expires. */
-void drift_act_nico_until_expiry(TownObjectRecord *object, S_800CA458_0 *state) {
+void drift_act_nico_until_expiry(TownObjectRecord *object, ObjectPosition *position) {
     u16 remainingTicks;
 
-    state->unk_00 = (s32) (state->unk_00 - 0x3333);
-    state->unk_04 = (s32) (state->unk_04 + 0x40000);
+    position->x.v = (s32) (position->x.v - 0x3333);
+    position->y.v = (s32) (position->y.v + 0x40000);
     remainingTicks = object->timer - 1;
     object->timer = remainingTicks;
     if ((remainingTicks << 0x10) <= 0) {

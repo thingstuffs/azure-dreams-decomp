@@ -6,50 +6,16 @@
 #include "engine/node/allocation.h"
 #include "town/minigame.h"
 #include "town/data.h"
+#include "town/minigame/position.h"
 
 typedef struct {
-    s16 state;       /* 0x00 */
-    s16 pad2;       /* 0x02 */
-    void *source;   /* 0x04 */
-    s32 unused8;    /* 0x08 */
-    void *buffer;   /* 0x0C */
-    u32 color;      /* 0x10 */
-    s16 x;          /* 0x14 */
-    s16 y;          /* 0x16 */
-    s16 type;       /* 0x18 */
-    s16 vram;       /* 0x1A */
-    s16 flags;      /* 0x1C */
-    s16 pad1E;      /* 0x1E */
-    u8 pad20[0x10]; /* 0x20 */
-} TextParams;       /* 0x30 */
-
-typedef struct {
-    s16 state;       /* 0x00 */
-    s16 pad2;       /* 0x02 */
-    void *buffer;   /* 0x04 */
-    u32 color;      /* 0x08 */
-    u16 x;          /* 0x0C */
-    s16 y;          /* 0x0E */
-    s16 width;      /* 0x10 */
-    s16 height;     /* 0x12 */
-    s16 type;       /* 0x14 */
-    s16 visible;    /* 0x16 */
-    u8 pad18[0x10]; /* 0x18 */
-} BoxParams;        /* 0x28 */
-
-
-
-typedef struct {
-    TextParams text;         /* 0x00 */
-    BoxParams box;           /* 0x30 */
-    WordBlock4 text_words;   /* 0x58 */
-    WordBlock6 number_words; /* 0x68 */
-} Screen;                    /* 0x80 */
+    TownTextSpriteInit label;      /* 0x00 */
+    SceneTileObject box;           /* 0x30 */
+    KeimaGridHeadings headings;    /* 0x58 */
+    KeimaPayoutBuffers payouts;    /* 0x68 */
+} Screen;                          /* 0x80 */
 
 extern u8 D_800203D8[];
-
-extern void func_800201C8();
-extern void func_8002025C();
 
 /* baken_uriba: Draw a labeled grid with triangular entries of row and column products. */
 void baken_uriba(void)
@@ -58,7 +24,7 @@ void baken_uriba(void)
     Screen *header_screen;
     Screen *value_screen;
     ObjectNodeHeader *allocation;
-    void *buffer;
+    KeimaSelectionMenu *menu;
     s32 grid_index;
     s32 row_index;
     s32 value_index;
@@ -68,101 +34,101 @@ void baken_uriba(void)
     s16 *row_factor;
     s16 *row_factors;
 
-    buffer = 0;
-    screen.text_words = race_track_runner_header_labels;
-    screen.number_words = race_track_payout_cell_text_buffers;
+    menu = 0;
+    screen.headings = race_track_runner_header_labels;
+    screen.payouts = race_track_payout_cell_text_buffers;
     allocation = allocate_list_node(1, &scene_object_list_anchor.next);
     if (allocation != 0) {
-        buffer = NODE_BODY(allocation);
+        menu = NODE_BODY(allocation);
         allocation->update_callback = D_80020900;
     }
 
-    screen.text.x = 0x14;
-    screen.text.y = 0x14;
-    screen.text.type = 3;
-    screen.text.vram = 0x7C80;
-    screen.text.flags = 0;
-    screen.text.color = 0x00808080;
-    screen.text.source = race_track_payout_grid_heading_message;
-    screen.text.state = 0;
-    screen.text.buffer = buffer;
-    func_800201C8(betting_ticket_text, &screen.text);
+    screen.label.x = 0x14;
+    screen.label.y = 0x14;
+    screen.label.blend_mode = 3;
+    screen.label.clut = 0x7C80;
+    screen.label.flags = 0;
+    screen.label.color = 0x00808080;
+    screen.label.text = race_track_payout_grid_heading_message;
+    screen.label.state = 0;
+    screen.label.owner = menu;
+    func_800201C8(betting_ticket_text, &screen.label);
 
     grid_index = 2;
     header_screen = &screen;
     do {
-        screen.text.x = (grid_index * 0x28) + 0x48;
-        screen.text.source = (void *)header_screen->text_words.words[grid_index];
-        func_800201C8(betting_ticket_text, &header_screen->text);
+        screen.label.x = (grid_index * 0x28) + 0x48;
+        screen.label.text = header_screen->headings.labels[grid_index];
+        func_800201C8(betting_ticket_text, &header_screen->label);
         grid_index--;
     } while (grid_index >= 0);
 
-    screen.text.x = 0x20;
+    screen.label.x = 0x20;
     grid_index = 2;
     do {
-        screen.text.y = (grid_index * 0x10) + 0x24;
-        screen.text.source = (void *)screen.text_words.words[grid_index + 1];
-        func_800201C8(betting_ticket_text, &screen.text);
+        screen.label.y = (grid_index * 0x10) + 0x24;
+        screen.label.text = screen.headings.labels[grid_index + 1];
+        func_800201C8(betting_ticket_text, &screen.label);
         grid_index--;
     } while (grid_index >= 0);
 
-    screen.box.x = 0x10;
-    screen.box.y = 0x10;
-    screen.box.width = 0xA0;
-    screen.box.height = 0x40;
-    screen.box.type = 2;
-    screen.box.visible = 1;
-    screen.box.color = 0x00606060;
+    screen.box.panel.x = 0x10;
+    screen.box.panel.y = 0x10;
+    screen.box.panel.width = 0xA0;
+    screen.box.panel.height = 0x40;
+    screen.box.panel.blend_mode = 2;
+    screen.box.panel.flags = 1;
+    screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
-    screen.box.buffer = buffer;
+    screen.box.linked = menu;
     func_8002025C(D_800203D8, &screen.box);
 
-    screen.box.y = 0x12;
-    screen.box.width = 1;
-    screen.box.height = 0x3C;
-    screen.box.type = 0;
-    screen.box.visible = 1;
-    screen.box.color = 0x00808080;
+    screen.box.panel.y = 0x12;
+    screen.box.panel.width = 1;
+    screen.box.panel.height = 0x3C;
+    screen.box.panel.blend_mode = 0;
+    screen.box.panel.flags = 1;
+    screen.box.panel.color = 0x00808080;
     screen.box.state = 0;
-    screen.box.buffer = buffer;
+    screen.box.linked = menu;
     grid_index = 2;
     do {
-        screen.box.x = (grid_index * 0x28) + 0x38;
+        screen.box.panel.x = (grid_index * 0x28) + 0x38;
         func_8002025C(D_80020468, &screen.box);
         grid_index--;
     } while (grid_index >= 0);
 
-    screen.box.x = 0x12;
-    screen.box.width = 0x9C;
-    screen.box.height = 1;
-    screen.box.type = 0;
-    screen.box.visible = 1;
-    screen.box.color = 0x00808080;
+    screen.box.panel.x = 0x12;
+    screen.box.panel.width = 0x9C;
+    screen.box.panel.height = 1;
+    screen.box.panel.blend_mode = 0;
+    screen.box.panel.flags = 1;
+    screen.box.panel.color = 0x00808080;
     screen.box.state = 0;
-    screen.box.buffer = buffer;
+    screen.box.linked = menu;
     grid_index = 2;
     do {
-        screen.box.y = (grid_index * 0x10) + 0x20;
+        screen.box.panel.y = (grid_index * 0x10) + 0x20;
         func_8002025C(D_80020468, &screen.box);
         grid_index--;
     } while (grid_index >= 0);
 
-    screen.box.x = 0x8C;
-    screen.box.width = 0x20;
-    screen.box.height = 1;
-    screen.box.type = 0;
-    screen.box.visible = 1;
-    screen.box.color = 0x00C0C0C0;
+    screen.box.panel.x = 0x8C;
+    screen.box.panel.width = 0x20;
+    screen.box.panel.height = 1;
+    screen.box.panel.blend_mode = 0;
+    screen.box.panel.flags = 1;
+    screen.box.panel.color = 0x00C0C0C0;
     screen.box.state = 0;
-    screen.box.buffer = buffer;
+    screen.box.linked = menu;
     grid_index = 1;
     do {
-        screen.box.y = (grid_index * 0x10) + 0x28;
+        screen.box.panel.y = (grid_index * 0x10) + 0x28;
         func_8002025C(D_80020468, &screen.box);
         grid_index--;
     } while (grid_index >= 0);
 
-    screen.box.x -= 0x28;
+    screen.box.panel.x -= 0x28;
     func_8002025C(D_80020468, &screen.box);
     value_index = 0;
     grid_index = 0;
@@ -178,16 +144,16 @@ void baken_uriba(void)
             row_factors = (grid_index * 0x10) + 0x24;
             row_y = row_factors;
             do {
-                screen.text.x = column_x;
-                screen.text.y = row_y;
-                screen.text.source = (void *)value_screen->number_words.words[value_index];
+                screen.label.x = column_x;
+                screen.label.y = row_y;
+                screen.label.text = value_screen->payouts.buffers[value_index];
                 value_index++;
                 row_y += 0x10;
                 row_index++;
                 format_decimal_field_space_padded(*column_factor * *row_factor,
-                              strlen(screen.text.source), screen.text.source);
+                              strlen(screen.label.text), screen.label.text);
                 row_factor++;
-                func_800201C8(betting_ticket_text, value_screen);
+                func_800201C8(betting_ticket_text, &value_screen->label);
             } while (row_index < 3);
         }
         column_factor++;

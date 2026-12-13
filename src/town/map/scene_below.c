@@ -27,7 +27,7 @@ void initialize_building_scene_assets(void) {
     s32 kind;
     s32 limit;
     s32 seven;
-    u8 *asset_data;
+    u16 *asset_data;
     TownMapVariantRecord *scene_table;
     TownMapVariantRecord *kind_table;
     GameWork *state_base;

@@ -108,7 +108,8 @@ TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 h
 
 /* Create a record, assign its handler, and run the remaining initialization routines. */
 void create_entry_builder_controller(void) {
-    ((ObjectNodeHeader *)(initialize_scene_object_in_buffer(0x11, &entry_builder_controller_buffer, 0x49)))->update_callback = &update_entry_builder;
+    ObjectNodeHeader *controller = initialize_scene_object_in_buffer(0x11, &entry_builder_controller_buffer, 0x49);
+    controller->update_callback = &update_entry_builder;
     dispatch_parameterized_or_default(town_script_state_slots);
     update_map_world_extents();
 }
@@ -269,7 +270,7 @@ s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPositi
 }
 
 /* Create an object, initialize its position and render state, and invoke its callback. */
-s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, u8 *active_flag)
+s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, TownSpawnEntry *entry)
 {
     TownObjectCallback initializer;
     s32 saved_angle_index;
@@ -369,13 +370,13 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     state->creation_argument = saved_state_48;
     if (position != 0) {
         if (render_data != 0) {
-            saved_active_flag = active_flag;
+            saved_active_flag = &entry->active;
         }
         else {
-            saved_active_flag = active_flag;
+            saved_active_flag = &entry->active;
         }
     } else {
-        saved_active_flag = active_flag;
+        saved_active_flag = &entry->active;
     }
     state->shared_animation = 0;
     state->bounds_index = 0;
@@ -403,7 +404,7 @@ void initialize_town_resource_context(TownRectangle **entries) {
     TownRectangle **entry_cursor;
     s32 *variables;
     ScriptController *controller;
-    u8 *init_object;
+    ObjectNodeHeader *init_object;
     func_8009FE60_TownState *town_state;
     func_8009FE60_TownState *state;
     func_8009FE60_InitCallback init_callback;
@@ -434,9 +435,9 @@ void initialize_town_resource_context(TownRectangle **entries) {
         TOWN_SYSTEM_SCRATCH->state = state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
         controller->variables[15] = 0;
-        init_object = window_node_list_storage;
-        init_callback = *(func_8009FE60_InitCallback *)(init_object + 0x10);
-        init_callback(init_object + 0x20, 0, 0);
+        init_object = (ObjectNodeHeader *)window_node_list_storage;
+        init_callback = (func_8009FE60_InitCallback)init_object->update_callback;
+        init_callback(NODE_BODY(init_object), 0, 0);
         reset_resource_entry(0);
         ensure_packed_resource_list(state->resources);
     }
@@ -593,7 +594,7 @@ void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0
 }
 
 /* Process eligible entries and mark those handled successfully as active. */
-void process_eligible_entries(TownSpawnEntry *entries, void *bounds, s32 origin_x, s32 origin_y)
+void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y)
 {
     s32 test_x;
     s32 test_y;
@@ -608,25 +609,24 @@ void process_eligible_entries(TownSpawnEntry *entries, void *bounds, s32 origin_
     while (((flags = entries->flags) & 0xC0) != 0x80) {
         if ((u8)entries->active == 0) {
             if (!(flags & 1) ? test_resident_bitmap_bit(entries->bitmap_bit) != 0 : test_resident_bitmap_bit(entries->bitmap_bit) != 1) {
-                func_800A02F0_S_8009DA50_1 *bounds_view = bounds;
                 test_x = base_x + entries->x_offset;
                 test_y = base_y + entries->y_offset;
                 entry_x = test_x;
                 entry_y = test_y;
                 if ((check_four_vector_half_turn_gaps(
-                         (s16)(bounds_view->unk_00 - test_x),
-                         (s16)(bounds_view->unk_02 - test_y),
-                         (s16)(bounds_view->unk_08 - test_x),
-                         (s16)(bounds_view->unk_0A - test_y),
-                         (s16)(bounds_view->unk_10 - test_x),
-                         (s16)(bounds_view->unk_12 - test_y),
-                         (s16)(bounds_view->unk_18 - test_x),
-                         (s16)(bounds_view->unk_1A - test_y)) != 0) ||
+                         (s16)(bounds[0] - test_x),
+                         (s16)(bounds[1] - test_y),
+                         (s16)(bounds[4] - test_x),
+                         (s16)(bounds[5] - test_y),
+                         (s16)(bounds[8] - test_x),
+                         (s16)(bounds[9] - test_y),
+                         (s16)(bounds[12] - test_x),
+                         (s16)(bounds[13] - test_y)) != 0) ||
                     (map_runtime_state.scene_selector == 12) ||
                     (entries->flags & 0x10)) {
                     if (spawn_town_entry_object(entries->callback_id, entries->facing_index, entries->state_94, entries->state_95,
                             entries->variant, entries->flags & 0x20, entries->creation_argument,
-                            (s16)entry_x, (s16)entry_y, &entries->active) != 0) {
+                            (s16)entry_x, (s16)entry_y, entries) != 0) {
                         entries->active = 1;
                     }
                     while (!(entries->flags & 0xC0)) {

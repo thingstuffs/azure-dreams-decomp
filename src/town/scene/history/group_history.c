@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8046C280, CL:town/func_8046C414, CL:town/func_80477674, CL:town/func_8047BE74, PD:town/image_3ef000:8001B0D0, PD:town/ll34_400000_80016000:80018E44.
  */
 #include "town/scene/history.h"
+#include "engine/item.h"
 
 /* Advance the group counter and prepend the entry to its twelve-entry history. */
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3) {
@@ -17,8 +18,8 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
     TownStateRecord *group_state;
     Lookup *limits;
     TownResidentPage *page;
-    S_8001D188_1 *cursor;
-    s16 *entries;
+    ItemCategory *categories;
+    ItemRecord *entries;
     s32 next_count;
     s32 count;
     s32 history_base;
@@ -29,11 +30,9 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
     state_base = (s32)page->scene_root->town_state;
     entry_id = entry_index;
     variant = query_priority_event_state();
-    cursor = page->scene_root;
-    cursor = cursor->unk_24;
-    cursor = cursor->unk_6C;
-    entries = cursor->unk_1EC;
-    group_id = *(s16 *)((u8 *)entries + (entry_id * 0x14));
+    categories = page->scene_root->unk_24->gridRows;
+    entries = categories[0x18].records;
+    group_id = (s16)entries[entry_id].flags;
     group_state = state_base + group_id;
     next_count = group_state->headIndices[0];
     next_count += 1;

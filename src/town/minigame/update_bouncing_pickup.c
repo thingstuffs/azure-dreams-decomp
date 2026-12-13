@@ -59,7 +59,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         } else {
             sprite->flags |= 0x80;
         }
-        pickup->scene_active = 0;
+        pickup->scene.active = 0;
         return;
     }
 
@@ -78,7 +78,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         } else if (denomination == 1) {
             sprite->clut -= 5;
         }
-        pickup->scene_active = 0;
+        pickup->scene.active = 0;
         pickup->kind = 2;
     }
 
@@ -171,7 +171,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         return;
 
     case 6:
-        unlink_scene_list_node((u8 *)pickup + 8);
+        unlink_scene_list_node(&pickup->scene);
         ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 

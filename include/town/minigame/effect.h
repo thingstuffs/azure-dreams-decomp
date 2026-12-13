@@ -24,23 +24,20 @@ typedef struct TownEffect {
     /* 0x24 */ s16 phase2; /* the sector the spin stopped in */
 } TownEffect;
 
-typedef struct CopyRecord {
-    s32 words[6];
-} CopyRecord;
+struct SpriteFrameState;
 
 /* Body shared by the snowball scene effect creator and copy callback. */
 typedef struct SceneEffectCopyObject {
     /* 0x00 */ u8 pad_00[0x2];
     /* 0x02 */ u16 timer;
-    /* 0x04 */ void *source;
+    /* 0x04 */ ObjectPosition *source;
 } SceneEffectCopyObject;
 
-struct S_80026978_1;
 struct CollectionLineVector;
 struct TownCollectionSequence;
 
 /* create_brief_randomized_particle.c */
-void create_brief_randomized_particle(struct S_80026978_1 *origin);
+void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
 void create_paired_vector_color_effect(void *effect_param, const struct CollectionLineVector *vectors,
@@ -57,7 +54,7 @@ struct TownCollectionLine;
 void retire_transient_line_effect(struct TownCollectionLine *record);
 
 /* copy_scene_effect_until_timer_expires.c */
-void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRecord *out_record, void *update_arg);
+void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, ObjectPosition *out_record, struct SpriteFrameState *sprite);
 
 extern u8 betting_column_sprite_sources[];
 extern u8 D_800D0080[];

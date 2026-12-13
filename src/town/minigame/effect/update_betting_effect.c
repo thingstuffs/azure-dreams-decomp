@@ -22,38 +22,12 @@
 #include "slus.h"
 #include "town/data.h"
 
-typedef minigame_pickup_source EffectMessage;
-
-typedef minigame_pickup_initial EffectScratch;
-
-typedef struct {
-    EffectMessage message;
-    EffectScratch scratch;
-    s16 digits[3];
-} EffectFrame;
-
 extern s32 camera_height_mode[3];
 
 #include "town/shop/display_objects.h"
 #include "town/shop/object.h"
 #include "town/minigame/effect.h"
 #include "town/player/state.h"
-
-
-   /* object in update_betting_effect */
-
-
-
-typedef struct S_800211A4_10 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} S_800211A4_10;   /* (u8 *)counter in update_betting_effect */
-
-typedef struct S_800211A4_12 {
-    u8 pad_00[0x70];
-    s16 unk_70;
-} S_800211A4_12;   /* digit in update_betting_effect */
-
 
 /* Updates the betting effect, handling input, animation, payouts, and refunds. */
 void update_betting_effect(TownEffect *input)
@@ -62,11 +36,8 @@ void update_betting_effect(TownEffect *input)
     TownPlayerRecord *primitive;
     SpinPhaseWork *child;
     TownEffect *effect = input;
-    EffectFrame frame;
+    BettingPickupFrame frame;
     s32 state;
-#define message frame.message
-#define scratch frame.scratch
-#define digits frame.digits
 
     controls = &g_game_work;
     child = NODE_BODY(effect->child);
@@ -82,7 +53,7 @@ void update_betting_effect(TownEffect *input)
         s32 column;
         s32 grid_origin_x;
         u16 flags;
-        void *message_ptr;
+        minigame_pickup_source *message_ptr;
         flags = effect->flags;
         camera_height_mode[0] = 1;
         effect->phase = 3;
@@ -96,31 +67,31 @@ void update_betting_effect(TownEffect *input)
         effect->flags &= ~8;
         grid_origin_x = 0x05200000;
 
-        message.kind = 0;
-        message.owner = effect;
-        message.x = 2;
+        frame.message.kind = 0;
+        frame.message.owner = effect;
+        frame.message.x = 2;
         do {
-            message.y = 9;
-            message_ptr = &message;
+            frame.message.y = 9;
+            message_ptr = &frame.message;
             do {
                 {
                     s32 row_depth;
                     s32 grid_x;
-                    grid_x = message.x;
+                    grid_x = frame.message.x;
                     row_depth = 0x03E00000;
-                    scratch.b = row_depth;
-                    scratch.f = 0;
-                    scratch.e = 0;
-                    scratch.d = 0;
-                    scratch.a = grid_origin_x - (grid_x << 22);
-                    scratch.c = -((s32)message.y << 19);
-                    create_bouncing_pickup(message_ptr, &scratch);
+                    frame.motion.y.v = row_depth;
+                    frame.motion.velocity_z.v = 0;
+                    frame.motion.velocity_y.v = 0;
+                    frame.motion.velocity_x.v = 0;
+                    frame.motion.x.v = grid_origin_x - (grid_x << 22);
+                    frame.motion.z.v = -((s32)frame.message.y << 19);
+                    create_bouncing_pickup(message_ptr, &frame.motion);
                 }
-                if (--message.y < 0)
+                if (--frame.message.y < 0)
                     break;
-                message_ptr = &message;
+                message_ptr = &frame.message;
             } while (1);
-        } while (--message.x >= 0);
+        } while (--frame.message.x >= 0);
 
         for (column = 2; column >= 0; column--) {
             object = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -395,7 +366,7 @@ void update_betting_effect(TownEffect *input)
         ObjectPosition *motion;
         ObjectPosition *motion_words;
         s32 old_count;
-        s32 count_or_addr;
+        s32 next_count;
         s32 frame_index;
 
         motion = &view_reference_entity;
@@ -403,8 +374,8 @@ void update_betting_effect(TownEffect *input)
         motion_words->z.v += motion_words->velocity_z.v;
         motion_words->velocity_z.v += 0x10000;
         old_count = (u16)effect->count;
-        count_or_addr = old_count + 1;
-        effect->count = (s16)count_or_addr;
+        next_count = old_count + 1;
+        effect->count = (s16)next_count;
         frame_index = (s16)old_count;
         switch (frame_index) {
 
@@ -423,12 +394,7 @@ void update_betting_effect(TownEffect *input)
             break;
         case 18:
             SD_Call(0x508);
-            {
-                s32 z_speed;
-                count_or_addr = (s32)&view_reference_entity;
-                z_speed = (s32)0xFFFD0000;
-                ((S_800211A4_10 *)((u8 *)count_or_addr))->unk_14 = z_speed;
-            }
+            view_reference_entity.velocity_z.v = (s32)0xFFFD0000;
         case 26:
             apply_global_scene_value(town_scene_record_handlers);
             break;
@@ -498,7 +464,7 @@ void update_betting_effect(TownEffect *input)
         s32 random_value;
         s32 digit_count;
         u16 digit_count_raw;
-        S_800211A4_12 *digit;
+        s32 digit_index;
         tick_dec = (u16)effect->ticks - 2;
         effect->ticks = (s16)tick_dec;
         if ((s16)tick_dec < 0) {
@@ -516,53 +482,53 @@ void update_betting_effect(TownEffect *input)
         effect->timer = 0xF0;
         payout_tens = particle_index / 10;
         ones_digit = particle_index - payout_tens * 10;
-        digits[0] = (s16)ones_digit;
+        frame.digits[0] = (s16)ones_digit;
         digit_sum = (s16)ones_digit;
         payout_hundreds = payout_tens / 10;
         tens_digit = payout_tens - payout_hundreds * 10;
-        digits[1] = (s16)tens_digit;
+        frame.digits[1] = (s16)tens_digit;
         digit_sum += (s16)tens_digit;
         hundreds_digit = payout_hundreds - (payout_hundreds / 10) * 10;
         digit_sum += (s16)hundreds_digit;
-        digits[2] = (s16)hundreds_digit;
+        frame.digits[2] = (s16)hundreds_digit;
         if (digit_sum < 10) {
             if ((s16)hundreds_digit > 0) {
                 digit_sum += 9;
-                digits[2] = (s16)(hundreds_digit - 1);
-                digits[1] = (s16)(tens_digit + 10);
+                frame.digits[2] = (s16)(hundreds_digit - 1);
+                frame.digits[1] = (s16)(tens_digit + 10);
             } else if ((s16)tens_digit > 0) {
                 digit_sum += 9;
-                digits[1] = (s16)(tens_digit - 1);
-                digits[0] = (s16)(ones_digit + 10);
+                frame.digits[1] = (s16)(tens_digit - 1);
+                frame.digits[0] = (s16)(ones_digit + 10);
             }
         }
         effect->flags &= ~8;
-        message.kind = 1;
-        message.owner = effect;
-        message.scene_active = 0;
-        message.timer = 8;
+        frame.message.kind = 1;
+        frame.message.owner = effect;
+        frame.message.scene.active = 0;
+        frame.message.timer = 8;
         particle_index = 0;
         while (particle_index < digit_sum) {
             do {
                 random_value = rand();
-                message.x = (s16)(random_value % 3);
-                digit = (S_800211A4_12 *)((s32)message.x * 2 + (s32)(u8 *)&frame);
-                digit_count = digit->unk_70;
-                digit_count_raw = ((u16)digit->unk_70);
+                frame.message.x = (s16)(random_value % 3);
+                digit_index = frame.message.x;
+                digit_count = frame.digits[digit_index];
+                digit_count_raw = ((u16)frame.digits[digit_index]);
             } while (digit_count <= 0);
             /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8081E9A4). */
             do {
-                digit->unk_70 = digit_count_raw - 1;
+                frame.digits[digit_index] = digit_count_raw - 1;
             } while (0);
             origin_xy = 0x03600000;
             angle = (particle_index << 12) / digit_sum;
-            scratch.a = origin_xy;
-            scratch.b = origin_xy;
-            scratch.c = (s32)0xFF800000;
-            scratch.d = (s32)((u32)(rsin(angle) * 5) << 6);
-            scratch.e = (s32)((u32)(rcos(angle) * 5) << 6);
-            scratch.f = (s32)0xFFF80000;
-            create_bouncing_pickup(&message, &scratch);
+            frame.motion.x.v = origin_xy;
+            frame.motion.y.v = origin_xy;
+            frame.motion.z.v = (s32)0xFF800000;
+            frame.motion.velocity_x.v = (s32)((u32)(rsin(angle) * 5) << 6);
+            frame.motion.velocity_y.v = (s32)((u32)(rcos(angle) * 5) << 6);
+            frame.motion.velocity_z.v = (s32)0xFFF80000;
+            create_bouncing_pickup(&frame.message, &frame.motion);
             particle_index++;
         }
         effect->state = 9;

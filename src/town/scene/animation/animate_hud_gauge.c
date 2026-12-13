@@ -2,9 +2,9 @@
 #include "town/scene/animation.h"
 #include "town/scene.h"
 
-/* Waits until the slot machine starts its reels (state 4), turns the sprite about X by 0x40 an update for ten
+/* Waits until the slot machine starts its reels (state 4), turns the mesh about X by 0x40 an update for ten
  * updates, then turns it back to zero by 0x18 an update. */
-void animate_hud_gauge(SlotGaugeBody *gauge, s32 unused, SpriteFrameState *sprite) {
+void animate_hud_gauge(SlotGaugeBody *gauge, ObjectPosition *position, LitMeshSprite *mesh) {
     s32 state;
 
     state = gauge->state;
@@ -17,15 +17,15 @@ void animate_hud_gauge(SlotGaugeBody *gauge, s32 unused, SpriteFrameState *sprit
         }
         break;
     case 1:
-        sprite->angle_x = sprite->angle_x + 0x40;
+        mesh->rotation[0] = mesh->rotation[0] + 0x40;
         if (gauge->ticks <= 0) {
             gauge->state = gauge->state + 1;
         }
         break;
     case 2:
-        sprite->angle_x = sprite->angle_x - 0x18;
-        if (sprite->angle_x < 0x18U) {
-            sprite->angle_x = 0;
+        mesh->rotation[0] = mesh->rotation[0] - 0x18;
+        if ((u16)mesh->rotation[0] < 0x18U) {
+            mesh->rotation[0] = 0;
             gauge->state = 0;
         }
         break;

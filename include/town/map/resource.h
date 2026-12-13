@@ -36,7 +36,7 @@ extern u8 *yorozu_item_record_table_ptr[];
 extern s32 yorozu_cycling_prop_mesh_pairs[][2];
 extern s32 yorozu_paired_prop_meshes[][2];
 extern s32 yorozu_multi_part_prop_meshes[];
-extern s32 yorozu_prop_sprite_sources[];
+extern struct SpriteSourceEntry *yorozu_prop_sprite_sources[];
 extern s8 yorozu_prop_bounds_indices[];
 extern u8 yorozu_prop_collision_bounds[];
 extern u8 yorozu_prop_name_buffers[];

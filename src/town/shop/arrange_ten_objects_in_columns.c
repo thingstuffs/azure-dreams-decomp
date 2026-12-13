@@ -1,18 +1,7 @@
-#include "common.h"
-
-typedef struct {
-    s8 pad[8];
-    s16 x;
-    s16 y;
-} TownPosition;
-
-typedef struct {
-    s32 unk0;
-    TownPosition *position;
-} TownObject;
+#include "town/shop.h"
 
 /* Position ten objects in two columns of five. */
-void arrange_ten_objects_in_columns(TownObject **objects) {
+void arrange_ten_objects_in_columns(ItemMenuPart **objects) {
     s32 objectIndex = 0;
 
     do {

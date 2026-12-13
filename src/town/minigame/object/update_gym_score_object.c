@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/object_node.h"
 #include "shared/game_state.h"
 #include "town/minigame/gym.h"
 #include "shared/town_handler_entries.h"
@@ -172,8 +173,8 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
     case 0xFF:
     {
-        u16 *object_flags = (u16 *)obj - 1;
-        s32 *global_flags_ptr = ((s32 *)(&object_flag_block));
+        u16 *object_flags = &NODE_HEADER(obj)->flags;
+        s32 *global_flags_ptr = &object_flag_block.flags;
         s32 updated_flags;
 
         *object_flags |= 0x8000;

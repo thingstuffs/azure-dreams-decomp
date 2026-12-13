@@ -3,7 +3,7 @@
 #include "town/map/building_display_data.h"
 
 /* Blit an image at its origin-adjusted position into a 128-wide buffer, skipping zero pixels. */
-void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, void *dst) {
+void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16 *dst) {
     register s16 col;
     register s16 row;
     u16 *src;
@@ -25,7 +25,7 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, voi
         while (col < (s16)width) {
             value = *src;
             if (value != 0) {
-                ((u16 *)dst)[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = value;
+                dst[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = value;
             }
             src++;
             col++;

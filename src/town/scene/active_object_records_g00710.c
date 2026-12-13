@@ -34,7 +34,7 @@ u8 *build_town_event_records(u8 *unused)
     s32 plain_count;
     s32 checked_tag;
     u32 plain_tag;
-    u32 last_address;
+    DungeonItemEntry *last_record;
     register DungeonItemEntry *records;
     DungeonItemEntry *optional_record;
     DungeonItemEntry *checked_base;
@@ -42,7 +42,6 @@ u8 *build_town_event_records(u8 *unused)
     u8 *plain_base;
     DungeonItemEntry *plain_record;
     u8 *tail_base;
-    u32 end_offset;
     DungeonItemEntry *end_record;
 
     records = (DungeonItemEntry *)town_event_records;
@@ -84,15 +83,13 @@ u8 *build_town_event_records(u8 *unused)
     } while (record_id < 6);
 
     record_count = plain_count;
-    last_address = plain_count * 4;
+    last_record = plain_count + (DungeonItemEntry *)town_event_records;
     record_count++;
     tail_base = town_event_records;
-    last_address += (u32)tail_base;
-    end_record = (DungeonItemEntry *)last_address;
+    end_record = last_record;
     end_record->kind = 0x18;
     end_record->subtype = 0x20;
-    end_offset = record_count * 4;
-    end_record = (DungeonItemEntry *)(end_offset + (unsigned long)tail_base);
+    end_record = record_count + (DungeonItemEntry *)tail_base;
     end_record->kind = 0;
     end_record->subtype = 0;
     return tail_base;

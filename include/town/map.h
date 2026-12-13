@@ -65,10 +65,10 @@ void set_view_triplet_source(IntVector3 *setting);
 void apply_building_pending_updates(void);
 
 /* blit_indexed_origin_block.c */
-void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, void *dst);
+void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16 *dst);
 
 /* blit_origin_block.c */
-void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, void *dst);
+void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst);
 
 /* build_current_event_entry_list.c */
 void build_current_event_entry_list(void);
@@ -80,9 +80,9 @@ void BuildLandBuilding(s32 slot, s16 palette);
 void build_map_variant_entry_list(void);
 
 /* building_grid_g00638.c */
-void clear_building_grid(s16 *grid);
+void clear_building_grid(u16 *grid);
 void update_active_building_entries(void);
-void clear_and_initialize_building_grid(void *grid);
+void clear_and_initialize_building_grid(u16 *grid);
 
 /* came_bright_set.c */
 void came_bright_set(u32 brightness);
@@ -131,7 +131,7 @@ void lower_town_map_record_value(TownMapBody *body);
 /* directional_sprite_effect_g00644.c */
 s32 create_directional_sprite_effect(void *position, s16 angle);
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *status);
-void update_directional_sprite_loop(TownObjectRecord *object, void *unused, SpriteFrameState *sprite);
+void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init_context, SpriteFrameState *resource_target);
 
 /* display_fade_g00643.c */
@@ -214,7 +214,7 @@ void initialize_building_graphics(void);
 void initialize_building_region_resources(void);
 
 /* initialize_building_scene_objects.c */
-void initialize_building_scene_objects(void *draw_param);
+void initialize_building_scene_objects(u16 *draw_param);
 
 /* initialize_building_selection_handler.c */
 void initialize_building_selection_handler(void);

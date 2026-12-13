@@ -4,8 +4,8 @@
 #include "town/map.h"
 
 /* Writes zero to all 16,384 consecutive halfwords in row-major order. */
-void clear_building_grid(s16 *grid) {
-    s16 *cell;
+void clear_building_grid(u16 *grid) {
+    u16 *cell;
     s16 next_row;
     s16 next_column;
     s16 row;
@@ -31,8 +31,8 @@ void update_active_building_entries(void) {
     initialize_building_region_resources();
 }
 
-/* Clears the 128-halfword grid and initializes its building scene objects. */
-void clear_and_initialize_building_grid(void *grid) {
+/* Clears the 128 by 128 grid and initializes its building scene objects. */
+void clear_and_initialize_building_grid(u16 *grid) {
     clear_building_grid(grid);
     initialize_building_scene_objects(grid);
 }

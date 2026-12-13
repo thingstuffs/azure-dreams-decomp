@@ -63,20 +63,6 @@ typedef struct func_800A0284_S_8009D9E4_1 {
     s16 unk_0E;
 } func_800A0284_S_8009D9E4_1;
 
-typedef struct func_800A02F0_S_8009DA50_1 {
-    u16 unk_00;
-    u16 unk_02;
-    u8 pad_04[0x4];
-    u16 unk_08;
-    u16 unk_0A;
-    u8 pad_0C[0x4];
-    u16 unk_10;
-    u16 unk_12;
-    u8 pad_14[0x4];
-    u16 unk_18;
-    u16 unk_1A;
-} func_800A02F0_S_8009DA50_1;
-
 typedef struct func_800A0C10_TownRecord {
     u8 bytes[0x54];
 } func_800A0C10_TownRecord;
@@ -116,14 +102,14 @@ typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37
 void update_entry_builder(void);
 void update_script_entry_lists(void);
 void build_entry_list_and_process_items(void);
-s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, u8 *active_flag);
+s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, TownSpawnEntry *entry);
 void initialize_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
 void clear_record_status_bytes(TownSpawnEntry *records);
 void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, SignedPair16 *min_point);
 void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries, TownRectangle **matches);
 void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0284_S_8009D9E4_1 *vertices);
-void process_eligible_entries(TownSpawnEntry *entries, void *bounds, s32 origin_x, s32 origin_y);
+void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data);
 void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

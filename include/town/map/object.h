@@ -15,6 +15,7 @@ struct S_800BB798_0;
 struct TownCameraState;
 struct TownPlayerRecord;
 struct TownPropPosition;
+struct SpriteSourceEntry;
 struct ObjectNodeHeader;
 
 /* create_map_cursor_input_object.c */
@@ -45,10 +46,10 @@ s32 create_short_lived_spawner(struct S_800BB798_0 *spawn_data, s16 state_48, s1
 s32 create_burst_particle_spawner(struct ObjectPosition *origin);
 
 /* create_positioned_graphic_object.c */
-void *create_town_prop_graphic_object(struct TownPropPosition *position, void (*update)(), s32 graphics_id);
+struct ObjectNodeHeader *create_town_prop_graphic_object(struct TownPropPosition *position, void (*update)(), struct SpriteSourceEntry *frames);
 
 /* create_positioned_visual_object.c */
-void *create_positioned_visual_object(struct TownPropPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index);
+struct ObjectNodeHeader *create_positioned_visual_object(struct TownPropPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index);
 
 /* update_player_spun_object.c */
 void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *rotation);

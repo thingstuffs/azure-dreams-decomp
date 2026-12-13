@@ -12,7 +12,6 @@ struct TownObjectRecord;
 #include "shared/vector.h"
 
 struct TownObjectRecord;
-struct S_800C2864_0;
 struct S_800C3960_0;
 struct SpriteFrameState;
 
@@ -152,7 +151,7 @@ void process_checked_transform_object(TownObjectRecord *object, s32 check_value_
 void process_transform_object_on_zero(void *object, s32 value, s32 options, s32 mode);
 
 /* reset_matching_transform_object.c */
-void reset_matching_transform_object(s32 object_addr);
+void reset_matching_transform_object(TownObjectRecord *object);
 
 /* reset_object_handler_after_update.c */
 void reset_object_handler_after_update(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
@@ -185,7 +184,7 @@ s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *request_d
 void set_object_referenced_data_pointers(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* set_transform_object_data.c */
-void set_transform_object_data(struct S_800C2864_0 *object);
+void set_transform_object_data(TownObjectRecord *object);
 
 /* store_object_slot_and_dispatch.c */
 void store_object_slot_and_dispatch(TownObjectRecord *object, ObjectPosition *update_context, SpriteFrameState *sprite);

@@ -34,6 +34,7 @@ typedef struct SceneTileObject {
     /* 0x02 */ u16 delay; /* frames before the tile is shown (state 0) */
     /* 0x04 */ void *linked; /* object whose status bits end the current phase */
     MenuLinePanel panel;
+    u8 pad_18[0x10]; /* create_menu_line_object copies all 0x28 bytes */
 } SceneTileObject;
 
 /* fade_delayed_scene_tile_on_completion.c */
@@ -55,7 +56,7 @@ void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry);
 void show_delayed_scene_tile_until_complete(SceneTileObject *object);
 
 /* update_effect_position_spin_phases.c */
-void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg);
+void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg);
 
 extern u8 spin_phase_icon_upload_rect[];
 extern u8 spin_phase_icon_pixel_frames[];

@@ -17,7 +17,7 @@ void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unu
     NODE_HEADER(object)->update_callback = &select_washed_dish_record_or_retire;
     dish_counter = 0x14;
     resource_base = washed_dish_sprite_sources;
-    context->source = (s8 *)resource_base + 0xF0;
+    context->source = &resource_base[20];
     register_node_if_unregistered(object, (project_sprite_chain));
 }
 

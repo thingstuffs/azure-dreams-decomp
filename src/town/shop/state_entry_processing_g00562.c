@@ -4,6 +4,7 @@
 #include "town/shop.h"
 #include "engine/object.h"
 #include "engine/scene.h"
+#include "shared/game_state.h"
 
 /* Load a record into the shared buffer, process it, and write it back. */
 void refresh_entity_slot_snapshot(s32 record_ref) {
@@ -16,16 +17,17 @@ void refresh_entity_slot_snapshot(s32 record_ref) {
 void refresh_active_slot_snapshots(void) {
     s32 entry_count;
     s32 entry_index;
-    u8 *entry;
+    GameState *state_page;
     u8 state;
 
     entry_count = town_record_capacities[find_target_index_in_list()];
-    entry = (u8 *)0x80010000;
+    state_page = GAME_STATE;
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
-        state = entry[0x981 + entry_index * 4];
+        state = state_page->town_monster_entries[entry_index].kind;
         if (state != 0) {
             if (state == 19) {
-                refresh_entity_slot_snapshot((s32)(0x80010A80 + ((entry[0x983 + entry_index * 4] & 0x3F) * 84)));
+                refresh_entity_slot_snapshot((s32)(0x80010A80 +
+                    (state_page->town_monster_entries[entry_index].flags & 0x3F) * sizeof(TownSlotSnapshot)));
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }
         }
@@ -37,8 +39,8 @@ void refresh_active_slot_snapshots(void) {
  * each type-0x13 object byte-3 low five bits.
  */
 void refresh_item_list_snapshots(void) {
-    void **object_entry;
-    u8 *object;
+    DungeonItemEntry **object_entry;
+    DungeonItemEntry *object;
     s32 object_type;
     u32 table_base;
 
@@ -47,11 +49,11 @@ void refresh_item_list_snapshots(void) {
 
         table_base = 0x800102F0;
 
-        object_entry = (void **)0x8001029C;
+        object_entry = GAME_STATE->item_list;
         do {
             object = *object_entry;
-            if (object[1] == object_type) {
-                refresh_entity_slot_snapshot((s32)((object[3] & 0x1F) * 84 + table_base));
+            if (object->kind == object_type) {
+                refresh_entity_slot_snapshot((s32)((object->flags & 0x1F) * sizeof(TownSlotSnapshot) + table_base));
             }
             object_entry++;
         } while (*object_entry != 0);

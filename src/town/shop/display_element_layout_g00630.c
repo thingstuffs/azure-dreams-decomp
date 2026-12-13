@@ -4,8 +4,7 @@
 #include "town/shop.h"
 
 /* Set two entry bytes to complementary values derived from the amount. */
-void *set_complementary_entry_bytes(void *entry, s16 amount) {
-    u8 *base = entry;
+void *set_complementary_entry_bytes(SpritePartCommand *entry, s16 amount) {
     s32 remaining;
     s32 hidden_v1;
 
@@ -19,11 +18,11 @@ void *set_complementary_entry_bytes(void *entry, s16 amount) {
 
     remaining = 64;
     remaining -= hidden_v1;
-    base[2] = remaining;
+    entry->offset_x = remaining;
     {
-        void *result = base;
+        void *result = entry;
 
-        base[10] = hidden_v1;
+        entry->data.texture.width = hidden_v1;
         return result;
     }
 }
@@ -38,8 +37,8 @@ void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements,
     elements[1]->handler = content;
     elements[2]->position->x = -0x18;
     elements[2]->position->y = 0x30;
-    elements[2]->handler = &hp_bar_sprite_commands;
-    set_complementary_entry_bytes(&hp_bar_sprite_commands, actor->hp);
-    set_complementary_entry_bytes(&hp_bar_sprite_commands + 0xC, actor->max_hp);
+    elements[2]->handler = hp_bar_sprite_commands;
+    set_complementary_entry_bytes(&hp_bar_sprite_commands[0], actor->hp);
+    set_complementary_entry_bytes(&hp_bar_sprite_commands[1], actor->max_hp);
     return elements;
 }

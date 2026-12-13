@@ -6,7 +6,7 @@
 #include "town/system_callbacks_api.h"
 
 /* Create a display controller and its child display object. */
-ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, void *init_config) {
+ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, DungeonItemEntry *entry) {
     s32 init_result;
     ObjectNodeHeader *display_object;
     ItemMenuInput *state;
@@ -16,10 +16,10 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
     if (object != NULL) {
         state = NODE_BODY(object);
         state->owner = owner;
-        state->callback_arg = init_config;
+        state->callback_arg = entry;
         state->display_config = display_config;
         bzero(state->entry_ids, sizeof(state->entry_ids));
-        init_result = set_item_menu_flag_and_return_one(state->entry_ids, init_config);
+        init_result = set_item_menu_flag_and_return_one(state->entry_ids, entry);
         state->init_result = init_result;
         if (init_result != 0) {
             object->update_callback = handle_item_menu_input;

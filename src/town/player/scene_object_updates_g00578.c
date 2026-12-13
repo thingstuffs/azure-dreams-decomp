@@ -27,11 +27,11 @@ void initialize_enabled_scene_object(void) {
     if (test_resident_bitmap_bit(F_get_bike) != 0) {
         if (test_resident_bitmap_bit(F_get_bike_b) != 0) {
             bicycle_update_entries = bicycle_fast_update_entries;
-            *(void **)&bicycle_start_entries = bicycle_fast_start_entries;
+            bicycle_start_entries[0] = bicycle_fast_start_entries;
             town_movement_speed = 0x260000;
         } else {
             bicycle_update_entries = bicycle_slow_update_entries;
-            *(void **)&bicycle_start_entries = bicycle_slow_start_entries;
+            bicycle_start_entries[0] = bicycle_slow_start_entries;
             town_movement_speed = 0x1C0000;
         }
         object = create_town_effect_object(&scene_object_list_anchor, 0, D_800A6684, 0);

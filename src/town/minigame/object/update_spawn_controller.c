@@ -6,7 +6,6 @@
 #include "shared/entity_objects.h"
 #include "shared/slus_callbacks.h"
 #include "shared/object_flags.h"
-#include "shared/vector.h"
 #include "engine/graphics.h"
 #include "engine/node.h"
 #include "engine/runtime.h"
@@ -18,10 +17,6 @@ extern s32 text_sprite_builder_address[4];
 
 
 #include "slus.h"
-
-
-
-   /* ((S_800243D8_0 *)object)->unk_08 in update_spawn_controller */
 
 /* Advances object spawning, result displays, and high-score handling. */
 void update_spawn_controller(MoleGameController *controller)
@@ -66,9 +61,9 @@ void update_spawn_controller(MoleGameController *controller)
                 object->update_callback = D_80024B48;
                 register_node(object, project_sprite_chain);
                 inner_data = object->sprite;
-                ((IntVector3 *)(*(u8 * *)&object->position))->x = 0x03200000;
-                ((IntVector3 *)(*(u8 * *)&object->position))->y = 0x02E00000;
-                ((IntVector3 *)(*(u8 * *)&object->position))->z = 0xFFFC0000;
+                object->position->x.v = 0x03200000;
+                object->position->y.v = 0x02E00000;
+                object->position->z.v = 0xFFFC0000;
                 {
                     u16 object_phase = controller->phase;
                     object_tail->controller = controller;

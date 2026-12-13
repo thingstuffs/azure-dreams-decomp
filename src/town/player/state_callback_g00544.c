@@ -6,7 +6,7 @@
 
 /* Dispatches the player action or indexed callback according to script activity and the signed mode. */
 void dispatch_state_callback_by_mode(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
-    u8 *state;
+    ObjectIndexSlot *state;
     TownPlayerStateCallback callback;
     s8 status;
 
@@ -15,14 +15,14 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *object, ObjectPosition *p
         return;
     }
     state = object_index_slots;
-    status = *(s8 *)(state + 8);
+    status = state[1].motion_id;
     if (status >= 2) {
         slot_status_callbacks[status](object, position, sprite);
         return;
     }
     if (status < 0) {
         callback = town_player_action_callback;
-        *(s8 *)(state + 8) = 0;
+        state[1].motion_id = 0;
         callback(object, position, sprite);
     }
 }

@@ -11,10 +11,10 @@
 
 /* extern */
 extern s32 D_80077FBC[];
-extern u8 hp_bar_sprite_commands;
+extern SpritePartCommand hp_bar_sprite_commands[];
 
 /* Functions defined in this translation unit. */
-void *set_complementary_entry_bytes(void *entry, s16 amount);
+void *set_complementary_entry_bytes(SpritePartCommand *entry, s16 amount);
 void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *content);
 
 #endif

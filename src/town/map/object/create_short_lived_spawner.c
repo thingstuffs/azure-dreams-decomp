@@ -9,14 +9,11 @@
 
 extern void spawn_short_lived_objects_around_origin(struct ShortLivedSpawnerObject *self, struct ObjectPosition *origin);
 
-typedef struct Copy24 {
-    s32 words[6];
-} Copy24;
-
 typedef struct S_800BB798_0 {
     u8 pad_00[0xC];
     s32 unk_0C;
     s32 unk_10;
+    u8 pad_14[4]; /* The position copy includes this last word. */
 } S_800BB798_0;   /* arg0 in create_short_lived_spawner */
 
 
@@ -46,7 +43,7 @@ s32 create_short_lived_spawner(S_800BB798_0 *spawn_data, s16 state_48, s16 state
     if (object != NULL) {
         object_data = object->position;
         object->update_callback = &spawn_short_lived_objects_around_origin;
-        *(Copy24 *)object_data = *(Copy24 *)spawn_data;
+        __builtin_memcpy(object_data, spawn_data, sizeof(*object_data));
         object_state = NODE_BODY(object);
         object_state->timer = state_48;
         object_state->count = state_4a;

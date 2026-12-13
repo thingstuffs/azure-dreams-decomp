@@ -4,14 +4,15 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "town/minigame/object.h"
+#include "town/minigame/position.h"
 
 /* Allocate an object, copy its record, set its value, and pass it for initialization. */
-void create_menu_line_object(void *object_value, const TownCollectionPanel *record) {
+void create_menu_line_object(void *object_value, const SceneTileObject *record) {
     ObjectNodeHeader *object;
 
     object = allocate_list_node(1, &scene_object_list_anchor.next);
     if (object != 0) {
-        TownCollectionPanel *panel = NODE_BODY(object);
+        SceneTileObject *panel = NODE_BODY(object);
 
         *panel = *record;
         object->update_callback = object_value;

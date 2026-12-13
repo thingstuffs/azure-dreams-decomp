@@ -5,12 +5,6 @@
 #include "town/menu.h"
 #include "town/map/building_tiles.h"
 
-
-typedef struct S_800B8248_0 {
-    u8 pad_00[0x33A4];
-    u8 unk_33A4;
-} S_800B8248_0;
-
 /* Initializes the default region and processes each occupied resource slot. */
 void initialize_building_region_resources(void) {
     s32 region_x;
@@ -22,7 +16,7 @@ void initialize_building_region_resources(void) {
     u8 resource_index;
     TownBuildingRecord *resources;
     void *state_base;
-    S_800B8248_0 *slot;
+    TownBuildingSlotCursor *slot;
     TownBuildingSlotRectangle *region;
 
     reset_script_rect_list();
@@ -33,7 +27,7 @@ void initialize_building_region_resources(void) {
     do {
         slot_index = slot_counter & 0xFF;
         slot = (void *)((slot_index * 2) + (unsigned long)state_base);
-        resource_index = slot->unk_33A4;
+        resource_index = slot->building_id;
         if (resource_index != 0) {
             resources[resource_index].marked = 1;
             region = &town_building_slot_rectangles[slot_index];
@@ -41,7 +35,7 @@ void initialize_building_region_resources(void) {
             region_y = region->y;
             region_width = region->width;
             region_height = region->height;
-            resource_index = slot->unk_33A4;
+            resource_index = slot->building_id;
             append_scaled_rect_to_script_list(region_x, region_y, region_width, region_height,
                           &town_building_records[resource_index].position_entry);
         }

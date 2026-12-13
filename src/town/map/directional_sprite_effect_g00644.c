@@ -77,7 +77,7 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
 }
 
 /* Waits 60 updates, then processes the record until a reset flag is set. */
-void update_directional_sprite_loop(TownObjectRecord *object, void *unused, SpriteFrameState *sprite) {
+void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 state;
     u16 ticks_left;
 

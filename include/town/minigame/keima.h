@@ -10,6 +10,40 @@
 
 #include "town/minigame/entry_state.h"
 
+/* Local entry points for the shared text and tile creators. */
+struct SceneTileObject;
+struct TownTextSpriteInit;
+void func_800201C8(void *callback, struct TownTextSpriteInit *label);
+void func_8002025C(void *callback, const struct SceneTileObject *tile);
+
+/* Body of the selection node allocated by baken_uriba. The ticket text,
+ * grid tiles and row highlight keep this body as their owner. */
+typedef struct KeimaSelectionMenu {
+    s16 state;
+    s16 timer;
+    u16 flags; /* bit 15 closes the attached text and tiles */
+    s16 selection;
+    s16 quantity;
+} KeimaSelectionMenu;
+
+void update_race_track_selection_menu(KeimaSelectionMenu *menu);
+
+/* Each ticket option selects two indices into keima_payout_factors. */
+typedef struct {
+    u8 *labels[6];
+} KeimaOptionLabels;
+
+typedef struct {
+    s16 first;
+    u16 second;
+} KeimaFactorPair;
+
+typedef struct {
+    KeimaFactorPair pair[6];
+} KeimaFactorTable;
+
+extern KeimaOptionLabels race_track_pair_bet_option_labels;
+extern KeimaFactorTable race_track_pair_bet_factor_indices;
 
 /* The table cursor advances eight bytes. The former +0E flag access is
  * the following waypoint's +6, not a sixteen-byte waypoint. */
@@ -148,16 +182,16 @@ typedef struct {
 extern RaceTrackTimeLabels race_track_time_row_labels[];
 extern Palette race_track_result_sprite_sources;
 
-/* Word groups copied into the betting display. */
+/* The betting grid copies the four headings and formats the six payout cells in place. */
 typedef struct {
-    s32 words[4];
-} WordBlock4;
+    u8 *labels[4];
+} KeimaGridHeadings;
 
 typedef struct {
-    s32 words[6];
-} WordBlock6;
+    char *buffers[6];
+} KeimaPayoutBuffers;
 
-extern WordBlock4 race_track_runner_header_labels;
-extern WordBlock6 race_track_payout_cell_text_buffers;
+extern KeimaGridHeadings race_track_runner_header_labels;
+extern KeimaPayoutBuffers race_track_payout_cell_text_buffers;
 
 #endif

@@ -7,16 +7,6 @@
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
 
-/* page in prepend_entry_to_group_history */
-typedef struct S_8001D188_1 {
-    u8 pad_00[0x24];
-    void * unk_24;
-    u8 pad_28[0x44];
-    void * unk_6C;
-    u8 pad_70[0x17C];
-    s16 * unk_1EC;
-} S_8001D188_1;
-
 typedef struct {
     s16 vx;
     s16 vy;
@@ -29,7 +19,6 @@ typedef struct {
     Entry *entries;
 } Lookup;
 
-/* cursor in prepend_entry_to_group_history */
 #include "town/scene/event.h"
 extern s8 D_8001916C[];
 extern s32 D_80019178[];

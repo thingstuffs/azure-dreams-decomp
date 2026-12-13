@@ -11,7 +11,7 @@
 
 
 /* Draws the active town entry and its state-dependent overlays. */
-void initialize_building_scene_objects(void *draw_param) {
+void initialize_building_scene_objects(u16 *draw_param) {
     Event6 *event;
     Event6 *event_table;
     u8 *draw_state;

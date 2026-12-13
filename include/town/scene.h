@@ -129,7 +129,7 @@ typedef struct SlotMachineBody {
                           * 6 stopping the reels and scoring the lines, 7 paying out */
     /* 0x5E */ s16 ticks; /* repeat delay while betting, then the reel being stopped, then the payout tick */
     /* 0x60 */ s16 stop_delay; /* frames before the next reel can be stopped */
-    /* 0x62 */ u16 win_flags; /* 0x1 a line of symbol 0, 0x4..0x40 the winning lines; 0x2 is tested and cleared when the payout ends (not set by update_slot_machine) */
+    /* 0x62 */ u16 win_flags; /* 0x1 a line of symbol 0, 0x4..0x40 the winning lines; 0x2 is set by each falling coin and cleared by the machine during payout */
     /* 0x64 */ u16 bet; /* coins bet, 1 to 3 */
 } SlotMachineBody;
 
@@ -147,16 +147,19 @@ typedef struct SlotGaugeBody {
 typedef struct SlotReelBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* the machine sets 2 to spin and 4 to stop; it waits for 3 before stopping the next */
-    /* 0x06 */ u8 pad_06[2];
+    /* 0x06 */ u16 counter; /* each odd tick increases the step while starting */
     /* 0x08 */ s16 index; /* reel 0..2 */
     /* 0x0A */ s16 symbol; /* strip position the reel stopped at */
+    /* 0x0C */ s16 step; /* rotation per tick, up to 12 */
+    /* 0x0E */ s16 angle; /* a wrap at 32 advances the symbol */
 } SlotReelBody;
 
 /* Body of a payout coin node: update_slot_machine allocates one per coin paid, installs D_8052D770 and gives it a
  * falling scene-node record. */
 typedef struct SlotPayoutBody {
     /* 0x00 */ SlotMachineBody *machine;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ u16 state; /* the falling coin update advances this through its bounce and collection states */
+    /* 0x06 */ u16 timer;
     /* 0x08 */ u8 mode_record[0x48]; /* scene-node record handed to func_8023FA58 */
     /* 0x50 */ u8 *mode_data; /* D_80526704, as on the machine */
     /* 0x54 */ s16 place; /* 2 hundreds, 1 tens, 0 ones: the digit this coin takes off */
@@ -221,9 +224,10 @@ s32 select_status_code_from_callback(void);
 void dispatch_paired_table_values(void);
 void process_flagged_goods_entries(void);
 
-struct S_func_8001A854_4;
-s32 blend_point_2s_by_signed_weight(void *base_point, void *other_point, s32 blend_weight, s32 other_weight, void *result_point);
-void fetch_scene_position_xy(struct S_func_8001A854_4 *output, s32 handler_arg);
+struct SignedPair16;
+s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct SignedPair16 *other_point,
+                                    s32 blend_weight, s32 other_weight, struct SignedPair16 *result_point);
+void fetch_scene_position_xy(struct SignedPair16 *output, s32 handler_arg);
 
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);
 
@@ -234,7 +238,6 @@ TownSpawnEntry *build_three_value_block(void);
 void init_scene_node_mode_3(void *record, struct ObjectPosition *position, void *bounds);
 void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct TownSpawnOffset *src);
 void copy_words(s32 *dst, s32 *src, s32 count);
-s32 *find_entry_by_paired_key(s32 *entries, s32 key);
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0);
 u8 *get_special_data_by_id(s32 id);
 s32 has_matching_entry_result(s32 first_value, s32 second_value);
@@ -256,7 +259,7 @@ void init_scene_node_mode_1(void *record, struct ObjectPosition *position, void 
 s32 advance_counter_modulo_eight(void);
 void advance_town_events_and_dispatch_entry(void);
 s32 apply_record_value_when_enabled(struct TownObjectSet *entry, s32 entry_index);
-s32 blit_default_rectangle(void);
+void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
 void init_scene_node_mode_4(void *record, struct ObjectPosition *position, void *bounds);
 void set_dispatch_mode_two(s32 state_input);

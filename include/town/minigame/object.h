@@ -170,7 +170,7 @@ typedef struct TownTextSpriteInit {
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data);
 
 /* create_menu_line_object.c */
-void create_menu_line_object(void *object_value, const TownCollectionPanel *record);
+void create_menu_line_object(void *object_value, const struct SceneTileObject *record);
 
 /* refresh_mogura_counter_text.c */
 void refresh_mogura_counter_text(TownTextSpriteInit *entry);

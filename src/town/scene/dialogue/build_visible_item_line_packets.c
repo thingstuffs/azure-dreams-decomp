@@ -72,8 +72,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
                 depth_index = (s16)depth_index;
                 table_offset = depth_index * 4;
                 line_table = *render_context;
-                out_x = (s32 *)(table_offset + (unsigned long)line_table + 0xB0);
-                next = ((GpuLinkTag *)out_x)->addr;
+                next = line_table->buckets[depth_index] & 0x00FFFFFF;
                 line_packet->tag.addr = next;
 
                 work_ptr = *render_context;
@@ -100,8 +99,8 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
                 func_8006F49C((u8 *)depth_sum, 0, 0, (u16)((u32)state_work), 0);
 
                 state_table = *render_context;
-                state_head = (u32 *)(table_offset + (unsigned long)state_table + 0xB0);
-                next = ((GpuLinkTag *)state_head)->addr;
+                state_head = &state_table->buckets[table_offset >> 2];
+                next = *state_head & 0x00FFFFFF;
                 *(u32 *)depth_sum = (*(u32 *)depth_sum & 0xFF000000) | (next & 0x00FFFFFF);
 
                 work_ptr = *render_context;

@@ -21,6 +21,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
     s32 face_index;
     s32 self_size;
     CollisionBounds *box_operand;
+    s32 size_x;
     register s32 axis_operand;
 
     bounds = collider->head.bounds;
@@ -65,9 +66,9 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             min_separation += self_offset;
             other_edge = other_pos->x.v;
             other_offset = other_bounds->offset_x;
-            box_operand = (void *)other_bounds->size_x;
+            size_x = other_bounds->size_x;
             other_edge += other_offset;
-            other_edge += (s32)box_operand;
+            other_edge += size_x;
             min_separation -= other_edge;
             scratch->x_near = min_separation;
             if (min_separation > 0) {
@@ -88,7 +89,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             separation += (s32)other_pos;
             other_pos = scratch->other_position;
             box_operand = (void *)box_operand->offset_x;
-            other_edge = ((EntityRec *)(other_pos))->x.v;
+            other_edge = ((ObjectPosition *)other_pos)->x.v;
             separation += self_size;
             other_edge += (s32)box_operand;
             separation -= other_edge;
@@ -138,7 +139,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             separation += (s32)other_pos;
             other_pos = scratch->other_position;
             box_operand = (void *)box_operand->offset_y;
-            other_edge = ((EntityRec *)(other_pos))->y.v;
+            other_edge = ((ObjectPosition *)other_pos)->y.v;
             separation += self_size;
             other_edge += (s32)box_operand;
             separation -= other_edge;
@@ -188,7 +189,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             separation += (s32)other_pos;
             other_pos = scratch->other_position;
             box_operand = (void *)box_operand->offset_z;
-            other_edge = ((EntityRec *)(other_pos))->z.v;
+            other_edge = ((ObjectPosition *)other_pos)->z.v;
             separation += self_size;
             other_edge += (s32)box_operand;
             separation -= other_edge;

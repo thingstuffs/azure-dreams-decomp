@@ -8,14 +8,6 @@
 #include "records/Rec_func_800B683C_arg0.h"
 #include "shared/item_menu.h"
 
-
-/* arg0 in join_monster_status_display_chains */
-
-/* extern */
-
-/* extern */
-
-struct S_800491F4;
 extern u8 monster_status_chain_indices[];
 /* extern */
 void initialize_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);

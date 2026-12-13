@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/object_node.h"
 #include "town/scene.h"
 #include "town/scene/object.h"
 #include "town/scene/animation.h"
@@ -8,24 +9,16 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern u8 town_display_timing_table[];
-
 extern void create_object_position_configures_color(u32, s32, s32, u32);
 extern void create_object_initializes_position_sprite(const RisingScoreSpawn *, s32, s32);
-
-typedef struct S_8052EA14_0 {
-    u32 unk_00;
-    u32 unk_04;
-    u16 unk_08;
-} S_8052EA14_0;   /* record in advance_shop_item_panel */
 
 /* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
 void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownScoreCounterView *base;
     RisingScoreSpawn local;
-    u8 *cell;
-    S_8052EA14_0 *record;
+    ScoreTimingStep *cell;
+    ScoreColumnMotion *record;
     u16 bits;
     s32 dispatch;
     s32 i;
@@ -99,11 +92,11 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         if (!(base->flags & 1)) {
             break;
         }
-        cell = &town_display_timing_table[base->area * 400] + base->index * 40;
-        record = (S_8052EA14_0 *)(cell + (object->column * 12 + 4));
-        local.timer = record->unk_08;
-        local.velocity_x = record->unk_00;
-        local.accel_x = record->unk_04;
+        cell = &town_display_timing_table[base->area][base->index];
+        record = &cell->columns[object->column];
+        local.timer = record->timer;
+        local.velocity_x = record->velocity_x;
+        local.accel_x = record->accel_x;
         local.mode = 0;
         local.flags = 0;
         local.root = object;
@@ -161,7 +154,10 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
             break;
         }
         func_8023FB18((u8 *)object + 4);
-        (*(u16 *)((u8 *)object + (-2))) |= 0x8000;
+        {
+            u16 *flags = &NODE_HEADER(object)->flags;
+            *flags |= 0x8000;
+        }
         scene_object_flags |= 0x8000;
     }
 

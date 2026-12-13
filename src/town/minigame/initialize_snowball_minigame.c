@@ -9,6 +9,7 @@
 #include "engine/runtime.h"
 #include "engine/util.h"
 #include "town/minigame/object.h"
+#include "town/minigame/position.h"
 #include "town/minigame/state.h"
 
 extern struct CollisionBounds snowball_actor_collision_bounds;
@@ -20,8 +21,8 @@ extern struct CollisionBounds snowball_actor_collision_bounds;
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
     TownTextSpriteInit tile;
-    TownCollectionPanel draw;
-    TownCollectionPanel *draw_ptr;
+    SceneTileObject draw;
+    SceneTileObject *draw_ptr;
     TownCollectionSequence *root_part;
     ObjectNodeHeader *object;
     TownCollectionActor *object_part;
@@ -79,48 +80,48 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     draw_ptr = &draw;
     snowball_total_score_text[0] = 0x3020;
-    draw.x = 0x30;
-    draw.y = 0xA0;
-    draw.width = 0xE0;
-    draw.height = 0x22;
-    draw.style = 2;
-    draw.color = 0x404040;
+    draw.panel.x = 0x30;
+    draw.panel.y = 0xA0;
+    draw.panel.width = 0xE0;
+    draw.panel.height = 0x22;
+    draw.panel.blend_mode = 2;
+    draw.panel.color = 0x404040;
     draw.state = 0;
-    draw.timer = 0x10;
-    draw.sequence = root_part;
-    draw.flags |= 3;
+    draw.delay = 0x10;
+    draw.linked = root_part;
+    draw.panel.flags |= 3;
     create_menu_line_object(D_8002017C, draw_ptr);
 
-    draw.x = 0x7A;
-    draw.y = 0x40;
-    draw.width = 0x50;
-    draw.height = 0x10;
-    draw.style = 2;
-    draw.color = 0;
+    draw.panel.x = 0x7A;
+    draw.panel.y = 0x40;
+    draw.panel.width = 0x50;
+    draw.panel.height = 0x10;
+    draw.panel.blend_mode = 2;
+    draw.panel.color = 0;
     draw.state = 0;
-    draw.timer = 0x10;
-    draw.sequence = root_part;
-    draw.flags |= 0xFFFD;
+    draw.delay = 0x10;
+    draw.linked = root_part;
+    draw.panel.flags |= 0xFFFD;
     create_menu_line_object(D_80020260, draw_ptr);
 
-    draw.y = 0xA2;
-    draw.width = 1;
-    draw.height = 0x1E;
-    draw.style = 0;
-    draw.color = 0x808080;
+    draw.panel.y = 0xA2;
+    draw.panel.width = 1;
+    draw.panel.height = 0x1E;
+    draw.panel.blend_mode = 0;
+    draw.panel.color = 0x808080;
     draw.state = 0;
-    draw.sequence = root_part;
+    draw.linked = root_part;
     index = 8;
     do {
-        draw.x = 0x60 + index * 0x10;
+        draw.panel.x = 0x60 + index * 0x10;
         create_menu_line_object(D_80020360, &draw);
         index--;
     } while (index >= 0);
 
-    draw.x = 0x32;
-    draw.y = 0xB0;
-    draw.width = 0xDC;
-    draw.height = 1;
+    draw.panel.x = 0x32;
+    draw.panel.y = 0xB0;
+    draw.panel.width = 0xDC;
+    draw.panel.height = 1;
     create_menu_line_object(D_80020360, &draw);
 
     tile.color = 0x808080;

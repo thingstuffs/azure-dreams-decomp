@@ -3,7 +3,7 @@
 #include "town/scene/collision.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "shared/vector.h"
 #include "town/scene/paired_value_dispatch_g00647.h"
 #include "shared/town_object.h"
@@ -17,16 +17,13 @@
 #include "engine/object.h"
 #include "town/shop/target_position_data.h"
 
-
-
-   /* the 0x2 bytes before arg0 in move_item_to_shop_target_and_store, addressed as arg0[-1] */
-
 void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Move toward the target and finalize the object when its countdown expires. */
 #include "town/shop_callbacks_api.h"
 
 void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingCollider *context, ObjectPosition *motion) {
+    u16 *flags;
     s32 *global_flags;
     u16 ticks_or_flags;
 
@@ -42,9 +39,10 @@ void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingC
         itm_mon_koyaw_set(shop_target_entry_index, &object->item_subtype, &town_slot_snapshot, 0);
         unlink_scene_list_node(object);
         unlink_node_if_registered(object);
-        ticks_or_flags = ((ObjectRetirementFlags *)object)[-1].flags;
-        global_flags = ((s32 *)(&object_flag_block));
-        (*(u16 *)((u8 *)object + -2)) = (u16) (ticks_or_flags | 0x8000);
+        flags = &NODE_HEADER(object)->flags;
+        ticks_or_flags = *flags;
+        global_flags = &object_flag_block.flags;
+        *flags = (u16) (ticks_or_flags | 0x8000);
         *global_flags = *global_flags | 0x8000;
         dispatch_paired_table_values();
     }

@@ -4,7 +4,7 @@
 #include "shared/position_views.h"
 #include "shared/dungeon_trail_views.h"
 #include "shared/object_node.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "shared/object_payload.h"
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
@@ -341,7 +341,10 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         break;
 
     case 0x100:
-        (*(u16 *)((u8 *)sequence + (-2))) = (u16) (((ObjectStatusPrefix16 *)sequence)[-1].flags | 0x8000);
+        {
+            u16 *flags = &NODE_HEADER(sequence)->flags;
+            *flags |= 0x8000;
+        }
         scene_object_flags |= 0x8000;
         break;
     }

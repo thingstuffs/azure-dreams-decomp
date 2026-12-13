@@ -1,56 +1,45 @@
-#include "common.h"
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 state;
-    u16 counter;
-    s16 x;
-    s16 y;
-    s16 step;
-    s16 angle;
-} TownAnimState;
+#include "town/scene.h"
 
 extern void draw_wrapped_tile_column_vertical(s32 x, s32 y, s32 angle);
 
-/* Advance one town animation state machine step and redraw it at its current angle. */
-void step_tile_column_animation(TownAnimState *anim)
+/* Advance the reel and draw its column at the current angle. */
+void step_tile_column_animation(SlotReelBody *reel)
 {
-    s32 state = anim->state;
+    s32 state = reel->state;
 
     switch (state) {
     case 0:
-    anim->step = anim->angle = 0;
-    draw_wrapped_tile_column_vertical(anim->x, anim->y, anim->angle);
-    anim->state = 1;
-    return;
+        reel->step = reel->angle = 0;
+        draw_wrapped_tile_column_vertical(reel->index, reel->symbol, reel->angle);
+        reel->state = 1;
+        return;
 
     case 2:
-    if (anim->counter++ & 1) {
-        if (anim->step < 12) {
-            anim->step++;
-        } else {
-            anim->state = 3;
+        if (reel->counter++ & 1) {
+            if (reel->step < 12) {
+                reel->step++;
+            } else {
+                reel->state = 3;
+            }
         }
-    }
 
     case 3:
-    anim->angle -= anim->step;
-    while (anim->angle < 0) {
-        anim->angle += 32;
-        anim->y = (anim->y + 1) % 12;
-    }
-    draw_wrapped_tile_column_vertical(anim->x, anim->y, anim->angle);
-    break;
+        reel->angle -= reel->step;
+        while (reel->angle < 0) {
+            reel->angle += 32;
+            reel->symbol = (reel->symbol + 1) % 12;
+        }
+        draw_wrapped_tile_column_vertical(reel->index, reel->symbol, reel->angle);
+        break;
 
     case 4:
-    anim->angle -= anim->angle >> 2;
-    if (anim->angle < 4) {
-        anim->angle = 0;
-        anim->state = 0;
-    }
+        reel->angle -= reel->angle >> 2;
+        if (reel->angle < 4) {
+            reel->angle = 0;
+            reel->state = 0;
+        }
 
-    draw_wrapped_tile_column_vertical(anim->x, anim->y, anim->angle);
+        draw_wrapped_tile_column_vertical(reel->index, reel->symbol, reel->angle);
 
     case 1:
         break;

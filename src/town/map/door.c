@@ -80,7 +80,7 @@ void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unuse
     u8 status_byte = ((u8)(object->state_index));
 
     if (create_default_display_object(object, active_flag, origin, status_byte) != 0) {
-        object->state_callback.as_s32 = (s32) &check_door_entry_and_open;
+        object->state_callback.as_pm = &check_door_entry_and_open;
     }
 }
 

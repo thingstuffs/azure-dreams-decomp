@@ -14,6 +14,12 @@ struct KeimaState;
 /* create_paletted_position_object.c */
 void create_paletted_position_object(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);
 
+/* The creator stores its argument at +4. The installed update is a no-op. */
+typedef struct TownUserDataBody {
+    u8 pad_00[4];
+    s32 user_data;
+} TownUserDataBody;
+
 /* create_user_data_object.c */
 void create_user_data_object(s32 user_data);
 

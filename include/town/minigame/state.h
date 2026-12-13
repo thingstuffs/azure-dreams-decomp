@@ -34,17 +34,6 @@ typedef struct State8081FF68 {
     /* 0x64 */ u16 count;
 } State8081FF68;
 
-/* Body of the terminal-phase scene-text node. */
-typedef struct TerminalSceneTextObject {
-    /* 0x00 */ s16 state;
-    /* 0x02 */ u16 delay;
-    /* 0x04 */ char *text;
-    /* 0x08 */ u8 pad_08[4];
-    /* 0x0C */ void *owner;
-    /* 0x10 */ u8 pad_10[0xC];
-    /* 0x1C */ u16 flags;
-} TerminalSceneTextObject;
-
 /* Body shared by the zero-state text callback and its creator. */
 typedef struct TextEntryObject {
     /* 0x00 */ s16 state;
@@ -83,8 +72,9 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
 /* process_slot_machine_state.c */
 void process_slot_machine_state(State8081FF68 *state, struct ObjectPosition *position);
 
+struct TownTextSpriteInit;
 /* retire_text_when_linked_removed.c */
-void retire_text_when_linked_removed(TerminalSceneTextObject *record);
+void retire_text_when_linked_removed(struct TownTextSpriteInit *record);
 
 /* retire_tile_when_linked_removed.c */
 void retire_tile_when_linked_removed(struct SceneTileObject *record);
@@ -94,7 +84,6 @@ struct TownCollectionLine;
 void retire_line_effect_on_linked_phase(struct TownCollectionLine *record);
 
 /* retire_scene_label_after_completion_flag.c */
-struct TownTextSpriteInit;
 void retire_scene_label_after_completion_flag(struct TownTextSpriteInit *label);
 
 /* retire_scene_text_after_terminal_phase.c */

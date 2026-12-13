@@ -130,8 +130,8 @@ void synchronize_mode_and_pending_callback(void) {
     s32 disabled_flag;
     s32 enabled_flag;
     s32 mode_result; /* MATCH: Keep the merged call result in v0 for the shared stores. */
-    ObjectPosition *work_state = (void *)&view_reference_entity.x.v;
-    SpriteFrameState *update_state = (void *)&reference_tile_object;
+    ObjectPosition *work_state = &view_reference_entity;
+    SpriteFrameState *update_state = &reference_tile_object;
     TownPlayerRecord *handler_state = &scene_object_payload_alias;
     TownSceneInitCallback callback;
 
@@ -161,8 +161,8 @@ void synchronize_mode_and_pending_callback(void) {
         }
         dispatch_selected_entry_if_nonzero(town_scene_record_handlers, handler_state, update_state);
         initialize_player_object(handler_state);
-        initialize_record_and_select_active_data(handler_state, (work_state), update_state);
-        initialize_record_with_handler_table(handler_state, (work_state), update_state);
+        initialize_record_and_select_active_data(handler_state, work_state, update_state);
+        initialize_record_with_handler_table(handler_state, work_state, update_state);
         callback = town_scene_init_callback;
         handler_state->sub_callback = advance_timed_script_controller;
         handler_state->timer = 0x10;
@@ -199,7 +199,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
     ObjectPosition *node;
     void *handler;
     MovingCollider *base;
-    u8 *object;
+    ObjectNodeHeader *object;
     TownMotionListNode *work;
     s16 value;
 
@@ -230,8 +230,8 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
         owner->carried_object = 0;
         submit_object_resource_data(work->overlap);
 
-        object = window_node_list_storage;
-        (*(func_80092C9C_ObjectCallback *)(object + (0x10)))(object + 0x20, 0, 0);
+        object = (ObjectNodeHeader *)window_node_list_storage;
+        ((func_80092C9C_ObjectCallback)object->update_callback)(NODE_BODY(object), 0, 0);
 
         if (service_script_controller() != 0) {
             base = &town_actor_control.collider;

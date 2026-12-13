@@ -4,26 +4,20 @@
 #include "shared/object_links.h"
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
-
-
-typedef struct S_800203D8_1 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} S_800203D8_1;
-
+#include "town/minigame/keima.h"
 
 /* Waits for the linked object flag, then dims the color and sets completion flags. */
 void fade_linked_object_color(SceneTileObject *fade) {
-    S_800203D8_1 *linked_obj;
+    KeimaSelectionMenu *menu;
     s16 state;
     s32 color;
 
-    linked_obj = fade->linked;
+    menu = fade->linked;
     state = fade->state;
 
     switch (state) {
     case 0:
-        if (linked_obj->unk_04 & -32768) {
+        if (menu->flags & -32768) {
             fade->state++;
         }
         break;

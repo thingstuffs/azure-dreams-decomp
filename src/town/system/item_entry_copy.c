@@ -44,7 +44,7 @@ static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *sour
             copy_src = record_buffer;
             build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         }
-        record_index = find_first_vacant_record((void *)0x800102F0, 0x14);
+        record_index = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
         GAME_STATE->item_monsters[record_index] = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->subtype);

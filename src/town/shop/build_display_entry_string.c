@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
+#include "shared/entity.h"
 #include "m2c_compat.h"
 #include "sdk/libc.h"
 #include "town/shop.h"
@@ -9,20 +10,12 @@
 extern s32 D_800892C0[3];
 #include "town/data.h"
 
-typedef struct {
-    s32 unk0;
-    s8 unk4;
-    u8 pad5[0x3B];
-} StackData;
-
 /* Builds a string from fixed fragments and selected text, then passes it to set_display_entry_text_and_position. */
 void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts) {
-    StackData text_buffer;
-    StackData *text;
+    char text[64];
 
-    text = &text_buffer;
     memcpy(text, D_800892C0, 5);
-    strcat(text, ((s32)primary_actor_record) + 0x34);
+    strcat(text, primary_actor_record->name);
     strcat(text, player_name_title_separator);
     strcat(text, town_monster_tamer_title_label_message);
     strcat(text, stat_text_newline);

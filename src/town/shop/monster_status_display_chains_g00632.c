@@ -5,12 +5,9 @@
 #include "town/shop/state.h"
 #include "engine/texture.h"
 
-/*
- * Calls build_reverse_indexed_chain with (struct S_800491F4 * *)nodes,
- * monster_status_chain_indices, 24 and returns its result.
- */
+/* Link the 24 status parts in the configured draw order. */
 void *link_monster_status_main_entries(ItemMenuPart **nodes) {
-    return build_reverse_indexed_chain((struct S_800491F4 **)nodes, monster_status_chain_indices, 24);
+    return build_reverse_indexed_chain(nodes, monster_status_chain_indices, 24);
 }
 
 /* Stores the fetched chain and initializes its terminal link. */

@@ -25,8 +25,6 @@ s32 init_panel_display_nodes(void) {
     s16 *offset_entry;
     s32 remaining;
     s32 initial_offset;
-    u8 * offset_addr;
-    s32 clear_addr;
     s32 state_page;
     s32 initial_state;
     s16 line_x;
@@ -66,10 +64,8 @@ s32 init_panel_display_nodes(void) {
 
     remaining = 7;
     initial_offset = 0x30;
-    offset_addr = (u8 *)D_805306D6;
-    offset_entry = (s16 *)offset_addr;
-    clear_addr = (s32)&D_80530666;
-    clear_entry = (s16 *)clear_addr;
+    offset_entry = D_805306D6;
+    clear_entry = D_80530666;
     do {
         {
             *clear_entry = 0;
@@ -144,7 +140,7 @@ s32 init_panel_display_nodes(void) {
         allocate_record_and_store_three_blocks(retire_older_panel_text_on_completion, &content_record);
 
         content_record.y = 0xA4;
-        clear_addr = 8;
+        remaining = 8;
         content_x = 0xE4;
         content_ptr = collection_header_label_ptrs_tail;
         do {
@@ -158,9 +154,9 @@ s32 init_panel_display_nodes(void) {
                 allocate_record_and_store_three_blocks(entry_template, &content_record);
                 content_x -= 0x10;
                 content_ptr--;
-                clear_addr--;
+                remaining--;
             }
-        } while (clear_addr >= 0);
+        } while (remaining >= 0);
 
         content_record.x = 0xF4;
         content_record.y = 0xB6;

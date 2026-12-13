@@ -30,9 +30,10 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     s16 type_index;
     s16 direction;
     s32 spawn_param;
-    CoordOrObject x_or_object;
+    s32 x;
     CoordOrObject y_or_state;
-    s32 *object_state;
+    ObjectNodeHeader *object;
+    void *body;
     s32 *variant_row;
     YorozuMeshProp *mesh_prop;
     YorozuToggleProp *toggle_prop;
@@ -49,17 +50,17 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     spawn_param = spawn_value;
     type_index = object_type - 1;
     shifted_type_index = type_index << 16;
-    x_or_object.coord = tile_data[0] + 8;
+    x = tile_data[0] + 8;
     y_or_state.coord = tile_data[1] + 8;
     position.w[2] = -0x800000;
     switch (shifted_type_index >> 16) {
     case 0:
     case 1:
-        fill_wrapped_tile_pair((s16)x_or_object.coord, (s16)y_or_state.coord, object_type, (s16)spawn_param);
+        fill_wrapped_tile_pair((s16)x, (s16)y_or_state.coord, object_type, (s16)spawn_param);
         return;
 
     case 7:
-        fill_wrapped_four_by_four_grid((s16)x_or_object.coord, (s16)y_or_state.coord, (s16)spawn_param);
+        fill_wrapped_four_by_four_grid((s16)x, (s16)y_or_state.coord, (s16)spawn_param);
         return;
 
     case 15:
@@ -71,18 +72,18 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 13:
         direction = tile_data[3];
         if (direction < 2) {
-            x_or_object.coord++;
+            x++;
         }
         if (direction == 1) {
             y_or_state.coord++;
         }
-        position.w[0] = ((x_or_object.coord << 6) - (dir_step_y[direction * 2] << 3)) << 16;
+        position.w[0] = ((x << 6) - (dir_step_y[direction * 2] << 3)) << 16;
         position.w[1] = ((y_or_state.coord << 6) + (dir_step_x[direction * 2] << 3)) << 16;
         position.w[2] = 0;
         variant_row = yorozu_cycling_prop_mesh_pairs[entry_index];
-        x_or_object.object = create_positioned_visual_object(position.w, cycle_prop_output_values, direction << 10, *variant_row);
-        mesh_prop = NODE_BODY(x_or_object.object);
-        y_or_state.object = (u8 *)mesh_prop;
+        object = create_positioned_visual_object(position.w, cycle_prop_output_values, direction << 10, *variant_row);
+        body = NODE_BODY(object);
+        mesh_prop = body;
         mesh_prop->mesh_indices = variant_row;
         break;
 
@@ -91,7 +92,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
 
     case 6:
         part_index = 1;
-        position.w[0] = x_or_object.coord << 22;
+        position.w[0] = x << 22;
         position.w[1] = y_or_state.coord << 22;
         position.w[2] = -0x80000;
         do {
@@ -104,7 +105,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 8:
     {
         entry_index = 3;
-        position.w[0] = x_or_object.coord << 22;
+        position.w[0] = x << 22;
         position.w[1] = y_or_state.coord << 22;
         position.w[2] = -0x80000;
         do {
@@ -112,16 +113,12 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
             entry_index--;
         }
         while (entry_index >= 0);
-        position.w[0] = (x_or_object.coord << 22) + 0x01000000;
+        position.w[0] = (x << 22) + 0x01000000;
         position.w[1] = (y_or_state.coord << 22) + 0x01600000;
         position.h[5] = 0;
-        {
-            s32 shifted_type = object_type << 16;
-            u8 *type_table = (u8 *) yorozu_prop_sprite_sources;
-            x_or_object.object = create_town_prop_graphic_object(position.w, no_op_effect_callback, *((s32 *) (type_table + (shifted_type >> 14))));
-        }
-        y_or_state.object = x_or_object.object + 0x20;
-        *((s16 *) (((u8 *) (*((void **) (x_or_object.object + 0xC)))) + 6)) = 0x18;
+        object = create_town_prop_graphic_object(position.w, no_op_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        body = NODE_BODY(object);
+        object->sprite->depth_bias = 0x18;
         break;
     }
 
@@ -130,16 +127,16 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 16:
     case 29:
     case 30:
-        position.w[0] = (x_or_object.coord << 22) + 0x200000;
+        position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state.coord << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
         if (position.w[2] > 0) {
             position.w[2] = 0;
         }
-        x_or_object.object = create_town_prop_graphic_object(position.w, no_op_effect_callback, yorozu_prop_sprite_sources[object_type]);
-        y_or_state.object = x_or_object.object + 0x20;
+        object = create_town_prop_graphic_object(position.w, no_op_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        body = NODE_BODY(object);
         if (object_type == 0xA) {
-            display_data = *((void **) (x_or_object.object + 0xC));
+            display_data = object->sprite;
             display_data->depth_bias = 0x20;
         }
         break;
@@ -157,16 +154,16 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         entry_index++;
 
     case 2:
-        position.w[0] = (x_or_object.coord << 22) + 0x200000;
+        position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state.coord << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
-        x_or_object.object = create_town_prop_graphic_object(position.w, cycle_prop_animation, yorozu_prop_sprite_sources[(s16) object_type]);
-        toggle_prop = NODE_BODY(x_or_object.object);
-        y_or_state.object = (u8 *)toggle_prop;
+        object = create_town_prop_graphic_object(position.w, cycle_prop_animation, yorozu_prop_sprite_sources[(s16) object_type]);
+        body = NODE_BODY(object);
+        toggle_prop = body;
         toggle_prop->sources[0] = yorozu_toggle_prop_sprite_sources[entry_index][0];
         toggle_prop->sources[1] = yorozu_toggle_prop_sprite_sources[entry_index][1];
         if (object_type == 0x13) {
-            display_data = *((void **) (x_or_object.object + 0xC));
+            display_data = object->sprite;
             display_flags = display_data->flags;
             display_data->tpage_abr = 0;
             display_data->flags = display_flags | 0xC;
@@ -177,17 +174,17 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         entry_index++;
 
     case 22:
-        position.w[0] = (x_or_object.coord << 22) + 0x200000;
+        position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state.coord << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
-        x_or_object.object = create_town_prop_graphic_object(position.w, cycle_prop_animation_until_done, yorozu_prop_sprite_sources[(s16) object_type]);
-        animation_prop = NODE_BODY(x_or_object.object);
-        y_or_state.object = (u8 *)animation_prop;
+        object = create_town_prop_graphic_object(position.w, cycle_prop_animation_until_done, yorozu_prop_sprite_sources[(s16) object_type]);
+        body = NODE_BODY(object);
+        animation_prop = body;
         animation_prop->sources[0] = town_item_layout_coordinates[entry_index][0];
         animation_prop->sources[1] = town_item_layout_coordinates[entry_index][1];
         animation_prop->sources[2] = town_item_layout_coordinates[entry_index][2];
         if (object_type == 0x17) {
-            display_data = *((void **) (x_or_object.object + 0xC));
+            display_data = object->sprite;
             alt_display_flags = display_data->flags;
             display_data->tpage_abr = 0x20;
             display_data->flags = alt_display_flags | 0xC;
@@ -195,16 +192,12 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         break;
 
     case 17:
-        position.w[0] = (x_or_object.coord << 22) + 0x200000;
+        position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state.coord << 22) + 0x200000;
         position.h[5] = query_lowered_transform_position(position.w);
-        {
-            s32 shifted_type = object_type << 16;
-            u8 *type_table = (u8 *) yorozu_prop_sprite_sources;
-            x_or_object.object = create_town_prop_graphic_object(position.w, advance_actor_animation_pose, *((s32 *) (type_table + (shifted_type >> 14))));
-        }
-        pose_prop = NODE_BODY(x_or_object.object);
-        y_or_state.object = (u8 *)pose_prop;
+        object = create_town_prop_graphic_object(position.w, advance_actor_animation_pose, yorozu_prop_sprite_sources[object_type]);
+        body = NODE_BODY(object);
+        pose_prop = body;
         pose_prop->base_height = position.h[5];
         break;
 
@@ -218,7 +211,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     name_buffer[entry_index] = 0x11;
     entry_index++;
     name_buffer[entry_index] = 1;
+    y_or_state.object = body;
     *((void **) (y_or_state.object + 0x48)) = name_buffer;
-    object_state = (s32 *) y_or_state.object;
-    init_scene_node_mode_1(object_state, *((void **) (x_or_object.object + 8)), yorozu_prop_collision_bounds + (yorozu_prop_bounds_indices[object_type] * 0x18));
+    init_scene_node_mode_1(body, object->position, yorozu_prop_collision_bounds + (yorozu_prop_bounds_indices[object_type] * 0x18));
 }

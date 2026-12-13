@@ -1,26 +1,14 @@
 #include "shared/menu_display.h"
 #include "town/shop/storage_menu.h"
 
-
-typedef struct {
-    u8 byte0;
-    u8 byte1;
-    u8 byte2;
-} DisplayPrefix;
-
-typedef struct {
-    s32 unused;
-    DisplayPrefix *display;
-} DisplayPrefixLinks;
-
-/* Copy the display templates into the storage object and bind its links. */
 #include "town/person/entity_display_owner_g00624.h"
 
+/* The renderer sees the links and their following chain as one MenuDisplayNode. */
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector) {
     s32 *part_template = display_block_defaults.words;
     DisplayPositionWords *vector_template = &display_vector_defaults;
     s32 *vector_word;
-    DisplayPrefixLinks *prefix_links = (DisplayPrefixLinks *)links;
+    MenuDisplayNode *node = (MenuDisplayNode *)links;
 
     part->words[0] = part_template[0];
     vector_word = &vector_template->unk0;
@@ -36,9 +24,9 @@ void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplay
     links->position = vector;
     links->unk_00 = 0;
 
-    prefix_links->display->byte0 = 0;
-    prefix_links->display->byte1 = 0;
-    prefix_links->display->byte2 = 0;
+    node->block->color.r = 0;
+    node->block->color.g = 0;
+    node->block->color.b = 0;
     links->display->x = 0;
     links->display->y = 0;
     links->display->depth = 0x200;

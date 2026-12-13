@@ -18,6 +18,7 @@ struct MovingCollider;
 void initialize_item_menu_request_state(ItemMenuObject *object, ItemMenuStateNode *owner);
 
 s32 count_town_items(void);
+void arrange_ten_objects_in_columns(ItemMenuPart **objects);
 void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, DungeonItemEntry **record_table);
 
 struct ItemMenuPart;
@@ -43,7 +44,7 @@ typedef struct ShopRecordResetObject {
 s32 is_map_state_in_special_range(void);
 
 struct ObjectNodeHeader;
-void * create_item_menu_object(struct ObjectNodeHeader **list_head);
+struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_head);
 
 s32 advance_shop_entry_index_107(s32 index);
 s32 count_free_item_slots(void);
@@ -82,8 +83,8 @@ void release_item_menu_display(struct ItemMenuInput *record);
 void reset_five_shop_slots(struct ShopWindow *owner);
 void update_current_shop_page(struct ShopWindow *list);
 
-struct Obj_800B45A0;
-void ease_value_and_remove_node(struct Obj_800B45A0 *obj);
+struct FloatingNumberWidgetBody;
+void ease_value_and_remove_node(struct FloatingNumberWidgetBody *widget);
 void apply_linked_record_defaults(AlternateStorageOwner *record);
 
 struct MotionVector;
@@ -168,7 +169,7 @@ void destroy_monster_status_object(struct ObjectNodeHeader *object);
 void release_storage_item_menu(struct ObjectNodeHeader *object);
 
 /* extern */
-ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, void *entry);
+ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, DungeonItemEntry *entry);
 
 /* extern */
 struct ShopFirstCallbackObject;

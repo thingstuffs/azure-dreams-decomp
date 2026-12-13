@@ -328,7 +328,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     POLY_FT4 *right_colors;
     void *buffer_end;
     void *packet_cursor;
-    void *entry_cursor;
+    u8 **entry_cursor;
     s32 half_index;
     u8 *texture_entry;
     S_800A41D8_7 *texture;
@@ -493,8 +493,8 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     SetDrawMode(packet_cursor, 1, 0, GetTPage(0, 0, 0x140, 0) & 0xFFFF, 0);
                     draw_mode = packet_cursor;
                     packet_cursor += 0xC;
-                    bucket = *(u8 **)entry_cursor;
-                    entry_cursor += 4;
+                    bucket = *entry_cursor;
+                    entry_cursor++;
                     half_index += 1;
                     AddPrim(bucket, draw_mode);
                 } while (half_index < 2);

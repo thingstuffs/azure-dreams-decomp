@@ -68,7 +68,6 @@ void write_back_item_table(ItemMenuInputObject *table) {
     DungeonItemEntry values[64];
     DungeonItemEntry *item;
     s32 i;
-    u8 *page;
 
     if (table->lists[1] != 0) {
         for (i = 0; i < table->count; i++) {
@@ -78,15 +77,14 @@ void write_back_item_table(ItemMenuInputObject *table) {
             }
             values[i] = *item;
         }
-        page = (u8 *)0x80010000;
         for (i = 0; i < table->count; i++) {
             if (table->lists[1][i] == 0) {
                 break;
             }
-            ((DungeonItemEntry *)(page + 0x1F80))[i] = values[i];
+            GAME_STATE->storage_items[i] = values[i];
         }
         for (; i < table->count; i++) {
-            ((s32 *)0x80011F80)[i] = 0;
+            *(s32 *)&GAME_STATE->storage_items[i] = 0;
         }
         flag_object_for_removal(table->lists[1]);
     }

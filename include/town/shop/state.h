@@ -13,7 +13,8 @@ struct PanelRectangleCommands;
 /* set_monster_status_panel_height.c */
 void set_monster_status_panel_height(struct PanelRectangleCommands *panel, s32 height);
 
-s32 set_item_menu_flag_and_return_one(void *state, void *unused_config);
+struct DungeonItemEntry;
+s32 set_item_menu_flag_and_return_one(u8 *entry_ids, struct DungeonItemEntry *unused_entry);
 
 s32 test_indexed_flag(s32 flag_index);
 
@@ -22,7 +23,6 @@ struct ShopWindow;
 void update_shop_page_edge_flags(struct ShopWindow *window);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct DungeonItemEntry;
 s32 count_equipped_entries(struct DungeonItemEntry *entries);
 struct StorageMenuObject;
 s32 initialize_storage_window_resources(struct StorageMenuObject *menu, s32 input);

@@ -16,7 +16,7 @@ void clear_selected_entry_at_bottom_center(void)
 {
     s32 entry_index = 0x20;
     u8 *selection_state = town_map_selection_state;
-    u8 *shared_state = ((u8 *)&runtime_dispatch_state);
+    RuntimeDispatchState *shared_state = &runtime_dispatch_state;
     TownBuildingSlotRectangle *entries = town_building_slot_rectangles;
     TownBuildingSlotRectangle *entry;
     TownBuildingSlotRectangle *fallback_entries;
@@ -25,7 +25,7 @@ void clear_selected_entry_at_bottom_center(void)
         entry = entries + entry_index;
         if (GAME_STATE->building_slots[entry_index][0] == selection_state[6]) {
             request_scene_state_with_parameters(0xB, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20, 0,
-                (*((u16 *) (&shared_state[0x16]))) ^ 1);
+                shared_state->flags16 ^ 1);
             selection_state[6] = 0;
             return;
         }

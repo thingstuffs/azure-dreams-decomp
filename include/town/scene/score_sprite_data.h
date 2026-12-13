@@ -5,6 +5,21 @@
 #include "shared/minigame_body.h"
 #include "shared/object_node.h"
 
+/* Ten timed steps for each area. Each panel uses the launch data of its column. */
+typedef struct ScoreColumnMotion {
+    u32 velocity_x;
+    u32 accel_x;
+    u16 timer;
+} ScoreColumnMotion;
+
+typedef struct ScoreTimingStep {
+    u16 delay;
+    u16 pad_02;
+    ScoreColumnMotion columns[3];
+} ScoreTimingStep;
+
+extern ScoreTimingStep town_display_timing_table[][10];
+
 /* The panel stores its address in the rising sprite's initial body. The sprite
  * copies that address to both children, which set the panel flag while shrinking. */
 typedef struct RisingScorePanel {

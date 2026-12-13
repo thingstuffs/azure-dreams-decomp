@@ -40,7 +40,7 @@ s32 check_all_flags_set(s16 *flag_ids) {
     s16 *flag_id = flag_ids;
 
     while (*flag_id != 0) {
-        if (test_object_bitmap_bit(*(u16 *)flag_id) == 0) {
+        if (test_object_bitmap_bit(*flag_id) == 0) {
             break;
         }
         flag_id++;

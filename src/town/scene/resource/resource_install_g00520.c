@@ -43,7 +43,6 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     u32 *allocation;
     ResourceCacheEntry *entry;
     ResourceCacheEntry *entry_base;
-    s32 entry_offset;
     ResourceCacheEntry *table;
 
     index = start_index;
@@ -59,8 +58,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
         reset_resource_entry(index);
     } else if (available < alloc_size) {
         entry_base = resource_cache_records;
-        entry_offset = index * sizeof(ResourceCacheEntry);
-        entry = (ResourceCacheEntry *)(entry_offset + (u8 *)entry_base);
+        entry = &entry_base[index];
         available += entry->size;
         reset_resource_entry(index);
         while (available < alloc_size) {

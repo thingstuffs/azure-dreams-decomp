@@ -6,9 +6,6 @@
 
 typedef s32 (*TownCallback)(void *, void *, s32);
 
-struct MaskedSceneRecord;
-extern struct MaskedSceneRecord *find_masked_record_and_initialize(void *, void *);
-
 /* Builds the object-set table and grouped object-select lists, then reports their counts and the CD-header count. */
 void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
 {
