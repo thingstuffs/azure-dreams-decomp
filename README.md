@@ -25,14 +25,19 @@ Snapshot at `a2a6b38c13`, from [generated status](STATUS.md), the
 | Compressed menu program | **431** functions built from C and compared with the disc's compressed streams; **2,104** bytes (text 1,964, alignment 128, data 12; no code) are still imported from your disc |
 | Readability levels, by registered bytes | **L3 87.8%, L4 12.5%, L5 12.1%**; **zero pin sites** |
 | Source census | **5,953 C files + 2 local headers**, **8,555 function definitions**; **8,533 (99.7%)** have names other than address placeholders |
-| Disc census, 50,952,192 bytes | **7,973,717** with C, **42,579,669** in checked classes, **84,560** in declared classes, **314,246** unclassed |
+| Disc census, 50,952,192 bytes | **7,973,717** with C, **42,696,530** in checked classes, including **84,037** in bounded reads with opaque contents, **84,560** in declared classes, **197,385** unclassed |
 | Ownership report (report only, no gate) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
 
 These measurements have different denominators. The overlay C figure covers
 classified or estimated code bytes; the disc census covers all 50,952,192 bytes
-it reads from the disc and assigns each to one class. "Checked" means a class's
-extent agrees with a table, loader rule or hash read from the disc; it does not
-mean decompiled, and the unclassed bytes are not yet explained. The ownership
+it reads from the disc and assigns each to one class. A checked class has
+evidence such as a table, loader rule or hash. The
+[opaque subtotal](docs/evidence/physical_coverage.md#record-and-payload-checks)
+counts bounded reads after removing earlier owners. It includes the directly
+addressed scripts and variable card strings. Their contents still need
+explanation or reconstruction. Other transfers may also contain opaque
+data. Unclassed bytes remain open even
+when a layout is recognizable. The ownership
 report sorts code bytes into compiled C, recorded lines or unknown; it shows
 the records agree with the tree and the disc, not that the list is final. The
 source census counts physical spellings, including helpers and conditional

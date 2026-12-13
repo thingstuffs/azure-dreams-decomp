@@ -1,11 +1,12 @@
 # Physical byte coverage
 
 The full `make check` compares the [summary table](physical_coverage.tsv)
-against the census. To regenerate it, pass the linked executable and its GNU
-linker map from the same build.
+against the census. The census tool's `--check` also verifies the record
+and payload section below and the README census row.
+To regenerate them, pass the linked executable and its GNU linker map from the same build.
 
 ```sh
-python3 tools/physical_census.py \
+python3 tools/physical_census.py --write-docs \
   --slus-map build_slus/build/slus_006.14.map \
   --slus-image build_slus/build/slus_006.14
 ```
@@ -153,9 +154,11 @@ code reads that sector.
 names (`image_list_source`), with the extent its command gives: a raw image
 is width times height halfwords and its rectangle lies inside video memory;
 palette rows are 32 bytes per row at an even source, with a valid palette
-slot. Command 6 uses that same geometry with caching disabled. Its source
-counts when the flags enable the upload in `upload_vram_row_and_cache`. The
-source lies after the list and the extent lies inside the file. The class
+slot. Width bit 0 disables the upload in `upload_vram_row_and_cache`.
+When set, commands 2 and 6 contribute no source bytes. Command 7 still
+modifies every color except the first, and command 8 modifies every color
+except the first in each row. Only the modified colors count in that case.
+The source follows the list and the extent lies inside the file. The class
 takes 382,010 bytes that no earlier class owns
 (Dungeon 301,562, Town 80,448); it comes after the compressed streams, so an
 encoded image or a stream inside an extent keeps its own class. The extent
@@ -295,8 +298,8 @@ before or after the target on the disc.
 
 The census refuses a source that spans owners of different kinds or has a
 declared owner. A repeated block explains none of its first instance's
-content. First instances stay unclassed, and `--check` prints their size
-(24,884 bytes) under `NOTE first_instances`. "First" refers only to the
+content. Later checks can classify a source independently. The census prints
+the remaining size under `NOTE first_instances`. "First" refers only to the
 fixed order used here. It makes no claim about which copy was written first.
 
 By target and source container, the records cover Town equal to Town
@@ -306,8 +309,9 @@ equal to Dungeon 9,434, MAIN equal to MAIN 276 bytes.
 Of the Dungeon bytes equal to Town, 13,598 lie in Dungeon
 +0x4E000..+0x9C000, with 13,510 equal to Town at the same offsets, as the
 stale Town copy before that block does. In that block the 18 lists and their
-raw images and palette rows hold 286,858 bytes; 706 bytes stay unclassed. A class that later claims a target byte
-takes priority over the copy record.
+raw images and palette rows hold 286,858 bytes. At the copy step, 706
+bytes still lack an owner. The subsequent checks use only the gaps left
+by these records.
 
 `--write-copies` derives the manifest from the classes as they stand before
 copies. Run it after `--write-fill` and after any change to the stream list.
@@ -329,11 +333,707 @@ copies. Run it after `--write-fill` and after any change to the stream list.
    existing copy source and target. The earliest equal gap is the
    source for each later gap. The normal copy check verifies equality
    and the source digest. This covers 440 gaps (8,894 bytes). The
-   39 first instances (802 bytes) remain unclassed.
+   39 first instances (802 bytes) have no owner at this step.
 
 Regenerate the manifests after a change to ownership, in this order:
-`--write-fill`, `--write-streams`, `--write-copies`, the summary table,
-then `--write-readme`.
+`--write-fill`, `--write-streams`, `--write-copies`, then `--write-docs`.
+
+<!-- physical-census:begin -->
+## Record and payload checks
+
+The census preserves earlier ownership, including complete copy records. Checked counts
+include only bytes assigned to a class. Structural only means the layout passes a test
+but lacks independent support for ownership. These observations are disjoint subsets of
+unclassed bytes. The per-container `structural_only` counts in `--json` describe the
+same subsets. A verified read establishes its bounds and matches the bytes from the
+disc. It does not establish that a particular selection occurs during play.
+
+Of the 197,385 unclassed bytes, 194,410 have structural evidence only.
+
+**Checked reads with opaque contents.** The reads below account for **84,037 bytes**
+within the checked total, after subtracting all earlier owners. The reader bounds the
+transfer. Only the container hash and the byte comparison with the ISO guarantee
+detection of a single-byte change anywhere in an opaque read. Format and layout checks
+can reject some changes while accepting others. The `opaque_reads` counts in `--json`
+cover these records. Other transfer classes can also contain opaque data.
+
+For aligned card strings the read ends at the first terminator, inclusive. A partially
+constrained string counts as opaque in full. Alignment after the terminator provides
+structural evidence only.
+
+**Dungeon** includes `status_portrait_payload` (31,452), `familiar_spell_module_read`
+(23,786), `game_state_image` (4,555), `monster_factory_slot_read` (786).
+
+**Main** includes `card_header_template` (2), `card_file_parameters` (45),
+`card_dialog_layout` (120), `card_slot_labels` (122).
+
+**Town** includes `palette_upload_list` (9,823), `object_set_cache_payload` (5,671),
+`town_hut_scene_read` (4,353), `home_side_room_read` (286), `room_script_map_change`
+(1,829), `exit_home_cache_read` (279), `relative_script_sector` (928).
+
+**Paired copies.** The paired home, script and scene checks locate corresponding regions
+in separate images. A match alone leaves both unclassed. Only the later site can gain
+copy credit, within identical 32-byte windows containing at least 12 distinct values.
+Every source byte must already have C or checked ownership before copies, or a direct
+optional script read. Rebased addresses, changed markers and inserted fields can
+establish correspondence without proving the original bytes. No pair supplies evidence
+for another pair.
+
+**`image_list_sprite_frames` (7,190 bytes checked, 11,039 structural only).** The
+Dungeon lists with commands 1, 1, 6 and 9 supply two adjacent image rectangles and a
+palette. The frame table and its parts must fit between the list and the first stream or
+start immediately after the palette. Three groups of timed frames must end in links to
+their own first records. Each kind-2 reference must land on a chain start, as determined
+independently by the end flags in the 12-byte parts. The check bounds every texture
+rectangle and palette index to the uploads. See
+`src/engine/texture/offset_sprite_part_chains.c:26-57` and
+`src/dungeon/effect/dispatch.c:1044-1075,1195-1200,1243-1245`. Within referenced chains
+count the command and page, plus palette and rectangle bytes only where the other fields
+leave a single value. The flip bit leaves the flag byte variable. Both signed
+coordinates are free. Timed records allow several durations and group ends allow two
+kinds, so omit the respective low bytes. Count back-links and only the bytes of a frame
+offset that cannot change to select another valid chain while retaining a reference to
+the first one. All other record bytes, including unreferenced chains, supply structural
+evidence only. The command 9 loop itself changes only the first pointer. With frame
+targets held fixed, `--check` shuffles whole parts 512 times per table and refuses any
+surviving layout.
+
+**`displaced_sprite_bundle` (0 bytes checked, 62,247 structural only).** Dungeon species
+48 fails the normal metadata pointer check. Its second index repeats alternate group
+positions as frame numbers and byte offsets. At a unique group boundary the remaining
+frame links, part count and reverse texture offsets agree on a single displacement. The
+check follows the offset lists
+(`src/engine/graphics/upload_entry_textures_wide.c:14-19`) and parses nibble packets
+(`src/engine/resource/decode_or_copy_resource_pixels.c:27-163`) to each next offset. The
+same displacement splits the four-block page across transfers. Each distinct rectangle
+has color, none overlap and all pixels outside them are zero. `--check` rejects all 512
+byte shifts of the page. The word after the second index is omitted. The two descriptor
+formulas in `src/engine/graphics/` (`build_sprite_metadata_read_descriptor.c:17-24` and
+`build_sprite_image_read_descriptor.c:15-21`) give separate 26- and 17-sector reads.
+Both are compared with the disc. The proposed split is structural evidence only. The
+actual 26-sector metadata read contains pointers outside its bounds. The relocator
+(`src/engine/texture/relocate_sprite_metadata_pointers.c:15-31`) applies no such
+correction.
+
+**`familiar_spell_module_read` (23,786 bytes checked).** For each usable ball below
+subtype 16 the three elements select three abilities
+(`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability
+from the resident stat table (`src/engine/entity/init_monster_from_stats.c:21-45`). Its
+action handler uses the first slot for both normal and coordinated casting
+(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144`). The census
+checks the normal and equipped alternate mappings, the 12-sector extent and the entry
+word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,199-247`. The
+entry must point at compiled C. Where the first unit owns the entry and switch tables,
+its registered body offset must agree and every case must point into compiled text in
+the bank. This checks additional transfer extents. It leaves individual payload field
+meanings open.
+
+**`game_state_image` (5,055 bytes checked including 4,555 opaque, 19,957 structural
+only).** Only the four Dungeon presets at LBA 0x399D + 12 times the index have a reader
+for the whole body through +0x5C83 (`src/dungeon/level/setup.c:203-212`). Town images
+have no such reader. Count fixed header words, active inventory pointers, the carry
+index permutation and consecutive indices, the map rectangle and the ordered item keys
+that continue across two headerless tables. Stop at the first null pointer or vacant
+storage slot. Leave empty space, species matches, masked flag bytes, names, matching
+inventory and snapshot prefixes, and the four-byte repetitions at the ends of 84-byte
+snapshots as structural observations. The separately checked carry indices start at
++0x2234 and refer to a layout with 136-byte records. The title, nonempty icons, log
+bounds and text index help identify the layout. Counted actions follow the coalescing
+rule in `src/dungeon/item/append_packed_action_record.c:35-65`, but the rule cannot
+recover their counts or tags. Leave these observations unclassed without separate
+evidence. No checksum validity or Town disc read is inferred. `--check` rejects 512
+snapshot shuffles per image. Both Town state checks pair consecutive images at 12-sector
+stride, using the preceding image for an odd final member. The comparison requires 95%
+agreement, at least as many nonzero matches as differences and 32 distinct shared
+nonzero values. `--check` rejects rotations of the second body by 1 to 512 bytes.
+Neighbor agreement alone is structural only.
+
+**`palette_upload_list` (9,823 bytes checked).** Standalone Town palette lists use
+16-byte command 6 entries ending in a zero command. Each entry uploads 16 blocks of 16
+colors to a distinct aligned slot. The source offsets may be out of order and one strip
+can supply multiple destinations. The distinct 512-byte strips must fill the area
+immediately after the terminator without holes or overlap. Flag 2 skips caching and
+leaves the upload enabled (`src/engine/graphics/run_image_load_commands.c:47-54,83-90`,
+`src/engine/graphics/upload_vram_row_and_cache.c:17-30`).
+
+**`reproduced_compressed_stream` (0 bytes checked, 15,277 structural only).** An earlier
+parse can hide a second stream by taking a few bytes at its boundary. The census tries
+Town sector starts and the aligned space between two checked streams when the first word
+overlaps unclassified bytes. It requires the ordinary scan floor and token tests, an
+exact terminator and byte-for-byte reproduction by the greedy encoder from
+`tools/decoded/lz.py`. The manifest and its non-overlap rule are unchanged. These round
+trips lack an independent digest of the decoded output. They locate possible streams
+without establishing ownership. Alignment bytes are omitted.
+
+**`relinked_scene_script` (0 bytes checked, 23,246 structural only).** The table passed
+in `src/town/scene/flgtst.c:36-48` bounds a set of Town draft scenes. For scripts
+beginning with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`),
+the check seeks a unique separate sector with the same target pair linked at zero. Every
+32-bit address on page 0x8070, including unaligned words, must point inside the image
+and equal the corresponding offset after rebasing. At least eight different targets are
+required. Through the last such word, at least 97% of bytes must agree after rebasing
+and a marker substitution (0xF9 to 5 with the same index below 64). These matches locate
+corresponding fields. The remaining edits and suffix are excluded. `--check` shifts each
+counterpart by 1 to 512 bytes after the initial jumps and rejects any surviving pair.
+This proves correspondence between builds. Execution remains open.
+
+**`draft_symbol_table` (6,042 bytes checked, 482 structural only).** Two sector-aligned
+Town symbol tables have 678 and 2,909 entries. A 32-byte identifier precedes its
+little-endian value. Names must be unique ASCII identifiers with a null terminator and
+only zero padding. Values fit in 16 bits or equal the all-ones word. At least the first
+64 values must be consecutive. At least three quarters of all adjacent pairs must
+increment by one. An empty name and an all-ones word end each table. `--check` shuffles
+the values 512 times per table while keeping the names fixed. Count only zero padding,
+the terminal record and values predicted by consecutive values on both sides. Identifier
+spellings and other values have structural evidence only. The earlier ID check retains
+its fields.
+
+**`town_state_template` (4,800 bytes checked, 30,919 structural only).** The headerless
+Town templates have an empty action log and scale 0x5000. The check requires adjacent
+12-sector images, two terminated double-byte names, a bijection between the item
+pointers and active inventory, no creature records, matching floor words 84 bytes apart
+and the map rectangle. Every occupied building ID must be unique. Each of 34 pairs at
++0x33A4 must be an initial pair from the Town slot table
+(`src/town/map/load_building_slot_states.c:15-19`), a reciprocal upgrade or a
+dimension-compatible replacement on an eligible plot
+(`src/town/map/check_build_building_land.c:41-70,77-101`). The pending ID can become the
+current one (`src/town/map/apply_building_pending_updates.c:21-26`). `--check` shuffles
+the 34 pairs 512 times per image. The word at +0x22C predicts both pairs of empty
+indices inside the cleared carry area. Both Town layouts compare the 80 bytes starting
+at +0x2D0C and +0x2D60, the preceding words separately and the last two bytes of each of
+17 speaker records (`src/engine/script/vm/vm_op_set_entry_byte_pair.c:13-19`). With no
+pending palette update, require equal palette pairs. With one, require its ID followed
+by the previous ID (`src/town/map/build_land_building.c:10-37`,
+`src/town/map/apply_building_pending_updates.c:28-34`). A building byte counts only if
+the slot tables and all the other slot bytes determine it uniquely. Also count active
+pointers and fixed viewport fields. The name padding, vacant slots, cleared areas,
+indicators, sentinels and all internal repetitions are structural only. Neither an
+internal mirror nor an equal neighbor proves a byte.
+
+**`paired_home_layout` (0 bytes checked, 9,639 structural only).** The descriptor blocks
+in the Town engine and Square agree on two adjacent home images after the primary entry.
+In each, four object sets encode the rank, the initializer binds the third table and all
+referenced first choices lead to terminated spawn lists. Both direct lists agree on all
+three doors. Their placement is checked against the corresponding home variant, allowing
+horizontal changes in whole tiles. The hut and side maps have a common sector
+displacement. The four cache headers have a separate, unique common displacement that
+fits consecutive sectors, IDs, lengths and trailers. Compare normalized bytes at both
+sites. The stored sector addresses do not identify current cache reads. Each pair must
+match at 99% of offsets after accounting for the verified fields. Differing bytes
+outside those fields are excluded. Rotating the second member by 1 to 512 bytes gave 0
+matches in 1,536 trials over the three pairs.
+
+**`home_side_room_read` (286 bytes checked).** The home event handler selects either of
+two tables through service 0x2D4
+(`src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`). It calls
+`src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both tables
+agree on a direct spawn list for each rank. Each has a single variant-0 interior door
+with a constant true bitmap entry. `src/town/map/door.c:231-269` passes its map record
+directly to the same scene loader as the hut. Check all three transfers, plus the short
+cache at rank 1 through the object-set reader. Two empty choice lists provide no such
+cache evidence.
+
+**`relative_script_sector` (1,394 bytes checked including 928 opaque, 231 structural
+only).** The optional selectors in `src/slus/code2.c:264-269,309-315` and
+`src/engine/entity/is_frame_packet_arena_overflowed.c:65-70` each name one sector
+through a CD descriptor. Require an identical sector elsewhere, a numeric tag, at least
+two entries, 128 script instructions or glyphs, four distinct direct destinations and an
+inline choice. Check all relative offsets and walk every instruction after the tag
+through the last operand, excluding sector padding. Independent entries cannot reach
+back into an earlier entry. A joint graph rejects conflicting operand and instruction
+boundaries. Rotating both copies together with the tag and padding fixed gave 0 matches
+over all 2,675 nonzero shifts of the two programs. Only the two descriptor targets have
+independent reads. Their contents remain opaque. Only those reads enter the opaque
+subtotal. The other instances need a supported earlier source under the paired copy
+rule.
+
+**`directory_remainders` (21 bytes checked, 3 structural only).** Every row after the
+first follows a reserved area and a three-byte remainder. Require eight distinct
+remainders. Exactly one earlier sector of that image reproduces all 24 bytes at the same
+offsets. Count only whole remainders with independently verified sources. The source
+inside a parsed choice has structural evidence only. None of 512 shifts reproduced the
+set.
+
+**`draft_jump_directory` (0 bytes checked, 140 structural only).** Find one sector of
+nine word-aligned rows with 26 distinct direct jumps. Reconcile the ordered groups
+against the preceding image. Require all dispatch initializers, the two unindexed setups
+and checked program, table or direct jump boundaries. Include a prefix of eight
+consecutive flag clears before one initializer and the stop before another. None of 512
+shifts of all destinations passed.
+
+**`unindexed_draft_messages` (0 bytes checked, 626 structural only).** Identify two
+standalone copies of the flag setup in a checked dispatch image. Each writes to the word
+immediately after its stop. Check the intervening and adjacent messages, including every
+inline choice address, with independent bounds from the dispatch and the two variables.
+Preserve already checked text with single-byte digits, and omit inter-entry residue.
+None of 3,072 shuffled groups passed.
+
+**`post_table_programs` (0 bytes checked, 106 structural only).** Parse the space
+between four checked dispatch tables and their variables as consecutive direct jumps
+with optional terminators. All nine distinct word-aligned targets must decode together,
+separately cover complete contiguous programs, and avoid each other and the jump
+records. Include zero alignment after a variable when a target immediately follows. None
+of 512 word shifts of the destinations passed.
+
+**`draft_menu_fragments` (0 bytes checked, 353 structural only).** Two more tables share
+an initializer and index variable with the checked handlers. Both have one unfinished
+menu. Require two option markers matching a complete sibling, a full fit between
+adjacent entries and intact surrounding programs. One fragment has both addresses and
+both clear/stop arms without a choice opcode. The other has a two-choice header with
+just one address leading to its response. These are stored structures, excluded from
+normal script dispatch. None of 1,024 shifted tables passed.
+
+**`bounded_draft_messages` (0 bytes checked, 267 structural only).** Use the accepted
+handler groups to bound intervening entries. Fit whole messages, choice targets and zero
+word alignment exactly between checked spans. Require at least 24 glyphs, a marker or
+menu and an end instruction. Permit a nonstandard glyph only if repeated in the checked
+handlers of that image. None of 5,632 shuffled bodies passed. Separately derive short
+zero gaps between a terminal instruction or the end of a dispatch variable and the next
+aligned entry.
+
+**`early_scene_helpers` (0 bytes checked, 196 structural only).** The fourth counterpart
+ends at two adjacent subroutines of the checked seven-way dispatch. Compare both
+subroutines with the third page. Resolve both calls by ordinal, match six full handlers
+and require the remaining handler to end at an instruction boundary of a longer version.
+The extra initial message has the same marker, a complete graph and a terminator
+touching the next entry. Follow the post-table jump back to the fourth counterpart. None
+of 512 body rotations passed.
+
+**`early_scene_pages` (0 bytes checked, 93 structural only).** Locate the unique four
+consecutive sector IDs before the drafts. A choice arm following each inline table gives
+the same link address five times in three pages. Compare pages one, two and four with
+the first entry and two direct jump targets of a single relative image. Require each
+full instruction graph, normalized address, glyph and marker to agree. Leave the gap
+between separate entries out. None of 2,560 shifted entry addresses passed. This
+identifies stored versions only.
+
+**`stored_choice_program` (0 bytes checked, 28 structural only).** In one room selected
+by a checked map change, follow `src/town/scene/hooks/init_keima2_scene.c:4-6`, the
+object-set table and `src/town/scene/dispatch_first.c:7-9` to a second sector and
+position key 21. Both addresses, the cache key and the length must fit the two adjacent
+choice arms and their terminators. None of 443 body rotations passed. The spawn list
+contains only a terminator.
+`src/town/scene/object/build_object_set_and_select_lists.c:89-95` skips installation for
+that count. This checks stored structure.
+
+**`scene_reporter_copy` (36 bytes checked).** Resolve the six diagnostic strings used
+under `src/town/devkit/` in `dev_report_kind_mode_sno_alt.c:12-21` and
+`redraw_devkit_list_and_rekey_rows.c:16-18`. Match the argument types, label boundaries
+and zero alignment, then require the entire block to equal an independently verified
+asset immediately preceding a second reporter of the same size.
+
+**`paired_fixed_scenes` (0 bytes checked, 480 structural only).** Two pairs of Town list
+loaders locate their rows using the same offsets in the compiled code. See
+`src/town/devkit/` `redraw_busy_entry_list.c:21-41` and
+`redraw_devkit_list_and_rekey_rows.c:20-38`, plus `src/town/scene/`
+`setup_data_resolve_record_indices.c:29-46` and `load_fixed_record_list.c:30-49`.
+Require identical nonpointer fields and compare the resolved callbacks, flag pairs, list
+pointers, numbered keys and every program after relocation. The long layout leaves one
+differing halfword outside the proof. Zero of 1,024 code rotations and zero of 1,024
+metadata shuffles passed.
+
+**`devkit_local_programs` (0 bytes checked, 18 structural only).** Between the devkit
+jump records and the second initializer, decode the adjacent programs as one graph.
+Derive their displacement from the first flag row in each compilation. Require exact
+agreement after relocating every local target and the final zero word referenced by the
+table load. Check the zero alignment between programs only in the linked copy. None of
+512 shifts of the other image matched.
+
+**`numbered_scene_programs` (20 bytes checked, 713 structural only).** The file
+descriptors pack a one-sector transfer to the word before the numbered names. Its
+initial value is the sector length of the enclosing image. Require consecutive IDs on
+the following eleven pages. Two have no body. Match the parallel 32-byte rows by flag
+links. Each nonempty page has one unique counterpart at a corresponding address. Decode
+both instruction graphs, including every choice, and compare their full bodies after
+relocation and marker normalization. None of 4,608 shifted addresses matched. The
+agreement does not establish which files actually load.
+
+**`paired_scene_rows` (0 bytes checked, 570 structural only).** The devkit row tables
+have a second compilation at a sector origin determined from the repeated list pointers.
+Require four complete lists with identical nonpointer fields and a bijection between the
+twelve distinct targets. Trace nine jumps to consecutive native call records, a default
+message and a loop. Every call in both images must point to a registered function.
+Compare the leading record and reconcile the duplicated start routine and entry pointer.
+No permutation among 512 shuffled lists of whole records matched. This checks layout
+beyond the fields consumed by the list initializer.
+
+**`indexed_scene_files` (100 bytes checked).** Under `src/town/devkit/`,
+`shop_run_open_sequence.c:17-23` passes the same selection to
+`load_scene_data_block.c:28-34` and `invoke_indexed_runtime_operation.c:6-15`. Check
+both calls, use the parallel populated row pointers to bound the selector bytes and
+verify all 11 eight-byte entries. Each has the same packed destination just before the
+file names and points to a different reverse-ordered path ending in its own decimal
+index. Zero of 512 record permutations matched. This includes entries that the selector
+omits.
+
+**`eight_jump_scene` (0 bytes checked, 322 structural only).** Rebuild the scene behind
+the assembler fragment from a linked draft. Follow eight jumps, a three-address switch
+and both stores to its local data. The linked build adds two menus with identical
+normalized bodies. Remove these, insert the source prefix, move every pointer and
+reconcile all instruction boundaries. Compare all rebuilt bytes except for the seven
+nonzero alignment gaps in the second image. No rotation by one to 512 bytes before
+initialization passed with all entry jumps fixed.
+
+**`assembly_source_prefix` (0 bytes checked, 256 structural only).** A sector starts
+with assembler directives cut at a power of two immediately before eight distinct
+in-bounds jump addresses. Check the data section, two numbered includes, one export,
+three imports, the matching label and the low and high byte expressions for its flag.
+The source ends at a partial directive. Zero of 512 operand-letter shuffles passed.
+
+**`six_jump_scene` (0 bytes checked, 480 structural only).** Trace six word-targeted
+jumps in linked and relative images. One more flag clear moves the destination of a
+store, the following word and the later entries. Check every branch, the zero word and
+alignment. Require identical normalized programs on both sides of the initializer,
+including an extra entry before it. The final two-way menus end at self-addressed calls
+in one version and a table reference to the next byte in the other. Zero of 1,024
+rotations after the header fit.
+
+**`paired_flag_scenes` (0 bytes checked, 2,933 structural only).** Align the end of the
+paired menus to the next word. Match the following selector to a second build whose
+relative case address gives an independent sector origin. Decode the adjacent programs
+with no overlapping operands and at least twelve inline menus in each. Replace addresses
+with displacements and compare the four opening entries, a block bounded by two flag
+targets, the final two entries and the position and context of the one nonstandard
+glyph. Omit two bytes between entries in the second build. None of 512 shifts after its
+initial marker matched.
+
+**`draft_menu_pair` (0 bytes checked, 215 structural only).** The first call in a Town
+draft targets an array of eight six-byte self-addressed placeholders. Derive the second
+entry from the first menu and follow both three-way choices, including the second loop.
+All branches must land on instructions, all stubs must be called and the combined graph
+must be contiguous. Zero of 512 shuffles preserving the first call and pool fit.
+
+**`numbered_draft_scenarios` (0 bytes checked, 928 structural only).** A linked Town
+draft starts with eight self-addressed call and return pairs. Decode the opening and
+five continuations together, using the older two-byte marker checked in the relinked
+pairs. Follow consecutive flag tests into numbered records that supply the continuation
+addresses. Each continuation sets the matching flag, calls its own placeholder and
+parks. The graph and tables must cover every byte from the opening stub to the last
+park. No rotation by one to 512 bytes of the five bodies validated. These stubs and the
+extra register in the records are evidence of draft layout only.
+
+**`ability_label_ending` (2 bytes checked).** Resolve 19 labels and their separator from
+the compiled addresses in
+`src/dungeon/actor/state/build_status_effect_name_list.c:16-144`. Validate the direct
+double-byte form read by `src/dungeon/item/message/expand_text_control_codes.c:14-48`.
+Every terminator rounds up to the next label. The final one aligns to the start of the
+following compiled text. Count that last terminator and its zero alignment.
+
+**`sequence_alignment` (3 bytes checked).** Two directory offsets relative to byte 16
+resolve to verified sequences. Check the event grammar including variable-length deltas,
+repeated status and channel programs. All 3,513 note starts have matched stops. The
+first end marker reaches the second sequence exactly. Rebuild the zero bytes needed to
+round the second end up to a word. With headers held fixed, none of 1,024 rotations of
+the event bytes parsed.
+
+**`relinked_dispatch_words` (16 bytes checked).** Find seven equal compiled text extents
+spaced twelve sectors apart and require each initial pointer to name its first function.
+After the code, take arrays with at least ten distinct local destinations, keeping
+interior nulls. Require six complete verified assets and reproduce every word in the
+seventh by relocation. All nonzero entries must match registered functions in all seven
+images. No resource selection is inferred.
+
+**`single_image_directory` (50 bytes checked).** Ten consecutive Dungeon records each
+have a count of one and a single 16-byte relative offset. Follow the offset and require
+the 672-, 5,760- or 8,192-byte image to recompress exactly under one of the two
+encoders. Rounding each end up to a sector reaches the next record. Require at least
+four records and a zero eight-byte prefix in all but at most one. Leave the exceptional
+prefix unclaimed. No shifted page reproduced in 5,120 trials.
+
+**`empty_floor_spawn_record` (65 bytes checked).** Step back one sector from the 39
+checked floor reads. The two 32-byte tables and track byte follow
+`src/dungeon/level/generate.c:1172-1183`. All sixteen species are zero with level one. A
+zero species stops the spawn in
+`src/dungeon/item/spawn_floor_monster_from_table.c:82-98`. Reproduce the other 33 bytes
+from floor one, check the shared species pool on floors one through five and require
+generated fill immediately afterward. None of 512 shuffles of the first table preserved
+all slot pairs. This does not claim selection of floor zero.
+
+**`linked_card_entry` (4 bytes checked).** Rebuild the first word of the developer card
+image from its link address and compiled placements. Three consecutive adapters call the
+same initializer and screen constructor, differing only in the argument in the second
+call’s delay slot. Check selectors one, two and zero in that order and all three
+symbols. The first word exactly equals the relocated address of the first adapter. This
+does not establish a caller.
+
+**`card_background_packets` (40 bytes checked).** Under `src/frontend/card/` check the
+three word loads for each record in `card_background_init_prims.c:11-18`,
+`card_background_init_overlay_prims.c:10-18` and
+`card_background_init_selected_prims.c:14-22`. The triples are consecutive. Each has a
+zero middle word and a 24-bit third word. The last two triples agree exactly. Check all
+four tag bytes indexed by `card_background_build_border_packets.c:15-27`.
+
+**`card_panel_indices` (65 bytes checked).** Seven compiled wrappers set the same call
+target, a linked panel list and a different immediate argument for each panel size.
+Check the common instructions and resolve the list and limit in each wrapper. Each list
+is a permutation starting at zero or one. Its final entry is its maximum and equals that
+argument. No common shift of one to 512 bytes preserves all seven relationships. Exclude
+the bytes between each list and the following word boundary. The external callee is not
+required for this structure check.
+
+**`card_slot_labels` (132 bytes checked including 122 opaque, 42 structural only).**
+Check the four command labels, two slot titles and selected and optional labels read
+under `src/frontend/card/` by `card_dev_bind_row_labels.c:13-19`,
+`card_dev_layout_title_entries.c:13-15`, `card_dev_layout_selected_slot_entries.c:23-24`
+and `card_dev_layout_option_entries.c:17-18`. For
+`card_build_selected_slot_details.c:44-64,83-88,108-115` and
+`build_memory_task_text.c:25-40`, check the 42-, three- and five-byte copies, glyph
+boundaries, controls and numeric fields. Only the first of the two prefix pointers is
+used there. The second fills the interval up to the icon table and addresses the
+adjacent string with the same final glyph. Exclude that unused string. The empty title
+and space separator are fixed. Count the remaining strings as opaque reads, including
+the fixed-length copies. None of 512 shuffles of the detail and prefix group parsed.
+
+**`card_dialog_layout` (208 bytes checked including 120 opaque, 18 structural only).**
+The compiled functions in `src/frontend/card/` address all four layout fields. See
+`message/card_boot_build_four_layout_command_groups.c:33-48,58-78`,
+`message/card_boot_position_four_display_items.c:15-33`, `layout_last_row_item.c:12-17`
+and `init_menu_object.c:15-19`. The two table lengths agree on 20 rows. Check ordered
+command IDs, the copied quad template and all 80 text pointers. The longest line exactly
+fills each width. Unused entries point to empty text. The last active lines of the three
+choice dialogs have the same two words under `find_text_word_bounds.c:18-48`. None of
+512 permutations of the pointers fit all the layouts. The strings, variable row heights,
+initial choices and copied quad dimensions are opaque reads.
+
+**`card_file_parameters` (70 bytes checked including 45 opaque, 18 structural only).**
+Under `src/frontend/card/`, `card_dev_build_slot_path.c:11-17` and
+`service/count_dev_card_entries_matching_search_path.c:16-22` select the same two device
+paths. Check the wildcard, prefix and five numbered suffixes plus temporary slot 5
+(`card_dev_write_save_via_temporary_path.c:12-17`). Match format arguments in
+`service/card_dev_run_selected_operation.c:19-32`, `card_dev_print_status.c:10-13` and
+`card_dev_store_save_xor_checksum.c:21-24`. Require zero alignment up to the next
+independently addressed string. Only the wildcard and numbered suffixes have exact
+string values. Device paths, the prefix, the counter label, the temporary suffix and
+diagnostic formats are opaque reads.
+
+**`ordered_palette_ramp` (0 bytes checked, 64 structural only).** At 32-byte boundaries
+require a transparent entry and fifteen distinct RGB555 shades. Each channel must
+descend from at least 24 to at most four, in steps of at most six. Require a peak of 31
+and channels within five of each other at each index. Five rows qualify, including three
+in an independently read sprite resource. None of 2,560 shuffles passed with
+transparency, brightest and darkest entries held fixed.
+
+**`paired_card_cursors` (112 bytes checked).**
+`src/frontend/card/card_dev_update_slot_pair_rows.c:20-41` loads two row mappings,
+brightness values and frame pointers. Check both permutations, the two levels and the
+stationary and animated lists. Each closes at its own start by the tag rules in
+`src/engine/graphics/advance_timed_tagged_stream.c:20-42`. The eight moving frames
+follow two identical timing cycles and point to consecutive centered parts sharing one
+palette and disjoint texture rectangles. The stationary cursor uses the first part. Both
+slots start selected but disabled (`src/frontend/card/card_dev_init_slot_rows.c:10-13`,
+`src/frontend/card/card_boot_update_slot_outputs.c:14-28`). None of 512 shuffles of the
+eight rows kept that order.
+
+**`card_header_template` (269 bytes checked including 2 opaque).**
+`src/frontend/card/load/init_save_header_buffer.c:11-21` copies 512 bytes and then
+replaces the title with 39 bytes. Resolve both addresses from the compiled copies and
+check them against their linked symbols. Check the three-block header, title lengths,
+terminators, reserved bytes and palette. The glyphs in the header and replacement title
+are opaque reads. Each of the three frames is a solid square in the corresponding
+primary colour. Exclude the byte after the title terminator.
+
+**`image_page_alignment` (238 bytes checked).** Rebuild the zero to three bytes needed
+to round a compressed page to the next four-byte boundary. Decode the named page to its
+declared size and require the next source to start exactly at that boundary. Any
+intervening unlisted page must expand to 8,192 or 16,384 bytes and recompress exactly.
+Also check internal boundaries in the verified palette pack and in a pair repeated
+before a third reproducible page. Exclude the end of the final page. This proves the
+alignment without assuming a read of the padding by the decoder.
+
+**`linked_spell_sprites` (689 bytes checked, 24 structural only).** Seven spell images
+have a sprite block between the compiled body containing the entry and the regenerated
+fill. Resolve address operands from that text. Check the flags, textured rectangles and
+palette slots of each 12-byte part. Two blocks have local animation loops over eight
+parts, and a third reverses a complete 16-frame resident sequence with its own terminal
+link. Two images install a single part at sprite offset 8, one with a separate byte
+load. Two more have five parts and a zero counter with both halfword loads and stores.
+Exclude parts without a source reference in those blocks. Shuffling each block 512 times
+gave 0 matches in 3,584 trials. These are linked structures. Spell selection remains a
+separate question.
+
+**`same_offset_copy` (1,783 bytes checked).** Some sectors in Town and Dungeon share a
+suffix or an interior range after unrelated data at their starts. Compare the same
+physical offsets across files and require at least 64 consecutive equal bytes in one
+sector, including a 32-byte window with at least twelve distinct values. Require
+independent coverage by C or checked ranges for every source byte before copies. Count
+only the gaps remaining after other checks.
+
+**`reconstructed_tree_stream` (0 bytes checked, 2,149 structural only).** One Dungeon
+page uses a different LZ format. A sector-relative offset of 16 follows a count of one.
+Decode 8,192 bytes from eight flags per group, literals, short references of two to five
+bytes or long references of three to 34 bytes. Require the flagged end marker. Re-encode
+from the output alone using a 1,024-byte ring with 34 bytes of lookahead. A binary
+search tree selects the nearest equal-length match on its search path. Even the final
+reference, chosen using the old ring contents before shortening, must reproduce. All
+2,165 input bytes agree. Rotating the stream by 1 to 512 bytes yielded no complete
+pages. There is no independent digest of the decoded page. The round trip is structural
+evidence only.
+
+**`relinked_factory_data` (2,044 bytes checked).** The seven banks after the normal
+slots for resource 55 repeat their factory headers and compiled text boundaries with a
+common 4,096-byte shift in link address. The data from the end of that text to the
+script terminator agrees after relocating all 45 local addresses, including 15 data
+targets. Exactly two aligned external addresses change identically across the seven
+pairs. One intervening byte varies and stays open. Ten identical zeros then precede the
+independently regenerated fill. Rotating the data before the gap by 1 to 512 bytes gave
+0 matches in 3,584 trials. Resource 56 selects a separate fixed transfer. No normal load
+is inferred for these copies.
+
+**`monster_factory_slot_read` (786 bytes checked).** The normal path in
+`src/dungeon/item/load_monster_resource_data.c:42-76` selects twelve sectors from the
+resource and cache slot and reads the first word as a factory pointer. Exclude both
+fixed-read cases. Require three previously authenticated slots, then check all seven
+disc windows. Each first pointer must reach the start of compiled text or a registered
+function inside it. All seven must agree on the text boundaries, the first 64 bytes at
+the factory entry and all 21 initial words after relocation. Every nonzero word points
+to an aligned instruction in that text, with at least ten distinct targets. Only
+transfer bounds are claimed for the remaining bytes.
+
+**`paired_page_palette` (128 bytes checked, 343 structural only).** Two consecutive
+equal-sized pages each start with 256 colors. A transparent index precedes 127 colors
+with bit 15 set, red at least green and green at least blue. Brightness decreases or
+stays constant at stride four. The unused half exactly reproduces an eight by sixteen
+red and green grid. Only the transparent entry and generated grid count. The warm colors
+have structural evidence only. Each following stream recompresses exactly and yields
+16,384 indices covering at least 127 of the 128 active slots, none in the grid. The rest
+of its last sector is zero. Shuffling the 127 colors with the grid and transparent index
+fixed gave 0 matches in 1,024 trials.
+
+**`copy_of_checked_sector` (1,822 bytes checked).** Compare complete aligned 2,048-byte
+sectors with at least twelve distinct byte values. Every source byte must have C or
+independent checked ownership before the copy step. Same-file sources must precede the
+target. This proves equality across adjacent ownership boundaries, including the short
+gaps between existing copy records. The check makes no claim about which copy the game
+selects.
+
+**`matched_palette_pack` (4,690 bytes checked, 588 structural only).** A sector begins
+with four rotations of a 15-color strip. After 13 palettes of 256 colors, eleven aligned
+streams reproduce exactly by recompression. Each corresponding page in three checked
+image lists agrees in dimensions and at least two thirds of decoded bytes. In every 128
+by 128 page each 16 by 16 tile uses one palette half. Seven palettes reproduce exactly.
+The rest require uniform high bits and agreement by 16-color strips, including the
+rotating colors, ramp endpoints and empty upper halves. Both versions of the replaced
+half-palette have 128 distinct colors with decreasing brightness at stride eight.
+Shuffling each palette 512 times, preserving empty upper halves, gave 0 matches in 6,656
+trials. Count only whole colors equal to the corresponding upload entry. The ordering
+and strip checks cannot recover edited colors.
+
+**`draft_handler_table` (0 bytes checked, 2,219 structural only).** In two zero-based
+drafts each indexed jump table gives the same sector-aligned image base as its
+neighbors. Require the matching store to the selector word, a zero initial value and
+matching variable numbers on both loads and the jump. Both six- and seven-byte load
+forms occur here. The shorter layout is structural only and cannot be assumed to work
+with the seven-byte opcode in `src/engine/script/opcode_54_load_indexed_word.c:7-26`.
+Require at least four complete tables, three distinct selector words, 12 different
+destinations and 80% complete tables per image. Discard each table with a malformed
+target. Recheck the remaining handlers together for conflicting instructions or data.
+Shifting every target by 1 to 512 bytes gave 0 matches in 1,024 trials.
+
+**`moved_script_section` (49 bytes checked, 5,658 structural only).** Some sections of
+the Town drafts moved within the zero-based versions. Index the difference between each
+pointer location and its target modulo the sector size. Require a single displacement of
+both coordinates for at least 12 links to eight distinct targets over 256 or more bytes.
+Every internal reference must agree and at least 97% of the section must reproduce after
+relocation and marker conversion. Omit external pointers, edits and ambiguous
+placements. One section crosses the descriptor boundary. Four consecutive corresponding
+links into the following sector and matching links there locate the continuation. This
+does not extend a read. Rotating one member by up to 512 bytes gave 0 matches in 4,568
+trials over nine sections.
+
+**`indexed_script_draft` (0 bytes checked, 1,523 structural only).** Within two
+identical sector-aligned drafts, a table load by variable is followed by a jump through
+the same variable (`src/engine/script/vm/vm_op_load_value_indexed_word.c:6-41`,
+`src/engine/script/vm/vm_op_jump_to_value.c:4-9`). Two tables independently give the
+case count and each target returns its argument through variable 15. Two others select
+aligned message handlers in ascending order with a common block index per table, then
+optional parked cases. Validate all targets jointly with both opening jumps. Allow at
+most one nonstandard double-byte position occurring at least three times. Check disjoint
+code, tables and referenced word storage. The third opening jump is excluded because its
+target would overlap an indexed load. Shifting the body by 1 to 512 bytes with all four
+tables fixed gave 0 matches.
+
+**`polygon_type_records` (1,459 bytes checked).** A sequence of debug declarations
+describes TMD polygon types. Infer the color bytes, normals, vertex indices and
+alignment from the shading mode and vertex count in each typedef. Reconstruct every
+member name, type and offset, plus the header, end record and typedef with the same
+computed size and tag. Require at least three consecutive complete types and compare
+partial neighbors only where their bytes reproduce. The leading suffix must include
+eight members and both closing records. The final prefix must reach a sector boundary
+and agree with the four-vertex form of an earlier triangle. Shuffling the member records
+inside each complete declaration preserved 0 of 512 series.
+
+**`exit_home_cache_read` (279 bytes checked).** The Dungeon exit selects the secondary
+home map by rank (`src/engine/object/dispatch_town_transition.c:45-55` and
+`src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). The three map records
+share the checked transition scene. `src/town/menu/window.c:413-440` copies the
+one-based map index and invokes its initializer.
+`src/town/scene/process_history_and_copy_entry_value.c:11-15` uses that index to select
+an object-set table. Check three distinct, terminated tables with matching keys and
+require the same cache extent through each nonempty spawn list and the masked-key
+installer.
+
+**`room_script_map_change` (1,829 bytes checked).** Three checked rooms link choices to
+eight-byte position records. The lookup in
+`src/town/scene/find_eight_byte_entry_or_assert.c:14-34` returns an index. Use the
+corresponding result field as a candidate cache address. Parse both sides of branches,
+subroutine calls and inline choice tables (`include/engine/script.h:16-108`,
+`src/slus/konami_runtime_w_80038AB8.c:121-151` and
+`src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
+direct destinations, a choice table, no overlapping instructions and complete coverage
+from entry to native call. Opcode 0x4C reads the function address
+(`src/engine/script/vm/vm_op_call_absolute_function.c:7-21`). Each linked wrapper calls
+service 0x218 with a local map record
+(`src/town/scene/service/run_scene_service_218_g.c:6`). Check its area, descriptor, load
+window and any supported child cache as for the home doors. Replay only the descriptor
+reads and installed bytes. Event reachability depends on the selector and game state.
+Keeping the cache ID fixed and rotating the rest of each payload gave 0 matches over all
+58,537 nonzero shifts of the three payloads.
+
+**`town_hut_scene_read` (4,353 bytes checked).** From the verified room 1 image, both
+direct home object sets have a variant-1 door
+(`src/town/menu/window.c:353-369,607-638`). `src/town/map/door.c:251-269` indexes the
+destination table using the capacity-building ID in slot 33
+(`src/town/shop/find_target_index_in_list.c:7-31`). The five IDs match the possible
+upgrades. All five maps name the same sector transfer to the scene base, via
+`src/engine/object/change_map.c:50-68`, `src/slus/code2.c:309-315` and
+`src/slus/code.c:900-904`. The five hut tables selected by
+`src/town/scene/select_scene_data_table_by_entry_index.c:11-26` also agree on a short
+cache record. Check its sector count against the installed length and count just that
+length, following the same masked-key installer as for the other object sets
+(`src/town/menu/window.c:435-440` and
+`src/town/scene/resource/resource_install_g00520.c:135-151`).
+
+**`object_set_cache_payload` (5,671 bytes checked).** Starting from the checked Town
+Square and door modules, the census follows each supported initializer to the object-set
+table and cache buffer
+(`src/town/scene/object/init_object_set_runtime_pointers.c:18-25`). It checks the linked
+instruction patterns and the agreement of separately bound pointers. In the 28-byte
+table it follows choices to a nonempty spawn list ending in flag 0x80
+(`src/town/scene/object/build_object_set_and_select_lists.c:68-107`,
+`src/town/scene/populate_and_dispatch_entry_records.c:32-54`).
+`src/town/scene/find_masked_record_and_initialize.c:19-25` installs the byte count from
+the end pointer and buffer origin. The sector address comes from the second descriptor
+word. The first payload word must match the descriptor ordinal starting at eight. The
+check follows the cache allocation
+(`src/town/scene/resource/resource_install_g00520.c:49-81`) up to the installed byte
+count, excluding extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`.
+Reject choices blocked by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`).
+Which other choice is active depends on game state.
+
+**`status_portrait_payload` (31,452 bytes checked).** The decoded menu selects a player
+status code or a species for each status slot.
+`src/town/shop/monster_status_resource_cache_g00636.c:11-41,65-90` supplies the two
+sector formulas and queues the transfer. The census follows the player mapping
+(`src/slus/w_80049E88.c:15-32`) and four texture pointers from the reproduced menu. Each
+slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of three
+16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`,
+`src/slus/code.c:435-458`). Each palette must start with a zero entry and contain color
+data. The species records fill the consecutive sectors up to the next checked image
+list. The check covers the possible upload sources only and leaves individual selections
+open.
+
+After all checks, 14,784 first-instance bytes of repeated blocks remain unclassed.
+<!-- physical-census:end -->
 
 ## Sequential name record IDs
 
