@@ -1,6 +1,5 @@
 #include "shared/sprite_part_command.h"
 #include "engine/graphics/sprite_animation.h"
-#include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"

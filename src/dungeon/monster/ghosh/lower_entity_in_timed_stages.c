@@ -41,9 +41,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
         pos->z.v += 0xFFFE0000;
         entity->timer++;
         if ((s16)entity->timer >= 20) {
-            void *node_data = ghosh_side_sprite_node;
-            u8 *active_context = node_data;
-            active_context += 0x20;
+            GhoshSideSpriteBody *active_context = NODE_BODY(ghosh_side_sprite_node);
             NODE_HEADER(active_context)->flags |= NODE_REMOVE;
             ghosh_side_sprite_node = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

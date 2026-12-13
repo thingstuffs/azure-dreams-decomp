@@ -281,7 +281,10 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             scene->ground_height = height;
             scene->flags1C |= 0x40000000;
         }
-            (*(s16 *)((u8 *)action + 0x96)) = 0x28;
+            {
+                s16 *timer = &action->action_timer;
+                *timer = 0x28;
+            }
             action->action_phase++;
 
             if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {

@@ -142,6 +142,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
+                    void **frame_slot;
                     s32 direction_index;
                     s32 part_value;
                     ObjectNodeHeader *outer_child;
@@ -156,7 +157,8 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     outer_child = outer_base->unk_A4.address;
                     height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
-                    (*(void **)((u8 *)item + 0x2C)) = table;
+                    frame_slot = &item->frameTable;
+                    *frame_slot = table;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,
@@ -786,7 +788,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
-            if (((s16)check_diagonal_side_height(
+            if ((check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,(s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -800,7 +802,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     position_data->tile_x, position_data->tile_y,
                     target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
-                    if (((s16)check_diagonal_side_height(
+                    if ((check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)(position_data->tile_x),(s16)(position_data->tile_y),(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;

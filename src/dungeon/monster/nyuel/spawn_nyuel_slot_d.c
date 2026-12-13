@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "shared/monster_ids.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -16,7 +17,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height) {
     s32 held_b;
     s16 arg0_copy;
     ActorRecord *body;
-    Object *object;
+    ObjectNodeHeader *object;
     ObjectPosition *child_a;
     SpriteFrameState *child_b;
     ActorRecord *body_alias;
@@ -26,17 +27,17 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height) {
     held_c = spawn_height;
     held_b = tile_y;
     body = 0;
-    object = (Object *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     arg0_copy = held_flags;
     if (object != 0) {
-        body = &object->body_20;
-        body->species = 14;
-        register_node(&object->header, project_sprite_chain);
+        body = NODE_BODY(object);
+        body->species = MONSTER_NYUEL;
+        register_node(object, project_sprite_chain);
 
-        child_a = object->header.position;
+        child_a = object->position;
         tile_y = held_flags & 3;
         child_a->z.w.i = held_c;
-        child_b = object->header.sprite;
+        child_b = object->sprite;
         child_b->tile_x = held_a;
         child_b->tile_y = held_b;
         body_alias = body;
@@ -64,8 +65,8 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height) {
                 child_b->frameTable = nyuel_frame_set_7;
             }
         }
-        object->header.update_callback = D_8015EA98;
-        initialize_actor_sprite_and_animation(&object->header, child_a, child_b, (s16)arg0_copy);
+        object->update_callback = D_8015EA98;
+        initialize_actor_sprite_and_animation(object, child_a, child_b, (s16)arg0_copy);
         body_alias->action_id = 0xFF;
         body_alias->route_room = -1;
         try_move_actor_to_valid_position(body_alias, child_a, child_b, body);

@@ -8,6 +8,8 @@ extern u8 picket_frame_set_1[ ];
 extern u8 picket_frame_set_4[ ];
 
 extern u8 picket_frame_set_6[];
+extern u8 picket_frame_set_7[];
+extern u8 picket_frame_set_9[];
 
 extern u8 picket_frame_set_5[];
 extern u8 picket_frame_set[];

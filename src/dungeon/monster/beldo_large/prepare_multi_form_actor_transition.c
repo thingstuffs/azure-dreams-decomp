@@ -4,13 +4,13 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
+#include "dungeon/actor/status.h"
 #include "shared/sys_flags.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/level.h"
 
-extern void set_or_clear_actor_status_slot(void *, s32, s32);
 
 
 /* Resets the encounter actor action, sets its transition status, and relinks up to two attached objects. */

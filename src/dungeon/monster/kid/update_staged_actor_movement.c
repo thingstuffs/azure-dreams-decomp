@@ -3,6 +3,7 @@
 #include "common.h"
 #include "dungeon/monster/kid.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
@@ -56,9 +57,9 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     s32 x_speed;
     s32 y_speed;
     s32 z_speed;
-    u32 color;
-    s32 sprite_params;
-    u8 *sprite_data;
+    s32 color;
+    void *sprite_source;
+    SpriteSourceEntry *sprite_data;
     s32 x_step;
     s32 y_step;
     s32 particle_y;
@@ -116,19 +117,18 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 particle_motion->phase = 0;
                 particle_motion->unk_48 = 0;
                 particle_motion->rotation.vz = heading_raw;
-                /* Byte-view stores preserve the original instruction scheduling. */
-                (*(s16 *)((u8 *)sprite + 0x1E)) = 0x1000;
-                (*(s16 *)((u8 *)sprite + 0x1C)) = 0x1000;
-                (*(s16 *)((u8 *)sprite + 0x10)) = 0x60;
-                sprite_data = directional_effect_entries;
-                (*(void **)((u8 *)sprite + 0)) = sprite_data;
-                (*(u16 *)((u8 *)sprite + 0x14)) |= 0xC;
-                sprite_params = *(s32 *)(sprite_data + 4);
+                sprite->scale_y = 0x1000;
+                sprite->scale_x = 0x1000;
+                sprite->tpage_abr = 0x60;
+                sprite_data = (SpriteSourceEntry *)directional_effect_entries;
+                sprite->frame_entry = sprite_data;
+                sprite->flags |= 0xC;
+                sprite_source = sprite_data->source;
                 color |= 0xC0C0;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                (*(s32 *)((u8 *)sprite + 0xC)) = color;
-                sprite->source = sprite_params;
+                sprite->color.word = color;
+                sprite->source = sprite_source;
             }
             heading_byte--;
         } while (heading_byte >= 0);

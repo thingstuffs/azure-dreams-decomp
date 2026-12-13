@@ -23,8 +23,8 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
     create_fade_message_effect();
     base = NODE_BODY(ghosh_actor_node);
     linked = ghosh_actor_node->sprite;
-    /* BYTES: The action flag write precedes the system flag write with the byte view. */
-    *(u16 *)((u8 *)base + 0x46) &= 0x7FFF;
+    /* BYTES: The cast keeps the action flag write ahead of the system flag write. */
+    *(u16 *)&base->action_flags &= 0x7FFF;
     system_update_flags &= 0xFFF6;
     reset_timed_sequence_data();
     base->unk_B0.parts.phase = 1;

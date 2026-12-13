@@ -60,7 +60,10 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
                 state->unk_8C.address = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
-                *(u16 *)((u8 *)actor + 0x46) &= 0x7FFF;
+                {
+                    u16 *action_flags = &actor->action_flags;
+                    *action_flags &= 0x7FFF;
+                }
                 *&system_update_flags = system_update_flags | 8;
                 queue_pool_service_script(effect);
                 entry_index = 0;

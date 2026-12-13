@@ -129,6 +129,7 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                 do {
                     BlockSpriteBody *block;
                     SpriteFrameState *item;
+                    void **frame_slot;
                     s32 direction_index;
                     s32 part_value;
                     ObjectNodeHeader *child_root;
@@ -143,7 +144,8 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                     child_root = slot_base->unk_A4.address;
                     height_or_entry = 0;
                     child_root->update_callback = advance_block_sprite_entries;
-                    (*(void **)((u8 *)item + 0x2C)) = direction_table;
+                    frame_slot = &item->frameTable;
+                    *frame_slot = direction_table;
                     direction_index = ((view_facing_angle_alias +
                         object->facing + 0x100) >> 9) & 7;
                     select_sprite_entry(item,

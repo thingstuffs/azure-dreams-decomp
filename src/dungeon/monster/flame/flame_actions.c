@@ -866,7 +866,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
-            if (((s16)check_diagonal_side_height(
+            if ((check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -880,7 +880,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                     position_data->tile_x, position_data->tile_y,
                     target_position->tile_x, target_position->tile_y)) != 0) {
                 if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
-                    if (((s16)check_diagonal_side_height(
+                    if ((check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
@@ -1503,7 +1503,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             white_rgb = 0xFFFFFF;
             group_cursor = (u8 *)actor;
             do {
-                sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
+                sprite_group = NODE_BODY(((ActorRecord *)group_cursor)->unk_A4.address);
                 sprite_index = 0;
                 if (sprite_group->entry_count > 0) {
                     do {
@@ -1531,7 +1531,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             fade_delta = 0xFFEFEFF0;
             group_cursor = (u8 *)actor;
             do {
-                sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
+                sprite_group = NODE_BODY(((ActorRecord *)group_cursor)->unk_A4.address);
                 sprite_index = 0;
                 if (sprite_group->entry_count > 0) {
                     do {

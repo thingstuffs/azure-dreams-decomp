@@ -6,15 +6,16 @@
 
 /* Resets global state fields and flags and loads the configured value. */
 void reset_beldo_effect_state(void) {
-    u8 *page = (u8 *)0x80010000;
+    GameState *page = GAME_STATE;
     u16 flags;
     u8 *value;
 
-    flags = *(u16 *)(page + 0x3714);
-    *(s16 *)(page + 0x371A) = 0;
-    *(s16 *)(page + 0x3718) = 0;
-    *(s16 *)(page + 0x3716) = 0;
-    *(s16 *)(page + 0x3714) = (flags | 9) & 0xFFEF;
+    flags = page->log.head.flags;
+    /* Signed halfword stores keep the script load after the three clears. */
+    *(s16 *)&page->log.head.cursor = 0;
+    *(s16 *)&page->log.head.repeat = 0;
+    *(s16 *)&page->log.head.length = 0;
+    page->log.head.flags = (flags | 9) & 0xFFEF;
     value = D_80173F90;
-    GAME_STATE->log.data = value;
+    page->log.data = value;
 }

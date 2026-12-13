@@ -19,19 +19,20 @@
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
+#include "dungeon/effect/depth_projection_work.h"
 
-
-
-
-typedef struct {
-    SVECTOR delta;
-    u16 pos[3];
-    u16 pad0E;
-    s32 out0[2];
-    s32 out1;
-    s32 out2;
-} T_801748D0_LocalFrame;
-
+/* Lifetime, direction, and anchor fields for the timed Noise visual node. */
+typedef struct TimedActorVisualEffectBody {
+    u8 pad_00[0x94];
+    s16 direction;
+    s16 ticks_remaining;
+    u8 pad_98[0x6];
+    s16 secondary_ticks;
+    u8 pad_A0[0x2];
+    s16 use_linked_position;
+    u8 pad_A4[0x4];
+    ObjectPosition *reference_position;
+} TimedActorVisualEffectBody;
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
@@ -45,6 +46,5 @@ extern u8 noise_frame_set_2[];
 void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor);
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
-struct TimedActorVisualEffectBody;
-void update_effect_visuals_and_lifetime(struct TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
 #endif

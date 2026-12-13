@@ -178,7 +178,7 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                                   position_arg->tile_y, actor_arg->facing);
             if ((blocker != 0) && (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(blocker, actor_arg) < 0x81) &&
-                ((s16)check_diagonal_side_height(
+                (check_diagonal_side_height(
                      (actor_arg->facing >> 9) & 0xFFFF,
                      position_arg->tile_x, position_arg->tile_y,
                      (s16)(actor_arg->ground_height - 0x20)) != 0)) {
@@ -197,7 +197,7 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                                        reference_tile_object.tile_x,
                                        reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor_arg) < 0x81) {
-                        if ((s16)check_diagonal_side_height(
+                        if (check_diagonal_side_height(
                                 (actor_arg->facing >> 9) & 0xFFFF,
                                 position_arg->tile_x, position_arg->tile_y,
                                 (s16)(actor_arg->ground_height - 0x20)) != 0) {

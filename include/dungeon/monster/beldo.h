@@ -31,7 +31,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
-void finish_beldo_tile_move(void *entity_ptr, ObjectPosition *motion, SpriteFrameState *check_arg, ActorRecord *actor_arg);
+void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_actor_movement_and_height(ActorRecord *entity_arg, ObjectPosition *motion_arg, SpriteFrameState *monster_arg);
 
@@ -48,7 +48,11 @@ extern u8 beldo_spell_direction_frames[8];
 extern u8 beldo_hurt_direction_frames[];
 
 extern void *beldo_object_callback[];
-extern s32 beldo_entry_log_script_pointers[];
+
+void reset_beldo_effect_state_for_entry(s32 entry_index);
+void reset_beldo_effect_state(void);
+void reset_and_release_beldo_effect_slots(void);
+extern u8 *beldo_entry_log_script_pointers[];
 extern u8 *D_80173F90;
 
 extern ActorActionHandler beldo_callbacks[];

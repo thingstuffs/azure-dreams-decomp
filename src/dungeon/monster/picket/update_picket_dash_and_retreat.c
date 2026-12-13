@@ -38,6 +38,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     s32 y_step;
     s32 x_step;
     s16 *x_step_ptr;
+    void **frame_slot;
     s32 direction_offset;
     register u32 raw_direction;
     s16 height;
@@ -79,8 +80,8 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         }
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        /* The byte-pointer store retains the retail scheduling. */
-        (*(u8 **)((u8 *)sprite + 0x2C)) = picket_frame_set_8;
+        frame_slot = &sprite->frameTable;
+        *frame_slot = picket_frame_set_8;
         select_sprite_entry(sprite,
             picket_frame_set_8[((*(s16 *)(((u8 *)(&reference_tile_object)) + 0x3A8) +
                 actor->facing + 0x100) >> 9) & 7], 0);

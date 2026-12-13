@@ -21,7 +21,6 @@ extern u32 check_entity_interaction_compatibility(void *, ActorRecord *);
 extern u8 golem_frame_set[];
 
 typedef struct S_80047784 S_80047784;
-typedef struct { u8 pad0[0x24]; u8 unk24; u8 unk25; } Pos;
 struct SpriteFrameState;
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 

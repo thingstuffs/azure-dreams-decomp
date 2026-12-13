@@ -656,7 +656,8 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         mode = spawn_flags & 3;
 
         if (mode == 1) {
-            (*(u32 *)((u8 *)result + 0x14)) |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            /* The cast keeps this store relative to the actor body. */
+            *(u32 *)&result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             branch_flags = result->flags1C;
             global_kind = (u8)entity_spawn_variant_code;
             result->flags1C = branch_flags | 0x6000;

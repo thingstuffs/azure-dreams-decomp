@@ -5,15 +5,6 @@
 #include "shared/game_state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-typedef struct FlagsPage {
-    u8 pad_00[0x3714];
-    u16 system_update_flags;
-    s16 monster_special_entry_index;
-    s16 unk_3718;
-    s16 sequence_step;
-    s32 unk_371C;
-} FlagsPage;
-
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots(void) {
     s16 slot_index;
@@ -24,24 +15,25 @@ void reset_and_release_beldo_effect_slots(void) {
     ObjectNodeHeader *object_header;
     u8 *table_page;
     u32 high_bit;
-    FlagsPage *flags_base;
+    GameState *page;
     u16 state_flags;
 
     slot_index = 0;
     table_page = (u8 *)0x800E0000;
     high_bit = 0x80000000;
-    flags_base = (FlagsPage *)0x80010000;
+    page = GAME_STATE;
     active_state = NODE_BODY(beldo_active_entity);
     active_state->script_active = 1;
-    state_flags = flags_base->system_update_flags;
+    state_flags = page->log.head.flags;
     beldo_command_ticks = 0;
-    *(s16 *)((u8 *)flags_base + 0x371A) = 0;
-    *(s16 *)((u8 *)flags_base + 0x3718) = 0;
-    *(s16 *)((u8 *)flags_base + 0x3716) = 0;
+    /* Signed halfword stores keep the script load after the three clears. */
+    *(s16 *)&page->log.head.cursor = 0;
+    *(s16 *)&page->log.head.repeat = 0;
+    *(s16 *)&page->log.head.length = 0;
     state_flags = (state_flags | 9) & 0xFFEF;
-    flags_base->system_update_flags = state_flags;
+    page->log.head.flags = state_flags;
     saved_state = D_80173F90;
-    GAME_STATE->log.data = saved_state;
+    page->log.data = saved_state;
     beldo_effect_stream = beldo_effect_scripts[0];
     active_state->script_index = 0;
 

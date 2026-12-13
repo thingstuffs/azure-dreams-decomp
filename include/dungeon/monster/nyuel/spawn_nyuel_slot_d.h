@@ -10,11 +10,6 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/status.h"
 
-typedef struct Object {
-    ObjectNodeHeader header;
-    ActorRecord body_20;
-} Object;
-
 extern u8 nyuel_slot_d_action_callback[9];
 extern u8 nyuel_frame_set_7[9];
 extern u8 nyuel_slot_d_sleep_direction_frames[9];

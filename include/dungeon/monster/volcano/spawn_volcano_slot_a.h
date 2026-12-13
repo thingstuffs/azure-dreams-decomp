@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_E27054_H
 #include "engine/node/registration.h"
 #include "common.h"
+#include "dungeon/actor/status.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
@@ -12,7 +13,6 @@ typedef void (*Callback)(void);
 
 
 extern s32 generate_random_value(void);
-extern void set_or_clear_actor_status_slot(void *object, s32 attr_a, s16 attr_b);
 struct ObjectNodeHeader;
 struct ObjectPosition;
 struct SpriteFrameState;

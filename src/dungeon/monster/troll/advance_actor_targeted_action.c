@@ -34,6 +34,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
     s32 target_x;
     s32 target_y;
     u16 ticks_left;
+    s16 *flash_ticks;
     s32 step;
     u8 *anim_table;
     void *current_anim;
@@ -131,7 +132,10 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         dungeon_status_active_actor_alias = 0;
-        (*(u16 *)((u8 *)primary_actor_record + 0xA6))--;
+        {
+            s16 *counter = &primary_actor_record->unk_A4.halves.high;
+            (*counter)--;
+        }
         advance_status_timers(actor);
         actor->pending_turn_updates--;
         action->unk_8C.handler = update_troll_behavior;
@@ -151,9 +155,9 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
 
     case 2:
         step = 0;
-        if (!(action->action_timer & 1) &&
-            action->unk_AC.halves.high != 0) {
-            action->unk_AC.halves.high--;
+        flash_ticks = &action->unk_AC.halves.high;
+        if (!(action->action_timer & 1) && *flash_ticks != 0) {
+            (*flash_ticks)--;
         }
         for (step = 0; step < 10; step++) {
             spawn_random_color_burst_particle(action, transform, sprite, actor);

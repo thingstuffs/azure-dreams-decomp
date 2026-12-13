@@ -2,6 +2,7 @@
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/monster/picket.h"
+#include "dungeon/monster/picket_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"

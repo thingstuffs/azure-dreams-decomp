@@ -4,7 +4,6 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/monster/noise/directional_attack_frames.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/monster/manoeva.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "engine/scene.h"
@@ -43,7 +42,8 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
 /* Creates a timed Noise sprite at its target or source, waits 45 ticks, checks the target action, then
  * spends MP. */
 void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor) {
-    T_801748D0_LocalFrame frame;
+    SVECTOR delta;
+    DepthProjectionWork projection;
     TimedActorVisualEffectBody *effect_body;
     SpriteFrameState *effect_mesh;
     ObjectPosition *anchor_pos;
@@ -130,22 +130,24 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             if (actor->target == 0) {
                 owner_sprite = owner->sprite;
                 if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner_sprite->source,
-                                                           owner_sprite, &frame.delta, 0) != 0) {
-                    spawn_position->x.w.i += frame.delta.vx;
-                    spawn_position->y.w.i += frame.delta.vy;
-                    spawn_position->z.w.i += frame.delta.vz;
+                                                           owner_sprite, &delta, 0) != 0) {
+                    spawn_position->x.w.i += delta.vx;
+                    spawn_position->y.w.i += delta.vy;
+                    spawn_position->z.w.i += delta.vz;
                 }
-                frame.pos[0] = spawn_position->x.w.i;
-                frame.pos[1] = spawn_position->y.w.i;
-                frame.pos[2] = spawn_position->z.w.i;
-                first_height = RotTransPers(frame.pos, frame.out0, &frame.out1, &frame.out2);
+                projection.position.vx = spawn_position->x.w.i;
+                projection.position.vy = spawn_position->y.w.i;
+                projection.position.vz = spawn_position->z.w.i;
+                first_height = RotTransPers(&projection.position, &projection.screen_xy,
+                    &projection.depth_cue, &projection.gte_flag);
                 mesh_flags = ((u16)(anchor_pos->x.w.i));
-                frame.pos[0] = mesh_flags;
+                projection.position.vx = mesh_flags;
                 mesh_flags = ((u16)(anchor_pos->y.w.i));
-                frame.pos[1] = mesh_flags;
+                projection.position.vy = mesh_flags;
                 mesh_flags = ((u16)(anchor_pos->z.w.i));
-                frame.pos[2] = mesh_flags;
-                anchor_height = RotTransPers(frame.pos, frame.out0, &frame.out1, &frame.out2);
+                projection.position.vz = mesh_flags;
+                anchor_height = RotTransPers(&projection.position, &projection.screen_xy,
+                    &projection.depth_cue, &projection.gte_flag);
                 lookup_value = view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect_body->direction + 0x100)
                     >> 9) & 7];
                 effect_mesh->depth_bias = first_height - anchor_height - (lookup_value << 1);

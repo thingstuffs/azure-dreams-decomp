@@ -6,29 +6,18 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-typedef struct S_80172474_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0x2];
-    s16 unk_92;
-} S_80172474_0;   /* entity in finish_beldo_tile_move */
-
 /* Runs actor callbacks, updates entity state on success, and applies the global flag adjustment. */
-void finish_beldo_tile_move(void *entity_ptr, ObjectPosition *motion, SpriteFrameState *check_arg, ActorRecord *actor_arg)
+void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    S_80172474_0 *entity = entity_ptr;
-    void *check_value = check_arg;
-    void *actor = actor_arg;
-
-    if (update_actor_movement_to_tile(entity_ptr, motion, check_value, actor_arg) != 0) {
+    if (update_actor_movement_to_tile(entity, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, 0);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(check_value, actor) << 0x10) <= 0) {
+        if ((check_actor_floor_trap(sprite, actor) << 0x10) <= 0) {
             return;
         }
-        entity->unk_8C = update_beldo_turn_action;
+        entity->unk_8C.handler = update_beldo_turn_action;
     }
     if (g_dungeon_status.flags & 0x80) {
-        entity->unk_92 = -0x20;
+        entity->height_offset.parts.high = -0x20;
     }
 }

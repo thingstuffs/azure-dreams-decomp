@@ -41,12 +41,13 @@ void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, 
 extern u8 dungeon_picket_exclamation_message[];
 extern u8 dungeon_picket_steal_failed_tail_message[];
 extern u8 dungeon_picket_steal_item_lead_message[];
-extern u8 picket_frame_set_7[];
-extern u8 picket_frame_set_9[];
 
+/* Item results filled by pick_up_adjacent_item and move_eligible_item. */
 extern DungeonItemEntry D_8015CFE4[];
 extern DungeonItemEntry D_80162FE4[];
-extern u8 D_80170CC8[];
+
+/* Picket places update_dragon_motion_and_facing at this entry. */
+void D_80170CC8(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *origin, ActorRecord *actor);
 

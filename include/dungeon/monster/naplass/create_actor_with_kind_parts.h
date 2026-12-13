@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_FA1070_H
 #define DUNGEON_OVL_FA1070_H
 #include "common.h"
+#include "dungeon/actor/status.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/sprite_frame_state.h"
@@ -13,7 +14,6 @@ struct R03_80170A28_S_80170A28_2;
 typedef s32 M2C_UNK;
 
 extern s32 generate_random_value(void);
-extern void set_or_clear_actor_status_slot(void *, s32, s32);
 extern void func_8014CA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 extern void dispatch_dungeon_actor_behavior_and_facing(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 naplass_slot_a_direction_frames[];
