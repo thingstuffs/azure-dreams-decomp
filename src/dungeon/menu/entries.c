@@ -719,7 +719,7 @@ void run_menu_countdown_callback(MenuProgressState *state) {
 void advance_menu_value_fade(MenuProgressState *progress) {
     s32 nextStep;
 
-    progress->display_binding.fade->fade_value =
+    progress->display_binding.position->position.rotation_y =
         (s16) (0x400 - ((progress->current << 0xA) / progress->maximum));
     nextStep = progress->current + 1;
     progress->current = nextStep;
@@ -757,10 +757,10 @@ void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode) {
 }
 
 /* Copies default header records, links their buffers, and sets menu position and display fields. */
-void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, MenuDisplayBlock *block, MenuFadeTransform *fade) {
+void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
+                                    StorageDisplayBlock *block, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *defaults_a = &display_block_defaults;
     DisplayPositionWords *defaults_b = &display_vector_defaults;
-    DisplayPositionWords *words = (DisplayPositionWords *)fade;
     s32 *first_word;
 
     block->words[0] = defaults_a->words[0];
@@ -769,20 +769,20 @@ void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBindin
     block->words[2] = defaults_a->words[2];
     block->words[3] = defaults_a->words[3];
 
-    words->unk0 = *first_word;
-    words->unk4 = defaults_b->unk4;
-    words->unk8 = defaults_b->unk8;
+    position->words.unk0 = *first_word;
+    position->words.unk4 = defaults_b->unk4;
+    position->words.unk8 = defaults_b->unk8;
 
-    header->block = block;
-    header->fade = fade;
-    header->unk0 = 0;
+    header->display = &block->display;
+    header->position = position;
+    header->unk_00 = 0;
 
-    header->block->fields.x = -0x58;
-    header->block->fields.y = -0x40;
-    header->block->fields.depth = 0x200;
-    header->fade->fade_value = 0x400;
-    header->fade->unk6 = -0x50;
-    header->block->fields.mode = 4;
+    header->display->x = -0x58;
+    header->display->y = -0x40;
+    header->display->depth = 0x200;
+    header->position->position.rotation_y = 0x400;
+    header->position->position.offset_x = -0x50;
+    header->display->mode = 4;
 }
 
 /* Assigns panel widgets, initializes the progress bar, and positions eight text rows. */
@@ -839,7 +839,7 @@ void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader 
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind) {
     initialize_menu_record_range(panel, parent, initial_resource_kind);
     initialize_menu_header_records(panel, &panel->display_binding,
-        &panel->display_block, &panel->fade_storage);
+        &panel->display_block, &panel->header_position);
     initialize_menu_panel_rows(panel, panel->entries);
 }
 
@@ -858,9 +858,9 @@ s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param)
 
         progress->commands = commands;
         if (commands != 0) {
-            progress->display_position.unk0 = display_vector_defaults.unk0;
-            progress->display_position.unk4 = display_vector_defaults.unk4;
-            progress->display_position.unk8 = display_vector_defaults.unk8;
+            progress->display_position.words.unk0 = display_vector_defaults.unk0;
+            progress->display_position.words.unk4 = display_vector_defaults.unk4;
+            progress->display_position.words.unk8 = display_vector_defaults.unk8;
             set_menu_part_vectors((ItemMenuPart **)progress->entries, &progress->display_position, 15);
             success = 1;
         }
@@ -874,7 +874,7 @@ void initialize_menu_object_state(ObjectNodeHeader *node, s32 initial_value) {
 
     state = NODE_BODY(node);
     state->mode = 0;
-    state->display_binding.fade->fade_value = 0;
+    state->display_binding.position->position.rotation_y = 0;
     state->resource.kind = initial_value;
     state->cell_index = 0;
     dispatch_menu_state_update(&state->resource.kind, state->mode, 0, state->resource_argument);
@@ -891,7 +891,7 @@ void install_menu_object_handler(ObjectNodeHeader *node) {
 
     object_state = NODE_BODY(node);
     object_state->mode = 1;
-    object_state->display_binding.fade->fade_value = 0;
+    object_state->display_binding.position->position.rotation_y = 0;
     object_state->cell_index = 0;
     object_state->resource_argument = object_state->parent_body->item_index;
     object_state->resource.kind = object_state->initial_resource_kind;

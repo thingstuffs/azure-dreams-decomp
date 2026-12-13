@@ -96,9 +96,9 @@ s32 prepare_menu_entries(ShopFirstCallbackObject *state, s32 count)
 
     state->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)state->allocations, count, 12);
     if (state->parts != 0) {
-        state->resource_position.unk0 = display_vector_defaults.unk0;
-        state->resource_position.unk4 = display_vector_defaults.unk4;
-        state->resource_position.unk8 = display_vector_defaults.unk8;
+        state->resource_position.words.unk0 = display_vector_defaults.unk0;
+        state->resource_position.words.unk4 = display_vector_defaults.unk4;
+        state->resource_position.words.unk8 = display_vector_defaults.unk8;
         set_menu_part_vectors(state->parts, &state->resource_position, 25);
         ready = 1;
     }

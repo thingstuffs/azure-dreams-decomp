@@ -51,7 +51,7 @@ s32 check_slot_threshold_or_fallback(s32 slot) {
 
     entry_indices = town_query_group_ids;
     entry_index = entry_indices[slot];
-    if (GAME_STATE->unk_35C4[entry_index][0] >= 3U) {
+    if (GAME_STATE->speaker_sounds[entry_index].query_count >= 3U) {
         return 1;
     }
     if (slot == 3) {
@@ -162,10 +162,10 @@ void increment_query_group_count_capped_at_three(s32 entry_index) {
     u8 count;
     GameState *state = GAME_STATE;
 
-    count = state->unk_35C4[entry_index][0] + 1;
-    state->unk_35C4[entry_index][0] = count;
+    count = state->speaker_sounds[entry_index].query_count + 1;
+    state->speaker_sounds[entry_index].query_count = count;
     if ((u32) (count & 0xFF) >= 4U) {
-        state->unk_35C4[entry_index][0] = 3U;
+        state->speaker_sounds[entry_index].query_count = 3U;
     }
 }
 

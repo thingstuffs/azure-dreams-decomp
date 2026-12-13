@@ -1,3 +1,4 @@
+#include "engine/graphics/line_packet.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
@@ -2129,7 +2130,7 @@ s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_da
 /* Transforms line endpoints and queues colored line and drawing-mode packets at the adjusted depth. */
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *render_params, s16 depth_bias)
 {
-    ArachneFlatLinePacket *line_packet;
+    FlatLinePacket *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *draw_packet;
     GameWork *work_base;
@@ -2197,8 +2198,8 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     scratch->vertices[1].vz = end_z;
     depth_index = RotAverage4(start_vertex, &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          &line_packet->start_xy, &line_packet->end_xy,
-                          &line_packet->start_xy, &line_packet->end_xy,
+                          &line_packet->first_xy, &line_packet->second_xy,
+                          &line_packet->first_xy, &line_packet->second_xy,
                           depth_cue, transform_flags);
     depth_index = depth_index - depth_bias - 6;
     scratch->ot_index = depth_index;

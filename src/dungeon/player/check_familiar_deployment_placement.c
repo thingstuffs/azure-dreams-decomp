@@ -13,15 +13,10 @@ typedef struct S_8009402C_2 {
     s8 unk_13;
 } S_8009402C_2;   /* temp_v0_2 in check_familiar_deployment_placement */
 
-
-typedef struct DungeonSlot {
-    u8 pad_00[0x1C];
-    u32 flags;
-} DungeonSlot;
-
+#include "dungeon/player/familiar_record_entry.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern DungeonSlot *familiar_record_slots[];
+extern void *familiar_record_slots[];
 
 /* Check the forward tile and selected slot, then clear the actor action flags on success. */
 s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct SpriteFrameState *sprite_arg, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
@@ -43,8 +38,10 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
     actor_base = actor_arg;
     x_coord = out_x;
     if (item != NULL) {
+        D_800E3E48_Entry *record = familiar_record_slots[item->flags & 0x1F];
+
         blocked_result = 3;
-        if (familiar_record_slots[item->flags & 0x1F]->flags & 0x04000000) {
+        if (record->flags1C & 0x04000000) {
             return blocked_result;
         }
         direction_offset = ((u16) actor->actor.facing >> 8) & 0xE;

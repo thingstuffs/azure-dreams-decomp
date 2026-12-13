@@ -13,9 +13,9 @@ s32 load_item_menu_display_resource(ItemMenuTransition *object, s32 resource_id)
 
     object->rows.as_ptr = parts;
     if (parts != 0) {
-        object->part_vector.unk0 = display_vector_defaults.unk0;
-        object->part_vector.unk4 = display_vector_defaults.unk4;
-        object->part_vector.unk8 = display_vector_defaults.unk8;
+        object->part_vector.words.unk0 = display_vector_defaults.unk0;
+        object->part_vector.words.unk4 = display_vector_defaults.unk4;
+        object->part_vector.words.unk8 = display_vector_defaults.unk8;
         set_menu_part_vectors(parts, &object->part_vector, 0x1A);
         success = 1;
     }

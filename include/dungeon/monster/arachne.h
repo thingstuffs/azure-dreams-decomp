@@ -91,15 +91,6 @@ typedef struct ArachneLineSegmentBody {
     ArachneVertex second;
 } ArachneLineSegmentBody;
 
-/* A line reserves a tag and three command words. RotAverage4 writes
- * both projected endpoint pairs into the final two words. */
-typedef struct ArachneFlatLinePacket {
-    GpuLinkTag tag;
-    SpriteColor color;
-    s32 start_xy;
-    s32 end_xy;
-} ArachneFlatLinePacket;
-
 /* The sphere creator initializes the countdown and opening angle before installing the wireframe update. */
 typedef struct WireframeSphereBody {
     u8 pad_00[6];

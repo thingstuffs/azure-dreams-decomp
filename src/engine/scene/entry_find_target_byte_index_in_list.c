@@ -11,6 +11,6 @@ void reset_town_record_slots(void) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
-        GAME_STATE->town_monsters[entry_index].pad0[0x44] = 0;
+        GAME_STATE->town_monsters[entry_index].unk_44 = 0;
     }
 }

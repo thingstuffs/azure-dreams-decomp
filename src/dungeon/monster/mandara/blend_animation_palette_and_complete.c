@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "dungeon/monster/mandara.h"
@@ -26,18 +26,16 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     register u16 result_color;
     register u16 next_frame;
     register u16 frame;
-    register Rec_D_80080000 *flags_page;
+    register DungeonObjectFlagPage *flags_page;
 
     next_frame = effect->frame + 1;
     effect->frame = next_frame;
     if (effect->duration < (s16)next_frame) {
-        flags_page = (Rec_D_80080000 *)0x80080000;
+        flags_page = (DungeonObjectFlagPage *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        flags_page->unk_14A0 |= 0x8000;
+        flags_page->objects.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-
-    flags_page = (Rec_D_80080000 *)0x80080000;
 
     StoreImage(&effect->source_rect, &buffer[4]);
     buffer[0] = 0x340;

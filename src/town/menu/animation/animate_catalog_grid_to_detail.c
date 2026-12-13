@@ -24,20 +24,20 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
         s32 entry_index;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
-        CatalogDisplayVector *entry_data;
+        ItemMenuDisplayPosition *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
         entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
-            entry_data = (CatalogDisplayVector *)entry->vector;
-            field_value = entry_data->unsigned_halves.unk_02;
+            entry_data = entry->vector;
+            field_value = entry_data->position.rotation_y;
             do {
                 entry_index++;
             } while (0);
             field_value += 0x100;
-            entry_data->unsigned_halves.unk_02 = field_value;
+            entry_data->position.rotation_y = field_value;
             entry_slot += 1;
         } while (entry_index < 0x62);
     }
@@ -66,20 +66,20 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
         s32 entry_index;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
-        CatalogDisplayVector *entry_data;
+        ItemMenuDisplayPosition *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
         entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
-            entry_data = (CatalogDisplayVector *)entry->vector;
-            field_value = entry_data->unsigned_halves.unk_02;
+            entry_data = entry->vector;
+            field_value = entry_data->position.rotation_y;
             do {
                 entry_index++;
             } while (0);
             field_value += 0x100;
-            entry_data->unsigned_halves.unk_02 = field_value;
+            entry_data->position.rotation_y = field_value;
             entry_slot += 1;
         } while (entry_index < 0x62);
     }
@@ -89,20 +89,20 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
         s32 entry_index;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
-        CatalogDisplayVector *entry_data;
+        ItemMenuDisplayPosition *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
         entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
-            entry_data = (CatalogDisplayVector *)entry->vector;
-            field_value = entry_data->unsigned_halves.unk_02;
+            entry_data = entry->vector;
+            field_value = entry_data->position.rotation_y;
             do {
                 entry_index++;
             } while (0);
             field_value += 0x100;
-            entry_data->unsigned_halves.unk_02 = field_value;
+            entry_data->position.rotation_y = field_value;
             entry_slot += 1;
         } while (entry_index < 0x62);
     }

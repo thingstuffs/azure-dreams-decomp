@@ -10,7 +10,7 @@ SpeakerSoundEntry *find_sound_table_entry(s32 sound_id)
 
     index = find_resource_key_index(sound_id);
     if (index >= 0) {
-        return (SpeakerSoundEntry *)GAME_STATE->unk_35C4[index];
+        return &GAME_STATE->speaker_sounds[index];
     }
     return 0;
 }

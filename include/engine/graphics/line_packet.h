@@ -1,6 +1,18 @@
 #ifndef ENGINE_GRAPHICS_LINE_PACKET_H
 #define ENGINE_GRAPHICS_LINE_PACKET_H
 #include "common.h"
+#include "sdk/libgpu_types.h"
+#include "shared/sprite_frame_state.h"
+
+/* SetLineF2 and the wireframe renderer emit the same three command words.
+ * Projection writes each endpoint as one packed screen coordinate. */
+typedef struct FlatLinePacket {
+    GpuLinkTag tag;
+    SpriteColor color;
+    s32 first_xy;
+    s32 second_xy;
+} FlatLinePacket;
+
 /* Sixteen-byte flat two-point line packet. Its DMA length byte and full link word
  * are both written before the packet joins the frame ordering table. */
 typedef struct ShadedLinePacket {

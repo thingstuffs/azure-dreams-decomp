@@ -970,28 +970,10 @@ ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x,
 }
 #include "dungeon/player/held_item_kind_data.h"
 
-typedef struct Spawned Spawned;
-
-
-
-struct Spawned {
-    u8 unk00[0x13];
-    u8 kind;
-    s32 flags;
-    u8 unk18[0x1c];
-    s32 value34;
-    u8 unk38[4];
-    s32 value3c;
-    u8 unk40[0x40];
-    void *parent;
-    u8 unk84[0x38];
-    void *fieldbc;
-};
-
 /* Spawns an object at the target position and updates the active source state. */
 void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
     ActorRecord **active_source;
-    Spawned *spawned;
+    ActorRecord *spawned;
     DungeonItemEntry *entry;
     s16 x;
     s32 y;
@@ -1023,11 +1005,11 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
     spawned = tile_finder_words(source, spawn_x, spawn_y,
                             source->ground_height);
     if (spawned != (void *)0) {
-        if ((spawned->flags & 0x80000) && source == *active_source) {
-            held_item_record.subtype = spawned->kind;
+        if ((spawned->flags14 & 0x80000) && source == *active_source) {
+            held_item_record.subtype = spawned->species;
             held_item_record.kind = ITEM_KIND_FAMILIAR;
             state_code = 0x14;
-            if (spawned->flags & 0x4000) {
+            if (spawned->flags14 & 0x4000) {
                 state_code = find_familiar_slot_index(spawned);
                 if ((s16)state_code < 0) {
                     state_code = 0x14;

@@ -23,7 +23,7 @@ void reset_linked_value_records(void) {
         value_pair++;
         entry->handler = initial_value;
         entry_index += 1;
-        ((CatalogDisplayVector *)(*entry_slot)->vector)->unsigned_halves.unk_02 = 0;
+        (*entry_slot)->vector->position.rotation_y = 0;
         entry_slot += 1;
     } while (entry_index < 0xE);
 }

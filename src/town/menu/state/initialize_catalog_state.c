@@ -4,8 +4,6 @@
 #include "town/menu/animation.h"
 #include "town/menu/state.h"
 
-extern void initialize_catalog_view_records(void *, void *, void *);
-
 /* Initialize state defaults and run the associated setup routines. */
 void initialize_catalog_state(CatalogDisplay *state) {
     s32 one = 1;

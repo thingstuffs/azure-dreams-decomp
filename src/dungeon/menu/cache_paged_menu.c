@@ -563,9 +563,9 @@ s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count)
     if (menu->rows != 0) {
         menu->panel_packets = append_allocated_node_body((s32 *)resources, 8);
         if (menu->panel_packets != 0) {
-            menu->part_vectors.unk0 = display_vector_defaults.unk0;
-            menu->part_vectors.unk4 = display_vector_defaults.unk4;
-            menu->part_vectors.unk8 = display_vector_defaults.unk8;
+            menu->part_vectors.words.unk0 = display_vector_defaults.unk0;
+            menu->part_vectors.words.unk4 = display_vector_defaults.unk4;
+            menu->part_vectors.words.unk8 = display_vector_defaults.unk8;
             set_menu_part_vectors((ItemMenuPart **)menu->rows, &menu->part_vectors, 26);
             ready = 1;
         }

@@ -304,7 +304,7 @@ extern char stat_text_newline[];
 extern u8 devkit_report_scene_number_label[];
 extern u8 devkit_redraw_assert_filename[16];
 extern ItemMenuPartPosition catalog_display_part_positions[98];
-extern DisplayPositionWords catalog_display_part_vectors[98];
+extern ItemMenuDisplayPosition catalog_display_part_vectors[98];
 extern MovieListNode town_movie_music_hold_node;
 extern s32 library_entry_count_response_entries;
 extern u8 nico_house_sero_repeat_response[];

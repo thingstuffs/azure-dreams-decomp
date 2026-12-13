@@ -19,7 +19,7 @@ enum CatalogCursorPhase {
 typedef struct CatalogViewLinks {
     s32 draw_commands;
     MenuDisplayBlock *block;
-    CatalogDisplayVector *vector;
+    ItemMenuDisplayPosition *vector;
 } CatalogViewLinks;
 
 typedef struct CatalogDisplay {
@@ -44,7 +44,7 @@ typedef struct CatalogDisplay {
     u8 choices[2];
     u8 pad_19[7];
     /* 0x20 */ MenuDisplayBlock block;
-    /* 0x30 */ CatalogDisplayVector vector;
+    /* 0x30 */ ItemMenuDisplayPosition vector;
     u8 pad_3C[0xC];
     /* 0x48 */ CatalogViewLinks links;
     struct ItemMenuPart *last_node;
@@ -56,6 +56,8 @@ typedef struct CatalogDisplay {
     /* 0x5C */ u16 *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
 
+void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock *primary_record,
+                                     ItemMenuDisplayPosition *secondary_record);
 void handle_catalog_grid_input(CatalogDisplay *display);
 void finish_catalog_grid_transition(CatalogDisplay *display);
 void close_catalog_and_restore_textures(CatalogDisplay *display);

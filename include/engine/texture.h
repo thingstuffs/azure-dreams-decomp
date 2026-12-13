@@ -20,8 +20,8 @@ typedef struct SpriteResourceSlot {
 extern SpriteResourceSlot sprite_resource_slots[6];
 
 struct ItemMenuPart;
-struct DisplayPositionWords;
-void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
+union StorageVector;
+void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
 
 struct S_80047738;
 struct S_800485E0_Obj;

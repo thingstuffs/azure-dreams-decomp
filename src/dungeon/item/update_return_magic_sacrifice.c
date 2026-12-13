@@ -137,7 +137,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             object_slot = release_entity_slot_and_update_flags(linked_object, 0);
             if (object_slot < 0x40) {
                 slots_page = GAME_STATE;
-                slots_page->town_monsters[object_slot].pad0[0x13] = 0;
+                slots_page->town_monsters[object_slot].species = 0;
                 ((s32 *)GAME_STATE->town_monster_entries)[object_slot] = 0;
             }
         }

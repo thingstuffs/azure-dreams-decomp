@@ -22,7 +22,10 @@ typedef struct ItemDataSlotRecord {
 /* The 84-byte encoded slot snapshot written by build_entity_slot_snapshot: ActorRecord +0x00..+0x4B copied as 0x13
  * words, then the two items[] indices of the equipped item pointers (+0x4C, +0x4D) and the +0x54 word. */
 typedef struct S_800422DC_Self {
-    unsigned char  pad0[0x14];
+    unsigned char  pad0[0x11];
+    unsigned char  level;
+    unsigned char  ai_mode;
+    unsigned char  species;
     unsigned int   flags14;
     unsigned char  pad18[0x2B];
     unsigned char  town_monster_slot;
@@ -136,7 +139,7 @@ typedef struct GameState {
     u16 tako_best_score;          /* 0x35BE */
     u16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */
-    u8 unk_35C4[17][4];           /* 0x35C4 byte-accessed records: byte 0 a count capped at 3, bytes 2/3 per speaker */
+    SpeakerSoundEntry speaker_sounds[17]; /* 0x35C4 query count and per-speaker sound selection */
     u8 building_palette[2][2];    /* 0x3608 */
     u8 unk_360C[4];               /* 0x360C */
     u8 ghosh_counter_high;        /* 0x3610 */

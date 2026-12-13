@@ -25,7 +25,7 @@ void reset_tagged_entry_states(void) {
             packed_index = state->town_monster_entries[slot].flags;
             state->town_monster_entries[slot].subtype = new_state;
             record_index = packed_index & 0x3F;
-            ((u8 *)state->town_monsters)[record_index * sizeof(TownSlotSnapshot) + 0x13] = new_state;
+            (state->town_monsters + record_index)->species = new_state;
         }
     }
 

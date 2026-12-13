@@ -20,7 +20,7 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
     ItemMenuPart **node_slot;
     ItemMenuPart *node;
     ItemMenuPartPosition *node_data;
-    DisplayPositionWords *node_aux;
+    ItemMenuDisplayPosition *node_aux;
     ItemMenuPart *prev_node;
     s32 node_count;
     s32 result;

@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "slus/imports.h"
@@ -39,7 +39,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     u32 created_flags_14;
     u32 created_flags_1c;
     u32 motion_flags;
-    Rec_D_80080000 *used_page;
+    DungeonObjectFlagPage *used_page;
     u8 *state_page = 0;
     u16 flags;
     u16 removal_flags;
@@ -100,14 +100,14 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
             spawn_kind = 4;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            used_page = (Rec_D_80080000 *)0x80080000;
+            used_page = (DungeonObjectFlagPage *)0x80080000;
             removal_flags = NODE_HEADER(motion)->flags;
             flags = motion->inherited_flags;
             removal_flags |= 0x8000;
             *(u16 *)((u8 *)motion - 2) = removal_flags;
             state_page = &entity_spawn_variant_code;
             *state_page = state;
-            used_page->unk_14A0 |= 0x8000;
+            used_page->objects.flags |= OBJECT_REMOVE_PENDING;
             if (flags & 0x2000) {
                 spawn_kind = 7;
             }

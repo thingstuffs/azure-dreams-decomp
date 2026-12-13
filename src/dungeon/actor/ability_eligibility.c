@@ -574,10 +574,10 @@ s32 check_entity_eligibility(ActorRecord *actor) {
 }
 
 /* Finds the familiar slot referenced by a type-19 inventory record, or returns -1. */
-s32 find_familiar_slot_index(DungeonSlot *targetSlot) {
+s32 find_familiar_slot_index(ActorRecord *target) {
     s32 recordIndex;
     s32 requiredRecordType;
-    DungeonSlot **slotTable;
+    void **slotTable;
     DungeonItemEntry *record;
     s32 slotIndex;
 
@@ -588,7 +588,7 @@ s32 find_familiar_slot_index(DungeonSlot *targetSlot) {
     do {
         if (record->kind == requiredRecordType) {
             slotIndex = record->flags & 0x1F;
-            if (slotTable[slotIndex] == targetSlot) {
+            if (slotTable[slotIndex] == target) {
                 return slotIndex;
             }
         }

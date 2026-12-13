@@ -95,7 +95,7 @@ typedef struct MenuPanelState {
     u8 panel[0x48];
     ItemMenuDisplayBlock display;
     ItemMenuDisplayPosition display_position;
-    DisplayPositionWords part_common;
+    ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;

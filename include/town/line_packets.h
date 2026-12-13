@@ -13,13 +13,4 @@ typedef struct TownGradientLinePacket {
     int second_xy;
 } TownGradientLinePacket;
 
-/* SetLineF2 initializes the command byte in the single color word. Both
- * endpoints receive the packed XY outputs of the projection routine. */
-typedef struct TownFlatLinePacket {
-    GpuLinkTag tag;
-    int color;
-    int first_xy;
-    int second_xy;
-} TownFlatLinePacket;
-
 #endif

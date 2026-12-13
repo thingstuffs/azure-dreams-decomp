@@ -1,62 +1,43 @@
 #include "common.h"
 #include "shared/item_menu.h"
 #include "dungeon/menu.h"
-#include "town/menu/catalog_frame_data.h"
+#include "town/menu/catalog_parts.h"
 
-typedef struct {
-    u8 pad_0[6];
-    s16 value_6;
-    s16 value_8;
-} SlotPart8;
-
-typedef struct {
-    s32 part_0;
-    ItemMenuPartPosition *position;
-    SlotPart8 *part_8;
-} Slot;
-
-typedef struct {
-    u8 pad_0[0x38];
-    Slot *slots[14];
-} SlotTable;
-
-extern SlotTable catalog_display_node_slots;
-
-/* Initialize 14 slots from records, applying part_8 defaults except for the last two slots. */
+/* Slots 14 through 27 use the frame layout. The last two override the default vector. */
 void initialize_catalog_slot_records(void) {
-    SlotTable *slot_base;
-    Slot **slot;
+    ItemMenuPart **slot_base;
+    ItemMenuPart **slot;
     CatalogFrameEntry *record;
     s32 slot_index;
-    s32 default_6;
-    s16 default_8;
+    s32 default_x;
+    s16 default_y;
 
     slot_index = 0;
-    default_6 = 0x10;
-    default_8 = 0xE0;
-    slot_base = &catalog_display_node_slots;
-    slot = slot_base->slots;
+    default_x = 0x10;
+    default_y = 0xE0;
+    slot_base = catalog_display_node_slots;
+    slot = slot_base + 14;
     for (; slot_index < 14; slot_index++) {
         record = &catalog_frame_layout[slot_index];
-        (*slot)->part_0 = 0;
+        (*slot)->handler = 0;
         (*slot)->position->x = record->x;
         (*slot)->position->y = record->y;
-        (*slot)->part_8->value_6 = default_6;
-        (*slot)->part_8->value_8 = default_8;
+        (*slot)->vector->position.offset_x = default_x;
+        (*slot)->vector->position.offset_y = default_y;
         slot += 1;
     }
 
     {
-        SlotTable *slots;
+        ItemMenuPart **slots;
         CatalogFrameEntry *records;
-        Slot *current;
+        ItemMenuPart *current;
 
-        slots = &catalog_display_node_slots;
+        slots = catalog_display_node_slots;
         records = catalog_frame_layout;
-        current = slots->slots[12];
-        current->part_8->value_6 = records[12].x;
-        slots->slots[12]->part_8->value_8 = records[12].y;
-        slots->slots[13]->part_8->value_6 = records[13].x;
-        slots->slots[13]->part_8->value_8 = records[13].y;
+        current = slots[26];
+        current->vector->position.offset_x = records[12].x;
+        slots[26]->vector->position.offset_y = records[12].y;
+        slots[27]->vector->position.offset_x = records[13].x;
+        slots[27]->vector->position.offset_y = records[13].y;
     }
 }

@@ -34,8 +34,8 @@ typedef struct ShopFirstCallbackObject {
     /* 0x14 */ SpritePartCommand *texture; /* third argument forwarded by the display-entry setup */
     /* 0x18 */ u8 pad_18[0x48];
     /* 0x60 */ MenuDisplayBlock display_template;
-    /* 0x70 */ DisplayPositionWords display_position;
-    /* 0x7C */ DisplayPositionWords resource_position;
+    /* 0x70 */ ItemMenuDisplayPosition display_position;
+    /* 0x7C */ ItemMenuDisplayPosition resource_position;
     /* 0x88 */ ItemMenuPart display;
     /* 0x98 */ ItemMenuPart **parts;
     /* 0x9C */ u16 *allocations[6]; /* part table, two banks of two buffers and the null terminator */

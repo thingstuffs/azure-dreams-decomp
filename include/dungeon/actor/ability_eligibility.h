@@ -39,12 +39,6 @@ typedef struct {
     u8 pad12[2];
 } DungeonEntry;
 
-typedef struct DungeonSlot {
-    s8 pad_00[0x13];
-    u8 field_13;
-    u8 pad_14[0x54 - 0x14];
-} DungeonSlot;
-
 typedef struct S_800A4A9C_0 {
     u8 pad_00[0x2C];
     s8 unk_2C;
@@ -59,7 +53,7 @@ extern s32 generate_random_value(void);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 /* data in find_eligible_nearby_entry */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern DungeonSlot *familiar_record_slots[];
+extern void *familiar_record_slots[];
 /* This data symbol has no shared-catalog address. */
 extern void clear_slots_of_type(void *, s8);
 extern void apply_entity_action_flags(ActorRecord *, s32);

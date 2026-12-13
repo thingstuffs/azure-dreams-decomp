@@ -52,7 +52,7 @@ typedef struct ItemMenuTransition {
     u8 pad_41[0x5F];
     s32 position_words[4];
     s32 secondary_words[3];
-    DisplayPositionWords part_vector;
+    ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks position_links;
     void *unk_D4;
     union { ItemMenuRows *as_rows; void *as_ptr; } rows;

@@ -47,6 +47,23 @@ typedef struct ItemMenuPartPosition {
     unsigned char mode; /* the positioned template starts in mode 4 */
 } ItemMenuPartPosition;
 
+/* Item menu heads and parts use the same three-word display vector.
+ * draw_tinted_node_sprites takes the first three halfwords as rotation
+ * angles and the last three as signed offsets. */
+/* UNION: initialize_storage_display_links, initialize_entity_display_parts and initialize_item_menu_linked_blocks copy three template words and set the signed low half of the third word. Both storage factories register their embedded links as the node sprite. draw_tinted_node_sprites loads the same word at 0x8004C41C and uses its signed low half at 0x8004C444 in the Y translation. */
+typedef union StorageVector {
+    DisplayPositionWords words;
+    struct {
+        s16 rotation_x;
+        s16 rotation_y;
+        s16 rotation_z;
+        s16 offset_x;
+        s16 offset_y;
+        s16 offset_z;
+    } position;
+} StorageVector;
+typedef StorageVector ItemMenuDisplayPosition;
+
 /* One item-menu display part (rebuild_pointer_pool bank A, 16-byte records). The item-menu object
  * keeps a pointer to an array of 40 part pointers (allocated by load_actor_display_resource):
  * parts 0-3 are the panel slots, 4 and 5 the selection cursor pair, 6-35 the item rows,
@@ -54,7 +71,7 @@ typedef struct ItemMenuPartPosition {
 typedef struct ItemMenuPart {
     void *handler; /* what the part draws: slot handler data, the panel packet, an item label object or indicator data; null hides it */
     ItemMenuPartPosition *position;
-    DisplayPositionWords *vector; /* shared display vector; load_actor_display_resource points every part at the object's */
+    ItemMenuDisplayPosition *vector; /* shared display vector; load_actor_display_resource points every part at the object's */
     struct ItemMenuPart *next; /* draw chain built by link_item_menu_object_entries */
 } ItemMenuPart;
 
@@ -93,20 +110,6 @@ typedef struct ItemMenuDisplayBlock {
     unsigned char mode;
 } ItemMenuDisplayBlock;
 
-/* Position linked by the item menu and both storage menus. All three constructors
- * copy three aligned words and then set the signed low half of the last word. */
-/* UNION: initialize_storage_display_links, initialize_entity_display_parts and initialize_item_menu_linked_blocks copy three template words and set the signed low half of the third word. Both storage factories register their embedded links as the node sprite. draw_tinted_node_sprites loads the same word at 0x8004C41C and uses its signed low half at 0x8004C444 in the Y translation. */
-typedef union StorageVector {
-    DisplayPositionWords words;
-    struct {
-        u8 pad_00[2];
-        s16 rotation_y;
-        u8 pad_04[4];
-        s16 offset_y;
-    } position;
-} StorageVector;
-typedef StorageVector ItemMenuDisplayPosition;
-
 /* Link block the item-menu object's node addresses as its sprite part (node->sprite); it points at
  * the object's display block and display position (initialize_item_menu_linked_blocks). */
 typedef struct ItemMenuDisplayLinks {
@@ -128,7 +131,7 @@ typedef struct ItemMenuObject {
     /* 0x28 */ unsigned char panel[0x48]; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
     /* 0x70 */ ItemMenuDisplayBlock display;
     /* 0x80 */ ItemMenuDisplayPosition display_position;
-    /* 0x8C */ DisplayPositionWords part_vector; /* shared by all parts (ItemMenuPart.vector) */
+    /* 0x8C */ ItemMenuDisplayPosition part_vector; /* shared by all parts (ItemMenuPart.vector) */
     /* 0x98 */ ItemMenuDisplayLinks links; /* node->sprite */
     /* 0xA4 */ ItemMenuPart *chain; /* head of the part draw chain */
     /* 0xA8 */ ItemMenuPart **parts; /* 40 part pointers */

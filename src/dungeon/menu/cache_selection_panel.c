@@ -298,9 +298,9 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     if (panel->parts != 0) {
         panel->row_packets = append_allocated_node_body((s32 *)resources, 8);
         if (panel->row_packets != 0) {
-            panel->part_vector.unk0 = display_vector_defaults.unk0;
-            panel->part_vector.unk4 = display_vector_defaults.unk4;
-            panel->part_vector.unk8 = display_vector_defaults.unk8;
+            panel->part_vector.words.unk0 = display_vector_defaults.unk0;
+            panel->part_vector.words.unk4 = display_vector_defaults.unk4;
+            panel->part_vector.words.unk8 = display_vector_defaults.unk8;
             set_menu_part_vectors(panel->parts, &panel->part_vector, 10);
             ready = 1;
         }

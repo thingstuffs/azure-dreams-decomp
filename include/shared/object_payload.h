@@ -18,13 +18,4 @@ typedef struct CatalogObjectPayloadView {
     void * aux;
 } CatalogObjectPayloadView;
 
-/* Three default record words copied into the catalog secondary record. */
-/* Three default words copied into a catalog display record.
- * initialize_catalog_view_records copies the stored template into each secondary record. */
-typedef struct {
-    int unk0;
-    int unk4;
-    int unk8;
-} CatalogRecordDefaults;
-
 #endif

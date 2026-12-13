@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/beldo_large.h"
@@ -16,7 +16,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
     u16 timer;
     u32 next_state;
     u32 next_timer;
-    Rec_D_80080000 *page;
+    DungeonObjectFlagPage *page;
 
     state = (s16)transition->phase;
     switch (state) {
@@ -60,8 +60,8 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        page = (Rec_D_80080000 *)0x80080000;
-        page->unk_14A0 |= 0x8000;
+        page = (DungeonObjectFlagPage *)0x80080000;
+        page->objects.flags |= OBJECT_REMOVE_PENDING;
         return;
 
     case 10:
@@ -84,8 +84,8 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             *encounter_overlay_object = 0;
         }
         NODE_HEADER(transition)->flags |= 0x8000;
-        page = (Rec_D_80080000 *)0x80080000;
-        page->unk_14A0 |= 0x8000;
+        page = (DungeonObjectFlagPage *)0x80080000;
+        page->objects.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 }

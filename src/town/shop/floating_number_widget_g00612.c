@@ -53,7 +53,7 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 {
     s32 node_index;
     s32 first_word;
-    DisplayPositionWords *anchor;
+    ItemMenuDisplayPosition *anchor;
     s32 *default_data;
     ItemMenuPart *node;
 

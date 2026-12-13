@@ -62,9 +62,9 @@ s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count)
         block->words[2] = display_block_defaults.words[2];
         block->words[3] = display_block_defaults.words[3];
         part->position = (ItemMenuPartPosition *)block;
-        result->vectors[index].unk0 = default_vector_x;
-        result->vectors[index].unk4 = display_vector_defaults.unk4;
-        result->vectors[index].unk8 = display_vector_defaults.unk8;
+        result->vectors[index].words.unk0 = default_vector_x;
+        result->vectors[index].words.unk4 = display_vector_defaults.unk4;
+        result->vectors[index].words.unk8 = display_vector_defaults.unk8;
         part->vector = &result->vectors[index];
         part->next = part + 1;
         part++;

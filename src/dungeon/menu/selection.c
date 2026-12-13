@@ -267,9 +267,9 @@ s32 allocate_menu_part_handle(TextEditorChild *child)
 
     if ((*(s32 *)&child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
         initial_pos = &display_vector_defaults;
-        child->part_vector.unk0 = initial_pos->unk0;
-        child->part_vector.unk4 = initial_pos->unk4;
-        child->part_vector.unk8 = initial_pos->unk8;
+        child->part_vector.words.unk0 = initial_pos->unk0;
+        child->part_vector.words.unk4 = initial_pos->unk4;
+        child->part_vector.words.unk8 = initial_pos->unk8;
         set_menu_part_vectors(child->parts, &child->part_vector, 4);
         success = 1;
     }

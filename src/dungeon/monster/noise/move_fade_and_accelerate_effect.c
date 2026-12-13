@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -15,7 +15,7 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
     s32 green;
     s32 blue;
     s32 color_product;
-    Rec_D_80080000 *flag_page;
+    DungeonObjectFlagPage *flag_page;
 
     position->x.v += effect->velocity_x;
     position->y.v += effect->velocity_y;
@@ -39,9 +39,9 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
 
     if ((life_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flag_page = (Rec_D_80080000 *)0x80080000;
-        flag_page->unk_14A0 =
-            flag_page->unk_14A0 | 0x8000;
+        flag_page = (DungeonObjectFlagPage *)0x80080000;
+        flag_page->objects.flags =
+            flag_page->objects.flags | OBJECT_REMOVE_PENDING;
     }
 }
 

@@ -25,7 +25,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         s32 entry_index;
         ItemMenuPart **entries;
         ItemMenuPart *entry;
-        CatalogDisplayVector *inner;
+        ItemMenuDisplayPosition *inner;
 
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_8096DE1C). */
         do {
@@ -34,8 +34,8 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = (CatalogDisplayVector *)entry->vector;
-            inner->unsigned_halves.unk_02 += 0x100;
+            inner = entry->vector;
+            inner->position.rotation_y += 0x100;
             entry_index++;
         } while (entry_index < 28);
         break;
@@ -46,7 +46,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         s32 entry_index;
         ItemMenuPart **entries;
         ItemMenuPart *entry;
-        CatalogDisplayVector *inner;
+        ItemMenuDisplayPosition *inner;
 
         entry_index = 16;
         entries = catalog_display_node_slots;
@@ -62,8 +62,8 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = (CatalogDisplayVector *)entry->vector;
-            inner->unsigned_halves.unk_02 += 0x100;
+            inner = entry->vector;
+            inner->position.rotation_y += 0x100;
             entry_index++;
         } while (entry_index < 28);
         break;
@@ -74,14 +74,14 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         s32 entry_index;
         ItemMenuPart **entries;
         ItemMenuPart *entry;
-        CatalogDisplayVector *inner;
+        ItemMenuDisplayPosition *inner;
 
         entry_index = 14;
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = (CatalogDisplayVector *)entry->vector;
-            inner->unsigned_halves.unk_02 += 0x100;
+            inner = entry->vector;
+            inner->position.rotation_y += 0x100;
             entry_index++;
         } while (entry_index < 28);
 

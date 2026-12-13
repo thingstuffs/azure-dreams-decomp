@@ -71,7 +71,6 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 
 s32 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
 
-struct DungeonSlot;
 s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor);
 s32 advance_staged_entity_load(s32 unused, ActorRecord *entity);
 void advance_status_timers(ActorRecord *record);
@@ -84,7 +83,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
 void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *context);
 s32 find_matching_initial_stat_slot(u8 *record);
 s32 find_slot_by_definition_kind(ActorRecord *actor, u8 kind);
-s32 find_familiar_slot_index(struct DungeonSlot *targetSlot);
+s32 find_familiar_slot_index(ActorRecord *target);
 void finish_actor_parent_motion(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 has_paralysis_protection(ActorRecord *entity);
 s32 has_sleep_protection(ActorRecord *entity);

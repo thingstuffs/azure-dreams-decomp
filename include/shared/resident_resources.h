@@ -27,6 +27,15 @@ typedef struct ResourceCacheEntry {
 extern ResourceCacheEntry resource_cache_records[];
 extern u8 *town_resource_buffer;
 
+/* Four-byte rows at game state +0x35C4. The two script setters update
+ * the active sound and, for a pair, the value restored after use. */
+typedef struct SpeakerSoundEntry {
+    u8 query_count;
+    u8 unk_01;
+    u8 current;
+    u8 fallback;
+} SpeakerSoundEntry;
+
 /* Category/index pair in the twenty-entry table shared by resource slot operations. */
 /* One of twenty resident item-data slot keys; alloc_item_data_slot fills a free pair.
  * The category/index pair selects the item record that receives the associated 19-byte data block. */

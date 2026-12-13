@@ -13,7 +13,8 @@ struct ShopFirstCallbackObject;
 extern SpritePartCommand *shop_monster_type_sprite_commands[4];
 /* extern */
 
-extern void initialize_positioned_display_templates(void *owner, void *instance_data, void *instance1, s32 x, s32 y_arg, s32 z_arg);
+void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display,
+                                             ItemMenuDisplayPosition *vector, s32 x, s32 y, s32 z);
 extern void reset_monster_status_links(struct ShopFirstCallbackObject *object);
 
 /* Functions defined in this translation unit. */

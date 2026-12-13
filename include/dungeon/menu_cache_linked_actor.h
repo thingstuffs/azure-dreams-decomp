@@ -34,7 +34,7 @@ typedef struct CachedLinkedActorPanel {
     ActorRecord *actor;
     ItemMenuDisplayBlock display;
     ItemMenuDisplayPosition position;
-    DisplayPositionWords part_vectors;
+    ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
@@ -87,8 +87,8 @@ void animate_actor_command_change(CachedLinkedActorPanel *panel);
 void apply_actor_command(CachedLinkedActorPanel *panel);
 void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index);
 void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel);
-void bind_actor_command_part_vectors(ItemMenuPart **parts, DisplayPositionWords **buffers,
-                                            DisplayPositionWords *common);
+void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **buffers,
+                                            ItemMenuDisplayPosition *common);
 #include "slus/menu_count_template.h"
 extern const char *const cached_actor_command_descriptions[6];
 

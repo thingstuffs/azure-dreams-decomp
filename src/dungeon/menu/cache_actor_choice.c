@@ -293,10 +293,10 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     ItemMenuPartPosition *position;
     s32 saturation;
     s16 value;
-    CachedMenuPartTransform *transform = (CachedMenuPartTransform *)part->vector;
+    ItemMenuDisplayPosition *transform = part->vector;
 
     base_saturation = row_saturation / 5 + 128;
-    transform->rotation_y = -(shade << 8);
+    transform->position.rotation_y = -(shade << 8);
     saturation_loss = base_saturation * shade;
     fade = shade * 5;
     dim = -128 - fade * 2;
@@ -445,7 +445,7 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
 
         panel->parts[index + 7]->position->x = plate_x;
         panel->parts[index + 7]->position->y = plate_y;
-        ((CachedMenuPartTransform *)panel->parts[index + 7]->vector)->x = plate_x;
+        panel->parts[index + 7]->vector->position.offset_x = plate_x;
         panel->parts[index + 2]->position->x = label_x;
         panel->parts[index + 2]->position->y = label_y;
         label = panel->parts[index + 2]->position;
@@ -487,7 +487,7 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
 
     panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 12);
     if (panel->parts != 0) {
-        DisplayPositionWords **banks = (DisplayPositionWords **)allocate_entry_slots((s32 *)resources, 5, 12);
+        ItemMenuDisplayPosition **banks = (ItemMenuDisplayPosition **)allocate_entry_slots((s32 *)resources, 5, 12);
 
         if (banks != 0) {
             bind_familiar_behavior_vectors(panel->parts, banks, &panel->part_vectors);
@@ -578,8 +578,8 @@ void release_actor_choice(ObjectNodeHeader *node)
     }
 }
 
-void bind_familiar_behavior_vectors(ItemMenuPart **parts, DisplayPositionWords **banks,
-                                            DisplayPositionWords *common)
+void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
+                                            ItemMenuDisplayPosition *common)
 {
     s32 index = 0;
 

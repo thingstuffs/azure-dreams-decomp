@@ -111,10 +111,10 @@ initial_loop:
         object_base[0x61]->handler = catalog_cursor_commands;
     }
     do {
-        ((CatalogDisplayVector *)(*display_slot)->vector)->signed_halves.unk_06 = final_width;
+        (*display_slot)->vector->position.offset_x = final_width;
         object = *display_slot;
         initial_index += 1;
-        ((CatalogDisplayVector *)object->vector)->signed_halves.unk_08 = final_x;
+        object->vector->position.offset_y = final_x;
         display_slot += 1;
     } while (initial_index < 0x46);
 }

@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "dungeon/monster/ghosh/tracked_fade.h"
 #include "shared/object_node.h"
@@ -86,10 +86,10 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
         transform->color.c.g = shrink_scale;
         transform->color.c.b = shrink_scale;
         if ((s16)base->phase_ticks <= 0) {
-            Rec_D_80080000 *global_base;
-            global_base = (Rec_D_80080000 *)0x80080000;
+            DungeonObjectFlagPage *global_base;
+            global_base = (DungeonObjectFlagPage *)0x80080000;
             NODE_HEADER(base)->flags |= 0x8000;
-            global_base->unk_14A0 |= 0x8000;
+            global_base->objects.flags |= OBJECT_REMOVE_PENDING;
         }
 
         return;

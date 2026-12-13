@@ -42,7 +42,7 @@ typedef struct ShopWindow {
     /* 0x34 */ u8 header_record[0x60]; /* the header panel's command list (ShopPanelCommands, build_shop_panel_records) */
     /* 0x94 */ ItemMenuDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
-    /* 0xB0 */ DisplayPositionWords vector; /* the parts' shared display vector (load_menu_display_resource) */
+    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (load_menu_display_resource) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
     /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
     /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */

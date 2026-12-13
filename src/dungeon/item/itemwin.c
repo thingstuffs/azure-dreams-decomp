@@ -340,9 +340,9 @@ s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
         call_result = append_allocated_node_body(buffer, 6);
         state->commands = call_result;
         if (call_result != 0) {
-            state->part_vector.unk0 = display_vector_defaults.unk0;
-            state->part_vector.unk4 = display_vector_defaults.unk4;
-            state->part_vector.unk8 = display_vector_defaults.unk8;
+            state->part_vector.words.unk0 = display_vector_defaults.unk0;
+            state->part_vector.words.unk4 = display_vector_defaults.unk4;
+            state->part_vector.words.unk8 = display_vector_defaults.unk8;
             set_menu_part_vectors(state->parts, &state->part_vector, 13);
             success = 1;
         }

@@ -22,7 +22,7 @@ typedef struct FloatingNumberWidgetBody {
     u8 *text_buffer; /* glyph buffer of the money text (refresh_money_display builds the glyphs at +0x48) */
     void *label_buffer; /* glyph buffer of the decoded label text */
     ItemMenuPartPosition display_position; /* 0x10: position block of display_part */
-    DisplayPositionWords display_vector; /* 0x20: the display vector of every part */
+    ItemMenuDisplayPosition display_vector; /* 0x20: the display vector of every part */
     u8 pad_2C[0xC];
     ItemMenuPart display_part; /* 0x38: the part the node's sprite slot points at; next heads the chain of parts */
     ItemMenuPart *parts[4]; /* 0x48: the parts initialize_four_anchored_nodes links */
@@ -35,7 +35,7 @@ extern void func_800B18F8(u8 *text_buffer);
 extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
 void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
-                                     DisplayPositionWords *data, s32 x, s32 y);
+                                     ItemMenuDisplayPosition *data, s32 x, s32 y);
 
 extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 #include "dungeon/menu/object_table_initialization_g00375.h"

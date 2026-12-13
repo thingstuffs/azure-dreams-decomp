@@ -39,7 +39,7 @@ typedef struct CachedPagedMenu {
     void *panel_packets;
     s32 position_words[4];
     s32 background_words[3];
-    DisplayPositionWords part_vectors;
+    ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     struct ItemMenuPart *draw_chain;
     ItemMenuRows *rows;

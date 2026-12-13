@@ -22,7 +22,7 @@ typedef struct CachedSelectionPanel {
     u8 pad_2a[2];
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
-    DisplayPositionWords part_vector;
+    ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks links;
     ItemMenuPart *chain;
     ItemMenuPart **parts;

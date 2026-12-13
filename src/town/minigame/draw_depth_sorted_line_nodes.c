@@ -1,4 +1,4 @@
-#include "town/line_packets.h"
+#include "engine/graphics/line_packet.h"
 #include "common.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
@@ -15,7 +15,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *node)
     s32 *second_coord;
     GameWork *town_state;
     GpuContext *render_state;
-    TownFlatLinePacket *line_prim;
+    FlatLinePacket *line_prim;
     DR_MODE *draw_mode_prim;
     ObjectNodeHeader *next_link;
     s16 first_depth;
@@ -29,7 +29,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *node)
             render_state = town_state->draw_buffer;
             line_prim = render_state->packetCursor;
             render_state->packetCursor = line_prim + 1;
-            line_prim->color = node->blink_color;
+            line_prim->color.word = node->blink_color;
             SetLineF2(line_prim);
             SetSemiTrans(line_prim, 1);
             first_depth = RotTransPers(&node->first_x, &line_prim->first_xy,

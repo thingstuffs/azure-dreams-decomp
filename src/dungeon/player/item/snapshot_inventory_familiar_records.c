@@ -3,26 +3,21 @@
 #include "engine/scene.h"
 #include "shared/game_state.h"
 
-typedef struct DungeonSlot {
-    s8 pad_00[0x13];
-    u8 species;
-    u8 pad_14[0x54 - 0x14];
-} DungeonSlot;
-
-extern DungeonSlot *familiar_record_slots[];
+/* A slot points to either the live actor or its saved 0x8C prefix. */
+extern void *familiar_record_slots[];
 
 /* Resets slot state and updates slots referenced by records of type 0x13. */
 void snapshot_inventory_familiar_records(void)
 {
-    DungeonSlot *slot;
+    TownSlotSnapshot *slot;
     u8 *record;
-    register DungeonSlot **slot_table;
+    register void **slot_table;
     s32 record_type;
-    DungeonSlot *linked_slot;
+    void *linked_slot;
     s32 count;
     u32 slot_index;
 
-    slot = (DungeonSlot *)GAME_STATE->item_monsters;
+    slot = GAME_STATE->item_monsters;
     count = 0x13;
     do {
         slot->species = 0;
@@ -40,9 +35,7 @@ loop_1:
             slot_index = record[0] & 0x1F;
             linked_slot = slot_table[slot_index];
             if (linked_slot != 0) {
-                u32 slot_base;
-                slot_base = 0x800102F0;
-                build_entity_slot_snapshot((DungeonSlot *)(slot_base + slot_index * 0x54), linked_slot);
+                build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
             }
         }
         count++;

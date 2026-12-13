@@ -24,7 +24,7 @@ typedef struct StorageEntry {
  * the monster-status display body): the shared part vector, the part table and its buffer list. */
 typedef struct StorageWork {
     u8 pad_00[0x7C];
-    DisplayPositionWords vector;
+    ItemMenuDisplayPosition vector;
     u8 pad_88[0x10];
     ItemMenuPart **parts; /* +0x98: part table from rebuild_pointer_pool */
     s32 buffer; /* +0x9C: first word of the buffer list rebuild_pointer_pool fills */
@@ -57,7 +57,7 @@ typedef struct StorageMenuObject {
     SpritePartTexture *data;
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
-    DisplayPositionWords vector;
+    ItemMenuDisplayPosition vector;
     ItemMenuDisplayLinks links;
     ItemMenuPart *chain;
     ItemMenuPart **parts;

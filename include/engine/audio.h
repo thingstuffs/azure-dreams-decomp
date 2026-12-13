@@ -5,6 +5,7 @@
 #include "engine/audio/slots.h"
 #include "common.h"
 #include "shared/sound_volume.h"
+#include "shared/resident_resources.h"
 #include "engine/audio/commands.h"
 
 struct Controller;
@@ -74,15 +75,6 @@ typedef struct SequenceRampMode {
 } SequenceRampMode;
 
 extern SequenceRampMode audio_sequence_task_mode;
-
-/* Four-byte rows at game state +0x35C4. The two script setters update
- * the active sound and, for a pair, the value restored after use. */
-typedef struct SpeakerSoundEntry {
-    u8 query_count;
-    u8 unk_01;
-    u8 current;
-    u8 fallback;
-} SpeakerSoundEntry;
 
 /* find_sound_table_entry.c */
 SpeakerSoundEntry *find_sound_table_entry(s32 sound_id);

@@ -49,22 +49,12 @@ typedef struct CachedFamiliarBehaviorPanel {
     CachedFamiliarBehaviorPackets *packets;
     ItemMenuDisplayBlock display;
     ItemMenuDisplayPosition position;
-    DisplayPositionWords part_vectors;
+    ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     u16 *resources[12];
 } CachedFamiliarBehaviorPanel;
-
-/* The sprite renderer reads three angles followed by three signed translations. */
-typedef struct CachedMenuPartTransform {
-    s16 rotation_x;
-    s16 rotation_y;
-    s16 rotation_z;
-    s16 x;
-    s16 y;
-    s16 z;
-} CachedMenuPartTransform;
 
 typedef struct CachedPartyChoice {
     void (*animate)(struct CachedPartyChoice *choice);
@@ -184,8 +174,8 @@ ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner);
 
 void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel);
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel);
-void bind_familiar_behavior_vectors(ItemMenuPart **parts, DisplayPositionWords **banks,
-                                             DisplayPositionWords *common);
+void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
+                                             ItemMenuDisplayPosition *common);
 extern SpritePartCommand cached_behavior_header_graphic[];
 extern SpritePartCommand cached_behavior_row_graphic[];
 extern FrameNode cached_behavior_cursor_template;

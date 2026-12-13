@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -62,7 +62,7 @@ extern s16 kid_effect_depth_offset;
  * actor and restores facing. */
 void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s32 tint;
-    Rec_D_80080000 *globals_base;
+    DungeonObjectFlagPage *globals_base;
     s32 global_flags;
     u16 active_count;
     s16 next_ray;
@@ -224,9 +224,9 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         globals_base = (void *)0x80080000;
         actor->target->facing = actor->unk_8A;
         NODE_HEADER(state)->flags |= 0x8000;
-        global_flags = globals_base->unk_14A0;
+        global_flags = globals_base->objects.flags;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-        globals_base->unk_14A0 = global_flags | 0x8000;
+        globals_base->objects.flags = global_flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count - 1;
         actor->pending_turn_updates = 0;
         return;

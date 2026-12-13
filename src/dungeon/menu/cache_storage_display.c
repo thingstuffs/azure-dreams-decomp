@@ -85,9 +85,9 @@ s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count)
 
     panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)panel->resources, count, 8);
     if (panel->parts != 0) {
-        panel->part_common.unk0 = display_vector_defaults.unk0;
-        panel->part_common.unk4 = display_vector_defaults.unk4;
-        panel->part_common.unk8 = display_vector_defaults.unk8;
+        panel->part_common.words.unk0 = display_vector_defaults.unk0;
+        panel->part_common.words.unk4 = display_vector_defaults.unk4;
+        panel->part_common.words.unk8 = display_vector_defaults.unk8;
         set_menu_part_vectors(panel->parts, &panel->part_common, 11);
         ready = 1;
     }

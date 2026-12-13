@@ -21,7 +21,7 @@ void initialize_linked_value_records(void) {
         (*entry_slot)->handler = source_values->handler;
         source_values++;
         entry_index++;
-        ((CatalogDisplayVector *)(*entry_slot)->vector)->unsigned_halves.unk_02 = initial_value;
+        (*entry_slot)->vector->position.rotation_y = initial_value;
         entry_slot++;
     } while (entry_index < 14);
 }

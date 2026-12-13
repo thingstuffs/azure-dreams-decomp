@@ -15,10 +15,10 @@ void reset_entry_flags(void) {
     state->carry.player.f4D = 0xFF;
     for (i = 0; i < 20; i++) {
         state->items[i].flags &= 0x5F;
-        *(s32 *)&state->item_monsters[i].pad0[0x14] &= ~0x4000;
+        state->item_monsters[i].flags14 &= ~0x4000;
     }
     state = GAME_STATE;
     for (i = 0; i < 64; i++) {
-        *(s32 *)&state->town_monsters[i].pad0[0x14] &= ~0x4000;
+        state->town_monsters[i].flags14 &= ~0x4000;
     }
 }

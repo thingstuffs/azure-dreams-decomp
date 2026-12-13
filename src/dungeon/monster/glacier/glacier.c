@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
@@ -69,14 +69,14 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     effect->remaining = effect->remaining - 1;
     if (effect->remaining <= 0) {
-        Rec_D_80080000 *status_page = (Rec_D_80080000 *)0x80080000;
+        DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        status_page->unk_14A0 |= 0x8000;
+        status_page->objects.flags |= OBJECT_REMOVE_PENDING;
     }
 
     if (sprite->flags & 0x8000) {
-        Rec_D_80080000 *status_page = (Rec_D_80080000 *)0x80080000;
+        DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        status_page->unk_14A0 |= 0x8000;
+        status_page->objects.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -28,7 +28,7 @@ typedef struct CachedFamiliarPrompt {
     struct CachedFamiliarPromptPackets *packets;
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
-    DisplayPositionWords part_common;
+    ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;

@@ -1,4 +1,4 @@
-#include "records/Rec_D_80080000.h"
+#include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
@@ -16,7 +16,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
 {
     s32 state;
     u16 size_or_state;
-    Rec_D_80080000 *flag_page;
+    DungeonObjectFlagPage *flag_page;
 
     state = effect->state;
     effect->timer--;
@@ -54,9 +54,9 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
         }
         return;
     case 3:
-        flag_page = (Rec_D_80080000 *)0x80080000;
+        flag_page = (DungeonObjectFlagPage *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
-        flag_page->unk_14A0 |= 0x8000;
+        flag_page->objects.flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
         return;

@@ -223,9 +223,9 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
     if (prompt->parts != 0) {
         prompt->packets = append_allocated_node_body((s32 *)resources, 9);
         if (prompt->packets != 0) {
-            prompt->part_common.unk0 = display_vector_defaults.unk0;
-            prompt->part_common.unk4 = display_vector_defaults.unk4;
-            prompt->part_common.unk8 = display_vector_defaults.unk8;
+            prompt->part_common.words.unk0 = display_vector_defaults.unk0;
+            prompt->part_common.words.unk4 = display_vector_defaults.unk4;
+            prompt->part_common.words.unk8 = display_vector_defaults.unk8;
             set_menu_part_vectors(prompt->parts, &prompt->part_common, 27);
             ready = 1;
         }

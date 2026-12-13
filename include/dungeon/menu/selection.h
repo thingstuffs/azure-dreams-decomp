@@ -1,9 +1,9 @@
 #ifndef DUNGEON_OVL_1831370_H
 #define DUNGEON_OVL_1831370_H
 struct ItemMenuPart;
-struct DisplayPositionWords;
 #include "common.h"
 #include "shared/menu_display.h"
+#include "shared/item_menu.h"
 #include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
@@ -25,7 +25,7 @@ typedef struct TextEditorChild {
     ColorCommand selection_marker;
     MenuDisplayBlock block;
     DisplayPositionWords vector;
-    DisplayPositionWords part_vector;
+    ItemMenuDisplayPosition part_vector;
     MenuDisplayNode display;
     struct ItemMenuPart **parts;
     void *part_pool; /* the parts' pool handle: func_80048EE4 stores it, flag_object_for_removal releases it */
@@ -43,7 +43,7 @@ extern u8 menu_selection_chain_indices[5];
 
 extern void *text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
-extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
+extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplayPosition *value, s32 count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 extern int D_800814A0;

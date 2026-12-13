@@ -18,8 +18,8 @@ void layout_catalog_frame(void) {
             object_slot[entry_index]->handler = src_entry[entry_index].value;
             object_slot[entry_index]->position->x = src_entry[entry_index].x;
             object_slot[entry_index]->position->y = src_entry[entry_index].y;
-            ((CatalogDisplayVector *)object_slot[entry_index]->vector)->signed_halves.unk_06 = first_default;
-            ((CatalogDisplayVector *)object_slot[entry_index]->vector)->signed_halves.unk_08 = second_default;
+            object_slot[entry_index]->vector->position.offset_x = first_default;
+            object_slot[entry_index]->vector->position.offset_y = second_default;
             entry_index++;
         } while (entry_index < 0xE);
     }
@@ -30,9 +30,9 @@ void layout_catalog_frame(void) {
 
         object_table = catalog_display_node_slots;
         source_table = catalog_frame_layout;
-        ((CatalogDisplayVector *)object_table[12]->vector)->unsigned_halves.unk_06 = source_table[12].x;
-        ((CatalogDisplayVector *)object_table[12]->vector)->unsigned_halves.unk_08 = source_table[12].y;
-        ((CatalogDisplayVector *)object_table[13]->vector)->unsigned_halves.unk_06 = source_table[13].x;
-        ((CatalogDisplayVector *)object_table[13]->vector)->unsigned_halves.unk_08 = source_table[13].y;
+        object_table[12]->vector->position.offset_x = source_table[12].x;
+        object_table[12]->vector->position.offset_y = source_table[12].y;
+        object_table[13]->vector->position.offset_x = source_table[13].x;
+        object_table[13]->vector->position.offset_y = source_table[13].y;
     }
 }

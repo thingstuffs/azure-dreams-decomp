@@ -18,9 +18,9 @@ s32 load_storage_display_resource(StorageWork *work, s32 resource) {
     ItemMenuPart **parts = (ItemMenuPart **)rebuild_pointer_pool(&work->buffer, resource, 12);
     work->parts = parts;
     if (parts != 0) {
-        work->vector.unk0 = display_vector_defaults.unk0;
-        work->vector.unk4 = display_vector_defaults.unk4;
-        work->vector.unk8 = display_vector_defaults.unk8;
+        work->vector.words.unk0 = display_vector_defaults.unk0;
+        work->vector.words.unk4 = display_vector_defaults.unk4;
+        work->vector.words.unk8 = display_vector_defaults.unk8;
         set_menu_part_vectors(parts, &work->vector, 24);
         success = 1;
     }

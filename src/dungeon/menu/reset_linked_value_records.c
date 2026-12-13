@@ -24,7 +24,7 @@ void reset_linked_value_records(void) {
         initial_values++;
         record_value->handler = initial_value;
         record_index += 1;
-        ((CatalogDisplayVector *)(*record_slot)->vector)->unsigned_halves.unk_02 = 0;
+        (*record_slot)->vector->position.rotation_y = 0;
         record_slot++;
     } while (record_index < 0xE);
 }

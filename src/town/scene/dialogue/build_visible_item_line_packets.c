@@ -1,5 +1,5 @@
 #include "common.h"
-#include "town/line_packets.h"
+#include "engine/graphics/line_packet.h"
 #include "town/scene/dialogue.h"
 #include "town/paired_indicators.h"
 #include "town/devkit/old_minigame_imports.h"
@@ -17,7 +17,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
     u32 table_sum;
     DevkitMinigameDrawBuffer *state_pool;
     DevkitMinigameDrawBuffer *state_table;
-    TownFlatLinePacket *line_packet;
+    FlatLinePacket *line_packet;
     u32 *line_slot;
     u32 *state_head;
     u32 *state_slot;
@@ -42,7 +42,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
             depth_index = 0;
             pool_or_position = *render_context;
             buffer = pool_or_position;
-            line_packet = *(TownFlatLinePacket **)&buffer->packet_cursor;
+            line_packet = *(FlatLinePacket **)&buffer->packet_cursor;
             pool_or_endpoint = pool_or_position;
             if (line_packet != 0) {
                 pool_limit = 0x108D4;
@@ -54,7 +54,7 @@ s32 build_visible_item_line_packets(PairedIndicators *item)
             }
             buffer->packet_cursor = depth_index;
 
-            line_packet->color = item->blink_color;
+            line_packet->color.word = item->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
 

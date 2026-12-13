@@ -311,14 +311,14 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
 
     panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 12);
     if (panel->parts != 0) {
-        DisplayPositionWords **vectors = (DisplayPositionWords **)allocate_entry_slots((s32 *)resources, 12, 12);
+        ItemMenuDisplayPosition **vectors = (ItemMenuDisplayPosition **)allocate_entry_slots((s32 *)resources, 12, 12);
 
         if (vectors != 0) {
             panel->panel_packets = append_allocated_node_body((s32 *)resources, 12);
             if (panel->panel_packets != 0) {
-                panel->part_vectors.unk0 = display_vector_defaults.unk0;
-                panel->part_vectors.unk4 = display_vector_defaults.unk4;
-                panel->part_vectors.unk8 = display_vector_defaults.unk8;
+                panel->part_vectors.words.unk0 = display_vector_defaults.unk0;
+                panel->part_vectors.words.unk4 = display_vector_defaults.unk4;
+                panel->part_vectors.words.unk8 = display_vector_defaults.unk8;
                 bind_actor_command_part_vectors(panel->parts, vectors, &panel->part_vectors);
                 ready = 1;
             }
@@ -608,8 +608,8 @@ void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel)
     row = 0;
     if (panel->action_count > 0) {
         do {
-            CachedMenuPartTransform *transform = (CachedMenuPartTransform *)panel->parts[row + 38]->vector;
-            transform->rotation_x = 1024 - (panel->opening_step + 1) * 256;
+            ItemMenuDisplayPosition *transform = panel->parts[row + 38]->vector;
+            transform->position.rotation_x = 1024 - (panel->opening_step + 1) * 256;
             row++;
         } while (row < panel->action_count);
     }
@@ -627,8 +627,8 @@ void animate_actor_command_change(CachedLinkedActorPanel *panel)
 
     if (panel->action_count > 0) {
         do {
-            CachedMenuPartTransform *transform = (CachedMenuPartTransform *)panel->parts[row + 38]->vector;
-            transform->rotation_x = -panel->opening_step * 256;
+            ItemMenuDisplayPosition *transform = panel->parts[row + 38]->vector;
+            transform->position.rotation_x = -panel->opening_step * 256;
             row++;
         } while (row < panel->action_count);
     }
@@ -651,7 +651,7 @@ void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel)
         s32 text_y = 130;
 
         do {
-            CachedMenuPartTransform *transform;
+            ItemMenuDisplayPosition *transform;
 
             panel->parts[row + 38]->position->x = 142;
             panel->parts[row + 38]->position->y = text_y;
@@ -661,9 +661,9 @@ void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel)
             panel->parts[row + 14]->position->y = row_y;
             panel->parts[row + 26]->position->x = 77;
             panel->parts[row + 26]->position->y = row_y;
-            ((CachedMenuPartTransform *)panel->parts[row + 26]->vector)->y = vector_y;
-            transform = (CachedMenuPartTransform *)panel->parts[row + 26]->vector;
-            transform->rotation_x = 1024;
+            panel->parts[row + 26]->vector->position.offset_y = vector_y;
+            transform = panel->parts[row + 26]->vector;
+            transform->position.rotation_x = 1024;
             row++;
             text_y += 16;
             row_y += 16;
@@ -830,8 +830,8 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel)
     update_cached_actor_command_row_motion(panel);
 }
 
-void bind_actor_command_part_vectors(ItemMenuPart **parts, DisplayPositionWords **banks,
-                                            DisplayPositionWords *common)
+void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
+                                            ItemMenuDisplayPosition *common)
 {
     s32 index = 0;
 

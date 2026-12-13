@@ -1,12 +1,12 @@
 #ifndef DUNGEON_OVL_1831CD8_H
 #define DUNGEON_OVL_1831CD8_H
 struct ItemMenuPart;
-struct DisplayPositionWords;
 struct ItemViewBody;
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "slus/display_commands.h"
 #include "shared/menu_display.h"
+#include "town/shop/storage_menu.h"
 #include "shared/timed_stream.h"
 #include "m2c_compat.h"
 #include "records/Rec_func_80026CF0_arg0.h"
@@ -35,19 +35,6 @@ typedef struct MenuPanelParts {
     struct ItemMenuPart *rows[8];
     struct ItemMenuPart *bottom_row;
 } MenuPanelParts;
-
-typedef struct {
-    s16 unk0;
-    s16 fade_value;
-    s16 unk4;
-    s16 unk6;
-    s32 unk8;
-} MenuFadeTransform;
-typedef struct {
-    s32 unk0;
-    MenuDisplayBlock *block;
-    MenuFadeTransform *fade;
-} MenuDisplayBinding;
 
 /* The page selection uses two lines before the progress bar's command list. */
 typedef struct MenuProgressCommands {
@@ -80,10 +67,10 @@ typedef struct MenuProgressState {
     ObjectNodeHeader *parent;
     struct ItemViewBody *parent_body;
     MenuProgressCommands *commands;
-    MenuDisplayBlock display_block;
-    MenuFadeTransform fade_storage;
-    DisplayPositionWords display_position;
-    MenuDisplayBinding display_binding;
+    StorageDisplayBlock display_block;
+    ItemMenuDisplayPosition header_position;
+    ItemMenuDisplayPosition display_position;
+    ItemMenuDisplayLinks display_binding;
     struct S_800491F4 *linked_parts;
     MenuPanelParts *entries;
 } MenuProgressState;
@@ -136,7 +123,7 @@ struct FrameNode; extern struct FrameNode name_list_cursor_template;
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 #include "dungeon/menu.h"
-extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
+extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplayPosition *value, s32 count);
 extern void register_node(void *, void *);
 extern void release_null_terminated_entries(void *);
 extern int func_8004CAA0(void *object, int unused, void *data);
@@ -178,7 +165,8 @@ void advance_menu_value_fade(MenuProgressState *progress);
 S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
 void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
-void initialize_menu_header_records(MenuProgressState *unused, MenuDisplayBinding *header, MenuDisplayBlock *block, MenuFadeTransform *fade);
+void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
+                                    StorageDisplayBlock *block, ItemMenuDisplayPosition *position);
 void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
 void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader *parent, s32 value);
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);

@@ -3,9 +3,9 @@
 struct ItemMenuPart;
 struct ObjectNodeHeader;
 struct ItemViewBody;
-struct DisplayPositionWords;
 #include "common.h"
 #include "shared/menu_display.h"
+#include "shared/item_menu.h"
 #include "slus/display_commands.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
@@ -32,7 +32,7 @@ typedef struct ItemWindowBody {
     struct ItemViewBody *owner_body;
     MenuDisplayBlock display;
     DisplayPositionWords position;
-    DisplayPositionWords part_vector;
+    ItemMenuDisplayPosition part_vector;
     ItemWindowDrawRoot draw_root;
     struct ItemMenuPart **parts;
     s32 buffers[7];
@@ -56,7 +56,7 @@ extern u8 item_window_editor_command_labels[9];
 extern void *func_8004DC14(void *, s32);
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
-extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
+extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplayPosition *value, s32 count);
 extern s32 register_node(struct ObjectNodeHeader *, void *);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
