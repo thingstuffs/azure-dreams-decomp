@@ -47,10 +47,6 @@ typedef struct TargetParticleStatusSpellBody {
     u8 front_tile_y;
 } TargetParticleStatusSpellBody;
 /* The status spell registers the sphere renderer and spark update on this child. */
-typedef struct SphereSpriteSource {
-    SpritePartCommand command;
-} __attribute__((packed)) SphereSpriteSource;
-
 typedef struct TexturedSparkSphereBody {
     s16 mode;
     s16 timer;

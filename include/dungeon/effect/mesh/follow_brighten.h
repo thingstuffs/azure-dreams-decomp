@@ -67,15 +67,15 @@ extern s32 D_800814A0;
 extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
-extern M2C_UNK shaded_line_color_scale_table;
+extern u8 shaded_line_color_scale_table[];
 extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *record);
-void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2);
+void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused2);
 void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state);
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *source);
 void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
 ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame);
-s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
 s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *height_ref, SpriteFrameState *context);
 s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *target, SpriteFrameState *context);
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *target, SpriteFrameState *context);

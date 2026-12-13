@@ -37,10 +37,10 @@ void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *reco
 
    /* Increment counters, reduce the stored value, and propagate status flags. */
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status) {
-    B28_818B6AFC_FxOwner *linked_counter;
+    ReachableTileTravelBody *linked_counter;
 
     linked_counter = counter_state->owner_context;
-    linked_counter->count = (u16) (linked_counter->count + 1);
+    linked_counter->active_children = (u16) (linked_counter->active_children + 1);
     counter_state->update_count = (u16) (counter_state->update_count + 1);
     value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(status);
@@ -60,7 +60,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Create an object with randomized rotation and a radial position offset. */
-void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, B28_818B6AFC_FxEffect *ignored_context) {
+ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *source_state, s32 render_param, RadialBandBody *ignored_context) {
     s16 offset_angle;
     SpriteFrameState *render_state;
     ObjectPosition *object_state;
@@ -95,7 +95,7 @@ void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition 
     return 0;
 }
    /* Cycle through seven colors with fade-in and fade-out, then mark the effect finished. */
-void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, SpriteFrameState *color_out) {
+void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, SpriteFrameState *color_out) {
     s32 fade_in_color;
     s16 fade_in_green;
     s32 hold_color;
@@ -126,11 +126,11 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
     s8 green;
     s8 blue;
     SpriteFrameState *target_color;
-    B28_818B6AFC_FxOwner *owner;
-    B28_818B6AFC_FxOwner *render_owner;
+    ReachableTileTravelBody *owner;
+    ReachableTileTravelBody *render_owner;
 
     owner = effect->owner;
-    owner->count += 1;
+    owner->active_children += 1;
     effect->frame += 1;
     effect->tick += 1;
     effect->scroll_u += 0x80;
@@ -362,7 +362,7 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
    /* sc in draw_two_radial_effect_bands */
 
 /* Builds and draws two eight-segment radial bands around the effect center. */
-s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPosition *center, SpriteFrameState *draw_arg) {
+s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *draw_arg) {
     RadialBandQuadScratch *scratch;
     s32 first_outer_x;
     s32 first_outer_y;
@@ -386,13 +386,13 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
     s32 scaled;
 
     scratch = RADIAL_BAND_SCRATCH;
-    if (effect->unk_06 < 8) {
+    if (effect->frame < 8) {
         s32 growing_z;
-        growing_z = center->z.v - (effect->unk_06 * 0x180000);
+        growing_z = center->z.v - (effect->frame * 0x180000);
         scratch->positions[1].vz = growing_z;
         scratch->positions[0].vz = growing_z;
         {
-            s32 phase_scale = effect->unk_06;
+            s32 phase_scale = effect->frame;
             s32 inner_scale;
             s32 outer_scale;
             inner_scale = phase_scale * 2;
@@ -400,9 +400,9 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
             outer_radius = outer_scale;
             inner_radius = inner_scale;
         }
-        tip_radius = effect->unk_06 / 2;
+        tip_radius = effect->frame / 2;
         jitter_count = tip_radius + 1;
-    } else if (effect->unk_06 < 40) {
+    } else if (effect->frame < 40) {
         {
             s32 plateau_z = center->z.v - (8 * 0x180000);
             scratch->positions[1].vz = plateau_z;
@@ -412,21 +412,21 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
         inner_radius = 8 * 2;
         tip_radius = 8 / 2;
         jitter_count = tip_radius + 1;
-    } else if (effect->unk_06 < 48) {
+    } else if (effect->frame < 48) {
         s32 fading_z;
         jitter_count = 48;
-        fading_z = center->z.v - ((jitter_count - effect->unk_06) * 0x180000);
+        fading_z = center->z.v - ((jitter_count - effect->frame) * 0x180000);
         scratch->positions[1].vz = fading_z;
         scratch->positions[0].vz = fading_z;
         {
             s32 inner_scale;
             s32 tip_value;
-            jitter_count -= effect->unk_06;
+            jitter_count -= effect->frame;
             inner_scale = jitter_count * 2;
             jitter_count = inner_scale - -jitter_count;
             jitter_count *= 2;
             inner_radius = inner_scale;
-            tip_value = (47 - effect->unk_06) / 2;
+            tip_value = (47 - effect->frame) / 2;
             outer_radius = jitter_count;
             tip_radius = tip_value;
             jitter_count = tip_value + 1;
@@ -445,28 +445,28 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
         angle_step = segment * 512;
         radial_offset = rand() % jitter_limit;
         {
-            s32 wave_x = rsin(effect->unk_0C + angle_step);
+            s32 wave_x = rsin(effect->scroll_u + angle_step);
             radial_offset = (s16)radial_offset;
             jittered_outer = (s16)outer_radius + radial_offset;
             scratch->positions[1].vx = center->x.v +
                 (((wave_x >> 4) * jittered_outer) << 8);
         }
         scratch->positions[1].vy = center->y.v +
-            (((rcos(effect->unk_0C + angle_step) >> 4) * jittered_outer) << 8);
+            (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_outer) << 8);
         {
-            s32 wave_x = rsin(effect->unk_0C + angle_step);
+            s32 wave_x = rsin(effect->scroll_u + angle_step);
             jittered_inner = (s16)inner_radius + radial_offset;
             scratch->positions[2].vx = center->x.v +
                 (((wave_x >> 4) * jittered_inner) << 8);
         }
         scratch->positions[2].vy = center->y.v +
-            (((rcos(effect->unk_0C + angle_step) >> 4) * jittered_inner) << 8);
+            (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_inner) << 8);
         next_segment = segment + 1;
         next_angle = next_segment * 512;
         scratch->positions[0].vx = scratch->positions[3].vx = center->x.v +
-            (((rsin(effect->unk_0C + next_angle) >> 4) * (s16)tip_radius) << 8);
+            (((rsin(effect->scroll_u + next_angle) >> 4) * (s16)tip_radius) << 8);
         scratch->positions[0].vy = scratch->positions[3].vy = center->y.v +
-            (((rcos(effect->unk_0C + next_angle) >> 4) * (s16)tip_radius) << 8);
+            (((rcos(effect->scroll_u + next_angle) >> 4) * (s16)tip_radius) << 8);
         draw_indexed_shaded_quad((s16)segment, draw_arg);
         segment = next_segment;
     } while (segment < 8);
@@ -489,7 +489,7 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
         s32 wave_x;
         s32 scaled_x;
         s32 outer_x;
-        wave_x = rsin(effect->unk_0E);
+        wave_x = rsin(effect->scroll_v);
         outer_x = center->x.v +
             (((wave_x >> 4) * ((s16)outer_radius + (s16)outer_offset)) << 8);
         outer_offset = (s16)outer_radius + (s16)outer_offset;
@@ -499,12 +499,12 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
     {
         s32 outer_y;
         outer_y = center->y.v +
-            (((rcos(effect->unk_0E) >> 4) * outer_offset) << 8);
+            (((rcos(effect->scroll_v) >> 4) * outer_offset) << 8);
         scratch->positions[0].vy = outer_y;
         first_outer_y = outer_y;
     }
     {
-        s32 wave_x = rsin(effect->unk_0E + 512);
+        s32 wave_x = rsin(effect->scroll_v + 512);
         s32 inner_x;
         inner_x = center->x.v +
             (((wave_x >> 4) * (s16)inner_radius) << 8);
@@ -513,7 +513,7 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
     }
     {
         s32 inner_y = center->y.v +
-            (((rcos(effect->unk_0E + 512) >> 4) * (s16)inner_radius) << 8);
+            (((rcos(effect->scroll_v + 512) >> 4) * (s16)inner_radius) << 8);
         scratch->positions[3].vy = inner_y;
         first_inner_y = inner_y;
     }
@@ -543,18 +543,18 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
                 arm_offset = arm_offset - quotient * 5;
             }
             {
-                scaled = rsin(effect->unk_0E + (segment * 512)) >> 4;
+                scaled = rsin(effect->scroll_v + (segment * 512)) >> 4;
                 arm_radius = (s16)outer_radius + (s16)arm_offset;
                 scratch->positions[0].vx = center->x.v +
                     ((scaled * arm_radius) << 8);
             }
-            scaled = rcos(effect->unk_0E + (segment * 512)) >> 4;
+            scaled = rcos(effect->scroll_v + (segment * 512)) >> 4;
             scratch->positions[0].vy = center->y.v +
                 ((scaled * arm_radius) << 8);
             scratch->positions[3].vx = center->x.v +
-                (((rsin(effect->unk_0E + angle_step) >> 4) * (s16)inner_radius) << 8);
+                (((rsin(effect->scroll_v + angle_step) >> 4) * (s16)inner_radius) << 8);
             scratch->positions[3].vy = center->y.v +
-                (((rcos(effect->unk_0E + angle_step) >> 4) * (s16)inner_radius) << 8);
+                (((rcos(effect->scroll_v + angle_step) >> 4) * (s16)inner_radius) << 8);
         }
         draw_indexed_shaded_quad((s16)segment, draw_arg);
         segment = segment + 1;
@@ -565,23 +565,23 @@ s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPositi
 
 
 /* Creates an object from source data and payload, initializing two fields randomly. */
-void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, ObjectPosition *payload) {
+void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *payload) {
     ObjectNodeHeader *obj;
-    B28_818B77D4_Inner818B77D4 *state;
+    RadialBandBody *state;
     u16 source_value;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         obj->update_callback = cycle_seven_color_fade;
         state = NODE_BODY(obj);
-        state->unk0 = source->unk0;
-        state->unk6 = 0;
-        source_value = source->unk12;
-        state->unkA = 0x30;
-        state->unk8 = source_value;
-        state->unkC = rand() % 0x1000;
-        state->unkE = rand() % 0x1000;
-        state->unk10 = source->unk18;
+        state->owner = source->owner;
+        state->frame = 0;
+        source_value = source->variant;
+        state->duration = 0x30;
+        state->tick = source_value;
+        state->scroll_u = rand() % 0x1000;
+        state->scroll_v = rand() % 0x1000;
+        state->target = source->target;
         *obj->position = *payload;
         register_node(obj, draw_two_radial_effect_bands);
     }
@@ -663,7 +663,7 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
         gfx->scale_y = fade;
         gfx->scale_x = fade;
         if ((s16) obj->elapsed_ticks >= 0x10) {
-            create_randomized_radial_band_effect((void *)obj, motion);
+            create_randomized_radial_band_effect(obj, motion);
             phase_value = (u16) obj->phase;
             obj->elapsed_ticks = 0U;
             obj->phase = (s16) (phase_value + 1);
@@ -757,10 +757,10 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
 }
 
 /* Advance counters, rotation, and position, and set flags when the counter exceeds its limit. */
-void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity)
+void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *vec, SpriteFrameState *entity)
 {
     owner->owner->active_children++;
-    owner->counter++;
+    owner->elapsed_ticks++;
     advance_sprite_animation_and_textures(entity);
     entity->angle_z += 0x300;
 
@@ -768,7 +768,7 @@ void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPositi
     vec->y.v += vec->velocity_y.v;
     vec->z.v += vec->velocity_z.v;
 
-    if ((s16)owner->counter > owner->limit) {
+    if ((s16)owner->elapsed_ticks > owner->duration) {
         NODE_HEADER(owner)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -782,7 +782,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     s32 adjusted;
     ObjectNodeHeader *obj;
     SpriteFrameState *render;
-    B28_818B7D3C_OwnerState *sub;
+    TravelSpinBody *sub;
     ObjectPosition *dst;
     s32 copy0;
     s32 copy0_2;
@@ -796,8 +796,8 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         sub = NODE_BODY(obj);
         obj->update_callback = advance_spinning_effect_motion;
         sub->owner = owner;
-        sub->counter = 0;
-        sub->limit = *(u16 *)((u8 *)owner + 0x12);
+        sub->elapsed_ticks = 0;
+        sub->duration = owner->travel_ticks;
         render = obj->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
@@ -823,7 +823,9 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
 
    /* Advance movement toward a target or a reachable tile, then finish the timed action. */
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render) {
-    B28_818B7F38_LocalFrame frame;
+    /* Both scans start at Y and keep the distance array displacement on the loads. */
+    enum { DISTANCE_OFFSET = sizeof(ObjectPosition) / sizeof(u16) };
+    ReachableTileWork frame;
     u16 *target_delta_cursor;
     u16 *path_delta_cursor;
     u16 base_z;
@@ -853,7 +855,10 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
     ObjectNodeHeader *source_header;
     ActorRecord *owner;
     ActorRecord *target;
+    /* Position and direction entries occupy this register at different times. */
+    void *binding;
     ObjectPosition *source_position;
+    s16 *step_x;
     SpriteFrameState *tile_data;
 
     phase = state->spell.phase;
@@ -869,14 +874,16 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset.orientation, 0) != 0) {
-            source_position = source_header->position;
+            binding = source_header->position;
+            source_position = binding;
             motion_in->x.w.i = (u16) source_position->x.w.i;
             motion_in->y.w.i = (u16) source_position->y.w.i;
         } else {
             if (!(source_header->sprite->flags & 0x8000)) {
                 break;
             }
-            source_position = source_header->position;
+            binding = source_header->position;
+            source_position = binding;
             motion_in->x.w.i = (u16) source_position->x.w.i;
             motion_in->y.w.i = (u16) source_position->y.w.i;
         }
@@ -919,13 +926,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             current_z = motion_in->z.w.i;
             target_dz = target->ground_height;
             target_dz -= current_z;
-            target_delta_cursor = (u16 *)((u8 *)&frame.out_x + 2);
+            target_delta_cursor = (u16 *)&frame + 1;
             target_dz = abs(target_dz);
             frame.offset.distance[2] = (u16) target_dz;
             state->travel_ticks = target_dx;
             do {
-                if (((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18 > state->travel_ticks) {
-                    state->travel_ticks = ((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18;
+                if ((s16)target_delta_cursor[DISTANCE_OFFSET] > state->travel_ticks) {
+                    state->travel_ticks = (s16)target_delta_cursor[DISTANCE_OFFSET];
                 }
                 index += 1;
                 target_delta_cursor += 1;
@@ -958,13 +965,14 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
                     (s16) (state->direction << 9)) != 0) {
                     break;
                 }
-                source_position = (ObjectPosition *)&dir_step_x[(s16) state->direction]; /* BYTES: the direction-step entry reuses the position pointer; a separate s16 * local changes func_80025738 */
+                binding = &dir_step_x[(s16) state->direction];
+                step_x = binding;
                 probe_z = (u16) owner->ground_height;
                 probe_z -= 0x20;
                 probe_z = (u32)probe_z << 16;
                 probe_z >>= 16;
                 step_y = &dir_step_y[(s16) state->direction];
-                floor_z = sample_terrain_surface_height(((grid_x + *(s16 *)source_position) << 6) + 0x20 & 0xFFE0,
+                floor_z = sample_terrain_surface_height(((grid_x + *step_x) << 6) + 0x20 & 0xFFE0,
                     ((grid_y + *step_y) << 6) + 0x20 & 0xFFE0, probe_z);
                 if (floor_z >= 0x201 || (s16) (floor_z -  owner->ground_height) < -0x3F) {
                     break;
@@ -975,9 +983,9 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
                 saved_y = tile_y;
                 last_tile_x = tile_x;
             }
-            destination = (ObjectPosition *)&frame.out_x;
+            destination = &frame.destination;
             index = 1;
-            path_delta_cursor = (u16 *)((u8 *)&frame.out_x + 2);
+            path_delta_cursor = (u16 *)&frame + 1;
             world_x = ((last_tile_x << 16) >> 10) + ((dir_step_x[(s16) state->direction] + 1) << 5);
             destination->x.w.i = world_x;
             world_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16) state->direction] + 1) << 5);
@@ -988,8 +996,8 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             frame.offset.distance[2] = abs(destination->z.w.i - motion_in->z.w.i);
             state->travel_ticks = frame.offset.distance[0];
             do {
-                if (((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18 > state->travel_ticks) {
-                    state->travel_ticks = ((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18;
+                if ((s16)path_delta_cursor[DISTANCE_OFFSET] > state->travel_ticks) {
+                    state->travel_ticks = (s16)path_delta_cursor[DISTANCE_OFFSET];
                 }
                 index += 1;
                 path_delta_cursor += 1;

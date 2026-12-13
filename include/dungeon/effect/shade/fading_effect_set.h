@@ -37,15 +37,6 @@ typedef struct CoordinateSpriteObjectBody {
 typedef struct DelayAndFadeParticleBody {
     struct LinkedPathEffectBody *owner;
 } DelayAndFadeParticleBody;
-typedef struct ovl_188898c_818694D4_Lookup {
-    u8 pad00[8];
-    void *key;
-    u8 pad0C[8];
-    u16 flags;
-    u8 pad16[14];
-    u8 cell_x;
-    u8 cell_y;
-} ovl_188898c_818694D4_Lookup;
 struct LinkedPathEffectBody {
     SpellEffectHeader spell;
     s16 pad0C;

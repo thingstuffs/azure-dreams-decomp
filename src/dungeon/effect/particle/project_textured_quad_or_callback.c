@@ -99,7 +99,7 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     POLY_FT4 *packet;
     u32 tex_attr;
-    u8 *texture;
+    SpritePartCommand *texture;
     Callback callback;
     s32 depth_index;
     u16 draw_flags;
@@ -134,11 +134,11 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
     texture = material->source;
     scratch->render_flags = material->flags;
 
-    if (!(texture[0] & 0x20)) {
-        scratch->uv_u_start = texture[8];
-        scratch->uv_v_start = texture[9];
-        scratch->uv_u_extent = texture[0xA];
-        scratch->uv_v_extent = texture[0xB];
+    if (!(texture->flags & 0x20)) {
+        scratch->uv_u_start = texture->data.texture.u0;
+        scratch->uv_v_start = texture->data.texture.v0;
+        scratch->uv_u_extent = texture->data.texture.width;
+        scratch->uv_v_extent = texture->data.texture.height;
 
         scratch->vertices[0].vx = quad->unk_50;
         scratch->vertices[1].vx = quad->unk_52;
@@ -191,11 +191,11 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
                     if (scratch->render_flags & 0x100) {
                         packet->clut = tex_adjust;
                     } else {
-                        tex_attr = tex_adjust + (*(u16 *)(texture + 6));
+                        tex_attr = tex_adjust + texture->clut;
                         packet->clut = tex_attr;
                     }
                 } else {
-                    packet->clut = (*(u16 *)(texture + 6));
+                    packet->clut = texture->clut;
                 }
 
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -208,9 +208,9 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
                 tex_adjust = material->tpage_abr;
                 if (tex_adjust) {
                     packet->tpage = tex_adjust +
-                                   ((*(u16 *)(texture + 4)) & 0xFF9F);
+                                   (texture->tpage & 0xFF9F);
                 } else {
-                    packet->tpage = (*(u16 *)(texture + 4));
+                    packet->tpage = texture->tpage;
                 }
 
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -229,7 +229,7 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
                     packet->v3--;
                 }
 
-                tex_flags = texture[1];
+                tex_flags = texture->code;
                 material->color.c.code = tex_flags;
                 draw_flags = scratch->render_flags;
                 if (draw_flags & 8) {
@@ -247,7 +247,7 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
             }
         }
     } else {
-        callback = (*(Callback *)(texture + 8));
+        callback = *(Callback *)&texture->data;
         if (callback != 0) {
             callback(quad, position, material, texture);
         }
@@ -277,7 +277,7 @@ s32 project_linked_quad_record(void *record, ObjectPosition *context, SpriteFram
 void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *material, u16 depth_bias) {
     MATRIX view_matrix;
     u16 saved_depth_bias;
-    u8 *texture;
+    SpritePartCommand *texture;
     s32 column;
     s32 row;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
@@ -341,11 +341,11 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     for (;;) {
         for (row = 0; row < mesh->rows; row++) {
             for (column = 0; column < mesh->columns; column++) {
-                scratch->uv_u_start = *(texture + 8);
-                scratch->uv_v_start = *(texture + 9);
-                scratch->uv_u_extent = *(texture + 10);
+                scratch->uv_u_start = texture->data.texture.u0;
+                scratch->uv_v_start = texture->data.texture.v0;
+                scratch->uv_u_extent = texture->data.texture.width;
                 page = *page_ptr;
-                scratch->uv_v_extent = *(texture + 11);
+                scratch->uv_v_extent = texture->data.texture.height;
                 quad = page->packetCursor;
                 page->packetCursor = quad + 1;
                 column_count = mesh->columns;
@@ -438,11 +438,11 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                             if (scratch->render_flags & 0x100) {
                                 quad->clut = clut_override;
                             } else {
-                                clut = clut_override + *(u16 *)(texture + 6);
+                                clut = clut_override + texture->clut;
                                 quad->clut = clut;
                             }
                         } else {
-                            clut = *(u16 *)(texture + 6);
+                            clut = texture->clut;
                             quad->clut = clut;
                         }
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -451,9 +451,9 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         *(u16 *)&quad->u1 = scratch->uv_v_start + scratch->uv_u_extent;
                         tpage_override = material->tpage_abr;
                         if (tpage_override != 0) {
-                            tpage = tpage_override + (*(u16 *)(texture + 4) & 0xFF9F);
+                            tpage = tpage_override + (texture->tpage & 0xFF9F);
                         } else {
-                            tpage = *(u16 *)(texture + 4);
+                            tpage = texture->tpage;
                         }
                         quad->tpage = tpage;
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -468,7 +468,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                             quad->v2--;
                             quad->v3--;
                         }
-                        texture_flags = *(texture + 1);
+                        texture_flags = texture->code;
                         material->color.c.code = texture_flags;
                         material_flags = scratch->render_flags;
                         if (material_flags & 8) {
@@ -494,10 +494,10 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                 }
             }
         }
-        if (*(s8 *)texture < 0) {
+        if ((s8)texture->flags < 0) {
             break;
         }
-        texture += 12;
+        texture++;
     }
     PopMatrix();
 }
@@ -889,29 +889,6 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 
 
 
-typedef struct S_800259D8_5 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    u8 pad_14[0x6];
-    s16 unk_1A;
-    s16 unk_1C;
-    u8 pad_1E[0x1A];
-    void * unk_38;
-    void * unk_3C;
-    void * unk_40;
-    void * unk_44;
-    void * unk_48;
-    void * unk_4C;
-} S_800259D8_5;   /* particle in update_animated_effect_sprite */
-
-
-   /* work in update_animated_effect_sprite */
-
 typedef struct DirectionOffset {
     s16 x;
     u16 y;
@@ -941,7 +918,7 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     ObjectNodeHeader *caster_node;
     ObjectPosition *caster_position;
     ObjectPosition *target_position;
-    S_800259D8_5 *particle;
+    void *particle;
     void *node;
     SpriteFrameState *work;
     ObjectPosition *dst;
@@ -1084,14 +1061,17 @@ L0_adjust_z:
             ObjectNodeHeader *spawn;
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
+                RotatingEffectQuadBody *quad;
+
                 particle = NODE_BODY(spawn);
+                quad = particle;
                 {
                     void *spawn_copy = spawn;
                     u8 *tbl = project_linked_quad_record;
-                    particle->unk_38 = obj;
-                    particle->unk_44 = entity;
-                    particle->unk_48 = sprite;
-                    particle->unk_4C = effect;
+                    quad->source_actor = obj;
+                    quad->source_position = entity;
+                    quad->source_sprite = sprite;
+                    quad->owner = effect;
                     spawn->update_callback = update_effect_quad_and_completion;
                     register_node(spawn_copy, tbl);
                 }
@@ -1099,15 +1079,15 @@ L0_adjust_z:
                 work->flags |= 0xC;
                 work->tpage_abr = 0x20;
                 dst = spawn->position;
-                particle->unk_08.w.i = (rand() & 7) + 12;
-                particle->unk_0C = rand() & 0xFFF;
+                quad->radius = (rand() & 7) + 12;
+                quad->angle = rand() & 0xFFF;
                 work->angle_x = (rand() & 0xFF) << 4;
                 work->angle_y = (rand() & 0xFF) << 4;
                 work->angle_z = (rand() & 0xFF) << 4;
-                value = rcos(particle->unk_0C);
-                dst->x.v = (particle->unk_08.w.i * value) << 4;
-                value = rsin(particle->unk_0C);
-                dst->y.v = (particle->unk_08.w.i * value) << 4;
+                value = rcos(quad->angle);
+                dst->x.v = (quad->radius * value) << 4;
+                value = rsin(quad->angle);
+                dst->y.v = (quad->radius * value) << 4;
                 dst->z.w.i = entity->z.w.i;
                 work = spawn->sprite;
                 {
@@ -1123,8 +1103,8 @@ L0_adjust_z:
                     work->color.c.g = alpha;
                     work->color.c.r = alpha;
                 }
-                *(SphereSpriteSource *)((u8 *)spawn + 0x4C) = animated_effect_burst_sprite_source;
-                work->source = (u8 *)spawn + 0x4C;
+                quad->sprite_source = animated_effect_burst_sprite_source;
+                work->source = &quad->sprite_source;
             }
             i++;
             if (i < 8) {
@@ -1205,17 +1185,18 @@ L1_calc:
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
                 particle = NODE_BODY(spawn);
-                particle->unk_00.w.i = 0;
-                particle->unk_38 = obj;
-                particle->unk_3C = obj->target;
-                particle->unk_40 = effect;
-                particle->unk_08.w.i = 0x0C;
-                particle->unk_0C = 8;
-                particle->unk_0E = 0;
-                particle->unk_10 = 0;
-                particle->unk_12 = 0;
-                particle->unk_1C = 0;
-                particle->unk_1A = 0x40;
+                sphere = particle;
+                sphere->timer = 0;
+                sphere->owner = obj;
+                sphere->target = obj->target;
+                sphere->spell = effect;
+                sphere->columns = 0x0C;
+                sphere->rows = 8;
+                sphere->latitude_span = 0;
+                sphere->longitude_offset = 0;
+                sphere->unk_12 = 0;
+                sphere->unk_1C = 0;
+                sphere->current_radius = 0x40;
                 target_position = NODE_HEADER(obj->target)->position;
                 spawn->update_callback = spawn_randomized_spark_burst;
                 register_node(spawn, draw_chained_object_records);
@@ -1238,7 +1219,6 @@ L1_calc:
                 work->color.c.b = 0x80;
                 work->color.c.g = 0x80;
                 work->color.c.r = 0x80;
-                sphere = NODE_BODY(spawn);
                 sphere->sprite_source = animated_effect_target_sprite_source;
                 work->source = &sphere->sprite_source;
             }

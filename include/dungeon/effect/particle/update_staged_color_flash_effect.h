@@ -26,54 +26,24 @@ typedef struct FadingProjectileEffectBody {
     u16 state;
 } FadingProjectileEffectBody;
 
-
-
-
-typedef struct S_81844800_12 {
-    void *unk_00;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-    u8 pad_0A[0x20];
-    u16 unk_2A;
-    u16 unk_2C;
-} S_81844800_12;   /* initial_part in func_80024020 */
-
-
-
+/* The projectile creates one body shared by the flash update and chain draw. */
+typedef struct StagedColorFlashBody {
+    FadingProjectileSpellBody *owner;
+    SVECTOR position;
+    u16 step_x;
+    u16 step_y;
+    u8 pad_10[4];
+    u32 colors[5];
+    u8 pad_28[2];
+    s16 ticks;
+    u16 phase;
+} StagedColorFlashBody;
 
 typedef struct Vec3 {
     s16 x;
     s16 y;
     s16 z;
 } Vec3;
-
-typedef struct S_81844F2C_0 {
-    void * unk_00;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x4];
-    u16 unk_0C;
-    u16 unk_0E;
-    u8 pad_10[0x1A];
-    s16 unk_2A;
-    u16 unk_2C;
-} S_81844F2C_0;   /* base in func_8002472C */
-
-typedef struct S_81844F2C_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_81844F2C_1;   /* entity in func_8002472C */
-
-typedef struct S_81844F2C_4 {
-    u8 pad_00[0x14A0];
-    u32 unk_14A0;
-} S_81844F2C_4;   /* page in func_8002472C */
-
-typedef struct Packed8 {
-    u32 word0;
-    u32 word1;
-} __attribute__((packed)) Packed8;
 
 typedef struct ProjectedXY {
     s16 x;
@@ -86,6 +56,10 @@ typedef union Scratch {
     u8 byte;
 } Scratch;
 
+typedef struct VerticalSpriteProjection {
+    ProjectedXY endpoints[2];
+    Scratch work;
+} VerticalSpriteProjection;
 
 typedef struct {
     s32 x, y, z;
@@ -96,6 +70,6 @@ extern s32 get_spell_range(s16 entry_index);
 extern void *resolve_record_orientation_or_fallback(void *, void *, Vec3 *, s32);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
 void update_staged_color_flash_effect(s32 effect_or_count);
-s32 draw_layered_vertical_sprite_chain(u8 *first_node);
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node);
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

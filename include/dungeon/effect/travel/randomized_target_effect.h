@@ -5,7 +5,7 @@
 
 /* State shared by the randomized-target creator and its rotating/fading callback. */
 typedef struct RandomizedTargetEffectBody {
-    void *owner;
+    struct TargetTravelStatusBody *owner;
     s32 start_x;
     s32 start_y;
     s32 start_z;

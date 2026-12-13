@@ -601,11 +601,6 @@ typedef struct DungeonShape {
     s16 width_divisor;
 } DungeonShape;
 
-typedef struct DungeonTag {
-    unsigned addr : 24;
-    unsigned len : 8;
-} DungeonTag;
-
 /* Project linked shapes and queue four textured quads for each visible shape. */
 s32 project_linked_shape_quads(void *shape_data)
 {
@@ -649,8 +644,6 @@ s32 project_linked_shape_quads(void *shape_data)
         if ((u32)depth_or_tag_mask < 0x1E0) {
             point_index = 0;
             {
-                s32 ordering_offset = depth_or_tag_mask * 4;
-
                 do {
                     GpuContext *draw_state = draw_state_p->draw_buffer;
                     POLY_FT4 *primitive = draw_state->packetCursor;
@@ -711,9 +704,9 @@ s32 project_linked_shape_quads(void *shape_data)
                     primitive->v1 = tex_coord3;
                     primitive->v0 = tex_coord3;
 
-                    ((DungeonTag *)primitive)->addr =
-                        ((DungeonTag *)((u8 *)ordering_offset + (u32)draw_state_p->draw_buffer + 0xB0))->addr;
-                    ((DungeonTag *)((u8 *)ordering_offset + (u32)draw_state_p->draw_buffer + 0xB0))->addr = (u32)primitive;
+                    ((GpuLinkTag *)primitive)->addr =
+                        ((GpuLinkTag *)&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask])->addr;
+                    ((GpuLinkTag *)&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask])->addr = (u32)primitive;
 
                     point_index = next_index;
                 } while (point_index < 4);

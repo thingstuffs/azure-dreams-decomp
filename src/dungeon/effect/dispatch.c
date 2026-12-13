@@ -525,14 +525,14 @@ typedef struct FloorCollapseWork {
     s16 message_delay; /* frames until the next warning message */
 } FloorCollapseWork;
 
-#define CELL(xx, yy) (cells + 6 * ((xx) + ((yy) << fld->shiftX)))
+#define CELL(xx, yy) (cells[(xx) + ((yy) << fld->shiftX)])
 
 /* Displays timed messages, clears and lowers a selected room, and handles the player's floor transition. */
 void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     GameWork *ctx;
-    u8 *cells;
+    TerrainMapCell *cells;
     MapGrid *fld;
-    s32 st;
+    DungeonGlobalStatus *status;
     GameState *sys;
     DungeonRoom *room;
     DungeonFloorGenerationState *cnt;
@@ -551,7 +551,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     void *hnd;
     void *r;
     s32 v;
-    s32 x, y, x1, y1, k;
+    s32 x, y, x1, y1, loop_count;
     s32 t16;
     s32 mode;
     s16 t;
@@ -569,43 +569,43 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     cells = ctx->map.cells;
     fld = &ctx->map;
     if (phase0 == 0) {
-        st = (s32) ((u8 *)(&g_dungeon_status));
-        f = *(u16 *)((u8 *) st + 2);
+        status = &g_dungeon_status;
+        f = status->flags;
         if (f & 0x10) {
-            *(u16 *)((u8 *) st + 2) = f | 0x200;
+            status->flags = f | 0x200;
         }
-        a = *(u16 *)((u8 *) st + 2);
+        a = status->flags;
         if (!(a & 0x200)) {
             return;
         }
         if ((((u32)ctx->buttons) & 0x800) && !(GAME_STATE->log.head.flags & 8)) {
             return;
         }
-        if (*(s32 *)((u8 *) st + 12) != 0) {
+        if (status->active_actor != 0) {
             return;
         }
-        if (*(s32 *)((u8 *) st + 16) != 0) {
+        if (status->pending_display_owner != 0) {
             return;
         }
         if (a & 8) {
             return;
         }
-        if (*(s16 *)((u8 *) st + 8) != 0) {
+        if (status->activity_counts.parts.pending_movement_count != 0) {
             return;
         }
-        if (*(s16 *)((u8 *) st + 20) != 0) {
+        if (status->trap_counts.parts.pending_trap_count != 0) {
             return;
         }
         if (((u32)dungeon_floor_flags) & 0x100000) {
             return;
         }
-        if (*(s16 *)((u8 *) st + 10) != 0) {
+        if ((s16)status->activity_counts.parts.pending_action_count != 0) {
             return;
         }
         if (a & 0x2C01) {
             return;
         }
-        *(u16 *)((u8 *) st + 2) = a & 0xFDFF;
+        status->flags = a & 0xFDFF;
         if (w->message_delay != 0) {
             w->message_delay = w->message_delay - 1;
             return;
@@ -615,9 +615,9 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         w->message_step = w->message_step + 1;
         sys = GAME_STATE;
         if (!(sys->log.head.flags & 1)) {
-            ic = *(u16 *)((u8 *) st + 10);
+            ic = status->activity_counts.parts.pending_action_count;
             dungeon_event_pending_flag = 1;
-            *(u16 *)((u8 *) st + 10) = ic + 1;
+            status->activity_counts.parts.pending_action_count = ic + 1;
         }
         phase = 1;
         hnd = get_unused_text_buffer();
@@ -669,14 +669,14 @@ L_third:
         clear_byte_and_advance(r);
         display_text_with_fullwidth_adjustment(hnd);
         w->phase = phase;
-        *(u16 *)((u8 *) st + 10) = *(u16 *)((u8 *) st + 10) + 1;
+        status->activity_counts.parts.pending_action_count = status->activity_counts.parts.pending_action_count + 1;
         w->lower_passes = w->lower_passes + 1;
         rv = generate_random_value() & 0xFFFF;
         cnt = &floor_generation_state;
         cc = cnt->room_count;
         phase = rv % cc;
-        st = cc;
-        if (st > 0) {
+        loop_count = cc;
+        if (loop_count > 0) {
             rbase = dungeon_rooms;
             cnt2 = cnt;
             do {
@@ -685,12 +685,12 @@ L_third:
                 if (room->active != 0) {
                     goto L_found;
                 }
-                st = st - 1;
+                loop_count = loop_count - 1;
                 phase = (phase + 1) % cnt2->room_count;
-            } while (st > 0);
+            } while (loop_count > 0);
         }
 L_zero:
-        if (st == 0) {
+        if (loop_count == 0) {
             w->room_index = -1;
         }
         v = w->room_index;
@@ -706,8 +706,8 @@ L_zero:
                     y = w->y0;
                     if (y < y1) {
                         do {
-                            *(u16 *)(CELL(x, y) + 4) |= 0x8000;
-                            *(u16 *)(CELL(x, y) + 4) &= 0xFF73;
+                            CELL(x, y).flags |= 0x8000;
+                            CELL(x, y).flags &= 0xFF73;
                             process_active_slots_at_coordinates(x, y);
                             remove_floor_items_at_tile(x, y);
                             y = y + 1;
@@ -723,8 +723,8 @@ L_zero:
                 y = 1;
                 if (y < y1) {
                     do {
-                        *(u16 *)(CELL(x, y) + 4) |= 0x8000;
-                        *(u16 *)(CELL(x, y) + 4) &= 0xFF73;
+                        CELL(x, y).flags |= 0x8000;
+                        CELL(x, y).flags &= 0xFF73;
                         process_active_slots_at_coordinates(x, y);
                         remove_floor_items_at_tile(x, y);
                         y = y + 1;
@@ -798,7 +798,7 @@ L_zero:
             x = w->x0;
             x1 = w->x1;
             y1 = w->y1;
-            k = 0;
+            loop_count = 0;
             if (w->lower_passes > 0) {
                 do {
                     y = w->y0;
@@ -806,9 +806,9 @@ L_zero:
                         do {
                             s32 mul8 = 8 - (generate_random_value() & 7);
                             s32 dec = w->lower_passes - 1;
-                            *(u16 *)(CELL(x, y) + 2) -= mul8 * (dec - k);
-                            *(u16 *)(CELL(x, y) + 4) &= 0xFF73;
-                            *(u16 *)(CELL(x, y) + 4) |= 0x8000;
+                            CELL(x, y).height_offset -= mul8 * (dec - loop_count);
+                            CELL(x, y).flags &= 0xFF73;
+                            CELL(x, y).flags |= 0x8000;
                             y = y + 1;
                         } while (y < y1);
                     }
@@ -816,13 +816,13 @@ L_zero:
                     if (x >= x1) {
                         break;
                     }
-                    k = k + 1;
-                } while (k < w->lower_passes);
+                    loop_count = loop_count + 1;
+                } while (loop_count < w->lower_passes);
             }
         } else {
             x = 1;
             y1 = x1 = 63;
-            k = 0;
+            loop_count = 0;
             if (w->lower_passes > 0) {
                 do {
                     y = 1;
@@ -830,9 +830,9 @@ L_zero:
                         do {
                             s32 mul8 = 8 - (generate_random_value() & 7);
                             s32 dec = w->lower_passes - 1;
-                            *(u16 *)(CELL(x, y) + 2) -= mul8 * (dec - k);
-                            *(u16 *)(CELL(x, y) + 4) &= 0xFF73;
-                            *(u16 *)(CELL(x, y) + 4) |= 0x8000;
+                            CELL(x, y).height_offset -= mul8 * (dec - loop_count);
+                            CELL(x, y).flags &= 0xFF73;
+                            CELL(x, y).flags |= 0x8000;
                             y = y + 1;
                         } while (y < y1);
                     }
@@ -840,8 +840,8 @@ L_zero:
                     if (x >= x1) {
                         break;
                     }
-                    k = k + 1;
-                } while (k < w->lower_passes);
+                    loop_count = loop_count + 1;
+                } while (loop_count < w->lower_passes);
             }
         }
         t16 = w->lower_delay - 1;
@@ -944,6 +944,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     s32 right_y;
     s32 column;
     register s32 matrix_or_u;
+    MATRIX *projection;
     s32 texture_v;
     s32 bottom_x;
     s32 top_x;
@@ -996,16 +997,17 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    /* MATCH: retain these views for production byte identity. */
-    scratch->position.vx = (u16)(*(u16 *)((u8 *)position + 2));
-    scratch->position.vy = (u16)(*(u16 *)((u8 *)position + 6));
-    scratch->position.vz = (u16)(*(u16 *)((u8 *)position + 0xA));
+    scratch->position.vx = position->x.w.i;
+    scratch->position.vy = position->y.w.i;
+    scratch->position.vz = position->z.w.i;
     packet_next = state->packetCursor;
     scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
+    /* The projection and the later U coordinate share a register. */
     matrix_or_u = (s32)&sprite_projection_matrix;
+    projection = (MATRIX *)matrix_or_u;
     sprite->flags = (u16)(sprite->flags | 0x8000);
     depth = scratch->sort_depth;
-    *(s32 *)((u8 *)matrix_or_u + 0x1C) = (s32)(depth * 4);
+    projection->t[2] = (s32)(depth * 4);
     depth -= 8;
     sort_depth = depth - depth_bias;
     scratch->sort_depth = sort_depth;
@@ -1034,7 +1036,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
         scratch->input.vy = sprite->scale_y;
         scratch->input.vz = 0;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
-        CompMatrix((MATRIX *)matrix_or_u, &scratch->matrix_D0, &scratch->matrix_50);
+        CompMatrix(projection, &scratch->matrix_D0, &scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
         sprite_flags = sprite->flags;
@@ -1620,61 +1622,27 @@ void run_indexed_callback_list(s16 list_index) {
     }
 }
 
-typedef struct DungeonCell {
-    s16 flags;
-    u8 pad02[0x12];
-} DungeonCell;
-
-typedef struct DungeonGroup {
-    u8 pad00[0xC];
-    DungeonCell *cells;
-    u8 pad10[4];
-} DungeonGroup;
-
-typedef struct Object {
-    u8 pad00[0x13];
-    u8 value13;
-    u8 pad14[8];
-    u32 flags1C;
-    u8 pad20[8];
-    u8 value28;
-    u8 pad29[0x23];
-    u8 *target4C;
-    u8 *mode50;
-    u8 pad54[0xC];
-    u32 value60;
-    u16 value64;
-} Object;
-
-extern DungeonGroup item_category_groups[];
+#include "dungeon/item/category.h"
 
 /* Apply a mode-adjusted quarter-value change when the source and target item flags permit it. */
-s32 prepare_quarter_damage_return(Object *object, ActorRecord *source) {
-    u8 *target_item;
+s32 prepare_quarter_damage_return(ActorRecord *object, ActorRecord *source) {
+    DungeonItemEntry *target_item;
     s16 total_value;
     u8 mode;
     s16 adjustment;
 
     if (source->status_flags & 0x8000) {
-        target_item = object->target4C;
+        target_item = object->weapon;
         if (target_item != 0) {
-            u8 category_index;
-            DungeonGroup *item_category_table;
-            DungeonGroup *item_category;
-            DungeonCell *item_entries;
-            u8 item_index;
+            u8 category_index = target_item->kind;
+            u8 item_index = target_item->subtype;
+            ItemRecord *records = item_category_groups[category_index].records;
 
-            category_index = target_item[1];
-            item_category_table = item_category_groups;
-            item_category = &item_category_table[category_index];
-            item_index = target_item[0];
-
-            item_entries = item_category->cells;
-            if (!(item_entries[item_index].flags & 0x8000)) {
+            if (!((s16)records[item_index].flags & 0x8000)) {
                 return 0;
             }
         }
-        total_value = object->value28 + object->value64;
+        total_value = object->hp + object->hp_delta;
         if (total_value <= 0) {
             return 0;
         }
@@ -1685,21 +1653,21 @@ s32 prepare_quarter_damage_return(Object *object, ActorRecord *source) {
         if (-total_value >= (s16)adjustment) {
             return 0;
         }
-        if (object->mode50 != 0) {
-            mode = object->mode50[0];
+        if (object->shield.item != 0) {
+            mode = object->shield.item->subtype;
             if ((u32)(mode - 1) < 2) {
                 adjustment = (adjustment - 1) / 2;
             } else if (mode == 10) {
                 return 0;
             }
         }
-        *&object->value64 = adjustment;
-        g_dungeon_status.pending_display_owner = (u8 *)object - 0x20;
-        object->value60 = 0;
+        object->hp_delta = adjustment;
+        g_dungeon_status.pending_display_owner = NODE_HEADER(object);
+        object->target = 0;
         create_textured_ellipse_effect(NODE_HEADER(object)->position, object);
         play_sound_if_enabled(0x60F);
         object->flags1C |= 0x20000000;
-        if (object->value13 == 0) {
+        if (object->species == 0) {
             pending_player_damage_kind = 2;
         }
         return 1;

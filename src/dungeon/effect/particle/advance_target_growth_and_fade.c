@@ -20,27 +20,15 @@
 
 
 
-typedef struct S_func_818DA800_8 {
-    void *unk_00;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-    u8 pad_0A[2];
-    s32 unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u8 pad_14[0x34];
-    u16 unk_48;
-    u8 pad_4A[2];
-    u16 unk_4C;
-} S_func_818DA800_8;
+#include "shared/sprite_source.h"
 
-typedef struct S_func_818DA800_9 {
-    u8 pad_00[4];
-    void *unk_04;
-} S_func_818DA800_9;
-
-
+typedef struct Unk818DAD38Owner {
+    GrowingTargetSpellBody *parent_effect;
+    u8 pad4[0x44];
+    u16 timer;
+    s16 unk4A;
+    u16 state;
+} Unk818DAD38Owner;
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
@@ -52,12 +40,13 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
 {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
-    void *image_base;
+    void (*update)(Unk818DAD38Owner *, ObjectPosition *, SpriteFrameState *);
     void *resource_base;
     s32 actor_or_corner;
     SpriteFrameState *prim;
     ObjectNodeHeader *actor_header;
-    S_func_818DA800_8 *child_state;
+    void *body;
+    Unk818DAD38Owner *child_state;
     s16 timer;
     s32 phase;
     s32 tile_coord;
@@ -127,13 +116,13 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     }
     {
         actor_or_corner = 3;
-        image_base = advance_target_growth_and_fade;
+        update = advance_target_growth_and_fade;
         resource_base = ribbon_sprite_entries;
         do {
             ObjectNodeHeader *burst_obj;
+            SpriteSourceEntry *entry;
             s32 center_coord;
             s32 corner_coord;
-            long texture_or_z_offset;
             ObjectPosition *burst_position;
             s32 prim_color;
 
@@ -142,9 +131,9 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
                 register_node(burst_obj, project_sprite_chain);
                 prim = burst_obj->sprite;
                 burst_position = burst_obj->position;
-                burst_obj->update_callback = image_base;
+                burst_obj->update_callback = update;
                 center_coord = motion->x.w.i;
-                child_state = NODE_BODY(burst_obj);
+                body = NODE_BODY(burst_obj);
                 if (actor_or_corner >> 1) {
                     corner_coord = center_coord - 16;
                 } else {
@@ -160,9 +149,8 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
                     burst_position->y.w.i = center_coord - 16;
                     prim_color = 0xC00000;
                 }
-                texture_or_z_offset = -0x100000;
                 burst_obj->position->z.v =
-                    motion->z.v + texture_or_z_offset;
+                    motion->z.v - 0x100000;
                 prim->scale_y = 0xC00;
                 prim->tpage_abr = 0x60;
                 {
@@ -171,20 +159,21 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
                     prim_flags = prim->flags;
                     prim_color |= 0xC000;
                     prim_color |= 0xC0;
-                    texture_or_z_offset = (unsigned long)resource_base;
-                    prim->frame_entry = (void *)texture_or_z_offset;
+                    prim->frame_entry = resource_base;
                     prim->scale_x = 0;
                     prim->color.word = prim_color;
                     prim_flags |= 0xC;
                     prim->flags = prim_flags;
                 }
-                prim->source = ((S_func_818DA800_9 *)prim->frame_entry)->unk_04;
+                entry = prim->frame_entry;
+                prim->source = entry->source;
                 prim->frame_index = 0;
                 prim->frame_ticks = 0;
-                child_state->unk_00 = effect_state;
-                child_state->unk_48 =
+                child_state = body;
+                child_state->parent_effect = effect_state;
+                child_state->timer =
                     actor->target ? 0x20 : 0xA;
-                child_state->unk_4C = 0;
+                child_state->state = 0;
             }
             actor_or_corner--;
         } while (actor_or_corner >= 0);
@@ -193,22 +182,24 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
         ObjectNodeHeader *impact_obj;
         impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);
         if (impact_obj != 0) {
+            GrowingTargetRipple *ripple;
             u16 effect_y;
             u16 effect_z;
             s32 duration;
             register_node(impact_obj, draw_rippled_screen_strips);
             impact_obj->update_callback = ramp_progress_value_over_countdown;
-            child_state = NODE_BODY(impact_obj);
-            child_state->unk_04 = motion->x.w.i;
+            body = NODE_BODY(impact_obj);
+            ripple = body;
+            ripple->position.vx = motion->x.w.i;
             effect_y = motion->y.w.i;
-            child_state->unk_06 = effect_y;
+            ripple->position.vy = effect_y;
             effect_z = motion->z.w.i;
-            child_state->unk_12 = 1;
-            child_state->unk_0C = -64;
+            ripple->unk_12 = 1;
+            ripple->brightness = -64;
             duration = 40;
-            child_state->unk_08 = effect_z;
-            child_state->unk_00 = effect_state;
-            child_state->unk_10 = duration;
+            ripple->position.vz = effect_z;
+            ripple->spell = effect_state;
+            ripple->ticks_left = duration;
         }
     }
     effect_state->ticks_left = 10;
@@ -265,14 +256,6 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     }
     }
 }
-
-typedef struct Unk818DAD38Owner {
-    GrowingTargetSpellBody *parent_effect;
-    u8 pad4[0x44];
-    u16 timer;
-    s16 unk4A;
-    u16 state;
-} Unk818DAD38Owner;
 
 /* Advance the target's growth animation, then fade its color and mark completion. */
 void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unused,

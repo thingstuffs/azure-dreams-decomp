@@ -11,21 +11,17 @@
 #include "m2c_compat.h"
 #include "engine/node.h"
 
-/* M2C_UNK comes from m2c_compat.h. */
+#include "shared/sprite_frame_state.h"
 
-typedef struct S_800D6AD4_5 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
+/* The creator saves the color at +0. The update fades it into the word drawn at +8. */
+typedef struct DecayingPointBody {
+    SpriteColor initial;
+    SpriteColor faded;
+    SpriteColor display;
     u8 pad_0C[0x26];
-    s16 unk_32;
-    s16 unk_34;
-} S_800D6AD4_5;
-
-/* arg1 in update_expiring_sprite_effect */
-/* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_offset_sprite_effect */
-
-
+    s16 ticks_left;
+    s16 lifetime;
+} DecayingPointBody;
 
 /* Functions defined in this translation unit. */
 void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 x_offset, s16 y_offset, s32 z_offset, s32 motion_scale);

@@ -18,6 +18,8 @@ typedef struct StarSequenceBody {
     u16 x[5];
     u8 pad_28[0x2];
     u16 y[5];
+    u8 pad_34[0x10];
+    SpritePartTexture texture;
 } StarSequenceBody;
 
 /* Body of an edge node allocated by initialize_star_effect_sequence. */

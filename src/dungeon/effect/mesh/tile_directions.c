@@ -10,11 +10,10 @@
 #include "shared/dir_step.h"
 
 #include "m2c_compat.h"
-#include "engine/effect.h"
+#include "slus/owned_800448BC.h"
 #include "dungeon/level.h"
 
 extern s16 sound_idle_vsync_frame_alias[8];
-extern u8 *tile_coordinate_records;
 
 /* Marks and processes up to ten eligible tiles in each perpendicular direction, returning the total. */
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
@@ -85,12 +84,12 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
     s32 bound_bit;
     u16 flags;
     s32 saved_offset;
-    u16 *saved_x_step;
-    u16 *y_step;
+    s16 *saved_x_step;
+    s16 *y_step;
     s32 direction;
     register s32 byte_offset;
-    u8 *x_base;
-    u16 *x_step;
+    s16 *x_base;
+    s16 *x_step;
     MapGrid *bounds;
     s16 x_acc;
     s16 y_acc;
@@ -101,9 +100,9 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
 
     remaining = 11;
     direction = scan_direction;
-    x_base = (u8 *)dir_step_x;
+    x_base = dir_step_x;
     byte_offset = direction * 2;
-    x_step = (u16 *)(x_base + byte_offset);
+    x_step = x_base + direction;
     count = 0;
     x_acc = start_x - *x_step;
     x = (u16)x_acc;
@@ -113,13 +112,8 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
         return 0;
     }
 
-    {
-        u8 *y_base;
-
-        y_base = (u8 *)dir_step_y;
-        y_step = (u16 *)(y_base + byte_offset);
-        y_acc = start_y - *y_step;
-    }
+    y_step = &dir_step_y[direction];
+    y_acc = start_y - *y_step;
     y = (s16)y_acc;
     if (y < 0) {
         return 0;
@@ -131,7 +125,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
     saved_offset = byte_offset;
     saved_x_step = x_step;
     do {
-        u16 *loop_x_step;
+        s16 *loop_x_step;
         x = (s16)x_acc;
         y = (s16)y_acc;
         if ((get_offset_map_cell_value_and_flags(x, y, direction, &flags) << 16) != 0 &&
@@ -155,9 +149,8 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
             u8 *loop_y_base;
 
             loop_y_base = (u8 *)dir_step_y;
-            loop_x_step = (u16 *)(saved_offset);
-            loop_y_base += (s32)loop_x_step;
-            y_step = (u16 *)loop_y_base;
+            loop_y_base += saved_offset;
+            y_step = (s16 *)loop_y_base;
             y_acc += *y_step;
         }
         y = (s16)y_acc;
@@ -172,22 +165,24 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
 /* Clear flag 0x80 on the listed tiles and reset the list. */
 void clear_listed_tile_flags(void) {
     u8 *entry;
-    u8 *tile;
+    DungeonGenerationCell *tile;
     u16 tile_flags;
     MapGrid *map_config;
 
     map_config = &g_game_work.map;
-    entry = tile_coordinate_records;
-    if (*entry != 0) {
+    entry = (u8 *)tile_coordinate_records;
+    if (entry[0] != 0) {
         do {
-            tile = &shared_decode_staging_buffer[0x4000 + (entry[0] + (entry[1] << map_config->shiftX)) * 6];
-            tile_flags = *(u16 *)(tile + 4);
-            entry += 4;
-            *(s16 *)(tile + 4) = (s16)(tile_flags & 0xFF7F);
-        } while (*entry != 0);
+            tile = (DungeonGenerationCell *)&shared_decode_staging_buffer[
+                0x4000 + (entry[0] + (entry[1] << map_config->shiftX)) * 6];
+            tile_flags = tile->flags;
+            entry += sizeof(*tile_coordinate_records);
+            tile->flags = tile_flags & 0xFF7F;
+        } while (entry[0] != 0);
     }
-    *(s16 *)((u8 *)sound_idle_vsync_frame_alias + 4) = 0;
-    *tile_coordinate_records = 0;
+    /* tile_key_pair_count is the halfword at +4 from this symbol. */
+    sound_idle_vsync_frame_alias[2] = 0;
+    tile_coordinate_records->a = 0;
 }
 
 /* Processes directions around the current position based on the facing angle. */
@@ -196,7 +191,7 @@ void mark_tiles_in_view_direction(void) {
     GameView *direction_work;
     s32 next_axis_direction;
     s32 axis_index = 0;
-    u16 *y_step;
+    s16 *y_step;
     s16 coord_x;
     s16 coord_y;
     s32 facing;
@@ -211,8 +206,8 @@ void mark_tiles_in_view_direction(void) {
     s32 last_x_high;
     s32 last_y_high;
     s32 axis_step;
-    u16 *x_step;
-    u16 *diagonal_x_step;
+    s16 *x_step;
+    s16 *diagonal_x_step;
 
     state = &g_game_work;
     direction_work = &state->view;
@@ -249,10 +244,9 @@ void mark_tiles_in_view_direction(void) {
             next_direction = axis_index + 4;
             next_direction &= 7;
             x_step = dir_step_x;
-            axis_index *= 2;
-            x_step = (u16 *) ((s8 *) x_step + axis_index);
+            x_step = &x_step[axis_index];
             offset_x_high = (s32) ((u32) (coord_x + ((s16) *x_step * 0xA)) << 16);
-            y_step = (u16 *)&dir_step_y[axis_index >> 1];
+            y_step = &dir_step_y[axis_index];
             scan_flagged_tiles_along_direction(next_direction, offset_x_high >> 16, (u32) (s16) (coord_y
                 + ((s16) *y_step * 0xA)));
             scan_flagged_tiles_along_direction(next_axis_direction, (u32) (s16) (coord_x + ((s16) *x_step * 0xA)),

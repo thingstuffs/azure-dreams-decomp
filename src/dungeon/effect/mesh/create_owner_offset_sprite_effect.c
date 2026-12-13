@@ -13,13 +13,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_81977D08_4 {
-    u8 pad_00[0x14];
-    void * unk_14;
-} S_81977D08_4;   /* arg0 in create_owner_offset_sprite_effect */
-
-
-
 extern s32 D_800DEB70;
 
 /*
@@ -27,7 +20,7 @@ extern s32 D_800DEB70;
  * Copies the supplied position with half the owner height offset subtracted from Z and registers
  * sprite projection.
  */
-void create_owner_offset_sprite_effect(S_81977D08_4 *owner, ObjectPosition *position)
+void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosition *position)
 {
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
@@ -62,7 +55,7 @@ void create_owner_offset_sprite_effect(S_81977D08_4 *owner, ObjectPosition *posi
         effect_pos->x.v = position->x.v;
         effect_pos->y.v = position->y.v;
         effect_pos->z.v = position->z.v -
-            (((u8 *)((s32 *)entity_height_offsets))[((ActorRecord *)(owner->unk_14))->species] >> 1 << 16);
+            (entity_height_offsets[owner->object->species] >> 1 << 16);
         register_node(effect, project_sprite_chain);
     }
 }

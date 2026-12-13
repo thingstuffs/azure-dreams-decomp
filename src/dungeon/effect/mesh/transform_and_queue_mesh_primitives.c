@@ -361,7 +361,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     register void *cursor;
     GpuContext *cur_state;
     GpuLinkTag *tag;
-    u8 *ordering_table;
+    GpuContext *frame;
     TILE_1 *point_packet;
     DR_MODE *draw_mode_packet;
     u8 *unused_ptr;
@@ -399,10 +399,9 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         SetTransMatrix(transform_matrix);
         SetRotMatrix(transform_matrix);
         cursor = global->draw_buffer;
-        ordering_table = cursor;
-        cursor = ((GpuContext *)cursor)->packetCursor;
-        ordering_table += 0xB0;
-        scratch->ordering_table = (u32 *)ordering_table;
+        frame = cursor;
+        cursor = frame->packetCursor;
+        scratch->ordering_table = &frame->orderTag[GPU_ORDER_DEPTH_BASE];
         scratch->packet_cursor = cursor;
         point_index = 0;
         if (points->point_count > 0) {
@@ -414,7 +413,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 cur_state = global->draw_buffer;
                 depth_cue = &scratch->depth_cue;
                 scratch->position.vz = component;
-                point_packet = (TILE_1 *)cur_state->packetCursor;
+                point_packet = cur_state->packetCursor;
                 projection_flags = &scratch->gte_flag;
                 cur_state->packetCursor = point_packet + 1;
                 depth = RotTransPers(vertex, &point_packet->x0,
@@ -435,18 +434,16 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     ((GpuLinkTag *)&point_packet->tag)->len = 2;
                     point_packet->code = 0x6A;
                     ((GpuLinkTag *)point_packet)->addr =
-                        ((GpuLinkTag *)((u8 *)scratch->ordering_table +
-                               (u32)scratch->ot_index * 4))->addr;
+                        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
                     tail = (u8 *)((u32)scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
                     ((GpuLinkTag *)tail)->addr = (u32)point_packet;
-                    draw_mode_packet = (DR_MODE *)global->draw_buffer->packetCursor;
+                    draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
                     ((GpuLinkTag *)draw_mode_packet)->addr =
-                        ((GpuLinkTag *)((u8 *)scratch->ordering_table +
-                               (u32)scratch->ot_index * 4))->addr;
+                        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
                     tag = (GpuLinkTag *)((u32)scratch->ot_index * 4);
                     tag = (GpuLinkTag *)((u8 *)tag +
                                                 (u32)scratch->ordering_table);
@@ -600,7 +597,7 @@ void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *object
 
 /* Creates an object at a randomized offset from the source and initializes its actor data. */
 void create_terrain_seeking_colored_point(
-    void *source,
+    ObjectNodeHeader *source,
     s32 field_04_value,
     s32 field_00_value,
     s16 paired_value,
@@ -867,11 +864,11 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
     switch (phase) {
     case 0:
         effect->flicker_phase = 1;
-        effect->texture_u += 24;
+        effect->texture.u0 += 24;
         break;
     case 1:
         effect->flicker_phase = 0;
-        effect->texture_u -= 24;
+        effect->texture.u0 -= 24;
         break;
     }
 
@@ -1084,8 +1081,6 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-typedef struct { u8 b[12]; } AggU12;
-
 typedef struct {
     s16 x;
     u16 y;
@@ -1095,12 +1090,8 @@ typedef struct {
     Point p[8];
 } PointTable __attribute__((packed));
 
-typedef struct {
-    u32 w[3];
-} Copy12 __attribute__((packed));
-
 const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-extern Copy12 projectile_trail_sprite_source;
+extern SpritePartTexture projectile_trail_sprite_source;
 
 /* Update a projectile effect, its trail, and the target hit animation. */
 void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -1145,8 +1136,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         sprite->color.word = 0x00808080;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        *(AggU12 *)((u8 *)effect + 0x98) = *(AggU12 *)&projectile_trail_sprite_source;
-        sprite->source = (u8 *)effect + 0x98;
+        effect->sprite_data = projectile_trail_sprite_source;
+        sprite->source = &effect->sprite_data;
         {
             u16 facing = owner->facing;
             point_cloud_update_flag[0] = 1;
@@ -1281,8 +1272,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 flash->base_blue = 0x10;
                 flash->base_green = trail_color;
                 flash->base_red = trail_color;
-                *(AggU12 *)((u8 *)object + 0x64) = *(AggU12 *)&projectile_trail_sprite_source;
-                spawn_sprite->source = (u8 *)object + 0x64;
+                flash->texture = projectile_trail_sprite_source;
+                spawn_sprite->source = &flash->texture;
             }
 
             if ((s16)check_adjacent_tile_height_clearance((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i,
@@ -1338,22 +1329,20 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     case 3:
         if (effect->impact_phase == 0) {
             effect->impact_phase = 1;
-            effect->sprite_data.unk_A0 = effect->sprite_data.unk_A0 + 0x18;
+            effect->sprite_data.u0 = effect->sprite_data.u0 + 0x18;
         } else {
             effect->impact_phase = 0;
-            effect->sprite_data.unk_A0 = effect->sprite_data.unk_A0 - 0x18;
+            effect->sprite_data.u0 = effect->sprite_data.u0 - 0x18;
         }
 
         object = allocate_flagged_object_node(0x12);
         object_data = NODE_BODY(object);
         if (object != 0) {
-            {
-                StarSequenceBody *star = object_data;
-                star->frame = 8;
-                star->initial_count = 8;
-                star->radius = 0x30;
-                star->base_angle = -0xDE;
-            }
+            StarSequenceBody *star = object_data;
+            star->frame = 8;
+            star->initial_count = 8;
+            star->radius = 0x30;
+            star->base_angle = -0xDE;
             object->update_callback = initialize_star_effect_sequence;
             spawn_sprite = object->sprite;
             spawn_sprite->tpage_abr = 0x20;
@@ -1364,8 +1353,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 spawn_pos->y.w.i = (u16)motion->y.w.i;
                 spawn_pos->z.w.i = (u16)motion->z.w.i;
             }
-            *(AggU12 *)((u8 *)object + 0x64) = *(AggU12 *)&mesh_edge_payload_template;
-            spawn_sprite->source = (u8 *)object + 0x64;
+            star->texture = mesh_edge_payload_template;
+            spawn_sprite->source = &star->texture;
         }
         effect->blue = 0;
         effect->green = 0;
@@ -1386,10 +1375,10 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             sprite->color.c.b = ((0x14 - effect->timer) * 0x20) / 0x14;
             if (effect->impact_phase == 0) {
                 effect->impact_phase = 1;
-                effect->sprite_data.unk_A0 = effect->sprite_data.unk_A0 + 0x18;
+                effect->sprite_data.u0 = effect->sprite_data.u0 + 0x18;
             } else {
                 effect->impact_phase = 0;
-                effect->sprite_data.unk_A0 = effect->sprite_data.unk_A0 - 0x18;
+                effect->sprite_data.u0 = effect->sprite_data.u0 - 0x18;
             }
 
             particle_index = 0;
@@ -1399,7 +1388,7 @@ loop_0:
                 {
                     s32 base_color;
                     s32 brightness;
-                    target = (u8 *)effect - 0x20;
+                    target = NODE_HEADER(effect);
                     base_color = 0x0020E0E0;
                     particle_color &= 0xFF;
                     brightness = particle_color | 0x80;

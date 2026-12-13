@@ -70,6 +70,8 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *
 void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *source)
 {
     s32 roll;
+    /* The sprite and position share one address temporary across the calls. */
+    void *component;
     SpriteFrameState *render;
     ObjectPosition *position;
     int white;
@@ -81,7 +83,8 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         body = NODE_BODY(obj);
         body->owner = owner;
         obj->update_callback = fade_sprite_and_replay_once;
-        render = obj->sprite;
+        component = obj->sprite;
+        render = component;
         body->replayed = 0;
         white = 0x80;
         render->color.c.b = white;
@@ -94,9 +97,9 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         render->tpage_abr = (u16) (render->tpage_abr | 0x60);
         render->flags = (u16) (render->flags | 0x10C);
         register_node(obj, project_sprite_chain);
-        render = (SpriteFrameState *)obj->position;
+        component = obj->position;
         rand();
-        position = (ObjectPosition *)render;
+        position = component;
         position->x.w.i = source->x.w.i;
         position->y.w.i = source->y.w.i;
         roll = rand();

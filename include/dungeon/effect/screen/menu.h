@@ -116,10 +116,19 @@ typedef struct DungeonParameters {
     SpriteColor outer_color;
 } DungeonParameters;
 
+/* Flat line with two packed endpoints. The renderer adjusts both Y halves on the second page. */
+typedef struct ScreenLinePacket {
+    GpuLinkTag tag;
+    SpriteColor color;
+    GpuRectBuffer endpoints;
+} ScreenLinePacket;
+
 /* Growing five-point effect and the state it uses to emit orbiting particles. */
 typedef struct FivePointEffectBody {
-    u8 pad_00[0x18];
-    s32 initial_color;
+    u8 pad_00[0xC];
+    /* Inline sprite beginning at +0x0C. Its tile fields overlap the radii at +0x30. */
+    u8 animation_header[0xC];
+    SpriteColor initial_color;
     u8 pad_1C[0xC];
     s16 scale_x;
     s16 scale_y;

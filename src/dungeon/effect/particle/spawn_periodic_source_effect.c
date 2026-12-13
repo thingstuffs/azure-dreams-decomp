@@ -10,49 +10,20 @@
 #define NULL 0
 #endif
 
-
-typedef struct S_7FFEA1CC_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0x2A];
-    s16 unk_3E;
-    s16 unk_40;
-} S_7FFEA1CC_1;
-
-typedef struct S_7FFEA1CC_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_7FFEA1CC_2;
-
-typedef struct S_7FFEA1CC_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    s32 unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_7FFEA1CC_3;
+extern s32 D_8010C460;
 
 typedef struct S_7FFEA1CC_4 {
     u8 pad_00[0x13];
     u8 unk_13;
 } S_7FFEA1CC_4;   /* emitter source in spawn_periodic_source_effect */
 
-
-
-extern M2C_UNK D_8010C460;
-extern M2C_UNK periodic_source_effect_sprite_command;
-
 /* Periodically spawns an effect and retires the source when its countdown expires. */
 void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_arg1, s32 spawn_arg2) {
     s16 elapsed_ticks;
     u16 remaining_ticks;
-    S_7FFEA1CC_2 *effect_position;
-    S_7FFEA1CC_1 *effect;
-    S_7FFEA1CC_3 *render_state;
+    ObjectPosition *effect_position;
+    EmitterParticleNode *effect;
+    SpriteFrameState *render_state;
 
     elapsed_ticks = source->age + 1;
     source->age = (u16) elapsed_ticks;
@@ -62,17 +33,17 @@ void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_arg1, 
             func_7010C7A8(effect, source, spawn_arg1, spawn_arg2);
             effect->unk_3E = 0x1E;
             effect->unk_40 = 0x1E;
-            effect->unk_10 = &D_8010C460;
-            effect_position = effect->unk_08;
-            effect_position->unk_0A = (u16) (effect_position->unk_0A
+            effect->header.update_callback = &D_8010C460;
+            effect_position = effect->header.position;
+            effect_position->z.w.i = (u16) (effect_position->z.w.i
                 - (emitter_height_offsets[((S_7FFEA1CC_4 *)(source->source))->unk_13] >> 1));
-            render_state = effect->unk_0C;
-            memcpy((s8 *) effect + 0x62, &periodic_source_effect_sprite_command, 0xC);
-            render_state->unk_08 = ((u8 *)effect + 0x62);
-            render_state->unk_1E = 0x32C8;
-            render_state->unk_1C = 0x32C8;
-            render_state->unk_06 = 0x64;
-            render_state->unk_0C = 0;
+            render_state = effect->header.sprite;
+            memcpy(&effect->command, &periodic_source_effect_sprite_command, 0xC);
+            render_state->source = &effect->command;
+            render_state->scale_y = 0x32C8;
+            render_state->scale_x = 0x32C8;
+            render_state->depth_bias = 0x64;
+            render_state->color.word = 0;
         }
     }
     remaining_ticks = source->lifetime - 1;

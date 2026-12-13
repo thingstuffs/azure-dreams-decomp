@@ -1,5 +1,6 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/globals.h"
+#include "engine/scene.h"
 #include "shared/sprite_frame_state.h"
 #ifndef DUNGEON_OVL_19A332C_H
 #define DUNGEON_OVL_19A332C_H
@@ -7,6 +8,7 @@
 #include "shared/animation_views.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
+#include "shared/position_views.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -18,33 +20,23 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/spell_effect.h"
-typedef struct ovl_19a332c_81982864_S_80024064_0 {
+
+/* Spell that starts the ellipse launcher, dims the image and restores the tint. */
+typedef struct ImageTintTransitionBody {
     SpellEffectHeader spell;
-    s32 unk_0C;
+    struct EllipseEffectBody *launcher;
     u8 pad_10[0xA];
-    s16 unk_1A;
+    s16 restore_frames;
     u8 pad_1C[0x4];
-    s16 unk_20;
-    s16 unk_22;
-} ovl_19a332c_81982864_S_80024064_0;
-typedef struct ovl_19a332c_81982864_S_80024064_2 {
-    u8 pad_00[0xA8];
-    u8 unk_A8;
-    u8 pad_A9[0x4B];
-    s32 unk_F4;
-} ovl_19a332c_81982864_S_80024064_2;
-typedef struct ovl_19a332c_81982864_StackPair {
-    s32 first;
-    s32 second;
-} ovl_19a332c_81982864_StackPair;
+    s16 dimming;
+    s16 dim_frames;
+} ImageTintTransitionBody;
+
 typedef struct EllipseEffectBody {
     u8 pad0[8];
     ObjectNodeHeader *owner;
     u8 padC[0x18];
-    u16 x;
-    u16 y;
-    s16 z;
-    u16 pad2A;
+    SVECTOR offset;
     s16 state;
     s16 active;
 } EllipseEffectBody;
@@ -55,38 +47,13 @@ typedef struct HomingEffectBody {
     u8 pad_32[0x4];
     s16 heading;
 } HomingEffectBody;
-typedef HomingEffectBody ovl_19a332c_81982F0C_S_8002470C_2;
-typedef struct ovl_19a332c_8198332C_Coord {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 y;
-    s16 unk8;
-    s16 z;
-} ovl_19a332c_8198332C_Coord;
-typedef struct ovl_19a332c_8198332C_Prim {
-    s32 unk0;
-    s32 unk4;
-    void *unk8;
-    u32 color;
-    s16 unk10;
-    s16 unk12;
-    u16 unk14;
-    s16 unk16;
-    s32 unk18;
-    s16 unk1C;
-    s16 unk1E;
-} ovl_19a332c_8198332C_Prim;
-typedef struct ovl_19a332c_8198332C_Actor {
-    s32 unk0;
-    s32 unk4;
-    ovl_19a332c_8198332C_Coord *pos;
-    ovl_19a332c_8198332C_Prim *prim;
-    void *update;
-    u8 pad14[0x50 - 0x14];
-    s16 unk50;
-} ovl_19a332c_8198332C_Actor;
-typedef struct { s32 sf; } ovl_19a332c_819835AC_M2C_S32F;
+
+/* The trail creator writes 16 here. The fade itself tests the sprite color. */
+typedef struct TrailFadeBody {
+    u8 pad_00[0x30];
+    s16 initial_value;
+} TrailFadeBody;
+
 /* Previous positions stored by the parent and read by attached copies. */
 typedef struct LinkedHomingPosition {
     u16 x;
@@ -101,10 +68,7 @@ typedef struct LinkedHomingEffectBody {
     /* The high bit selects the saved-position path and is restored in the node address. */
     u32 parent_link;
     ObjectNodeHeader *next_part;
-    s16 target_x;
-    s16 target_y;
-    u16 target_z;
-    u8 pad_2E[0x2];
+    SVECTOR target_position;
     s16 phase;
     u8 pad_32[0x2];
     s16 timer;
@@ -132,7 +96,6 @@ typedef struct LinkedHomingEffectBody {
 typedef struct ActorPointerSlotView {
     ActorRecord *actor;
 } ActorPointerSlotView;
-#define M2C_SFIELD(expr, offset) (((ovl_19a332c_819835AC_M2C_S32F *)((s8 *)(expr) + (offset)))->sf)
 /* The launcher assigns one 16-byte slot per child; its final word points to 22-byte animation entries. */
 typedef struct LauncherAnimationSlot {
     u8 pad_00[0xC];
@@ -142,15 +105,13 @@ typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
     u8 pad_00[0x5C];
     s32 unk_5C;
 } ovl_19a332c_81984BF0_S_81984BF0_0;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-extern u16 image_tint_update_count;
+extern s16 image_tint_update_count;
 extern s32 D_800269D0;
 extern M2C_UNK tint_transition_image;
 extern M2C_UNK tint_transition_vram_row;
 extern s16 tint_transition_image_pending;
 extern u8 tint_transition_kind;
 extern ActorRecord *tint_transition_source;
-extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
 extern void register_node(void *, void *);
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 extern s32 launcher_second_ellipse_parameters;
@@ -160,7 +121,8 @@ extern s32 double_ellipse_first_parameters;
 extern u8 random_motion_particle_sprite_sources[];
 extern u8 positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
-extern ovl_19a332c_8198332C_Coord curved_trail_position;
+/* The first sample saves only the integer halves of the three coordinates. */
+extern SignedPositionView curved_trail_position;
 void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 void spawn_blinking_sprite_flash();
@@ -176,22 +138,22 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
-void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition);
+void advance_image_tint_transition(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
+EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
 void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
 void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
 void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *color);
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
-void fade_effect_color_by_quarter(u16 *effect_data, s32 unused, SpriteFrameState *color);
-void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
+void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused, SpriteFrameState *color);
+ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
 void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
-void clear_nonplayer_actor_node_flag(void *unused_actor);
+void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
 struct TrackedCameraWork;
 void ease_launcher_camera(struct TrackedCameraWork *tracker);

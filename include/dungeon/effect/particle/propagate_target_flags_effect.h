@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_198A800_H
 struct ObjectPosition;
 #include "common.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
@@ -30,18 +31,20 @@ typedef struct StagedRectangleSpriteBody {
     u8 pad_44[0x20];
     s16 occupied_slots[8];
     u8 pad_74[8];
-    void *unk_7C;
+    struct StagedParticleSpell *source;
 } StagedRectangleSpriteBody;
 
 /* Shared motion, lifetime, and packed sprite data for the staged projectiles. */
 typedef struct StagedParticleEffectBody {
     u8 pad_00[0x2C];
     u16 ticks_left;
-    u16 unk_2E;
-    u8 pad_30[0x8];
-    u8 template_data[0xC];
+    u16 initial_ticks;
+    u8 pad_30[4];
+    u16 frame_ticks;
+    u8 pad_36[2];
+    SpritePartTexture part;
     u8 pad_44[0xC];
-    u16 elapsed_ticks;
+    u16 elapsed_ticks; /* frame index in the expanding sprite animation */
     u8 pad_52[0x3A];
     s32 velocity_x;
     s32 velocity_y;
@@ -65,25 +68,6 @@ typedef struct {
     s16 x;
     u16 y;
 } LocalPoint;
-typedef struct S_8196BF24_0 {
-    u8 pad_00[0x2C];
-    u16 unk_2C;
-    u8 pad_2E[0x12];
-    u8 unk_40;
-    u8 unk_41;
-} S_8196BF24_0;
-
-typedef struct S_8196BE48_0 {
-    u8 pad_00[0x2C];
-    u16 unk_2C;
-    u8 pad_2E[0x6];
-    u16 unk_34;
-    u8 pad_36[0xA];
-    u8 unk_40;
-    u8 unk_41;
-    u8 pad_42[0xE];
-    u16 unk_50;
-} S_8196BE48_0;
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];
@@ -103,23 +87,8 @@ typedef struct {
 typedef struct {
     OffsetPair p[8];
 } OffsetTable;
-typedef struct {
-    u8 bytes[12];
-} Template12 __attribute__((packed));
-typedef struct {
-    u8 pad0[0x8C];
-    s32 vel_x;
-    s32 vel_y;
-    s32 vel_z;
-    u8 pad98[8];
-    s32 accel_z;
-} Motion;
-typedef struct {
-    u8 pad0[4];
-    void *object;
-    u8 kind;
-    u8 pad9;
-    s16 state;
+typedef struct StagedParticleSpell {
+    SpellEffectHeader spell;
     s16 x;
     s16 y;
     s16 z;
@@ -135,15 +104,7 @@ typedef struct {
     s16 table_index;
     u8 pad28[4];
     u16 counter;
-} Work;
-typedef struct {
-    u8 pad0[8];
-    void *field8;
-} SearchContext;
-typedef struct {
-    u8 pad0[0x60];
-    void *field60;
-} DungeonState;
+} StagedParticleSpell;
 typedef struct Data {
     u16 pad0;
     u16 x;
@@ -158,36 +119,21 @@ typedef struct Object {
     u8 padC[4];
     void (*callback)(void *);
 } Object;
-typedef struct EffectState {
-    u8 pad_00[0x2C];
-    s16 size_x;
-    s16 size_y;
-    u8 pad_30[0x8];
-    Template12 sprite_template;
-    u8 pad_44[0x50];
-    s32 seed;
-    u8 pad_98[0x8];
-    s32 scale;
-} EffectState;
-typedef struct Effect {
- ObjectNodeHeader node;
- union { EffectState state; Motion motion; } payload;
-} Effect;
 typedef union NativeOffsets58 { s16 pairs[8][2]; LocalPoints raw; OffsetTable signed_pairs; } NativeOffsets58;
 extern const NativeOffsets58 target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;
 extern PackedVec3 staged_particle_sprite_data;
-void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
-void shrink_effect_and_step_texture(void *effect, ObjectPosition *position, SpriteFrameState *transform);
+void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *transform);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, struct ObjectPosition *position, struct SpriteFrameState *render_state);
-void expand_and_animate_sprite_effect(void *effect_data, ObjectPosition *position, SpriteFrameState *sprite);
+void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void count_down_effect_by_eight(PointRecord *point);
 void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *update_id);
-void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unused_render);
+void create_staged_rectangle_sprite(StagedParticleSpell *source, s32 unused_position, s32 unused_render);
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
-void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg);
-void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 x, s16 y, s16 z);
+void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, s32 sprite_arg);
+void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *primitive);
 void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
@@ -214,8 +160,8 @@ typedef struct RandomizedPalettedSpriteBody {
 
 void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern Template12 staged_particle_small_sprite_source;
-extern Template12 staged_particle_square_sprite_source;
-extern Template12 staged_particle_wide_sprite_source;
+extern SpritePartTexture staged_particle_small_sprite_source;
+extern SpritePartTexture staged_particle_square_sprite_source;
+extern SpritePartTexture staged_particle_wide_sprite_source;
 
 #endif

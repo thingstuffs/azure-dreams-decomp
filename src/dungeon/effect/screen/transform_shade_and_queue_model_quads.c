@@ -32,7 +32,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 {
     SpriteQuadScratch *scratch;
     ShadedModelQuad *face;
-    u8 *indices;
+    u16 *indices;
     SVECTOR *positions;
     SVECTOR *normals;
     POLY_GT4 *packet;
@@ -117,37 +117,38 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 
     for (;;) {
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    indices = (u8 *)face->vertices;
-    vertex_xy = *(s32 *)&positions[((u16 *)indices)[0]].vx;
-    vertex_index = (*(u16 *)(indices + 2));
+    indices = face->vertices;
+    vertex_xy = *(s32 *)&positions[indices[0]].vx;
+    vertex_index = indices[1];
     *(s32 *)&scratch->vertices[0].vx = vertex_xy;
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
     vertex_xy = *(s32 *)&positions[vertex_index].vx;
-    vertex2_pos = (SVECTOR *)(*(u16 *)(indices + 4) * 8 + (unsigned long)positions);
+    vertex2_pos = (SVECTOR *)(indices[2] * 8 + (unsigned long)positions);
     *(s32 *)&scratch->vertices[1].vx = vertex_xy;
-    last_index = (*(u16 *)(indices + 6));
+    /* Reading indices[3] here changes the order of the vertex loads. */
+    last_index = *(u16 *)((u8 *)indices + 6);
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
     vertex2_xy = *(s32 *)&vertex2_pos->vx;
     vertex3_pos = (SVECTOR *)(last_index * 8 + (unsigned long)positions);
     *(s32 *)&scratch->vertices[2].vx = vertex2_xy;
-    z_index = ((u16 *)indices)[0];
+    z_index = indices[0];
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
     vertex3_xy = *(s32 *)&vertex3_pos->vx;
 
     vertex_z = positions[z_index].vz;
     scratch->vertices[0].vz = vertex_z;
 
-    vertex_z = positions[*(u16 *)(indices + 2)].vz;
+    vertex_z = positions[indices[1]].vz;
     vertex0 = &scratch->vertices[0];
     scratch->vertices[1].vz = vertex_z;
 
-    z_index = (*(u16 *)(indices + 4));
+    z_index = indices[2];
     vertex1 = &scratch->vertices[1];
     vertex_z = positions[z_index].vz;
     vertex2 = &scratch->vertices[2];
     scratch->vertices[2].vz = vertex_z;
 
-    z_index = (*(u16 *)(indices + 6));
+    z_index = indices[3];
     vertex3 = &scratch->vertices[3];
     *(s32 *)&scratch->vertices[3].vx = vertex3_xy;
     vertex3_z = positions[z_index].vz;
@@ -306,13 +307,6 @@ s32 queue_linked_rectangles_at_position(RectangleCopy *entry_data, struct Object
 }
 
 typedef struct {
-    char pad0[0x8D0];
-    u8 *packet_cursor;
-} Ctx;
-
-
-
-typedef struct {
     u16 x;
     s16 y;
     u16 w;
@@ -329,11 +323,10 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
     s32 dest_y, second_buffer, dest_x, buffer_y;
     u8 *packet;
     u8 *cursor;
-    Ctx **active_ctx;
+    GameWork *work = (GameWork *)(resident_globals_page + 0x3160);
 
-    active_ctx = (Ctx **)((u8 *)&resident_globals_page + 0x3160);
-    cursor = (*(Ctx **)((u8 *)&resident_globals_page + 0x3160))->packet_cursor;
-    second_buffer = *(Ctx **)((u8 *)&resident_globals_page + 0x3160) != (Ctx *)upper_draw_context;
+    cursor = work->draw_buffer->packetCursor;
+    second_buffer = work->draw_buffer != upper_draw_context;
     if (source->sort_depth < 480) {
         source_x = source->screen_origin.x;
         source_y = source->screen_origin.y;
@@ -356,10 +349,10 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                     func_80066890(cursor, &source_rect, source_x + copy_rect->delta_x, (s16)buffer_y + copy_rect->delta_y);
                     packet = cursor;
                     cursor += 24;
-                    AddPrim((u8 *)(*(Ctx **)((u8 *)&resident_globals_page + 0x3160)) + ((source->sort_depth * 4) + 0xB0), packet);
+                    AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + source->sort_depth], packet);
                 }
             }
         }
     }
-    (*active_ctx)->packet_cursor = cursor;
+    work->draw_buffer->packetCursor = cursor;
 }

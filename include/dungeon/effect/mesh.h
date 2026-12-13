@@ -48,7 +48,7 @@ typedef struct MeshEffectObjectBody {
 } MeshEffectObjectBody;
 /* Owner link stored by the vertically-offset sprite effect's updater. */
 typedef struct OwnerLinkedSpriteEffectBody {
-    void *owner;
+    PlacedEffectSpellBody *owner;
 } OwnerLinkedSpriteEffectBody;
 typedef struct TerrainSeekingColoredPointBody {
     u32 color;
@@ -79,7 +79,7 @@ typedef struct ProjectileEffect {
     u8 red, green, blue;
     u8 pad_93[3];
     s16 impact_phase;
-    struct { u8 pad_98[8]; u8 unk_A0; u8 pad_A1[3]; } sprite_data;
+    SpritePartTexture sprite_data;
     u8 next_tile_x;
     u8 next_tile_y;
 } ProjectileEffect;
@@ -257,7 +257,7 @@ typedef struct TravelingSpriteEffectBody {
     TravelingSpellBody *parent;
     StripCountdownBody *mask_child;
     struct TravelingSpriteEffectBody *strip_child;
-    void *pulse_child;
+    struct TravelingSpriteEffectBody *pulse_child;
     u8 pad_50[0x2];
     s16 slot_phase[8];
     u16 strip_top;
@@ -305,9 +305,9 @@ extern SpritePartCommand arc_trail_part_commands[7];
 extern SpritePartCommand player_trail_sprite_commands[];
 extern u8 D_80025940[];
 
-void func_80025508(void *, void *);
+void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 
-void expand_fade(void *effect, void *position, void *sprite);
+void expand_fade(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void func_80024770(s32, s32, s32);
 void func_800257B8(void);
 

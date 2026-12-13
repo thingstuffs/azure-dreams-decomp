@@ -18,7 +18,7 @@
 #include "dungeon/effect/shade.h"
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
-void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
+void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -71,18 +71,18 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPositi
         render_context->packetCursor = packet + 1;
     }
 
-    scratch->vertices[0].vx = quad->unk_20;
-    scratch->vertices[1].vx = quad->unk_26;
-    scratch->vertices[2].vx = quad->unk_2C;
-    scratch->vertices[3].vx = quad->unk_32;
-    scratch->vertices[0].vy = quad->unk_22;
-    scratch->vertices[1].vy = quad->unk_28;
-    scratch->vertices[2].vy = quad->unk_2E;
-    scratch->vertices[3].vy = quad->unk_34;
-    scratch->vertices[0].vz = quad->unk_24;
-    scratch->vertices[1].vz = quad->unk_2A;
-    scratch->vertices[2].vz = quad->unk_30;
-    scratch->vertices[3].vz = quad->unk_36;
+    scratch->vertices[0].vx = quad->vertices[0][0];
+    scratch->vertices[1].vx = quad->vertices[1][0];
+    scratch->vertices[2].vx = quad->vertices[2][0];
+    scratch->vertices[3].vx = quad->vertices[3][0];
+    scratch->vertices[0].vy = quad->vertices[0][1];
+    scratch->vertices[1].vy = quad->vertices[1][1];
+    scratch->vertices[2].vy = quad->vertices[2][1];
+    scratch->vertices[3].vy = quad->vertices[3][1];
+    scratch->vertices[0].vz = quad->vertices[0][2];
+    scratch->vertices[1].vz = quad->vertices[1][2];
+    scratch->vertices[2].vz = quad->vertices[2][2];
+    scratch->vertices[3].vz = quad->vertices[3][2];
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
@@ -110,13 +110,13 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPositi
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red0 = quad->unk_00;
+            *(u32 *)&packet->red0 = quad->colors[0].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red1 = quad->unk_04;
+            *(u32 *)&packet->red1 = quad->colors[1].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red2 = quad->unk_08;
+            *(u32 *)&packet->red2 = quad->colors[2].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->red3 = quad->unk_0C;
+            *(u32 *)&packet->red3 = quad->colors[3].unsigned_word;
             ((GpuLinkTag *)&packet->tag)->len = 8;
             packet->code = 0x3A;
 
@@ -141,7 +141,7 @@ void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPositi
 }
 
 /* Draws a shaded quad for each linked effect node using that node's position and appearance. */
-s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance) {
+s32 draw_linked_shaded_quads(RadialSparkBody *state, ObjectPosition *position, SpriteFrameState *appearance) {
     ObjectNodeHeader *node;
     for (;;) {
         project_and_queue_shaded_quad(state, position, appearance, 0);
@@ -155,19 +155,20 @@ s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameS
 }
 
 /* Fades four saved vertex colors in proportion to the remaining lifetime and removes the effect at zero. */
-void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work)
+void fade_four_colors_to_black(RadialSparkBody *work)
 {
     s16 color_index;
-    Row_81922EC4_DungeonColor *color;
 
     shaded_effect_update_flag = 1;
     work->remaining--;
 
     for (color_index = 0; color_index < 4; color_index++) {
-        color = &work->color[color_index];
-        color->r = (color[4].r * work->remaining) / work->duration;
-        color->g = (color[4].g * work->remaining) / work->duration;
-        color->b = (color[4].b * work->remaining) / work->duration;
+        work->colors[color_index].c.r =
+            (work->original[color_index].c.r * work->remaining) / work->duration;
+        work->colors[color_index].c.g =
+            (work->original[color_index].c.g * work->remaining) / work->duration;
+        work->colors[color_index].c.b =
+            (work->original[color_index].c.b * work->remaining) / work->duration;
     }
 
     if (work->remaining <= 0) {
@@ -184,33 +185,33 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
     s32 azimuth;
     s32 random_value;
     ObjectNodeHeader *effect;
-    Row_81922FB8_S_800247B8_0 *state;
+    RadialSparkBody *state;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         state = NODE_BODY(effect);
-        state->unk_5A = 10;
-        state->unk_5C = 10;
+        state->remaining = 10;
+        state->duration = 10;
         random_value = rand_below_clamped_limit(8);
-        state->unk_18.at00.v = 0x303030;
+        state->original[2].word = 0x303030;
         if (random_value & 1) {
-            state->unk_18.at00u.v = 0x90;
+            state->original[2].c.r = 0x90;
         }
         if (random_value & 2) {
-            state->unk_18.at01.v = 0x90;
+            state->original[2].c.g = 0x90;
         }
         if (random_value & 4) {
-            state->unk_18.at02.v = 0x90;
+            state->original[2].c.b = 0x90;
         }
-        state->unk_10 = 0;
-        state->unk_14 = 0;
-        state->unk_1C = state->unk_18.at00.v;
-        state->unk_00 = state->unk_10;
-        state->unk_04 = state->unk_14;
-        state->unk_08 = state->unk_18.at00.v;
-        state->unk_0C = state->unk_1C;
+        state->original[0].word = 0;
+        state->original[1].word = 0;
+        state->original[3].word = state->original[2].word;
+        state->colors[0].word = state->original[0].word;
+        state->colors[1].word = state->original[1].word;
+        state->colors[2].word = state->original[2].word;
+        state->colors[3].word = state->original[3].word;
         effect->update_callback = D_800246C4;
         register_node(effect, D_80024670);
 
@@ -219,21 +220,21 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
         sprite->flags |= 0xC;
         elevation = rand() & 0xFFF;
         planar_radius = ((s16)source->burst_scale * rcos(elevation)) >> 12;
-        state->unk_24 = ((s16)source->burst_scale * rsin(elevation)) >> 12;
+        state->vertices[0][2] = ((s16)source->burst_scale * rsin(elevation)) >> 12;
         azimuth = rand() & 0xFFF;
-        state->unk_20 = ((s16)planar_radius * rcos(azimuth)) >> 12;
-        state->unk_22 = ((s16)planar_radius * rsin(azimuth)) >> 12;
+        state->vertices[0][0] = ((s16)planar_radius * rcos(azimuth)) >> 12;
+        state->vertices[0][1] = ((s16)planar_radius * rsin(azimuth)) >> 12;
 
-        state->unk_26 = state->unk_20 + rand_below_clamped_limit(0x10) - 8;
-        state->unk_28 = state->unk_22 + rand_below_clamped_limit(0x10) - 8;
+        state->vertices[1][0] = state->vertices[0][0] + rand_below_clamped_limit(0x10) - 8;
+        state->vertices[1][1] = state->vertices[0][1] + rand_below_clamped_limit(0x10) - 8;
         random_value = rand_below_clamped_limit(0x10);
-        state->unk_36 = 0;
-        state->unk_34 = 0;
-        state->unk_32 = 0;
-        state->unk_30 = 0;
-        state->unk_2E = 0;
-        state->unk_2C = 0;
-        state->unk_2A = state->unk_24 + random_value - 8;
+        state->vertices[3][2] = 0;
+        state->vertices[3][1] = 0;
+        state->vertices[3][0] = 0;
+        state->vertices[2][2] = 0;
+        state->vertices[2][1] = 0;
+        state->vertices[2][0] = 0;
+        state->vertices[1][2] = state->vertices[0][2] + random_value - 8;
 
         position = effect->position;
         position->x.w.i = origin->x.w.i;

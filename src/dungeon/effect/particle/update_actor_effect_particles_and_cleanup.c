@@ -354,8 +354,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         }
         {
             AlignedOffsetPair *offset_base = (AlignedOffsetPair *)offsets.bytes;
-            motion->velocity_x.v = ((AlignedOffsetPair *)((u8 *)offset_base + (actor->direction << 2)))->x << 16;
-            motion->velocity_y.v = ((AlignedOffsetPair *)((u8 *)offset_base + (actor->direction << 2)))->y << 16;
+            {
+                AlignedOffsetPair *offset = &offset_base[actor->direction];
+                motion->velocity_x.v = offset->x << 16;
+            }
+            {
+                AlignedOffsetPair *offset = &offset_base[actor->direction];
+                motion->velocity_y.v = offset->y << 16;
+            }
         }
         motion->velocity_z.v = ((actor->target_y << 16) - motion->z.v) / actor->countdown;
         actor->timer82 = 0;

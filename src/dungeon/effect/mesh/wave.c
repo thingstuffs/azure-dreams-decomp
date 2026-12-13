@@ -1,5 +1,7 @@
 #include "modules/dungeon_ovl_1918800.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen/menu.h"
+#include "dungeon/effect/sprite.h"
 #include "shared/object_node_flags.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
@@ -53,7 +55,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     u32 *column_link;
     u32 *start_link;
     u32 *end_link;
-    POLY_FT4 *end_packet;
+    DR_PRIO *priority;
+    u32 end_address;
     POLY_FT4 *packet;
     s32 texture_right;
     s32 texture_bottom;
@@ -94,12 +97,13 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     saved_draw_control = draw_control;
     tag_mask = 0;
     if ((draw_control << 0x10) != 0) {
-        SetPriority(packet, 0, 0);
+        priority = (DR_PRIO *)packet;
+        SetPriority(priority, 0, 0);
         tag_mask = 0xFF000000;
-        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
+        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         start_link = scratch->ordering_table;
         screen_link = (u32) packet & 0xFFFFFF;
-        packet = (POLY_FT4 *) ((u32 *) packet + 3);
+        packet = (POLY_FT4 *)(priority + 1);
         *start_link = (*start_link & 0xFF000000) | screen_link;
     }
     view_matrix = &effect_view_matrix;
@@ -349,28 +353,20 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
         }
         part += 1;
     }
-    end_packet = packet;
+    priority = (DR_PRIO *)packet;
     if ((saved_draw_control << 0x10) != 0) {
-        SetPriority(end_packet, 0, 1);
-        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
+        SetPriority(priority, 0, 1);
+        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         end_link = scratch->ordering_table;
-        end_packet = (POLY_FT4 *) ((u32) packet & 0xFFFFFF);
-        packet = (POLY_FT4 *) ((u32 *) packet + 3);
-        *end_link = (*end_link & 0xFF000000) | (u32) end_packet;
+        end_address = (u32) packet & 0xFFFFFF;
+        packet = (POLY_FT4 *)(priority + 1);
+        *end_link = (*end_link & 0xFF000000) | end_address;
     }
     PopMatrix();
     globals->draw_buffer->packetCursor = packet;
 }
 
 
-
-typedef struct Packet16 {
-    u32 tag;
-    u32 code;
-    u16 x;
-    s16 y;
-    s32 value;
-} Packet16;
 
 /* Queue drawing with an optional cleared rectangle, then restore the drawing area. */
 void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *restore_area, Pair16 *draw_pos,
@@ -413,23 +409,22 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     }
 
     if (clear_enabled != 0) {
-        Packet16 *clear_packet;
+        SpriteClipFillPacket *clear_packet;
         GpuContext *alloc_state;
 
         alloc_state = g_game_work.draw_buffer;
         clear_packet = alloc_state->packetCursor;
-        alloc_state->packetCursor = (u8 *)clear_packet + 16;
-        clear_packet->code = 0x60000000;
-        ((u8 *)clear_packet)[3] = 3;
+        alloc_state->packetCursor = clear_packet + 1;
+        clear_packet->command = 0x60000000;
+        clear_packet->tag.len = 3;
         clear_packet->x = restore_area->x;
         y = restore_area->y;
         if (offset_y) {
             y -= 0xE0;
         }
         clear_packet->y = y;
-        clear_packet->value = restore_area->data.word4;
-        clear_packet->tag = (clear_packet->tag & 0xFF000000) |
-                     (state->orderTag[528] & 0x00FFFFFF);
+        clear_packet->size = restore_area->data.word4;
+        clear_packet->tag.addr = state->orderTag[528];
         state->orderTag[528] = (state->orderTag[528] & 0xFF000000) |
                                 ((u32)clear_packet & 0x00FFFFFF);
     }
@@ -490,6 +485,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&packet->tag;
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
@@ -511,10 +507,10 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
                 color_or_tpage += 0xFF;
             }
             packet->b = color_or_tpage >> 8;
-            ((u8 *)packet)[3] = 2;
+            tile_link->len = 2;
             packet->code = 0x6A;
 
-            ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->cursor;
@@ -657,10 +653,9 @@ void tick_wave_effect_countdown(CountdownRecord *record)
 }
 
 
-typedef struct CursorView {
-    u8 pad_00[0x38];
-    u8 wave_amplitude;
-} CursorView;
+/* These backwards scans keep the start of ParticleState.levels as the byte
+ * displacement while stepping the body address from row 95 to row 0. */
+enum { WAVE_LEVELS_OFFSET = 0x38 };
 
 /* Update the effect's fade and rotation, draw it, and flag completion at its final frame. */
 void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused, SpriteFrameState *output)
@@ -682,7 +677,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     s32 vertex_x;
     s32 vertex_y;
     s32 fill_shade;
-    void *shade_cursor;
+    u8 *shade_cursor;
 
     source = wave_texture_rect;
     frame = effect->frame;
@@ -722,9 +717,9 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
         fill_shade = 0x46;
         shade_cursor = (u8 *)effect + 0x5F;
         do {
-            ((CursorView *)shade_cursor)->wave_amplitude = fill_shade;
+            shade_cursor[WAVE_LEVELS_OFFSET] = fill_shade;
             shade_index--;
-            shade_cursor = (u8 *)shade_cursor - 1;
+            shade_cursor--;
         } while (shade_index >= 0);
         state = effect->phase;
         effect->phase_step = 0x64;
@@ -936,23 +931,10 @@ extern Copy12 wave_target_hit_sprite_source;
 extern Copy12 wave_projectile_impact_sprite_source;
 extern Copy12 wave_target_flash_sprite_source;
 extern Copy12 wave_projectile_sprite_source;
-extern Copy12 wave_projectile_ellipse_parameters;
+extern DungeonParameters wave_projectile_ellipse_parameters;
 
 #include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);
-
-typedef struct ColorsView {
-    u8 pad_00[0x10];
-    u8 center_r;
-    u8 center_g;
-    u8 center_b;
-    u8 pad_13[0x1];
-    u8 outer_r;
-    u8 outer_g;
-    u8 outer_b;
-} ColorsView;
-
-
 
 /* Update a projectile effect, spawn impact particles, and advance its cleanup state. */
 void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *render_data)
@@ -984,21 +966,21 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     {
         s32 packed_pos;
         s32 packed_size;
-        ColorsView *colors;
+        DungeonParameters *colors;
         s32 phase;
         render_data->color.word = 0x00808080;
         packed_pos = 0x1400340;
         self->copy12 = wave_projectile_sprite_source;
         packed_size = 0x400040;
-        colors = (ColorsView *)&wave_projectile_ellipse_parameters;
+        colors = &wave_projectile_ellipse_parameters;
         render_data->source = &self->copy12;
         self->direction = (parent->facing >> 9) & 7;
-        colors->center_r = 0x80;
-        colors->center_g = 0x80;
-        colors->center_b = 0x80;
-        colors->outer_r = 4;
-        colors->outer_g = 4;
-        colors->outer_b = 4;
+        colors->center_color.c.r = 0x80;
+        colors->center_color.c.g = 0x80;
+        colors->center_color.c.b = 0x80;
+        colors->outer_color.c.r = 4;
+        colors->outer_color.c.g = 4;
+        colors->outer_color.c.b = 4;
         out_pair.pair.words[0] = packed_pos;
         out_pair.pair.words[1] = packed_size;
         draw_textured_ellipse(colors, &out_pair.pair.rect, 1, 0);
@@ -1106,7 +1088,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         s32 shrinking;
         ObjectNodeHeader *flash;
         SpriteFrameState *flash_data;
-        void *flash_state;
+        ParticleState *flash_state;
         void *animation;
         SpriteFrameState *impact_data;
         u8 *clear_cursor;
@@ -1171,7 +1153,8 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 flash = allocate_flagged_object_node(0x212);
                 if (flash != 0) {
-                    ((ParticleState *)NODE_BODY(flash))->unk_02 = 120;
+                    CountdownRecord *countdown = NODE_BODY(flash);
+                    countdown->counter = 120;
                     flash->update_callback = tick_wave_effect_countdown;
                     register_node(flash, project_sprite_chain);
                     flash_data = flash->sprite;
@@ -1190,8 +1173,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash_data->color.c.b = 0x80;
                     flash_data->color.c.g = 0x80;
                     flash_data->color.c.r = 0x80;
-                    ((ParticleState *)NODE_BODY(flash))->anim = wave_target_flash_sprite_source;
-                    flash_data->source = &((ParticleState *)NODE_BODY(flash))->anim;
+                    flash_state = NODE_BODY(flash);
+                    flash_state->anim = wave_target_flash_sprite_source;
+                    flash_data->source = &flash_state->anim;
                 }
                 impact = allocate_flagged_object_node(0x212);
                 if (impact != 0) {
@@ -1207,7 +1191,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash_state = NODE_BODY(flash);
                     particle_state->flash_state = flash_state;
                     for (; index >= 0; index--) {
-                        ((CursorView *)clear_cursor)->wave_amplitude = 0;
+                        clear_cursor[WAVE_LEVELS_OFFSET] = 0;
                         clear_cursor--;
                     }
                     index = 96;
@@ -1271,7 +1255,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             particle_state->source = self;
             clear_cursor = (u8 *)particle_state + 95;
             for (; index >= 0; index--) {
-                ((CursorView *)clear_cursor)->wave_amplitude = 0;
+                clear_cursor[WAVE_LEVELS_OFFSET] = 0;
                 clear_cursor--;
             }
             particle_state->phase_step = 0;
@@ -1338,15 +1322,15 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 offset_sign = choose_random_sign();
                 offset_radius &= 0x1F;
                 offset_radius += 16;
-                reg_tmp = (u32)((u8 *)(offset_radius * offset_sign));
-                angle = (s32)((u8 *)reg_tmp) << 16;
+                reg_tmp = (u32)(offset_radius * offset_sign);
+                angle = (s32)(reg_tmp << 16);
                 flash_pos->x.v = target_pos->x.v + angle;
                 offset_radius = rand();
                 offset_sign = choose_random_sign();
                 offset_radius &= 0x1F;
                 offset_radius += 16;
-                reg_tmp = (u32)((u8 *)(offset_radius * offset_sign));
-                angle = (s32)((u8 *)reg_tmp) << 16;
+                reg_tmp = (u32)(offset_radius * offset_sign);
+                angle = (s32)(reg_tmp << 16);
                 flash_pos->y.v = target_pos->y.v + angle;
                 height_random = rand();
                 flash_pos->z.v = target_pos->z.v

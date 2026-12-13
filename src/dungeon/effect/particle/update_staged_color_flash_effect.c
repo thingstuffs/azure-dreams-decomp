@@ -211,16 +211,16 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         if ((effect->flags & 0x7FFF) == 0) {
             spawned = allocate_list_node(0x201, &scene_object_list_anchor.next);
             if (spawned != 0) {
-                S_81844800_12 *burst_data = NODE_BODY(spawned);
+                StagedColorFlashBody *burst_data = NODE_BODY(spawned);
                 spawned->update_callback = update_staged_color_flash_effect;
                 register_node(spawned, draw_layered_vertical_sprite_chain);
-                burst_data->unk_2A = 8;
-                burst_data->unk_00 = effect;
-                burst_data->unk_04 = motion->x.w.i;
-                burst_data->unk_06 = motion->y.w.i;
-                burst_data->unk_08 = motion->z.w.i;
+                burst_data->ticks = 8;
+                burst_data->owner = effect;
+                burst_data->position.vx = motion->x.w.i;
+                burst_data->position.vy = motion->y.w.i;
+                burst_data->position.vz = motion->z.w.i;
                 effect->flags++;
-                burst_data->unk_2C = 0;
+                burst_data->phase = 0;
             }
         }
         if ((s16)effect->wait_ticks == 7 &&
@@ -318,70 +318,71 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
  * and global object flags for removal.
  */
 void update_staged_color_flash_effect(s32 effect_or_count) {
-    union { S_81844F2C_0 *v; } effect = {0};
-    u32 *cursor;
+    union { StagedColorFlashBody *v; } effect = {0};
     s32 i;
     u16 saved;
     u32 position;
     u32 step;
     s32 state;
-    u8 *page;
+    void *page;
+    FadingProjectileSpellBody *owner;
 
-    effect.v = (S_81844F2C_0 *)effect_or_count;
-    page = effect.v->unk_00;
-    ((S_81844F2C_1 *)page)->unk_52 |= 0x8000;
-    position = effect.v->unk_04;
-    step = effect.v->unk_0C;
-    effect_or_count = (u16)effect.v->unk_2A;
+    effect.v = (StagedColorFlashBody *)effect_or_count;
+    page = effect.v->owner;
+    owner = page;
+    owner->flags |= 0x8000;
+    position = (u16)effect.v->position.vx;
+    step = effect.v->step_x;
+    effect_or_count = (u16)effect.v->ticks;
     position += step;
-    effect.v->unk_04 = position;
-    position = effect.v->unk_06;
-    step = effect.v->unk_0E;
-    saved = effect.v->unk_2C;
+    effect.v->position.vx = position;
+    position = (u16)effect.v->position.vy;
+    step = effect.v->step_y;
+    saved = effect.v->phase;
     position += step;
-    state = (s16)effect.v->unk_2C;
+    state = (s16)effect.v->phase;
     effect_or_count -= 1;
-    effect.v->unk_2A = effect_or_count;
-    effect.v->unk_06 = position;
+    effect.v->ticks = effect_or_count;
+    effect.v->position.vy = position;
     switch (state) {
     case 0:
         effect_or_count = 7 - (s16)effect_or_count;
         if (effect_or_count < 5) {
-            ((u32 *)((u8 *)effect.v + 0x14))[effect_or_count] = 0x00808080;
+            effect.v->colors[effect_or_count] = 0x00808080;
         } else {
             for (i = 4; i >= 0; i--) {
-                ((u32 *)((u8 *)effect.v + 0x14))[i] += 0xFFDFDFE0;
+                effect.v->colors[i] += 0xFFDFDFE0;
             }
         }
-        if (effect.v->unk_2A > 0) {
+        if (effect.v->ticks > 0) {
             return;
         }
-        effect.v->unk_2A = 3;
-        effect.v->unk_2C += 1;
+        effect.v->ticks = 3;
+        effect.v->phase += 1;
         return;
     case 1:
         if ((effect_or_count << 16) > 0) {
             return;
         }
-        effect.v->unk_2C = saved + 1;
+        effect.v->phase = saved + 1;
         return;
     case 2:
         NODE_HEADER(effect.v)->flags |= NODE_REMOVE;
-        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
+        /* BYTES: Keep the page displacement for the object flag block. */
         page = (u8 *)0x80080000;
-        ((S_81844F2C_4 *)page)->unk_14A0 |= 0x8000;
+        ((ObjectFlagBlock *)((u8 *)page + 0x14A0))->flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 
 /* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
-s32 draw_layered_vertical_sprite_chain(u8 *first_node)
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
 {
     u32 uv_choices[4];
-    Packed8 world_pos;
-    ProjectedXY screen_coords[3];
-    u8 *node;
-    u8 *effect_node;
+    SVECTOR world_pos;
+    VerticalSpriteProjection projection;
+    StagedColorFlashBody *node;
+    StagedColorFlashBody *effect_node;
     ObjectNodeHeader *next_link;
     GameWork *render_state;
     GpuContext *alloc_ctx;
@@ -390,7 +391,8 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
     POLY_FT4 *prim;
     ProjectedXY *screen_base;
     ProjectedXY *screen_pos;
-    register ProjectedXY *scratch_or_height;
+    /* The projection scratch address and the height reuse one register. */
+    register void *scratch_or_height;
     s32 index_or_jitter;
     s32 depth_bucket;
     u16 half_width;
@@ -412,25 +414,24 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
         uv_choices[0] = 0xA0;
         uv_choices[1] = 0x80;
     } while (0);
-    screen_base = &screen_coords[0];
+    screen_base = &projection.endpoints[0];
     uv_choices[2] = 0;
     uv_choices[3] = 0x20;
 
     do {
         effect_node = node;
-        world_pos = *(Packed8 *)(node + 4);
+        world_pos = node->position;
         index_or_jitter = 0;
-        scratch_or_height = &screen_coords[2];
+        scratch_or_height = &projection.work.word;
         screen_pos = screen_base;
         do {
             depth_bucket = RotTransPers(&world_pos, (s32 *)screen_pos, scratch_or_height, scratch_or_height) - 8;
             screen_pos++;
             index_or_jitter++;
-            *(u16 *)((u8 *)&world_pos + 4) =
-                *(u16 *)((u8 *)&world_pos + 4) + 0xB0;
+            world_pos.vz += 0xB0;
         } while (index_or_jitter < 2);
 
-        scratch_or_height = (ProjectedXY *)(screen_coords[0].y - screen_coords[1].y);
+        scratch_or_height = (ProjectedXY *)(projection.endpoints[0].y - projection.endpoints[1].y);
 
         if ((u32)depth_bucket < 0x1E0) {
             alloc_ctx = render_state->draw_buffer;
@@ -443,33 +444,33 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
             prim->tpage = GetTPage(0, 0, 0x2C0, 0x100);
             prim->clut = GetClut(0xA0, 0x1F7);
 
-            ((Scratch *)&screen_coords[2])->word = (s32)scratch_or_height / 6;
-            vertex_x = screen_coords[0].x;
-            half_width = ((Scratch *)&screen_coords[2])->half;
+            projection.work.word = (s32)scratch_or_height / 6;
+            vertex_x = projection.endpoints[0].x;
+            half_width = projection.work.half;
             vertex_x += half_width;
             prim->x1 = vertex_x;
             prim->x0 = vertex_x;
-            vertex_x = screen_coords[0].x - half_width;
+            vertex_x = projection.endpoints[0].x - half_width;
             prim->x3 = vertex_x;
             prim->x2 = vertex_x;
-            base_y = screen_coords[0].y;
+            base_y = projection.endpoints[0].y;
             prim->y2 = base_y;
             prim->y0 = base_y;
-            tip_y = screen_coords[1].y;
+            tip_y = projection.endpoints[1].y;
             prim->y3 = tip_y;
             prim->y1 = tip_y;
 
-            tex_value = 7 - *(s16 *)(effect_node + 0x2A);
-            ((Scratch *)&screen_coords[2])->word = tex_value;
+            tex_value = 7 - effect_node->ticks;
+            projection.work.word = tex_value;
             ot_entry = (GpuContext *)(depth_bucket * 4);
-            tex_u_end = (((Scratch *)&screen_coords[2])->byte & 3) << 5;
+            tex_u_end = (projection.work.byte & 3) << 5;
             tex_u_start = tex_u_end - 0x80;
             tex_u_end -= 0x61;
             prim->u2 = tex_u_start;
             prim->u0 = tex_u_start;
             prim->u3 = tex_u_end;
             prim->u1 = tex_u_end;
-            tex_value = ((Scratch *)&screen_coords[2])->word >> 2;
+            tex_value = projection.work.word >> 2;
             tex_value <<= 5;
             prim->v3 = tex_value;
             prim->v2 = tex_value;
@@ -497,36 +498,36 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
         prim->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
 
         index_or_jitter = rand() & 1;
-        tex_value = *(u8 *)&uv_choices[index_or_jitter];
+        tex_value = (u8)uv_choices[index_or_jitter];
         prim->u2 = tex_value;
         prim->u0 = tex_value;
-        tex_value = *(u8 *)&uv_choices[index_or_jitter] + 0x5F;
+        tex_value = (u8)uv_choices[index_or_jitter] + 0x5F;
         prim->u3 = tex_value;
         prim->u1 = tex_value;
-        tex_value = *((u8 *)&uv_choices[index_or_jitter] + 8) + 0x20;
+        tex_value = (u8)uv_choices[index_or_jitter + 2] + 0x20;
         prim->v1 = tex_value;
         prim->v0 = tex_value;
-        tex_value = *((u8 *)&uv_choices[index_or_jitter] + 8);
+        tex_value = (u8)uv_choices[index_or_jitter + 2];
         prim->v3 = tex_value;
         prim->v2 = tex_value;
 
         random_value = rand();
         index_or_jitter = (random_value % 64) - 0x20;
-        ((Scratch *)&screen_coords[2])->word = (s32)scratch_or_height / 6;
+        projection.work.word = (s32)scratch_or_height / 6;
         index_or_jitter = (index_or_jitter >> 1) + (index_or_jitter >> 2);
-        ot_or_coord = screen_coords[0].x;
-        jitter_half_width = ((Scratch *)&screen_coords[2])->half;
+        ot_or_coord = projection.endpoints[0].x;
+        jitter_half_width = projection.work.half;
         vertex_x = ot_or_coord + jitter_half_width + index_or_jitter;
         prim->x1 = vertex_x;
         prim->x0 = vertex_x;
-        vertex_x = screen_coords[0].x - jitter_half_width + index_or_jitter * 2;
+        vertex_x = projection.endpoints[0].x - jitter_half_width + index_or_jitter * 2;
         prim->x3 = vertex_x;
         prim->x2 = vertex_x;
-        base_y = screen_coords[0].y;
+        base_y = projection.endpoints[0].y;
         ot_entry = (GpuContext *)(depth_bucket * 4);
         prim->y2 = base_y;
         prim->y0 = base_y;
-        tip_y = screen_coords[1].y;
+        tip_y = projection.endpoints[1].y;
         prim->y3 = tip_y;
         prim->y1 = tip_y;
 

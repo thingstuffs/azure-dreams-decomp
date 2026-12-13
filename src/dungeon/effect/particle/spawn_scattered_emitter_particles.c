@@ -5,90 +5,46 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
-typedef s32 M2C_UNK;
-
-typedef struct {
-    u32 word0;
-    u32 word4;
-    u32 word8;
-} __attribute__((packed)) Copy12;
-
-extern M2C_UNK D_8010BA44;
-extern Copy12 scattered_emitter_sprite_command;
-
-
-typedef struct S_7FFE9150_0 {
-    u8 pad_00[0x16];
-    u16 unk_16;
-    u8 pad_18[0x6];
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    void * unk_24;
-    u8 pad_28[0x14];
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
-} S_7FFE9150_0;   /* arg0 in spawn_scattered_emitter_particles */
-
-
-typedef struct S_7FFE9150_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_7FFE9150_2;
-
-typedef struct S_7FFE9150_3 {
-    s32 unk_00;
-    s32 unk_04;
-} S_7FFE9150_3;
-
-typedef struct S_7FFE9150_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x10];
-    s16 unk_1C;
-} S_7FFE9150_4;
-
-
+extern s32 D_8010BA44;
 
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
-void spawn_scattered_emitter_particles(void *emitter_arg, ObjectPosition *position, M2C_UNK spawn_context) {
-    S_7FFE9150_0 *emitter = emitter_arg;
+void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     u16 age;
     u16 life_left;
-    S_7FFE9150_2 *parent;
-    S_7FFE9150_3 *particle_coords;
-    void *particle;
-    S_7FFE9150_4 *particle_render;
+    ObjectNodeHeader *parent;
+    ObjectPosition *particle_coords;
+    EmitterParticleNode *particle;
+    SpriteFrameState *particle_render;
 
-    parent = emitter->unk_24;
-    position->x.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->x.w.i
-        + emitter->unk_3C);
-    position->y.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->y.w.i
-        + emitter->unk_3E);
-    position->z.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->z.w.i
-        + emitter->unk_40);
-    age = emitter->unk_16 + 1;
-    emitter->unk_16 = age;
+    parent = emitter->anchor;
+    position->x.w.i = (s16)(parent->position->x.w.i
+        + emitter->offset_x);
+    position->y.w.i = (s16)(parent->position->y.w.i
+        + emitter->offset_y);
+    position->z.w.i = (s16)(parent->position->z.w.i
+        + emitter->offset_z);
+    age = emitter->age + 1;
+    emitter->age = age;
     if ((s16)age < 0x14) {
         particle = func_7003CF18(0x212);
         if (particle != 0) {
             func_7010BD54(particle, emitter, position, spawn_context);
-            particle_coords = (*(void **)((u8 *)particle + 8));
-            (*(s16 *)((u8 *)particle + 0x3E)) = 0x14;
-            (*(s16 *)((u8 *)particle + 0x40)) = 0x14;
-            (*(M2C_UNK **)((u8 *)particle + 0x10)) = &D_8010BA44;
-            particle_coords->unk_00 = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
-                + particle_coords->unk_00);
-            particle_coords->unk_04 = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
-                + particle_coords->unk_04);
-            particle_render = (*(void **)((u8 *)particle + 0xC));
-            (*(Copy12 *)((u8 *)particle + 0x62)) = scattered_emitter_sprite_command;
-            particle_render->unk_08 = ((u8 *)particle + 0x62);
-            particle_render->unk_1C = 0x400;
+            particle_coords = particle->header.position;
+            particle->unk_3E = 0x14;
+            particle->unk_40 = 0x14;
+            particle->header.update_callback = &D_8010BA44;
+            particle_coords->x.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
+                + particle_coords->x.v);
+            particle_coords->y.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
+                + particle_coords->y.v);
+            particle_render = particle->header.sprite;
+            particle->command = scattered_emitter_sprite_command;
+            particle_render->source = &particle->command;
+            particle_render->scale_x = 0x400;
         }
     }
-    life_left = emitter->unk_1E - 1;
-    emitter->unk_1E = life_left;
+    life_left = emitter->lifetime - 1;
+    emitter->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
         u16 *global_count = emitted_effect_counter;
         u16 next_global_count;

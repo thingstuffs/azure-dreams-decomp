@@ -40,11 +40,6 @@ typedef struct Row_818E6F98_Primitive {
     u8 pad2[0xE];
 } Row_818E6F98_Primitive;
 
-typedef struct Row_818E6F98_DungeonState {
-    u8 pad0[0xB0];
-    u32 ordering_table[0x208];
-    Row_818E6F98_Primitive *next_primitive;
-} Row_818E6F98_DungeonState;
 
 typedef union Row_818E6F98_WorkOutput {
     u16 h[4];

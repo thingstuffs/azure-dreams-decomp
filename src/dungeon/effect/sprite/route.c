@@ -33,7 +33,7 @@ const B32_818CFB74_PackedOffsets sprite_route_direction_offsets = {{{32,0},{32,3
 #include "shared/game_work.h"
 
    /* Project linked nodes and enqueue shaded point primitives with their draw modes. */
-s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, ObjectPosition *start_coords)
+s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords)
 {
     GameWork *state_page;
     LinkedPointScratch *scratch;
@@ -41,7 +41,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
     GpuContext *final_state;
     PointPacket *packet_end;
     PointPacket *packet;
-    JitteredTerrainSeekingPointBody *node;
+    PointRecord *node;
     ObjectPosition *coords;
     ObjectNodeHeader *prev_entry;
     u32 depth_index;
@@ -75,6 +75,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
             u32 page_x;
             s32 opcode;
             PointPacket *mode_packet;
+            GpuLinkTag *tile_tag;
 
             *(u32 *)&packet->r = node->color;
             color_or_tpage = packet->r * node->brightness;
@@ -98,23 +99,21 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
             }
             blend_mode = 1;
             packet->b = color_or_tpage >> 8;
-            ((u8 *)&packet->tag)[3] = 2;
+            tile_tag = (GpuLinkTag *)&packet->tag;
+            tile_tag->len = 2;
             opcode = 0x6A;
             page_x = texture_depth;
             packet->code = opcode;
 
-            ((GpuLinkTag *)packet)->addr =
-                ((GpuLinkTag *)((u8 *)(scratch->ot) + (scratch->index * 4)))->addr;
+            tile_tag->addr =
+                ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             {
                 u32 *ot_entry;
                 u32 ot_tag;
-                u32 packet_addr;
 
-                ot_entry = (u32 *)(scratch->index << 2);
-                ot_entry = (u32 *)((u32)ot_entry +
-                                (u32)scratch->ot);
+                ot_entry = (u32 *)((scratch->index << 2) + (u32)scratch->ot);
                 ot_tag = *ot_entry;
-                *ot_entry = ((u32)((ot_tag & 0xFF000000) | ((u32)((u32)packet & 0x00FFFFFF))));
+                *ot_entry = (ot_tag & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
             }
 
             mode_packet = scratch->cursor;
@@ -122,12 +121,11 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
             color_or_tpage = GetTPage(texture_depth, blend_mode, page_x, texture_depth);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            ((GpuLinkTag *)mode_packet)->addr =
-                ((GpuLinkTag *)((u8 *)(scratch->ot) + (scratch->index * 4)))->addr;
-            mode_packet = (PointPacket *)((u32)mode_packet & 0x00FFFFFF);
-            (*(u32 *)((u8 *)(scratch->ot) + (scratch->index * 4))) =
-                ((*(u32 *)((u8 *)(scratch->ot) + (scratch->index * 4))) & 0xFF000000) |
-                (u32)mode_packet;
+            ((GpuLinkTag *)&mode_packet->tag)->addr =
+                ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            scratch->ot[scratch->index] =
+                (scratch->ot[scratch->index] & 0xFF000000) |
+                ((u32)mode_packet & 0x00FFFFFF);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -147,9 +145,9 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, Ob
 
 
 /* Raises the source toward its height limit and flags the object when its counter expires. */
-void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *object_data, ObjectPosition *source_data)
+void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *source_data)
 {
-    JitteredTerrainSeekingPointBody *object = object_data;
+    PointRecord *object = object_data;
     ObjectPosition *source = source_data;
     u16 x;
     u16 y;
@@ -195,7 +193,7 @@ void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *obj
 
 /* Creates an object at a randomized offset from the source and initializes its fields. */
 void create_jittered_terrain_seeking_point(
-    void *source,
+    ObjectNodeHeader *source,
     s16 field_34,
     s32 field_28,
     s16 field_52,
@@ -207,7 +205,7 @@ void create_jittered_terrain_seeking_point(
     u32 saved_field_28 = field_28;
     s16 saved_field_52 = field_52;
     ObjectNodeHeader *object_cursor;
-    JitteredTerrainSeekingPointBody *fields;
+    PointRecord *fields;
     s32 jitter_x;
     s32 jitter_y;
     s32 jitter_z;
@@ -222,7 +220,7 @@ void create_jittered_terrain_seeking_point(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    object_cursor = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
+    object_cursor = allocate_list_node(0x211, &source_obj->next);
     if (object_cursor != NULL) {
         object_cursor->update_callback = advance_jittered_effect_toward_terrain;
         jitter_x = rand() & 0x1F;
@@ -251,7 +249,7 @@ void create_jittered_terrain_seeking_point(
         bias_z = offset_z - 0x10;
         position_z += bias_z;
         dest_z->z.w.i = (s16)position_z;
-        fields->unk_14 = field_34;
+        fields->direction = field_34;
         fields->brightness = saved_field_52;
         register_node(object_cursor, init_data);
         fields->color = saved_field_28;

@@ -352,15 +352,11 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
 
 /* Creates an effect with saved endpoints, one-eighth travel steps, a phase setting, and copied
    transform data. */
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
-    Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params) {
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
+    s16 setting, MATRIX transform, SVECTOR direction) {
     s32 start_x;
     s32 start_y;
     s32 start_z;
-    s32 word_0;
-    s32 word_1;
-    s32 word_2;
-    s32 word_3;
     EffectWithEndpointsBody *state;
     ObjectNodeHeader *object;
 
@@ -389,31 +385,16 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
             >> 3);
         state->step_z = (s32) ((s32) (end_pos->z.v - start_pos->z.v)
             >> 3);
-        word_0 = params_a.words[0];
-        word_1 = params_a.words[1];
-        word_2 = params_a.words[2];
-        word_3 = params_a.words[3];
-        (*(s32 *)((u8 *)object + 0x6C)) = word_0;
-        (*(s32 *)((u8 *)object + 0x70)) = word_1;
-        (*(s32 *)((u8 *)object + 0x74)) = word_2;
-        (*(s32 *)((u8 *)object + 0x78)) = word_3;
-        word_0 = params_b.words[0];
-        word_1 = params_b.words[1];
-        word_2 = params_b.words[2];
-        word_3 = params_b.words[3];
-        (*(s32 *)((u8 *)object + 0x7C)) = word_0;
-        (*(s32 *)((u8 *)object + 0x80)) = word_1;
-        (*(s32 *)((u8 *)object + 0x84)) = word_2;
-        (*(s32 *)((u8 *)object + 0x88)) = word_3;
-        *(Row_8194D1E4_Packed8 *)((u8 *)object + 0x8C) = packed_params;
+        state->transform = transform;
+        state->direction = direction;
     }
 }
 
 /* Sends three effects toward a monster or forward tile, tints and attacks the target, then waits for cleanup. */
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
     ObjectPosition fallback_pos;
-    Row_8194D1E4_Packed8 direction;
-    Row_8194D1E4_FourWords transform[2];
+    SVECTOR direction;
+    MATRIX transform;
     SVECTOR offset;
     ObjectPosition *target_pos;
     SpriteFrameState *tile_or_y_steps;
@@ -559,11 +540,11 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         }
         compute_direction_angles_between_points(position->x.w.i, position->y.w.i,
             position->z.w.i, (u16)target_pos->x.w.i,
-            (s32)(u16)target_pos->y.w.i, (s32)(u16)target_pos->z.w.i, &direction);
-        RotMatrix(&direction, transform);
-        allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform[0], transform[1], direction);
-        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0x555), transform[0], transform[1], direction);
-        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0xAAA), transform[0], transform[1], direction);
+            (s32)(u16)target_pos->y.w.i, (s32)(u16)target_pos->z.w.i, &direction.vx);
+        RotMatrix(&direction, &transform);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform, direction);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0x555), transform, direction);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0xAAA), transform, direction);
         next_state_c2 = effect_arg->spell.phase;
         effect_arg->ticks_left = 0x18U;
         effect_arg->spell.phase = next_state_c2 + 1;

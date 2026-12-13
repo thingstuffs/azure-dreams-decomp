@@ -11,11 +11,9 @@
 #include "sdk/memory.h"
 
 
-extern s16 ribbon_vertices[][8][2][3];
-
 /* Creates eight effect segments with positions, colors, and vertex data. */
 void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *effect_position) {
-    s32 direction_pairs[8];
+    s16 direction_pairs[8][2];
     s32 segment;
     s32 trunc_bias;
     s32 prev_segment;
@@ -33,14 +31,14 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
     EightPartTexturedRibbonBody *effect;
     ObjectNodeHeader *object;
     ActorRecord *heading_source;
-    s32 *directions;
-    u16 *side_direction;
+    u8 *direction_bytes;
+    s16 *side_direction;
     s16 (*vertex_table)[8][2][3];
 
     heading_source = source;
     memcpy(direction_pairs, eight_part_ribbon_direction_offsets, sizeof(direction_pairs));
     segment = 0;
-    directions = direction_pairs;
+    direction_bytes = (u8 *)direction_pairs;
     trunc_bias = 0xFFFF;
     vertex_table = ribbon_vertices;
     do {
@@ -78,20 +76,14 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
             effect->unk_82 = 0U;
             effect->unk_86 = 0U;
             effect->unk_80 = 0U;
-            effect->unk_74 = (u16) ((*(s16 *)((u8 *)directions + (((heading_source->facing
-                >> 7) & 0x1C)))) * 0xF);
-            effect->unk_7A = (u16) ((*(s16 *)((u8 *)directions + (((heading_source->facing
-                >> 7) & 0x1C)))) * 0xF);
-            effect->unk_76 = (u16) ((s16) *(u16 *)(((s8 *) directions + ((heading_source->facing >> 7) & 0x1C))
-                + 2) * 0xF);
-            effect->unk_7C = (u16) ((s16) *(u16 *)(((s8 *) directions + ((heading_source->facing >> 7) & 0x1C))
-                + 2) * 0xF);
+            effect->unk_74 = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF);
+            effect->unk_7A = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF);
+            effect->unk_76 = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF);
+            effect->unk_7C = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF);
             prev_segment = segment - 1;
-            effect->side_step_x = (*(s16 *)((u8 *)directions + (((((s32) ((u16)heading_source->facing << 0x10) >> 0x19)
-                + 6) & 7) << 2))) * 0x3333;
-            side_direction = (u16 *)((s8 *)directions + (((((s32) ((u16)heading_source->facing << 0x10) >> 0x19) + 6) & 7)
-                << 2));
-            effect->side_step_y = (s32) ((s16) side_direction[1] * 0x3333);
+            effect->side_step_x = ((s16 *)(direction_bytes + ((((heading_source->facing >> 9) + 6) & 7) << 2)))[0] * 0x3333;
+            side_direction = (s16 *)(direction_bytes + ((((heading_source->facing >> 9) + 6) & 7) << 2));
+            effect->side_step_y = side_direction[1] * 0x3333;
             prev_tip_x = effect->side_step_x * prev_segment;
             if (prev_tip_x < 0) {
                 prev_tip_x += trunc_bias;

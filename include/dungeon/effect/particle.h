@@ -9,6 +9,7 @@ struct ScatteredTimedEffectBody;
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 struct S_81832FE8_0;
@@ -20,6 +21,10 @@ void try_apply_attached_actor_status(struct S_81832FE8_0 *owner);
 void advance_centered_fading_effect(void *effect, ObjectPosition *position, void *color);
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset);
 void advance_projectile_burst_and_impact(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+
+/* Per ribbon, eight samples of two XYZ endpoints. */
+extern s16 ribbon_vertices[][8][2][3];
+
 /* Transient segments emitted by the ribbon updates, consumed by the quad and center-line drawers. */
 typedef struct RibbonSegmentBody {
     SpriteColor colors[4];
@@ -34,7 +39,6 @@ typedef struct RibbonSegmentBody {
 } RibbonSegmentBody;
 void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias);
 void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
-void spawn_scattered_emitter_particles(void *emitter, ObjectPosition *position, s32 spawn_context);
 struct ConvergingFadeBody;
 void update_converging_fading_particle(struct ConvergingFadeBody *effect, ObjectPosition *position);
 /* Countdown state and the copied starting position for the clipped rotating sprites. */
@@ -105,7 +109,7 @@ typedef struct DirectionalEffectWork {
     s16 ticks_left;
     u16 frame;
 } DirectionalEffectWork;
-void update_directional_actor_effect(struct DirectionalEffectWork *effect, ObjectPosition *motion, void *context);
+void update_directional_actor_effect(struct DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
@@ -163,10 +167,34 @@ typedef struct DisplaySpawnerEffectBody {
     u8 pad_2C[0x1A];
     s16 slot_flags[8];
     u8 pad_56[0xA];
-    void *source_owner;
+    SpellEffectHeader *source_owner;
     u8 pad_64[0xE];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } DisplaySpawnerEffectBody;
+
+/* The spell owns the sprite command at +0x96. Its tiled fade child signals completion at +0x90. */
+typedef struct ParticleCleanupWork {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x6C];
+    s16 target_height;
+    u8 flags;
+    s8 flight_ticks;
+    u8 pad_7C[2];
+    s16 direction;
+    u8 pad_80[2];
+    u16 timer;
+    u8 pad_84[4];
+    s16 initial_ticks;
+    s16 ticks_squared;
+    u8 pad_8C[4];
+    s16 fade_done;
+    u8 pad_92[4];
+    SpritePartTexture sprite_data;
+    s8 next_tile_x;
+    s8 next_tile_y;
+} ParticleCleanupWork;
+
+extern struct RECT D_80024028; /* initial moving clip rectangle */
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
@@ -179,12 +207,12 @@ typedef struct ParticleCleanupEffectBody {
     s16 frame_delay; /* the animated child's ticks before its next frame */
     s16 frame; /* the animated child's frame, 0-7: it steps the part's texture corner */
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
-    void *owner;
+    ActorRecord *owner;
     ActorRecord *target;
-    void *spawner;
-    void *still_child;
-    void *animated_child;
-    void *bobbing_child;
+    ParticleCleanupWork *spawner;
+    struct ParticleCleanupEffectBody *still_child;
+    struct ParticleCleanupEffectBody *animated_child;
+    struct ParticleCleanupEffectBody *bobbing_child;
 } ParticleCleanupEffectBody;
 
 /* Indexed parent state and segment shape used by the animated ribbon updater. */
@@ -251,12 +279,11 @@ void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object,
 
 
 struct ObjectNodeHeader;
-struct ParticleCleanupWork;
 void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_state);
 void create_layered_sprite_pulse(ObjectPosition *origin);
 void create_random_velocity_child_effect(struct ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_short_lived_child_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 state_value, s16 offset_x, s16 offset_y, s16 offset_z, s32 motion_z);
-void update_effect_particles_and_cleanup(struct ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Lifetime and original position for a short-lived red spark. */
 typedef struct ShortLivedRedSparkBody {
@@ -371,6 +398,8 @@ typedef struct TimedParticleEmitter {
     u16 offset_y;
     u16 offset_z;
 } TimedParticleEmitter;
+
+void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
 
 void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
 

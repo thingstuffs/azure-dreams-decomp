@@ -12,40 +12,44 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_ovl_19a332c_entry)(ovl_19a332c_81982864_S_80024064_0 *transition) = advance_image_tint_transition;
+void (*const dungeon_ovl_19a332c_entry)(ImageTintTransitionBody *transition) = advance_image_tint_transition;
 
 /* Loads effect graphics, starts a paired object effect, dims and restores the scene tint, and waits
    for cleanup. */
-void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition) {
-    ovl_19a332c_81982864_StackPair setup_args;
+void advance_image_tint_transition(ImageTintTransitionBody *transition) {
+    GpuRectBuffer setup_args;
     s16 restore_frames;
     s16 restore_left;
     s16 dim_left;
     s32 state_or_frames;
-    s32 result_or_state;
+    s32 phase;
     u8 transition_kind;
     ActorRecord *transition_data;
     GameWork *levels;
-    ovl_19a332c_81982864_S_80024064_2 *active_state;
+    PlayerRecord *active_state;
     ActorRecord *source_data;
 
     levels = &g_game_work;
     state_or_frames = (s16)transition->spell.phase;
     switch (state_or_frames) {
     case 0:
-        setup_args.first = 0x010003A0;
-        setup_args.second = 0x400020;
-        decode_and_upload_image(&tint_transition_image, &setup_args);
+        setup_args.words[0] = 0x010003A0;
+        setup_args.words[1] = 0x400020;
+        decode_and_upload_image(&tint_transition_image, (RECT *)&setup_args);
         upload_vram_row_and_cache(&tint_transition_vram_row, 0x7AC0, 1, 2);
         tint_transition_image_pending = 1;
         transition_kind = transition->spell.variant;
-        active_state = (ovl_19a332c_81982864_S_80024064_2 *)primary_actor_record;
+        active_state = (PlayerRecord *)primary_actor_record;
         D_800269D0 = 0;
         tint_transition_kind = transition_kind;
-        source_data = (*(void **)((u8 *)transition + 0));
-        active_state->unk_F4 = 0;
+        /* Reading the caster through its slot keeps the load after tint_transition_kind. */
+        {
+            ActorRecord **caster_slot = &transition->spell.caster;
+            source_data = *caster_slot;
+        }
+        active_state->trail_sprite_source = 0;
         tint_transition_source = source_data;
-        active_state->unk_A8 = (u8) transition->spell.spell_id;
+        *(u8 *)&active_state->actor.unk_A8 = (u8) transition->spell.spell_id;
         clear_nonplayer_actor_node_flag(active_state);
         primary_actor_record->action_timer = 0x14;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
@@ -55,43 +59,42 @@ void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition
             break;
         }
         transition_data = transition->spell.caster;
-        result_or_state = create_double_ellipse_sprite_effect(NODE_HEADER(transition_data)->position, transition_data);
-        transition->unk_0C = result_or_state;
-        if (result_or_state == 0) {
+        transition->launcher = create_double_ellipse_sprite_effect(NODE_HEADER(transition_data)->position, transition_data);
+        if (transition->launcher == NULL) {
             break;
         }
-        transition->unk_20 = -1;
-        transition->unk_22 = 0x20;
+        transition->dimming = -1;
+        transition->dim_frames = 0x20;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        result_or_state = (u16)transition->spell.phase;
-        transition->spell.phase = result_or_state + 1;
+        phase = (u16)transition->spell.phase;
+        transition->spell.phase = phase + 1;
         break;
     case 2:
         state_or_frames = 0x10;
         if (tint_transition_image_pending != 0) {
             break;
         }
-        transition->unk_1A = (s16) state_or_frames;
-        result_or_state = (u16)transition->spell.phase;
-        transition->spell.phase = result_or_state + 1;
+        transition->restore_frames = (s16) state_or_frames;
+        phase = (u16)transition->spell.phase;
+        transition->spell.phase = phase + 1;
         break;
     case 3:
         levels->view.tint.parts.tint_g = (u8) (levels->view.tint.parts.tint_g + ((s32) (0x80
-            - levels->view.tint.parts.tint_g) / (s16) transition->unk_1A));
-        restore_frames = transition->unk_1A;
+            - levels->view.tint.parts.tint_g) / (s16) transition->restore_frames));
+        restore_frames = transition->restore_frames;
         levels->view.tint.parts.tint_r = (u8) (levels->view.tint.parts.tint_r + ((s32) (0x80 - levels->view.tint.parts.tint_r) / restore_frames));
-        restore_left = (u16) transition->unk_1A - 1;
-        transition->unk_1A = restore_left;
+        restore_left = (u16) transition->restore_frames - 1;
+        transition->restore_frames = restore_left;
         if ((restore_left << 0x10) > 0) {
             break;
         }
         levels->view.tint.parts.tint_g = 0x80U;
         levels->view.tint.parts.tint_r = 0x80U;
-        result_or_state = (u16)transition->spell.phase;
-        transition->spell.phase = result_or_state + 1;
+        phase = (u16)transition->spell.phase;
+        transition->spell.phase = phase + 1;
         break;
     case 4:
-        if (*(s16 *)&image_tint_update_count != 0) {
+        if (image_tint_update_count != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -102,15 +105,15 @@ void advance_image_tint_transition(ovl_19a332c_81982864_S_80024064_0 *transition
         break;
     }
 update_dimming:
-    if (transition->unk_20 < 0) {
+    if (transition->dimming < 0) {
         levels->view.tint.parts.tint_g = (u8) (levels->view.tint.parts.tint_g + ((s32) (0x20
-            - levels->view.tint.parts.tint_g) / (s16) transition->unk_22));
+            - levels->view.tint.parts.tint_g) / (s16) transition->dim_frames));
         levels->view.tint.parts.tint_r = (u8) (levels->view.tint.parts.tint_r + ((s32) (0x20
-            - levels->view.tint.parts.tint_r) / (s16) transition->unk_22));
-        dim_left = (u16) transition->unk_22 - 1;
-        transition->unk_22 = dim_left;
+            - levels->view.tint.parts.tint_r) / (s16) transition->dim_frames));
+        dim_left = (u16) transition->dim_frames - 1;
+        transition->dim_frames = dim_left;
         if ((dim_left << 0x10) <= 0) {
-            transition->unk_20 = 0;
+            transition->dimming = 0;
         }
     }
     image_tint_update_count = 0;
@@ -130,12 +133,12 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
     if (state == 0) {
         owner_sprite = entity->owner->sprite;
         if (entity->active == 0) {
-            if (resolve_record_orientation_or_fallback(*(s32 *)((u8 *)owner_sprite + 8), owner_sprite,
-                              &entity->x, 0) != 0) {
+            if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite,
+                              &entity->offset, 0) != 0) {
                 entity->active = 1;
             } else if (owner_sprite->flags & 0x8000) {
                 entity->active = 1;
-                entity->z = -0x40;
+                entity->offset.vz = -0x40;
             }
             if (entity->active == 0) {
                 return;
@@ -143,9 +146,9 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
         }
 
         origin = entity->owner->position;
-        position->x.w.i = origin->x.w.i + entity->x;
-        position->y.w.i = origin->y.w.i + entity->y;
-        position->z.w.i = origin->z.w.i + entity->z;
+        position->x.w.i = origin->x.w.i + entity->offset.vx;
+        position->y.w.i = origin->y.w.i + entity->offset.vy;
+        position->z.w.i = origin->z.w.i + entity->offset.vz;
         register_node(NODE_HEADER(entity), project_sprite_chain);
         entity->state++;
         return;
@@ -174,7 +177,7 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
 
 /* Loads two effect textures and creates an object with copied coordinates, fixed sprite scales, and an
    owner link. */
-void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body)
+EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body)
 {
     GpuRectBuffer rect;
     s32 rect_size;
@@ -182,7 +185,7 @@ void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, Actor
     ObjectPosition *position;
     SpriteFrameState *sprite;
     EllipseEffectBody *effect;
-    void *result;
+    EllipseEffectBody *result;
 
     obj = allocate_flagged_object_node(2);
     if (obj != NULL) {
@@ -379,7 +382,7 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
 }
 
 /* Reduces each sprite color channel by a quarter and removes the effect when red falls below 4. */
-void fade_effect_color_by_quarter(u16 *effect_data, s32 unused, SpriteFrameState *color) {
+void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused, SpriteFrameState *color) {
     u8 red;
     u8 green;
     u8 blue;
@@ -394,15 +397,16 @@ void fade_effect_color_by_quarter(u16 *effect_data, s32 unused, SpriteFrameState
     color->color.c.b = blue - (blue >> 2);
 
     if (color->color.c.r < 4) {
-        effect_data[-1] |= 0x8000;
+        NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a fading sprite or samples positions and emits 16 sprites along a curved trail on the fourth
    call. */
-void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
-    ovl_19a332c_8198332C_Actor *actor;
+ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
+    ObjectNodeHeader *actor;
+    TrailFadeBody *trail;
     ObjectPosition *coord;
     SpriteFrameState *prim;
     s16 step_x;
@@ -415,22 +419,23 @@ void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spa
 
     actor = NULL;
     if (spawn_actor != 0) {
-        actor = (ovl_19a332c_8198332C_Actor *)allocate_flagged_object_node(514);
+        actor = allocate_flagged_object_node(514);
         if (actor != NULL) {
-            actor->update = fade_effect_color_by_quarter;
+            actor->update_callback = fade_effect_color_by_quarter;
             register_node(actor, project_sprite_chain);
-            coord = actor->pos;
+            coord = actor->position;
             coord->x.w.i = x;
             coord->y.w.i = y;
             coord->z.w.i = z;
-            prim = actor->prim;
+            prim = actor->sprite;
             prim->scale_y = 2048;
             prim->scale_x = 2048;
             prim->source = positioned_motion_sprite_data;
             prim->color.word = 0x808080;
             prim->tpage_abr = 96;
             prim->flags |= 0xC;
-            actor->unk50 = 16;
+            trail = NODE_BODY(actor);
+            trail->initial_value = 16;
         }
     } else {
         if (curved_trail_sample_count == 3) {
@@ -462,7 +467,7 @@ void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spa
 /* Moves a homing attack through launch, target hits, and fade-out, or follows its owner as an attached
    copy. */
 void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
-    struct { s16 x, y, z; } emit_offset;
+    SVECTOR emit_offset;
     s32 aim_angle;
     s32 angle_mask;
     s32 normalized_angle;
@@ -579,8 +584,8 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         state = effect->phase;
         switch (state) {
         case 0:
-            resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, (u8 *) effect + 0x28, 0);
+            resolve_record_orientation_or_fallback(((SpriteAttachmentEntry **)actor_direction_sprites)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, &effect->target_position, 0);
             sin_x = rcos(dungeon_actor_ring_anchor->facing);
             cos_x = rcos(dungeon_actor_ring_anchor->facing - 0x400);
             state0_move = &view_reference_entity;
@@ -590,32 +595,32 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             state0_delta_x -= sin_x;
             state0_delta_x += cos_x;
             state0_actor = dungeon_actor_ring_anchor;
-            effect->target_x += state0_delta_x;
+            effect->target_position.vx += state0_delta_x;
             sin_y = rsin(state0_actor->facing);
             cos_y = rsin(dungeon_actor_ring_anchor->facing - 0x400);
             sin_y_shift = sin_y >> 4;
             cos_y >>= 4;
             step_y = ((u16)state0_move->y.w.i);
-            coord_delta = (u16)effect->target_y;
+            coord_delta = (u16)effect->target_position.vy;
             step_y -= sin_y_shift;
             step_y += cos_y;
             state0_height_actor = dungeon_actor_ring_anchor;
             coord_delta += step_y;
-            effect->target_y = (u16) coord_delta;
-            coord_delta = effect->target_z;
+            effect->target_position.vy = (u16) coord_delta;
+            coord_delta = (u16)effect->target_position.vz;
             step_y = (u16)state0_height_actor->ground_height;
             approach_frames = 0x10U;
             coord_delta -= 0x50;
             step_y += coord_delta;
-            effect->target_z = step_y;
+            effect->target_position.vz = step_y;
             effect->timer = approach_frames;
-            height_numerator_2 = ((s16)effect->target_z - motion->z.w.i) << 0x10;
+            height_numerator_2 = ((s16)effect->target_position.vz - motion->z.w.i) << 0x10;
             height_frames = 16;
             motion->velocity_z.v = height_numerator_2 / height_frames;
             effect->phase = (s16) ((u16) effect->phase + 1);
         case 1:
             aim_angle = (s16)calculate_planar_heading(motion->x.w.i, motion->y.w.i,
-                effect->target_x, effect->target_y);
+                effect->target_position.vx, effect->target_position.vy);
             approach_heading = effect->heading;
             if (approach_heading & 0x800) {
                 approach_signed_angle = approach_heading | 0xF800;
@@ -657,7 +662,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             approach_ticks = effect->timer - 1;
             effect->timer = approach_ticks;
             if ((approach_ticks << 0x10) <= 0) {
-                motion->z.w.i = effect->target_z;
+                motion->z.w.i = effect->target_position.vz;
                 effect->timer = 0U;
                 motion->velocity_z.v = 0;
             }
@@ -676,40 +681,40 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             boost_speed_x = motion->x.w.i;
             coord_delta += step_z;
             motion->z.v = coord_delta;
-            coord_delta = effect->target_x;
+            coord_delta = effect->target_position.vx;
             boost_speed_x -= coord_delta;
             if (__builtin_abs(boost_speed_x) >= 0x40) {
                 break;
             }
             approach_gap_y = motion->y.w.i;
-            target_coord = effect->target_y;
+            target_coord = effect->target_position.vy;
             approach_gap_y -= target_coord;
             if (__builtin_abs(approach_gap_y) >= 0x40) {
                 break;
             }
             approach_gap_z = motion->z.w.i;
-            target_coord = (s16)effect->target_z;
+            target_coord = (s16)effect->target_position.vz;
             approach_gap_z -= target_coord;
             if (__builtin_abs(approach_gap_z) >= 0x40) {
                 break;
             }
-            resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, (u8 *) effect + 0x28, 0);
+            resolve_record_orientation_or_fallback(((SpriteAttachmentEntry **)actor_direction_sprites)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, &effect->target_position, 0);
             state1_move = &view_reference_entity;
-            effect->target_x += (u16)state1_move->x.w.i;
+            effect->target_position.vx += (u16)state1_move->x.w.i;
             state1_actor = ((ActorPointerSlotView *) &primary_actor_record)->actor;
-            effect->target_y += (u16)state1_move->y.w.i;
-            coord_delta = effect->target_z;
+            effect->target_position.vy += (u16)state1_move->y.w.i;
+            coord_delta = (u16)effect->target_position.vz;
             boost_speed_x = (u16)((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor->ground_height;
             coord_delta -= 0x50;
             boost_speed_x += coord_delta;
-            effect->target_z = boost_speed_x;
+            effect->target_position.vz = boost_speed_x;
             state1_actor->unk_A4.halves.high = state1_actor->unk_A4.halves.high - 1;
             effect->phase = (s16) ((u16) effect->phase + 1);
             break;
         case 2:
             aim_angle = (s16)calculate_planar_heading(motion->x.w.i, motion->y.w.i,
-                effect->target_x, effect->target_y);
+                effect->target_position.vx, effect->target_position.vy);
             travel_heading = effect->heading;
             if (travel_heading & 0x800) {
                 travel_signed_angle = travel_heading | 0xF800;
@@ -751,7 +756,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             travel_ticks = effect->timer - 1;
             effect->timer = travel_ticks;
             if ((travel_ticks << 0x10) <= 0) {
-                motion->z.w.i = effect->target_z;
+                motion->z.w.i = effect->target_position.vz;
                 effect->timer = 0U;
                 motion->velocity_z.v = 0;
             }
@@ -770,7 +775,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             motion->z.v = coord_delta;
             state2_stage->action_timer = 2;
             travel_gap_x = motion->x.w.i;
-            target_coord = effect->target_x;
+            target_coord = effect->target_position.vx;
             travel_gap_x -= target_coord;
             if (travel_gap_x < 0) {
                 travel_gap_x = 0 - travel_gap_x;
@@ -779,7 +784,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             travel_gap_y = motion->y.w.i;
-            target_coord = effect->target_y;
+            target_coord = effect->target_position.vy;
             travel_gap_y -= target_coord;
             if (travel_gap_y < 0) {
                 travel_gap_y = 0 - travel_gap_y;
@@ -799,17 +804,17 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         case 3:
         case 4:
             state34_base = &reference_tile_object;
-            if (resolve_record_orientation_or_fallback(*(s32 *)&state34_base->source, state34_base, (u16 *)&emit_offset, 0) != 0) {
+            if (resolve_record_orientation_or_fallback(state34_base->source, state34_base, &emit_offset, 0) != 0) {
                 if (effect->phase == 3) {
                     state34_move = &view_reference_entity;
-                    spawn_blinking_sprite_flash(state34_move->x.w.i + emit_offset.x, state34_move->y.w.i + emit_offset.y,
-                        state34_move->z.w.i + emit_offset.z);
+                    spawn_blinking_sprite_flash(state34_move->x.w.i + emit_offset.vx, state34_move->y.w.i + emit_offset.vy,
+                        state34_move->z.w.i + emit_offset.vz);
                     effect->phase = (s16) ((u16) effect->phase + 1);
                 }
                 state34_emit = &view_reference_entity;
-                spawn_effect_actor_or_curved_trail((s16) (((u16)state34_emit->x.w.i) + (u16) emit_offset.x),
-                    (s16) (((u16)state34_emit->y.w.i) + (u16) emit_offset.y),
-                    (s16) (((u16)state34_emit->z.w.i) + (u16) emit_offset.z),
+                spawn_effect_actor_or_curved_trail((s16) (((u16)state34_emit->x.w.i) + (u16) emit_offset.vx),
+                    (s16) (((u16)state34_emit->y.w.i) + (u16) emit_offset.vy),
+                    (s16) (((u16)state34_emit->z.w.i) + (u16) emit_offset.vz),
                     dungeon_actor_ring_anchor->facing, 0);
             }
             motion->velocity_x.v = (s32) (rcos((s16) effect->heading) << 8);
@@ -1362,7 +1367,7 @@ void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
 }
 
 /* Clears flag 0x2000 in every object header in the circular actor list except the primary actor's header. */
-void clear_nonplayer_actor_node_flag(void *unused_actor)
+void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor)
 {
     void *link;
     ObjectNodeHeader *object;

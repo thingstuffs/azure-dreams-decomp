@@ -11,13 +11,6 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
 
-/* Both positions occupy the node's six 16.16 words. The second triple
- * holds an endpoint when drawing a line and a displacement in the mesh. */
-typedef struct LineEndpoints {
-    Fixed1616 start[3];
-    Fixed1616 end[3];
-} LineEndpoints;
-
 /* Eight-byte point copied into the two glow rows and projected from scratch. */
 typedef struct GlowPoint {
     u16 x, y, z, pad;

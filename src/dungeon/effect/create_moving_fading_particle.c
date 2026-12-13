@@ -1,6 +1,7 @@
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/dungeon_moving_views.h"
 #include "common.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect.h"
@@ -17,6 +18,7 @@
 /* Create the moving particle with display color 0x40E020 and paired trail positions. */
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
     s16 height;
+    s16 limit;
     u16 slot_index;
     u16 origin_x;
     u16 origin_z;
@@ -37,8 +39,9 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         positions->y.w.i = (s16) (((u16)(origin->y.w.i)) + ((s32) (rsin(angle) * radius) >> 0xF));
         height = ((u16)(origin->z.w.i)) + ((s32) (height_offset << 0x10) >> 0x13);
         positions->z.w.i = height;
-        if ((*(s16 *)particle_target_height) < height) {
-            positions->z.w.i = (*(s16 *)particle_target_height);
+        limit = ((MovingHeight *)particle_target_height)->target_height;
+        if (limit < height) {
+            positions->z.w.i = limit;
         }
         positions->velocity_x.w.i = origin->x.w.i;
         positions->velocity_y.w.i = origin->y.w.i;

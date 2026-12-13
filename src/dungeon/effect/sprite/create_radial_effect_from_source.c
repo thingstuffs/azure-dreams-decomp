@@ -57,14 +57,6 @@ typedef struct S_func_81886800_9 {
     s32 unk_00;
 } S_func_81886800_9;
 
-
-
-
-
-typedef struct S_func_81886800_15 {
-    u16 unk_00;
-} S_func_81886800_15;
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
@@ -301,12 +293,12 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
             create_mesh_fade_effect(snapped_motion, sprite);
             {
                 u16 next_state = effect->spell.phase;
-                u16 target_id;
+                s16 target_height;
                 target_actor = owner->target;
-                target_id = target_actor->ground_height;
+                target_height = target_actor->ground_height;
                 next_state++;
                 effect->spell.phase = next_state;
-                ((S_func_81886800_15 *)(radial_emitter_target_height))->unk_00 = target_id;
+                radial_emitter_target_height = target_height;
             }
             break;
         }
@@ -602,7 +594,7 @@ extern u8 linked_mesh_processor_address[];
 /* Creates a fade object (updated each frame by update_mesh_fade_color) whose start point is the position
  * and whose end point is the position minus its velocity, with a copy of the sprite settings. */
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameState *settings) {
-    LineEndpoints *transition;
+    ObjectPosition *transition;
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
 
@@ -610,13 +602,13 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
     if (object != NULL) {
         object->update_callback = update_mesh_fade_color;
         register_node(object, &linked_mesh_processor_address);
-        transition = (LineEndpoints *)object->position;
-        transition->start[0].w.i = position->x.w.i;
-        transition->start[1].w.i = position->y.w.i;
-        transition->start[2].w.i = position->z.w.i;
-        transition->end[0].w.i = ((u32)position->x.v >> 16) - ((u32)position->velocity_x.v >> 16);
-        transition->end[1].w.i = ((u32)position->y.v >> 16) - ((u32)position->velocity_y.v >> 16);
-        transition->end[2].w.i = ((u32)position->z.v >> 16) - ((u32)position->velocity_z.v >> 16);
+        transition = object->position;
+        transition->x.w.i = position->x.w.i;
+        transition->y.w.i = position->y.w.i;
+        transition->z.w.i = position->z.w.i;
+        transition->velocity_x.w.i = ((u32)position->x.v >> 16) - ((u32)position->velocity_x.v >> 16);
+        transition->velocity_y.w.i = ((u32)position->y.v >> 16) - ((u32)position->velocity_y.v >> 16);
+        transition->velocity_z.w.i = ((u32)position->z.v >> 16) - ((u32)position->velocity_z.v >> 16);
         object_settings = object->sprite;
         object_settings->scale_x = settings->scale_x;
         object_settings->scale_y = settings->scale_y;
@@ -860,7 +852,8 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
 {
     GpuContext *render_data = g_game_work.draw_buffer;
     GradientLineParticleBody *owner = first_owner;
-    LineEndpoints *points = (LineEndpoints *)first_vertices;
+    /* Both line creators store the second endpoint in the three velocity words. */
+    ObjectPosition *points = first_vertices;
     SpriteFrameState *line = first_line;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GradientLinePacket *line_packet;
@@ -881,19 +874,19 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
         scratch->packet_cursor = line_packet + 1;
         blend = line->depth_bias;
         if (blend >= 0) {
-            scratch->position.vx = points->end[0].w.i;
-            scratch->position.vy = points->end[1].w.i;
-            scratch->position.vz = points->end[2].w.i;
+            scratch->position.vx = points->velocity_x.w.i;
+            scratch->position.vy = points->velocity_y.w.i;
+            scratch->position.vz = points->velocity_z.w.i;
             scratch->sort_depth = RotTransPers(&scratch->position, &line_packet->xy0, &scratch->depth_cue, &scratch->gte_flag);
             scratch->position.vx =
-                points->end[0].w.i +
-                (((points->start[0].w.i - points->end[0].w.i) * line->depth_bias) >> 8);
+                points->velocity_x.w.i +
+                (((points->x.w.i - points->velocity_x.w.i) * line->depth_bias) >> 8);
             scratch->position.vy =
-                points->end[1].w.i +
-                (((points->start[1].w.i - points->end[1].w.i) * line->depth_bias) >> 8);
+                points->velocity_y.w.i +
+                (((points->y.w.i - points->velocity_y.w.i) * line->depth_bias) >> 8);
             scratch->position.vz =
-                points->end[2].w.i +
-                (((points->start[2].w.i - points->end[2].w.i) * line->depth_bias) >> 8);
+                points->velocity_z.w.i +
+                (((points->z.w.i - points->velocity_z.w.i) * line->depth_bias) >> 8);
             point_index = owner->slot + 0x10;
             if (radial_glow_quad_count < point_index) {
                 GlowPoint *point_table = (GlowPoint *)staged_glow_data;
@@ -910,18 +903,18 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
                 point_table[table_index].z = coord;
             }
         } else {
-            scratch->position.vx = points->start[0].w.i -
-                (((points->end[0].w.i - points->start[0].w.i) * blend) >> 8);
+            scratch->position.vx = points->x.w.i -
+                (((points->velocity_x.w.i - points->x.w.i) * blend) >> 8);
             scratch->position.vy =
-                points->start[1].w.i -
-                (((points->end[1].w.i - points->start[1].w.i) * line->depth_bias) >> 8);
+                points->y.w.i -
+                (((points->velocity_y.w.i - points->y.w.i) * line->depth_bias) >> 8);
             scratch->position.vz =
-                points->start[2].w.i -
-                (((points->end[2].w.i - points->start[2].w.i) * line->depth_bias) >> 8);
+                points->z.w.i -
+                (((points->velocity_z.w.i - points->z.w.i) * line->depth_bias) >> 8);
             scratch->sort_depth = RotTransPers(&scratch->position, &line_packet->xy0, &scratch->depth_cue, &scratch->gte_flag);
-            scratch->position.vx = points->start[0].w.i;
-            scratch->position.vy = points->start[1].w.i;
-            scratch->position.vz = points->start[2].w.i;
+            scratch->position.vx = points->x.w.i;
+            scratch->position.vy = points->y.w.i;
+            scratch->position.vz = points->z.w.i;
         }
         avg_depth = scratch->sort_depth + RotTransPers(&scratch->position, &line_packet->xy1, &scratch->depth_cue,
             &scratch->gte_flag);
@@ -950,7 +943,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
         next_node = NODE_HEADER(owner)->chain_next;
         if (next_node != 0) {
             owner = NODE_BODY(next_node);
-            points = (LineEndpoints *)next_node->position;
+            points = next_node->position;
             line = next_node->sprite;
             continue;
         }
@@ -975,7 +968,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
     u16 origin_y;
     GlowPoint *position_slot;
     u8 *position_table;
-    LineEndpoints *positions;
+    ObjectPosition *positions;
     ObjectNodeHeader *object;
     GlowPoint *paired_slot;
     GradientLineParticleBody *object_data;
@@ -984,17 +977,17 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
     if (object != NULL) {
         object->update_callback = update_offset_particle_emitter;
         register_node(object, queue_shaded_line_chain);
-        positions = (LineEndpoints *)object->position;
-        positions->start[0].w.i = (s16) (origin->x.w.i + ((s32) (rcos(angle) * radius) >> 0xF));
-        positions->start[1].w.i = (s16) (origin->y.w.i + ((s32) (rsin(angle) * radius) >> 0xF));
+        positions = object->position;
+        positions->x.w.i = (s16) (origin->x.w.i + ((s32) (rcos(angle) * radius) >> 0xF));
+        positions->y.w.i = (s16) (origin->y.w.i + ((s32) (rsin(angle) * radius) >> 0xF));
         height = origin->z.w.i + ((s32) (height_offset << 0x10) >> 0x13);
-        positions->start[2].w.i = height;
-        if ((*(s16 *)radial_emitter_target_height) < height) {
-            positions->start[2].w.i = (*(s16 *)radial_emitter_target_height);
+        positions->z.w.i = height;
+        if (radial_emitter_target_height < height) {
+            positions->z.w.i = radial_emitter_target_height;
         }
-        positions->end[0].w.i = origin->x.w.i;
-        positions->end[1].w.i = origin->y.w.i;
-        positions->end[2].w.i = origin->z.w.i;
+        positions->velocity_x.w.i = origin->x.w.i;
+        positions->velocity_y.w.i = origin->y.w.i;
+        positions->velocity_z.w.i = origin->z.w.i;
         object_data = (void *) 0xE04020;
         (*(s32 *)((u8 *)(object->sprite) + 0xC)) = (s32) object_data;
         slot_index = (u16)radial_glow_quad_count;
@@ -1006,14 +999,14 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
         if ((s16) slot_index < 0x71) {
             position_table = staged_glow_data;
             position_slot = (GlowPoint *)&position_table[(s16) slot_index * 8];
-            origin_x = positions->end[0].w.i;
+            origin_x = positions->velocity_x.w.i;
             paired_slot = (GlowPoint *)&position_table[((s16) slot_index + 0x10) * 8];
             position_slot->x = origin_x;
             paired_slot->x = origin_x;
-            origin_y = positions->end[1].w.i;
+            origin_y = positions->velocity_y.w.i;
             position_slot->y = origin_y;
             paired_slot->y = origin_y;
-            origin_z = positions->end[2].w.i;
+            origin_z = positions->velocity_z.w.i;
             radial_glow_quad_count = slot_index + 1;
             position_slot->z = origin_z;
             paired_slot->z = origin_z;

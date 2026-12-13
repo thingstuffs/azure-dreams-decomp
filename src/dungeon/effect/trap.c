@@ -1438,18 +1438,13 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 value) {
 
 #include "shared/dungeon_floor.h"
 
-typedef struct dungeon_long_lived_trap_effect {
-    s16 x;
-    s16 y;
-    s16 initial[25];
-    s16 target[25];
-    s16 timer;
-    s16 state;
-    s16 delay;
-    s16 flag;
-} DungeonEffect;
-
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
+
+/* The row cursors start at the body and keep both grid offsets on the loads. */
+enum {
+    TRAP_INITIAL_OFFSET = 2 * sizeof(s16),
+    TRAP_TARGET_OFFSET = TRAP_INITIAL_OFFSET + 25 * sizeof(s16)
+};
 
 /* Animate a 5x5 tile patch to target heights, wait, then restore its initial heights. */
 void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect) {
@@ -1472,25 +1467,22 @@ void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect
     s32 origin_y;
     s32 row_shift;
     s32 origin_x;
-    u16 *snap_target_ptr;
-    u16 *snap_initial_ptr;
+    s16 *snap_target_ptr;
+    s16 *snap_initial_ptr;
     u16 target_height;
     u16 initial_height;
     u16 delay_ticks;
-    u8 *target_row_base;
-    u8 *snap_target_base;
-    u8 *initial_row_base;
-    u8 *snap_initial_base;
+    s16 *row_cursor;
 
     state = effect->state;
     if (state == 0) {
         grid = &g_game_work.map;
         tiles = (DungeonGenerationCell *)grid->cells;
         target_row = 0;
-        target_row_base = effect;
+        row_cursor = (s16 *)effect;
         do {
             target_col = 0;
-            target_ptr = (s16 *)(target_row_base + 0x36);
+            target_ptr = row_cursor + TRAP_TARGET_OFFSET / sizeof(s16);
             do {
                 origin_y = effect->y;
                 row_shift = grid->shiftX;
@@ -1506,7 +1498,7 @@ void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect
                 target_col++;
             } while (target_col < 5);
             target_row++;
-            target_row_base += 0xA;
+            row_cursor += 5;
         } while (target_row < 5);
 
         mark_all_actors_with_high_flag();
@@ -1517,10 +1509,10 @@ void update_long_lived_trap_effect(struct dungeon_long_lived_trap_effect *effect
         effect->timer = target_ticks;
         target_row = 0;
         if ((target_ticks << 16) <= 0) {
-            snap_target_base = effect;
+            row_cursor = (s16 *)effect;
             do {
                 snap_target_col = 0;
-                snap_target_ptr = (u16 *)(snap_target_base + 0x36);
+                snap_target_ptr = row_cursor + TRAP_TARGET_OFFSET / sizeof(s16);
 snap_target_tile:
                 origin_y = effect->y;
                 row_shift = grid->shiftX;
@@ -1536,7 +1528,7 @@ snap_target_tile:
                     goto snap_target_tile;
                 }
                 target_row++;
-                snap_target_base += 0xA;
+                row_cursor += 5;
             } while (target_row < 5);
             refresh_packed_grid_nibbles();
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -1560,10 +1552,10 @@ snap_target_tile:
         grid = &g_game_work.map;
         tiles = (DungeonGenerationCell *)grid->cells;
         restore_row = 0;
-        initial_row_base = effect;
+        row_cursor = (s16 *)effect;
         do {
             restore_col = 0;
-            initial_ptr = (s16 *)(initial_row_base + 4);
+            initial_ptr = row_cursor + TRAP_INITIAL_OFFSET / sizeof(s16);
             do {
                 origin_y = effect->y;
                 row_shift = grid->shiftX;
@@ -1579,7 +1571,7 @@ snap_target_tile:
                 restore_col++;
             } while (restore_col < 5);
             restore_row++;
-            initial_row_base += 0xA;
+            row_cursor += 5;
         } while (restore_row < 5);
 
         if (!((u16)effect->timer & 7)) {
@@ -1589,10 +1581,10 @@ snap_target_tile:
         effect->timer = restore_ticks;
         if ((restore_ticks << 16) <= 0) {
             restore_row = 0;
-            snap_initial_base = effect;
+            row_cursor = (s16 *)effect;
             do {
                 snap_initial_col = 0;
-                snap_initial_ptr = (u16 *)(snap_initial_base + 4);
+                snap_initial_ptr = row_cursor + TRAP_INITIAL_OFFSET / sizeof(s16);
                 for (;;) {
                     origin_y = effect->y;
                     row_shift = grid->shiftX;
@@ -1609,7 +1601,7 @@ snap_target_tile:
                         continue;
                     }
                     restore_row++;
-                    snap_initial_base += 0xA;
+                    row_cursor += 5;
 
                     break;
                 }
@@ -1634,21 +1626,6 @@ snap_target_tile:
 #define NULL 0
 #endif
 
-typedef struct S_800CE4E8_0 {
-    s16 unk_00;
-    s16 unk_02;
-    u8 pad_04[0x64];
-    s16 unk_68;
-    u8 pad_6A[0x2];
-    s16 unk_6C;
-    s16 unk_6E;
-} S_800CE4E8_0;
-
-   /* global_base in create_dual_grid_trap_effect */
-
-extern void initialize_timed_motion_step(u16 countdown, u32 amount);
-
-
 /* Creates a dungeon object with two 5x5 value grids and sets its effect flags. */
 void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_data, s32 reverse_offset)
 {
@@ -1660,11 +1637,13 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
     s32 rand_max;
     s32 origin_x;
     s32 origin_y;
+    /* Seed both grids modulo 16 bits. The update reads signed heights. */
     u16 *base_cell;
     u16 *offset_cell;
     s32 random_offset;
-    S_800CE4E8_0 *base_row;
-    S_800CE4E8_0 *grid_data;
+    LongLivedTrapBody *origin;
+    void *row_source;
+    LongLivedTrapBody *grid_data;
     ObjectNodeHeader *object;
     u8 *row_data;
     u8 *row_base;
@@ -1677,23 +1656,24 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
         grid_data = NODE_BODY(object);
         row_data = (u8 *)grid_data;
         object->update_callback = floor_trap_update_address;
-        grid_data->unk_00 = center_x - 2;
-        grid_data->unk_02 = center_y - 2;
+        grid_data->x = center_x - 2;
+        grid_data->y = center_y - 2;
         do {
             col = 0;
             row_base = row_data;
-            offset_cell = (u16 *)(row_data + 0x36);
+            offset_cell = (u16 *)(row_base + TRAP_TARGET_OFFSET);
             do {
-                base_row = grid_data;
-                origin_x = base_row->unk_00;
-                origin_y = base_row->unk_02;
+                row_source = grid_data;
+                origin = row_source;
+                origin_x = origin->x;
+                origin_y = origin->y;
                 tile_value = get_surface_height_at_coordinates(
                     ((col + origin_x) << 6) & 0xFFC0,
                     ((row + origin_y) << 6) & 0xFFC0);
                 rand_max = 3;
-                base_row = (S_800CE4E8_0 *)(row_base + 4);
+                row_source = row_base + TRAP_INITIAL_OFFSET;
                 base_cell = (u16 *)((unsigned long)(col * 2) +
-                    (unsigned long)base_row);
+                    (unsigned long)row_source);
                 *base_cell = -tile_value;
                 random_offset = random_dungeon_range_16(1, rand_max);
                 random_offset = (random_offset & 0xFFFF) << 5;
@@ -1706,15 +1686,15 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
                 offset_cell++;
             } while (col < 5);
             row++;
-            row_data += 0xA;
+            row_data += sizeof(grid_data->initial[0]);
         } while (row < 5);
 
-        grid_data->unk_6C = 0x10;
-        grid_data->unk_68 = 0x20;
-        grid_data->unk_6E = offset_mode;
+        grid_data->delay = 0x10;
+        grid_data->timer = 0x20;
+        grid_data->flag = offset_mode;
         initialize_timed_motion_step(0x20, 8);
 
-        if (grid_data->unk_6E == 0) {
+        if (grid_data->flag == 0) {
             dungeon_floor_flags |= 0x80080000;
         } else {
             dungeon_floor_flags |= 0x40080000;
@@ -2066,7 +2046,7 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
         entries = floor_objects;
         entry = entries + entry_index;
         if ((s16)(((u16)state->monster_count) + entry->amount) >= 0x21) {
-            entry->amount = 0x20 - *(u8 *)((u16 *)&state->monster_count);
+            entry->amount = 0x20 - (u8)state->monster_count;
         }
 
         result = has_enough_available_nodes(entry->amount + 1);
@@ -2074,8 +2054,9 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
         if (entry_ready) {
             node = allocate_flagged_object_node(2);
             if (node != 0) {
+                ClampEntryAndCreateEffectNodeBody *den_event = NODE_BODY(node);
                 node->update_callback = advance_monster_den_sequence;
-                *(s16 *)((u8 *)node + 0x2C) = entry_index;
+                den_event->entry_index = entry_index;
                 state->activity_counts.parts.pending_action_count = (u16)(state->activity_counts.parts.pending_action_count + (1));
                 SD_Call(0xB1);
             }

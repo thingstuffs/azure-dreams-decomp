@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/vector.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"
 #include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
@@ -24,7 +25,7 @@ extern s32 D_800814A0;
 void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
-    s16 delta[3];
+    GteOffset delta;
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
@@ -50,7 +51,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, (SVECTOR *)delta, 0) &&
+        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta.orientation, 0) &&
             !(caster_node->sprite->flags & 0x8000)) {
             break;
         }
@@ -62,9 +63,9 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             motion->z.w.i = source->z.w.i;
         }
         if (!(caster_node->sprite->flags & 0x8000)) {
-            motion->x.w.i += delta[0];
-            motion->y.w.i += delta[1];
-            motion->z.w.i += delta[2];
+            motion->x.w.i += delta.orientation.vx;
+            motion->y.w.i += delta.orientation.vy;
+            motion->z.w.i += delta.orientation.vz;
         } else {
             motion->z.w.i -= 64;
         }
@@ -73,16 +74,16 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         }
         if (caster->target) {
             target_position = NODE_HEADER(caster->target)->position;
-            delta[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta[1] = abs(target_position->y.w.i - motion->y.w.i);
+            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
+            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
             {
                 ActorRecord *target = caster->target;
-                delta[2] = abs(target_position->z.w.i - (entity_height_offsets[target->species] >> 1) - motion->z.w.i);
+                delta.distance[2] = abs(target_position->z.w.i - (entity_height_offsets[target->species] >> 1) - motion->z.w.i);
             }
-            spell->duration = delta[0];
+            spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
-                if (delta[i] > spell->duration) {
-                    spell->duration = delta[i];
+                if ((s16)delta.distance[i] > spell->duration) {
+                    spell->duration = (s16)delta.distance[i];
                 }
             }
             spell->duration >>= 4;
@@ -128,13 +129,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
             target_position->y.w.i = end_y;
             target_position->z.w.i = motion->z.w.i;
-            delta[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta[2] = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta[0];
+            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
+            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
+            delta.distance[2] = abs(target_position->z.w.i - motion->z.w.i);
+            spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
-                if (delta[i] > spell->duration) {
-                    spell->duration = delta[i];
+                if ((s16)delta.distance[i] > spell->duration) {
+                    spell->duration = (s16)delta.distance[i];
                 }
             }
             spell->duration >>= 4;

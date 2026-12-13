@@ -15,7 +15,7 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
     s32 saved_z_offset = *z_argument;
     s32 saved_motion_scale = *motion_argument;
     s32 scaled_motion;
-    S_800D6AD4_5 *object_state;
+    DecayingPointBody *object_state;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
     ObjectPosition *x_position;
@@ -47,11 +47,11 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
         motion->velocity_x.v = 0;
         (object->position)->velocity_z.v =
             (0xFFFA0000 - scaled_motion);
-        object_state->unk_32 = 0x14;
-        object_state->unk_34 = 0x14;
+        object_state->ticks_left = 0x14;
+        object_state->lifetime = 0x14;
         register_node(object, queue_projected_mesh_points_and_texture_packets);
-        object_state->unk_00 = state_value;
-        object_state->unk_08 = state_value;
+        object_state->initial.word = state_value;
+        object_state->display.word = state_value;
     }
 }
 

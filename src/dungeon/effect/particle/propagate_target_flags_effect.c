@@ -29,7 +29,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_198a800_entry)(Work *, s32, s32) = update_staged_particle_effect;
+void (*const dungeon_198a800_entry)(StagedParticleSpell *, s32, s32) = update_staged_particle_effect;
 const NativeOffsets58 target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
@@ -94,6 +94,7 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = (s32)tile->r * point->brightness;
@@ -111,9 +112,9 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);
 
-            ((GpuLinkTag *)&tile->tag)->len = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)(unsigned long)tile;
 
             draw_mode = scratch->cursor;
@@ -413,7 +414,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 
 
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
-void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y,
+void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y,
                    s16 offset_z)
 {
     LocalPoints direction_points;
@@ -496,7 +497,7 @@ void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2,
 
 
 /* Spawns an effect with randomized position and direction-based motion. */
-void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 x, s16 y,
+void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 x, s16 y,
                    s16 z)
 {
     LocalPoints points;
@@ -576,9 +577,9 @@ void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     s16 center[2];
     RectTable slot_rects;
-    u8 *copy_src;
-    u8 *copy_dst;
-    u8 *copy_end;
+    const Rect16 *copy_src;
+    Rect16 *copy_dst;
+    const Rect16 *copy_end;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -589,21 +590,21 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     ObjectPosition *child_vector;
     u16 ticks_left;
 
-    copy_dst = (u8 *)&slot_rects;
-    copy_src = (u8 *)&target_particle_texture_rects;
+    copy_dst = slot_rects.rect;
+    copy_src = target_particle_texture_rects.rect;
     if ((unsigned long)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(PackedBlock *)copy_dst = *(PackedBlock *)copy_src;
-            copy_src += sizeof(PackedBlock);
-            copy_dst += sizeof(PackedBlock);
+            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     } else {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(AlignedBlock *)copy_dst = *(AlignedBlock *)copy_src;
-            copy_src += sizeof(AlignedBlock);
-            copy_dst += sizeof(AlignedBlock);
+            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     }
 
@@ -672,7 +673,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
    /* The staged rectangle reads its source position pointer from the header preceding the source body. */
 
 /* Creates a display object at the source position with zero scale and color. */
-void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unused_render) {
+void create_staged_rectangle_sprite(StagedParticleSpell *source, s32 unused_position, s32 unused_render) {
     ObjectNodeHeader *object;
     StagedRectangleSpriteBody *object_state;
     SpriteFrameState *display;
@@ -683,7 +684,7 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
     if (object != 0) {
         object_state = NODE_BODY(object);
         object_state->ticks_left = 0xB;
-        object_state->unk_7C = source;
+        object_state->source = source;
         object->update_callback = create_timed_rectangle_effect;
         register_node(object, project_sprite_chain);
 
@@ -711,52 +712,50 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
 }
 
    /* Advance the effect animation, offset its sprite, and mark it expired when its lifetime ends. */
-void expand_and_animate_sprite_effect(void *effect_data, ObjectPosition *position, SpriteFrameState *sprite) {
-    S_8196BE48_0 *effect = effect_data;
+void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 frame_ticks;
     u16 frame_index;
     u8 texture_u;
 
-    effect->unk_2C = (u16)(effect->unk_2C - 1);
+    effect->ticks_left = (u16)(effect->ticks_left - 1);
     sprite->scale_x = (u16)(sprite->scale_x + 0x7C);
     sprite->scale_y = (u16)(sprite->scale_y + 0x54);
-    frame_ticks = effect->unk_34 + 1;
+    frame_ticks = effect->frame_ticks + 1;
     particle_activity = 1;
-    effect->unk_34 = frame_ticks;
+    effect->frame_ticks = frame_ticks;
     if ((s16)frame_ticks == 3) {
-        frame_index = effect->unk_50 + 1;
-        effect->unk_50 = frame_index;
+        frame_index = effect->elapsed_ticks + 1;
+        effect->elapsed_ticks = frame_index;
         if ((s16)frame_index < 7) {
-            effect->unk_34 = 0;
-            texture_u = effect->unk_40 + 0x18;
-            effect->unk_40 = texture_u;
+            effect->frame_ticks = 0;
+            texture_u = effect->part.u0 + 0x18;
+            effect->part.u0 = texture_u;
             if ((texture_u & 0xFF) == 0x60) {
-                effect->unk_40 = 0;
-                effect->unk_41 = (u8)(effect->unk_41 + 0x20);
+                effect->part.u0 = 0;
+                effect->part.v0 = (u8)(effect->part.v0 + 0x20);
             }
         }
     }
-    if ((s16)effect->unk_2C <= 0) {
+    if ((s16)effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
    /* Advance the effect animation and flag completion when its countdown expires. */
-void shrink_effect_and_step_texture(void *effect_arg, ObjectPosition *position, SpriteFrameState *transform) {
-    S_8196BF24_0 *effect = effect_arg;
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *transform) {
     u8 next_u;
 
-    effect->unk_2C = effect->unk_2C - 1;
+    effect->ticks_left = effect->ticks_left - 1;
     transform->scale_x = (u16)(transform->scale_x - 0x300);
     transform->scale_y = (u16)(transform->scale_y - 0x200);
-    next_u = effect->unk_40 - 0x18;
-    effect->unk_40 = next_u;
+    next_u = effect->part.u0 - 0x18;
+    effect->part.u0 = next_u;
     if ((next_u & 0xFF) == 0xE8) {
-        effect->unk_40 = 0x18U;
-        effect->unk_41 = (u8)(effect->unk_41 - 0x20);
+        effect->part.u0 = 0x18U;
+        effect->part.v0 = (u8)(effect->part.v0 - 0x20);
     }
-    if ((s16)effect->unk_2C <= 0) {
+    if ((s16)effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -934,21 +933,23 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 }
 
 /* Update the staged particle effect and clear its actor state when it finishes. */
-void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
+void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, s32 sprite_arg)
 {
     OffsetTable offsets;
-    Effect *effect;
+    ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
-    Motion *motion;
+    StagedParticleEffectBody *motion;
     register s32 particle_index;
     ObjectPosition *pos;
-    DungeonState *dungeon;
-    DungeonState *dungeon_2;
+    PlayerRecord *player;
+    ActorRecord *actor;
+    ActorRecord *effect_actor;
     u8 *effect_page;
     u8 *active_page;
-    void *object;
+    u16 *context;
     s32 next_state;
     u16 direction_index;
+    u16 *pending_effect_count;
     u16 dungeon_count;
     u8 object_kind;
     s16 init_timer;
@@ -959,34 +960,36 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
 
     offsets = target_effect_direction_steps.signed_pairs;
     work->counter++;
-    state = work->state;
+    state = work->spell.phase;
     switch (state) {
     case 0:
-        dungeon = (DungeonState *)primary_actor_record;
+        player = (PlayerRecord *)primary_actor_record;
         init_timer = 33;
         effect_page = (u8 *)0x80020000;
-        *(s32 *)&dungeon->pad0[0xF4] = 0;
-        *(s16 *)&dungeon->pad0[0x96] = init_timer;
+        player->trail_sprite_source = 0;
+        player->actor.action_timer = init_timer;
         linked_effect_chain_count[0] = 6;
-        next_state = (u16)work->state + 1;
+        next_state = (u16)work->spell.phase + 1;
         particle_activity = 1;
-        work->state = next_state;
+        work->spell.phase = next_state;
     case 1:
-        object = work->object;
-        if ((*(u16 *)object & 0x80) == 0) {
+        context = work->spell.context;
+        if ((*context & 0x80) == 0) {
             return;
         }
         active_page = (u8 *)0x80080000;
-        dungeon_2 = *(DungeonState **)(active_page + 0x14A8);
+        effect_actor = *(ActorRecord **)(active_page + 0x14A8);
         work->timer = 45;
-        dungeon_count = *(u16 *)&dungeon_2->pad0[0xA6];
+        /* The counter occupies the unsigned high half of the action scratch word. */
+        pending_effect_count = (u16 *)&effect_actor->unk_A4 + 1;
+        dungeon_count = *pending_effect_count;
         dungeon_count--;
-        *(u16 *)&dungeon_2->pad0[0xA6] = dungeon_count;
-        object_kind = work->kind;
-        dungeon_2->pad0[0xA8] = object_kind;
-        dungeon = *(DungeonState **)(active_page + 0x14A8);
-        direction_index = ((*(u16 *)&dungeon->pad0[0x2A]) >> 9) & 7;
-        work->state++;
+        *pending_effect_count = dungeon_count;
+        object_kind = work->spell.spell_id;
+        *(u8 *)&effect_actor->unk_A8 = object_kind;
+        actor = *(ActorRecord **)(active_page + 0x14A8);
+        direction_index = (actor->facing >> 9) & 7;
+        work->spell.phase++;
         work->counter = 0;
         work->table_index = direction_index;
         create_staged_rectangle_sprite(work, position_arg, sprite_arg);
@@ -996,18 +999,19 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
 
     case 2:
         if (work->timer < 39) {
-            if (get_sprite_attachment_vector(reference_tile_object.source, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x, 0)) {
+            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x, 0)) {
                 if (work->timer == 38) {
-                    effect = (Effect *)allocate_flagged_object_node(0x212);
+                    effect = allocate_flagged_object_node(0x212);
                     if (effect != 0) {
-                        *(s16 *)&effect->payload.motion.pad0[0x2C] = 33;
-                        effect->node.update_callback = expand_and_animate_sprite_effect;
-                        register_node(&effect->node, project_sprite_chain);
-                        sprite = effect->node.sprite;
+                        motion = NODE_BODY(effect);
+                        motion->ticks_left = 33;
+                        effect->update_callback = expand_and_animate_sprite_effect;
+                        register_node(effect, project_sprite_chain);
+                        sprite = effect->sprite;
                         sprite->tpage_abr = 32;
                         sprite->flags |= 0xC;
                         sprite->depth_bias = -4;
-                        pos = effect->node.position;
+                        pos = effect->position;
                         pos->x.w.i = work->x;
                         local_y = work->y;
                         pos->y.w.i = local_y;
@@ -1020,22 +1024,24 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                         sprite->color.c.b = 0x80;
                         sprite->color.c.g = 0x80;
                         sprite->color.c.r = 0x80;
-                        effect->payload.state.sprite_template = staged_particle_small_sprite_source;
-                        sprite->source = &effect->payload.state.sprite_template;
+                        motion->part = staged_particle_small_sprite_source;
+                        sprite->source = &motion->part;
                     }
                 }
 
                 if (work->timer < 6) {
-                    effect = (Effect *)allocate_flagged_object_node(0x212);
+                    effect = allocate_flagged_object_node(0x212);
                     if (effect != 0) {
-                        *(s16 *)&effect->payload.motion.pad0[0x2C] = 1;
-                        effect->node.update_callback = fade_staged_rectangle_sprite;
-                        register_node(&effect->node, project_sprite_chain);
-                        sprite = effect->node.sprite;
+                        StagedRectangleSpriteBody *rectangle = NODE_BODY(effect);
+
+                        rectangle->ticks_left = 1;
+                        effect->update_callback = fade_staged_rectangle_sprite;
+                        register_node(effect, project_sprite_chain);
+                        sprite = effect->sprite;
                         sprite->tpage_abr = 32;
                         sprite->flags |= 0xC;
                         sprite->depth_bias = -4;
-                        pos = effect->node.position;
+                        pos = effect->position;
                         pos->x.w.i = work->x;
                         local_y = work->y;
                         pos->y.w.i = local_y;
@@ -1048,8 +1054,8 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                         sprite->color.c.b = 0x80;
                         sprite->color.c.g = 0x80;
                         sprite->color.c.r = 0x80;
-                        effect->payload.state.sprite_template = staged_particle_wide_sprite_source;
-                        sprite->source = &effect->payload.state.sprite_template;
+                        rectangle->part = staged_particle_wide_sprite_source;
+                        sprite->source = &rectangle->part;
                     }
                 }
 
@@ -1078,13 +1084,13 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
             return;
         }
         work->timer = 16;
-        work->state++;
+        work->spell.phase++;
         return;
 
     case 3:
         if (primary_actor_record->target != 0) {
             if (work->timer >= 13) {
-                if (get_sprite_attachment_vector(reference_tile_object.source, ((SearchContext *)&reference_tile_object), (SVECTOR *)&work->x,
+                if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x,
                     0)) {
                     for (particle_index = 0; particle_index < 4; particle_index++) {
                         create_lingering_ballistic_sprite(work, position_arg, sprite_arg, work->x, work->y, work->z);
@@ -1094,27 +1100,27 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     }
                     spawn_timer = work->timer;
                     if (spawn_timer == 16) {
-                        effect = (Effect *)allocate_flagged_object_node(0x212);
+                        effect = allocate_flagged_object_node(0x212);
                         if (effect != 0) {
-                            motion = &effect->payload.motion;
-                            *(s16 *)&motion->pad0[0x2C] = 30;
-                            *(s16 *)&motion->pad0[0x2E] = 30;
-                            effect->node.update_callback = advance_particle_emitting_projectile;
-                            register_node(&effect->node, project_sprite_chain);
-                            sprite = effect->node.sprite;
+                            motion = NODE_BODY(effect);
+                            motion->ticks_left = 30;
+                            motion->initial_ticks = 30;
+                            effect->update_callback = advance_particle_emitting_projectile;
+                            register_node(effect, project_sprite_chain);
+                            sprite = effect->sprite;
                             sprite->tpage_abr = 32;
                             sprite->flags |= 0xC;
-                            motion->vel_z = (s32)0xFFF20000;
+                            motion->velocity_z = (s32)0xFFF20000;
                             motion->accel_z = 0x00020000;
-                            motion->vel_x = (s32)offsets.p[work->table_index].x << 19;
-                            motion->vel_y = (u16)offsets.p[work->table_index].y << 19;
+                            motion->velocity_x = (s32)offsets.p[work->table_index].x << 19;
+                            motion->velocity_y = (u16)offsets.p[work->table_index].y << 19;
                             random = func_80069EF8();
-                            motion->vel_x += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
+                            motion->velocity_x += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
                             random = func_80069EF8();
-                            motion->vel_y += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
+                            motion->velocity_y += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
                             random = func_80069EF8();
-                            motion->vel_z += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
-                            pos = effect->node.position;
+                            motion->velocity_z += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
+                            pos = effect->position;
                             pos->x.w.i = work->x;
                             local_y = work->y;
                             pos->y.w.i = local_y;
@@ -1127,31 +1133,31 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             sprite->color.c.b = 0x80;
                             sprite->color.c.g = 0x80;
                             sprite->color.c.r = 0x80;
-                            effect->payload.state.sprite_template = staged_particle_square_sprite_source;
-                            sprite->source = &effect->payload.state.sprite_template;
+                            motion->part = staged_particle_square_sprite_source;
+                            sprite->source = &motion->part;
                         }
                         if (work->timer == spawn_timer) {
-                            effect = (Effect *)allocate_flagged_object_node(0x212);
+                            effect = allocate_flagged_object_node(0x212);
                             if (effect != 0) {
-                                motion = &effect->payload.motion;
-                                *(s16 *)&motion->pad0[0x2C] = 30;
-                                *(s16 *)&motion->pad0[0x2E] = 30;
-                                effect->node.update_callback = shrink_particle_emitting_projectile;
-                                register_node(&effect->node, project_sprite_chain);
-                                sprite = effect->node.sprite;
+                                motion = NODE_BODY(effect);
+                                motion->ticks_left = 30;
+                                motion->initial_ticks = 30;
+                                effect->update_callback = shrink_particle_emitting_projectile;
+                                register_node(effect, project_sprite_chain);
+                                sprite = effect->sprite;
                                 sprite->tpage_abr = 32;
                                 sprite->flags |= 0xC;
-                                motion->vel_z = (s32)0xFFF20000;
+                                motion->velocity_z = (s32)0xFFF20000;
                                 motion->accel_z = 0x00020000;
-                                motion->vel_x = (s32)offsets.p[work->table_index].x << 18;
-                                motion->vel_y = (u16)offsets.p[work->table_index].y << 18;
+                                motion->velocity_x = (s32)offsets.p[work->table_index].x << 18;
+                                motion->velocity_y = (u16)offsets.p[work->table_index].y << 18;
                                 random = func_80069EF8();
-                                motion->vel_x += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
+                                motion->velocity_x += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
                                 random = func_80069EF8();
-                                motion->vel_y += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
+                                motion->velocity_y += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
                                 random = func_80069EF8();
-                                motion->vel_z += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
-                                pos = effect->node.position;
+                                motion->velocity_z += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
+                                pos = effect->position;
                                 pos->x.w.i = work->x;
                                 local_y = work->y;
                                 pos->y.w.i = local_y;
@@ -1164,8 +1170,8 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                                 sprite->color.c.b = 0x80;
                                 sprite->color.c.g = 0x80;
                                 sprite->color.c.r = 0x80;
-                                effect->payload.state.sprite_template = staged_particle_square_sprite_source;
-                                sprite->source = &effect->payload.state.sprite_template;
+                                motion->part = staged_particle_square_sprite_source;
+                                sprite->source = &motion->part;
                             }
                         }
                     }
@@ -1173,17 +1179,17 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
             }
         } else {
             if (work->timer == 16) {
-                effect = (Effect *)allocate_flagged_object_node(0x212);
+                effect = allocate_flagged_object_node(0x212);
                 if (effect != 0) {
-                    motion = &effect->payload.motion;
-                    *(s16 *)&motion->pad0[0x2C] = 7;
-                    *(s16 *)&motion->pad0[0x2E] = 7;
-                    effect->node.update_callback = shrink_effect_and_step_texture;
-                    register_node(&effect->node, project_sprite_chain);
-                    sprite = effect->node.sprite;
+                    motion = NODE_BODY(effect);
+                    motion->ticks_left = 7;
+                    motion->initial_ticks = 7;
+                    effect->update_callback = shrink_effect_and_step_texture;
+                    register_node(effect, project_sprite_chain);
+                    sprite = effect->sprite;
                     sprite->tpage_abr = 32;
                     sprite->flags |= 0xC;
-                    pos = effect->node.position;
+                    pos = effect->position;
                     pos->x.w.i = work->x;
                     local_y = work->y;
                     pos->y.w.i = local_y;
@@ -1196,8 +1202,8 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     sprite->color.c.b = 0x80;
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
-                    effect->payload.state.sprite_template = staged_particle_wide_sprite_source;
-                    sprite->source = &effect->payload.state.sprite_template;
+                    motion->part = staged_particle_wide_sprite_source;
+                    sprite->source = &motion->part;
                 }
             }
             if (work->timer >= 13) {
@@ -1214,7 +1220,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                 return;
             }
         }
-        work->state = 4;
+        work->spell.phase = 4;
         return;
 
     case 4:

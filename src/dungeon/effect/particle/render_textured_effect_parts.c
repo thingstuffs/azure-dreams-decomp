@@ -124,6 +124,7 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = (s32)tile->r * point->brightness;
@@ -144,9 +145,9 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
             }
             tile->b = color_value >> 8;
 
-            ((GpuLinkTag *)&tile->tag)->len = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
 
             draw_mode = scratch->cursor;

@@ -9,53 +9,23 @@ struct ObjectPosition;
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "sdk/libgpu.h"
-struct ObjectNodeHeader;
-/* Decrement the countdown, reset scale, and flag completion when it expires. */
-/* Sets the object and global flags and marks the update. */
-
-
-/* Advance a timed visual effect, updating position, shading, and linked display flags. */
-
-
-typedef struct Row_818FF19C_S_818FF19C_3 {
-    u8 pad_00[0x90];
-    s16 unk_90;
-} Row_818FF19C_S_818FF19C_3;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} __attribute__((packed)) Row_818FF19C_Rect8;
-
-/* Updates the tiled texture and draws a moving, fading effect until completion. */
 #ifndef NULL
 #define NULL 0
 #endif
 
-#define M2C_UNALIGNED32(expr) (expr)
-
-typedef struct {
-    u32 word0;
-    u32 word4;
-    u32 word8;
-} __attribute__((packed)) Row_818FF5B8_Copy12;
-
 typedef struct {
     u8 pad_00[0x20];
-    Row_818FF5B8_Copy12 texture;
+    SpritePartTexture texture;
     ActorRecord *actor;
-    void *target;
+    ActorRecord *target;
     SpellEffectHeader *spell;
 } MirroredSpriteBody;
 
 /* Creates an owner-linked object with the supplied position and appearance. */
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
-extern Row_818FF19C_Rect8 D_80024028;
-extern Row_818FF19C_Rect8 tiled_fade_initial_tile_rect;
-extern Row_818FF5B8_Copy12 mirrored_sprite_commands_template;
+extern RECT tiled_fade_initial_tile_rect;
+extern SpritePartTexture mirrored_sprite_commands_template;
 void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, SpriteFrameState *scale_data);
 void finish_timed_visual_effect(MirroredSpriteBody *body);
 #include "dungeon/effect/particle/particle_update_flag.h"

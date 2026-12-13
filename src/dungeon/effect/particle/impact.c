@@ -4,7 +4,7 @@
 #include "sdk/libc.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
-#include "shared/scratchpad.h"
+#include "dungeon/level/terrain_surface_height_g00351.h"
 #include "slus.h"
 /* Map surface queries, particle bursts, owner-following effects, and linked mesh rendering. */
 
@@ -19,109 +19,32 @@ struct ObjectPosition;
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_19de800_entry)(struct S_func_80026418_0 *effect) = advance_particle_fade_and_cleanup;
-typedef struct { s16 x, y; } BankDirections;
-const BankDirections impact_grid_offsets[9] = {{-1,-1},{0,-1},{1,-1},{-1,0},{0,0},{1,0},{-1,1},{0,1},{1,1}};
+void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = advance_particle_fade_and_cleanup;
+const ImpactGrid impact_grid_offsets = {{
+    {-1,-1}, {0,-1}, {1,-1}, {-1,0}, {0,0}, {1,0}, {-1,1}, {0,1}, {1,1}
+}};
 const OffsetTable impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 #include "common.h"
 #include "shared/game_work.h"
 
-typedef struct S_func_80024064_0 {
-    u8 pad_00[0x140];
-    TerrainQueryFields query;
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_154;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_158;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_15C;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u16 v; } at00p;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_160;   /* overlapping accesses */
-} S_func_80024064_0;   /* scratch in func_80024064 */
-
-typedef struct S_func_80024064_2 {
-    u16 unk_00;
-    u16 unk_02;
-} S_func_80024064_2;   /* map_entry in func_80024064 */
-
-typedef struct S_func_80024064_4 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x8];
-    u16 unk_10;
-    u8 pad_12[0x4];
-    u8 unk_16;
-    u8 unk_17;
-} S_func_80024064_4;   /* map face in find_impact_surface_polygon */
-
-typedef struct S_func_80024064_5 {
-    u32 unk_00;
-} S_func_80024064_5;   /* copy_vertex in func_80024064 */
-
-typedef struct S_func_80024064_6 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-} S_func_80024064_6;   /* plane_ptr in func_80024064 */
-
-typedef struct S_func_80024064_7 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-} S_func_80024064_7;   /* dot_vertex in func_80024064 */
-
-typedef struct S_func_80024064_8 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_func_80024064_8;
-
-typedef struct S_func_80024064_9 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_func_80024064_9;
-
-extern s32 is_point_in_quad(void *);
-
 /* Finds a map polygon at the query position using containment and plane height. */
-void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
-    S_func_80024064_0 *scratch;
-    S_func_80024064_4 *polygon;
-    u8 *vertices;
-    u8 *planes;
-    S_func_80024064_4 *best_polygon;
-    S_func_80024064_2 *map_entry;
-    S_func_80024064_5 *vertex;
-    S_func_80024064_7 *plane_vertex;
+Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
+    Work *scratch;
+    Primitive *polygon;
+    Vertex *vertices;
+    Vertex *planes;
+    Primitive *best_polygon;
+    TerrainMapCell *map_entry;
+    WorkPair *vertex_xy;
+    Vertex *plane_vertex;
     MapGrid *map_data;
-    S_func_80024064_6 *plane;
+    Vertex *plane;
     s16 cell_index;
     s32 height;
     u16 cell_x;
     u16 cell_y;
 
-    scratch = (S_func_80024064_0 *)0x1F800000;
+    scratch = (Work *)0x1F800000;
     scratch->query.best_height = 0x400;
     scratch->query.query_x = world_x & 0x3F;
     scratch->query.query_y = world_y & 0x3F;
@@ -132,80 +55,61 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (S_func_80024064_2 *)((long)cell_index * 6 +
-                       (unsigned long)map_data->cells);
+    map_entry = (TerrainMapCell *)((long)cell_index * sizeof(TerrainMapCell) +
+                                   (unsigned long)map_data->cells);
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->unk_00 != 0) {
-        scratch->query.face_offset = -map_entry->unk_02;
-        best_polygon = (S_func_80024064_4 *)map_data->cell_faces[map_entry->unk_00];
+    if (map_entry->face_index != 0) {
+        scratch->query.face_offset = -map_entry->height_offset;
+        best_polygon = map_data->cell_faces[map_entry->face_index];
         polygon = best_polygon;
-        if (((S_func_80024064_8 *)(planes + best_polygon->unk_10 * 8))->unk_04
-            < -0x7FF) {
+        if (planes[best_polygon->next].z < -0x7FF) {
             do {
-                if ((polygon->unk_17 & 1) == 0) {
+                if ((polygon->flags & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
-                    vertex =
-                        (S_func_80024064_5 *)((unsigned long)polygon->unk_00 * 8 +
-                               (unsigned long)vertices);
-                    scratch->unk_154.at00.v =
-                        vertex->unk_00;
-                    scratch->unk_154.at00u.v =
-                        scratch->unk_154.at00p.v - cell_x;
-                    scratch->unk_154.at02.v =
-                        scratch->unk_154.at02u.v - cell_y;
+                    /* Copy the packed X/Y pair before subtracting the query point. */
+                    vertex_xy = (WorkPair *)((unsigned long)polygon->v0 * sizeof(Vertex) +
+                                             (unsigned long)vertices);
+                    scratch->p0.word = vertex_xy->word;
+                    scratch->p0.half.x -= cell_x;
+                    scratch->p0.half.y -= cell_y;
 
-                    vertex =
-                        (S_func_80024064_5 *)((unsigned long)polygon->unk_02 * 8 +
-                               (unsigned long)vertices);
-                    scratch->unk_158.at00.v =
-                        vertex->unk_00;
-                    scratch->unk_158.at00u.v =
-                        scratch->unk_158.at00p.v - cell_x;
-                    scratch->unk_158.at02.v =
-                        scratch->unk_158.at02u.v - cell_y;
+                    vertex_xy = (WorkPair *)((unsigned long)polygon->v1 * sizeof(Vertex) +
+                                             (unsigned long)vertices);
+                    scratch->p1.word = vertex_xy->word;
+                    scratch->p1.half.x -= cell_x;
+                    scratch->p1.half.y -= cell_y;
 
-                    vertex =
-                        (S_func_80024064_5 *)((unsigned long)polygon->unk_06 * 8 +
-                               (unsigned long)vertices);
-                    scratch->unk_15C.at00.v =
-                        vertex->unk_00;
-                    scratch->unk_15C.at00u.v =
-                        scratch->unk_15C.at00p.v - cell_x;
-                    scratch->unk_15C.at02.v =
-                        scratch->unk_15C.at02u.v - cell_y;
+                    vertex_xy = (WorkPair *)((unsigned long)polygon->v3 * sizeof(Vertex) +
+                                             (unsigned long)vertices);
+                    scratch->p2.word = vertex_xy->word;
+                    scratch->p2.half.x -= cell_x;
+                    scratch->p2.half.y -= cell_y;
 
-                    vertex =
-                        (S_func_80024064_5 *)((unsigned long)polygon->unk_04 * 8 +
-                               (unsigned long)vertices);
-                    scratch->unk_160.at00.v =
-                        vertex->unk_00;
-                    scratch->unk_160.at00u.v =
-                        scratch->unk_160.at00p.v - cell_x;
-                    scratch->unk_160.at02.v =
-                        scratch->unk_160.at02u.v - cell_y;
+                    vertex_xy = (WorkPair *)((unsigned long)polygon->v2 * sizeof(Vertex) +
+                                             (unsigned long)vertices);
+                    scratch->p3.word = vertex_xy->word;
+                    scratch->p3.half.x -= cell_x;
+                    scratch->p3.half.y -= cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
-                        plane =
-                            (S_func_80024064_6 *)((unsigned long)polygon->unk_10 *
-                                   8 +
-                                   (unsigned long)planes);
-                        plane_vertex =
-                            (S_func_80024064_7 *)((unsigned long)polygon->unk_00 * 8 +
-                                   (unsigned long)vertices);
+                        plane = (Vertex *)((unsigned long)polygon->next * sizeof(Vertex) +
+                                          (unsigned long)planes);
+                        plane_vertex = (Vertex *)((unsigned long)polygon->v0 * sizeof(Vertex) +
+                                                 (unsigned long)vertices);
                         height =
-                            (plane->unk_00 *
-                             (plane_vertex->unk_00 -
+                            (plane->x *
+                             (plane_vertex->x -
                               (s16)scratch->query.query_x) +
-                             plane->unk_02 *
-                             (plane_vertex->unk_02 -
+                             plane->y *
+                             (plane_vertex->y -
                               (s16)scratch->query.query_y) +
-                             plane->unk_04 *
-                             plane_vertex->unk_04) /
-                            plane->unk_04;
+                             plane->z *
+                             plane_vertex->z) /
+                            plane->z;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
                         scratch->query.candidate_height = height;
@@ -217,19 +121,17 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
                     }
                 }
 
-                if ((polygon->unk_16 & 0xF) == 1) {
-                    if ((s8)polygon->unk_17 < 0) {
+                if ((polygon->kind & 0xF) == 1) {
+                    if (polygon->flags < 0) {
                         break;
                     }
-                    if ((polygon->unk_16 & 0xF0) != 0) {
-                        polygon = (S_func_80024064_4 *)((u8 *)polygon +
-                            (((polygon->unk_16 >> 4) * 3) * 8 + 0x18));
+                    if ((polygon->kind & 0xF0) != 0) {
+                        polygon += (polygon->kind >> 4) + 1;
                         continue;
                     }
                 }
                 polygon++;
-            } while (((S_func_80024064_9 *)(planes + polygon->unk_10 * 8))->unk_04 <
-                     -0x7FF);
+            } while (planes[polygon->next].z < -0x7FF);
         }
     }
 
@@ -608,102 +510,44 @@ void clear_circular_list_flags(void)
     ActorRecord *link;
     ObjectNodeHeader *object;
     ActorRecord *head;
-    s32 link_value;
+    ActorRecord *first;
+    ObjectNodeHeader *next_node;
+    /* The initial address and the flag mask share a register. */
     s32 next;
 
     link = primary_actor_record;
     /* next_actor_header links to the next object's header; its record follows the header */
     next = (s32)(unsigned long)link->next_actor_header;
-    link_value = (u32)link;
+    first = link;
     next += 0x20;
     link = (ActorRecord *)next;
-    if (link == (ActorRecord *)(u32)link_value) {
+    if (link == first) {
         return;
     }
-    head = (ActorRecord *)(u32)link_value;
+    head = first;
     do {
         object = NODE_HEADER(link);
         next = object->flags;
         next &= 0xDFFF;
         object->flags = next;
-        link_value = (s32)(unsigned long)link->next_actor_header;
-        link = (ActorRecord *)(link_value + 0x20);
+        next_node = link->next_actor_header;
+        link = NODE_BODY(next_node);
     } while (link != head);
 }
 
 #include "shared/gpu_packets.h"
 #include "sdk/libgte.h"
 
-   /* *(u8 **)D_80083160 in project_visible_textured_quad */
-
-typedef struct S_80024BF4_4 {
-    u8 pad_00[0xC];
-    u32 unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u8 pad_1C[0x1E];
-    u8 unk_3A;
-    u8 unk_3B;
-    u16 unk_3C;
-    u8 unk_3E;
-    u8 unk_3F;
-    u16 unk_40;
-    u8 pad_42[0x2];
-    u8 unk_44;
-    u8 unk_45;
-    u8 unk_46;
-    u8 unk_47;
-    u8 pad_48[0x2];
-    u16 unk_4A;
-    u16 unk_4C;
-    u16 unk_4E;
-    u16 unk_50;
-    u16 unk_52;
-    u16 unk_54;
-    u16 unk_56;
-    u16 unk_58;
-    u16 unk_5A;
-    u16 unk_5C;
-    u16 unk_5E;
-    u16 unk_60;
-} S_80024BF4_4;   /* arg0 in project_visible_textured_quad */
-
-typedef struct S_80024BF4_5 {
-    u32 unk_00;
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   /* overlapping accesses */
-    u16 unk_08;
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u16 unk_0E;
-    u32 unk_10;
-    u16 unk_14;
-    u16 unk_16;
-    u8 unk_18;
-    u8 unk_19;
-    u16 unk_1A;
-    u32 unk_1C;
-    u16 unk_20;
-    u16 unk_22;
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x2];
-    u32 unk_28;
-    u16 unk_2C;
-    u16 unk_2E;
-    u8 unk_30;
-    u8 unk_31;
-} S_80024BF4_5;   /* packet in project_visible_textured_quad */
-
 #include "sdk/libgte_matrix.h"
+#include "sdk/libgpu_packets.h"
 
 
 /* Projects a textured quad and adds it to the ordering table when visible. */
-void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
+void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    S_80024BF4_5 *packet;
+    POLY_GT4 *packet;
+    s32 *packet_words;
     u8 *texture;
     s32 ot_index;
     u16 draw_flags;
@@ -736,52 +580,54 @@ void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position,
     texture = render_state->source;
     scratch->render_flags = render_state->flags;
     packet = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = (u8 *)packet + 0x34;
+    /* RotAverage4 writes packed XY pairs. Each preceding word holds the corner color. */
+    packet_words = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = packet + 1;
 
-    scratch->vertices[0].vx = quad->unk_4A;
-    scratch->vertices[1].vx = quad->unk_50;
-    scratch->vertices[2].vx = quad->unk_56;
-    scratch->vertices[3].vx = quad->unk_5C;
-    scratch->vertices[0].vy = quad->unk_4C;
-    scratch->vertices[1].vy = quad->unk_52;
-    scratch->vertices[2].vy = quad->unk_58;
-    scratch->vertices[3].vy = quad->unk_5E;
-    scratch->vertices[0].vz = quad->unk_4E;
-    scratch->vertices[1].vz = quad->unk_54;
-    scratch->vertices[2].vz = quad->unk_5A;
-    scratch->vertices[3].vz = quad->unk_60;
+    scratch->vertices[0].vx = quad->corners[0].x;
+    scratch->vertices[1].vx = quad->corners[1].x;
+    scratch->vertices[2].vx = quad->corners[2].x;
+    scratch->vertices[3].vx = quad->corners[3].x;
+    scratch->vertices[0].vy = quad->corners[0].y;
+    scratch->vertices[1].vy = quad->corners[1].y;
+    scratch->vertices[2].vy = quad->corners[2].y;
+    scratch->vertices[3].vy = quad->corners[3].y;
+    scratch->vertices[0].vz = quad->corners[0].z;
+    scratch->vertices[1].vz = quad->corners[1].z;
+    scratch->vertices[2].vz = quad->corners[2].z;
+    scratch->vertices[3].vz = quad->corners[3].z;
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
-                             (s32 *)&packet->unk_08, (s32 *)&packet->unk_14,
-                             (s32 *)&packet->unk_20, (s32 *)&packet->unk_2C,
+                             &packet_words[2], &packet_words[5],
+                             &packet_words[8], &packet_words[11],
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->unk_08 + 0x20) < 0x181) &&
-             ((u16)(packet->unk_0A + 0x20) < 0x121)) |
-            (((u16)(packet->unk_14 + 0x20) < 0x181) &&
-             ((u16)(packet->unk_16 + 0x20) < 0x121)) |
-            (((u16)(packet->unk_20 + 0x20) < 0x181) &&
-             ((u16)(packet->unk_22 + 0x20) < 0x121)) |
-            (((u16)(packet->unk_2C + 0x20) < 0x181) &&
-             ((u16)(packet->unk_2E + 0x20) < 0x121))) {
+        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
+             ((u16)(packet->y0 + 0x20) < 0x121)) |
+            (((u16)(packet->x1 + 0x20) < 0x181) &&
+             ((u16)(packet->y1 + 0x20) < 0x121)) |
+            (((u16)(packet->x2 + 0x20) < 0x181) &&
+             ((u16)(packet->y2 + 0x20) < 0x121)) |
+            (((u16)(packet->x3 + 0x20) < 0x181) &&
+             ((u16)(packet->y3 + 0x20) < 0x121))) {
             render_state->flags &= 0x7FFF;
-            packet->unk_0E = quad->unk_3C;
-            packet->unk_1A = quad->unk_40;
-            packet->unk_0C = quad->unk_3A;
-            packet->unk_18 = quad->unk_3E;
-            packet->unk_24 = quad->unk_44;
-            packet->unk_30 = quad->unk_46;
-            packet->unk_0D = quad->unk_3B;
-            packet->unk_19 = quad->unk_3F;
-            packet->unk_25 = quad->unk_45;
-            packet->unk_31 = quad->unk_47;
-            packet->unk_04.at00.v = quad->unk_0C;
-            packet->unk_10 = quad->unk_10;
-            packet->unk_1C = quad->unk_14;
-            packet->unk_28 = quad->unk_18;
+            packet->clut = *(u16 *)&quad->face.pad08[2];
+            packet->tpage = *(u16 *)&quad->face.pad08[6];
+            packet->u0 = quad->face.pad08[0];
+            packet->u1 = quad->face.pad08[4];
+            packet->u2 = quad->face.pad12[0];
+            packet->u3 = quad->face.pad12[2];
+            packet->v0 = quad->face.pad08[1];
+            packet->v1 = quad->face.pad08[5];
+            packet->v2 = quad->face.pad12[1];
+            packet->v3 = quad->face.pad12[3];
+            packet_words[1] = quad->colors[0].word;
+            packet_words[4] = quad->colors[1].word;
+            packet_words[7] = quad->colors[2].word;
+            packet_words[10] = quad->colors[3].word;
 
             SetPolyGT4(packet);
 
@@ -793,8 +639,8 @@ void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position,
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
-            packet->unk_04.at03.v |= render_state->color.c.code;
-            packet->unk_00 = (packet->unk_00 & 0xFF000000) |
+            packet->code |= render_state->color.c.code;
+            packet->tag = (packet->tag & 0xFF000000) |
                 (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
 
             scratch->ordering_table[scratch->ot_index] =
@@ -809,8 +655,8 @@ void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position,
 /* Complete callable clone in selector 72. */
 
 /* Draw each linked mesh with zero depth bias; follow the node stored before its mesh. */
-s32 draw_linked_meshes(void *initial_mesh, ObjectPosition *transform, SpriteFrameState *object) {
-    void *mesh = initial_mesh;
+s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *transform, SpriteFrameState *object) {
+    ImpactParticleWork *mesh = initial_mesh;
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -820,7 +666,7 @@ s32 draw_linked_meshes(void *initial_mesh, ObjectPosition *transform, SpriteFram
         if (node == 0) {
             return 0;
         }
-        mesh = node + 1;
+        mesh = NODE_BODY(node);
         transform = node->position;
         object = node->sprite;
     }
@@ -843,10 +689,10 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, O
     if (!(frame_count & 1)) {
         advance_sprite_animation_and_textures(render_state);
     }
-    if (state->rotation_axis == 0) {
+    if (state->axis_or_base_x == 0) {
         render_state->angle_x = render_state->angle_x + 0x190;
     }
-    if (state->rotation_axis == 1) {
+    if (state->axis_or_base_x == 1) {
         render_state->angle_z = render_state->angle_z + 0x190;
     }
     x_step = state->velocity_x;
@@ -876,73 +722,15 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, O
 }
 
 
-typedef struct S_800251F4_0 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
-    u8 pad_13[0x1];
-    u8 unk_14;
-    u8 unk_15;
-    u8 unk_16;
-    u8 pad_17[0x1];
-    u8 unk_18;
-    u8 unk_19;
-    u8 unk_1A;
-    u8 pad_1B[0xD];
-    s16 unk_28;
-    u8 pad_2A[0x2];
-    s16 unk_2C;
-    u8 pad_2E[0xC];
-    u8 unk_3A;
-    u8 unk_3B;
-    u8 pad_3C[0x2];
-    u8 unk_3E;
-    u8 unk_3F;
-    u8 pad_40[0x4];
-    u8 unk_44;
-    u8 unk_45;
-    u8 unk_46;
-    u8 unk_47;
-    u8 pad_48[0x2];
-    s16 unk_4A;
-    s16 unk_4C;
-    s16 unk_4E;
-    s16 unk_50;
-    s16 unk_52;
-    s16 unk_54;
-    s16 unk_56;
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    s16 unk_60;
-    u8 pad_62[0x1A];
-    s32 unk_7C;
-    s32 unk_80;
-    s32 unk_84;
-    u8 pad_88[0x8];
-    s32 unk_90;
-} S_800251F4_0;   /* work in spawn_randomized_textured_particles */
-
-/* the 0x18-byte UV block func_80024064 returns, copied into the particle at +0x52 */
-typedef struct {
-    s16 v[12];
-} QuadUV;
-
 /* Spawns four textured particles with randomized positions, motion, and rotation. */
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y, s16 center_z)
 {
     s32 saved_x;
     s16 iteration;
     ObjectNodeHeader *particle;
-    S_800251F4_0 *particle_work;
+    ImpactParticleWork *particle_work;
     SpriteFrameState *transform;
-    QuadUV *quad_template;
+    Primitive *quad_template;
     s32 tile_u;
     s32 tile_v;
     s32 uv_span;
@@ -968,8 +756,8 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
         particle = allocate_flagged_object_node(0x212);
         particle_work = NODE_BODY(particle);
         if (particle != 0) {
-            particle_work->unk_28 = 0x78;
-            particle_work->unk_2C = rand() & 1;
+            particle_work->ticks_left = 0x78;
+            particle_work->axis_or_base_x = rand() & 1;
             particle->update_callback = advance_rotating_ballistic_particle_and_expire;
             register_node(particle, draw_linked_meshes);
 
@@ -985,22 +773,22 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             (particle->position)->y.w.i = quad_word_4 + position_jitter;
             (particle->position)->z.w.i = center_z;
             quad_template = find_impact_surface_polygon((u16)saved_x, (u16)center_y, center_z);
-            *(QuadUV *)((u8 *)particle + 0x52) = *quad_template;
+            particle_work->face = *quad_template;
 
-            if (particle_work->unk_3A > particle_work->unk_44) {
-                min_u = particle_work->unk_44;
-                end_u = particle_work->unk_3A + 1;
+            if (particle_work->face.pad08[0] > particle_work->face.pad12[0]) {
+                min_u = particle_work->face.pad12[0];
+                end_u = particle_work->face.pad08[0] + 1;
             } else {
-                min_u = particle_work->unk_3A;
-                end_u = particle_work->unk_44 + 1;
+                min_u = particle_work->face.pad08[0];
+                end_u = particle_work->face.pad12[0] + 1;
             }
 
-            if (particle_work->unk_3B > particle_work->unk_3F) {
-                min_v = particle_work->unk_3F;
-                end_v = particle_work->unk_3B + 1;
+            if (particle_work->face.pad08[1] > particle_work->face.pad08[5]) {
+                min_v = particle_work->face.pad08[5];
+                end_v = particle_work->face.pad08[1] + 1;
             } else {
-                min_v = particle_work->unk_3B;
-                end_v = particle_work->unk_3F + 1;
+                min_v = particle_work->face.pad08[1];
+                end_v = particle_work->face.pad08[5] + 1;
             }
 
             tile_u = rand() & 3;
@@ -1018,11 +806,11 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             uv_scratch = min_u;
             tile_max = uv_scratch + tile_end_offset;
             tile_max -= 1;
-            particle_work->unk_3E = tile_max;
-            particle_work->unk_3A = tile_max;
+            particle_work->face.pad08[4] = tile_max;
+            particle_work->face.pad08[0] = tile_max;
             tile_min = uv_scratch + tile_offset;
-            particle_work->unk_46 = tile_min;
-            particle_work->unk_44 = tile_min;
+            particle_work->face.pad12[2] = tile_min;
+            particle_work->face.pad12[0] = tile_min;
 
             if (uv_span < 0) {
                 uv_span += 3;
@@ -1035,50 +823,50 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             uv_scratch = min_v;
             tile_max = uv_scratch + tile_end_offset;
             tile_max -= 1;
-            particle_work->unk_47 = tile_max;
-            particle_work->unk_3F = tile_max;
+            particle_work->face.pad12[3] = tile_max;
+            particle_work->face.pad08[5] = tile_max;
             tile_min = uv_scratch + tile_offset;
-            particle_work->unk_45 = tile_min;
-            particle_work->unk_3B = tile_min;
+            particle_work->face.pad12[1] = tile_min;
+            particle_work->face.pad08[1] = tile_min;
 
             transform = particle->sprite;
             transform->scale_y = 0x1000;
             transform->scale_x = 0x1000;
 
-            particle_work->unk_4A = (rand() & 3) - 5;
-            particle_work->unk_4C = (rand() & 3) - 2;
-            particle_work->unk_4E = (rand() & 3) - 5;
-            particle_work->unk_50 = (rand() & 3) + 1;
-            particle_work->unk_52 = (rand() & 3) - 2;
-            particle_work->unk_54 = (rand() & 3) - 5;
-            particle_work->unk_56 = (rand() & 3) - 5;
-            particle_work->unk_58 = (rand() & 3) - 2;
-            particle_work->unk_5A = (rand() & 3) + 1;
-            particle_work->unk_5C = (rand() & 3) + 1;
-            particle_work->unk_5E = (rand() & 3) - 2;
-            particle_work->unk_60 = (rand() & 3) + 1;
+            particle_work->corners[0].x = (rand() & 3) - 5;
+            particle_work->corners[0].y = (rand() & 3) - 2;
+            particle_work->corners[0].z = (rand() & 3) - 5;
+            particle_work->corners[1].x = (rand() & 3) + 1;
+            particle_work->corners[1].y = (rand() & 3) - 2;
+            particle_work->corners[1].z = (rand() & 3) - 5;
+            particle_work->corners[2].x = (rand() & 3) - 5;
+            particle_work->corners[2].y = (rand() & 3) - 2;
+            particle_work->corners[2].z = (rand() & 3) + 1;
+            particle_work->corners[3].x = (rand() & 3) + 1;
+            particle_work->corners[3].y = (rand() & 3) - 2;
+            particle_work->corners[3].z = (rand() & 3) + 1;
 
-            particle_work->unk_0E = brightness;
-            particle_work->unk_0D = brightness;
-            particle_work->unk_0C = brightness;
-            particle_work->unk_12 = brightness;
-            particle_work->unk_11 = brightness;
-            particle_work->unk_10 = brightness;
-            particle_work->unk_16 = brightness;
-            particle_work->unk_15 = brightness;
-            particle_work->unk_14 = brightness;
-            particle_work->unk_1A = brightness;
-            particle_work->unk_19 = brightness;
-            particle_work->unk_18 = brightness;
+            particle_work->colors[0].c.b = brightness;
+            particle_work->colors[0].c.g = brightness;
+            particle_work->colors[0].c.r = brightness;
+            particle_work->colors[1].c.b = brightness;
+            particle_work->colors[1].c.g = brightness;
+            particle_work->colors[1].c.r = brightness;
+            particle_work->colors[2].c.b = brightness;
+            particle_work->colors[2].c.g = brightness;
+            particle_work->colors[2].c.r = brightness;
+            particle_work->colors[3].c.b = brightness;
+            particle_work->colors[3].c.g = brightness;
+            particle_work->colors[3].c.r = brightness;
 
             transform->angle_x = rand() & 0xFFF;
             transform->angle_y = rand() & 0xFFF;
             transform->angle_z = rand() & 0xFFF;
-            particle_work->unk_7C = ((rand() & 0x7FFF) - 0x4000) << 5;
-            particle_work->unk_80 = ((rand() & 0x7FFF) - 0x4000) << 5;
-            particle_work->unk_84 =
+            particle_work->velocity_x = ((rand() & 0x7FFF) - 0x4000) << 5;
+            particle_work->velocity_y = ((rand() & 0x7FFF) - 0x4000) << 5;
+            particle_work->velocity_z =
                 (((rand() & 0x7FFF) - 0x6000) << 6) + (s32)0xFFFE0000;
-            particle_work->unk_90 = 0x10000;
+            particle_work->accel_z = 0x10000;
 
             transform->color.c.b = brightness;
             transform->color.c.g = brightness;
@@ -1169,17 +957,6 @@ void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_
 
 
 typedef struct {
-    u16 x;
-    u16 y;
-} LocalPoint;
-
-typedef struct {
-    LocalPoint point[3][3];
-} LocalPoints;
-
-
-
-typedef struct {
     s32 words[4];
 } __attribute__((packed)) Copy16;
 
@@ -1223,8 +1000,7 @@ typedef struct OwnerFollowingWork {
 /* Updates an owner-following effect or its fade, wait, and rising phases. */
 void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition *position_in, SpriteFrameState *visual_in)
 {
-    LocalPoints offsets;
-    LocalPoints *copy_src;
+    ImpactGrid offsets;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
     SpriteFrameState *owner_visual;
@@ -1239,10 +1015,9 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
     s16 next_tick;
     s32 move_ticks;
     s32 anim_ticks;
-    LocalPoint *point;
+    SignedPair16 *point;
 
-    copy_src = (LocalPoints *)&impact_grid_offsets;
-    offsets = *copy_src;
+    offsets = impact_grid_offsets;
 
     impact_effect_update_flag = 1;
     half_tile = 0x20;
@@ -1331,9 +1106,9 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
                     s32 offset_x;
                     u16 tile_x;
                     u16 tile_y;
-                    point_offset = column * sizeof(LocalPoint) +
-                                   row * 3 * sizeof(LocalPoint);
-                    point = (LocalPoint *)((u8 *)&offsets + point_offset);
+                    point_offset = column * sizeof(SignedPair16) +
+                                   row * 3 * sizeof(SignedPair16);
+                    point = &offsets.points[point_offset / sizeof(SignedPair16)];
                     spawn_shrinking_particles_at_tile(world,
                                   (tile_x = point->x, tile_x = (base_x + tile_x) & 0xFFFF),
                                   (tile_y = base_y + point->y),
@@ -1342,7 +1117,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
                     offset_x = (s16)point->x;
                     check_height_and_burst(NODE_HEADER(effect_in),
                                   (s16)((u16)position_in->x.w.i + (offset_x << 6)),
-                                  (s16)((u16)position_in->y.w.i + ((s32)(point->y << 16) >> 10)),
+                                  (s16)((u16)position_in->y.w.i + ((s32)((u32)(u16)point->y << 16) >> 10)),
                                   position_in->z.w.i, (s16)(position_in->velocity_z.v >> 16));
                     row++;
                 } while (row < 3);
@@ -1391,29 +1166,9 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
 
 typedef unsigned long uptr;
 
-typedef struct {
-    u8 bytes[12];
-} __attribute__((packed)) Copy12;
-
-typedef struct {
-    u8 bytes[8];
-} __attribute__((packed)) Copy8;
-
-typedef struct {
-    Copy12 first;
-    Copy12 second;
-    Copy8 third;
-} __attribute__((packed)) Copy32;
-
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 
 s32 draw_linked_model_chain(void *, s32, void *);
-
-typedef struct S_80025CE8_3_pre {
-    void * unk_00;
-    u8 pad_04[0x79CC];
-} S_80025CE8_3_pre;   /* the 0x79D0 bytes before alloc_page in func_80025CE8, addressed as alloc_page[-1] */
-
 
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
 s32 func_80025CE8(x, y, z, angle)
@@ -1423,7 +1178,7 @@ u16 z;
 u16 angle;
 {
     ObjectNodeHeader *objects[21];
-    Copy32 direction_offsets;
+    OffsetTable direction_offsets;
     u8 *table_page;
     u32 object_index;
     ObjectNodeHeader **slot;
@@ -1451,7 +1206,7 @@ u16 angle;
     s32 predecessor_test;
     u8 *alloc_page;
 
-    *&direction_offsets = *(Copy32 *)&impact_direction_steps;
+    direction_offsets = impact_direction_steps;
     object_index = 0;
     do {
         if (((u32)(u16)object_index << 16) != 0) {
@@ -1467,7 +1222,7 @@ u16 angle;
             color = 0x800000;
             new_object->update_callback = update_owner_following_effect;
             color |= 0x8080;
-            data_entry_2 = (OffsetPair *)((u8 *)&direction_offsets + ((angle >> 7) & 0x1C));
+            data_entry_2 = &direction_offsets.entries[(angle >> 9) & 7];
             x_offset = data_entry_2->x;
             position = (*slot)->position;
             position->x.w.i = x + (x_offset << 7);
@@ -1495,8 +1250,9 @@ u16 angle;
             if ((s16)object_index != 0) {
                 data_entry->owner = objects[0];
             } else {
+                /* Keep the page bias on the address load and its inverse on the store. */
                 alloc_page = (u8 *)&D_80028630 + 0x79D0;
-                ((S_80025CE8_3_pre *)alloc_page)[-1].unk_00 = position;
+                *(ObjectPosition **)(alloc_page - 0x79D0) = position;
             }
             render->scale_y = 0;
             render->scale_x = 0;
@@ -1640,48 +1396,35 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
 }
 
 
-typedef struct S_8002626C_0 {
-    u8 pad_00[0x28];
-    s16 unk_28;
-    u8 pad_2A[0x2];
-    s16 unk_2C;
-    s16 unk_2E;
-    s16 unk_30;
-    u8 pad_32[0x56];
-    s32 unk_88;
-    s32 unk_8C;
-    s32 unk_90;
-} S_8002626C_0;
-
 /* Creates a colored effect at an offset position with velocity toward its base. */
 void create_impact_particle_at_offset(
-    s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3,
+    ObjectNodeHeader *unused_owner, s32 unused_1, s32 unused_2, s32 unused_3,
     s32 offset_x, s32 offset_y, s32 offset_z, s32 base_x, s32 base_y, s32 base_z) {
     s16 color_channel;
-    S_8002626C_0 *effect_state;
+    ImpactParticleWork *effect_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
-        effect_state->unk_28 = 0x14;
+        effect_state->ticks_left = 0x14;
         effect->update_callback = update_impact_particle_fast_shrink;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = 0x40;
         sprite->flags = (u16) (sprite->flags | 0xC);
         (effect->position)->x.w.i =
-            (s16) (s32) &((s8 *) base_x)[offset_x];
+            (s16) (base_x + offset_x);
         (effect->position)->y.w.i =
-            (s16) (s32) &((s8 *) base_y)[offset_y];
+            (s16) (base_y + offset_y);
         (effect->position)->z.w.i = (s16) (base_z + offset_z);
-        effect_state->unk_2C = (s16) base_x;
-        effect_state->unk_2E = (s16) base_y;
-        effect_state->unk_30 = (s16) base_z;
-        effect_state->unk_88 = (s32) (0 - ((s32) (offset_x << 0x10) >> 7));
-        effect_state->unk_8C = (s32) (0 - ((s32) (offset_y << 0x10) >> 7));
-        effect_state->unk_90 = (s32) (0 - ((s32) (offset_z << 0x10) >> 7));
+        effect_state->axis_or_base_x = (s16) base_x;
+        effect_state->base_y = (s16) base_y;
+        effect_state->base_z = (s16) base_z;
+        effect_state->accel_x = (s32) (0 - ((s32) (offset_x << 0x10) >> 7));
+        effect_state->accel_y = (s32) (0 - ((s32) (offset_y << 0x10) >> 7));
+        effect_state->accel_z = (s32) (0 - ((s32) (offset_z << 0x10) >> 7));
         sprite = effect->sprite;
         sprite->scale_y = 0x3000;
         sprite->scale_x = 0x3000;
@@ -1703,48 +1446,13 @@ void create_impact_particle_at_offset(
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }
-/* The base stores
- * precede the two
- * offset stores. The row
- * and entry addresses
- * use byte strides. */
-
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
-
-typedef struct {
-    u8 pad0[0x2A];
-    u16 unk2A;
-    u8 pad2C[0x6A];
-    s16 action_timer;
-    u8 pad98[0x0E];
-    u16 pending_effect_count;
-    u8 active_spell_id;
-    u8 unkA9;
-    u8 unkAA;
-    u8 pad_AB[0x49];
-    s32 attack_trail_payload;
-    u8 pad_F8[0xA];
-    u8 skip_melee_hit;
-} GlobalObj;
-
-/* Body of the spell this module's entry runs: the spell effect header, then the routine's own state. */
-typedef struct S_func_80026418_0 {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x10];
-    s16 unk_1C;
-    u8 pad_1E[6];
-    s16 unk_24;
-    u8 pad_26[2];
-    u16 unk_28;
-    u16 unk_2A;
-} S_func_80026418_0;
-
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Advances a particle effect through its timed color fade and cleanup states. */
-void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
+void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
 {
     s32 rect[2];
     OffsetTable offsets = impact_direction_steps;
@@ -1752,7 +1460,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
     s32 state;
     s32 rect_xy;
     s32 rect_size;
-    GlobalObj *owner;
+    PlayerRecord *owner;
     u16 *context;
     u16 next_state;
     s32 reset_timer;
@@ -1770,9 +1478,9 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
         upload_vram_row_and_cache(particle_fade_pixels, 0x7AC0, 1, 2);
         clear_circular_list_flags();
 
-        owner = ((GlobalObj *)primary_actor_record);
-        owner->attack_trail_payload = 0;
-        owner->action_timer = 30;
+        owner = (PlayerRecord *)primary_actor_record;
+        owner->trail_sprite_source = 0;
+        owner->actor.action_timer = 30;
         next_state = effect->spell.phase;
         impact_effect_update_flag = 1;
         effect->unk_2A = 0;
@@ -1784,35 +1492,39 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
-        effect->unk_28 = 0;
+        effect->elapsed_ticks = 0;
         effect->spell.phase = effect->spell.phase + 1;
         return;
 
     case 2:
     {
-        u16 timer = effect->unk_28;
-        GlobalObj *effect_owner;
+        u16 timer = effect->elapsed_ticks;
+        ActorRecord *effect_owner;
         ObjectPosition *position;
         OffsetPair *offset_base;
         u16 fade_state;
         u16 direction;
         s16 particle_index;
 
-        effect->unk_28 = timer + 1;
+        effect->elapsed_ticks = timer + 1;
         if ((s16)timer >= 0x52) {
-            effect_owner = ((GlobalObj *)primary_actor_record);
-            effect->unk_1C = 0x21;
-            effect_owner->pending_effect_count = effect_owner->pending_effect_count - 1;
-            effect_owner->active_spell_id = effect->spell.spell_id;
+            u16 *pending_effect_count;
+
+            effect_owner = primary_actor_record;
+            effect->ticks_left = 0x21;
+            /* The counter occupies the unsigned high half of the action scratch word. */
+            pending_effect_count = (u16 *)&effect_owner->unk_A4 + 1;
+            (*pending_effect_count)--;
+            *(u8 *)&effect_owner->unk_A8 = effect->spell.spell_id;
             fade_state = effect->spell.phase;
             direction = primary_actor_record->facing;
             effect->spell.phase = fade_state + 1;
-            effect->unk_28 = 0;
-            effect->unk_24 = (direction >> 9) & 7;
+            effect->elapsed_ticks = 0;
+            effect->direction = (direction >> 9) & 7;
         }
 
         particle_index = 0;
-        if ((s16)effect->unk_28 == 0x4A) {
+        if ((s16)effect->elapsed_ticks == 0x4A) {
             ObjectPosition *effect_position = &view_reference_entity;
 
             func_80025CE8((s16)((u16)effect_position->x.w.i),
@@ -1821,7 +1533,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
                           primary_actor_record->facing);
         }
 
-        effect->unk_24 = (primary_actor_record->facing >> 9) & 7;
+        effect->direction = (primary_actor_record->facing >> 9) & 7;
         position = &view_reference_entity;
         offset_base = offsets.entries;
         do {
@@ -1833,18 +1545,14 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
             spread_x = (s16)((rand() & 0x7F) - 0x40);
             spread_z = (s16)((rand() & 0x7F) - 0x40);
 
-            create_impact_particle_at_offset((u8 *)effect - 0x20, effect->unk_24,
+            create_impact_particle_at_offset(NODE_HEADER(effect), effect->direction,
                           0x00C0C0C0, 0x28, spread_y, spread_x, spread_z,
                           (s16)(((u16)position->x.w.i) + ({
-                              OffsetPair *offset = (OffsetPair *)
-                                  ((u8 *)offset_base +
-                                   effect->unk_24 * 4);
+                              OffsetPair *offset = &offset_base[effect->direction];
                               offset->x;
                           }) * 128),
                           (s16)(((u16)position->y.w.i) + ({
-                              OffsetPair *offset = (OffsetPair *)
-                                  ((u8 *)offset_base +
-                                   effect->unk_24 * 4);
+                              OffsetPair *offset = &offset_base[effect->direction];
                               (s32)(offset->y << 16) >> 9;
                           })),
                           (s16)(((u16)position->z.w.i) - 0x74));
@@ -1861,7 +1569,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
     }
 
     case 3:
-        effect->unk_28 = 0;
+        effect->elapsed_ticks = 0;
         effect->spell.phase = effect->spell.phase + 1;
     case 4:
         if (colors->view.tint.parts.tint_r >= 0x3D) {
@@ -1869,12 +1577,12 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
             colors->view.tint.parts.tint_g -= 2;
             colors->view.tint.parts.tint_b -= 2;
         }
-        effect->unk_1C = effect->unk_1C - 1;
-        if (effect->unk_1C > 0) {
+        effect->ticks_left = effect->ticks_left - 1;
+        if (effect->ticks_left > 0) {
             return;
         }
         reset_timer = 0x3C;
-        effect->unk_1C = reset_timer;
+        effect->ticks_left = reset_timer;
         effect->spell.phase = effect->spell.phase + 1;
         return;
 
@@ -1889,15 +1597,15 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
             colors->view.tint.parts.tint_b += 10;
         }
         if ((reference_tile_object.flags & 0x8000) == 0) {
-            effect->unk_1C = effect->unk_1C - 1;
-            if (effect->unk_1C >= 0) {
+            effect->ticks_left = effect->ticks_left - 1;
+            if (effect->ticks_left >= 0) {
                 return;
             }
         }
         dungeon_mode = impact_effect_update_flag;
-        effect->unk_1C = 0;
+        effect->ticks_left = 0;
         if (dungeon_mode == 0) {
-            effect->unk_28 = 0;
+            effect->elapsed_ticks = 0;
             effect->spell.phase = effect->spell.phase + 1;
             return;
         } else {
@@ -1908,9 +1616,9 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
 
     case 6:
     {
-        u16 timer = effect->unk_28;
+        u16 timer = effect->elapsed_ticks;
 
-        effect->unk_28 = timer + 1;
+        effect->elapsed_ticks = timer + 1;
         if ((s16)timer < 4) {
             return;
         }

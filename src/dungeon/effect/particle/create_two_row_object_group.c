@@ -40,22 +40,6 @@ void create_two_row_object_group(void *payload, s16 value_scale) {
 #include "shared/game_work.h"
 
 
-typedef struct S_800DA93C_1_pre {
-    s32 unk_00;
-    u8 pad_04[0x4];
-} S_800DA93C_1_pre;   /* the 0x8 bytes before walker in draw_linked_textured_quads, addressed as walker[-1] */
-
-
-typedef struct S_800DA93C_3 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_800DA93C_3;   /* (u8 *)((u32)work + (u32)base->unk0) in draw_linked_textured_quads */
-
-typedef struct S_800DA93C_4 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_800DA93C_4;   /* (u8 *)work in draw_linked_textured_quads */
-
 extern s32 RotTransPers(void *, s32 *, s32 *, s32 *);
 
 /* Build textured quad packets from a linked list and insert them into the ordering table. */
@@ -65,6 +49,11 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
     GameWork *render_state;
     s32 scratch;
     s32 depth;
+    /* The bucket address and next node share a register. */
+    register void *link;
+    /* Frame offset 0x70 starts orderTag. The first drawable bucket is 16 words later. */
+    enum { FIRST_BUCKET = 0x70 / sizeof(u32) + GPU_ORDER_DEPTH_BASE };
+    u32 *depth_base;
     register s32 link_addr;
     s32 tile_index;
     s32 u_offset;
@@ -97,7 +86,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
 
         if ((u32)depth < 0x1E0U) {
             scratch = 0xFF - ((s16)quad_data->unk_02);
-            packet->colorCode = (*(s32 *)((u8 *)quad_data + 0x10));
+            packet->colorCode = *(s32 *)&quad_data->color;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
 
@@ -124,18 +113,20 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
             packet->v1 = v_bottom;
 
             link_addr = depth << 2;
-            packet->tag =
-                (packet->tag & tag_mask) |
-                (((S_800DA93C_3 *)((u8 *)((u32)link_addr + (unsigned long)render_state->draw_buffer)))->unk_B0 & addr_mask);
+            depth_base = (u32 *)((u32)link_addr + (unsigned long)render_state->draw_buffer);
+            packet->tag = (packet->tag & tag_mask) |
+                (depth_base[FIRST_BUCKET] & addr_mask);
             link_addr += (s32)render_state->draw_buffer;
-            ((S_800DA93C_4 *)((u8 *)link_addr))->unk_B0 =
-                (((S_800DA93C_4 *)((u8 *)link_addr))->unk_B0 & tag_mask) |
+            link = (u32 *)link_addr;
+            depth_base = link;
+            depth_base[FIRST_BUCKET] =
+                (depth_base[FIRST_BUCKET] & tag_mask) |
                 ((u32)packet & addr_mask);
         }
 
-        link_addr = ((S_800DA93C_1_pre *)quad_data)[-1].unk_00;
-        quad_data = (void *)(link_addr + 0x20);
-    } while (link_addr != 0);
+        link = NODE_HEADER(quad_data)->chain_next;
+        quad_data = NODE_BODY(link);
+    } while (link != 0);
 
     return 0;
 }
@@ -324,6 +315,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     ObjectNodeHeader *object;
     SpriteFrameState *node;
     u8 *work;
+    ScatteredTimedEffectBody *timed;
     s32 offset_roll_a;
     s32 spread_roll_b;
     s32 spread_roll_a;
@@ -361,7 +353,8 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
                 position->y.w.i + (spread_roll_a % 64 + spread_roll_b % 64 - 64) / 2;
 
             object->position->z.w.i = owner->ground_height;
-            ((ScatteredTimedEffectBody *)work)->landing_height = position->z.w.i;
+            timed = (ScatteredTimedEffectBody *)work;
+            timed->landing_height = position->z.w.i;
 
             divisor = (rand() & 3) + 4;
             height_delta = position->z.v;
@@ -382,8 +375,8 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             node->frame_ticks = 0;
             node->source = link_value;
             target_height = position->z.w.i;
-            ((ScatteredTimedEffectBody *)work)->ticks_left = 4;
-            ((ScatteredTimedEffectBody *)work)->landing_height = target_height;
+            timed->ticks_left = 4;
+            timed->landing_height = target_height;
         }
         remaining--;
     } while (remaining >= 0);
@@ -567,41 +560,10 @@ void expire_node_when_counter_below_limit(ViperTrailBody *trail) {
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-typedef struct
-{
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-    SVECTOR *p0;
-    SVECTOR *p1;
-    s32 pad10;
-    s16 sx;
-    s16 pad16;
-    s16 sy;
-    s16 sz;
-    s16 value;
-    s16 pad1e;
-    s16 one;
-    s16 zero;
-    s32 pad24;
-}
-Transform;
-typedef struct
-{
-    u32 tag;
-    u32 color;
-    u8 data[0x2c];
-}
-Primitive;
-typedef struct
-{
-    u8 pad00[0xB0];
-    u32 ordering[0x1E0];
-    u8 pad830[0xA0];
-    Primitive *next_primitive;
-}
-Dungeon;
+typedef struct {
+    SVECTOR point;
+    VertexTransformRequest request;
+} Transform;
 extern s32 rsin(s32);
 extern s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
@@ -611,7 +573,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
     SVECTOR quad_vertices[4];
     Transform transform;
     s32 projection_scratch;
-    Dungeon *dungeon_copy;
+    GpuContext *draw_context;
     s32 quad_index;
     s32 accum_x;
     s32 accum_y;
@@ -621,8 +583,8 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
     s32 delta_z;
     s32 z_phase;
     s32 address_mask;
-    Dungeon **dungeon_ptr;
-    dungeon_ptr = (Dungeon **) ((u8 *)(&g_game_work));
+    GpuContext **context_slot;
+    context_slot = &g_game_work.draw_buffer;
     address_mask = 0x00FFFFFF;
     for (;;) {
         s32 left_x = (-item->width) >> 1;
@@ -661,13 +623,8 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
             accum_y = accum_z;
             accum_x = accum_y;
             do {
-                Primitive *primitive;
-                u8 *vertex_bytes;
+                PolyFT4 *primitive;
                 u32 *ordering_entry;
-                void *vertex_0;
-                void *vertex_2;
-                void *vertex_3;
-                void *vertex_1;
                 s32 ordering_index;
                 s32 wave_value;
                 u8 u_start;
@@ -675,75 +632,72 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                 u8 v_start;
                 u8 v_end;
                 wave_value = rsin(offset_phase);
-                transform.x = (wave_value * current_item->horizontal.amplitude) >> 12;
-                transform.z = 0;
-                transform.y = 0;
-                transform.p0 = (SVECTOR *)&transform.x;
-                transform.p1 = (SVECTOR *)&transform.x;
-                transform.sx = current_item->facing;
-                transform.sy = current_item->x0 + (accum_x / current_item->count);
-                transform.sz = current_item->y0 + (accum_y / current_item->count);
+                transform.point.vx = (wave_value * current_item->horizontal.amplitude) >> 12;
+                transform.point.vz = 0;
+                transform.point.vy = 0;
+                transform.request.source = &transform.point;
+                transform.request.destination = &transform.point;
+                transform.request.rotation.vz = current_item->facing;
+                transform.request.translation.vx = current_item->x0 + (accum_x / current_item->count);
+                transform.request.translation.vy = current_item->y0 + (accum_y / current_item->count);
                 wave_value = rsin(z_phase);
-                transform.value = (current_item->z0 + (accum_z / current_item->count))
+                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->count))
                     + ((wave_value * current_item->vertical.amplitude) >> 12);
-                transform.one = 1;
-                transform.zero = 0;
-                transform_rotated_vertices( (&transform.p0));
-                vertex_bytes = (u8 *) quad_vertices;
-                vertex_0 = vertex_bytes;
-                vertex_2 = vertex_bytes + 16;
-                vertex_3 = vertex_bytes + 24;
-                quad_vertices[1].vx = transform.x - (((s16) current_item->width) >> 1);
+                transform.request.count = 1;
+                transform.request.rotation_mode = 0;
+                transform_rotated_vertices(&transform.request);
+                quad_vertices[1].vx = transform.point.vx - (((s16) current_item->width) >> 1);
                 quad_vertices[0].vx = quad_vertices[1].vx;
                 quad_vertices[3].vx = quad_vertices[0].vx + current_item->width;
                 quad_vertices[2].vx = quad_vertices[3].vx;
-                quad_vertices[2].vz = transform.z - (((s16) current_item->height) >> 1);
+                quad_vertices[2].vz = transform.point.vz - (((s16) current_item->height) >> 1);
                 quad_vertices[0].vz = quad_vertices[2].vz;
                 quad_vertices[3].vz = quad_vertices[2].vz + current_item->height;
                 quad_vertices[1].vz = quad_vertices[3].vz;
-                quad_vertices[3].vy = transform.y;
+                quad_vertices[3].vy = transform.point.vy;
                 quad_vertices[2].vy = quad_vertices[3].vy;
                 quad_vertices[1].vy = quad_vertices[2].vy;
                 quad_vertices[0].vy = quad_vertices[1].vy;
                 z_phase += current_item->vertical.phase_step;
-                vertex_1 = vertex_bytes + 8;
                 {
-                    Dungeon *dungeon = *dungeon_ptr;
-                    primitive = dungeon->next_primitive;
+                    GpuContext *context = *context_slot;
+                    primitive = context->packetCursor;
                     offset_phase += current_item->horizontal.phase_step;
-                    dungeon->next_primitive = (Primitive *) (((u8 *) primitive) + 0x34);
+                    /* The renderer reserves 0x34 bytes for each 0x28-byte quad. */
+                    context->packetCursor = (u8 *)primitive + 0x34;
                 }
-                ordering_index = RotTransPers4(vertex_0, vertex_1, vertex_2, vertex_3, ((u8 *) primitive) + 8,
-                    ((u8 *) primitive) + 0x10, ((u8 *) primitive) + 0x18, ((u8 *) primitive) + 0x20,
+                ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
+                    &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
                 if (((u32) ordering_index) < 0x1E0) {
-                    primitive->color = color;
-                    SetPolyFT4(primitive);
+                    primitive->colorCode = color;
+                    SetPolyFT4((struct POLY_FT4 *)primitive);
                     SetSemiTrans(primitive, 1);
-                    *((u16 *) (((u8 *) primitive) + 0x16)) = current_item->tpage;
-                    *((u16 *) (((u8 *) primitive) + 0x0E)) = current_item->clut;
+                    primitive->tpage = current_item->tpage;
+                    primitive->clut = current_item->clut;
                     u_start = current_item->u0;
-                    primitive->data[12] = u_start;
-                    primitive->data[4] = u_start;
+                    primitive->u1 = u_start;
+                    primitive->u0 = u_start;
                     u_end = current_item->u0 + current_item->du;
-                    primitive->data[28] = u_end;
-                    primitive->data[20] = u_end;
+                    primitive->u3 = u_end;
+                    primitive->u2 = u_end;
                     v_start = current_item->v0;
-                    primitive->data[21] = v_start;
-                    primitive->data[5] = v_start;
+                    primitive->v2 = v_start;
+                    primitive->v0 = v_start;
                     v_end = current_item->v0 + current_item->dv;
-                    primitive->data[29] = v_end;
-                    primitive->data[13] = v_end;
+                    primitive->v3 = v_end;
+                    primitive->v1 = v_end;
                     {
-                        Dungeon *dungeon = *dungeon_ptr;
-                        Dungeon *ordering_dungeon;
+                        GpuContext *context = *context_slot;
+                        GpuContext *ordering_context;
                         u32 chain_tag;
-                        chain_tag = (primitive->tag & 0xFF000000) | (dungeon->ordering[ordering_index] & address_mask);
-                        (*(u32 *)((u8 *)primitive + 0)) = chain_tag;
-                        dungeon_copy = *dungeon_ptr;
-                        ordering_dungeon = dungeon_copy;
-                        ordering_dungeon->ordering[ordering_index] =
-                            (ordering_dungeon->ordering[ordering_index] & 0xFF000000)
+                        chain_tag = (primitive->tag & 0xFF000000) |
+                            ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
+                        *(u32 *)&primitive->tag = chain_tag;
+                        draw_context = *context_slot;
+                        ordering_context = draw_context;
+                        (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =
+                            ((&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & 0xFF000000)
                             | (((u32) primitive) & address_mask);
                     }
                 }
@@ -800,7 +754,8 @@ void transform_rotated_vertices(void *transform_data) {
     s32 last_column_index;
     s32 diagonal_value;
     s32 vertex_byte_offset = 0;
-    s32 *source_vertices;
+    SVECTOR *source_vertices;
+    SVECTOR *vertex;
     void *output_coordinates;
 
     PushMatrix();
@@ -843,13 +798,16 @@ void transform_rotated_vertices(void *transform_data) {
     if (transform->count > 0) {
         output_coordinates = &scratch.s.output_x;
         do {
-            vertex_byte_offset = index * 8;
+            vertex_byte_offset = index * sizeof(SVECTOR);
             source_vertices = transform->source;
-            RotTrans((s8 *) source_vertices + vertex_byte_offset, output_coordinates, &column_index);
-            *(u16 *) ((s8 *) transform->destination + index * 8) = *(u16 *) &scratch.s.output_x;
-            *(u16 *) ((s8 *) transform->destination + index * 8 + 2) = *(u16 *) &scratch.s.output_y;
+            RotTrans(&source_vertices[index], output_coordinates, &column_index);
+            vertex = transform->destination;
+            vertex[index].vx = scratch.s.output_x;
+            vertex = transform->destination;
+            vertex[index].vy = scratch.s.output_y;
+            /* The Z store reuses the byte offset computed before RotTrans. */
             vertex_byte_offset = (s32)transform->destination + vertex_byte_offset;
-            *(u16 *) (vertex_byte_offset + 4) = *(u16 *) &scratch.s.output_z;
+            *(u16 *) (vertex_byte_offset + 4) = scratch.s.output_z;
             index++;
             if (index >= transform->count) {
                 break;

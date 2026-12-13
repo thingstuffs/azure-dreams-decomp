@@ -47,10 +47,6 @@ typedef struct {
 } Box __attribute__((packed));
 
 typedef struct {
-    u8 bytes[12];
-} Copy12;
-
-typedef struct {
     u8 bytes[32];
 } Copy32;
 
@@ -78,11 +74,11 @@ extern s16 traveling_strip_effect_updated[5];
 extern s32 rsin(s32);
 extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern u8 D_80026820[];
-extern u8 traveling_strip_control_command[12];
-extern u8 traveling_strip_mask_command[12];
-extern u8 traveling_strip_pulse_command[12];
-extern u8 traveling_strip_animation_slot_commands[24];
-extern u8 traveling_strip_main_command[12];
+extern SpritePartTexture traveling_strip_control_command;
+extern SpritePartTexture traveling_strip_mask_command;
+extern SpritePartTexture traveling_strip_pulse_command;
+extern SpritePartTexture traveling_strip_animation_slot_commands[2];
+extern SpritePartTexture traveling_strip_main_command;
 void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster);
 void build_textured_sprite_strips(void *screen_pos, struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);

@@ -20,80 +20,19 @@
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
 
-typedef struct Row_81922998_S_80024198_6 {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-    u32 unk_0C;
-    u8 pad_10[0x10];
-    u16 unk_20;
-    u16 unk_22;
-    u16 unk_24;
-    u16 unk_26;
-    u16 unk_28;
-    u16 unk_2A;
-    u16 unk_2C;
-    u16 unk_2E;
-    u16 unk_30;
-    u16 unk_32;
-    u16 unk_34;
-    u16 unk_36;
-} Row_81922998_S_80024198_6;
-
-/* Projects a shaded quad and adds it to the ordering table when visible. */
-
-/* Apply the renderer to each node in the linked object chain. */
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad;
-} Row_81922EC4_DungeonColor;
-
-typedef struct {
-    Row_81922EC4_DungeonColor color[8];
-    u8 pad_20[0x3A];
+/* One radial spark, shared by the fade update and the linked quad renderer. */
+typedef struct RadialSparkBody {
+    SpriteColor colors[4];
+    SpriteColor original[4];
+    s16 vertices[4][3];
+    u8 pad_38[0x22];
     s16 remaining;
     s16 duration;
-} Row_81922EC4_DungeonColorWork;
+} RadialSparkBody;
 
-/* Fades four dungeon colors toward black and flags completion when time runs out. */
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct Row_81922FB8_S_800247B8_0 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } unk_18;   /* overlapping accesses */
-    s32 unk_1C;
-    u16 unk_20;
-    u16 unk_22;
-    u16 unk_24;
-    s16 unk_26;
-    s16 unk_28;
-    s16 unk_2A;
-    s16 unk_2C;
-    s16 unk_2E;
-    s16 unk_30;
-    s16 unk_32;
-    s16 unk_34;
-    s16 unk_36;
-    u8 pad_38[0x22];
-    s16 unk_5A;
-    s16 unk_5C;
-} Row_81922FB8_S_800247B8_0;   /* work in func_800247B8 */
-
-/* Creates an effect at the supplied position with randomized color and radial offsets. */
 
 /* Update effect values and flags, then mark the object when its countdown expires. */
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
@@ -183,9 +122,9 @@ extern SpritePartTexture positioned_effect_sprite_commands_template;
 extern u8 D_80024C0C[16];
 #include "dungeon/data.h"
 #include "shared/entity.h"
-void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
-s32 draw_linked_shaded_quads(void *state, ObjectPosition *position, SpriteFrameState *appearance);
-void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
+void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+s32 draw_linked_shaded_quads(RadialSparkBody *state, ObjectPosition *position, SpriteFrameState *appearance);
+void fade_four_colors_to_black(RadialSparkBody *work);
 void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
 void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosition *position, SpriteFrameState *unused_sprite);

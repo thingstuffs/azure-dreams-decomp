@@ -2,6 +2,7 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/motion/target.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/motion.h"
@@ -125,7 +126,6 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         s32 segment_index;
         s32 step;
         s32 depth_bucket;
-        s32 ot_offset;
         u32 address_mask;
         Row_818E747C_Point3 *world_base;
         s32 corner_offset;
@@ -190,7 +190,6 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                 }
 
                 segment_index = 3;
-                ot_offset = depth_bucket << 2;
                 segment_start = &strip_base[3];
                 {
                     s32 screen_offset = corner_offset;
@@ -198,72 +197,73 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                         s16 vertex_y;
                         s16 tex_coord;
                         s32 next_index;
-                        Row_818E747C_S_80024C7C_3 *primitive;
+                        POLY_FT4 *primitive;
                         u32 primitive_color;
 
                         {
                             GpuContext *context = global_base->draw_buffer;
                             primitive = context->packetCursor;
+                            /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
                             context->packetCursor = (u8 *)primitive + 0x34;
                         }
                         primitive_color = 0x00808080;
-                        primitive->unk_04 = primitive_color;
+                        *(u32 *)&primitive->r0 = primitive_color;
                         SetPolyFT4(primitive);
                         SetSemiTrans(primitive, 1);
-                        primitive->unk_16 =
+                        primitive->tpage =
                             GetTPage(0, 1, 0x2C0, 0x100);
-                        primitive->unk_0E = GetClut(0xA0, 0x1F7);
+                        primitive->clut = GetClut(0xA0, 0x1F7);
 
                         vertex_y = segment_start->y;
-                        primitive->unk_1A = (u16)vertex_y;
-                        primitive->unk_0A = (u16)vertex_y;
+                        primitive->y2 = (u16)vertex_y;
+                        primitive->y0 = (u16)vertex_y;
                         next_index = segment_index + 1;
                         segment_end = &strip_base[next_index];
                         vertex_y = segment_end->y;
-                        primitive->unk_22 = (u16)vertex_y;
-                        primitive->unk_12 = (u16)vertex_y;
+                        primitive->y3 = (u16)vertex_y;
+                        primitive->y1 = (u16)vertex_y;
 
-                        step = ((s32)((Row_818E747C_S_80024C7C_4 *)((u8 *)screen_base + screen_offset))->unk_02 -
+                        step = ((s32)((Row_818E747C_Point2 *)((u8 *)screen_base + screen_offset))->y -
                                       (s32)screen_points[4].y) >> 4;
                         if (step == 0) {
                             step = 1;
                         }
-                        primitive->unk_08 =
+                        primitive->x0 =
                             (u16)(segment_start->x - step);
-                        primitive->unk_10 =
+                        primitive->x1 =
                             (u16)(segment_end->x - step);
-                        primitive->unk_18 =
-                            (s16)(primitive->unk_08 + step);
-                        primitive->unk_20 =
-                            (s16)(primitive->unk_10 + step);
+                        primitive->x2 =
+                            (s16)(primitive->x0 + step);
+                        primitive->x3 =
+                            (s16)(primitive->x1 + step);
 
                         tex_coord = (u8)node->texture_u;
-                        primitive->unk_1C = (u8)tex_coord;
-                        primitive->unk_0C = (u8)tex_coord;
+                        primitive->u2 = (u8)tex_coord;
+                        primitive->u0 = (u8)tex_coord;
                         tex_coord = (s16)(tex_coord + (u8)node->texture_u_step);
-                        primitive->unk_24 = (s8)tex_coord;
-                        primitive->unk_14 = (s8)tex_coord;
+                        primitive->u3 = (s8)tex_coord;
+                        primitive->u1 = (s8)tex_coord;
                         tex_coord = (u8)node->texture_v;
-                        primitive->unk_15 = (u8)tex_coord;
-                        primitive->unk_0D = (u8)tex_coord;
+                        primitive->v1 = (u8)tex_coord;
+                        primitive->v0 = (u8)tex_coord;
                         tex_coord = (s16)(tex_coord + (u8)node->texture_v_step);
-                        primitive->unk_25 = (s8)tex_coord;
-                        primitive->unk_1D = (s8)tex_coord;
+                        primitive->v3 = (s8)tex_coord;
+                        primitive->v2 = (s8)tex_coord;
 
                         {
-                            void *context = global_base->draw_buffer;
-                            primitive->unk_00 =
-                                (primitive->unk_00 & 0xFF000000) |
-                                (((Row_818E747C_S_80024C7C_5 *)((u8 *)(ot_offset + (unsigned long)context)))->unk_B0 &
+                            GpuContext *context = global_base->draw_buffer;
+                            primitive->tag =
+                                (primitive->tag & 0xFF000000) |
+                                ((context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
                                  address_mask);
                         }
                         segment_start--;
                         {
-                            void *context = global_base->draw_buffer;
-                            ((Row_818E747C_S_80024C7C_5 *)((u8 *)(ot_offset + (unsigned long)context)))->unk_B0 = (u32)(
-                                (((Row_818E747C_S_80024C7C_5 *)((u8 *)(ot_offset + (unsigned long)context)))->unk_B0 &
+                            GpuContext *context = global_base->draw_buffer;
+                            (context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
+                                ((context->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
                                  0xFF000000) |
-                                ((u32)(u8 *)primitive & address_mask));
+                                ((u32)primitive & address_mask));
                         }
                     }
                 }

@@ -18,7 +18,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     u16 saved_draw_mode;
     u32 shifted_mode;
     ObjectPosition *callback_arg;
-    s32 *copy_end;
+    Blk16 *copy_end;
     u32 addr_mask;
     s32 draw_arg;
     GameWork *render_state;
@@ -40,6 +40,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     u32 *row_tag;
     u32 *start_tag;
     u32 *end_tag;
+    DR_PRIO *priority;
     POLY_FT4 *restore_arg;
     POLY_FT4 *packet;
     ObjectPosition *draw_callback_arg;
@@ -64,8 +65,6 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     SpritePartCommand *frame;
     SpriteFrameState *sprite;
     void *setup_arg;
-    u8 *context_addr;
-    s32 packet_low;
     setup_arg = screen_pos;
     sprite = NODE_HEADER(effect)->sprite;
     callback_arg = NODE_HEADER(effect)->position;
@@ -87,16 +86,17 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     shifted_mode = draw_mode << 0x10;
     draw_arg = 0;
     if (shifted_mode != 0) {
-        SetPriority(packet, draw_arg, draw_arg);
+        priority = (DR_PRIO *)packet;
+        SetPriority(priority, draw_arg, draw_arg);
         packet_mask = 0xFFFFFF;
         draw_arg = 0xFF000000;
-        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & packet_mask);
+        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & packet_mask);
         start_tag = scratch->ordering_table;
         setup_arg = (void *) (((s32) packet) & packet_mask);
-        packet = (POLY_FT4 *) ((u32 *) packet + 3);
+        packet = (POLY_FT4 *)(priority + 1);
         *start_tag = ((*start_tag) & 0xFF000000) | ((s32) setup_arg);
     }
-    copy_end = (s32 *) quad_copies + 8;
+    copy_end = (Blk16 *)quad_copies + 2;
     addr_mask = 0xFFFFFF;
     view_matrix = &effect_view_matrix;
     view_matrix->t[2] = render_state->view.projection_distance;
@@ -258,7 +258,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 {
                     *(copy_dst++) = *(copy_src++);
                 }
-            } while (((s32 *) copy_src) != copy_end);
+            } while (copy_src != copy_end);
             *((Blk8 *) copy_dst) = *((Blk8 *) copy_src);
         }
         row_index = 0;
@@ -271,7 +271,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 do {
                     *(packet_dst++) = *(packet_src++);
                 }
-                while (((s32 *) packet_src) != copy_end);
+                while (packet_src != copy_end);
                 *((Blk8 *) packet_dst) = *((Blk8 *) packet_src);
             }
             wave_value = rsin(wave_phase);
@@ -335,18 +335,17 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     } while (1);
     restore_arg = packet;
     if ((saved_draw_mode << 0x10) != 0) {
-        SetPriority(restore_arg, 0, 1);
-        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
+        priority = (DR_PRIO *)restore_arg;
+        SetPriority(priority, 0, 1);
+        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         end_tag = scratch->ordering_table;
         restore_arg = (POLY_FT4 *) (((s32) packet) & 0xFFFFFF);
-        packet = (POLY_FT4 *) ((u32 *) packet + 3);
+        packet = (POLY_FT4 *)(priority + 1);
         *end_tag = ((*end_tag) & 0xFF000000) | ((s32) restore_arg);
     }
     /* The preceding packet link leaves restore_arg available. The SDK PopMatrix takes no arguments. */
     PopMatrix();
-    packet_low = (s32) ((u16) ((s32) packet));
-    context_addr = (u8 *) render_state + (packet_low & 0x10000);
-    final_context = *(GpuContext **) context_addr;
+    final_context = render_state->draw_buffer;
     final_context->packetCursor = packet;
 }
 
@@ -357,7 +356,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
     u16 clear_enabled;
     s32 draw_y;
     s32 rect_y;
-    u32 *clip_packet;
+    DR_AREA *clip_packet;
     GameWork *page_ptr;
     s16 saved_param;
     u32 tag_mask;
@@ -373,14 +372,14 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
     draw_page = g_game_work.draw_buffer;
     clip_packet = draw_page->packetCursor;
     offset_y = draw_page != upper_draw_context;
-    draw_page->packetCursor = clip_packet + 3;
+    draw_page->packetCursor = clip_packet + 1;
     saved_param = draw_param;
     clear_enabled = clear_rect;
     page_ptr = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
     tag_mask = 0xFF000000U;
 
-    *clip_packet = (*clip_packet & tag_mask) |
+    clip_packet->tag = (clip_packet->tag & tag_mask) |
                             (draw_page->orderTag[528] & 0x00FFFFFFU);
     draw_page->orderTag[528] = (draw_page->orderTag[528] & tag_mask) |
                              ((u32)clip_packet & 0x00FFFFFFU);
@@ -420,9 +419,9 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
 
     packet_page = page_ptr->draw_buffer;
     clip_packet = packet_page->packetCursor;
-    packet_page->packetCursor = clip_packet + 3;
+    packet_page->packetCursor = clip_packet + 1;
     SetDrawArea(clip_packet, clip_rect);
-    *clip_packet = (*clip_packet & 0xFF000000U) |
+    clip_packet->tag = (clip_packet->tag & 0xFF000000U) |
                             (*order_table & 0x00FFFFFFU);
     *order_table = (*order_table & 0xFF000000U) |
                         ((u32)clip_packet & 0x00FFFFFFU);

@@ -10,18 +10,8 @@
 #define NULL 0
 #endif
 
-typedef struct S_80168C88_2 {
-    u8 pad_00[0x54];
-    s16 unk_54;
-} S_80168C88_2;
-
-typedef struct S_80168C88_3 {
-    s16 unk_00;
-} S_80168C88_3;
-
 #include "m2c_compat.h"
 extern u8 ribbon_texture_command[];
-extern u8 ribbon_vertices[];
 
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */
 static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)
@@ -42,7 +32,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     s32 edge_offset;
     s32 axis;
     s32 dest_coord;
-    u8 *shape_row;
+    s16 (*shape_row)[2][3];
     u8 *endpoint;
     s16 *start_coord;
     s32 scaled_delta;
@@ -58,7 +48,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     s32 coord;
     u8 *far_coord;
     s16 ticks_left;
-    u8 *coord_table;
+    s16 (*coord_table)[8][2][3];
     s32 one;
 
     phase = effect->phase;
@@ -82,16 +72,16 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             axis = 0;
             do {
                 dest_coord = axis * 2;
-                shape_row = ribbon_vertices + effect->segment_index * 0x60;
+                shape_row = ribbon_vertices[effect->segment_index];
                 endpoint = (u8 *)(edge * 6 + (unsigned long)shape_row);
                 start_coord = (s16 *)dest_coord;
                 start_coord = (s16 *)((u8 *)start_coord + (s32)endpoint);
                 endpoint += dest_coord;
-                scaled_delta = ((S_80168C88_2 *)endpoint)->unk_54;
+                scaled_delta = *(s16 *)(endpoint + 7 * sizeof(*shape_row));
                 scaled_delta -= *start_coord;
                 axis += 1;
                 dest_coord += edge * 6 + (step * 0xC + (s32)shape_row);
-                ((S_80168C88_3 *)((void *)dest_coord))->unk_00 = interpolate_value(scaled_delta, step, *start_coord);
+                *(s16 *)dest_coord = interpolate_value(scaled_delta, step, *start_coord);
             } while (axis < 3);
             edge += 1;
         } while (edge < 2);
@@ -109,14 +99,13 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             void *init_fn = 0;
             void *callback;
 
-            scaled_delta = (s32)(task);
             segment_data = NODE_BODY(task);
             callback = D_80166914;
             init_fn = ribbon_particle_update_address;
             segment_data->ticks_left = one;
             segment_data->unk_1A = one;
             task->update_callback = init_fn;
-            register_node((void *)scaled_delta, callback);
+            register_node(task, callback);
 
             render_data = task->sprite;
             render_data->tpage_abr = 0x20;

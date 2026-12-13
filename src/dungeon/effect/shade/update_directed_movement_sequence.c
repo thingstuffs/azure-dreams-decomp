@@ -10,18 +10,6 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 
-
-typedef struct Owner {
-    u8 pad0[0x2A];
-    u16 flags;
-    u8 pad2C[0x34];
-    ActorRecord *target;
-    u8 pad64[0x24];
-    s16 z;
-} Owner;
-
-
-
 extern void interpolate_view_parameters(ActorRecord *, s32, void *);
 
 
@@ -29,21 +17,24 @@ extern void interpolate_view_parameters(ActorRecord *, s32, void *);
 void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
 {
     ObjectNodeHeader *owner_node;
-    Owner *owner;
+    ActorRecord *owner;
     s32 dispatch_state;
     s32 index;
     s32 next_state;
     DirectedMovementWork stack;
+    /* Position and direction entries occupy this register at different times. */
+    void *binding;
     ObjectPosition *position;
+    s16 *step_x;
     u16 position_z;
     dispatch_state = action->spell.phase;
-    owner = (Owner *)action->spell.caster;
+    owner = action->spell.caster;
     action->timer++;
     switch (dispatch_state) {
     case 0:
         action->timer = 0;
         action->spell.phase++;
-        action->direction = (owner->flags >> 9) & 7;
+        action->direction = ((u16)owner->facing >> 9) & 7;
         aux_sprite->color.word = 0x00808080;
 
     case 1:
@@ -53,7 +44,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
             break;
         }
 
-        position = owner_node->position;
+        binding = owner_node->position;
+        position = binding;
         motion->x.w.i = position->x.w.i;
         motion->y.w.i = position->y.w.i;
         position_z = position->z.w.i;
@@ -74,7 +66,6 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
             ObjectPosition *target;
             if (owner->target != 0) {
                 s32 x_delta;
-                u8 *delta_iter;
 
                 index = 1;
 
@@ -88,9 +79,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                     s32 signed_delta;
                     u32 delta_bits;
 
-                    delta_iter = (u8 *)&stack.local + index * 2;
-                    signed_delta = *(s16 *)(delta_iter + 24);
-                    delta_bits = *(u16 *)(delta_iter + 24);
+                    signed_delta = stack.diffs[index];
+                    delta_bits = (u16)stack.diffs[index];
                     if (signed_delta > action->duration) {
                         action->duration = delta_bits;
                     }
@@ -129,19 +119,20 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 while (index < 8) {
                     grid_x = (s16)path_x;
                     grid_y = (s16)path_y;
-                    if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, owner->z,
+                    if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, owner->ground_height,
                             (s16)(action->direction << 9)) != 0) {
                         break;
                     }
-                    position = (ObjectPosition *)&dir_step_x[action->direction];
-                    probe_z = (u16)owner->z;
+                    binding = &dir_step_x[action->direction];
+                    step_x = binding;
+                    probe_z = (u16)owner->ground_height;
                     probe_z -= 32;
                     probe_z = (u32)probe_z << 16;
                     probe_z >>= 16;
                     step_y = &dir_step_y[action->direction];
-                    floor_height = sample_terrain_surface_height(((grid_x + *(s16 *)position) << 6) + 32 & 0xFFE0,
+                    floor_height = sample_terrain_surface_height(((grid_x + *step_x) << 6) + 32 & 0xFFE0,
                         ((grid_y + *step_y) << 6) + 32 & 0xFFE0, probe_z);
-                    if ((s16)floor_height >= 513 || (s16)(floor_height - owner->z) < -63) {
+                    if ((s16)floor_height >= 513 || (s16)(floor_height - owner->ground_height) < -63) {
                         break;
                     }
                     index++;
@@ -166,11 +157,9 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 do {
                     s32 signed_delta;
                     u32 delta_bits;
-                    u8 *delta_iter;
 
-                    delta_iter = (u8 *)&stack.local + index * 2;
-                    signed_delta = *(s16 *)(delta_iter + 24);
-                    delta_bits = *(u16 *)(delta_iter + 24);
+                    signed_delta = stack.diffs[index];
+                    delta_bits = (u16)stack.diffs[index];
                     if (signed_delta > action->duration) {
                         action->duration = delta_bits;
                     }

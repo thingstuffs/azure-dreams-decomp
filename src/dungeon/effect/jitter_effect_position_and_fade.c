@@ -17,6 +17,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     u16 base_value;
     u16 next_scale;
     SpritePartCommand *next_command;
+    SpritePartCommand *table_end;
     u8 brightness;
     ObjectPosition *anchor;
     Fixed1616 *motion_axis;
@@ -42,8 +43,10 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     next_command = sprite->source;
     next_command++;
     sprite->source = next_command;
-    if ((void *)next_command >= (void *)jitter_phase_amplitudes) {
-        sprite->source = jitter_phase_amplitudes - 7 * sizeof(SpritePartCommand);
+    /* The seven arc trail commands end where the amplitude bytes begin. */
+    table_end = (SpritePartCommand *)jitter_phase_amplitudes;
+    if (next_command >= table_end) {
+        sprite->source = table_end - 7;
     }
     next_scale = sprite->scale_y - sprite->scale_y / 24;
     sprite->scale_y = next_scale;

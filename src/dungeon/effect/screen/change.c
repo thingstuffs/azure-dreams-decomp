@@ -420,7 +420,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         display_text_with_fullwidth_adjustment(message_start);
     }
     if (distance == 1) {
-        prepare_quarter_damage_return((struct Object *)attacker, target);
+        prepare_quarter_damage_return(attacker, target);
     }
     effect_flags = 0xDFFFFFFF;
     target_data = (S_8009C12C_4 *)D_800E0000;
@@ -485,12 +485,11 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
     s32 zero = 0;
     u16 coord;
     s32 savedMult;
-    s32 off;
+    s32 direction_index;
     s32 shifted;
     s32 value;
     s32 step;
     ObjectNodeHeader *base;
-    u16 *tableA;
 
     coord = coordArg;
     savedMult = mult;
@@ -509,12 +508,11 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
     }
     base = NODE_HEADER(a);
     shifted = coord >> 8;
-    tableA = direction_x_offsets;
-    off = shifted & 0xE;
+    direction_index = (shifted & 0xE) >> 1;
 
     setup_object_within_planar_range(base,
-                  (b->tile_x << 6) + ((s16)*(u16 *)((u8 *)tableA + off) >> 1) + 0x20,
-                  (b->tile_y << 6) + ((s16)*(u16 *)((u8 *)direction_y_offsets + off) >> 1) + 0x20,
+                  (b->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
+                  (b->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
                   a->ground_height, 8, 0x300);
     a->target = ent2;
     a->flags14 &= ~0x4000000;
@@ -528,8 +526,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
         if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
                            ((u16)(a->ground_height)) - 0x20) << 16) != 0) {
             ent2 = (ActorRecord *)find_eligible_actor_at_tile_and_height(a,
-                                 (u16)(b->tile_x + (u16)dir_step_x[off >> 1] * savedMult),
-                                 (u16)(b->tile_y + (u16)dir_step_y[off / 2] * savedMult),
+                                 (u16)(b->tile_x + (u16)dir_step_x[direction_index] * savedMult),
+                                 (u16)(b->tile_y + (u16)dir_step_y[direction_index] * savedMult),
                                  a->ground_height);
             a->target = ent2;
             if (ent2 == 0) {
@@ -1087,7 +1085,6 @@ void refresh_packed_grid_nibbles(void) {
     }
     LoadImage(&saved_data, base);
 }
-struct Object;
 struct Other;
 
 /* Pack dungeon cell height levels into nibbles and submit the buffer. */

@@ -49,7 +49,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     ObjectPosition *coord_arg = position;
 
     state_base = &g_game_work;
-    phase = (s16)egg_bomb->unk_0A;
+    phase = (s16)egg_bomb->phase;
     switch (phase) {
     case 0:
         if ((find_valid_nearby_position(0, (u16) coord_arg->x.w.i >> 6, (u16) coord_arg->y.w.i >> 6, &spawn_x, &spawn_y) << 0x10) == 0) {
@@ -63,9 +63,9 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         }
         held_x = spawn_x;
         held_y = spawn_y;
-        monster = load_monster_code_module(egg_bomb->unk_00,
-            find_or_retain_sprite_resource_slot(egg_bomb->unk_00, 2), 1)(2, held_x, held_y, (s16) (coord_arg->z.w.i - 0x20));
-        egg_bomb->unk_04 = monster;
+        monster = load_monster_code_module(egg_bomb->item.subtype,
+            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, 2), 1)(2, held_x, held_y, (s16) (coord_arg->z.w.i - 0x20));
+        egg_bomb->monster = monster;
         if (monster != NULL) {
             set_packed_2bit_flag(monster->species, 0);
             unmark_selected_item(egg_bomb);
@@ -119,25 +119,25 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 ActorRecord *call_state;
                 call_obj = monster;
                 call_state = dungeon_actor_ring_anchor;
-                egg_bomb->unk_0C = 0x10U;
+                egg_bomb->frames_left = 0x10U;
                 check_entity_relation(call_obj, call_state);
             }
-            egg_bomb->unk_0A = (u16) (egg_bomb->unk_0A + 1);
+            egg_bomb->phase = (u16) (egg_bomb->phase + 1);
         }
 
         break;
     case 1:
-        remaining_frames = egg_bomb->unk_0C - 1;
-        egg_bomb->unk_0C = remaining_frames;
+        remaining_frames = egg_bomb->frames_left - 1;
+        egg_bomb->frames_left = remaining_frames;
         if (((remaining_frames << 0x10) > 0) && !(sprite->flags & 0x8000)
             && ((state_base->pressed_buttons) == 0)) {
             break;
         }
-        egg_bomb->unk_0A = (u16) (egg_bomb->unk_0A + 1);
+        egg_bomb->phase = (u16) (egg_bomb->phase + 1);
         break;
     case 2:
-        monster = egg_bomb->unk_04;
-        if (egg_bomb->unk_0E == 0) {
+        monster = egg_bomb->monster;
+        if (egg_bomb->monster_removed == 0) {
             monster->target = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
             {
                 g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 2);
@@ -161,8 +161,8 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         break;
     }
-    tracked_monster = egg_bomb->unk_04;
+    tracked_monster = egg_bomb->monster;
     if ((tracked_monster != NULL) && (NODE_HEADER(tracked_monster)->flags & 0x8000)) {
-        egg_bomb->unk_0E = 1;
+        egg_bomb->monster_removed = 1;
     }
 }

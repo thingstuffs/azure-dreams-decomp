@@ -22,43 +22,6 @@ typedef struct Row_818E71DC_S_800249DC_1 {
 #define NULL 0
 #endif
 
-
-
-
-typedef struct Row_818E747C_S_80024C7C_3 {
-    s32 unk_00;
-    u32 unk_04;
-    u16 unk_08;
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    s16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    s8 unk_14;
-    u8 unk_15;
-    s16 unk_16;
-    s16 unk_18;
-    u16 unk_1A;
-    u8 unk_1C;
-    s8 unk_1D;
-    u8 pad_1E[0x2];
-    s16 unk_20;
-    u16 unk_22;
-    s8 unk_24;
-    s8 unk_25;
-} Row_818E747C_S_80024C7C_3;   /* entry in func_80024C7C */
-
-typedef struct Row_818E747C_S_80024C7C_4 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} Row_818E747C_S_80024C7C_4;   /* (u8 *)transform_base + lo in func_80024C7C */
-
-typedef struct Row_818E747C_S_80024C7C_5 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} Row_818E747C_S_80024C7C_5;   /* (u8 *)(height4 + (u32)context) in func_80024C7C */
-
 typedef struct {
     s16 x;
     s16 y;

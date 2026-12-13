@@ -34,19 +34,17 @@ typedef struct {
 typedef struct RotatingCountdownSpriteBody {
     u8 pad_00[0x2A];
     s16 ticks_remaining;
+    u8 pad_2C[0x46];
+    SpritePartTexture part; /* single command installed in this node's sprite */
 } RotatingCountdownSpriteBody;
 
 /* The minigame consumer keeps this legacy spelling while the dungeon body uses the full type. */
 typedef DisplaySpawnerEffectBody S_800243D8_0;
 
-typedef struct {
-    unsigned char pad_00[0x32];
+typedef struct TintAnimationBody {
+    u8 pad_00[0x2A];
     s16 timer;
-} Entity;
-typedef struct {
-    u8 pad[0x2A];
-    s16 timer;
-} DungeonObject;
+} TintAnimationBody;
 typedef struct {
     s32 words[3];
 } __attribute__((packed)) Packed12;
@@ -56,19 +54,16 @@ typedef struct PackedSpriteEffectBody {
     u8 pad_2C[0x46];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } PackedSpriteEffectBody;
-typedef struct {
-    u8 bytes[12];
-} __attribute__((packed)) EffectPacked12;
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern s16 tint_particle_effect_updated;
 extern PackedVec3 tint_particle_sprite_data;
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner);
-void create_free_slot_display_spawner(void *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position);
-void lower_timed_effect_position(Entity *entity, ObjectPosition *position);
-void spawn_lowering_effect_under_parent(struct ObjectNodeHeader *source, s32 state_14_value, s32 state_08_value, s32 state_32_value, s16 x_offset, s16 y_offset, s16 z_offset);
+void lower_timed_effect_position(PointRecord *point, ObjectPosition *position);
+void spawn_lowering_effect_under_parent(struct ObjectNodeHeader *source, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
 void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused, SpriteFrameState *animation_state);
-void advance_timed_effect_animation(DungeonObject *object, s32 unused, void *handlerContext);
+void advance_timed_effect_animation(TintAnimationBody *object, ObjectPosition *unused, SpriteFrameState *sprite);
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *object);
 void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
 /* Work at node +0x20 for advance_actor_tint_particle_sequence. Attachment

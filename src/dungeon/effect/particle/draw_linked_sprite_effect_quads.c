@@ -232,9 +232,8 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
             u8 tex_u;
             u8 tex_width;
             u16 screen_coord;
-            u32 ot_slot;
-            u32 depth_offset;
             u32 addr_mask = 0;
+            u32 depth_offset;
             u32 color_or_tag_mask = 0;
 
             packet_pool = render_state->draw_buffer;
@@ -269,7 +268,8 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
             packet->u3 = tex_u;
             packet->u2 = tex_u;
             tex_v = item->tex_v;
-            depth_offset = depth_index << 2;
+            /* Compute the byte offset before finishing the texture coordinates. */
+            depth_offset = depth_index * sizeof(u32);
             packet->v2 = tex_v;
             packet->v0 = tex_v;
             tex_v += item->tex_height;
@@ -279,10 +279,9 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
 
             packet->tag =
                 (packet->tag & color_or_tag_mask) |
-                (*(u32 *)(depth_offset + (unsigned long)&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE]) & addr_mask);
-            ot_slot = depth_offset + (u32)render_state->draw_buffer;
-            *(u32 *)((u8 *)ot_slot + 0xB0) =
-                (*(u32 *)((u8 *)ot_slot + 0xB0) & color_or_tag_mask) |
+                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_offset / sizeof(u32)] & addr_mask);
+            (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
+                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & color_or_tag_mask) |
                 ((u32)packet & addr_mask);
         }
 

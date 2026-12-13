@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #ifndef DUNGEON_OVL_18D6800_H
 #define DUNGEON_OVL_18D6800_H
-struct B28_818B6AFC_FxEffect;
 #include "common.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
@@ -16,6 +15,7 @@ struct B28_818B6AFC_FxEffect;
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect.h"
@@ -30,30 +30,20 @@ typedef struct ReachableTileTravelBody {
     s16 travel_ticks;
     s16 active_children;
     u8 pad_16[0x2];
-    void * target;
+    ActorRecord *target;
 } ReachableTileTravelBody;
-typedef struct B28_818B7F38_S_80025738_9 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-} B28_818B7F38_S_80025738_9;
-typedef struct B28_818B7F38_S_80025738_11 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-} B28_818B7F38_S_80025738_11;
-typedef struct B28_818B7F38_LocalFrame {
-    s32 out_x;
-    s32 out_y;
-    s32 out_z;
-    u8 pad_C[12];
+/* The two distance scans share a position-sized prefix and the orientation result. */
+typedef struct ReachableTileWork {
+    ObjectPosition destination;
     GteOffset offset;
-} B28_818B7F38_LocalFrame;
-typedef struct {
+} ReachableTileWork;
+typedef struct TravelSpinBody {
     ReachableTileTravelBody *owner;
     u8 pad04[12];
-    u16 counter;
+    u16 elapsed_ticks;
     u8 pad12[2];
-    s16 limit;
-} B28_818B7D3C_OwnerState;
+    s16 duration;
+} TravelSpinBody;
 /* Body of the seven-colour spark spawn_owner_random_variant_effect spawns for the reachable tile travel spell
  * (its update is update_seven_color_spark_effect): the spell whose child count the update raises each tick, the
  * spark's phase, the updates counted in the phase, its colour variant, its drift duration and the spell's
@@ -66,32 +56,8 @@ typedef struct SevenColorSparkBody {
     u16 variant;
     s16 duration;
     u8 pad_16[0x2];
-    void *target;
+    ActorRecord *target;
 } SevenColorSparkBody;
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    u16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s32 unk10;
-} B28_818B77D4_Inner818B77D4;
-typedef struct {
-    s32 unk0;
-    u8 pad4[14];
-    u16 unk12;
-    u8 pad14[4];
-    s32 unk18;
-} B28_818B77D4_Arg0818B77D4;
-typedef struct B28_818B7264_S_80024A64_0 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s16 unk_0C;
-    s16 unk_0E;
-} B28_818B7264_S_80024A64_0;
 /* Scratchpad slots of draw_indexed_shaded_quad: draw_two_radial_effect_bands leaves the four 16.16
  * corner positions of a band segment in positions; their integer halves become the RotAverage4
  * vertices, whose screen XY words land in screen before they are copied into the POLY_GT4. */
@@ -105,35 +71,32 @@ typedef struct RadialBandQuadScratch {
     /* 0x70 */ SpriteScratchScreenPoint screen[4];
 } RadialBandQuadScratch;
 #define RADIAL_BAND_SCRATCH ((RadialBandQuadScratch *)0x1F800000)
-typedef struct B28_818B6AFC_FxOwner {
-    u8 pad_00[0x14];
-    u16 count;
-} B28_818B6AFC_FxOwner;
-typedef struct B28_818B6AFC_FxEffect {
-    B28_818B6AFC_FxOwner *owner;
+/* The spark carries its spell and target into both callbacks of the radial bands. */
+typedef struct RadialBandBody {
+    ReachableTileTravelBody *owner;
     u8 pad_04[0x2];
-    u16 frame;
+    s16 frame;
     u16 tick;
-    u8 pad_0A[0x2];
-    u16 scroll_u;
-    u16 scroll_v;
+    u16 duration;
+    s16 scroll_u;
+    s16 scroll_v;
     ActorRecord *target;
-} B28_818B6AFC_FxEffect;
+} RadialBandBody;
 typedef struct ColoredOffsetSpriteBody {
-    B28_818B6AFC_FxOwner *owner_context;
+    ReachableTileTravelBody *owner_context;
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
 void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
-void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);
-void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, struct SpriteFrameState *color_out);
+ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *source_state, s32 render_param, RadialBandBody *ignored_context);
+void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, struct SpriteFrameState *color_out);
 s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source);
-s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPosition *center, SpriteFrameState *draw_arg);
-void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, ObjectPosition *payload);
+s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *draw_arg);
+void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *payload);
 void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *gfx);
 s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
-void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity);
+void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *vec, SpriteFrameState *entity);
 s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *source);
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render);
 #include "engine/graphics/sprite_animation.h"

@@ -8,18 +8,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/travel.h"
 #include "dungeon/actor.h"
-#include "shared/dungeon_effect_state.h"
 
-/* Reads of advance_target_travel_effect's source local, which holds the source node's position and, later, a
- * pointer into the x step table read as one halfword. */
-typedef struct ovl_18ca83c_818AAE60_S_80024660_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_18ca83c_818AAE60_S_80024660_6;
 void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = advance_target_travel_effect;
 
 /* Adds a random actor value delta with an optional eighth bonus, clamps it, displays a popup, and
@@ -43,7 +32,8 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
 }
 
 /* Delays a rotating sprite, eases it to its destination, expands and fades it, then plays its final
-   animation. */void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+   animation. */
+void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 quarter_turn;
     s32 rot;
@@ -53,9 +43,9 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
     s32 scale;
     s32 brightness;
     u16 state;
-    B22_81893474_EffectState *owner;
+    TargetTravelStatusBody *owner;
     owner = effect->owner;
-    owner->field_14 = owner->field_14 + 1;
+    owner->active_children = owner->active_children + 1;
     effect->elapsed_ticks++;
     sprite->angle_z = (sprite->angle_z) + 0x10;
     rot = sprite->angle_z;
@@ -138,7 +128,7 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
 }
 
 /* Creates a small white sprite with a random rotation and a destination scattered around the given center. */
-void *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosition *start, ObjectPosition *center, s16 index)
+ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosition *start, ObjectPosition *center, s16 index)
 {
     s16 amplitude;
     s32 angle_x;
@@ -231,9 +221,8 @@ void *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosi
 /* Moves an effect toward an actor or terrain endpoint, creates 32 linked particles, and handles
    completion. */
 void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) {
-    ovl_18ca83c_818AAE60_Func818AAE60Scratch scratch;
-    s16 *target_dist_cursor;
-    s16 *path_dist_cursor;
+    ObjectPosition fallback;
+    GteOffset offset;
     ObjectPosition *destination;
     s32 state;
     s16 target_frames;
@@ -244,13 +233,15 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     s32 index;
     s32 axis_dist;
     s32 origin_coord;
-    void *tile_x;
     u16 source_z;
     SpriteFrameState *source_info;
     ObjectNodeHeader *source_record;
     ActorRecord *source;
     ActorRecord *target;
-    ovl_18ca83c_818AAE60_S_80024660_6 *source_pos;
+    /* Position and direction entries occupy this register at different times. */
+    void *binding;
+    ObjectPosition *source_pos;
+    s16 *step_x;
     u16 elapsed;
 
     elapsed = effect->phase_ticks;
@@ -266,21 +257,22 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     case 1:
         source_record = NODE_HEADER(source);
         source_info = source_record->sprite;
-        if (resolve_record_orientation_or_fallback(source_info->source, source_info, &scratch.offset.orientation, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset.orientation, 0) == 0) {
             if (!(source_record->sprite->flags & 0x8000)) {
                 effect->active_children = 0;
                 return;
             }
         }
-        source_pos = (ovl_18ca83c_818AAE60_S_80024660_6 *)source_record->position;
-        motion->x.w.i = (u16) source_pos->unk_02;
-        motion->y.w.i = (u16) source_pos->unk_06;
-        source_z = source_pos->unk_0A;
+        binding = source_record->position;
+        source_pos = binding;
+        motion->x.w.i = (u16) source_pos->x.w.i;
+        motion->y.w.i = (u16) source_pos->y.w.i;
+        source_z = source_pos->z.w.i;
         motion->z.w.i = source_z;
         if (!(source_record->sprite->flags & 0x8000)) {
-            motion->x.w.i = (u16) (motion->x.w.i + scratch.offset.distance[0]);
-            motion->y.w.i = (u16) (motion->y.w.i + scratch.offset.distance[1]);
-            motion->z.w.i = (u16) (motion->z.w.i + scratch.offset.distance[2]);
+            motion->x.w.i = (u16) (motion->x.w.i + offset.distance[0]);
+            motion->y.w.i = (u16) (motion->y.w.i + offset.distance[1]);
+            motion->z.w.i = (u16) (motion->z.w.i + offset.distance[2]);
         } else {
             motion->z.w.i = source_z - 0x40;
         }
@@ -297,25 +289,23 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             if (target_x_dist < 0) {
                 target_x_dist = 0 - target_x_dist;
             }
-            scratch.offset.distance[0] = (u16) target_x_dist;
+            offset.distance[0] = (u16) target_x_dist;
             axis_dist = destination->y.w.i;
             origin_coord = motion->y.w.i;
-            target_dist_cursor = (s16 *)((u8 *)&scratch + 2);
             axis_dist -= origin_coord;
             axis_dist = abs(axis_dist);
-            scratch.offset.distance[1] = (u16) axis_dist;
+            offset.distance[1] = (u16) axis_dist;
             origin_coord = motion->z.w.i;
             origin_coord += 0x20;
             axis_dist = destination->z.w.i - origin_coord;
             axis_dist = abs(axis_dist);
-            scratch.offset.distance[2] = (u16) axis_dist;
+            offset.distance[2] = (u16) axis_dist;
             effect->travel_ticks = target_x_dist;
             do {
-                if (target_dist_cursor[12] > effect->travel_ticks) {
-                    effect->travel_ticks = (s16) (u16) target_dist_cursor[12];
+                if ((s16)offset.distance[index] > effect->travel_ticks) {
+                    effect->travel_ticks = (s16)offset.distance[index];
                 }
                 index += 1;
-                target_dist_cursor += 1;
             } while (index < 3);
             target_dist_fixed = (u16)effect->travel_ticks << 0x10;
             target_frames = (target_dist_fixed >> 0x14) + (target_dist_fixed >> 0x15);
@@ -357,13 +347,14 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
                         (s16)(effect->direction << 9)) != 0) {
                     break;
                 }
-                source_pos = (ovl_18ca83c_818AAE60_S_80024660_6 *)&dir_step_x[(s16)effect->direction];
+                binding = &dir_step_x[(s16)effect->direction];
+                step_x = binding;
                 probe_z = (u16)source->ground_height;
                 probe_z -= 32;
                 probe_z = (u32)probe_z << 16;
                 probe_z >>= 16;
                 step_y = &dir_step_y[(s16)effect->direction];
-                floor_height = sample_terrain_surface_height(((grid_x + *(s16 *)source_pos) << 6) + 32 & 0xFFE0,
+                floor_height = sample_terrain_surface_height(((grid_x + *step_x) << 6) + 32 & 0xFFE0,
                     ((grid_y + *step_y) << 6) + 32 & 0xFFE0, probe_z);
                 if ((s16)floor_height >= 513 ||
                     (s16)(floor_height - source->ground_height) < -63) {
@@ -375,24 +366,22 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
                 saved_y = path_y;
                 last_x = path_x;
             }
-            destination = (s32 *)&scratch;
+            destination = &fallback;
             index = 1;
-            path_dist_cursor = (s16 *)((u8 *)&scratch + 2);
             dest_x = ((last_x << 16) >> 10) + ((dir_step_x[(s16)effect->direction] + 1) << 5);
             destination->x.w.i = dest_x;
             dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16)effect->direction] + 1) << 5);
             destination->y.w.i = dest_y;
             destination->z.w.i = motion->z.w.i + 32;
-            scratch.offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
-            scratch.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
-            scratch.offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
-            effect->travel_ticks = scratch.offset.distance[0];
+            offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
+            offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
+            offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
+            effect->travel_ticks = offset.distance[0];
             do {
-                if (path_dist_cursor[12] > effect->travel_ticks) {
-                    effect->travel_ticks = (s16) (u16) path_dist_cursor[12];
+                if ((s16)offset.distance[index] > effect->travel_ticks) {
+                    effect->travel_ticks = (s16)offset.distance[index];
                 }
                 index += 1;
-                path_dist_cursor += 1;
             } while (index < 3);
             path_dist_fixed = (u16)effect->travel_ticks << 0x10;
             path_frames = (path_dist_fixed >> 0x14) + (path_dist_fixed >> 0x15);
@@ -409,11 +398,9 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             effect->spell.phase = 5;
         }
         index = 0x1F;
-        tile_x = (u8 *)effect + 0x7C;
         do {
-            ((ovl_18ca83c_818AAE60_S_80024660_10 *)tile_x)->unk_18 = create_randomized_target_effect(effect, motion, destination, (s16)index);
+            effect->children[index] = create_randomized_target_effect(effect, motion, destination, (s16)index);
             index -= 1;
-            tile_x -= 4;
         } while (index >= 0);
         effect->phase_ticks = 0U;
         break;

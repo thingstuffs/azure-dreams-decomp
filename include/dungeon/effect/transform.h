@@ -14,48 +14,6 @@ struct SpriteFrameState;
 #define NULL 0
 #endif
 
-
-typedef struct Row_8189E934_Tail {
-    s16 pad0;
-    s16 tag;
-    s32 copy;
-    void *value;
-} Row_8189E934_Tail;
-
-
-
-/* Allocates an object, initializes its display data, and copies the input state. */
-/* Body of the sprite create_randomized_transform_effect makes: the stage of its brightening growth, the updates
- * counted in that stage and the stage length, and the owner whose update count it advances. */
-typedef struct TransformGrowthSpriteBody {
-    s16 stage;
-    s16 stage_ticks;
-    s16 stage_length;
-    u8 pad_06[0x2];
-    void *owner;
-} TransformGrowthSpriteBody;
-
-typedef struct Row_8189EA64_S_80024264_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_8189EA64_S_80024264_1;   /* owner in func_80024264 */
-
-/* Advances the timed state sequence and updates the record channels and packed values. */
-
-
-
-
-
-
-/* Creates an object with a random sprite variant and copies its transform. */
-extern u8 D_80024020[];
-extern u8 transform_effect_sprite_source[];
-extern s32 D_80024264;
-extern s32 transform_effect_tag;
-extern SpriteSourceEntry ice_wall_sprite_source[];
-ObjectNodeHeader *allocate_display_object_and_copy_state(void *stored_value, ObjectPosition *input, s16 stored_tag);
-void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, s32 unused,struct SpriteFrameState *record);
-ObjectNodeHeader *create_randomized_transform_effect(void *owner_id, ObjectPosition *transform);
 /* The callback body installed by create_actor_spell_effect for resource 24.
  * ObjectNodeHeader precedes it; position and sprite remain separate records. */
 typedef s16 TransformHalf;
@@ -75,5 +33,31 @@ typedef struct TransformSpellState {
     ObjectNodeHeader *visual;
 } TransformSpellState;
 
+/* Three arcing sprites copy the spell motion and report each update to their owner. */
+typedef struct TransformArcSpriteBody {
+    s16 elapsed;
+    s16 duration;
+    s32 base_z;
+    TransformSpellState *owner;
+} TransformArcSpriteBody;
+
+/* Body of the sprite create_randomized_transform_effect makes: the stage of its brightening growth, the updates
+ * counted in that stage and the stage length, and the owner whose update count it advances. */
+typedef struct TransformGrowthSpriteBody {
+    s16 stage;
+    s16 stage_ticks;
+    s16 stage_length;
+    u8 pad_06[0x2];
+    TransformSpellState *owner;
+} TransformGrowthSpriteBody;
+
+extern u8 D_80024020[];
+extern u8 transform_effect_sprite_source[];
+extern s32 D_80024264;
+extern s32 transform_effect_tag;
+extern SpriteSourceEntry ice_wall_sprite_source[];
+ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *input, s16 duration);
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused, struct SpriteFrameState *record);
+ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform);
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, struct SpriteFrameState *sprite);
 #endif

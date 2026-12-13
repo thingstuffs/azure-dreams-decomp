@@ -37,6 +37,18 @@ typedef struct ClampEntryAndCreateEffectNodeBody {
 } ClampEntryAndCreateEffectNodeBody;
 void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event);
 
+/* The trap callback moves a five by five patch between these two height grids. */
+typedef struct dungeon_long_lived_trap_effect {
+    s16 x;
+    s16 y;
+    s16 initial[5][5];
+    s16 target[5][5];
+    s16 timer;
+    s16 state;
+    s16 delay;
+    s16 flag;
+} LongLivedTrapBody;
+
 /* Fade callback body allocated by create_grid_effect_object (flags 2).
  * The cleared phase starts brightening; the constructor seeds four steps. */
 typedef struct TrapFadeWork {

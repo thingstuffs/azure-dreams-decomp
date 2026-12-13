@@ -25,25 +25,6 @@ typedef struct {
     s32 z;
 } Vec3i;
 
-/* Callback work after the object header. Angles retain both access signs;
- * target coordinates are reached over steps updates before the final fade. */
-typedef struct FollowingColorEffect {
-    u8 pad_00[8];
-    ObjectNodeHeader *node;
-    u16 angle_x, angle_y, angle_z;
-    u8 pad_12[2];
-    s16 target_x, target_y, target_z;
-    u8 pad_1A[0x12];
-    u16 phase;
-    s16 chase_phase;
-    s16 steps;
-    u8 pad_32[2];
-    u16 frame;
-    u8 pad_36[2];
-    s16 brightness_bias;
-    s16 speed;
-} FollowingColorEffect;
-
 extern void draw_ball_effect_points(void *, s16, Vec3i *); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern void compute_direction_angles_between_points(s16 from_x, s16 from_y, s16 from_z, s16 to_x, s16 to_y, s16 to_z, s16 *angles);
 extern s32 create_random_spin_effect(s16, s16, s16, s16);
@@ -53,7 +34,7 @@ extern s32 create_random_spin_effect(s16, s16, s16, s16);
 
 /* Per-frame update for a following color effect: blend its position and shade toward a target node or a palette color, then fade it out over its lifetime. */
 void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *tint) {
-    Vec3s effect;
+    SVECTOR offset;
     Vec3i delta;
     Vec3s color;
     s32 diff;
@@ -86,25 +67,25 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->target_x,
                     state->target_y,
                     state->target_z,
-                    &color);
+                    &color.x);
 
                 {
                     u16 value;
-                    raw = state->angle_x;
+                    raw = state->angles[0];
                     value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angle_x = value;
+                    state->angles[0] = value;
                 }
                 {
                     u16 value;
-                    raw = state->angle_y;
+                    raw = state->angles[1];
                     value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angle_y = value;
+                    state->angles[1] = value;
                 }
                 {
                     u16 value;
-                    raw = state->angle_z;
+                    raw = state->angles[2];
                     value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                    state->angle_z = value;
+                    state->angles[2] = value;
                 }
                 {
                     u16 value;
@@ -130,13 +111,13 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     s32 isClose;
 
                     diff = color.x;
-                    currentValue = (s16)state->angle_x;
+                    currentValue = (s16)state->angles[0];
                     diff = diff - currentValue;
                     diff = abs(diff);
                     isClose = diff < 0x801;
                     currentValue = (u16)color.x;
                     if (!isClose) {
-                        color.x = (state->angle_x & 0xF000) | (currentValue & 0xFFF);
+                        color.x = (state->angles[0] & 0xF000) | (currentValue & 0xFFF);
                     }
                 }
 
@@ -145,27 +126,27 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     s32 isClose;
 
                     diff = color.y;
-                    currentValue = (s16)state->angle_y;
+                    currentValue = (s16)state->angles[1];
                     diff = diff - currentValue;
                     diff = abs(diff);
                     isClose = diff < 0x801;
                     currentValue = (u16)color.y;
                     if (!isClose) {
-                        color.y = (state->angle_y & 0xF000) | (currentValue & 0xFFF);
+                        color.y = (state->angles[1] & 0xF000) | (currentValue & 0xFFF);
                     }
                 }
 
                 {
                     s32 isClose;
 
-                    diff = color.z - (s16)state->angle_z;
+                    diff = color.z - (s16)state->angles[2];
                     diff = abs(diff);
                     isClose = diff < 0x801;
                     {
                         s32 rawValue;
                         s32 newValue;
 
-                        rawValue = state->angle_z;
+                        rawValue = (u16)state->angles[2];
                         if (!isClose) {
                             newValue = rawValue & 0xF000;
                             newValue |= ((u16)color.z & 0xFFF);
@@ -174,11 +155,11 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     }
                 }
 
-                state->angle_x += (color.x - (s16)state->angle_x) >> 2;
-                state->angle_y += (color.y - (s16)state->angle_y) >> 2;
-                state->angle_z += (color.z - (s16)state->angle_z) >> 2;
+                state->angles[0] += (color.x - (s16)state->angles[0]) >> 2;
+                state->angles[1] += (color.y - (s16)state->angles[1]) >> 2;
+                state->angles[2] += (color.z - (s16)state->angles[2]) >> 2;
 
-                draw_ball_effect_points(&state->angle_x, state->speed, &delta);
+                draw_ball_effect_points(&state->angles[0], state->speed, &delta);
                 pos->x.v += delta.x;
                 pos->y.v += delta.y;
                 pos->z.v += delta.z;
@@ -195,14 +176,14 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                         ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7;
                     resolve_record_orientation_or_fallback(
                         actor_direction_sprites[direction],
-                        ((u8 *)(&reference_tile_object)),
-                        &effect,
+                        &reference_tile_object,
+                        &offset,
                         0);
-                    color.x += effect.x;
+                    color.x += offset.vx;
                     state->target_x = color.x;
-                    color.y += effect.y;
+                    color.y += offset.vy;
                     state->target_y = color.y;
-                    color.z += effect.z;
+                    color.z += offset.vz;
                     state->target_z = color.z;
                     state->chase_phase = 1;
                     state->steps = 8;

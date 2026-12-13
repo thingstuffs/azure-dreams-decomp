@@ -1109,8 +1109,8 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
 /* Copies a 7-by-7 tile region from the source grid into the dungeon map around the current coordinates. */
 void restore_saved_map_tile_region(void)
 {
-    s8 *dungeon_state;
-    DungeonMap *map;
+    GameWork *work;
+    MapGrid *map;
     s16 row;
     s16 first_column;
     s32 rows_copied;
@@ -1121,8 +1121,8 @@ void restore_saved_map_tile_region(void)
     u8 center_row;
     u8 center_column;
 
-    dungeon_state = ((u8 *)(&g_game_work));
-    map = (DungeonMap *)(dungeon_state + 0x1DC);
+    work = &g_game_work;
+    map = &work->map;
     rows_copied = 0;
     source_row = bright_effect_height_samples;
     center_row = bright_effect_center_row[0];
@@ -1140,7 +1140,7 @@ void restore_saved_map_tile_region(void)
         do {
             tile_value = *source_tile++;
             columns_copied++;
-            map->tiles[(column + (row_index << map->row_shift)) * 3 + 1] = tile_value;
+            ((TerrainMapCell *)map->cells)[column + (row_index << map->shiftX)].height_offset = tile_value;
             column++;
             if (columns_copied >= 7) {
                 break;
@@ -1472,22 +1472,22 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
     u16 vertex_z;
     TerrainTileQuadBody *quad_body = quad;
 
-    scratch->vertices[0].vx = quad_body->unk_10 - motion->x.w.i;
-    scratch->vertices[1].vx = quad_body->unk_18 - motion->x.w.i;
-    scratch->vertices[2].vx = quad_body->unk_20 - motion->x.w.i;
-    scratch->vertices[3].vx = quad_body->unk_28 - motion->x.w.i;
-    scratch->vertices[0].vy = quad_body->unk_12 - motion->y.w.i;
-    scratch->vertices[1].vy = quad_body->unk_1A - motion->y.w.i;
-    scratch->vertices[2].vy = quad_body->unk_22 - motion->y.w.i;
-    scratch->vertices[3].vy = quad_body->unk_2A - motion->y.w.i;
-    scratch->vertices[0].vz = quad_body->unk_14 - motion->z.w.i;
-    scratch->vertices[1].vz = quad_body->unk_1C - motion->z.w.i;
+    scratch->vertices[0].vx = quad_body->vertices[0].vx - motion->x.w.i;
+    scratch->vertices[1].vx = quad_body->vertices[1].vx - motion->x.w.i;
+    scratch->vertices[2].vx = quad_body->vertices[2].vx - motion->x.w.i;
+    scratch->vertices[3].vx = quad_body->vertices[3].vx - motion->x.w.i;
+    scratch->vertices[0].vy = quad_body->vertices[0].vy - motion->y.w.i;
+    scratch->vertices[1].vy = quad_body->vertices[1].vy - motion->y.w.i;
+    scratch->vertices[2].vy = quad_body->vertices[2].vy - motion->y.w.i;
+    scratch->vertices[3].vy = quad_body->vertices[3].vy - motion->y.w.i;
+    scratch->vertices[0].vz = quad_body->vertices[0].vz - motion->z.w.i;
+    scratch->vertices[1].vz = quad_body->vertices[1].vz - motion->z.w.i;
     update_count = terrain_effect_update_count;
-    vertex_z = quad_body->unk_24;
+    vertex_z = quad_body->vertices[2].vz;
     center_z = motion->z.w.i;
     terrain_effect_update_count = (u16)(update_count + 1);
     scratch->vertices[2].vz = vertex_z - center_z;
-    scratch->vertices[3].vz = quad_body->unk_2C - motion->z.w.i;
+    scratch->vertices[3].vz = quad_body->vertices[3].vz - motion->z.w.i;
     PushMatrix(center_z);
     rotation[0] = effect->angle_x;
     rotation[1] = effect->angle_y;
@@ -1509,50 +1509,50 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
     motion->x.v = (s32)(motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32)(motion->y.v + motion->velocity_y.v);
     motion->z.v = (s32)(motion->z.v + motion->velocity_z.v);
-    quad_body->unk_10 = (u16)(scratch->rotated[0].vx + motion->x.w.i);
-    quad_body->unk_18 = (u16)(scratch->rotated[1].vx + motion->x.w.i);
-    quad_body->unk_20 = (u16)(scratch->rotated[2].vx + motion->x.w.i);
-    quad_body->unk_28 = (u16)(scratch->rotated[3].vx + motion->x.w.i);
-    quad_body->unk_12 = (u16)(scratch->rotated[0].vy + motion->y.w.i);
-    quad_body->unk_1A = (u16)(scratch->rotated[1].vy + motion->y.w.i);
-    quad_body->unk_22 = (u16)(scratch->rotated[2].vy + motion->y.w.i);
-    quad_body->unk_2A = (u16)(scratch->rotated[3].vy + motion->y.w.i);
-    quad_body->unk_14 = (u16)(scratch->rotated[0].vz + motion->z.w.i);
-    quad_body->unk_1C = (u16)(scratch->rotated[1].vz + motion->z.w.i);
-    quad_body->unk_24 = (u16)(scratch->rotated[2].vz + motion->z.w.i);
-    quad_body->unk_2C = (u16)(scratch->rotated[3].vz + motion->z.w.i);
-    if (quad_body->unk_48 == 0) {
+    quad_body->vertices[0].vx = (u16)(scratch->rotated[0].vx + motion->x.w.i);
+    quad_body->vertices[1].vx = (u16)(scratch->rotated[1].vx + motion->x.w.i);
+    quad_body->vertices[2].vx = (u16)(scratch->rotated[2].vx + motion->x.w.i);
+    quad_body->vertices[3].vx = (u16)(scratch->rotated[3].vx + motion->x.w.i);
+    quad_body->vertices[0].vy = (u16)(scratch->rotated[0].vy + motion->y.w.i);
+    quad_body->vertices[1].vy = (u16)(scratch->rotated[1].vy + motion->y.w.i);
+    quad_body->vertices[2].vy = (u16)(scratch->rotated[2].vy + motion->y.w.i);
+    quad_body->vertices[3].vy = (u16)(scratch->rotated[3].vy + motion->y.w.i);
+    quad_body->vertices[0].vz = (u16)(scratch->rotated[0].vz + motion->z.w.i);
+    quad_body->vertices[1].vz = (u16)(scratch->rotated[1].vz + motion->z.w.i);
+    quad_body->vertices[2].vz = (u16)(scratch->rotated[2].vz + motion->z.w.i);
+    quad_body->vertices[3].vz = (u16)(scratch->rotated[3].vz + motion->z.w.i);
+    if (quad_body->fade_phase == 0) {
         fade_in_red = effect->color.c.r;
-        effect->color.c.r = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->unk_4C));
+        effect->color.c.r = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->ticks_left));
         fade_in_green = effect->color.c.g;
-        remaining_count = quad_body->unk_4C;
+        remaining_count = quad_body->ticks_left;
         fade_in_blue = effect->color.c.b;
         effect->color.c.g = (u8)(fade_in_green + ((s32)(0xC0 - fade_in_green) / remaining_count));
-        blue_step = (s32)(0xC0 - fade_in_blue) / (s16)quad_body->unk_4C;
+        blue_step = (s32)(0xC0 - fade_in_blue) / (s16)quad_body->ticks_left;
         effect->color.c.b = (u8)(fade_in_blue + blue_step);
-        fade_in_ticks = (u16)quad_body->unk_4C - 1;
-        quad_body->unk_4C = fade_in_ticks;
+        fade_in_ticks = (u16)quad_body->ticks_left - 1;
+        quad_body->ticks_left = fade_in_ticks;
         if ((fade_in_ticks << 0x10) <= 0) {
             motion->velocity_x.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
             motion->velocity_y.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
             motion->velocity_z.v = (s32)(((rand() & 0x3F) - 0x20) << 0x10);
             effect->angle_x = (u16)((rand() & 0x3FF) - 0x200);
             effect->angle_y = (u16)((rand() & 0x3FF) - 0x200);
-            quad_body->unk_4C = 0x10;
-            quad_body->unk_48 = quad_body->unk_48 + 1;
+            quad_body->ticks_left = 0x10;
+            quad_body->fade_phase = quad_body->fade_phase + 1;
             return;
         }
     } else {
         fade_out_red = effect->color.c.r;
-        effect->color.c.r = (u8)(fade_out_red - ((s32)fade_out_red / (s16)quad_body->unk_4C));
+        effect->color.c.r = (u8)(fade_out_red - ((s32)fade_out_red / (s16)quad_body->ticks_left));
         fade_out_green = effect->color.c.g;
-        effect->color.c.g = (u8)(fade_out_green - ((s32)fade_out_green / (s16)quad_body->unk_4C));
+        effect->color.c.g = (u8)(fade_out_green - ((s32)fade_out_green / (s16)quad_body->ticks_left));
         fade_out_blue = effect->color.c.b;
-        effect->color.c.b = (u8)(fade_out_blue - ((s32)fade_out_blue / (s16)quad_body->unk_4C));
-        fade_out_ticks = (u16)quad_body->unk_4C - 1;
-        quad_body->unk_4C = fade_out_ticks;
+        effect->color.c.b = (u8)(fade_out_blue - ((s32)fade_out_blue / (s16)quad_body->ticks_left));
+        fade_out_ticks = (u16)quad_body->ticks_left - 1;
+        quad_body->ticks_left = fade_out_ticks;
         if ((fade_out_ticks << 0x10) <= 0) {
-            remaining_count = *(s16 *)((u16 *)&brightening_effect_update_count);
+            remaining_count = (s16)brightening_effect_update_count.value;
             if (remaining_count != 0) {
                 effect_count = brightening_effect_update_count.value - 1;
                 brightening_effect_update_count.value = effect_count;
@@ -1637,6 +1637,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
     s16 bottom_y;
     s32 row;
     s32 bottom_heights_addr;
+    s16 *bottom_heights;
     s32 y_offset;
     s32 column;
     s32 x_offset;
@@ -1650,19 +1651,19 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
     s16 saved_row;
     s8 *height_row;
     ObjectPosition *output;
-    TempOutput *quad;
+    TerrainTileQuadBody *quad;
     s16 *top_heights;
     s16 *top_row;
-    TempChild *height_or_child;
-    TempObj *object;
+    SpriteFrameState *sprite;
+    ObjectNodeHeader *object;
 
-    object = (TempObj *)allocate_flagged_object_node(0x202);
+    object = allocate_flagged_object_node(0x202);
     saved_row = tile_y;
     if (object != NULL) {
         s32 local_x_or_height;
         s32 local_height;
         s32 local_y;
-        object->field10 = update_rotating_fading_tile_quad;
+        object->update_callback = update_rotating_fading_tile_quad;
         register_node(object, project_and_queue_semitransparent_quad);
         column = (s16) tile_x;
         x_offset = (column - 3);
@@ -1679,18 +1680,19 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         height_row += 0x10;
         height_row = (s8 *)(tile_y + (unsigned long)height_row);
         bottom_heights_addr += (s32)height_row;
+        bottom_heights = (s16 *)bottom_heights_addr;
         y_offset = (row - 3) << 6;
-        output = object->field8;
+        output = object->position;
         local_x_or_height = origin->x.w.i;
         local_y = origin->y.w.i;
         local_height = top_heights[0];
         height_tr = (u16)top_heights[1];
         height_tr = (u32)height_tr << 16;
         height_tr >>= 16;
-        height_bl = (u16) ((s16 *)bottom_heights_addr)[0];
+        height_bl = (u16)bottom_heights[0];
         height_bl = (u32)height_bl << 16;
         height_bl >>= 16;
-        height_br = (u16)((s16 *)bottom_heights_addr)[1];
+        height_br = (u16)bottom_heights[1];
         height_br = (u32)height_br << 16;
         height_br >>= 16;
         origin_height = origin->z.w.i;
@@ -1711,50 +1713,51 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         output->x.w.i = local_x_or_height;
         output = (s16 *)output + 3;
         output->x.w.frac = local_y;
-        height_or_child = object->fieldC;
-        quad = (void *)&object->field20;
-        height_or_child->field1E = 0x800;
-        height_or_child->field1C = 0x800;
-        height_or_child->field14 = 0xC;
+        sprite = object->sprite;
+        quad = NODE_BODY(object);
+        sprite->scale_y = 0x800;
+        sprite->scale_x = 0x800;
+        sprite->flags = 0xC;
         left_x = (origin->x.w.i + x_offset) - 0x20;
-        quad->field20 = left_x;
-        quad->field10 = left_x;
+        quad->vertices[2].vx = left_x;
+        quad->vertices[0].vx = left_x;
         right_x = (origin->x.w.i + ((column - 2) << 6)) - 0x20;
-        quad->field28 = right_x;
-        quad->field18 = right_x;
+        quad->vertices[3].vx = right_x;
+        quad->vertices[1].vx = right_x;
         top_y = (origin->y.w.i + y_offset) - 0x20;
-        quad->field1A = top_y;
-        quad->field12 = top_y;
+        quad->vertices[1].vy = top_y;
+        quad->vertices[0].vy = top_y;
         row -= 2;
         row <<= 2;
         row <<= 2;
         row <<= 2;
         bottom_y = (origin->y.w.i + row) - 0x20;
-        quad->field2A = bottom_y;
-        quad->field22 = bottom_y;
-        quad->field14 = (s16) (origin->z.w.i + (u16) top_heights[0]);
-        quad->field1C = (s16) (origin->z.w.i + (u16) top_heights[1]);
+        quad->vertices[3].vy = bottom_y;
+        quad->vertices[2].vy = bottom_y;
+        quad->vertices[0].vz = (s16) (origin->z.w.i + (u16) top_heights[0]);
+        quad->vertices[1].vz = (s16) (origin->z.w.i + (u16) top_heights[1]);
         tile_y -= 0x80;
-        quad->field24 = (s16) (origin->z.w.i + (u16) ((s16 *)bottom_heights_addr)[0]);
+        quad->vertices[2].vz = (s16) (origin->z.w.i + (u16)bottom_heights[0]);
         height = (u16)origin->z.w.i;
-        x_or_height = (u16) ((s16 *)bottom_heights_addr)[1];
+        x_or_height = (u16)bottom_heights[1];
         height += x_or_height;
-        quad->field2C = height;
+        quad->vertices[3].vz = height;
         y_or_color = 0xF8F82CC0;
         height = 0x13D;
-        object->field20 = y_or_color;
-        quad->field4 = height;
+        /* The flags, code and both texture offsets are copied as one word. */
+        *(u32 *)&quad->part = y_or_color;
+        quad->part.tpage = height;
         height = column * 0x10;
-        quad->field8 = (s8) height;
+        quad->part.data.texture.u0 = (s8) height;
         height = 6;
-        quad->field9 = (s8) tile_y;
+        quad->part.data.texture.v0 = (s8) tile_y;
         if (column == height) {
             height = 0xF;
         } else {
             height = 0x10;
         }
         height_bl = (s8)height;
-        quad->fieldA = height_bl;
+        quad->part.data.texture.width = height_bl;
         height = saved_row;
         x_or_height = 6;
         if (height == x_or_height) {
@@ -1765,9 +1768,9 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         height_tr = height;
         height_tr = (u32)height_tr << 24;
         height_tr >>= 24;
-        quad->fieldB = height_tr;
-        height_or_child->field8 = quad;
-        quad->field4C = 8;
+        quad->part.data.texture.height = height_tr;
+        sprite->source = &quad->part;
+        quad->ticks_left = 8;
         brightening_effect_update_count.value = (s16) ((*(u16 *)((s16 *)&brightening_effect_update_count)) + 1);
     }
 }

@@ -4,29 +4,30 @@
 /* Return whether the 64-entry table lacks the byte pair 1, 0x12. */
 s32 ground_items_lack_special_pair(void) {
     s32 entry_index;
-    s32 key_low;
-    s32 key_high;
-    u8 *table_or_result;
-    u8 *entry;
+    s32 subtype;
+    s32 kind;
+    s32 result;
+    DungeonItemEntry *table;
+    DungeonItemEntry *entry;
 
     entry_index = 0x3F;
-    key_high = 0x12;
-    key_low = 1;
-    table_or_result = (u8 *)((s32 *)dungeon_ground_items);
-    entry = table_or_result + 0xFC;
+    kind = 0x12;
+    subtype = 1;
+    table = dungeon_ground_items;
+    entry = table + entry_index;
     for (;;) {
-        if ((entry[1] != key_high) || (entry[0] != key_low)) {
+        if ((entry->kind != kind) || (entry->subtype != subtype)) {
             entry_index -= 1;
-            entry -= 4;
             if (entry_index < 0) {
-                table_or_result = (u8 *)1;
+                result = 1;
             } else {
+                entry--;
                 continue;
             }
         } else {
-            table_or_result = 0;
+            result = 0;
         }
         break;
     }
-    return (s32)table_or_result;
+    return result;
 }

@@ -8,14 +8,15 @@
 typedef struct ActorLinkedParticleEffectBody {
     ActorRecord *owner;
     u8 pad_04[6];
-    s16 unk_0A;
-    u16 unk_0C;
-    u16 unk_0E;
-    s8 unk_10;
-    u8 unk_11;
+    s16 phase;
+    u16 facing;
+    u16 rotation_tick;
+    u8 stop_recycling;
+    u8 drawn_count;
     u8 particle_values[0x40];
 } ActorLinkedParticleEffectBody;
 
+s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, ObjectPosition *position);
 void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object);
 
 #endif

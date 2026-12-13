@@ -218,10 +218,12 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
 void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *render)
 {
     register ActorRecord *actor;
-    register Row_8191CD78_S_func_80024578_5 *work_base;
+    enum { DELTA_OFFSET = sizeof(ObjectPosition) / sizeof(s16) };
+    ObjectNodeHeader *actor_node;
+    ObjectPosition *destination;
     SpriteFrameState *motion_data;
     SpriteFrameState *map_data;
-    Row_8191CD78_S_func_80024578_7 *origin_pos;
+    ObjectPosition *origin_pos;
     void *target;
     s32 state;
     u16 frame;
@@ -255,22 +257,22 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->direction = (u16)((actor->facing >> 9) & 7);
         render->color.word = 0x808080;
     case 1:
-        work_base = (Row_8191CD78_S_func_80024578_5 *)((u8 *)actor - 0x20);
-        motion_data = work_base->unk_0C;
+        actor_node = NODE_HEADER(actor);
+        motion_data = actor_node->sprite;
         if (resolve_record_orientation_or_fallback(motion_data->source, motion_data, scratch.movement_delta, 0) == 0) {
-            if ((work_base->unk_0C->flags & 0x8000) == 0) {
+            if ((actor_node->sprite->flags & 0x8000) == 0) {
                 break;
             }
         }
-        origin_pos = work_base->unk_08.ptr;
-        position->x.w.i = origin_pos->x;
-        position->y.w.i = origin_pos->y;
-        copied_z = origin_pos->z;
+        origin_pos = actor_node->position;
+        position->x.w.i = origin_pos->x.w.i;
+        position->y.w.i = origin_pos->y.w.i;
+        copied_z = origin_pos->z.w.i;
         position->z.w.i = copied_z;
         {
             u16 next_z;
 
-            if ((work_base->unk_0C->flags & 0x8000) == 0) {
+            if ((actor_node->sprite->flags & 0x8000) == 0) {
                 position->x.w.i = position->x.w.i + scratch.movement_delta[0];
                 position->y.w.i = position->y.w.i + scratch.movement_delta[1];
                 {
@@ -293,20 +295,20 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         target = actor->target;
         index = 1;
         if (target != 0) {
-            work_base = (Row_8191CD78_S_func_80024578_5 *)NODE_HEADER(actor->target)->position;
-            effect->target_position = (ObjectPosition *)work_base;
+            destination = NODE_HEADER(actor->target)->position;
+            effect->target_position = destination;
             effect->target = actor->target;
             effect->target_sprite =
                 NODE_HEADER(actor->target)->sprite;
             effect->target_ground_height = effect->target->ground_height;
             effect->saved_facing = effect->target->facing;
 
-            abs_delta_x = abs(((s16)work_base->unk_00.parts_02.unk_02) - (position->x.w.i));
+            abs_delta_x = abs(destination->x.w.i - position->x.w.i);
             scratch.movement_delta[0] = (s16)abs_delta_x;
             {
                 s32 distance_y;
                 s32 position_y;
-                distance_y = (s16)work_base->unk_04.parts_06.unk_06;
+                distance_y = destination->y.w.i;
                 position_y = position->y.w.i;
                 distance_y -= position_y;
                 distance_y = abs(distance_y);
@@ -318,7 +320,8 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                 position_z = position->z.w.i;
                 distance_z = actor->target->ground_height;
 
-                delta_cursor = (s16 *)(scratch.prefix + 2);
+                /* The scan loads Y and Z with a full position record as the displacement. */
+                delta_cursor = (s16 *)&scratch + 1;
                 distance_z -= position_z;
                 distance_z = abs(distance_z);
                 scratch.movement_delta[2] = (s16)distance_z;
@@ -326,13 +329,11 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             effect->unk_12 = scratch.movement_delta[0];
             index = 1;
             do {
-                {
-                    if (((Row_8191CD78_S_func_80024578_9 *)(delta_cursor))->unk_18 > effect->unk_12) {
-                        effect->unk_12 = (u16)((Row_8191CD78_S_func_80024578_9 *)(delta_cursor))->unk_18;
-                    }
-                    index++;
-                    delta_cursor++;
+                if (delta_cursor[DELTA_OFFSET] > effect->unk_12) {
+                    effect->unk_12 = (u16)delta_cursor[DELTA_OFFSET];
                 }
+                index++;
+                delta_cursor++;
             } while (index < 3);
             travel_frames = (s16)(((u16)effect->unk_12 << 16) >> 20);
             effect->unk_12 = travel_frames;
@@ -340,16 +341,16 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                 effect->unk_12 = 1;
             }
             position->velocity_x.v =
-                (work_base->unk_00.s32 - position->x.v) / effect->unk_12;
+                (destination->x.v - position->x.v) / effect->unk_12;
             position->velocity_y.v =
-                (work_base->unk_04.s32 - position->y.v) / effect->unk_12;
+                (destination->y.v - position->y.v) / effect->unk_12;
             position->velocity_z.v =
                 (((s32)actor->target->ground_height << 16) -
                  position->z.v) / effect->unk_12;
             effect->spell.phase++;
         } else {
             index = 0;
-            map_data = work_base->unk_0C;
+            map_data = actor_node->sprite;
             page_base = 0x80070000;
             {
                 u16 tile_x;
@@ -397,7 +398,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                     break;
                 } while (index < 8);
 
-                work_base = (Row_8191CD78_S_func_80024578_5 *)scratch.prefix;
+                destination = &scratch.destination;
                 x_base = (last_tile_x << 16) >> 10;
                 floor_x = (x_base + 0x20);
                 floor_x &= 0xFFE0;
@@ -408,22 +409,22 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                 y_base >>= 10;
                 floor_y = y_base + 0x20;
                 x_adjust = dir_step_x[(s16)effect->direction];
-                work_base->unk_00.parts_02.unk_02 = (u16)(x_base + ((x_adjust + 1) << 5));
+                destination->x.w.i = (u16)(x_base + ((x_adjust + 1) << 5));
                 y_adjust = dir_step_y[(s16)effect->direction];
                 floor_y &= 0xFFE0;
-                work_base->unk_04.parts_06.unk_06 = (u16)(y_base + ((y_adjust + 1) << 5));
+                destination->y.w.i = (u16)(y_base + ((y_adjust + 1) << 5));
                 final_floor = sample_terrain_surface_height(floor_x, floor_y, floor_limit);
                 index = 1;
                 {
                     s32 widened_y;
                     s32 position_y;
-                    s16 *delta_scan = (s16 *)(scratch.prefix + 2);
+                    s16 *delta_scan = (s16 *)&scratch + 1;
 
-                    work_base->unk_08.parts_0A.unk_0A = final_floor;
+                    destination->z.w.i = final_floor;
                     expanded_floor = (s32)final_floor << 16;
-                    abs_delta_x_2 = abs((s16)work_base->unk_00.parts_02.unk_02 - position->x.w.i);
+                    abs_delta_x_2 = abs(destination->x.w.i - position->x.w.i);
                     scratch.movement_delta[0] = (s16)abs_delta_x_2;
-                    widened_y = work_base->unk_04.parts_06.unk_06;
+                    widened_y = (u16)destination->y.w.i;
                     position_y = position->y.w.i;
                     widened_y <<= 16;
                     widened_y >>= 16;
@@ -435,8 +436,8 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                     scratch.movement_delta[2] = (s16)(abs(expanded_floor));
                     effect->unk_12 = scratch.movement_delta[0];
                     do {
-                        if (((Row_8191CD78_S_func_80024578_9 *)(delta_scan))->unk_18 > effect->unk_12) {
-                            effect->unk_12 = ((Row_8191CD78_S_func_80024578_9 *)(delta_scan))->unk_18;
+                        if (delta_scan[DELTA_OFFSET] > effect->unk_12) {
+                            effect->unk_12 = delta_scan[DELTA_OFFSET];
                         }
                         index++;
                         delta_scan++;
@@ -449,11 +450,11 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
                 effect->unk_12 = 1;
             }
             position->velocity_x.v =
-                (work_base->unk_00.s32 - position->x.v) / effect->unk_12;
+                (destination->x.v - position->x.v) / effect->unk_12;
             position->velocity_y.v =
-                (work_base->unk_04.s32 - position->y.v) / effect->unk_12;
+                (destination->y.v - position->y.v) / effect->unk_12;
             position->velocity_z.v =
-                (work_base->unk_08.s32 - position->z.v) / effect->unk_12;
+                (destination->z.v - position->z.v) / effect->unk_12;
 
             effect->spell.phase = 11;
         }

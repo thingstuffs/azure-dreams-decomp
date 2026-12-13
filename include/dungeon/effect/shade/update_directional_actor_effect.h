@@ -76,29 +76,12 @@ typedef struct EffectWithEndpointsBody {
     s32 step_y;
     s32 step_z;
     MATRIX transform;
-    u8 pad_6C[0x8];
+    SVECTOR direction;
     s16 ticks;
     s16 phase;
     s16 angle;
 } EffectWithEndpointsBody;
 
-/* Advance object motion and animation, setting completion flags after nine ticks. */
-typedef s32 UnalignedS32 __attribute__((aligned(1)));
-
-typedef struct {
-    UnalignedS32 word;
-} Row_8194D1E4_Packed4;
-
-typedef struct {
-    s32 words[4];
-} Row_8194D1E4_FourWords __attribute__((aligned(4)));
-
-typedef struct {
-    Row_8194D1E4_Packed4 part[2];
-} Row_8194D1E4_Packed8;
-
-
-/* Allocate an object and initialize its endpoints, one-eighth movement steps, and parameters. */
 /* Spell state for three directed effects, target tint, and the delayed attack. */
 typedef struct ThreeWayTargetSpellBody {
     SpellEffectHeader spell;
@@ -136,8 +119,8 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *object);
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
-    Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params);
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
+    s16 setting, MATRIX transform, SVECTOR direction);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
 #endif

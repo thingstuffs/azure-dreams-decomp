@@ -32,7 +32,7 @@ typedef union DirectionalChildWork {
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
-void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPosition *motion, void *context_arg) {
+void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
     ObjectNodeHeader *actor_header;
@@ -148,7 +148,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 } else {
                     render_data = NODE_HEADER(target)->sprite;
                     if ((render_data->flags & 0x8000) != 0) {
-                        if ((((SpriteFrameState *)context_arg)->flags & 0x8000) != 0) {
+                        if ((sprite->flags & 0x8000) != 0) {
                             effect->spell.phase = 240;
                             return;
                         }

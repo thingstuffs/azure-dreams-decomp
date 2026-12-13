@@ -6,7 +6,7 @@
 s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
     GridSurfaceWorkspace frame;
     DirectionalGridEffectBody *object;
-    u8 *source_points;
+    SVECTOR *source_points;
     u8 *grid_row;
     s32 ring_x;
     GpuContext **render_context;
@@ -18,11 +18,12 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
     s32 ring;
     s32 side;
     s32 span_base;
-    u8 *ring_params;
+    enum { RING_BIAS = 0x10 };
+    u8 *ring_cursor;
     u16 point_count;
     s32 edge_base;
 
-    source_points = (u8 *)&frame;
+    source_points = frame.source;
     rotated_points = frame.rotated;
     grid = (u8 *)frame.screen;
     render_context = &g_game_work.draw_buffer;
@@ -31,7 +32,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
         object = node;
         {
             s16 point_y = grid_origin + 1440;
-            SVECTOR *source_point = (SVECTOR *)(source_points + 120);
+            SVECTOR *source_point = &source_points[15];
             point_index = 15;
             do {
                 source_point->vy = point_y;
@@ -47,13 +48,15 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
         grid_row = grid + 0x1C0;
         span_base = 0xE;
         frame.projection.transform.rotation_mode = 0;
-        ring_params = (u8 *)object + 0x2A;
+        /* Keep the entry offset on the height and angle loads. */
+        ring_cursor = (u8 *)object + 7 * sizeof(GridRing);
         do {
-            s32 point_offset = ring * 8;
+            s32 point_offset = ring;
             s32 half_count = 8 - ring;
-            u8 *ring_points = source_points + point_offset;
+            /* The source vertex cursor is reused for the projected screen word on side 1. */
+            void *ring_points = source_points + point_offset;
             ring_x = grid_origin + span_base * 48;
-            frame.projection.transform.rotation.vz = ((Row_81989558_S_80024D58_RingParam *)ring_params)->unk_12;
+            frame.projection.transform.rotation.vz = ((GridRing *)(ring_cursor + RING_BIAS))->angle;
             frame.projection.transform.source = ring_points;
             frame.projection.transform.destination = rotated_points + ring;
             frame.projection.transform.count = half_count * 2;
@@ -64,12 +67,12 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
             point_index = ring;
             if (point_index < (point_index + (s16) (half_count * 2))) {
                 s32 point_x = ring_x;
-                u8 *params = ring_params;
-                SVECTOR *point = (SVECTOR *)ring_points;
+                u8 *params = ring_cursor;
+                SVECTOR *point = ring_points;
                 do {
                     point->vx = (s16) point_x;
                     point_index += 1;
-                    point->vz = ((Row_81989558_S_80024D58_RingParam *)params)->unk_10;
+                    point->vz = ((GridRing *)(params + RING_BIAS))->height;
                     point++;
                 } while (point_index < (ring + frame.projection.transform.count));
             }
@@ -105,12 +108,10 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                         edge_base = span_base;
                         do {
                             s32 next_index;
-                            void *screen_data;
                             s32 *screen;
 
                             ring_points = grid_cell(grid, (edge_base + (s16) point_count) - (next_index = point_index + 1), ring);
-                            screen_data = ring_points;
-                            screen = screen_data;
+                            screen = ring_points;
                             RotTransPers(rotated_points + point_index, screen,
                                           &frame.projection.perspective, &frame.projection.clip_flags);
                             point_index = next_index;
@@ -160,7 +161,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
             } while (side < 4);
             grid_row -= 0x40;
             span_base -= 2;
-            ring_params -= 6;
+            ring_cursor -= sizeof(GridRing);
             ring -= 1;
         } while (ring >= 0);
         {
@@ -177,14 +178,14 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                         GpuContext *context = *render_context;
                         PolyFT4 *quad = context->packetCursor;
                         u8 *top_pair;
-                        u8 *bottom_pair;
+                        u32 link;
                         u8 *src_base;
                         u8 *src_row;
-                        Row_81989558_S_80024D58_Pair *src_pair;
+                        s32 *src_pair;
                         u8 *dst_row;
-                        Row_81989558_S_80024D58_Pair *dst_pair;
+                        s32 *dst_pair;
                         s32 row_offset;
-                        context->packetCursor = (u8 *)quad + 0x28;
+                        context->packetCursor = quad + 1;
                         quad->colorCode = object->color;
                         SetPolyFT4((struct POLY_FT4 *)quad);
                         SetSemiTrans(quad, 1);
@@ -193,15 +194,15 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                         row_offset = point_index << 6;
                         src_base = (u8 *) (row_offset + (unsigned long)source_points);
                         src_row = src_base + 0x100;
-                        src_pair = (Row_81989558_S_80024D58_Pair *) (ring + (unsigned long)src_row);
-                        quad->xy0 = src_pair->unk_00;
-                        quad->xy1 = src_pair->unk_04;
+                        src_pair = (s32 *)(ring + (unsigned long)src_row);
+                        quad->xy0 = src_pair[0];
+                        quad->xy1 = src_pair[1];
                         top_pair = (u8 *)frame.screen[1];
                         dst_row = top_pair + row_offset;
-                        dst_pair = (Row_81989558_S_80024D58_Pair *) (ring + (unsigned long)dst_row);
-                        quad->xy2 = dst_pair->unk_00;
+                        dst_pair = (s32 *)(ring + (unsigned long)dst_row);
+                        quad->xy2 = dst_pair[0];
                         {
-                            s32 bottom_right = dst_pair->unk_04;
+                            s32 bottom_right = dst_pair[1];
                             quad->u1 = 0xC0;
                             quad->u0 = 0xC0;
                             quad->u3 = 0xDF;
@@ -212,9 +213,9 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *node) {
                             quad->v1 = 0x1F;
                             quad->xy3 = bottom_right;
                         }
-                        bottom_pair = (u8 *)((quad->tag & tag_mask)
+                        link = ((quad->tag & tag_mask)
                             | ((*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] & address_mask));
-                        (*(s32 *)quad) = (s32)bottom_pair;
+                        *(s32 *)quad = (s32)link;
                         point_index += 1;
                         (*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] =
                             ((*render_context)->orderTag[GPU_ORDER_DEPTH_BASE] & tag_mask) | ((s32) quad & address_mask);

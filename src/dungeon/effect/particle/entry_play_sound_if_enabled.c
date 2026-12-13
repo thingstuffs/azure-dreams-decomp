@@ -114,14 +114,14 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     AttachedParticleStep *entry;
 
                     index = effect->direction;
-                    entry = (AttachedParticleStep *)((u8 *)point_base + index * sizeof(*point_base));
+                    entry = &point_base[index];
                     work->velocity_x = (s32)entry->x << 16;
                 }
                 {
                     AttachedParticleStep *entry;
 
                     index = effect->direction;
-                    entry = (AttachedParticleStep *)((u8 *)point_base + index * sizeof(*point_base));
+                    entry = &point_base[index];
                     work->velocity_y = (s32)entry->y << 16;
                 }
                 work->caster = parent;

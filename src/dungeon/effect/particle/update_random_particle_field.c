@@ -13,31 +13,31 @@
 /* Selector bank entry calls the complete native initialization member. */
 void (*const D_80024000)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_random_particle_field;
 /* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
-s32 decrement_flagged_item_parameters(DungeonObject *object) {
+s32 decrement_flagged_item_parameters(ActorRecord *object) {
     s32 changed_count;
-    DungeonObjectEntry *entry;
-    u8 group;
-    u8 column;
+    DungeonItemEntry *entry;
 
     changed_count = 0;
     if (has_anchor_linked_object_flag(object) != 0) {
         return changed_count;
     }
-    entry = object->entry4C;
+    entry = object->weapon;
     if (entry != 0) {
-        group = entry->group;
-        column = entry->column;
-        if ((item_category_groups[group].cells[column].flags & 0x8000) != 0 &&
+        u8 category = entry->kind;
+        u8 column = entry->subtype;
+        ItemRecord *records = item_category_groups[category].records;
+        if (((s16)records[column].flags & 0x8000) != 0 &&
             entry->amount >= -0x62) {
             entry->amount = (u8)entry->amount - 1;
             changed_count = 1;
         }
     }
-    entry = object->entry50;
+    entry = object->shield.item;
     if (entry != 0) {
-        group = entry->group;
-        column = entry->column;
-        if ((item_category_groups[group].cells[column].flags & 0x8000) != 0) {
+        u8 category = entry->kind;
+        u8 column = entry->subtype;
+        ItemRecord *records = item_category_groups[category].records;
+        if (((s16)records[column].flags & 0x8000) != 0) {
             if (entry->amount >= -0x62) {
                 entry->amount = (u8)entry->amount - 1;
                 changed_count += 1;
@@ -142,7 +142,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
                     apply_attack_power_and_element_effects(target, 0x20, (s32)copy_src, 0xA,
                                   effect->facing, effect, 2);
                 }
-                decrement_flagged_item_parameters((DungeonObject *)target);
+                decrement_flagged_item_parameters(target);
             }
         }
     }

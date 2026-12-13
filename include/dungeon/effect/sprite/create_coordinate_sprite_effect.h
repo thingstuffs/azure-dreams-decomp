@@ -13,10 +13,6 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/effect/orbit_ring_spell.h"
 
-/* Applies a flag-adjusted stat increase to an eligible target and updates its state. */
-
-/* Creates and initializes an object with the supplied data and coordinates. */
-/* Increment the object counter and pass the low 32 bits of the value to the helper. */
 #ifndef NULL
 #define NULL 0
 #endif
@@ -30,7 +26,11 @@ typedef struct Row_818A4A64_S_818A4A64_2 {
     u16 unk_0A;
 } Row_818A4A64_S_818A4A64_2;
 
-/* Creates an object, initializes its rendering state, and copies its position. */
+/* The black sprite callback only reaches the update count of its context. */
+typedef struct CountedSpriteOwner {
+    u8 pad_00[0x14];
+    u16 updates;
+} CountedSpriteOwner;
 
 /* Body of the gray sprite create_random_radial_effect places around the orbit ring spell: the spell it counts
  * updates in, the height offset and its per-update step, and the centre and base height it moves around. */
@@ -63,9 +63,9 @@ extern u8 randomly_rotated_effect_sprite_commands[];
 void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record);
 void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused,
                    SpriteFrameState *target);
-void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
-void advance_counted_sprite_animation(void **object_ref, long long value);
-void *create_black_animated_sprite(s32 context_value, Row_818A4A64_S_818A4A64_2 *initial_position);
+ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
+void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused, SpriteFrameState *sprite);
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Row_818A4A64_S_818A4A64_2 *initial_position);
 void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *object);
 ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 effect_param, s16 frame_index);
 ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, ObjectPosition *spawn_position);

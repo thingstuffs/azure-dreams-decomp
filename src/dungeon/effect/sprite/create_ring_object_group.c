@@ -9,23 +9,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct S_81959B44_2 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
-    u8 pad_1A[0x2];
-    s16 unk_1C;
-    s16 unk_1E;
-    s16 unk_20;
-    u8 pad_22[0xE];
-    s16 unk_30;
-    u8 pad_32[0x6];
-    s16 unk_38;
-    u8 pad_3A[0x2];
-    u16 unk_3C;
-} S_81959B44_2;
-
 /* Create sixteen objects in a ring around the given center with a scaled radius. */
 void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale) {
     s32 call_pad_4;
@@ -43,7 +26,7 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
     s32 angle;
     s32 neg_y_fixed;
     s32 x_fixed;
-    S_81959B44_2 *state;
+    FollowingColorBlendEffectBody *state;
     ObjectPosition *position;
     SpriteFrameState *transform;
     ObjectNodeHeader *object;
@@ -68,12 +51,12 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
             state = NODE_BODY(object);
             pos_x = center_x + x_offset;
             position->x.w.i = pos_x;
-            state->unk_1C = pos_x;
+            state->spawn_x = pos_x;
             pos_y = center_y + (y_component + (y_scale_product >> 2));
             position->y.w.i = pos_y;
-            state->unk_1E = pos_y;
+            state->spawn_y = pos_y;
             position->z.w.i = center_z;
-            state->unk_20 = center_z;
+            state->spawn_z = center_z;
             transform = object->sprite;
             transform->source = &ring_effect_work;
             transform->scale_x = 0x1000;
@@ -82,12 +65,12 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
             transform->angle_x = (s16) ((neg_y_fixed / 6) >> 0xC);
             x_fixed = rcos(angle) << 0xC;
             transform->angle_y = (s16) ((x_fixed / 6) >> 0xC);
-            state->unk_14 = pos_x;
-            state->unk_16 = pos_y;
-            state->unk_18 = center_z;
-            state->unk_38 = ring_index;
-            state->unk_30 = (s16) (radius_scale + 4);
-            state->unk_3C = (u16) radius_scale;
+            state->target_x = pos_x;
+            state->target_y = pos_y;
+            state->target_z = center_z;
+            state->ring_index = ring_index;
+            state->stage_ticks = (s16) (radius_scale + 4);
+            state->radius_scale = radius_scale;
         }
         ring_index += 1;
     } while (ring_index < 0x10);

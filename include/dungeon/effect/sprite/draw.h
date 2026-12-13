@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_191284C_H
 #define DUNGEON_OVL_191284C_H
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "m2c_compat.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
@@ -19,44 +20,22 @@ typedef struct Row_818F2800_S_BODY_2 {
     void *unk_08;
 } Row_818F2800_S_BODY_2;   /* sp in func_8002404C */
 
-
-
-typedef struct Row_818F2800_S_BODY_5 {
-    u8 pad_00[0x20];
-    s16 unk_20;
-    u8 pad_22[0x6];
-    s16 unk_28;
-    u8 pad_2A[0x6];
-    s16 unk_30;
-    u8 pad_32[0x6];
-    s16 unk_38;
-} Row_818F2800_S_BODY_5;   /* rp in func_8002404C */
-
-typedef struct Row_818F2800_S_BODY_6 {
-    u8 pad_00[0x20];
-    u16 unk_20;
-    u8 pad_22[0x6];
-    u16 unk_28;
-    u8 pad_2A[0x6];
-    u16 unk_30;
-    u8 pad_32[0x6];
-    u16 unk_38;
-} Row_818F2800_S_BODY_6;   /* q in func_8002404C */
-
-   /* gp[0] in func_8002404C */
+/* Local rotation and the previous strip's right edge for each of the two halves. */
+typedef struct SpriteStripProjection {
+    MATRIX rotation;
+    s16 top_x[2];
+    u8 pad_24[4];
+    s16 bottom_x[2];
+    u8 pad_2C[4];
+    s16 top_y[2];
+    u8 pad_34[4];
+    s16 bottom_y[2];
+    u8 pad_3C[4];
+} SpriteStripProjection;
 
 /* Builds textured quad strips and adds visible quads to the ordering table. */
 
 /* Render each linked effect, using its appearance field as the draw parameter. */
-   /* ctx in func_800248EC */
-
-typedef struct Row_818F30EC_S_800248EC_2 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-    u32 unk_04;
-} Row_818F30EC_S_800248EC_2;   /* packet in func_800248EC */
-
-   /* final_ctx in func_800248EC */
 
 /* Projects linked points and queues shaded tiles with draw-mode packets. */
 

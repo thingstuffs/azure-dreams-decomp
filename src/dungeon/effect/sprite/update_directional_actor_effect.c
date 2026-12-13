@@ -137,8 +137,8 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
                 ((DirectionalGridEffectBody *)work)->origin.vy = (((u8 *)actor)[0x25] << 6) + 0x20;
                 ((DirectionalGridEffectBody *)work)->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
-                    ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_02 = 0;
-                    ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_00 = 0;
+                    ((DirectionalGridEffectBody *)work)->entries[entry_index].angle = 0;
+                    ((DirectionalGridEffectBody *)work)->entries[entry_index].height = 0;
                 }
                 ((DirectionalGridEffectBody *)work)->unk_00 = state_data;
                 ((DirectionalGridEffectBody *)work)->stage = 0;
@@ -186,15 +186,6 @@ loop:
 #include "shared/game_work.h"
 #include "shared/vector.h"
 
-typedef struct S_81988C1C_5 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_81988C1C_5;   /* (u8 *)index in draw_linked_sprite_effect_quads */
-
-typedef struct S_81988C1C_7 {
-    u8 pad_00[0xB0];
-    u32 unk_B0;
-} S_81988C1C_7;   /* Depth-indexed ordering-table entry in the active draw buffer. */
 
 /* Projects linked items into textured quads and adds them to the ordering table. */
 s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
@@ -237,9 +228,8 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
             u8 tex_u;
             u8 tex_width;
             u16 screen_coord;
-            u32 ot_slot;
-            u32 depth_offset;
             u32 addr_mask = 0;
+            u32 depth_offset;
             u32 color_or_tag_mask = 0;
 
             packet_pool = render_state->draw_buffer;
@@ -274,7 +264,8 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
             packet->u3 = tex_u;
             packet->u2 = tex_u;
             tex_v = (u8)item->tex_v;
-            depth_offset = depth_index << 2;
+            /* Compute the byte offset before finishing the texture coordinates. */
+            depth_offset = depth_index * sizeof(u32);
             packet->v2 = tex_v;
             packet->v0 = tex_v;
             tex_v += (u8)item->size_b;
@@ -284,10 +275,9 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
 
             packet->tag =
                 (packet->tag & color_or_tag_mask) |
-                (((S_81988C1C_7 *)((u8 *)(depth_offset + *(u32 *)&render_state->draw_buffer)))->unk_B0 & addr_mask);
-            ot_slot = depth_offset + (u32)render_state->draw_buffer;
-            ((S_81988C1C_5 *)((u8 *)ot_slot))->unk_B0 =
-                (((S_81988C1C_5 *)((u8 *)ot_slot))->unk_B0 & color_or_tag_mask) |
+                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_offset / sizeof(u32)] & addr_mask);
+            (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
+                ((&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & color_or_tag_mask) |
                 ((u32)packet & addr_mask);
         }
 
@@ -444,12 +434,12 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
     s32 base_speed;
     segment_index = 0;
     do {
-        effect->entries[segment_index].unk_00 = effect->entries[segment_index + 1].unk_00;
+        effect->entries[segment_index].height = effect->entries[segment_index + 1].height;
         segment_index++;
     } while (segment_index < 7);
 
     for (segment_index = 7; segment_index >= 0; segment_index--) {
-        effect->entries[segment_index].unk_02 += effect->entries[segment_index].unk_04;
+        effect->entries[segment_index].angle += effect->entries[segment_index].angular_velocity;
     }
 
     effect->stage_ticks = effect->stage_ticks - 1;
@@ -465,7 +455,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         s32 phase = effect->stage_ticks;
         color += 0xC0C0C;
         effect->color = color;
-        effect->entries[7].unk_00 = rsin(phase << 9) >> 7;
+        effect->entries[7].height = rsin(phase << 9) >> 7;
         if (effect->color > 0x60605F) {
             effect->stage_ticks = 0x38;
             effect->stage++;
@@ -482,7 +472,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
             s32 speed_bias;
             speed_bias = base_speed - (u16)effect->stage_ticks;
             base_speed -= 0x18;
-            effect->entries[segment_index].unk_04 = speed_bias + ((index_squared >> 2) * 0x14);
+            effect->entries[segment_index].angular_velocity = speed_bias + ((index_squared >> 2) * 0x14);
             segment_index--;
         } while (segment_index >= 0);
     }
@@ -491,11 +481,11 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
             segment_index = 6;
             gap_limit = 0x160;
             while (segment_index >= 0) {
-                s16 next_angle = effect->entries[segment_index + 1].unk_02;
-                s16 angle = effect->entries[segment_index].unk_02;
+                s16 next_angle = effect->entries[segment_index + 1].angle;
+                s16 angle = effect->entries[segment_index].angle;
 
                 if (gap_limit < next_angle - angle) {
-                    effect->entries[segment_index].unk_02 = angle + (gap_limit + (gap_limit >> 1));
+                    effect->entries[segment_index].angle = angle + (gap_limit + (gap_limit >> 1));
                 }
                 gap_limit -= 0x10;
                 segment_index--;

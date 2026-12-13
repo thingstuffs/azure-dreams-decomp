@@ -13,7 +13,6 @@
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/sprite/moving_entries.h"
 extern M2C_UNK D_80167A2C;
-extern s16 ribbon_vertices[][8][2][3];
 
 /* Creates a visual object with a source-indexed position offset and appearance. */
 void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite) {

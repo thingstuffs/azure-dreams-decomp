@@ -90,8 +90,7 @@ typedef struct {
     u16 face_uv3;               /* 0x16C */
     u8 face_skip;
     u8 face_flags;
-    u16 face_normal;            /* 0x170 */
-    u16 face_uv2;
+    ScratchPair face_attr;      /* 0x170: normal index and packed UV2 */
     u16 active_edges;           /* 0x174 */
     u16 draw_mode;              /* 0x176 */
     u16 blend;                  /* 0x178 */
@@ -327,7 +326,8 @@ void render_map_cell_mesh(void) {
             ScanEdge *edges;
             u16 *edge_count;
             s32 base_color;
-            void *ordering_table;
+            u32 *ordering_table;
+            GpuContext *context;
             s32 width_shift;
             s32 height_shift;
             s32 max_column;
@@ -340,10 +340,10 @@ void render_map_cell_mesh(void) {
 
             render_input = packet + 8;
             edges = scratch->edges;
-            base_color = *(s32 *)&((GameView *)packet)->tint.parts.tint_r;
+            base_color = ((GameView *)packet)->tint.word;
             edge_count = &scratch->active_edges;
             scratch->color = base_color;
-            ordering_table = scene->draw_buffer;
+            context = scene->draw_buffer;
             width_shift = map->shiftX;
             height_shift = map->shiftY;
             max_column = map->maskX;
@@ -354,7 +354,7 @@ void render_map_cell_mesh(void) {
                 draw_mode = GAME_STATE->options.draw_mode;
                 draw_flags = GAME_STATE->options.blend_enabled;
             }
-            ordering_table = (u8 *)ordering_table + 0xB8;
+            ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE + 2];
             scratch->width_shift = width_shift;
             scratch->blend = draw_flags;
             scratch->ot_base = (s32)ordering_table;
@@ -479,26 +479,28 @@ next_face:
                             {
                                 s32 vertex_value;
                                 s32 vertex_offset;
+                                MapVertex *vertex;
                                 s32 vertex_xy;
                                 s32 third_x;
 
                                 vertex_value = face->attr;
                                 vertex_xy = scratch->min_x.h.x;
-                                *(s32 *)&scratch->face_normal = vertex_value;
+                                scratch->face_attr.word = vertex_value;
                                 vertex_value = face->v0;
                                 vertex_offset = face->info;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
+                                /* Keep the scaled index first. Array indexing reverses the address add. */
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
                                 *(s32 *)&scratch->face_uv3 = vertex_offset;
-                                vertex_value = ((MapVertex *)vertex_value)->xy;
+                                vertex_value = vertex->xy;
                                 vertex_offset = (u16)scratch->cell_height;
                                 scratch->vtx.word = vertex_value;
                                 vertex_value = face->v0;
                                 vertex_x = scratch->vtx.h.x;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
                                 vertex_xy += vertex_x;
-                                vertex_value = ((MapVertex *)vertex_value)->z;
+                                vertex_value = vertex->z;
                                 vertex_xy &= 0xFFFF;
                                 vertex_value -= vertex_offset;
                                 scratch->v[0].z = (u16)vertex_value;
@@ -513,15 +515,15 @@ next_face:
 
                                 vertex_xy = scratch->min_x.h.x;
                                 vertex_offset = (u16)scratch->cell_height;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
-                                scratch->vtx.word = ((MapVertex *)vertex_value)->xy;
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
+                                scratch->vtx.word = vertex->xy;
                                 vertex_value = face->v1;
                                 vertex_x = scratch->vtx.h.x;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
                                 vertex_xy += vertex_x;
-                                vertex_value = ((MapVertex *)vertex_value)->z;
+                                vertex_value = vertex->z;
                                 vertex_xy &= 0xFFFF;
                                 vertex_value -= vertex_offset;
                                 scratch->v[1].z = (u16)vertex_value;
@@ -535,9 +537,9 @@ next_face:
                                 scratch->v[1].xy = vertex_xy;
 
                                 vertex_xy = scratch->min_x.h.x;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
-                                vertex_value = ((MapVertex *)vertex_value)->xy;
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
+                                vertex_value = vertex->xy;
                                 scratch->vtx.word = vertex_value;
                                 third_x = scratch->vtx.h.x;
                                 vertex_offset = scratch->vtx.h.y;
@@ -548,9 +550,9 @@ next_face:
                                 vertex_xy |= vertex_value;
                                 scratch->v[2].xy = vertex_xy;
                                 vertex_value = face->v2;
-                                vertex_value <<= 3;
-                                vertex_value += (s32)vertices;
-                                vertex_offset = ((MapVertex *)vertex_value)->z;
+                                vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
+                                                       (s32)vertices);
+                                vertex_offset = vertex->z;
                                 vertex_value = (u16)scratch->cell_height;
                                 vertex_offset -= vertex_value;
                                 scratch->v[2].z = (u16)vertex_offset;
@@ -574,7 +576,7 @@ next_face:
                                         gte_stsxy3_g3(packet);
                                         gte_avsz3();
                                         gte_stotz(&scratch->otz);
-                                        normal_index = scratch->face_normal;
+                                        normal_index = scratch->face_attr.h.x;
                                         if (scratch->last_normal != normal_index) {
                                             scratch->last_normal = normal_index;
                                             normal = (MapNormal *)((normal_index * 8) + (unsigned long)normals);
@@ -679,7 +681,7 @@ next_face:
                                             *(s32 *)(packet_code + 5) = face->uv0_clut;
                                             gte_rtps_nn();
                                             *(s32 *)(packet_code + 0xD) = face->uv1_tpage;
-                                            *(u16 *)(packet_code + 0x15) = scratch->face_uv2;
+                                            *(u16 *)(packet_code + 0x15) = scratch->face_attr.h.y;
                                             *(u16 *)(packet_code + 0x1D) = scratch->face_uv3;
                                             gte_stsxy(packet + 0x20);
                                             gte_stszotz(&scratch->otz4);
@@ -727,14 +729,15 @@ next_face:
                                                         error_step *= 4;
                                                         error_step += scratch->ot_base;
                                                         {
+                                                            s32 *overlay_entry = (s32 *)error_step;
                                                             s32 overlay_addr;
 
                                                             overlay_addr = (s32) packet & column_mask;
-                                                            edge_progress = *(s32 *)error_step;
+                                                            edge_progress = *overlay_entry;
                                                             packet += 0x28;
                                                             edge_progress &= tag_mask;
                                                             edge_progress |= overlay_addr;
-                                                            *(s32 *)error_step = edge_progress;
+                                                            *overlay_entry = edge_progress;
                                                         }
                                                         packet_code[-4] = row_mask;
                                                         {
@@ -774,7 +777,7 @@ next_face:
                                         }
                                     }
                                 } else {
-                                    if (normals[scratch->face_normal].z < 0) {
+                                    if (normals[scratch->face_attr.h.x].z < 0) {
                                         s32 end_marker;
 
                                         end_marker = 0x8001;

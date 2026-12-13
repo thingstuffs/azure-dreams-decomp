@@ -19,61 +19,20 @@
 #include "dungeon/data.h"
 #include "engine/node.h"
 
-
-
-
-
-typedef struct S_81850800_5 {
-    union {
-        s32 unk_00_s32;
-        struct {
-            u8 pad_00[0x2];
-            s16 unk_02_s16;
-        } unk_02_view_s16;
-    } unk_00;
-    union {
-        s32 unk_04_s32;
-        struct {
-            u8 pad_04[0x2];
-            s16 unk_06_s16;
-        } unk_06_view_s16;
-    } unk_04;
-    union {
-        s32 unk_08_s32;
-        struct {
-            u8 pad_08[0x2];
-            s16 unk_0A_s16;
-        } unk_0A_view_s16;
-    } unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    u8 pad_18[0xC];
-    u8 unk_24;
-    u8 unk_25;
-} S_81850800_5;
-
-typedef struct S_81850800_9 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void (*unk_10)(void *, void *, void *);
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_81850800_9;
-
 typedef struct S_81850800_10 {
     u8 pad_00[0x4];
     s32 unk_04;
 } S_81850800_10;
 
-typedef struct S_81850800_11 {
-    u8 pad_00[0x48];
-    s16 unk_48;
-    s16 unk_4A;
-    s16 unk_4C;
-    s16 unk_4E;
-} S_81850800_11;
+typedef struct ParticleEffect {
+    TimedSpellBody *owner;
+    u8 pad_04[0x44];
+    s16 delay;
+    s16 fade_step;
+    s16 state;
+    s16 lifetime;
+} ParticleEffect;
+
 
 void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFlagsView *sprite);
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFlagsView *) = decrement_flagged_item_parameters;
@@ -110,10 +69,12 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     ActorRecord *caster_data;
     SpriteFrameState *caster_sprite;
     SpriteFrameState *work;
-    S_81850800_9 *obj;
+    ObjectNodeHeader *obj;
     ActorRecord *target;
-    union { S_81850800_11 * pointer; s32 value; } effect_data;
-    S_81850800_5 *position;
+    ParticleEffect *effect_data;
+    /* Shared by the target sprite lookup and the two position copies. */
+    void *binding;
+    SpriteFrameState *target_sprite;
     ObjectNodeHeader *spawn_cb;
     S_81850800_10 *particle_anim;
     u8 *step_x_table;
@@ -150,6 +111,7 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
         tiles_ahead = 0;
         if (target == 0) {
             s32 min_height;
+            s32 probe_x;
             s32 probe_y;
 
             off_y = 0;
@@ -158,10 +120,10 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                 min_height = -0x400;
                 dx = ((caster_sprite->tile_x + off_x) << 6) + 0x20;
                 facing_shift = ((caster_sprite->tile_y + off_y) << 6) + 0x20;
-                obj = (S_81850800_9 *)((u16)dx);
+                probe_x = (u16)dx;
                 probe_y = (u16)facing_shift;
-                ground_height = sample_terrain_surface_height((s32)obj, probe_y, min_height);
-                if ((s16)check_enabled_neighbor_height((s32)obj, probe_y, ground_height, caster_data->facing,
+                ground_height = sample_terrain_surface_height(probe_x, probe_y, min_height);
+                if ((s16)check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->facing,
                                        caster_data->target) != 0) {
                     break;
                 }
@@ -175,28 +137,29 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
             dx = step_x * tiles_ahead;
             facing_shift = step_y * tiles_ahead;
         } else {
-            position = (S_81850800_5 *)NODE_HEADER(target)->sprite;
+            binding = NODE_HEADER(target)->sprite;
+            target_sprite = binding;
             copy_value = caster_sprite->tile_x;
-            base_y = position->unk_24;
-            facing_shift = position->unk_25;
+            base_y = target_sprite->tile_x;
+            facing_shift = target_sprite->tile_y;
             dx = base_y - copy_value;
             base_y = caster_sprite->tile_y;
             facing_shift -= base_y;
-            if (((u16)position->unk_14 & 0x8000) &&
+            if (((u16)target_sprite->flags & 0x8000) &&
                 (sprite->flags & 0x8000)) {
                 owner->effect.phase = 2;
                 owner->ticks_left = 0;
                 return;
             }
         }
-        effect_data.value = abs(dx);
+        tiles_ahead = abs(dx);
         state = abs(facing_shift);
-        if (effect_data.value < state) {
-            effect_data.value = state;
+        if (tiles_ahead < state) {
+            tiles_ahead = state;
         }
-        magnitude = effect_data.value * 4;
+        magnitude = tiles_ahead * 4;
         owner->ticks_left = magnitude;
-        switch (effect_data.value) {
+        switch (tiles_ahead) {
         case 0:
             dx = 0;
             facing_shift = 2;
@@ -249,21 +212,26 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                 ((ObjectPosition *)work->source)->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
-        obj = (S_81850800_9 *)allocate_list_node(0x112, spawn_cb);
+        obj = allocate_list_node(0x112, spawn_cb);
         if (obj != 0) {
-            obj->unk_10 = delay_and_fade_particle;
-            position = obj->unk_08;
-            work = obj->unk_0C;
+            ObjectPosition *spawn_position;
+
+            obj->update_callback = delay_and_fade_particle;
+            binding = obj->position;
+            spawn_position = binding;
+            work = obj->sprite;
             copy_value = motion->x.v;
-            position->unk_00.unk_00_s32 = copy_value;
-            position = obj->unk_08;
+            spawn_position->x.v = copy_value;
+            binding = obj->position;
+            spawn_position = binding;
             copy_value = motion->y.v;
-            effect_data.pointer = NODE_BODY(obj);
-            position->unk_04.unk_04_s32 = copy_value;
-            position = obj->unk_08;
+            effect_data = NODE_BODY(obj);
+            spawn_position->y.v = copy_value;
+            binding = obj->position;
+            spawn_position = binding;
             copy_value = motion->z.v;
             spawn_color = 0xC00000;
-            position->unk_08.unk_08_s32 = copy_value;
+            spawn_position->z.v = copy_value;
             work->scale_y = 0x1000;
             work->scale_x = 0x1000;
             work->tpage_abr = 0x60;
@@ -275,11 +243,11 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
             work->frame_ticks = 0;
             work->color.word = spawn_color;
             work->source = copy_value;
-            obj->unk_20 = owner;
-            effect_data.pointer->unk_48 = rand() & 3;
-            effect_data.pointer->unk_4E = (rand() & 3) + 8;
-            effect_data.pointer->unk_4A = (rand() & 7) + 0xC;
-            effect_data.pointer->unk_4C = 0;
+            effect_data->owner = owner;
+            effect_data->delay = rand() & 3;
+            effect_data->lifetime = (rand() & 3) + 8;
+            effect_data->fade_step = (rand() & 7) + 0xC;
+            effect_data->state = 0;
         }
         if ((s16)owner->ticks_left <= 0) {
             if (caster_data->target != 0) {
@@ -291,21 +259,26 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                 motion->velocity_y.v = 0;
                 motion->velocity_x.v = 0;
                 motion->y.w.i = (tile_y << 6) + 0x20;
-                obj = (S_81850800_9 *)allocate_list_node(0x112, spawn_cb);
+                obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
-                    obj->unk_10 = delay_and_fade_particle;
-                    position = obj->unk_08;
-                    work = obj->unk_0C;
+                    ObjectPosition *spawn_position;
+
+                    obj->update_callback = delay_and_fade_particle;
+                    binding = obj->position;
+                    spawn_position = binding;
+                    work = obj->sprite;
                     copy_value = motion->x.v;
-                    position->unk_00.unk_00_s32 = copy_value;
-                    position = obj->unk_08;
+                    spawn_position->x.v = copy_value;
+                    binding = obj->position;
+                    spawn_position = binding;
                     copy_value = motion->y.v;
-                    effect_data.pointer = NODE_BODY(obj);
-                    position->unk_04.unk_04_s32 = copy_value;
-                    position = obj->unk_08;
+                    effect_data = NODE_BODY(obj);
+                    spawn_position->y.v = copy_value;
+                    binding = obj->position;
+                    spawn_position = binding;
                     copy_value = motion->z.v;
                     spawn_color = 0x600000;
-                    position->unk_08.unk_08_s32 = copy_value;
+                    spawn_position->z.v = copy_value;
                     work->scale_x = 0x2000;
                     work->scale_y = 0x2800;
                     work->tpage_abr = 0x20;
@@ -317,26 +290,26 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                     work->frame_ticks = 0;
                     work->color.word = spawn_color;
                     work->source = copy_value;
-                    obj->unk_20 = owner;
+                    effect_data->owner = owner;
                     timer = owner->ticks_left;
-                    effect_data.pointer->unk_4E = 8;
-                    effect_data.pointer->unk_4A = 8;
-                    effect_data.pointer->unk_4C = 0;
-                    effect_data.pointer->unk_48 = timer;
+                    effect_data->lifetime = 8;
+                    effect_data->fade_step = 8;
+                    effect_data->state = 0;
+                    effect_data->delay = timer;
                 }
                 dx = 0x3C;
                 effect_flags = delay_and_fade_particle;
                 particle_anim = (S_81850800_10 *)directional_effect_entries;
                 do {
-                    obj = (S_81850800_9 *)allocate_list_node(0x312, &scene_object_list_anchor.next);
+                    obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (obj != 0) {
-                        work = obj->unk_0C;
-                        obj->unk_10 = effect_flags;
-                        ((S_81850800_5 *)obj->unk_08)->unk_00.unk_02_view_s16.unk_02_s16 =
+                        work = obj->sprite;
+                        obj->update_callback = effect_flags;
+                        obj->position->x.w.i =
                             motion->x.w.i + (rand() & 0x3F) - 0x20;
-                        ((S_81850800_5 *)obj->unk_08)->unk_04.unk_06_view_s16.unk_06_s16 =
+                        obj->position->y.w.i =
                             motion->y.w.i + (rand() & 0x3F) - 0x20;
-                        ((S_81850800_5 *)obj->unk_08)->unk_08.unk_0A_view_s16.unk_0A_s16 =
+                        obj->position->z.w.i =
                             motion->z.w.i - (rand() & 0x1F);
                         color = 0x800000;
                         work->scale_y = 0x800;
@@ -350,18 +323,18 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                         work->frame_ticks = 0;
                         work->color.word = color;
                         work->source = copy_value;
-                        ((S_81850800_5 *)obj->unk_08)->unk_0C =
+                        obj->position->velocity_x.v =
                             step_x * (rand() << 3);
-                        effect_data.pointer = NODE_BODY(obj);
-                        ((S_81850800_5 *)obj->unk_08)->unk_10 =
+                        effect_data = NODE_BODY(obj);
+                        obj->position->velocity_y.v =
                             step_y * (rand() << 3);
-                        ((S_81850800_5 *)obj->unk_08)->unk_14 =
+                        obj->position->velocity_z.v =
                             0xFFF7FFFF - rand();
-                        obj->unk_20 = owner;
-                        effect_data.pointer->unk_48 = 2;
-                        effect_data.pointer->unk_4E = (rand() & 7) + 8;
-                        effect_data.pointer->unk_4A = 0x10;
-                        effect_data.pointer->unk_4C = 0;
+                        effect_data->owner = owner;
+                        effect_data->delay = 2;
+                        effect_data->lifetime = (rand() & 7) + 8;
+                        effect_data->fade_step = 0x10;
+                        effect_data->state = 0;
                     }
                     dx--;
                 } while (dx >= 0);
@@ -404,21 +377,6 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     }
 }
 
-typedef struct ParticleOwner {
-    u8 pad_00[0x52];
-    u16 flags;
-} ParticleOwner;
-
-typedef struct ParticleEffect {
-    ParticleOwner *owner;
-    u8 pad_04[0x44];
-    s16 delay;
-    s16 fade_step;
-    s16 state;
-    s16 lifetime;
-} ParticleEffect;
-
-
 struct SpriteFrameState;
 
 /* Delay a spawned particle, then integrate its motion and fade until deletion.
@@ -430,7 +388,7 @@ void delay_and_fade_particle(void *effect, void *position, void *primitive)
     ObjectPosition *motion = position;
     SpriteFrameState *sprite= primitive;
 
-    p->owner->flags |= 0x8000;
+    p->owner->particle_flags |= 0x8000;
     switch (p->state) {
     case 0:
         if (--p->delay <= 0) {

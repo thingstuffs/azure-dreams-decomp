@@ -26,13 +26,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 #include "sdk/libgpu_packets.h"
-#define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
-typedef struct {} ovl_1930844_819112CC_EmptyArg;
-#define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_81912154_LocalStack {
-    ObjectPosition destination;
-    GteOffset offset;
-} ovl_1930844_81912154_LocalStack;
 extern u8 shrinking_arc_sprite_source[9];
 static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius);
 void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *visual);

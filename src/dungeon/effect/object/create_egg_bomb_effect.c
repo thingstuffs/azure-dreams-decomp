@@ -4,6 +4,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/object.h"
+#include "dungeon/effect/egg_bomb.h"
 
 #ifndef NULL
 #define NULL 0
@@ -18,8 +19,11 @@ void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_
 
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
+        EggBombBody *body = NODE_BODY(object);
+
         object->update_callback = &advance_egg_bomb_sequence;
-        *(s32 *)NODE_BODY(object) = *init_value;
+        /* Preserve the single word copy of all four item fields. */
+        *(s32 *)&body->item = *init_value;
         src_coords = NODE_HEADER(source)->position;
         dst_coords = object->position;
         dst_coords->x.w.i = src_coords->x.w.i;

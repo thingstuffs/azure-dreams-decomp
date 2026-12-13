@@ -2,17 +2,16 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node.h"
 #include "slus/tile_key_pair_count_data.h"
-
-extern void *tile_coordinate_records;
+#include "slus/owned_800448BC.h"
 
 /* Creates an object, attaches its data, and clears the shared state. */
 void create_mesh_effect_object(void)
 {
-    void *object;
+    ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
     register_node(object, build_visible_tile_quads);
-    tile_coordinate_records = ((u8 *)object) + 0x20;
-    *((s8 *)(((u8 *)object) + 0x20)) = 0;
+    tile_coordinate_records = NODE_BODY(object);
+    tile_coordinate_records->a = 0;
     tile_key_pair_count = 0;
 }

@@ -5,18 +5,18 @@
 s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low) {
     s32 index;
     s32 key;
-    u8 *entry;
+    DungeonItemEntry *entry;
 
     key = (key_high << 8) | (key_low & 0xFF);
     index = 0;
     key &= 0xFFFF;
-    entry = ((u8 *)dungeon_ground_items);
+    entry = dungeon_ground_items;
     while (index < 0x40) {
         if (*(u16 *)entry == key) {
             return 1;
         }
         index++;
-        entry += 4;
+        entry++;
     }
     return 0;
 }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libc.h"
@@ -10,17 +11,8 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node/registration.h"
 
-typedef struct Row_819A1654_Blob12 {
-    u8 pad_00[12];
-} __attribute__((packed)) Row_819A1654_Blob12;
-extern Row_819A1654_Blob12 expand_fade_sprite_source[];
-typedef struct TargetSub {
-    u8 pad0[4];
-    s16 age;
-    s16 radius;
-    s16 angle;
-    u16 height_offset;
-} TargetSub;
+extern SpriteSourceEntry expand_fade_sprite_source[];
+
 /*
  * Allocates a type-0x212 sprite with a random 12-bit angle, radius 0x20, and nonpositive random Z
  * offset modulo 32 around effect_position_source. Selects expand_fade and registers sprite
@@ -35,7 +27,7 @@ void create_expand_fade_sprite_effect(void)
     s16 height_or_shade;
     s32 angle_quotient;
     s32 height_quotient;
-    TargetSub *motion;
+    ExpandingFadeEffectBody *motion;
     ObjectNodeHeader *obj;
     obj = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -53,8 +45,8 @@ void create_expand_fade_sprite_effect(void)
         height_or_shade = (height_quotient << 5) - height_random;
         {
             SpriteFrameState *render_data;
-            void *render_config;
-            render_config = &expand_fade_sprite_source;
+            SpriteSourceEntry *render_config;
+            render_config = expand_fade_sprite_source;
             motion->height_offset = (u16) height_or_shade;
             render_data = obj->sprite;
             render_data->color.c.b = (height_or_shade = 0x80);

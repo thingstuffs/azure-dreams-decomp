@@ -35,26 +35,26 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             sprite->frame_ticks = 0;
         }
 
-        motion->x.w.i = (s16)(effect->center_x +
+        motion->x.w.i = (s16)(effect->center.x +
             ((rsin((s16)effect->angle) *
-              effect->unk_1C.w.i) >> 12));
-        motion->y.w.i = (s16)(effect->center_y +
+              effect->radius.w.i) >> 12));
+        motion->y.w.i = (s16)(effect->center.y +
             ((rcos((s16)effect->angle) *
-              effect->unk_1C.w.i) >> 12));
+              effect->radius.w.i) >> 12));
 
         motion->velocity_z.v += 0xFFFE0000 +
             ((rand() & 0xFF) << 9);
         effect->angle = (s16)(effect->angle + 0x80 +
             (rand() & 0x3F));
 
-        effect->radius_speed += effect->radius_accel;
-        radius_step = effect->radius_speed;
-        radius = effect->unk_1C.v;
+        effect->radius_speed.v += effect->radius_accel;
+        radius_step = effect->radius_speed.v;
+        radius = effect->radius.v;
         if (radius <= 0) {
             radius_step >>= 2;
-            effect->unk_1C.v = radius_step + radius;
+            effect->radius.v = radius_step + radius;
         } else {
-            effect->unk_1C.v = radius + radius_step;
+            effect->radius.v = radius + radius_step;
         }
 
         red = sprite->color.c.r;
@@ -68,7 +68,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             sprite->frame_ticks = 0;
         }
 
-        if (motion->z.w.i < effect->start_z - 0x60) {
+        if (motion->z.w.i < effect->center.z - 0x60) {
             effect->stage++;
         }
         break;

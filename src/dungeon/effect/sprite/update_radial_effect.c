@@ -16,47 +16,16 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    u8 bytes[8];
-} PositionCopy __attribute__((packed));
-
-typedef struct {
-    u8 pad0[4];
-    PositionCopy position;
-} StatePositionView __attribute__((packed));
-
-typedef struct {
-    u8 pad0[0x2C];
-    PositionCopy position;
-} ObjectPositionView __attribute__((packed));
-
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-} DungeonTemplate;
-
-typedef struct {
-    u8 pad0[0x18];
-    s16 position;
-    s32 radius;
-    u8 pad20[0xA];
-    s16 radius_velocity_int;
-    u8 pad2C[8];
-    s32 radius_accel;
-} DungeonObjectTail;
-
-
-
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
 void update_radial_effect(RadialEffectState *effect) {
-    u16 position_offset[3];
+    SVECTOR position_offset;
 
     {
         SpriteFrameState *position_table = &reference_tile_object;
-        if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)position_table->source, position_table, position_offset, 0) != 0) {
-            effect->x = ((u16)view_reference_entity.x.w.i) + position_offset[0];
-            effect->y = ((u16)view_reference_entity.y.w.i) + position_offset[1];
-            effect->z = ((u16)view_reference_entity.z.w.i) + position_offset[2] + 0x20;
+        if (resolve_record_orientation_or_fallback(position_table->source, position_table, &position_offset, 0) != 0) {
+            effect->center.x = ((u16)view_reference_entity.x.w.i) + position_offset.vx;
+            effect->center.y = ((u16)view_reference_entity.y.w.i) + position_offset.vy;
+            effect->center.z = ((u16)view_reference_entity.z.w.i) + position_offset.vz + 0x20;
         }
     }
 
@@ -69,19 +38,19 @@ void update_radial_effect(RadialEffectState *effect) {
     case 1:
     {
         s32 spawn_index = 7;
-        u8 *object_data = update_spiral_effect;
+        void (*update)(RadialEffectBody *, ObjectPosition *, SpriteFrameState *) = update_spiral_effect;
         DungeonGlobalStatus *object_counter = &g_dungeon_status;
-        DungeonTemplate *object_template = (DungeonTemplate *)&secondary_sprite;
+        SpriteSourceEntry *object_template = &secondary_sprite;
 
         do {
             ObjectNodeHeader *object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
-                object->update_callback = object_data;
+                object->update_callback = update;
                 object_counter->activity_counts.parts.pending_action_count += 1;
                 register_node(object, project_sprite_chain);
                 {
                     SpriteFrameState *object_inner = object->sprite;
-                    DungeonObjectTail *object_tail = NODE_BODY(object);
+                    RadialEffectBody *spiral = NODE_BODY(object);
                     u16 saved_flags;
 
                     object->position->velocity_z.v = 0xFFFC0000;
@@ -91,16 +60,16 @@ void update_radial_effect(RadialEffectState *effect) {
                     object_inner->tpage_abr = 0x20;
                     object_inner->frame_entry = object_template;
                     object_inner->flags = saved_flags | 0xC;
-                    object_inner->source = object_template->unk4;
+                    object_inner->source = object_template->source;
                     object_inner->frame_index = 0;
                     object_inner->frame_ticks = 0;
                     object_inner->color.word = effect->color;
-                    ((ObjectPositionView *)object)->position = ((StatePositionView *)effect)->position;
-                    object->position->z.w.i = effect->z;
-                    object_tail->position = (s16)((spawn_index << 9) + ((s16)effect->timer * 0x28));
-                    object_tail->radius = 0x180000 - ((0x3C - (s16)effect->timer) << 0xD);
-                    object_tail->radius_velocity_int = 6;
-                    object_tail->radius_accel = ((s16)effect->timer - 0x3C) << 0xC;
+                    spiral->center = effect->center;
+                    object->position->z.w.i = effect->center.z;
+                    spiral->angle = (s16)((spawn_index << 9) + ((s16)effect->timer * 0x28));
+                    spiral->radius.v = 0x180000 - ((0x3C - (s16)effect->timer) << 0xD);
+                    spiral->radius_speed.w.i = 6;
+                    spiral->radius_accel = ((s16)effect->timer - 0x3C) << 0xC;
                 }
             }
             spawn_index -= 1;

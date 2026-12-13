@@ -15,7 +15,7 @@
 
 /* Creates and positions a text object showing a formatted value or preset message. */
 void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 callback_mode) {
-    u8 text_buffer[16];
+    char text_buffer[16];
     void *callback;
     s16 glyph_or_index;
     u16 callback_bits;
@@ -28,7 +28,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     u16 saved_flags;
     s16 saved_value;
     ObjectNodeHeader *object;
-    s8 *text_cursor;
+    char *text_cursor;
     u16 anchor_x;
     u16 anchor_y;
     u16 anchor_z;
@@ -84,17 +84,17 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         number = (s16) value;
         if (number >= 0) {
             flags = 0x50;
-            text_cursor = (s8 *) text_buffer;
+            text_cursor = text_buffer;
             switch (format) {
             case 0x10:
                 glyph_or_index = 0x7F;
                 text_buffer[0] = glyph_or_index;
-                text_cursor = (s8 *) text_buffer + 1;
+                text_cursor = text_buffer + 1;
                 break;
             case 0x20:
                 glyph_or_index = 0x80;
                 text_buffer[0] = glyph_or_index;
-                text_cursor = (s8 *) text_buffer + 1;
+                text_cursor = text_buffer + 1;
                 break;
             /*
              * BUG: cases 0x30 and 0x50 leave text_cursor on their prefix, so the decimal formatter overwrites
@@ -106,14 +106,14 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
             case 0x40:
                 glyph_or_index = 0x2D;
                 text_buffer[0] = glyph_or_index;
-                text_cursor = (s8 *) text_buffer + 1;
+                text_cursor = text_buffer + 1;
                 break;
             case 0x50:
                 text_buffer[0] = 0x81;
                 break;
             case 0x60:
                 text_buffer[0] = 0x82;
-                text_cursor = (s8 *) text_buffer + 1;
+                text_cursor = text_buffer + 1;
                 break;
             case 0x80:
                 uint_to_dec_str(number, text_cursor);
@@ -122,31 +122,31 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
                 *text_cursor++ = 0x58;
                 *text_cursor++ = flags;
                 *text_cursor++ = 0;
-                build_positioned_text_glyphs(text, text_buffer, text_style);
+                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
                 break;
             case 0xA0:
                 text_buffer[0] = space;
                 format = number;
                 number = (s32)(text_buffer + 1);
                 format_int_space_padded(format, 3, (u8 *)number);
-                text_cursor = (s8 *) text_buffer + 6;
+                text_cursor = text_buffer + 6;
                 text_buffer[4] = 0x25;
                 text_buffer[5] = 0;
-                build_positioned_text_glyphs(text, text_buffer, text_style);
+                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
                 break;
             case 0x90:
                 format_int_space_padded(number, 4, text_cursor);
-                text_cursor = (s8 *) text_buffer + 6;
+                text_cursor = text_buffer + 6;
                 text_buffer[4] = 0x47;
                 text_buffer[5] = 0;
-                build_positioned_text_glyphs(text, text_buffer, text_style);
+                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
                 break;
             default:
                 break;
             }
             if ((saved_flags & 0xF0) < 0x80U) {
                 format_int_space_padded(saved_value, 3, text_cursor);
-                build_positioned_text_glyphs(text, text_buffer, number_style);
+                build_positioned_text_glyphs(text, (u8 *)text_buffer, number_style);
             }
         } else {
             glyph_or_index = ~value;

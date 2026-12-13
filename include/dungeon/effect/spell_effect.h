@@ -194,7 +194,7 @@ typedef struct PlacedEffectSpellBody {
     u16 angle;
     u16 counter;
     u8 pad12[2];
-    void *object;
+    ActorRecord *object;
     s16 timer;
     s16 line_activity; /* the line effect adds one each tick; the spell clears it each tick */
 } PlacedEffectSpellBody;

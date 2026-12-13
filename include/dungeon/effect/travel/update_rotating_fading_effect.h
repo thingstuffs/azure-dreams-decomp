@@ -27,17 +27,10 @@ typedef struct TargetTravelStatusBody {
     u16 phase_ticks;
     s16 travel_ticks;
     s16 active_children;
+    u8 pad_16[2];
+    ObjectNodeHeader *children[32];
 } TargetTravelStatusBody;
 
-typedef struct ovl_18ca83c_818AAE60_S_80024660_10 {
-    u8 pad_00[0x18];
-    s32 unk_18;
-} ovl_18ca83c_818AAE60_S_80024660_10;
-typedef struct {
-    s32 pos[3];
-    u8 pad18[0xC];
-    GteOffset offset;
-} ovl_18ca83c_818AAE60_Func818AAE60Scratch;
 #include "dungeon/effect/screen.h"
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
@@ -48,6 +41,6 @@ extern void register_node(void *, void *);
 extern u8 randomized_target_effect_sprite_source[];
 void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner);
 void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosition *start, ObjectPosition *center, s16 index);
+ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosition *start, ObjectPosition *center, s16 index);
 void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance);
 #endif

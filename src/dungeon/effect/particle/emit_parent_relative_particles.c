@@ -6,50 +6,25 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
-typedef s32 M2C_UNK;
-
 #ifndef NULL
 #define NULL 0
 #endif
 
-
-
-
-typedef struct S_7FFE89B0_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    M2C_UNK * unk_10;
-    u8 pad_14[0x2A];
-    s16 unk_3E;
-    s16 unk_40;
-} S_7FFE89B0_3;
-
-typedef struct S_7FFE89B0_4 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_7FFE89B0_4;
-
-
+extern s32 D_8010B4EC;
 
 typedef struct S_7FFE89B0_6 {
     u8 pad_00[0x13];
     u8 unk_13;
 } S_7FFE89B0_6;   /* emitter source in emit_parent_relative_particles */
 
-extern M2C_UNK D_8010B4EC;
-
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
-void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, M2C_UNK spawn_context) {
+void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     s32 spawn_index;
     u16 age;
     u16 lifetime;
     ObjectNodeHeader *parent;
-    S_7FFE89B0_4 *particle_state;
-    S_7FFE89B0_3 *particle;
+    ObjectPosition *particle_state;
+    EmitterParticleNode *particle;
 
     parent = emitter->anchor;
     position->x.w.i = (s16) ((u16)parent->position->x.w.i
@@ -69,12 +44,12 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 func_7010B864(particle, emitter, position, spawn_context);
                 particle->unk_3E = 0xA;
                 particle->unk_40 = 0xA;
-                particle->unk_10 = &D_8010B4EC;
-                particle_state = particle->unk_08;
-                particle_state->unk_0C = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
-                particle_state->unk_10 = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
-                particle_state->unk_14 = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
-                particle_state->unk_0A = (u16) (particle_state->unk_0A
+                particle->header.update_callback = &D_8010B4EC;
+                particle_state = particle->header.position;
+                particle_state->velocity_x.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+                particle_state->velocity_y.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+                particle_state->velocity_z.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
+                particle_state->z.w.i = (u16) (particle_state->z.w.i
                     - (emitter_height_offsets[((S_7FFE89B0_6 *)(emitter->source))->unk_13] >> 1));
             }
         } while (spawn_index < 4);

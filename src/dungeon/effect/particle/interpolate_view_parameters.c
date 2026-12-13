@@ -308,7 +308,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
     ObjectPosition *effect_pos;
     B31_818C8FD0_OffsetTable *offset_table;
     s32 one;
-    B31_818C8FD0_OffsetTable *offset_source = &interpolation_direction_offsets;
+    const B31_818C8FD0_OffsetTable *offset_source = &interpolation_direction_offsets;
 
     object = state->spell.caster;
     offsets = *offset_source;
@@ -379,20 +379,10 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
 
                 effect = NODE_BODY(effect_node);
 
-                {
-                    s16 *direction_offset;
-
-                    direction_index = state->unk_7E;
-                    direction_offset = (s16 *)((u8 *)offset_table + direction_index * 4);
-                    effect->step_x = (s32)direction_offset[0] << 16;
-                }
-                {
-                    u16 *direction_offset;
-
-                    direction_index = state->unk_7E;
-                    direction_offset = (u16 *)((u8 *)offset_table + direction_index * 4);
-                    effect->step_y = (s32)direction_offset[1] << 16;
-                }
+                direction_index = state->unk_7E;
+                effect->step_x = (s32)offset_table->pairs[direction_index].x << 16;
+                direction_index = state->unk_7E;
+                effect->step_y = (s32)offset_table->pairs[direction_index].y << 16;
                 effect->source = object;
                 effect->target = object->target;
                 effect->chain_index = ((s16)state->unk_84 - 1) / 2;

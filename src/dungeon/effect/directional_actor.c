@@ -8,6 +8,7 @@
 #include "dungeon/effect/directional_actor.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect/screen.h"
@@ -24,7 +25,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
     void *target;
     SpriteFrameState *render_state;
     SpiralingSpriteEffectBody *particle;
-    register void *sprite_set;
+    register SpriteSourceEntry *sprite_set;
     s32 particles_left;
     register SpriteFrameState *actor_data;
     register s32 timer;
@@ -59,7 +60,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         }
 
         particles_left = 5;
-        sprite_set = directional_effect_entries;
+        sprite_set = (SpriteSourceEntry *)directional_effect_entries;
         do {
             entity = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (entity != 0) {
@@ -84,7 +85,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 render_state->tpage_abr = 0x60;
                 render_state->frame_entry = sprite_set;
                 render_state->flags |= 0xC;
-                render_state->source = ((Row_818E0800_S_818E0800_7 *)sprite_set)->unk_04;
+                render_state->source = sprite_set->source;
                 render_state->frame_index = 0;
                 render_state->frame_ticks = 0;
                 particle->parent = effect_arg;

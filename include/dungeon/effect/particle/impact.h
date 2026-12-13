@@ -5,7 +5,10 @@
 struct SpriteFrameState;
 struct ObjectPosition;
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_g00351.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte.h"
 typedef struct {
@@ -18,14 +21,25 @@ typedef struct {
 extern const OffsetTable impact_direction_steps;
 struct S_80024BF4_1;
 struct S_80024BF4_2;
-struct S_80024BF4_4;
+struct ImpactParticleWork;
 struct S_80025FB0_0;
 struct S_80025FB0_1;
-struct S_func_80026418_0;
-void *find_impact_surface_polygon(s32, s32, s16);
+/* Timers and facing selected by the impact spell while spawning particles. */
+typedef struct ImpactFadeSpell {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x10];
+    s16 ticks_left;
+    u8 pad_1E[6];
+    s16 direction;
+    u8 pad_26[2];
+    u16 elapsed_ticks;
+    u16 unk_2A;
+} ImpactFadeSpell;
+
+Primitive *find_impact_surface_polygon(s32, s32, s16);
 s32 random_below_limit(s32);
 void create_shrinking_entry_particle_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
-void project_visible_textured_quad(struct S_80024BF4_4 *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
+void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
 struct OwnerFollowingWork;
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
@@ -33,20 +47,38 @@ s32 func_80025CE8(s32, s32, s32, s32);
 void copy_effect_transform(struct S_80025FB0_1 *dst, struct S_80025FB0_0 *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
-void create_impact_particle_at_offset(s32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
-void advance_particle_fade_and_cleanup(struct S_func_80026418_0 *effect);
+void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s32,s32,s32,s32,s32,s32);
+void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect);
 s32 register_node(void *, void *, ...);
 extern s16 impact_effect_update_flag;
-extern void *D_80028630;
+extern ObjectPosition *D_80028630;
+
+/* The nine adjacent tiles checked by the first link of the impact chain. */
+typedef struct ImpactGrid {
+    SignedPair16 points[9];
+} ImpactGrid;
+
+typedef struct ImpactCorner {
+    s16 x;
+    s16 y;
+    s16 z;
+} ImpactCorner;
+
 /* Pooled particle callback work shared by the shrinking and rotating variants.
  * The constructors seed accelerations at +0x88..+0x90; each update integrates
  * them into velocity, advances sprite animation and decrements the lifetime. */
 typedef struct ImpactParticleWork {
-    u8 pad_00[0x28];
+    u8 pad_00[0xC];
+    SpriteColor colors[4];
+    u8 pad_1C[0xC];
     u16 ticks_left;
     u16 anim_ticks;
-    s16 rotation_axis; /* rotating variant: 0 rotates X, 1 rotates Z */
-    u8 pad_2E[0x4E];
+    s16 axis_or_base_x; /* rotating particles select X or Z, fast shrinking particles store the origin */
+    s16 base_y;
+    s16 base_z;
+    Primitive face; /* rotating particles copy the map face and adjust its texture coordinates */
+    ImpactCorner corners[4];
+    u8 pad_62[0x1A];
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
@@ -60,7 +92,7 @@ void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 struct ShrinkingEntryEffectBody;
 void shrink_effect_and_spawn_particles(struct ShrinkingEntryEffectBody *, ObjectPosition *);
-s32 draw_linked_meshes(void *, struct ObjectPosition *, struct SpriteFrameState *);
+s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_owner_following_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);

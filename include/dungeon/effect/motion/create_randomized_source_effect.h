@@ -64,52 +64,9 @@ typedef struct ScaledRotatingEffectBody {
     s16 wait_frames;
 } ScaledRotatingEffectBody;
 
-/* Creates an effect with randomized appearance and a depth-adjusted copy of the source transform. */
-
-typedef struct Row_8191CD78_S_func_80024578_5 {
-    union {
-        s32 s32;
-        struct {
-            u8 pad_00[0x2];
-            u16 unk_02;
-        } parts_02;
-    } unk_00;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_04[0x2];
-            u16 unk_06;
-        } parts_06;
-    } unk_04;
-    union {
-        s32 s32;
-        void *ptr;
-        struct {
-            u8 pad_08[0x2];
-            s16 unk_0A;
-        } parts_0A;
-    } unk_08;
-    SpriteFrameState *unk_0C;
-} Row_8191CD78_S_func_80024578_5;
-
-typedef struct Row_8191CD78_S_func_80024578_7 {
-    u8 pad_00[0x2];
-    u16 x;
-    u8 pad_04[0x2];
-    u16 y;
-    u8 pad_08[0x2];
-    u16 z;
-} Row_8191CD78_S_func_80024578_7;
-
-typedef struct Row_8191CD78_S_func_80024578_9 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-} Row_8191CD78_S_func_80024578_9;
-
-
 /* Scratch storage for the orientation result and its movement deltas. */
 typedef struct RandomSourceMotionScratch {
-    u8 prefix[0x18];
+    ObjectPosition destination; /* fallback tile center when there is no target */
     s16 movement_delta[3];
     u8 tail[2];
 } RandomSourceMotionScratch;

@@ -9,6 +9,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/mesh.h"
+#include "sdk/libgpu_packets.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_approaching_impact_effect;
 
@@ -112,10 +113,10 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
     ProjectedQuadScratch *projection;
     GameWork *render_global;
     GpuContext *initial_context;
-    u8 *line_packet;
-    void *start_vertex;
+    LINE_G2 *line_packet;
+    SVECTOR *start_vertex;
     void *start_screen;
-    void *end_vertex;
+    SVECTOR *end_vertex;
     void *end_screen;
     DR_MODE *draw_mode_packet;
     s32 radial_x;
@@ -132,8 +133,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
     initial_context = g_game_work.draw_buffer;
     projection->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     do {
-        void **render_ptr = (void **) render_global;
-        GpuContext *render_ctx = *render_ptr;
+        /* The frame pointer shares a register with the projection depth output. */
+        void *render_ptr = render_global;
+        GpuContext *render_ctx = ((GameWork *)render_ptr)->draw_buffer;
         s32 start_step_offset;
         s32 end_step_offset;
         s32 z_delta;
@@ -142,15 +144,15 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         void *origin_ptr;
         u16 origin_coord;
         line_packet = render_ctx->packetCursor;
-        render_ctx->packetCursor = line_packet + 0x14;
-        *((line_packet + 3)) = 4;
-        *((line_packet + 7)) = 0x52;
-        *((line_packet + 4)) = effect_data->red;
-        *((line_packet + 5)) = effect_data->green;
-        *((line_packet + 6)) = effect_data->blue;
-        *((line_packet + 0xC)) = effect_data->red;
-        *((line_packet + 0xD)) = effect_data->green;
-        *((line_packet + 0xE)) = effect_data->blue;
+        render_ctx->packetCursor = line_packet + 1;
+        ((GpuLinkTag *)&line_packet->tag)->len = 4;
+        line_packet->code = 0x52;
+        line_packet->r0 = effect_data->red;
+        line_packet->g0 = effect_data->green;
+        line_packet->b0 = effect_data->blue;
+        line_packet->r1 = effect_data->red;
+        line_packet->g1 = effect_data->green;
+        line_packet->b1 = effect_data->blue;
         origin_coord = (u16)origin->x.w.i;
         projection->vertices[1].vx = origin_coord;
         projection->vertices[0].vx = origin_coord;
@@ -176,7 +178,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->step_y = radial_y;
         projection->vertices[0].vy += (start_step_offset * prev_step) >> 16;
         end_step_offset = projection->step_y / scale;
-        render_ptr = (void **)&projection->depth_cue;
+        render_ptr = &projection->depth_cue;
         projection->vertices[1].vy += (end_step_offset * step) >> 16;
         /* BYTES: the origin pointer is stored before each component read. */
         origin_ptr = origin;
@@ -192,19 +194,20 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         projection->start_depth = RotTransPers(start_vertex, start_screen, render_ptr, origin_ptr);
         projection->end_depth = RotTransPers(end_vertex, end_screen, render_ptr,
             origin_ptr);
-        *((u16 *) (line_packet + 8)) = projection->screen[0].x;
-        *((u16 *) (line_packet + 0xA)) = projection->screen[0].y;
-        *((u16 *) (line_packet + 0x10)) = projection->screen[1].x;
-        *((u16 *) (line_packet + 0x12)) = projection->screen[1].y;
+        line_packet->x0 = projection->screen[0].x;
+        line_packet->y0 = projection->screen[0].y;
+        line_packet->x1 = projection->screen[1].x;
+        line_packet->y1 = projection->screen[1].y;
         avg_depth = ((projection->start_depth) + (projection->end_depth)) / 2;
         projection->ot_index = avg_depth;
         if (((u32) avg_depth) < 0x1E0U) {
             OT_SETADDR(line_packet, OT_GETADDR(projection->ordering_table + avg_depth, addr_mask),
                 0xFF000000, addr_mask);
-            *((u32 *) (((u8 *) (projection->ordering_table + projection->ot_index))
-                + 0)) = (projection->ordering_table[projection->ot_index] & 0xFF000000) | (((u32) line_packet) & addr_mask);
-            render_ptr = (void **) render_global;
-            render_ctx = *render_ptr;
+            projection->ordering_table[projection->ot_index] =
+                (projection->ordering_table[projection->ot_index] & 0xFF000000) |
+                (((u32) line_packet) & addr_mask);
+            render_ptr = render_global;
+            render_ctx = ((GameWork *)render_ptr)->draw_buffer;
             draw_mode_packet = render_ctx->packetCursor;
             render_ctx->packetCursor = draw_mode_packet + 1;
             SetDrawMode(draw_mode_packet, 0, 0, GetTPage(0, effect_data->blend_mode, 0,
@@ -228,7 +231,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
 
 void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den)
 {
-    GameWork *gfx_slot= ovl_1930844_81910EC0_GFX_ROOT_SLOT;
+    GameWork *gfx_slot = &g_game_work;
     GpuContext *gfx = gfx_slot->draw_buffer;
     s32 edge = 0;
     s32 scale = scale_num;
@@ -415,10 +418,9 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     SpriteScratchScreenPoint *sxy3;
     s32 *depth;
     s32 *flag;
-    ovl_1930844_819112CC_EmptyArg empty_arg;
     GpuContext *render_context = g_game_work.draw_buffer;
 
-    context_slot = ovl_1930844_819112CC_GFX_ROOT_SLOT;
+    context_slot = &g_game_work;
     point_index = 0;
     scratch = PROJECTED_QUAD_SCRATCH;
     interpolate = step < duration;
@@ -427,8 +429,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     for (; point_index < 5; point_index = next_index) {
         twice_index = point_index * 2;
         angle_x_or_mask_2 = (twice_index + 1) * 0x199;
-        link = (u32 *)(angle_x_or_mask_2 + effect->angle);
-        radial_x = rsin((s32)link);
+        radial_x = rsin(angle_x_or_mask_2 + effect->angle);
         target_x = radial_coordinate(origin->x.v, radial_x, effect->scale);
         row_off = rcos(angle_x_or_mask_2 + effect->angle);
         row_off >>= 4;
@@ -838,7 +839,8 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
 /* Moves an effect toward an actor or terrain endpoint, starts its impact visuals, and applies a
    delayed attack. */
 void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) {
-    ovl_1930844_81912154_LocalStack stack;
+    ObjectPosition fallback;
+    GteOffset offset;
     s16 floor_height;
     s32 phase;
     s32 x_distance;
@@ -856,13 +858,13 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     s32 step_count;
     u32 origin_z;
     s16 motion_value;
-    s32 axis_delta;
+    s32 x_delta;
     s32 x_scaled;
     s32 y_velocity;
     s16 end_tile_x;
     s16 tile_x;
     s16 tile_y;
-    s32 model;
+    s32 y_delta;
     SpriteFrameState *source_sprite;
     ObjectPosition *destination;
     ObjectNodeHeader *owner_links;
@@ -890,7 +892,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     case 1:
         owner_links = NODE_HEADER(owner);
         source_sprite = owner_links->sprite;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &stack.offset.orientation, 0) == 0
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) == 0
             && !(owner_links->sprite->flags & 0x8000)) {
             break;
         }
@@ -901,11 +903,11 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         motion->z.w.i = origin_z;
         if (!(owner_links->sprite->flags & 0x8000)) {
             motion->x.w.i = (u16) (motion->x.w.i
-                + stack.offset.distance[0]);
+                + offset.distance[0]);
             motion->y.w.i = (u16) (motion->y.w.i
-                + stack.offset.distance[1]);
+                + offset.distance[1]);
             motion->z.w.i = (u16) (motion->z.w.i
-                + stack.offset.distance[2]);
+                + offset.distance[2]);
         } else {
             motion->z.w.i = origin_z - 0x40;
         }
@@ -918,20 +920,20 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             destination = NODE_HEADER(target)->position;
             x_distance = destination->x.w.i - motion->x.w.i;
             x_distance = abs(x_distance);
-            stack.offset.distance[0] = x_distance;
+            offset.distance[0] = x_distance;
             y_distance = destination->y.w.i - motion->y.w.i;
             y_distance = abs(y_distance);
-            stack.offset.distance[1] = y_distance;
+            offset.distance[1] = y_distance;
             entity = owner->target;
             z_table = entity_height_offsets[entity->species] << 0x10;
             z_distance = destination->z.w.i - z_table;
             z_base = motion->z.w.i + 0x300000;
             z_distance -= z_base;
-            stack.offset.distance[2] = abs(z_distance);
+            offset.distance[2] = abs(z_distance);
             state->travel_frames = x_distance;
             do {
-                if ((s16) stack.offset.distance[step_count] > state->travel_frames) {
-                    state->travel_frames = stack.offset.distance[step_count];
+                if ((s16) offset.distance[step_count] > state->travel_frames) {
+                    state->travel_frames = offset.distance[step_count];
                 }
                 step_count += 1;
             } while (step_count < 3);
@@ -990,44 +992,44 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
                 end_tile_y = motion_value;
                 end_tile_x = source_coord;
             } while (step_count < 8);
-            destination = &stack.destination;
+            destination = &fallback;
             x_scaled = (u32) end_tile_x << 0x10;
             step_table = table_origin;
             x_scaled >>= 0xA;
             goto grid_coords;
         grid_hit:
-            destination = &stack.destination;
+            destination = &fallback;
             x_scaled = (u32) end_tile_x << 0x10;
             step_table = table_origin;
             x_scaled >>= 0xA;
         grid_coords:
-            axis_delta = x_scaled;
+            x_delta = x_scaled;
             direction = (step_table[(s16) state->direction] + 1) << 5;
-            axis_delta += direction;
-            destination->x.w.i = axis_delta;
-            axis_delta = (u32) axis_delta << 0x10;
-            model = ((s16) end_tile_y << 6) + ((dir_step_y[(s16) state->direction] + 1) << 5);
-            destination->y.w.i = model;
-            axis_delta >>= 0x10;
+            x_delta += direction;
+            destination->x.w.i = x_delta;
+            x_delta = (u32) x_delta << 0x10;
+            y_delta = ((s16) end_tile_y << 6) + ((dir_step_y[(s16) state->direction] + 1) << 5);
+            destination->y.w.i = y_delta;
+            x_delta >>= 0x10;
             destination->z.w.i = motion->z.w.i;
-            model = (u32) model << 0x10;
-            axis_delta -= motion->x.w.i;
-            axis_delta = __builtin_abs(axis_delta);
-            stack.offset.distance[0] = axis_delta;
-            model >>= 0x10;
-            model -= motion->y.w.i;
-            model = __builtin_abs(model);
-            stack.offset.distance[1] = model;
-            state->travel_frames = axis_delta;
-            if ((s16) stack.offset.distance[1] > (s16) axis_delta) {
-                state->travel_frames = stack.offset.distance[1];
+            y_delta = (u32) y_delta << 0x10;
+            x_delta -= motion->x.w.i;
+            x_delta = __builtin_abs(x_delta);
+            offset.distance[0] = x_delta;
+            y_delta >>= 0x10;
+            y_delta -= motion->y.w.i;
+            y_delta = __builtin_abs(y_delta);
+            offset.distance[1] = y_delta;
+            state->travel_frames = x_delta;
+            if ((s16) offset.distance[1] > (s16) x_delta) {
+                state->travel_frames = offset.distance[1];
             }
             travel_frames = (s32) ((u16) state->travel_frames << 0x10) >> 0x14;
             state->travel_frames = travel_frames;
             if (travel_frames == 0) {
                 state->travel_frames = 1;
             }
-            motion->velocity_x.v = (stack.destination.x.v
+            motion->velocity_x.v = (fallback.x.v
                 - motion->x.v) / state->travel_frames;
             y_velocity = (destination->y.v
                 - motion->y.v) / state->travel_frames;

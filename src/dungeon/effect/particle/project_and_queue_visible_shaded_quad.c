@@ -13,7 +13,7 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition *, void *) = run_fading_sprite_sequence;
+void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *) = run_fading_sprite_sequence;
 
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
@@ -33,7 +33,7 @@ typedef struct FadingSequenceChildBody {
     s16 ticks_left;
     s16 duration;
     u8 pad_3C[0x10];
-    struct { s16 x; s16 y; s16 z; } vertices[4];
+    FadingSequenceVertex vertices[4];
     u8 pad_64[0x1E];
     SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
@@ -448,7 +448,6 @@ void fade_and_spin_sprite_until_expired(void *effect, s32 unused, void *packet)
 }
 
 
-
 /* Advances a timed visual update and sets completion flags when the countdown expires. */
 void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
@@ -636,55 +635,19 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
 #include "shared/dungeon_status.h"
 
 
-
-
-   /* gbase in run_fading_sprite_sequence */
-
-typedef struct S_8197192C_4 {
-    u16 unk_00;
-} S_8197192C_4;   /* D_80025FF4 in run_fading_sprite_sequence */
-
-/* part in run_fading_sprite_sequence */
-
-typedef struct S_8197192C_9 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x40];
-    s16 unk_4C;
-    s16 unk_4E;
-    s16 unk_50;
-} S_8197192C_9;   /* dst in run_fading_sprite_sequence */
-
-typedef struct S_8197192C_11 {
-    u8 pad_00[0x4C];
-    s16 unk_4C;
-    s16 unk_4E;
-    s16 unk_50;
-} S_8197192C_11;   /* dst2 in run_fading_sprite_sequence */
-
-typedef struct S_8197192C_12 {
-    u8 pad_00[0x2E94];
-    u16 unk_2E94;
-} S_8197192C_12;   /* status_page in run_fading_sprite_sequence */
-
 extern SpritePartTexture fading_sprite_sequence_source;
 extern SpritePartTexture visible_quad_payload_template;
 
 extern s32 rand(void);
 
 /* Advance the effect sequence, spawning sprites and particles along its sampled path. */
-void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition *owner, void *context_arg)
+void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition *owner, SpriteFrameState *context)
 {
     ObjectPosition *position;
     FadingSequenceChildBody *effect_data_m;
     ObjectNodeHeader *effect_obj;
     u32 state;
     ObjectPosition *origin;
-    void *context;
     u32 light_color;
     u32 light_color_2;
     u32 dark_color;
@@ -695,7 +658,6 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
 
     effect->frame_count = effect->frame_count + 1;
     state = effect->spell.phase;
-    context = context_arg;
     switch (state) {
     case 0:
         player = primary_actor_record;
@@ -707,7 +669,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         effect->origin_x = origin->x.w.i;
         effect->origin_y = origin->y.w.i;
         coord_z = origin->z.w.i;
-        ((S_8197192C_4 *)&fading_quad_effect_updated)->unk_00 = 1;
+        fading_quad_effect_updated = 1;
         effect->origin_z = coord_z;
     case 1:
         if ((*effect->spell.context & 0x80) == 0) {
@@ -748,14 +710,14 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 SpriteFrameState *map_base = &reference_tile_object;
                 if (get_sprite_attachment_vector(
                     map_base->source, map_base,
-                    (u8 *)effect + 0x2E, 0) != 0) {
+                    (SVECTOR *)&effect->attachment, 0) != 0) {
                     step = 0;
                     do {
                         spawn_jittered_rising_quad(NODE_HEADER(primary_actor_record), 0,
                                       0xE04040, (rand() & 0x3F) | 0x40,
-                                      effect->unk_2E,
-                                      effect->unk_30,
-                                      effect->unk_32);
+                                      effect->attachment.x,
+                                      effect->attachment.y,
+                                      effect->attachment.z);
                         step++;
                     } while (step < 2);
                 }
@@ -764,7 +726,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
             if ((s16)effect->countdown == 24) {
                 SpriteFrameState *map_base = &reference_tile_object;
                 if (get_sprite_attachment_vector(map_base->source, map_base,
-                                  (u8 *)effect + 0x2E, 0) != 0) {
+                                  (SVECTOR *)&effect->attachment, 0) != 0) {
                     SpriteFrameState *sprite;
                     ObjectPosition *world_pos;
 
@@ -780,11 +742,11 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                         sprite->tpage_abr = 0x60;
                         sprite->flags = sprite->flags | 0x0C;
                         position = effect_obj->position;
-                        position->x.w.i = effect->unk_2E +
+                        position->x.w.i = effect->attachment.x +
                                               ((u16)world_pos->x.w.i);
-                        position->y.w.i = effect->unk_30 +
+                        position->y.w.i = effect->attachment.y +
                                               ((u16)world_pos->y.w.i);
-                        position->z.w.i = effect->unk_32 +
+                        position->z.w.i = effect->attachment.z +
                                                ((u16)world_pos->z.w.i);
                         sprite = effect_obj->sprite;
                         sprite->scale_y = 0x1000;
@@ -804,7 +766,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
             s32 point_index;
             s32 step;
             ObjectPosition *world_pos;
-            S_8197192C_9 *outer_point;
+            FadingSpriteSequenceBody *outer_base;
             if ((s16)effect->countdown >= 10) {
                 return;
             }
@@ -824,41 +786,44 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
             {
                 SpriteFrameState *map_base = &reference_tile_object;
                 if (get_sprite_attachment_vector(map_base->source, map_base,
-                                  (u8 *)effect + 0x2E, 0) != 0) {
+                                  (SVECTOR *)&effect->attachment, 0) != 0) {
                 if ((s16)effect->countdown == 1) {
-                    effect->unk_32 = -12;
+                    effect->attachment.z = -12;
                 }
             point_index = segment << 1;
             {
-                outer_point = (S_8197192C_9 *)((u8 *)effect + ((point_index + segment) << 2));
+                /* Preserve the 0x4C displacement on each coordinate store. */
+                outer_base = (FadingSpriteSequenceBody *)((u8 *)effect +
+                    segment * 2 * sizeof(effect->points[0]));
                 point_index++;
                 {
                     u32 shifted_x;
                     s32 origin_x;
                     s32 half_x;
-                    shifted_x = effect->unk_2E;
+                    shifted_x = (u16)effect->attachment.x;
                     origin_x = effect->origin_x;
                     shifted_x <<= 16;
                     half_x = (s32)shifted_x >> 16;
                     half_x += shifted_x >> 31;
                     world_pos = &view_reference_entity;
                     half_x >>= 1;
-                    outer_point->unk_4C = (s16)(half_x +
+                    outer_base->points[0].x = (s16)(half_x +
                         (world_pos->x.w.i - origin_x) / 2);
                 }
-                outer_point->unk_4E = (s16)(((s16)effect->unk_30) / 2 +
+                outer_base->points[0].y = (s16)(((s16)effect->attachment.y) / 2 +
                     (world_pos->y.w.i - effect->origin_y) / 2);
-                outer_point->unk_50 = (s16)((effect->unk_32) / 2 +
+                outer_base->points[0].z = (s16)((effect->attachment.z) / 2 +
                     (world_pos->z.w.i - effect->origin_z) / 2);
             }
 
             {
-                S_8197192C_11 *inner_point = (S_8197192C_11 *)((u8 *)effect + (((point_index << 1) + point_index) << 1));
-                inner_point->unk_4C = (s16)(((s16)effect->unk_2E) / 4 +
+                FadingSpriteSequenceBody *inner_base = (FadingSpriteSequenceBody *)((u8 *)effect +
+                    point_index * sizeof(effect->points[0]));
+                inner_base->points[0].x = (s16)(((s16)effect->attachment.x) / 4 +
                     (world_pos->x.w.i - effect->origin_x) / 2);
-                inner_point->unk_4E = (s16)(((s16)effect->unk_30) / 4 +
+                inner_base->points[0].y = (s16)(((s16)effect->attachment.y) / 4 +
                     (world_pos->y.w.i - effect->origin_y) / 2);
-                inner_point->unk_50 = (s16)((effect->unk_32) / 4 +
+                inner_base->points[0].z = (s16)((effect->attachment.z) / 4 +
                     (world_pos->z.w.i - effect->origin_z) / 2);
             }
                 }
@@ -890,18 +855,18 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
-                    effect_data->vertices[0].x = effect->unk_58;
-                    effect_data->vertices[0].y = effect->unk_5A;
-                    effect_data->vertices[0].z = effect->unk_5C;
-                    effect_data->vertices[1].x = effect->unk_4C;
-                    effect_data->vertices[1].y = effect->unk_4E;
-                    effect_data->vertices[1].z = effect->unk_50;
-                    effect_data->vertices[2].x = effect->unk_5E;
-                    effect_data->vertices[2].y = effect->unk_60;
-                    effect_data->vertices[2].z = effect->unk_62;
-                    effect_data->vertices[3].x = effect->unk_52;
-                    effect_data->vertices[3].y = effect->unk_54;
-                    effect_data->vertices[3].z = effect->unk_56;
+                    effect_data->vertices[0].x = effect->points[2].x;
+                    effect_data->vertices[0].y = effect->points[2].y;
+                    effect_data->vertices[0].z = effect->points[2].z;
+                    effect_data->vertices[1].x = effect->points[0].x;
+                    effect_data->vertices[1].y = effect->points[0].y;
+                    effect_data->vertices[1].z = effect->points[0].z;
+                    effect_data->vertices[2].x = effect->points[3].x;
+                    effect_data->vertices[2].y = effect->points[3].y;
+                    effect_data->vertices[2].z = effect->points[3].z;
+                    effect_data->vertices[3].x = effect->points[1].x;
+                    effect_data->vertices[3].y = effect->points[1].y;
+                    effect_data->vertices[3].z = effect->points[1].z;
                     position = effect_obj->position;
                     position->x.w.i = effect->origin_x;
                     position->y.w.i = effect->origin_y;
@@ -942,18 +907,18 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
-                    effect_data->vertices[0].x = effect->unk_64;
-                    effect_data->vertices[0].y = effect->unk_66;
-                    effect_data->vertices[0].z = effect->unk_68;
-                    effect_data->vertices[1].x = effect->unk_58;
-                    effect_data->vertices[1].y = effect->unk_5A;
-                    effect_data->vertices[1].z = effect->unk_5C;
-                    effect_data->vertices[2].x = effect->unk_6A;
-                    effect_data->vertices[2].y = effect->unk_6C;
-                    effect_data->vertices[2].z = effect->unk_6E;
-                    effect_data->vertices[3].x = effect->unk_5E;
-                    effect_data->vertices[3].y = effect->unk_60;
-                    effect_data->vertices[3].z = effect->unk_62;
+                    effect_data->vertices[0].x = effect->points[4].x;
+                    effect_data->vertices[0].y = effect->points[4].y;
+                    effect_data->vertices[0].z = effect->points[4].z;
+                    effect_data->vertices[1].x = effect->points[2].x;
+                    effect_data->vertices[1].y = effect->points[2].y;
+                    effect_data->vertices[1].z = effect->points[2].z;
+                    effect_data->vertices[2].x = effect->points[5].x;
+                    effect_data->vertices[2].y = effect->points[5].y;
+                    effect_data->vertices[2].z = effect->points[5].z;
+                    effect_data->vertices[3].x = effect->points[3].x;
+                    effect_data->vertices[3].y = effect->points[3].y;
+                    effect_data->vertices[3].z = effect->points[3].z;
                     position = effect_obj->position;
                     position->x.w.i = effect->origin_x;
                     position->y.w.i = effect->origin_y;
@@ -992,18 +957,18 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
-                    effect_data_m->vertices[0].x = effect->unk_70;
-                    effect_data_m->vertices[0].y = effect->unk_72;
-                    effect_data_m->vertices[0].z = effect->unk_74;
-                    effect_data_m->vertices[1].x = effect->unk_64;
-                    effect_data_m->vertices[1].y = effect->unk_66;
-                    effect_data_m->vertices[1].z = effect->unk_68;
-                    effect_data_m->vertices[2].x = effect->unk_76;
-                    effect_data_m->vertices[2].y = effect->unk_78;
-                    effect_data_m->vertices[2].z = effect->unk_7A;
-                    effect_data_m->vertices[3].x = effect->unk_6A;
-                    effect_data_m->vertices[3].y = effect->unk_6C;
-                    effect_data_m->vertices[3].z = effect->unk_6E;
+                    effect_data_m->vertices[0].x = effect->points[6].x;
+                    effect_data_m->vertices[0].y = effect->points[6].y;
+                    effect_data_m->vertices[0].z = effect->points[6].z;
+                    effect_data_m->vertices[1].x = effect->points[4].x;
+                    effect_data_m->vertices[1].y = effect->points[4].y;
+                    effect_data_m->vertices[1].z = effect->points[4].z;
+                    effect_data_m->vertices[2].x = effect->points[7].x;
+                    effect_data_m->vertices[2].y = effect->points[7].y;
+                    effect_data_m->vertices[2].z = effect->points[7].z;
+                    effect_data_m->vertices[3].x = effect->points[5].x;
+                    effect_data_m->vertices[3].y = effect->points[5].y;
+                    effect_data_m->vertices[3].z = effect->points[5].z;
                     position = effect_obj->position;
                     position->x.w.i = effect->origin_x;
                     position->y.w.i = effect->origin_y;
@@ -1025,14 +990,14 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     s32 spawn_x;
                     s32 spawn_y;
                     s32 spawn_z;
-                    spawn_x = (s16)((effect->unk_58 +
-                              (effect->unk_4C - effect->unk_58) * step / 6)
+                    spawn_x = (s16)((effect->points[2].x +
+                              (effect->points[0].x - effect->points[2].x) * step / 6)
                                   << 1);
-                    spawn_y = (s16)((effect->unk_5A +
-                              (effect->unk_4E - effect->unk_5A) * step / 6)
+                    spawn_y = (s16)((effect->points[2].y +
+                              (effect->points[0].y - effect->points[2].y) * step / 6)
                                   << 1);
-                    spawn_z = (s16)((effect->unk_5C +
-                              (effect->unk_50 - effect->unk_5C) * step / 6)
+                    spawn_z = (s16)((effect->points[2].z +
+                              (effect->points[0].z - effect->points[2].z) * step / 6)
                                   << 1);
                     create_fading_jittered_sprite(effect, owner, context,
                         spawn_x, spawn_y, spawn_z);
@@ -1045,14 +1010,14 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     s32 spawn_x;
                     s32 spawn_y;
                     s32 spawn_z;
-                    spawn_x = (s16)((effect->unk_64 +
-                              (effect->unk_58 - effect->unk_64) * step / 12)
+                    spawn_x = (s16)((effect->points[4].x +
+                              (effect->points[2].x - effect->points[4].x) * step / 12)
                                   << 1);
-                    spawn_y = (s16)((effect->unk_66 +
-                              (effect->unk_5A - effect->unk_66) * step / 12)
+                    spawn_y = (s16)((effect->points[4].y +
+                              (effect->points[2].y - effect->points[4].y) * step / 12)
                                   << 1);
-                    spawn_z = (s16)((effect->unk_68 +
-                              (effect->unk_5C - effect->unk_68) * step / 12)
+                    spawn_z = (s16)((effect->points[4].z +
+                              (effect->points[2].z - effect->points[4].z) * step / 12)
                                   << 1);
                     create_fading_jittered_sprite(effect, owner, context,
                         spawn_x, spawn_y, spawn_z);
@@ -1067,12 +1032,12 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 s32 spawn_x;
                 s32 spawn_y;
                 s32 spawn_z;
-                spawn_x = (s16)((effect->unk_70 +
-                          (effect->unk_64 - effect->unk_70) * step / 2) << 1);
-                spawn_y = (s16)((effect->unk_72 +
-                          (effect->unk_66 - effect->unk_72) * step / 2) << 1);
-                spawn_z = (s16)((effect->unk_74 +
-                          (effect->unk_68 - effect->unk_74) * step / 2) << 1);
+                spawn_x = (s16)((effect->points[6].x +
+                          (effect->points[4].x - effect->points[6].x) * step / 2) << 1);
+                spawn_y = (s16)((effect->points[6].y +
+                          (effect->points[4].y - effect->points[6].y) * step / 2) << 1);
+                spawn_z = (s16)((effect->points[6].z +
+                          (effect->points[4].z - effect->points[6].z) * step / 2) << 1);
                 create_fading_jittered_sprite(effect, owner, context,
                     spawn_x, spawn_y, spawn_z);
                 step++;
@@ -1089,9 +1054,9 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         u8 *angle_base;
         u8 *angle_table;
         u8 angle_count;
-        S_8197192C_12 *status_page;
+        u8 *status_page;
         if ((s16)effect->countdown != 16) {
-            status_page = (S_8197192C_12 *)0x80080000;
+            status_page = (u8 *)0x80080000;
         } else {
         source_obj = primary_actor_record->target;
         if (source_obj != 0) {
@@ -1109,11 +1074,12 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 } while (-*(u8 *)((u32)source_obj->species + (u32)angle_base) < angle);
             }
         }
-        status_page = (S_8197192C_12 *)0x80080000;
+        status_page = (u8 *)0x80080000;
         }
         {
             u16 next_state = 4;
-            if ((status_page->unk_2E94 & 0x8000) == 0) {
+            /* The fixed page load addresses reference_tile_object without a relocation. */
+            if ((((SpriteFrameState *)(status_page + 0x2E80))->flags & 0x8000) == 0) {
                 effect->countdown = effect->countdown - 1;
                 if ((s16)effect->countdown >= 0) {
                     return;

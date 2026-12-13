@@ -40,7 +40,7 @@ const Rect rising_effect_texture_rect = {832,256,2,2};
 extern const u8 level_not_decreased_suffix[];
 
 /* Runs action 0x53 on the target after state and threshold checks. */
-extern Packed12 rising_capture_child_source;
+extern SpritePartTexture rising_capture_child_source;
 extern Packed12 rising_capture_source;
 
 /* Attempts to lower the target's level after a random threshold check and displays the fallback result
@@ -102,6 +102,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = tile->r * point->brightness;
@@ -122,9 +123,9 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
             }
             tile->b = color_value >> 8;
 
-            ((GpuLinkTag *)&tile->tag)->len = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
 
             draw_mode = scratch->cursor;
@@ -206,7 +207,7 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
+    spawned = allocate_list_node(0x211, &source_obj->next);
     if (spawned != 0) {
         spawned->update_callback = raise_effect_toward_terrain_height;
         jitter_x = rand() & 0x1F;
@@ -287,12 +288,26 @@ s32 random_below_limit(s32 limit) {
 }
 
 
-
-
-typedef struct S_8190AEB4_2 {
-    u8 pad_00[0x90];
-    s16 unk_90;
-} S_8190AEB4_2;   /* ((S_8190AEB4_0 *)arg0)->unk_34 in update_shuffled_rect_clear_effect */
+typedef struct S_func_8190B2D0_0 {
+    SpellEffectHeader spell;
+    u8 pad_C[0x6C];
+    u16 unk_78;
+    u8 unk_7A;
+    s8 unk_7B;
+    u8 pad_7C[0x2];
+    s16 unk_7E;
+    u8 pad_80[0x2];
+    s16 unk_82;
+    u8 pad_84[0x4];
+    s16 unk_88;
+    s16 unk_8A;
+    u8 pad_8C[0x4];
+    s16 child_done;
+    u8 pad_92[0x4];
+    Packed12 unk_96;
+    u8 unk_A2;
+    u8 unk_A3;
+} S_func_8190B2D0_0;
 
 
 /*
@@ -469,7 +484,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         if (timer < 0x2C) {
             return;
         }
-        ((S_8190AEB4_2 *)(effect->parent))->unk_90 = 1;
+        effect->parent->child_done = 1;
         (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
@@ -478,60 +493,6 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 }
 
 const CoordTable rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-
-
-typedef struct S_func_8190B2D0_0 {
-    SpellEffectHeader spell;
-    u8 pad_C[0x6C];
-    u16 unk_78;
-    u8 unk_7A;
-    s8 unk_7B;
-    u8 pad_7C[0x2];
-    s16 unk_7E;
-    u8 pad_80[0x2];
-    s16 unk_82;
-    u8 pad_84[0x4];
-    s16 unk_88;
-    s16 unk_8A;
-    u8 pad_8C[0x4];
-    s16 unk_90;
-    u8 pad_92[0x4];
-    Packed12 unk_96;
-    u8 unk_A2;
-    u8 unk_A3;
-} S_func_8190B2D0_0;
-
-
-typedef struct S_func_8190B2D0_4 {
-    Fixed1616 unk_0;
-    Fixed1616 unk_4;
-    union {
-        s32 s32;
-        void * ptr;
-        struct {
-            u8 pad_8[0x2];
-            s16 unk_A;
-        } at_A_s16;
-        struct {
-            u8 pad_8[0x2];
-            u16 unk_A;
-        } at_A_u16;
-    } unk_8;
-    union {
-        s32 s32;
-        void * ptr;
-    } unk_C;
-    union {
-        s32 s32;
-        void * ptr;
-    } unk_10;
-    s32 unk_14;
-    u8 pad_18[0x28];
-    Packed12 unk_40;
-} S_func_8190B2D0_4;
-
-
-
 
 
 /* Updates a moving effect, its target animation, and cleanup state. */
@@ -546,7 +507,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
     register ObjectPosition *source_pos;
     s32 state;
     ObjectPosition *target_pos;
-    S_func_8190B2D0_4 *motion_or_child = motion_arg;
+    /* The capture phase reuses the motion register for the new child. */
+    void *binding = motion_arg;
     SpriteFrameState *sprite = sprite_arg;
 
     owner = effect->spell.caster;
@@ -574,6 +536,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
 
     case 1:
     {
+        ObjectPosition *motion;
         s32 offset_ready;
         u16 next_state;
         u16 base_z;
@@ -590,16 +553,17 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             !(owner_base->sprite->flags & 0x8000)) {
             return;
         }
-        motion_or_child->unk_0.w.i = source_pos->x.w.i;
-        motion_or_child->unk_4.w.i = source_pos->y.w.i;
+        motion = binding;
+        motion->x.w.i = source_pos->x.w.i;
+        motion->y.w.i = source_pos->y.w.i;
         base_z = source_pos->z.w.i;
-        motion_or_child->unk_8.at_A_u16.unk_A = base_z;
+        motion->z.w.i = base_z;
         if (!(owner_base->sprite->flags & 0x8000)) {
-            motion_or_child->unk_0.w.i += start_offset[0];
-            motion_or_child->unk_4.w.i += start_offset[1];
-            motion_or_child->unk_8.at_A_u16.unk_A += start_offset[2];
+            motion->x.w.i += start_offset[0];
+            motion->y.w.i += start_offset[1];
+            motion->z.w.i += start_offset[2];
         } else {
-            motion_or_child->unk_8.at_A_u16.unk_A =
+            motion->z.w.i =
                 (u16)(base_z - 64);
         }
 
@@ -650,12 +614,14 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             effect->unk_78 = base_height - 80;
         }
 
-        motion_or_child->unk_C.s32 =
+        /* Rebind after computing the travel duration to keep the velocity stores together. */
+        motion = binding;
+        motion->velocity_x.v =
             (s32)directions.value[effect->unk_7E].x << 16;
-        motion_or_child->unk_10.s32 =
+        motion->velocity_y.v =
             (s32)directions.value[effect->unk_7E].y << 16;
-        motion_or_child->unk_14 =
-            (((s32)(s16)effect->unk_78 << 16) - motion_or_child->unk_8.s32) /
+        motion->velocity_z.v =
+            (((s32)(s16)effect->unk_78 << 16) - motion->z.v) /
             effect->unk_7B;
         effect->unk_82 = 0;
         next_state = effect->spell.phase + 1;
@@ -669,6 +635,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
 
     case 2:
     {
+        ObjectPosition *motion;
         u32 particle_index;
         u8 frames_left;
         s32 elapsed_frames;
@@ -701,8 +668,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         elapsed_frames_3 = effect->unk_88 - effect->unk_7B + 1;
         sprite->color.c.b = (u8)((elapsed_frames_3 * elapsed_frames_3 * 108) /
                                     effect->unk_8A + 20);
-        collision = check_adjacent_tile_height_clearance(motion_or_child->unk_0.w.i, motion_or_child->unk_4.w.i,
-                                  motion_or_child->unk_8.at_A_s16.unk_A, owner->target);
+        motion = binding;
+        collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+                                  motion->z.w.i, owner->target);
         if ((collision << 16) != 0) {
             effect->spell.phase = 8;
             effect->unk_82 = 0;
@@ -722,9 +690,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 owner->target->flags14 |= 0x100000;
                 target_pos = NODE_HEADER(owner->target)->position;
-                motion_or_child->unk_0.w.i = target_pos->x.w.i;
-                motion_or_child->unk_4.w.i = target_pos->y.w.i;
-                motion_or_child->unk_8.at_A_u16.unk_A = effect->unk_78;
+                motion->x.w.i = target_pos->x.w.i;
+                motion->y.w.i = target_pos->y.w.i;
+                motion->z.w.i = effect->unk_78;
                 return;
             }
             effect->spell.phase = 8;
@@ -736,9 +704,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             sprite->scale_x = 0;
             return;
         }
-        motion_or_child->unk_0.v += motion_or_child->unk_C.s32;
-        motion_or_child->unk_4.v += motion_or_child->unk_10.s32;
-        motion_or_child->unk_8.s32 += motion_or_child->unk_14;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         return;
     }
 
@@ -747,7 +715,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         ObjectPosition *child_pos;
         ShuffledSpriteClearBody *child_data;
         s32 frame;
-        void *child_object;
+        ObjectNodeHeader *child_object;
         ActorRecord *target;
         s32 current_frame;
         u32 spawn_frame;
@@ -772,20 +740,20 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             return;
         }
         {
-            motion_or_child = (S_func_8190B2D0_4 *)allocate_flagged_object_node(0x212);
-            if (motion_or_child != 0) {
-                child_object = motion_or_child;
-                child_data = ((ShuffledSpriteClearBody *)((u8 *)motion_or_child + 32));
+            binding = allocate_flagged_object_node(0x212);
+            if (binding != 0) {
+                child_object = binding;
+                child_data = NODE_BODY(child_object);
                 child_data->owner = owner;
                 child_data->target = owner->target;
                 child_data->parent = effect;
-                motion_or_child->unk_10.ptr = update_shuffled_rect_clear_effect;
+                child_object->update_callback = update_shuffled_rect_clear_effect;
                 register_node(child_object, project_sprite_chain);
-                sprite = motion_or_child->unk_C.ptr;
+                sprite = child_object->sprite;
                 sprite->tpage_abr = 32;
                 sprite->depth_bias = 6;
                 sprite->flags |= 0xC;
-                child_pos = motion_or_child->unk_8.ptr;
+                child_pos = child_object->position;
                 child_data->unk_0A = 0;
                 child_data->unk_0C = 0;
                 target = owner->target;
@@ -793,14 +761,14 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 child_pos->x.v = target_pos->x.v;
                 child_pos->y.v = target_pos->y.v;
                 child_pos->z.v = target_pos->z.v;
-                sprite = motion_or_child->unk_C.ptr;
+                sprite = child_object->sprite;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
                 sprite->color.c.b = 0x80;
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
-                motion_or_child->unk_40 = rising_capture_child_source;
-                sprite->source = &motion_or_child->unk_40;
+                child_data->part = rising_capture_child_source;
+                sprite->source = &child_data->part;
                 ((SpritePartTexture *)sprite->source)->tpage =
                     GetTPage(2, 1, 0x340, 0x100);
             }
@@ -811,12 +779,13 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         }
         effect->spell.phase = current_frame;
         effect->unk_82 = 0;
-        effect->unk_90 = 0;
+        effect->child_done = 0;
         return;
     }
 
     case 4:
     {
+        ObjectPosition *motion;
         s32 fade_frame;
         s32 green_frame;
         ActorRecord *target;
@@ -831,7 +800,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             }
         }
         if (effect->unk_82 < 42) {
-            motion_or_child->unk_8.s32 -= 0x20000;
+            motion = binding;
+            motion->z.v -= 0x20000;
         }
         if (effect->unk_82 == 81) {
             sprite->tpage_abr = 32;
@@ -886,7 +856,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         u8 target_mode;
         u32 clear_effect_mask;
         s32 effect_kind;
-        if (effect->unk_90 != 0) {
+        if (effect->child_done != 0) {
             clear_effect_mask = 0xFFEFFFFF;
             effect_kind = 255;
             target = owner->target;

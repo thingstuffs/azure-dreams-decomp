@@ -248,7 +248,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 s32 rsin(s32, s16 *); /* extern */
 
 /* Move toward the target while spawning effects, then mark the sequence complete. */
-void advance_target_chasing_emitter(void *object, ObjectPosition *position, SpriteFrameState *context) {
+void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPosition *position, SpriteFrameState *context) {
     s16 target_pos[3];
     s16 phase;
     s32 effects_left;
@@ -256,15 +256,14 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
     ObjectNodeHeader *effect;
     AttackSequenceController *owner;
 
-    JitteredPointSequenceBody *emitter = (JitteredPointSequenceBody *)object;
-    owner = emitter->owner;
-    emitter->stage_ticks = (u16) (emitter->stage_ticks - 1);
+    owner = object->owner;
+    object->stage_ticks = (u16) (object->stage_ticks - 1);
     owner->child_activity = (u16) (owner->child_activity | 0x8000);
-    phase = emitter->stage;
+    phase = object->stage;
     switch (phase) {
     case 0:
-        ((JitteredPointSequenceBody *)object)->stage_ticks = 0xAU;
-        ((JitteredPointSequenceBody *)object)->stage = (s16) ((u16) ((JitteredPointSequenceBody *)object)->stage + 1);
+        object->stage_ticks = 0xAU;
+        object->stage = (s16) ((u16) object->stage + 1);
                         /* fall through */
     case 1:
         if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)reference_tile_object.source, &reference_tile_object, target_pos, 0) != 0) {
@@ -277,7 +276,7 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
                 - position->z.w.i) << 0xE));
             effects_left = 0;
             position->z.v = (s32) (position->z.v
-                - (rsin(((s16) ((JitteredPointSequenceBody *)object)->stage_ticks << 0xB) / 10, ((s16 *)(&view_reference_entity))) << 9));
+                - (rsin(((s16) object->stage_ticks << 0xB) / 10, ((s16 *)(&view_reference_entity))) << 9));
             do {
                 effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
@@ -289,18 +288,22 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
                     effect_data->tex_width = 0x1F;
                     effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     effect_data->color = 0x404040;
-                    memcpy(&effect_data->points[0], &((JitteredPointSequenceBody *)object)->origin, sizeof(effect_data->points[0]));
+                    {
+                        /* Keep the source address local for the copy into the trail. */
+                        SVECTOR *origin = &object->origin;
+                        memcpy(&effect_data->points[0], origin, sizeof(effect_data->points[0]));
+                    }
                     effect_data->points[4].vx = (u16) position->x.w.i;
                     effect_data->points[4].vy = (u16) position->y.w.i;
                     effect_data->points[4].vz = (u16) position->z.w.i;
-                    effect_data->owner = ((JitteredPointSequenceBody *)object)->owner;
+                    effect_data->owner = object->owner;
                 }
                 effects_left -= 1;
             } while (effects_left >= 0);
         }
-        if ((s16) ((JitteredPointSequenceBody *)object)->stage_ticks <= 0) {
-            ((JitteredPointSequenceBody *)object)->stage_ticks = 8U;
-            ((JitteredPointSequenceBody *)object)->stage = (s16) ((u16) ((JitteredPointSequenceBody *)object)->stage + 1);
+        if ((s16) object->stage_ticks <= 0) {
+            object->stage_ticks = 8U;
+            object->stage = (s16) ((u16) object->stage + 1);
         }
         break;
     case 2:
@@ -313,7 +316,7 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
             position->z.v = (s32) (position->z.v + (((target_pos[2] + view_reference_entity.z.w.i)
                 - position->z.w.i) << 0xF));
         }
-        if ((s16) ((JitteredPointSequenceBody *)object)->stage_ticks <= 0) {
+        if ((s16) object->stage_ticks <= 0) {
             NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }

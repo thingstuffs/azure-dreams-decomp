@@ -6,6 +6,7 @@ struct OrbitBurstSpell;
 #include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_node.h"
@@ -210,32 +211,41 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
 void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *object);
 void update_expanding_spiral_sprite(ExpandingSpiralBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
+/* One of the concentric rings projected by render_rotated_grid_surface. */
+typedef struct GridRing {
+    s16 height;
+    s16 angle;
+    s16 angular_velocity;
+} GridRing;
+
 /* Eight-segment grid body shared by its update and surface-render callbacks. */
 typedef struct DirectionalGridEffectBody {
     void *unk_00;
     SVECTOR origin;
     s32 color;
-    struct {
-        s16 unk_00;
-        s16 unk_02;
-        s16 unk_04;
-    } entries[8];
+    GridRing entries[8];
     s16 stage;
     s16 stage_ticks;
 } DirectionalGridEffectBody;
 
+/* The radial controller copies all eight bytes into each spiral particle. */
+typedef struct RadialEffectCenter {
+    u16 x;
+    u16 y;
+    s16 z;
+    u8 pad_06[2];
+} RadialEffectCenter;
+
 /* Position, angle, velocity, and fade phase for radial spiral particles. */
 typedef struct RadialEffectBody {
     u8 pad_00[0xC];
-    u16 center_x;
-    u16 center_y;
-    s16 start_z;
-    u8 pad_12[0x6];
+    RadialEffectCenter center;
+    u8 pad_14[4];
     u16 angle;
     u8 pad_1A[0x2];
-    Fixed1616 unk_1C;
+    Fixed1616 radius;
     u8 pad_20[0x8];
-    s32 radius_speed;
+    Fixed1616 radius_speed;
     u8 pad_2C[0x8];
     s32 radius_accel;
     u8 pad_38[0x14];
@@ -251,6 +261,25 @@ typedef struct ScaledRotationEffectBody {
     s16 lifetime;
     u8 pad_16[0xB2];
 } ScaledRotationEffectBody;
+
+/* Callback work after the object header. Angles retain both access signs;
+ * target coordinates are reached over steps updates before the final fade. */
+typedef struct FollowingColorEffect {
+    u8 pad_00[8];
+    struct ObjectNodeHeader *node;
+    s16 angles[3];
+    u8 pad_12[2];
+    s16 target_x, target_y, target_z;
+    u8 pad_1A[0x12];
+    u16 phase;
+    s16 chase_phase;
+    s16 steps;
+    u8 pad_32[2];
+    u16 frame;
+    u8 pad_36[2];
+    s16 brightness_bias;
+    s16 speed;
+} FollowingColorEffect;
 
 /* Body used by the ring-effect update callback. Runtime observations place
  * this object through +0x102; the callback's named fields occupy its prefix. */
@@ -277,7 +306,7 @@ typedef struct FollowingColorBlendEffectBody {
 struct S_800244BC_2;
 s32 ground_items_lack_special_pair(void);
 void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, SpriteFrameState *update_arg);
-void advance_target_chasing_emitter(void *object, ObjectPosition *position, SpriteFrameState *context);
+void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPosition *position, SpriteFrameState *context);
 typedef struct S_func_81886800_1 RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *source, s32 unused, ActorRecord *target);
 struct POLY_FT4;
@@ -396,11 +425,9 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z);
 typedef struct RadialEffectState {
     s16 state;
     u16 timer;
-    u16 x;
-    u16 y;
-    u16 z;
+    RadialEffectCenter center;
     s32 color;
-} RadialEffectState __attribute__((packed));
+} RadialEffectState;
 
 void update_radial_effect(RadialEffectState *effect);
 void create_radial_effect_controller(s32 color);
@@ -474,7 +501,9 @@ extern u8 D_80025AC4[12];
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
-extern u8 damped_projectile_direction_steps[];
+
+/* Eight signed XY velocity steps, selected by the high three angle bits. */
+extern SignedPair16 damped_projectile_direction_steps[8];
 
 s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
 s32 has_saved_entry_key(s32 key, s32 key_low);
@@ -484,7 +513,6 @@ extern u8 D_80025AC4[12];
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
-extern u8 damped_projectile_direction_steps[];
 
 s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset);
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param);
@@ -494,7 +522,7 @@ extern u8 D_80024BB0[];
 extern u8 D_80024F4C[];
 extern u8 radial_sequence_ellipse_parameters[];
 extern u8 radial_sequence_sprite_commands[];
-extern u8 radial_emitter_target_height[];
+extern s16 radial_emitter_target_height;
 extern u8 D_800D7A78[];
 
 extern SpriteSourceEntry D_800263F8[];

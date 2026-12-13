@@ -33,10 +33,12 @@
 #include "sdk/abs.h"
 #include "sdk/rand.h"
 
-void (*const dungeon_188e800_entry)(MovingColorWork *, u8 *, u8 *) = update_moving_effect_particles_and_cleanup;
+void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_moving_effect_particles_and_cleanup;
 
 
-const s16 transition_direction_offsets[8][2] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}};
+const EffectDirectionOffsets transition_direction_offsets = {{
+    {32, 0}, {32, 32}, {0, 32}, {-32, 32}, {-32, 0}, {-32, -32}, {0, -32}, {32, -32}
+}};
 
 
 
@@ -122,6 +124,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&packet->tag;
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
@@ -143,10 +146,10 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
                 color_or_tpage += 0xFF;
             }
             packet->b = color_or_tpage >> 8;
-            ((u8 *)packet)[3] = 2;
+            tile_link->len = 2;
             packet->code = 0x6A;
 
-            ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->cursor;
@@ -269,7 +272,7 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
 
 
 /* Updates a rotating dungeon effect through delay, contraction, fade, and completion. */
-void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position, DungeonEffect *input_effect) {
+void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 phase;
     s16 fade_angle;
     s16 shrink_angle;
@@ -278,33 +281,32 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
     u16 delay_timer;
     u16 finish_timer;
     u8 fade_level;
-    DungeonEffect *effect = input_effect;
     s32 first_angle = anim->angle;
 
 
-    position->x.v = (s32) (anim->base0 + (anim->count * rsin((attached_particles_alive = 1,
+    position->x.v = (s32) (anim->center_x + (anim->radius * rsin((attached_particles_alive = 1,
         first_angle)) * 0x10));
-    position->y.v = (s32) (anim->base1 + (anim->count * rcos(anim->angle) * 0x10));
-    advance_sprite_animation_and_textures(effect);
-    phase = anim->state;
+    position->y.v = (s32) (anim->center_y + (anim->radius * rcos(anim->angle) * 0x10));
+    advance_sprite_animation_and_textures(sprite);
+    phase = anim->phase;
     switch (phase) {
     case 0:
         delay_timer = anim->timer - 1;
         anim->timer = delay_timer;
         if ((delay_timer << 0x10) <= 0) {
-            anim->state = (s16) ((u16) anim->state + 1);
+            anim->phase = (s16) ((u16) anim->phase + 1);
         }
         break;
     case 1:
-        shrink_angle = (u16) anim->angle - anim->angle2;
+        shrink_angle = (u16) anim->angle - anim->angular_step;
         anim->angle = shrink_angle;
         if (shrink_angle < 0) {
             anim->angle = (s16) (shrink_angle + 0x1000);
         }
-        if ((s16) anim->angle2 < 0x7F8) {
-            anim->angle2 = (u16) (anim->angle2 + 8);
+        if ((s16) anim->angular_step < 0x7F8) {
+            anim->angular_step = (u16) (anim->angular_step + 8);
         }
-        radius = anim->count;
+        radius = anim->radius;
         if (radius >= 0x41) {
             if (radius >= 0x65) {
                 radius_step = 3;
@@ -315,44 +317,44 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
             } else {
                 radius_step = 1;
             }
-            anim->count = (s16) ((u16) anim->count
+            anim->radius = (s16) ((u16) anim->radius
                 - radius_step);
-            effect->x1C -= 0x46;
-            effect->y1E -= 0x46;
-            effect->c += 4;
-            effect->d += 4;
-            effect->e += 4;
+            sprite->scale_x -= 0x46;
+            sprite->scale_y -= 0x46;
+            sprite->color.c.r += 4;
+            sprite->color.c.g += 4;
+            sprite->color.c.b += 4;
             break;
         }
         anim->timer = 0x28U;
-        anim->state = (s16) ((u16) anim->state
+        anim->phase = (s16) ((u16) anim->phase
             + 1);
         break;
     case 2:
-        fade_angle = (u16) anim->angle - anim->angle2;
+        fade_angle = (u16) anim->angle - anim->angular_step;
         anim->angle = fade_angle;
         if (fade_angle < 0) {
             anim->angle = (s16) (fade_angle + 0x1000);
         }
-        if ((s16) anim->angle2 < 0x100) {
-            anim->angle2 = (u16) (anim->angle2 + 8);
+        if ((s16) anim->angular_step < 0x100) {
+            anim->angular_step = (u16) (anim->angular_step + 8);
         }
-        radius = anim->count;
+        radius = anim->radius;
         if (radius >= 0x1B) {
-            anim->count = (s16) (radius - 1);
+            anim->radius = (s16) (radius - 1);
         }
-        fade_level = effect->c;
+        fade_level = sprite->color.c.r;
         if (fade_level >= 2U) {
-            effect->c = (u8) (fade_level - 2);
-            effect->d -= 2;
-            effect->e -= 2;
+            sprite->color.c.r = (u8) (fade_level - 2);
+            sprite->color.c.g -= 2;
+            sprite->color.c.b -= 2;
         }
-        if (effect->c == 0) {
+        if (sprite->color.c.r == 0) {
             anim->timer = 0U;
-            anim->state = (s16) ((u16) anim->state + 1);
+            anim->phase = (s16) ((u16) anim->phase + 1);
         }
-        effect->x1C -= 0x14;
-        effect->y1E += 0xC8;
+        sprite->scale_x -= 0x14;
+        sprite->scale_y += 0xC8;
         break;
     case 3:
         finish_timer = anim->timer - 1;
@@ -364,7 +366,7 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
         }
         break;
     }
-    if (effect->flags14 & 0x8000) {
+    if (sprite->flags & 0x8000) {
         NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | 0x8000);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -376,7 +378,7 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
 /* Updates a moving effect, its particles, target color animation, and cleanup. */
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
     s16 origin_offset[4];
-    OffsetPair direction_offsets[8];
+    EffectDirectionOffsets direction_offsets;
     SpriteFrameState *display = effect_display;
     ActorRecord *owner;
     void *entity;
@@ -389,7 +391,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
     owner = effect_data->spell.caster;
     copy_page = (u8 *)0x80020000;
-    *(AggU32 *)direction_offsets = *(AggU32 *)&transition_direction_offsets;
+    direction_offsets = transition_direction_offsets;
     state = effect_data->spell.phase;
     entity = NODE_HEADER(owner);
     source_position = ((ObjectNodeHeader *)entity)->position;
@@ -465,26 +467,17 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         }
 
         {
-            u32 target = (u32)owner->target;
+            ActorRecord *target = owner->target;
             if (target != 0) {
                 SpriteFrameState *sprite;
                 s32 delta;
 
                 {
-                    u32 table;
                     ObjectPosition *target_pos;
 
-                    copy_source = NODE_HEADER(owner->target)->position;
+                    copy_source = NODE_HEADER(target)->position;
                     target_pos = copy_source;
-                    table = (u32)entity_height_offsets;
-                    target = ((ActorRecord *)target)->species;
-                    target += table;
-                    table = *(u8 *)target;
-                    target = (u16)target_pos->z.w.i;
-                    table += 0x20;
-                    target -= table;
-
-                    effect_data->target_height = target;
+                    effect_data->target_height = (u16)target_pos->z.w.i - (entity_height_offsets[target->species] + 0x20);
                     sprite = NODE_HEADER(owner)->sprite;
                     effect_data->next_tile_x = sprite->tile_x + (u8)dir_step_x[effect_data->direction];
                     effect_data->next_tile_y = sprite->tile_y + (u8)dir_step_y[effect_data->direction];
@@ -510,8 +503,8 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             }
 
         }
-        effect_pos->velocity_x.v = direction_offsets[effect_data->direction].x << 16;
-        effect_pos->velocity_y.v = (u16)direction_offsets[effect_data->direction].y << 16;
+        effect_pos->velocity_x.v = direction_offsets.entries[effect_data->direction].x << 16;
+        effect_pos->velocity_y.v = (u16)direction_offsets.entries[effect_data->direction].y << 16;
         effect_pos->velocity_z.v = ((effect_data->target_height << 16) -
             effect_pos->z.v) / effect_data->flight_ticks;
         {
@@ -631,14 +624,14 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             s32 trig;
 
             {
-                DungeonState *anim;
+                RotatingFadeBody *anim;
                 ObjectPosition *target_pos;
                 ObjectPosition *spawn_pos;
                 entity = NODE_BODY(source);
                 anim = entity;
                 {
                     u16 spawn_count = effect_data->timer;
-                    anim->count = 0x80;
+                    anim->radius = 0x80;
                     anim->timer = 8 - spawn_count;
                 }
                 {
@@ -647,8 +640,8 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 }
                 copy_source = NODE_HEADER(owner->target)->position;
                 target_pos = copy_source;
-                anim->base0 = target_pos->x.v;
-                anim->base1 = target_pos->y.v;
+                anim->center_x = target_pos->x.v;
+                anim->center_y = target_pos->y.v;
                 source->update_callback = advance_rotating_fading_effect;
                 register_node(source, project_sprite_chain);
 
@@ -661,11 +654,11 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 spawn_pos = (ObjectPosition *)display;
 
                 trig = rsin(anim->angle);
-                spawn_pos->x.v = anim->base0 +
-                    (anim->count * trig * 0x10);
+                spawn_pos->x.v = anim->center_x +
+                    (anim->radius * trig * 0x10);
                 trig = rcos(anim->angle);
-                spawn_pos->y.v = anim->base1 +
-                    (anim->count * trig * 0x10);
+                spawn_pos->y.v = anim->center_y +
+                    (anim->radius * trig * 0x10);
                 spawn_pos->z.v = effect_pos->z.v +
                     (entity_height_offsets[owner->target->species] << 16);
             }

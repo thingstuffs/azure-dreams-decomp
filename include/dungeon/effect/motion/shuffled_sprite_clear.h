@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/sprite_part_command.h"
 
 /* Body of a child effect that clears captured sprite columns in shuffled order. */
 typedef struct ShuffledSpriteClearBody {
@@ -11,10 +12,11 @@ typedef struct ShuffledSpriteClearBody {
     u8 pad_04[0x6];
     u16 unk_0A;
     u16 unk_0C;
-    u8 pad_0E[0x1E];
-    void *owner;
+    u8 pad_0E[0x12];
+    SpritePartTexture part;
+    ActorRecord *owner;
     ActorRecord *target;
-    void * parent;
+    struct S_func_8190B2D0_0 *parent;
 } ShuffledSpriteClearBody;
 
 #endif

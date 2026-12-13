@@ -11,21 +11,21 @@
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
 {
     MapGrid *grid_info;
-    u8 *state;
+    GameView *view;
     DungeonGenerationCell *cell_table;
     u16 cell_height;
     s32 height;
     s32 biased_height;
 
     grid_info = &g_game_work.map;
-    state = (u8 *)grid_info - 0x1C4;
+    view = &g_game_work.view;
     cell_table = generation_cells;
     grid_y = (s16)grid_y;
     grid_x = (s16)grid_x;
     cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].value;
-    height = sample_terrain_surface_height(*(u16 *)(state + 0xA4),
-                           *(u16 *)(state + 0xA6),
-                           *(u16 *)(state + 0xA8) - 0x20);
+    height = sample_terrain_surface_height((u16)view->camera_position.camera_position_x,
+                           (u16)view->camera_position.camera_position_y,
+                           (u16)view->camera_position.camera_position_z - 0x20);
     if ((s16)height < 0x201) {
         biased_height = height + 0x3F;
     } else {

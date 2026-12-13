@@ -28,7 +28,7 @@ void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_
 
 typedef struct EventState {
     SpellEffectHeader spell;
-    s32 result;
+    struct WarpPhaseEffectBody *result;
     u8 pad10[0xA];
     s16 timer1A;
     s16 timer1C;
@@ -78,7 +78,7 @@ void run_warp_effect_sequence(EventState *event) {
         if ((**(u16 **)((u8 *)event + 4) & 0x80) == 0) {
             break;
         }
-        event->result = (s32)create_warp_phase_effect(*(void **)(*(u8 **)event - 0x18), event->spell.caster);
+        event->result = create_warp_phase_effect(NODE_HEADER(event->spell.caster)->position, event->spell.caster);
         if (event->result == 0) {
             break;
         }
@@ -259,11 +259,6 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 
-typedef struct S_819ACDA0_1 {
-    u8 pad_00[0x2C];
-    u16 unk_2C;
-} S_819ACDA0_1;   /* motion in func_819ACDA0 */
-
 typedef struct Motion {
     u8 pad0[0x14];
     s16 target_x;
@@ -298,12 +293,6 @@ typedef struct Position {
     s16 next_z;
 } Position;
 
-typedef struct Vec3u {
-    u16 x;
-    u16 y;
-    u16 z;
-} Vec3u;
-
 #include "dungeon/player/actor_sprite_sources.h"
 
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
@@ -311,8 +300,8 @@ extern void spawn_blinking_sprite_flash(s16, s16, s16);
 /* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
 void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 {
-    Vec3u delta;
-    Vec3u base;
+    SVECTOR delta;
+    SVECTOR base;
     register ActorRecord *entity;
     SpriteFrameState *source;
     u16 final_state;
@@ -322,10 +311,10 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 
     switch (motion->state) {
     case 0:
-        base.x = view_reference_entity.x.w.i;
-        base.y = view_reference_entity.y.w.i;
+        base.vx = view_reference_entity.x.w.i;
+        base.vy = view_reference_entity.y.w.i;
         entity = dungeon_actor_ring_anchor;
-        base.z = entity->ground_height - 0x50;
+        base.vz = entity->ground_height - 0x50;
         index =
             ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 7) & 0x1C;
 
@@ -333,12 +322,12 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
             *(void **)(index + (unsigned long)actor_direction_sprites),
             ((&reference_tile_object)), &delta, 0);
 
-        base.x += delta.x;
-        motion->target_x = base.x;
-        base.y += delta.y;
-        motion->target_y = base.y;
-        base.z += delta.z;
-        motion->target_z = base.z;
+        base.vx += delta.vx;
+        motion->target_x = base.vx;
+        base.vy += delta.vy;
+        motion->target_y = base.vy;
+        base.vz += delta.vz;
+        motion->target_z = base.vz;
         motion->state++;
 
     case 1:
@@ -375,7 +364,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
             return;
         }
         spawn_blinking_sprite_flash(motion->target_x, motion->target_y, motion->target_z);
-        final_state = ((S_819ACDA0_1 *)motion)->unk_2C;
+        final_state = (u16)motion->state;
         motion->timer = 5;
         motion->state = final_state + 1;
         return;
@@ -398,9 +387,9 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
         source = &reference_tile_object;
         if (resolve_record_orientation_or_fallback(source->source, source, &base, 0) != 0) {
             spawn_warp_trail_sprites(
-                view_reference_entity.x.w.i + base.x,
-                view_reference_entity.y.w.i + base.y,
-                view_reference_entity.z.w.i + base.z,
+                view_reference_entity.x.w.i + base.vx,
+                view_reference_entity.y.w.i + base.vy,
+                view_reference_entity.z.w.i + base.vz,
                 dungeon_actor_ring_anchor->facing, 0);
         }
 
@@ -430,23 +419,12 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 
    /* src in func_819AD1DC */
 
-typedef struct S_819AD1DC_3 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u8 pad_22[0xE];
-    s16 unk_30;
-    u8 pad_32[0x6];
-    s16 unk_38;
-} S_819AD1DC_3;   /* part in func_819AD1DC */
-
 /* Spawn the nine trail sprites at the source position, the last one larger and all fading with distance. */
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
 {
     s32 i;
-    s32 *handler;
-    s32 *sub_handler;
+    void (*handler)(Motion *, Position *, u8 *);
+    u8 *sub_handler;
     register s32 last_index;
     ObjectNodeHeader *obj;
     s32 shade;
@@ -455,12 +433,12 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
     u16 y;
     u16 z;
     SpriteFrameState *render;
-    S_819AD1DC_3 *part;
+    Motion *part;
     ObjectPosition *coords;
 
     i = 0;
     handler = run_warp_cutscene;
-    sub_handler = &warp_sprite_entries;
+    sub_handler = warp_sprite_entries;
     last_index = 8;
     do {
         obj = allocate_flagged_object_node(18);
@@ -472,15 +450,15 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
             part = NODE_BODY(obj);
             coords->x.w.i = x;
             coords->velocity_x.w.i = x;
-            part->unk_1C = x;
+            part->current_x = x;
             y = (u16)src->y.w.i;
             coords->y.w.i = y;
             coords->velocity_y.w.i = y;
-            part->unk_1E = y;
+            part->current_y = y;
             z = (u16)src->z.w.i;
             coords->z.w.i = z;
             coords->velocity_z.w.i = z;
-            part->unk_20 = z;
+            part->current_z = z;
             render = obj->sprite;
             render->source = sub_handler;
             if (i != last_index) {
@@ -492,11 +470,11 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
             scale = render->scale_y;
             render->color.c.g = (u8)shade;
             render->scale_x = scale;
-            part->unk_38 = i;
+            part->phase = i;
             if (i == last_index) {
-                part->unk_38 = 7;
+                part->phase = 7;
             }
-            part->unk_30 = last_index;
+            part->timer = last_index;
         }
         i += 1;
     } while (i < 9);
@@ -1151,6 +1129,7 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
     ObjectNodeHeader *object;
     ObjectPosition *triplet;
     SpriteFrameState *state;
+    Block32 *frame;
 
     object = allocate_flagged_object_node(0x202);
     if (object != NULL) {
@@ -1173,7 +1152,8 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
         state->source = source_state->source;
         state->tpage_abr = source_state->tpage_abr;
         state->frame_index = source_state->frame_index;
-        *(Block32 *)NODE_BODY(object) = *(Block32 *)source_frame;
+        frame = NODE_BODY(object);
+        *frame = *(Block32 *)source_frame;
     }
     return object;
 }
@@ -1252,24 +1232,9 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
 
 
 
-typedef struct S_80025FCC_3 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-    s16 unk_1E;
-    s16 unk_20;
-    u8 pad_22[0xE];
-    s16 unk_30;
-    u8 pad_32[0x4];
-    s16 unk_36;
-    s16 unk_38;
-    u8 pad_3A[0x4];
-    s16 unk_3E;
-    s16 unk_40;
-} S_80025FCC_3;
-
 /* Creates an effect at the supplied position and initializes its rendering and state. */
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param) {
-    S_80025FCC_3 *effect_state;
+    Rec_func_80025D28_arg0 *effect_state;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     SpriteFrameState *render_state;

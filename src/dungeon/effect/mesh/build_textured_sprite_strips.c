@@ -102,7 +102,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     u32 *first_link;
     u32 *second_link;
     u32 *left_row_link;
-    u8 *restore_packet;
+    DR_PRIO *restore_packet;
     POLY_FT4 *packet;
     s32 row_v_offset;
     s32 first_addr;
@@ -134,13 +134,9 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
 
     setup_arg = screen_pos;
     frame = NODE_HEADER(sprite)->sprite;
-    {
-        void **state_ptr;
-        state_page = &g_game_work;
-        state_ptr = (void **)state_page;
-        callback_position = NODE_HEADER(sprite)->position;
-        render_state = *state_ptr;
-    }
+    state_page = &g_game_work;
+    callback_position = NODE_HEADER(sprite)->position;
+    render_state = state_page->draw_buffer;
     part = frame->source;
     scratch = SPRITE_SCRATCH;
     scratch->matrix_D0.t[2] = 0;
@@ -157,15 +153,16 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     mode_bits = draw_mode << 0x10;
     matrix_arg = 0;
     if (mode_bits != 0) {
-        SetPriority(packet, 0, 0);
+        DR_PRIO *priority = (DR_PRIO *)packet;
+        SetPriority(priority, 0, 0);
         {
             s32 link_mask = 0xFFFFFF;
             matrix_arg = 0xFF000000;
-            packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & link_mask);
+            priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & link_mask);
         }
         mode_link = scratch->ordering_table;
-        setup_arg = (void *) ((s32) packet & 0xFFFFFF);
-        packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
+        setup_arg = (void *) ((s32) priority & 0xFFFFFF);
+        packet = (POLY_FT4 *)(priority + 1);
         *mode_link = (*mode_link & 0xFF000000) | (s32) setup_arg;
     }
     quad_words = 9;
@@ -448,23 +445,18 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     }
     restore_mode = saved_draw_mode << 0x10;
 
-    restore_packet = (u8 *)packet;
+    restore_packet = (DR_PRIO *)packet;
     if (restore_mode != 0) {
+        s32 restore_addr;
         SetPriority(restore_packet, 0, 1);
-        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
+        restore_packet->tag = (restore_packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         restore_link = scratch->ordering_table;
-        restore_packet = (u8 *) ((s32) packet & 0xFFFFFF);
-        packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
-        *restore_link = (*restore_link & 0xFF000000) | (s32) restore_packet;
+        restore_addr = (s32)restore_packet & 0xFFFFFF;
+        packet = (POLY_FT4 *)(restore_packet + 1);
+        *restore_link = (*restore_link & 0xFF000000) | restore_addr;
     }
-    /* The preceding packet link leaves restore_packet available. The SDK PopMatrix takes no arguments. */
     PopMatrix();
-    {
-        GameWork *state_slot = state_page;
-        u64 state_bits = *(u64 *)state_slot;
-        GpuContext *final_state = (GpuContext *)(u32)state_bits;
-        final_state->packetCursor = packet;
-    }
+    state_page->draw_buffer->packetCursor = packet;
 }
 
 /*
@@ -484,7 +476,7 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
     u16 clear_enabled;
     s32 draw_y;
     s32 rect_y;
-    u8 *clip_packet;
+    DR_AREA *clip_packet;
     GameWork *page_ptr;
     s16 saved_param;
     u32 tag_mask;
@@ -500,14 +492,14 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
     draw_page = g_game_work.draw_buffer;
     clip_packet = draw_page->packetCursor;
     offset_y = draw_page != upper_draw_context;
-    draw_page->packetCursor = clip_packet + 0xC;
+    draw_page->packetCursor = clip_packet + 1;
     saved_param = draw_param;
     clear_enabled = clear_rect;
     page_ptr = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
     tag_mask = 0xFF000000U;
 
-    *(u32 *)clip_packet = (*(u32 *)clip_packet & tag_mask) |
+    clip_packet->tag = (clip_packet->tag & tag_mask) |
                             (draw_page->orderTag[528] & 0x00FFFFFFU);
     draw_page->orderTag[528] = (draw_page->orderTag[528] & tag_mask) |
                              ((u32)clip_packet & 0x00FFFFFFU);
@@ -547,9 +539,9 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
 
     packet_page = page_ptr->draw_buffer;
     clip_packet = packet_page->packetCursor;
-    packet_page->packetCursor = clip_packet + 0xC;
+    packet_page->packetCursor = clip_packet + 1;
     SetDrawArea(clip_packet, clip_rect);
-    *(u32 *)clip_packet = (*(u32 *)clip_packet & 0xFF000000U) |
+    clip_packet->tag = (clip_packet->tag & 0xFF000000U) |
                             (*order_table & 0x00FFFFFFU);
     *order_table = (*order_table & 0xFF000000U) |
                         ((u32)clip_packet & 0x00FFFFFFU);
@@ -590,6 +582,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = (s32)tile->r * point->brightness;
@@ -610,9 +603,9 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
             }
             tile->b = color_value >> 8;
 
-            ((GpuLinkTag *)&tile->tag)->len = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
 
             draw_mode = scratch->cursor;
@@ -972,7 +965,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         ObjectPosition *target_motion_m;
     case 0:
         render->color.word = 0x00808080;
-        memcpy(&effect->part, traveling_strip_main_command, sizeof(effect->part));
+        effect->part = traveling_strip_main_command;
         render->source = &effect->part;
         {
             u16 direction = ((u16)owner->facing >> 9) & 7;
@@ -1285,7 +1278,7 @@ update_coords:
                     child_render->color.c.r = 128;
                     child_render->offset_y = (-target_height) / 2;
                 }
-                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_mask_command;
+                child_data->parts[0] = traveling_strip_mask_command;
                 child_render->source = child_data->parts;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 340);
@@ -1320,7 +1313,7 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_pulse_command;
+                child_data->parts[0] = traveling_strip_pulse_command;
                 child_render->source = child_data->parts;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 424);
@@ -1359,13 +1352,14 @@ update_coords:
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
                 {
-                    u8 *descriptor_src = traveling_strip_animation_slot_commands;
+                    SpritePartTexture *descriptor_src = traveling_strip_animation_slot_commands;
+                    /* Keep the part offset on the stores to the two commands. */
                     u8 *descriptor_dest = (u8 *)child_data;
 
                     do {
-                        *(Copy12 *)(descriptor_dest + 0x20) = *(Copy12 *)descriptor_src;
-                        descriptor_src += 12;
-                        descriptor_dest += 12;
+                        *(SpritePartTexture *)(descriptor_dest + 0x20) = *descriptor_src;
+                        descriptor_src++;
+                        descriptor_dest += sizeof(*descriptor_src);
                         index++;
                     } while (index < 2);
                 }
@@ -1423,7 +1417,7 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)&child_data->parts[0] = *(Copy12 *)traveling_strip_control_command;
+                child_data->parts[0] = traveling_strip_control_command;
                 child_render->source = child_data->parts;
             }
             if ((s16)effect->timer == 4) {

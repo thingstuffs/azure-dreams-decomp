@@ -163,44 +163,44 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
     switch (phase_index) {
     case 3:
     case 7:
-        object->sprite_source[0].command.data.texture.u0 -= 0x60;
-        object->sprite_source[1].command.data.texture.u0 -= 0x60;
-        object->sprite_source[0].command.data.texture.v0 += 0x20;
-        object->sprite_source[1].command.data.texture.v0 += 0x20;
+        object->sprite_source[0].u0 -= 0x60;
+        object->sprite_source[1].u0 -= 0x60;
+        object->sprite_source[0].v0 += 0x20;
+        object->sprite_source[1].v0 += 0x20;
         break;
     case 4:
     case 6:
     case 8:
     case 9:
-        object->sprite_source[0].command.data.texture.u0 += 0x20;
-        object->sprite_source[1].command.data.texture.u0 += 0x20;
-        object->sprite_source[0].command.offset_x -= 1;
-        object->sprite_source[1].command.offset_x += 1;
+        object->sprite_source[0].u0 += 0x20;
+        object->sprite_source[1].u0 += 0x20;
+        object->sprite_source[0].offset_x -= 1;
+        object->sprite_source[1].offset_x += 1;
         break;
     case 2:
-        object->sprite_source[0].command.data.texture.height = 24;
+        object->sprite_source[0].height = 24;
         do {
-            object->sprite_source[1].command.data.texture.height = 24;
+            object->sprite_source[1].height = 24;
         } while (0);
         pair_offset = -12;
-        object->sprite_source[0].command.offset_y = pair_offset;
-        object->sprite_source[1].command.offset_y = pair_offset;
-        object->sprite_source[0].command.data.texture.u0 += 0x20;
-        object->sprite_source[1].command.data.texture.u0 += 0x20;
+        object->sprite_source[0].offset_y = pair_offset;
+        object->sprite_source[1].offset_y = pair_offset;
+        object->sprite_source[0].u0 += 0x20;
+        object->sprite_source[1].u0 += 0x20;
         break;
     case 0:
-        object->sprite_source[0].command.data.texture.height = 16;
+        object->sprite_source[0].height = 16;
         do {
-            object->sprite_source[1].command.data.texture.height = 16;
+            object->sprite_source[1].height = 16;
         } while (0);
         pair_offset = -8;
-        object->sprite_source[0].command.offset_y = pair_offset;
-        object->sprite_source[1].command.offset_y = pair_offset;
+        object->sprite_source[0].offset_y = pair_offset;
+        object->sprite_source[1].offset_y = pair_offset;
     case 1:
     case 5:
     case 10:
-        object->sprite_source[0].command.data.texture.u0 += 0x20;
-        object->sprite_source[1].command.data.texture.u0 += 0x20;
+        object->sprite_source[0].u0 += 0x20;
+        object->sprite_source[1].u0 += 0x20;
         break;
     }
     {
@@ -214,7 +214,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
 }
 /* Eight direction pairs; scale-one motion and scale-five spawn offsets. */
 const Row_819A1450_LocalTable rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
-const Row_819A1654_PointTable linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
+const TrailOctantTable linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
 void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *primitive)
@@ -355,7 +355,7 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
     primitive->color.c.b = intensity;
     primitive->color.c.g = intensity;
     primitive->color.c.r = intensity;
-    state->sprite_source[0].command.offset_x -= 1;
+    state->sprite_source[0].offset_x -= 1;
     primitive->angle_z += state->prefix.random40;
     if (state->prefix.timer3A <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -439,7 +439,7 @@ void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, Objec
 
 /* Runs a timed attack visual sequence with particle bursts, linked trails, sound, and completion cleanup. */
 void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data) {
-    Row_819A1654_PointTable points;
+    TrailOctantTable points;
     ObjectNodeHeader *task;
     EntityEffectSequenceBody *task_body;
     EntityEffectSequencePrefix *effect;
@@ -449,7 +449,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
     ObjectPosition *origin_loop;
     ObjectPosition *origin_second;
     ObjectPosition *origin_path;
-    Row_819A1654_Blob24 *copy_page;
+    SpritePartTexture *copy_page;
     ActorRecord *world;
     ActorRecord *focus;
     ObjectPosition *focus_coord;
@@ -460,10 +460,10 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
     s32 saved_timer;
     s16 rechecked_timer;
     ActorRecord *start_world;
-    Row_819A1654_World *hit_world;
+    ActorRecord *hit_world;
     void (*particle_callback)(EntityEffectSequenceBody *, s32, SpriteFrameState *);
 
-    *&points = *(Row_819A1654_PointTable *)&linked_effect_octant_offsets;
+    points = linked_effect_octant_offsets[0];
 
     entity->age++;
 
@@ -480,24 +480,27 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
         entity->spell.phase++;
         start_origin = &view_reference_entity;
         {
-            Row_819A1654_Blob24 *flag_base = linked_effect_target_sprite_commands;
+            SpritePartTexture *flag_base = linked_effect_target_sprite_commands;
             entity->base[0] = start_origin->x.w.i;
             entity->base[1] = start_origin->y.w.i;
             entity->base[2] = start_origin->z.w.i;
             /* The update flag follows the pair of 12-byte sprite sources. */
-            *(s16 *)(flag_base + 1) = 1;
+            *(s16 *)(flag_base + 2) = 1;
         }
     case 1:
         if ((*entity->spell.context & 0x80) != 0) {
             u8 *hit_world_page = (u8 *)0x80080000;
             s16 next_state;
+            u16 *counter;
             u16 angle;
-            hit_world = *(Row_819A1654_World **)(hit_world_page + 0x14A8);
+            hit_world = *(ActorRecord **)(hit_world_page + 0x14A8);
             entity->timer = 33;
-            hit_world->fieldA6--;
-            hit_world->fieldA8 = entity->spell.spell_id;
+            /* The unsigned counter is the upper half of the action scratch word. */
+            counter = (u16 *)&hit_world->unk_A4 + 1;
+            (*counter)--;
+            *(u8 *)&hit_world->unk_A8 = entity->spell.spell_id;
             next_state = entity->spell.phase;
-            angle = (*(Row_819A1654_World **)(hit_world_page + 0x14A8))->angle;
+            angle = (*(ActorRecord **)(hit_world_page + 0x14A8))->facing;
             entity->spell.phase = next_state + 1;
             entity->age = 0;
             entity->point_index = (angle >> 9) & 7;
@@ -613,18 +616,22 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
 
                         if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, &entity->x, 0) != 0) {
                             s32 path_point;
-                            Row_819A1654_Entity *path_entity;
+                            /* Index the first XYZ triple in halfwords. Keep the path
+                             * displacement on the stores and the second point in the
+                             * register reused for interpolation below. */
+                            enum { PATH_START = 0x54 / sizeof(s16) };
+                            s16 *path_cursor;
                             Row_819A1654_Entity *next_entity;
                             s32 path_half;
                             u32 dim_color;
                             path_point = path_pair * 2;
-                            path_entity = (Row_819A1654_Entity *)((u8 *)entity + (path_point + path_pair) * 4);
+                            path_cursor = (s16 *)entity + (path_point + path_pair) * 2;
                             path_point++;
                             path_half = entity->x / 2;
                             origin_path = &view_reference_entity;
-                            path_entity->path[0] = path_half + (origin_path->x.w.i - entity->base[0]) / 2;
-                            path_entity->path[1] = entity->y / 2 + (origin_path->y.w.i - entity->base[1]) / 2;
-                            path_entity->path[2] = entity->z / 2 + (origin_path->z.w.i - entity->base[2]) / 2;
+                            path_cursor[PATH_START] = path_half + (origin_path->x.w.i - entity->base[0]) / 2;
+                            path_cursor[PATH_START + 1] = entity->y / 2 + (origin_path->y.w.i - entity->base[1]) / 2;
+                            path_cursor[PATH_START + 2] = entity->z / 2 + (origin_path->z.w.i - entity->base[2]) / 2;
                             next_entity = (Row_819A1654_Entity *)((u8 *)entity + path_point * 3 * 2);
                             next_entity->path[0] = entity->x / 4 + (origin_path->x.w.i - entity->base[0]) / 2;
                             next_entity->path[1] = entity->y / 4 + (origin_path->y.w.i - entity->base[1]) / 2;
@@ -956,9 +963,9 @@ loop_1:
                     sprite->color.c.b = 0x80;
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
-                    task_body->sprite_source[0] = linked_effect_target_sprite_commands[0].entries[0];
+                    task_body->sprite_source[0] = linked_effect_target_sprite_commands[0];
                     copy_page = linked_effect_target_sprite_commands;
-                    task_body->sprite_source[1] = copy_page->entries[1];
+                    task_body->sprite_source[1] = copy_page[1];
                     sprite->source = task_body->sprite_source;
                     break;
                 }
@@ -977,7 +984,7 @@ loop_1:
                 linked_effect_chain_count[0] = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 NODE_HEADER(entity)->flags |= 0x8000;
-                D_800814A0[0].flags |= 0x8000;
+                D_800814A0[0].flags |= OBJECT_REMOVE_PENDING;
                 break;
             }
             linked_effect_update_flag[0] = 0;

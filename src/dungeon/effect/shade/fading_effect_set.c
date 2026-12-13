@@ -539,7 +539,9 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
 {
     ActorRecord *root;
     ObjectNodeHeader *root_prefix;
-    ovl_188898c_818694D4_Lookup *lookup;
+    /* The target sprite and direction step share one temporary. */
+    void *lookup;
+    SpriteFrameState *target_sprite;
     SpriteFrameState *lookup_2;
     ObjectPosition *source_motion;
     ObjectPosition *linked_motion;
@@ -610,9 +612,10 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
             offsets.vz = abs(linked_root_2->ground_height - origin_coord);
 
             linked_root_3 = root->target;
-            lookup = (ovl_188898c_818694D4_Lookup *)NODE_HEADER(linked_root_3)->sprite;
-            input_ctrl->cell_x = lookup->cell_x;
-            input_ctrl->cell_y = lookup->cell_y;
+            lookup = NODE_HEADER(linked_root_3)->sprite;
+            target_sprite = lookup;
+            input_ctrl->cell_x = target_sprite->tile_x;
+            input_ctrl->cell_y = target_sprite->tile_y;
 
             input_ctrl->target[0].v = linked_motion->x.v;
             input_ctrl->target[1].v = linked_motion->y.v;

@@ -6,37 +6,12 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 
-typedef struct S_7FFEA9D4_4 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_7FFEA9D4_4;
-
-typedef struct S_7FFEA9D4_5 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_7FFEA9D4_5;
-
-
-typedef struct S_7FFEA9D4_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    s32 * unk_10;
-    u8 pad_14[0x2A];
-    s16 unk_3E;
-    s16 unk_40;
-    u8 pad_42[0x1E];
-    u16 unk_60;
-} S_7FFEA9D4_1;
-
-
+extern s32 D_8010C994;
 
 typedef struct S_7FFEA9D4_3 {
     u8 pad_00[0x13];
     u8 unk_13;
 } S_7FFEA9D4_3;
-
-extern M2C_UNK D_8010C994;
 
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param_1, s32 init_param_2) {
@@ -52,7 +27,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
     u16 *header;
     ObjectPosition *position;
     S_7FFEA9D4_3 *emitter_data;
-    S_7FFEA9D4_1 *particle;
+    EmitterParticleNode *particle;
 
     age_or_flags = emitter->age + 1;
     emitter->age = age_or_flags;
@@ -63,10 +38,10 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
             spawn_count += 1;
             if (particle != NULL) {
                 func_7010CD00(particle, emitter, init_param_1, init_param_2);
-                position = particle->unk_08;
+                position = particle->header.position;
                 particle->unk_3E = 8;
                 particle->unk_40 = 8;
-                particle->unk_10 = &D_8010C994;
+                particle->header.update_callback = &D_8010C994;
                 rand_value = func_700750E0();
                 pos_x = (u16)position->x.w.i;
                 pos_x -= 0x1F;
@@ -78,7 +53,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
                 pos_y += rand_value & 0x3F;
                 position->y.w.i = pos_y;
                 emitter_data = emitter->source;
-                particle->unk_60 = position->z.w.i;
+                particle->origin_z = position->z.w.i;
                 rand_value = func_700750E0();
                 z_offset = emitter_height_offsets[emitter_data->unk_13];
                 pos_z = (u16)position->z.w.i;
@@ -86,7 +61,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
                 z_offset -= rand_value & 0xF;
                 pos_z -= z_offset;
                 position->z.w.i = pos_z;
-                ((S_7FFEA9D4_5 *)(((S_7FFEA9D4_4 *)particle)->unk_0C))->unk_0C = 0;
+                particle->header.sprite->color.word = 0;
             }
         } while (spawn_count < 2);
     }

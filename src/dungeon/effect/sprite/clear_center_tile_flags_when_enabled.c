@@ -26,7 +26,6 @@ s32 clear_center_tile_flags_when_enabled(void) {
     DungeonGenerationCell *cell_33_31;
     DungeonGenerationCell *cell_33_32;
     DungeonGenerationCell *cell_33_33;
-    u8 *reset_state;
     s32 result;
 
     grid_state = &g_game_work.map;
@@ -68,8 +67,7 @@ s32 clear_center_tile_flags_when_enabled(void) {
         return 1;
     }
     result = 0;
-    reset_state = ((u8 *)dungeon_ground_items);
-    reset_state[1] = 0;
+    dungeon_ground_items->kind = 0;
     dungeon_ground_items->subtype = 0;
     return result;
 }

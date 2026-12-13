@@ -58,9 +58,9 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
     RectTable rect_table;
-    u8 *copy_src;
-    u8 *copy_dst;
-    u8 *copy_end;
+    const Rect16 *copy_src;
+    Rect16 *copy_dst;
+    const Rect16 *copy_end;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -71,21 +71,21 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *vector_dst;
     u16 timer;
 
-    copy_dst = (u8 *)&rect_table;
-    copy_src = (u8 *)&high_particle_texture_rects;
+    copy_dst = rect_table.rect;
+    copy_src = high_particle_texture_rects.rect;
     if ((unsigned long)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(PackedBlock *)copy_dst = *(PackedBlock *)copy_src;
-            copy_src += sizeof(PackedBlock);
-            copy_dst += sizeof(PackedBlock);
+            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     } else {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(AlignedBlock *)copy_dst = *(AlignedBlock *)copy_src;
-            copy_src += sizeof(AlignedBlock);
-            copy_dst += sizeof(AlignedBlock);
+            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     }
 
@@ -148,7 +148,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
 
 /* Creates an object linked to the source with its position and default part data. */
-void create_free_slot_display_spawner(void *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -216,6 +216,7 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = (s32)tile->r * point->brightness;
@@ -233,9 +234,9 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);
 
-            ((u8 *)tile)[3] = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)(unsigned long)tile;
 
             draw_mode = scratch->cursor;
@@ -262,35 +263,35 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
     return 0;
 }
 
-// Decrease position and timer, setting entity and global flags when the timer expires.
-void lower_timed_effect_position(Entity *entity, ObjectPosition *position)
+/* Fade the point as it falls and remove it when its brightness runs out. */
+void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
 {
-    s16 remainingTimer;
+    s16 brightness;
 
     position->z.v -= 0x18000;
     tint_particle_effect_updated = 1;
-    remainingTimer = entity->timer - 8;
-    entity->timer = remainingTimer;
-    if (remainingTimer <= 0) {
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
+    brightness = point->brightness - 8;
+    point->brightness = brightness;
+    if (brightness <= 0) {
+        NODE_HEADER(point)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Spawn and initialize an object at a randomized offset from its parent. */
-void spawn_lowering_effect_under_parent(ObjectNodeHeader *source, s32 state_14_value, s32 state_08_value, s32 state_32_value,
+void spawn_lowering_effect_under_parent(ObjectNodeHeader *source, s32 direction, s32 color, s32 brightness,
                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *parent = source;
     s16 held_x_offset = x_offset;
     s16 held_y_offset = y_offset;
     s16 held_z_offset = z_offset;
-    s32 state_14 = state_14_value;
+    s32 saved_direction = direction;
     ObjectNodeHeader *spawned;
     ObjectPosition *position;
-    u8 *state;
+    PointRecord *state;
     s32 jitter;
 
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)parent);
+    spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = lower_timed_effect_position;
         jitter = rand();
@@ -307,10 +308,10 @@ void spawn_lowering_effect_under_parent(ObjectNodeHeader *source, s32 state_14_v
         position->z.w.i =
             (u16)(parent->position->z.w.i +
             (jitter & 0x1F) + (held_z_offset - 0x10));
-        *(s16 *)(state + 0x14) = state_14;
-        *(s16 *)(state + 0x32) = state_32_value;
+        state->direction = saved_direction;
+        state->brightness = brightness;
         register_node(spawned, draw_brightness_scaled_point_chain);
-        *(s32 *)(state + 8) = state_08_value;
+        state->color = color;
     }
 }
 
@@ -332,11 +333,11 @@ void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_sta
 }
 
 // Decrement the object's timer, call its handler, and set expiry flags when the timer runs out.
-void advance_timed_effect_animation(DungeonObject *object, s32 unused, void *handlerContext)
+void advance_timed_effect_animation(TintAnimationBody *object, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     tint_particle_effect_updated = 1;
     object->timer--;
-    advance_sprite_animation_and_textures(handlerContext);
+    advance_sprite_animation_and_textures(sprite);
     if (object->timer <= 0) {
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -409,8 +410,9 @@ static __inline__ u8 particle_alpha_from_random(s32 random_bits)
 void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data)
 {
     ObjectPosition *position = effect_pos;
-    void *effect_context = effect_data;
-    DungeonObject *burst_tail;
+    SpriteFrameState *effect_context = effect_data;
+    TintAnimationBody *burst_tail;
+    RotatingCountdownSpriteBody *countdown;
     u32 sprite_rgb;
     u32 neutral_color;
     SpriteFrameState *model_color;
@@ -419,13 +421,13 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
     SpriteFrameState *sprite;
     ObjectNodeHeader *particle;
     ObjectPosition *world_offset;
-    void (*spawn_data)(DungeonObject *, s32, void *);
-    void (*particle_script)(DungeonObject *, s32, void *);
+    void (*spawn_data)(TintAnimationBody *, ObjectPosition *, SpriteFrameState *);
+    void (*particle_script)(TintAnimationBody *, ObjectPosition *, SpriteFrameState *);
     SpriteFrameState *spawn_tile;
     s32 particle_index;
     s32 initial_color;
     s32 particle_color;
-    void *init_object;
+    SpellEffectHeader *init_object;
     s32 state;
     s16 timer;
     u16 old_state;
@@ -460,7 +462,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
-        init_object = effect;
+        init_object = &effect->spell;
         {
             ActorRecord *actor = primary_actor_record;
             effect->timer = (u32)(0x14);
@@ -470,7 +472,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         component = (u16)primary_actor_record->facing;
         effect->spell.phase++;
         effect->facing = component;
-        create_free_slot_display_spawner(init_object, position, (SpriteFrameState *)effect_context);
+        create_free_slot_display_spawner(init_object, position, effect_context);
         if (effect->display_b != 0) {
             texture_rect[0] = 0x340;
             texture_rect[1] = 0x100;
@@ -536,7 +538,8 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 do {
                     particle = allocate_flagged_object_node(0x212);
                     if (particle != 0) {
-                        ((DungeonObject *)NODE_BODY(particle))->timer = 8;
+                        burst_tail = NODE_BODY(particle);
+                        burst_tail->timer = 8;
                         particle->update_callback = spawn_data;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -624,7 +627,8 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     {
                         particle = allocate_flagged_object_node(0x212);
                         if (particle != 0) {
-                            ((DungeonObject *)NODE_BODY(particle))->timer = 8;
+                            burst_tail = NODE_BODY(particle);
+                            burst_tail->timer = 8;
                             particle->update_callback = spawn_data;
                             register_node(particle, project_sprite_chain);
                             sprite = particle->sprite;
@@ -710,11 +714,11 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if (particle == 0) {
             return;
         }
-        init_object = particle;
         animation_m = project_sprite_chain;
-        ((RotatingCountdownSpriteBody *)NODE_BODY(particle))->ticks_remaining = 6;
+        countdown = NODE_BODY(particle);
+        countdown->ticks_remaining = 6;
         particle->update_callback = &expand_rotating_countdown_sprite;
-        register_node(init_object, animation_m);
+        register_node(particle, animation_m);
         bits = 0x20;
         sprite = particle->sprite;
         {
@@ -748,8 +752,8 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        *(EffectPacked12 *)((u8 *)particle + 146) = *(EffectPacked12 *)tint_particle_sprite_source;
-        sprite->source = (u8 *)particle + 146;
+        countdown->part = *(const SpritePartTexture *)tint_particle_sprite_source;
+        sprite->source = &countdown->part;
         return;
 
     case 3:

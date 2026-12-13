@@ -1792,16 +1792,6 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
     }
 }
 
-typedef struct DungeonObject DungeonObject;
-struct DungeonObject {
-    void *state;
-    u8 pad04[0x0A];
-    s16 coord;
-    u8 active;
-    u8 count;
-    s8 level;
-};
-
 typedef struct Scratch_800B5448 Scratch_800B5448;
 
 struct Scratch_800B5448 {
@@ -1828,106 +1818,96 @@ extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 extern s16 func_80069EF8(void);
 
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
-s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
+s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, ObjectPosition *position) {
     GpuContext *root = g_game_work.draw_buffer;
     GameWork *root_slot = &g_game_work;
-    u8 *packet_cursor = root->packetCursor;
+    void *packet_cursor = root->packetCursor;
     Scratch_800B5448 *scratch;
     s16 particle = 0;
     s32 *scratch_90 = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
     s32 *scratch_94;
 
-    object->count = 0;
+    object->drawn_count = 0;
     scratch = (Scratch_800B5448 *)0x1F800000;
     scratch->ordering_table = &root_slot->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->values[0] = position[1];
-    scratch->values[1] = position[3];
+    scratch->values[0] = (u16)position->x.w.i;
+    scratch->values[1] = (u16)position->y.w.i;
     scratch_94 = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
-    scratch->values[2] = position[5];
+    scratch->values[2] = (u16)position->z.w.i;
     do {
-        {
-            DungeonObject *level_entry = (DungeonObject *)((u8 *)object + (s16)particle);
-            level_entry->level += 4;
-            if ((s8)level_entry->level >= 48) {
-                if (object->active != 0) {
-                    level_entry->level = 48;
-                    continue;
-                }
-                level_entry->level = 0;
+        object->particle_values[particle] += 4;
+        if ((s8)object->particle_values[particle] >= 48) {
+            if (object->stop_recycling != 0) {
+                object->particle_values[particle] = 48;
+                continue;
             }
+            object->particle_values[particle] = 0;
         }
         {
             s32 particle_index = particle;
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                POLY_G4 *quad = packet_cursor;
                 *(s32 *)&quad->red0 = 0;
                 *(s32 *)&quad->red1 = 0;
             }
             scratch->x70 = scratch->values[0] +
-                ((rcos((particle_index + (object->coord << 6)) << 7) << 4) >> 11);
+                ((rcos((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
             scratch->x78 = scratch->x70;
             scratch->y72 = scratch->values[1] +
-                ((rsin((particle_index + (object->coord << 6)) << 7) << 4) >> 11);
+                ((rsin((particle_index + ((s16)object->rotation_tick << 6)) << 7) << 4) >> 11);
             scratch->y7A = scratch->y72;
             scratch->z74 = scratch->values[2] -
-                *(s8 *)((u8 *)object + particle_index + 0x12) * 2;
+                (s8)object->particle_values[particle_index] * 2;
             scratch->z7C = scratch->z74 + 64;
 
             {
                 s16 intensity = func_80069EF8();
-                s8 particle_level = *(s8 *)((u8 *)object + particle_index + 0x12);
+                s8 particle_level = (s8)object->particle_values[particle_index];
                 if (particle_level >= 33) {
                     intensity = intensity / (particle_level - 32);
                 } else if (particle_level < 16) {
                     intensity = intensity / (16 - particle_level);
                 }
                 {
-                    POLY_G4 *quad = (POLY_G4 *)packet_cursor;
-                    quad->red2 = (*(s32 *)((u8 *)object->state + 0x14) & 1)
+                    POLY_G4 *quad = packet_cursor;
+                    quad->red2 = (object->owner->flags14 & 1)
                         ? intensity : 0;
                     quad->red3 =
                         quad->red2;
-                    quad->green2 = (*(s32 *)((u8 *)object->state + 0x14) & 4)
+                    quad->green2 = (object->owner->flags14 & 4)
                         ? intensity : 0;
                     quad->green3 =
                         quad->green2;
-                    quad->blue2 = (*(s32 *)((u8 *)object->state + 0x14) & 2)
+                    quad->blue2 = (object->owner->flags14 & 2)
                         ? intensity : 0;
                     quad->blue3 =
                         quad->blue2;
                 }
             }
 
-            scratch->length = RotTransPers(&scratch->x70, &((POLY_G4 *)packet_cursor)->x0,
-                scratch_90, scratch_94);
             {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                POLY_G4 *quad = packet_cursor;
+                scratch->length = RotTransPers(&scratch->x70, &quad->x0, scratch_90, scratch_94);
                 *(s32 *)&quad->x1 = *(s32 *)&quad->x0;
                 quad->x1 += 4;
-            }
-            scratch->length += RotTransPers(&scratch->x78, &((POLY_G4 *)packet_cursor)->x2,
-                scratch_90, scratch_94);
-            {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                scratch->length += RotTransPers(&scratch->x78, &quad->x2, scratch_90, scratch_94);
                 *(s32 *)&quad->x3 = *(s32 *)&quad->x2;
                 quad->x3 += 2;
-            }
-            scratch->length >>= 1;
-            {
-                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                scratch->length >>= 1;
                 ((GpuLinkTag *)&quad->tag)->len = 8;
                 quad->code = 58;
+                AddPrim(&scratch->ordering_table[scratch->length], quad);
+                packet_cursor = quad + 1;
             }
-            AddPrim(&scratch->ordering_table[scratch->length],
-                packet_cursor);
-            packet_cursor += sizeof(POLY_G4);
-            SetDrawMode((DR_MODE *)packet_cursor, 0, 0, 96, 0);
-            AddPrim(&scratch->ordering_table[scratch->length],
-                packet_cursor);
             {
-                u8 drawn_count = object->count;
-                packet_cursor += 12;
-                object->count = drawn_count + 1;
+                DR_MODE *mode = packet_cursor;
+                u8 drawn_count;
+
+                SetDrawMode(mode, 0, 0, 96, 0);
+                AddPrim(&scratch->ordering_table[scratch->length], mode);
+                drawn_count = object->drawn_count;
+                packet_cursor = mode + 1;
+                object->drawn_count = drawn_count + 1;
             }
         }
     } while ((particle = particle + 1) < 32);
@@ -1938,8 +1918,6 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
     }
 }
 
-struct DungeonObject;
-extern s32 draw_particle_effect_primitives(struct DungeonObject *object, u16 *position);
 
 
 /* Initializes random values, advances counters, and flags the object when inactive. */
@@ -1950,7 +1928,7 @@ void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object) 
     u16 cycle_tick;
     u8 ramp_step;
 
-    state = object->unk_0A;
+    state = object->phase;
     if (state != 0) {
         if (state != 1) {
             return;
@@ -1962,25 +1940,25 @@ void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object) 
             next_index = sample_index + 1;
             sample_index = next_index;
         } while (next_index < 0x40);
-        object->unk_0E = 0U;
-        object->unk_10 = 0;
+        object->rotation_tick = 0U;
+        object->stop_recycling = 0;
         object->particle_values[0x20] = 0U;
-        object->unk_11 = 1U;
+        object->drawn_count = 1U;
         register_node(NODE_HEADER(object), draw_particle_effect_primitives);
-        object->unk_0A = (s16) ((u16) object->unk_0A + 1);
+        object->phase = (s16) ((u16) object->phase + 1);
     }
-    cycle_tick = object->unk_0E + 1;
-    object->unk_0E = cycle_tick;
+    cycle_tick = object->rotation_tick + 1;
+    object->rotation_tick = cycle_tick;
     if ((s16) cycle_tick >= 0x11) {
-        object->unk_0E = 0U;
+        object->rotation_tick = 0U;
     }
     ramp_step = object->particle_values[0x20] + 1;
     object->particle_values[0x20] = ramp_step;
     if ((s8) ramp_step >= 0x21) {
         object->particle_values[0x20] = 0x20U;
-        object->unk_10 = 1;
+        object->stop_recycling = 1;
     }
-    if (object->unk_11 == 0) {
+    if (object->drawn_count == 0) {
         NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -1997,7 +1975,7 @@ void create_actor_linked_effect(ActorRecord *source_data) {
         created_object->update_callback = update_actor_linked_particle_effect;
         body->owner = source_data;
         created_object->position = NODE_HEADER(source_data)->position;
-        body->unk_0C = (u16)source_data->facing;
+        body->facing = (u16)source_data->facing;
         play_sound_if_enabled(0x703);
     }
 }
@@ -2124,32 +2102,6 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
     return;
 }
 
-   /* state in draw_sprite_or_fill_rect */
-
-typedef struct S_800BB2E4_1 {
-    u16 unk_00;
-    s16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-} S_800BB2E4_1;   /* arg2_r in draw_sprite_or_fill_rect */
-
-typedef struct S_800BB2E4_2 {
-    u8 pad_00[0x3];
-    s8 unk_03;
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x2]; u16 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-} S_800BB2E4_2;   /* packet in draw_sprite_or_fill_rect */
-
 typedef struct {
     s16 x;
     s16 y;
@@ -2162,14 +2114,15 @@ struct Position;
 struct Position;
 
 /* Queues a line or filled rectangle with optional content and drawing state commands. */
-void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill, void *content_id)
+void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16 fill, void *content_id)
 {
     CoordPair bottom_center;
     GpuContext **state_addr;
     GpuContext *state;
     GpuContext *buf;
     u32 *ordering_table;
-    S_800BB2E4_2 *packet;
+    ScreenLinePacket *packet;
+    TILE *tile;
     u8 *primitive;
     s32 y;
     s16 odd;
@@ -2185,8 +2138,8 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
         SetPriority(primitive, 0, 0);
         AddPrim(ordering_table, primitive);
 
-        bottom_center.x = ((S_800BB2E4_1 *)rect)->unk_00 + (s16)((S_800BB2E4_1 *)rect)->unk_04 / 2;
-        bottom_center.y = ((S_800BB2E4_1 *)rect)->unk_02 + ((S_800BB2E4_1 *)rect)->unk_06;
+        bottom_center.x = rect->x + (s16)rect->data.half.z / 2;
+        bottom_center.y = rect->y + rect->data.half.w;
         draw_transformed_sprite_with_clip_rect(content_id, rect, &bottom_center, 0, 0);
         buf = g_game_work.draw_buffer;
         primitive = buf->packetCursor;
@@ -2195,16 +2148,17 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
         AddPrim(ordering_table, primitive);
     } else if (fill == 0) {
         packet = state->packetCursor;
-        state->packetCursor = (u8 *)packet + 0x10;
-        packet->unk_08.at00.v = *line_start;
-        packet->unk_0C.at00.v = *line_end;
+        state->packetCursor = packet + 1;
+        packet->endpoints.words[0] = *line_start;
+        packet->endpoints.words[1] = *line_end;
         if (odd) {
-            packet->unk_08.at02.v -= 0xE0;
-            packet->unk_0C.at02.v -= 0xE0;
+            /* In line mode the high half of each word holds an endpoint Y. */
+            packet->endpoints.rect.y -= 0xE0;
+            packet->endpoints.rect.data.half.w -= 0xE0;
         }
-        packet->unk_03 = 3;
-        packet->unk_04.at00.v = 0;
-        packet->unk_04.at03.v = 0x40;
+        packet->tag.len = 3;
+        packet->color.word = 0;
+        packet->color.c.code = 0x40;
         AddPrim(ordering_table, packet);
 
         buf = g_game_work.draw_buffer;
@@ -2216,19 +2170,19 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
 
     if (fill != 0) {
         buf = *state_addr;
-        packet = buf->packetCursor;
-        buf->packetCursor = (u8 *)packet + 0x10;
-        packet->unk_04.at00.v = 0x60000000;
-        packet->unk_03 = 3;
-        packet->unk_08.at00u.v = ((S_800BB2E4_1 *)rect)->unk_00;
-        y = ((S_800BB2E4_1 *)rect)->unk_02;
+        tile = buf->packetCursor;
+        buf->packetCursor = tile + 1;
+        *(u32 *)&tile->r0 = 0x60000000;
+        ((GpuLinkTag *)&tile->tag)->len = 3;
+        tile->x0 = rect->x;
+        y = rect->y;
         if (odd) {
             y -= 0xE0;
         }
-        packet->unk_08.at02u.v = y;
-        packet->unk_0C.at00u.v = ((S_800BB2E4_1 *)rect)->unk_04;
-        packet->unk_0C.at02.v = ((S_800BB2E4_1 *)rect)->unk_06;
-        AddPrim(ordering_table, packet);
+        tile->y0 = y;
+        tile->w = rect->data.half.z;
+        tile->h = rect->data.half.w;
+        AddPrim(ordering_table, tile);
 
         buf = *state_addr;
         primitive = buf->packetCursor;
@@ -2255,7 +2209,7 @@ extern s32 rcos(s32, ...);
 
 /* Draws a growing five-point pattern and updates its rotating fade-out effect. */
 void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 draw_params[2];
+    GpuRectBuffer draw_params;
     s16 start_xy[2];
     s16 end_xy[2];
     s16 end_y;
@@ -2266,7 +2220,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     s32 start_angle = -0x400;
     s32 radius_decay;
     register s32 packet_or_angle;
-    SpriteFrameState *packet_or_angle_2;
+    SpriteFrameState *animated_sprite;
     SpriteFrameState *saved_sprite;
     s32 segment_index;
     s32 point_index;
@@ -2279,13 +2233,13 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     u8 blue;
     SpriteColor *color;
 
-    draw_params[0] = 0x01000340;
-    draw_params[1] = 0x460044;
-    packet_or_angle_2 = (SpriteFrameState *)&effect->pad_00[0xC];
-    advance_sprite_animation_and_textures(packet_or_angle_2);
+    draw_params.words[0] = 0x01000340;
+    draw_params.words[1] = 0x460044;
+    animated_sprite = (SpriteFrameState *)effect->animation_header;
+    advance_sprite_animation_and_textures(animated_sprite);
     saved_sprite = sprite;
-    NODE_HEADER(effect)->sprite = packet_or_angle_2;
-    draw_sprite_or_fill_rect(NULL, NULL, draw_params, 0, effect);
+    NODE_HEADER(effect)->sprite = animated_sprite;
+    draw_sprite_or_fill_rect(NULL, NULL, &draw_params.rect, 0, effect);
     base_angle = start_angle;
     for (point_index = 0; point_index < 5; point_index++) {
         packet_or_angle = base_angle << 0x10;
@@ -2304,7 +2258,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             >> 0xB);
         effect->point_angles[point_index] = base_angle;
         base_angle += 0x999;
-        draw_sprite_or_fill_rect(start_xy, end_xy, draw_params, 0, NULL);
+        draw_sprite_or_fill_rect(start_xy, end_xy, &draw_params.rect, 0, NULL);
     }
     base_angle = start_angle;
     for (point_index = 0; point_index < 5; point_index++) {
@@ -2320,7 +2274,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             packet_or_angle >>= 16;
             end_xy[0] = (rcos(packet_or_angle) >> 7) + 0x362;
             end_xy[1] = (rsin((s16)packet_or_angle) >> 7) + 0x122;
-            draw_sprite_or_fill_rect(start_xy, end_xy, draw_params, 0, NULL);
+            draw_sprite_or_fill_rect(start_xy, end_xy, &draw_params.rect, 0, NULL);
             start_xy[0] = (u16) end_xy[0];
             start_xy[1] = (u16) end_xy[1];
         }
@@ -2339,7 +2293,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             effect->unk_4C = 0x20;
         }
     }
-    draw_sprite_or_fill_rect(NULL, NULL, draw_params, 1, NULL);
+    draw_sprite_or_fill_rect(NULL, NULL, &draw_params.rect, 1, NULL);
     NODE_HEADER(effect)->sprite = saved_sprite;
     if (effect->phase != 0) {
         effect->orbit_angle = (u16) (effect->orbit_angle + 0x100);
@@ -2398,7 +2352,7 @@ extern void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c,
     s32 setup_word_60) {
-    s32 call_data[2];
+    GpuRectBuffer call_data;
     s16 angle;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
@@ -2407,9 +2361,9 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
     void *held_transform = transform_data;
     FivePointEffectBody *setup_base;
 
-    call_data[0] = 0x01000340;
-    call_data[1] = 0x01000080;
-    draw_sprite_or_fill_rect(0, 0, call_data, 1, 0);
+    call_data.words[0] = 0x01000340;
+    call_data.words[1] = 0x01000080;
+    draw_sprite_or_fill_rect(0, 0, &call_data.rect, 1, 0);
     effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s32 angle_index;
@@ -2429,11 +2383,11 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
         render_data->color.word = 0x808080;
         render_data->depth_bias = 8;
         setup_base = NODE_BODY(effect);
-        select_record_entry_and_value((u8 *)effect + 0x2C, held_transform, 0);
+        select_record_entry_and_value(setup_base->animation_header, held_transform, 0);
         setup_cursor = setup_base;
         setup_cursor->scale_y = (s16) scale;
         setup_cursor->scale_x = (s16) scale;
-        setup_cursor->initial_color = 0x808080;
+        setup_cursor->initial_color.word = 0x808080;
         angle = -0x400;
         setup_cursor->particle_color.word = setup_word_5c;
         angle_index = 0;

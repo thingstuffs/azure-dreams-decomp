@@ -20,10 +20,17 @@ struct SpriteFrameState;
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
 
-
-
-
-
+/* Payload of the action object. The entity and motion data are separate objects. */
+typedef struct TargetedDamageSpell {
+    SpellEffectHeader spell;
+    s16 reserved_0C;
+    s16 direction;
+    s16 ticks;
+    s16 reserved_12;
+    s16 active_child_count;
+    s16 completed_a;
+    s16 completed_b;
+} TargetedDamageSpell;
 
 /* Smooth shared state toward tracked target values and advance countdowns. */
 
@@ -33,19 +40,16 @@ typedef s32 Row_81916AEC_unk32;
 
 #ifndef NULL
 #define NULL 0
-extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
-
-struct TargetedDamageSpell;
 
 /* The flash reports each rendered frame to the spell that created it. */
 typedef struct ScreenFlashBody {
-    struct TargetedDamageSpell *owner;
+    TargetedDamageSpell *owner;
 } ScreenFlashBody;
 
 /* The blue sprite follows its copied launch path until its lifetime expires. */
 typedef struct DeceleratingSpriteEffect {
-    struct TargetedDamageSpell *owner;
+    TargetedDamageSpell *owner;
     s16 elapsed_ticks;
     s16 lifetime;
     s16 initial_speed;
@@ -65,99 +69,34 @@ typedef struct Row_81916C1C_Prim81916C1C {
     s16 y3;
 } Row_81916C1C_Prim81916C1C;
 
-
-/* Updates the target and records object counts and flags from its status. */
-#ifndef NULL
-#define NULL 0
-extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
-#endif
-
-
-typedef struct Row_81916E00_S_80024600_0 {
-    u8 pad_00[0x8];
-    ObjectPosition * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-    s16 unk_24;
-} Row_81916E00_S_80024600_0;   /* temp_v0 in func_80024600 */
-
 typedef struct TargetCompletionEffectBody {
-    void *owner;
+    TargetedDamageSpell *owner;
     u16 completion_count;
 } TargetCompletionEffectBody;
-
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *target);
-
-/* Creates an object with default rendering settings and copies its initial data. */
 
 /* Body of the trail sprite create_radial_effect_from_source places behind its source: the owner whose update
  * count it advances (copied from the source's first word) and the two angles of the direction it moves in. */
 typedef struct OrbitTrailBody {
-    void *owner;
+    TargetedDamageSpell *owner;
     u8 pad_04[0xA];
     s16 polar_angle;
     s16 heading;
 } OrbitTrailBody;
 
-typedef struct Row_81916F10_S_80024710_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_81916F10_S_80024710_1;   /* temp_v1 in func_80024710 */
-
-/* Advance the object counter and offset the position using its two angles. */
-#ifndef NULL
-#define NULL 0
-extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
-#endif
-
-typedef struct Row_81917004_S_80024804_1 {
-    void *unk_00;
-    u8 pad_04[0xA];
-    u16 unk_0E;
-    u16 unk_10;
-} Row_81917004_S_80024804_1;   /* held_arg0 in func_80024804 */
-
-
-/* Creates an effect with scaled parts and offsets it from the origin using the source orientation. */
-typedef struct Row_81917234_S_80024A34_0 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} Row_81917234_S_80024A34_0;   /* temp_a0 in func_80024A34 */
-
 /* Body of an orbiting projectile: create_orbit_projectile fills it and installs update_orbit_projectile. */
 typedef struct OrbitProjectileBody {
-    void *owner;        /* body whose counters the projectile advances */
+    TargetedDamageSpell *owner;        /* body whose counters the projectile advances */
     u16 phase;
     u8 pad_06[0x8];
     s16 polar_angle;
     s16 azimuth;
     s16 negative_x;     /* set when the target lies below the start in x */
-    void *slots[3];     /* the three radial effects created for it */
+    ObjectNodeHeader *slots[3];     /* the three radial effects created for it */
 } OrbitProjectileBody;
-
-typedef struct Row_8191740C_S_80024C0C_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u16 unk_16;
-} Row_8191740C_S_80024C0C_1;   /* object in func_80024C0C */
-
-/* Move the effect toward its target, then expand and fade it until completion. */
-/* Creates an oriented effect between the supplied position and its owner. */
-
-
-typedef struct Row_81917894_S_80025094_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} Row_81917894_S_80025094_1;   /* temp_v1 in func_80025094 */
-
-/* Advances the effect phase, brightness, scale, and position until its lifetime ends. */
-
 
 /* State shared by the orbiting sprite and the directed effect it creates on expiry. */
 typedef struct AttachedRandomAngleEffectBody {
-    void *owner;
+    TargetedDamageSpell *owner;
     s16 phase;
     s16 timer;
     s16 launch_delay;
@@ -169,21 +108,6 @@ typedef struct AttachedRandomAngleEffectBody {
     s32 target_z;
     u8 pad_2C[0xCA];
 } AttachedRandomAngleEffectBody;
-
-/* Creates an attached effect with copied transform data and a randomized angle. */
-/* Payload of the action object. The entity and motion data are separate objects. */
-typedef struct TargetedDamageSpell {
-    SpellEffectHeader spell;
-    s16 reserved_0C;
-    s16 direction;
-    s16 ticks;
-    s16 reserved_12;
-    s16 active_child_count;
-    s16 completed_a;
-    s16 completed_b;
-} TargetedDamageSpell;
-
-
 
 /* Advance the seven-stage action and its attached movement/effects.
  * Every finished stage clears the tick counter and steps to the next phase in place
@@ -218,9 +142,9 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, struct SpriteFrameState *target);
-void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_data);
-void *create_radial_effect_from_source(void *source, ObjectPosition *origin, s16 size_step);
-void burst_orbit_projectile(void *object, ObjectPosition *position, struct SpriteFrameState *visual);
+void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *initial_data);
+ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
+void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *position, struct SpriteFrameState *visual);
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *effect);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);

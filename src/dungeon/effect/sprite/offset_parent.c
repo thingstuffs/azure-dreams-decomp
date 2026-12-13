@@ -1,3 +1,4 @@
+#include "shared/gpu_packets.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite/offset_parent.h"
@@ -11,7 +12,7 @@ s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *posit
     s16 screen_points[4];
     Row_818E6F98_WorkOutput scratch;
     u8 *uv_source;
-    Row_818E6F98_DungeonState **state_address;
+    GpuContext **state_address;
     s16 *screen_base;
     Row_818E6F98_WorkOutput *scratch_base;
     s16 *screen_cursor;
@@ -19,8 +20,8 @@ s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *posit
     u32 ordering_index;
     s32 width;
     Row_818E6F98_Primitive *primitive;
-    Row_818E6F98_DungeonState *state;
-    Row_818E6F98_DungeonState *table_state;
+    GpuContext *state;
+    GpuContext *table_state;
     s32 uv;
     s32 uv_low;
     s32 uv_high;
@@ -29,7 +30,7 @@ s32 project_linked_vertical_point_quads(void *sprite_data, ObjectPosition *posit
     u16 center_x;
     u32 table_offset;
 
-    state_address = (Row_818E6F98_DungeonState **)((u8 *)(&g_game_work));
+    state_address = &g_game_work.draw_buffer;
     screen_base = screen_points;
     scratch_base = &scratch;
 loop:
@@ -51,8 +52,8 @@ loop:
     width = screen_points[1] - screen_points[3];
     if (ordering_index < 0x1E0U) {
         state = *state_address;
-        primitive = state->next_primitive;
-        state->next_primitive = primitive + 1;
+        primitive = state->packetCursor;
+        state->packetCursor = primitive + 1;
         primitive->color = 0x00C0C0C0;
         SetPolyFT4(primitive);
         SetSemiTrans(primitive, 1);
@@ -82,12 +83,12 @@ loop:
         primitive->v1 = primitive->v3 = uv_high;
 
         table_state = *state_address;
-        (*(u32 *)((u8 *)primitive + 0)) = (primitive->tag & 0xFF000000) |
-                         (*(u32 *)((u8 *)table_state + 0xB0 + table_offset) &
-                          0x00FFFFFF);
+        *(u32 *)primitive = (primitive->tag & 0xFF000000) |
+            (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) &
+             0x00FFFFFF);
         table_state = *state_address;
-        *(u32 *)((u8 *)table_state + 0xB0 + table_offset) =
-            (*(u32 *)((u8 *)table_state + 0xB0 + table_offset) & 0xFF000000) |
+        *(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) =
+            (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) & 0xFF000000) |
             ((u32)primitive & 0x00FFFFFF);
     }
 

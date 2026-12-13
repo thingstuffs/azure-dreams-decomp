@@ -57,9 +57,9 @@ extern PackedVec3 free_slot_display_sprite_source;
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
     RectTable rect_table;
-    u8 *copy_src;
-    u8 *copy_dst;
-    u8 *copy_end;
+    const Rect16 *copy_src;
+    Rect16 *copy_dst;
+    const Rect16 *copy_end;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -70,21 +70,21 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *child_words;
     u16 timer;
 
-    copy_dst = (u8 *)&rect_table;
-    copy_src = (u8 *)&linked_particle_texture_rects;
+    copy_dst = rect_table.rect;
+    copy_src = linked_particle_texture_rects.rect;
     if ((u32)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(PackedBlock *)copy_dst = *(PackedBlock *)copy_src;
-            copy_src += sizeof(PackedBlock);
-            copy_dst += sizeof(PackedBlock);
+            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     } else {
-        copy_end = copy_src + sizeof(RectTable);
+        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
         do {
-            *(AlignedBlock *)copy_dst = *(AlignedBlock *)copy_src;
-            copy_src += sizeof(AlignedBlock);
-            copy_dst += sizeof(AlignedBlock);
+            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
+            copy_src += 2;
+            copy_dst += 2;
         } while (copy_src != copy_end);
     }
 
@@ -274,6 +274,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
     u16 actor_facing;
     u32 midpoint_sum_x, midpoint_sum_y;
     s32 sound_request;
+    s32 sound_mode;
     s16 count_after_tick;
     s16 remaining;
     s16 particle_scale;
@@ -286,7 +287,6 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
     ObjectPosition *position;
     ActorRecord *target;
     SpriteFrameState *render_part;
-    TransitionParticlePayload * particle_scratch;
     ObjectNodeHeader *particle;
     TransitionParticlePayload *particle_body;
     ActorRecord *actor;
@@ -367,20 +367,19 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
             state->spell.phase++;
         }
         if (state->countdown == 0x11) {
-            particle_scratch = (TransitionParticlePayload *)(read_sound_mode_blocking_status(4));
+            sound_mode = read_sound_mode_blocking_status(4);
             sound_request = 0x4300;
-            if (((s32)particle_scratch) != 2) {
+            if (sound_mode != 2) {
                 sound_request = 0x300;
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((state->countdown < 9) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
+        if ((state->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0) != 0)) {
             if (state->countdown >= 7) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
-                particle_scratch = particle_body;
                 if (particle != 0) {
-                    particle_scratch->lifetime = 1;
+                    particle_body->lifetime = 1;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
@@ -400,8 +399,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.r = 0xFF;
                     particle_body->resource.packed = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_scratch->resource.extent.width = 0x40;
-                    particle_scratch->resource.extent.height = 0x40;
+                    particle_body->resource.extent.width = 0x40;
+                    particle_body->resource.extent.height = 0x40;
                 }
                 if (!(state->countdown & 1)) {
                     particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
@@ -433,9 +432,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
             } else {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
-                particle_scratch = particle_body;
                 if (particle != 0) {
-                    particle_scratch->lifetime = 0xC;
+                    particle_body->lifetime = 0xC;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
@@ -455,8 +453,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.r = 0xFF;
                     particle_body->resource.packed = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_scratch->resource.extent.width = 0;
-                    particle_scratch->resource.extent.height = 0;
+                    particle_body->resource.extent.width = 0;
+                    particle_body->resource.extent.height = 0;
                 }
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
@@ -492,9 +490,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                 state->midpoint_z = (state->current_z + state->previous_z) / 2;
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
-                particle_scratch = particle_body;
                 if (particle != 0) {
-                    particle_scratch->lifetime = 0xC;
+                    particle_body->lifetime = 0xC;
                     particle->update_callback = fade_primitive_effect;
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
@@ -514,8 +511,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                     render_part->color.c.r = 0xFF;
                     particle_body->resource.packed = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_scratch->resource.extent.width = 0;
-                    particle_scratch->resource.extent.height = 0;
+                    particle_body->resource.extent.width = 0;
+                    particle_body->resource.extent.height = 0;
                 }
             }
             state->previous_x = state->current_x;
@@ -542,14 +539,13 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                 tint_part->color.word = exit_tint;
             }
         }
-        if ((state->countdown >= 0xD) && ((particle_scratch = (TransitionParticlePayload *)(get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0))) != 0)) {
+        if ((state->countdown >= 0xD) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0) != 0)) {
             particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
             particle_body = NODE_BODY(particle);
-            particle_scratch = particle_body;
             if (particle != 0) {
-                particle_scratch->lifetime = 0xC;
+                particle_body->lifetime = 0xC;
                 if (state->countdown != 0xD) {
-                    particle_scratch->lifetime = 1;
+                    particle_body->lifetime = 1;
                 }
                 particle->update_callback = fade_primitive_effect;
                 register_node(particle, project_sprite_chain);
@@ -572,8 +568,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, void 
                 render_part->scale_x = particle_scale;
                 particle_body->resource.packed = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
-                particle_scratch->resource.extent.width = 0x40;
-                particle_scratch->resource.extent.height = 0x40;
+                particle_body->resource.extent.width = 0x40;
+                particle_body->resource.extent.height = 0x40;
             }
             if (!(state->countdown & 1)) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);

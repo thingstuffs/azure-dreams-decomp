@@ -14,12 +14,6 @@
 #include "dungeon/item/actor_target.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-typedef struct Row_818E0800_S_818E0800_7 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} Row_818E0800_S_818E0800_7;   /* page in func_8002401C */
-
-
 /* Updates target-directed movement, spawns particles, and advances the effect state. */
 
 typedef struct SpiralingSpriteEffectBody {

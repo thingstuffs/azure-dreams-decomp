@@ -18,19 +18,27 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     s32 half;
     s32 strip_x;
     register s32 invalid_coord;
-    s32 transform_buf[16];
+    SpriteStripProjection projection;
     u16 depth_bias;
     u16 end_column;
     u16 column;
     s32 texture_u;
-    u8 *edge_cache;
+    SpriteStripProjection *edge_cache;
     GpuContext *graphics;
     s32 column_or_x;
     s32 packed_uv;
     s32 texture_value;
     s32 first_column;
     GameWork *work;
-    Row_818F2800_S_BODY_6 *cache;
+    /* The edge cursor is biased by one halfword on the second pass.
+     * Keep the matrix in the displacement for the original indexed loads. */
+    enum {
+        TOP_X = sizeof(MATRIX) / sizeof(s16),
+        BOTTOM_X = TOP_X + 4,
+        TOP_Y = BOTTOM_X + 4,
+        BOTTOM_Y = TOP_Y + 4
+    };
+    s16 *cache;
     s32 position_z;
 
     work = &g_game_work;
@@ -53,12 +61,12 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     layout->angles.vz = state->angle_z;
     layout->angles.vy = state->angle_y;
     RotMatrix(&layout->angles, &layout->matrix_D0);
-    ReadRotMatrix(&transform_buf[0]);
-    CompMatrix(&transform_buf[0], &layout->matrix_D0, &layout->matrix_50);
+    ReadRotMatrix(&projection.rotation);
+    CompMatrix(&projection.rotation, &layout->matrix_D0, &layout->matrix_50);
     ScaleMatrix(&layout->matrix_50, &layout->input);
     SetTransMatrix(&layout->matrix_50);
     SetRotMatrix(&layout->matrix_50);
-    edge_cache = (u8 *)&transform_buf[0];
+    edge_cache = &projection;
     {
         s32 init_flags;
         part = state->source;
@@ -85,10 +93,10 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
             column = (u16)first_column;
             strip_x = start_x;
             do {
-                ((Row_818F2800_S_BODY_5 *)(edge_cache + half * 2))->unk_38 = (s16)invalid_coord;
-                ((Row_818F2800_S_BODY_5 *)(edge_cache + half * 2))->unk_30 = (s16)invalid_coord;
-                ((Row_818F2800_S_BODY_5 *)(edge_cache + half * 2))->unk_28 = (s16)invalid_coord;
-                ((Row_818F2800_S_BODY_5 *)(edge_cache + half * 2))->unk_20 = (s16)invalid_coord;
+                edge_cache->bottom_y[half] = invalid_coord;
+                edge_cache->top_y[half] = invalid_coord;
+                edge_cache->bottom_x[half] = invalid_coord;
+                edge_cache->top_x[half] = invalid_coord;
             } while (++half < 2);
 
             do {
@@ -230,17 +238,17 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                                   (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
                                                   &layout->depth_cue, &layout->gte_flag)
                                     - (s32)(s16)depth_bias) - 6;
-                    cache = (Row_818F2800_S_BODY_6 *)(half * 2 + (unsigned long)edge_cache);
-                    if ((s16)cache->unk_20 != invalid_coord) {
-                        packet->x0 = cache->unk_20;
-                        packet->y0 = cache->unk_30;
-                        packet->x2 = cache->unk_28;
-                        packet->y2 = cache->unk_38;
+                    cache = (s16 *)(half * 2 + (unsigned long)edge_cache);
+                    if (cache[TOP_X] != invalid_coord) {
+                        packet->x0 = cache[TOP_X];
+                        packet->y0 = cache[TOP_Y];
+                        packet->x2 = cache[BOTTOM_X];
+                        packet->y2 = cache[BOTTOM_Y];
                     }
-                    cache->unk_20 = packet->x1;
-                    cache->unk_28 = packet->x3;
-                    cache->unk_30 = packet->y1;
-                    cache->unk_38 = packet->y3;
+                    cache[TOP_X] = packet->x1;
+                    cache[BOTTOM_X] = packet->x3;
+                    cache[TOP_Y] = packet->y1;
+                    cache[BOTTOM_Y] = packet->y3;
                     if (layout->sort_depth < 0x1E0U) {
                         s32 top_visible, three_visible, visible0, visible1, visible2, visible3;
                         visible0 = 0;
@@ -463,7 +471,8 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_04 = point->color.word;
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
+            *(u32 *)&tile->r = point->color.word;
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {
@@ -480,9 +489,9 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);
 
-            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_03 = 2;
+            tile_link->len = 2;
             tile->code = 0x6A;
-            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
             ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
 
             draw_mode = scratch->cursor;

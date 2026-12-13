@@ -4,34 +4,11 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
-typedef s32 M2C_UNK;
-
 #ifndef NULL
 #define NULL 0
 #endif
 
-
-typedef struct {
-    s32 words[3];
-} __attribute__((packed)) Packed12;
-
-extern M2C_UNK D_8010BF40;
-extern Packed12 odd_tick_emitter_sprite_command;
-
-
-typedef struct S_7FFE99BC_1 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_7FFE99BC_1;
-
-typedef struct S_7FFE99BC_2 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    u8 pad_0C[0x10];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_7FFE99BC_2;
+extern s32 D_8010BF40;
 
 typedef struct S_7FFE99BC_3 {
     u8 pad_00[0x13];
@@ -42,9 +19,9 @@ typedef struct S_7FFE99BC_3 {
 void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_param_1, s32 spawn_param_2) {
     s16 tick;
     u16 ticks_left;
-    S_7FFE99BC_1 *effect_state;
-    void *effect;
-    S_7FFE99BC_2 *effect_config;
+    ObjectPosition *effect_state;
+    EmitterParticleNode *effect;
+    SpriteFrameState *effect_config;
 
     tick = emitter->age + 1;
     emitter->age = (u16)tick;
@@ -52,19 +29,19 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_par
         effect = func_7003CF18(0x212);
         if (effect != NULL) {
             func_7010C274(effect, emitter, spawn_param_1, spawn_param_2);
-            (*(s16 *)((u8 *)effect + 0x3E)) = 0x1E;
-            (*(s16 *)((u8 *)effect + 0x40)) = 0x1E;
-            (*(s32 **)((u8 *)effect + 0x10)) = &D_8010BF40;
-            effect_state = (*(void **)((u8 *)effect + 8));
-            effect_state->unk_0A =
-                (u16)(effect_state->unk_0A -
+            effect->unk_3E = 0x1E;
+            effect->unk_40 = 0x1E;
+            effect->header.update_callback = &D_8010BF40;
+            effect_state = effect->header.position;
+            effect_state->z.w.i =
+                (u16)(effect_state->z.w.i -
                 (emitter_height_offsets[(u8)((S_7FFE99BC_3 *)(emitter->source))->unk_13] >> 1));
-            effect_config = (*(void **)((u8 *)effect + 0xC));
-            (*(Packed12 *)((u8 *)effect + 0x62)) = odd_tick_emitter_sprite_command;
-            effect_config->unk_08 = (effect + 0x62);
-            effect_config->unk_1E = 0x3E8;
-            effect_config->unk_1C = 0x3E8;
-            effect_config->unk_06 = 0x64;
+            effect_config = effect->header.sprite;
+            effect->command = odd_tick_emitter_sprite_command;
+            effect_config->source = &effect->command;
+            effect_config->scale_y = 0x3E8;
+            effect_config->scale_x = 0x3E8;
+            effect_config->depth_bias = 0x64;
         }
     }
     ticks_left = emitter->lifetime - 1;

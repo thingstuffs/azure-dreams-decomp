@@ -5,6 +5,8 @@
 
 
 #include "shared/entity.h"
+#include "shared/dungeon_effect_views.h"
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
@@ -111,21 +113,9 @@ typedef struct SlidingGroundSpriteBody {
     s32 accel_z;
 } SlidingGroundSpriteBody;
 
-/* Body for the jittered point and its linked shaded-point renderer. */
-typedef struct JitteredTerrainSeekingPointBody {
-    u8 pad_00[0x8];
-    s32 color;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 brightness;
-    u8 pad_34[0xA0];
-} JitteredTerrainSeekingPointBody;
-
-s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, ObjectPosition *start_coords);
-void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *object_data, ObjectPosition *source_data);
-void create_jittered_terrain_seeking_point( void *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords);
+void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *source_data);
+void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
 void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);

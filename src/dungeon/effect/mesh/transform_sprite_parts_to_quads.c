@@ -11,14 +11,12 @@
 
 typedef void (*Callback)(s32, void *, void *, void *);
 
-   /* global_page->table[0] in transform_sprite_parts_to_quads */
 
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
 void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    u8 *part_uv;
     SpritePartCommand *part;
     POLY_GT4 *packet;
     s16 vertex_x;
@@ -36,10 +34,10 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
     u16 sprite_flags;
     u8 part_command;
     u8 draw_command;
-    u8 **table = ((u8 * *)(&g_game_work));
+    GameWork *work = &g_game_work;
     Callback callback;
 
-    scratch->ordering_table = (u32 *)(table[0] + 0xB0);
+    scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->matrix_D0.t[0] = position->x.w.i;
     scratch->matrix_D0.t[1] = position->y.w.i;
     scratch->matrix_D0.t[2] = position->z.w.i;
@@ -47,7 +45,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
     scratch->vertices[2].vz = 0;
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
-    packet = ((GpuContext *)(table[0]))->packetCursor;
+    packet = work->draw_buffer->packetCursor;
     sprite->flags |= 0x8000;
     PushMatrix();
     scratch->extent_x = sprite->offset_x;
@@ -65,24 +63,23 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
     SetTransMatrix(&scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
 
-    part = (SpritePartCommand *)sprite->source;
+    part = sprite->source;
     scratch->sprite_flags = sprite->flags;
     for (;;) {
-        part_uv = &part->data.texture.u0;
         if (!(part->flags & 0x20)) {
-            scratch->uv_u_start = (*(part_uv + 0));
-            scratch->uv_v_start = (*(part_uv + 1));
-            scratch->uv_u_extent = (*(part_uv + 2));
-            scratch->uv_v_extent = (*(part_uv + 3));
+            scratch->uv_u_start = part->data.texture.u0;
+            scratch->uv_v_start = part->data.texture.v0;
+            scratch->uv_u_extent = part->data.texture.width;
+            scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
-                vertex_x = (0 - (s8)(*(part_uv + -6))) - scratch->extent_x;
+                vertex_x = (0 - part->offset_x) - scratch->extent_x;
                 scratch->vertices[2].vx = vertex_x;
                 scratch->vertices[0].vx = vertex_x;
                 vertex_x -= scratch->uv_u_extent;
                 scratch->vertices[3].vx = vertex_x;
                 scratch->vertices[1].vx = vertex_x;
             } else {
-                vertex_x = (s8)(*(part_uv + -6)) - scratch->extent_x;
+                vertex_x = part->offset_x - scratch->extent_x;
                 scratch->vertices[2].vx = vertex_x;
                 scratch->vertices[0].vx = vertex_x;
                 vertex_x = vertex_x + scratch->uv_u_extent;
@@ -90,14 +87,14 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                 scratch->vertices[1].vx = vertex_x;
             }
             if ((part->flags ^ scratch->sprite_flags) & 2) {
-                vertex_y = (0 - (s8)(*(part_uv + -5))) - scratch->extent_y;
+                vertex_y = (0 - part->offset_y) - scratch->extent_y;
                 scratch->vertices[1].vy = vertex_y;
                 scratch->vertices[0].vy = vertex_y;
                 vertex_y -= scratch->uv_v_extent;
                 scratch->vertices[3].vy = vertex_y;
                 scratch->vertices[2].vy = vertex_y;
             } else {
-                vertex_y = (s8)(*(part_uv + -5)) - scratch->extent_y;
+                vertex_y = part->offset_y - scratch->extent_y;
                 scratch->vertices[1].vy = vertex_y;
                 scratch->vertices[0].vy = vertex_y;
                 vertex_y = vertex_y + scratch->uv_v_extent;
@@ -155,8 +152,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                     if (scratch->sprite_flags & 0x100) {
                         packet->clut = sprite->clut;
                     } else {
-                        packet->clut = sprite->clut + (*(u16 *)(part_uv
-                            + -2));
+                        packet->clut = sprite->clut + part->clut;
                     }
                     /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                     *(s16 *)&packet->u0 = scratch->uv_v_start
@@ -168,9 +164,9 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                         s32 tpage_base = sprite->tpage_abr;
                         s32 tpage;
                         if (tpage_base != 0) {
-                            tpage = tpage_base + ((*(u16 *)(part_uv + -4)) & 0xFF9F);
+                            tpage = tpage_base + (part->tpage & 0xFF9F);
                         } else {
-                            tpage = (*(u16 *)(part_uv + -4));
+                            tpage = part->tpage;
                         }
                         packet->tpage = tpage;
                     }
@@ -198,7 +194,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                     *(s32 *)&packet->r1 = color;
                     /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
                     *(s32 *)&packet->r0 = color;
-                    part_command = (*(part_uv + -7));
+                    part_command = part->code;
                     packet->code = part_command;
                     sprite_flags = scratch->sprite_flags;
                     if (sprite_flags & 8) {
@@ -216,7 +212,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                                 }
             }
         } else {
-            callback = (*(Callback *)(part_uv + 0));
+            callback = *(Callback *)&part->data;
             if (callback != 0) {
                 callback(context, position, sprite, part);
             }
@@ -229,5 +225,5 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
         }
     }
     PopMatrix();
-    ((GpuContext *)(table[0]))->packetCursor = packet;
+    work->draw_buffer->packetCursor = packet;
 }

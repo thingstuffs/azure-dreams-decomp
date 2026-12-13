@@ -4,42 +4,29 @@
 #include "shared/sprite_frame_state.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
+#include "shared/vector.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* Promoted Layer-2 record names and layouts are shared without changing the bodies. */
+/* One XY displacement per facing, copied to the update stack. */
+typedef struct EffectDirectionOffsets {
+    SignedPair16 entries[8];
+} EffectDirectionOffsets;
 
-/* Shaded point primitive (code 0x6A, 3 words). */
-
-typedef struct { u8 b[32]; } AggU32;
-typedef struct {
-    s16 x;
-    s16 y;
-} OffsetPair;
-typedef struct {
-    s16 state;
+/* The rotating child circles the target position captured at creation. */
+typedef struct RotatingFadeBody {
+    s16 phase;
     u16 timer;
-    u8 pad4[6];
-    s16 count;
+    u8 pad_04[6];
+    s16 radius;
     s16 angle;
-    u16 angle2;
-    u8 pad10[0x3C];
-    s32 base0;
-    s32 base1;
-} DungeonState;
-typedef struct {
-    u8 pad0[0xC];
-    u8 c;
-    u8 d;
-    u8 e;
-    u8 padF[5];
-    u16 flags14;
-    u8 pad16[6];
-    u16 x1C;
-    u16 y1E;
-} DungeonEffect;
+    u16 angular_step;
+    u8 pad_10[0x3C];
+    s32 center_x;
+    s32 center_y;
+} RotatingFadeBody;
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
-extern const s16 transition_direction_offsets[8][2];
+extern const EffectDirectionOffsets transition_direction_offsets;
 extern s16 attached_particles_alive;
 /* Work at node +0x20 for the moving color effect. The two views keep
  * signed flight arithmetic and unsigned countdown updates on the same bytes. */
@@ -68,7 +55,7 @@ typedef struct MovingColorWork {
 
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display);
 s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start_coords);
-void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position, DungeonEffect *input_effect);
+void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
 void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosition *position);
 void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor);
 void spawn_parent_attached_effect( ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);

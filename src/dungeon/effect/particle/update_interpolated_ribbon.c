@@ -27,8 +27,6 @@ typedef struct S_func_81331914_4 {
 } S_func_81331914_4;
 
 
-extern s16 ribbon_vertices[][8][2][3];
-
 /* Spawn seven colored segments from interpolated vertices and advance the effect lifetime. */
 void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_81331914_4 *colors)
 {

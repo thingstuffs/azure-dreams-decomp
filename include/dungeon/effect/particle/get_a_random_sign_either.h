@@ -8,26 +8,18 @@
 #include "dungeon/effect/rectangle_effect_updated_data.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_part_command.h"
-/* extern */
+#include "shared/dungeon_effect_views.h"
 
-/* Return a random sign of either -1 or 1. */
-typedef struct { u8 pad[0x32]; s16 lifetime; } ParticleWork;
-
-/* Raise a particle below terrain, then retire it when its lifetime expires. */
 typedef struct { u16 pad0, x, pad4, y, pad8, z; } ParticleVector;
-typedef struct { u8 pad0[8]; s32 color; u8 padC[8]; u16 age; u8 pad16[0x1C]; u16 lifetime; } NewParticleWork;
-
-
-
-/* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 extern u8 D_80020000[];
 s32 random_sign(void);
 struct ObjectPosition;
-void lift_particle_above_terrain_and_age(ParticleWork *work, struct ObjectPosition *position);
+/* Raise the point until its brightness reaches zero. */
+void lift_particle_above_terrain_and_age(PointRecord *work, struct ObjectPosition *position);
 struct ObjectNodeHeader;
-void spawn_linked_effect_particle(struct ObjectNodeHeader *owner, s32 age, s32 color, s32 lifetime, s16 dx, s16 dy, s16 dz);
+void spawn_linked_effect_particle(struct ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz);
 void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void update_timed_value_ramp_effect(OrbChildEffect *effect);
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite);

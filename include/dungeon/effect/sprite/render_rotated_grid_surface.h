@@ -8,17 +8,6 @@
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
-typedef struct Row_81989558_S_80024D58_RingParam {
-    u8 pad_00[0x10];
-    u16 unk_10;
-    u16 unk_12;
-} Row_81989558_S_80024D58_RingParam;   /* ring_params entry (6 bytes apart) in func_80024D58 */
-
-typedef struct Row_81989558_S_80024D58_Pair {
-    s32 unk_00;
-    s32 unk_04;
-} Row_81989558_S_80024D58_Pair;   /* r1 / r1b in func_80024D58 */
-
 typedef struct GridSurfaceProjection {
     VertexTransformRequest transform;
     u8 pad_1C[4];

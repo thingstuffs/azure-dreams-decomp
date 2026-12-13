@@ -11,15 +11,6 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 
-struct Dst;
-struct Elem;
-
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x2];
-    u16 field_02;
-} DirectionEntryFieldView_813307FC;
-
 #ifndef NULL
 #define NULL 0
 #endif
@@ -38,7 +29,8 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_s
     Table32 direction_offsets;
     s32 size_step;
     s32 effect_index;
-    u8 *direction_entry;
+    SignedPair16 *direction_entry;
+    SignedPair16 *steps;
     SpriteFrameState *render_flags;
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
@@ -64,18 +56,21 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_s
             render_flags->flags =
                 (u16)(render_flags->flags | 0xC);
             effect_pos = effect->position;
+            steps = (SignedPair16 *)&direction_offsets;
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
             effect_pos->z.v =
                 source_pos->z.v + (s32)0xFFCE0000;
+            direction_entry = steps + ((source_state->facing >> 9) & 7);
             effect_pos->x.w.i =
                 (u16)(((u16)(effect_pos->x.w.i)) +
-                ((*(s16 *)((u8 *)(&direction_offsets) + ((source_state->facing >> 7) & 0x1C))) * 0x14));
+                (direction_entry->x * 0x14));
             size_step = effect_index << 9;
-            direction_entry = (u8 *)&direction_offsets + ((source_state->facing >> 7) & 0x1C);
+            /* Read facing again after the X store, as in the movement script. */
+            direction_entry = steps + ((source_state->facing >> 9) & 7);
             effect_pos->y.w.i =
                 (u16)(((u16)(effect_pos->y.w.i)) +
-                ((s16)((DirectionEntryFieldView_813307FC *)direction_entry)->field_02 * 0x14));
+                (direction_entry->y * 0x14));
             sprite = effect->sprite;
             sprite->scale_x = (s16)(size_step + 0x1C00);
             sprite->scale_y = (s16)(size_step + 0x1400);

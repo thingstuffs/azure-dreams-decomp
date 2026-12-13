@@ -19,13 +19,7 @@
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
 
-typedef struct { u8 bytes[8]; } Packed8 __attribute__((packed));
-typedef struct { u8 bytes[12]; } Packed12 __attribute__((packed));
 typedef struct { u8 bytes[32]; } Packed32 __attribute__((packed));
-typedef union {
-    Packed8 packed;
-    s16 half[6];
-} Local28;
 typedef union {
     Packed32 packed;
     struct {
@@ -43,57 +37,21 @@ typedef union {
 #include "dungeon/actor/value_adjustment.h"
 #include "engine/node/registration.h"
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
-extern Packed8 D_80024028;
 extern Packed32 particle_cleanup_direction_steps;
 extern M2C_UNK D_800245EC;
 
-extern Packed12 particle_cleanup_tiled_fade_command;
-extern Packed12 particle_cleanup_still_child_command;
-extern Packed12 particle_cleanup_bobbing_child_command;
-extern Packed12 particle_cleanup_animated_child_command;
-extern Packed12 particle_cleanup_main_sprite_command;
-
-
-
-   /* &D_80025E80 in update_effect_particles_and_cleanup */
-
-
-
-
-
-
-
-
-
-/* Callback work at node +0x20. Flight duration controls the color ramp;
- * the source bytes at +0x96 are copied as an unaligned 12-byte block. */
-typedef struct ParticleCleanupWork {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x6C];
-    s16 target_height;
-    u8 flags;
-    s8 flight_ticks;
-    u8 pad_7C[2];
-    s16 direction;
-    u8 pad_80[2];
-    u16 timer;
-    u8 pad_84[4];
-    s16 initial_ticks;
-    s16 ticks_squared;
-    u8 pad_8C[4];
-    s16 fade_done;
-    u8 pad_92[4];
-    Packed12 sprite_data;
-    s8 next_tile_x;
-    s8 next_tile_y;
-} ParticleCleanupWork;
+extern SpritePartTexture particle_cleanup_tiled_fade_command;
+extern SpritePartTexture particle_cleanup_still_child_command;
+extern SpritePartTexture particle_cleanup_bobbing_child_command;
+extern SpritePartTexture particle_cleanup_animated_child_command;
+extern SpritePartTexture particle_cleanup_main_sprite_command;
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SVECTOR offset;
-    Local28 texture_rect;
+    RECT texture_rect;
+    SignedPair16 center;
     Local38 direction_steps;
-    void *particle_owner;
     s32 particle_size;
     s32 spawn_tick;
     s32 state;
@@ -130,7 +88,6 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ActorRecord *released_target;
     SpriteFrameState *parent_sprite;
     ObjectPosition *target_pos_or_step;
-    void *sprite_resource;
     ObjectNodeHeader *parent_object;
     SpriteFrameState *first_sprite;
     SpriteFrameState *second_sprite;
@@ -151,7 +108,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ActorRecord *impact_target;
 
     parent = effect->spell.caster;
-    texture_rect.packed = D_80024028;
+    texture_rect = D_80024028;
     direction_steps.packed = particle_cleanup_direction_steps;
     state = effect->spell.phase;
     parent_object = NODE_HEADER(parent);
@@ -313,10 +270,10 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         s32 rect_y;
         s32 rect_width;
         s32 rect_bottom;
-        s16 *rect_start;
-        s16 *rect_end;
-        s16 *texture_start;
-        s16 *texture_end;
+        RECT *rect_start;
+        SignedPair16 *rect_end;
+        RECT *texture_start;
+        SignedPair16 *texture_end;
         s32 rect_right;
         s32 rect_height;
         s32 rect_left;
@@ -330,31 +287,31 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         hit_tick = effect->timer + 1;
         effect->timer = hit_tick;
         if ((s16) hit_tick == 1) {
-            rect_start = &texture_rect.half[0];
+            rect_start = &texture_rect;
             texture_start = rect_start;
-            rect_end = &texture_rect.half[4];
+            rect_end = &center;
             texture_end = rect_end;
             rect_left = 0x340;
-            texture_rect.half[0] = (s16) rect_left;
-            texture_rect.half[1] = 0x154;
-            texture_rect.half[2] = 0x60;
+            texture_rect.x = (s16) rect_left;
+            texture_rect.y = 0x154;
+            texture_rect.w = 0x60;
             rect_height = 0x54;
             rect_right = 0x370;
-            texture_rect.half[3] = (s16) rect_height;
-            texture_rect.half[4] = (s16) rect_right;
-            texture_rect.half[5] = (s16) 0x19A;
+            texture_rect.h = (s16) rect_height;
+            center.x = (s16) rect_right;
+            center.y = (s16) 0x19A;
             draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
             texture_start = rect_start;
             texture_end = rect_end;
-            texture_rect.half[0] = (s16) rect_left;
+            texture_rect.x = (s16) rect_left;
             rect_y = 0x1A8;
-            texture_rect.half[1] = (s16) rect_y;
+            texture_rect.y = (s16) rect_y;
             rect_width = 0x60;
-            texture_rect.half[2] = (s16) rect_width;
-            texture_rect.half[3] = (s16) rect_height;
-            texture_rect.half[4] = (s16) rect_right;
+            texture_rect.w = (s16) rect_width;
+            texture_rect.h = (s16) rect_height;
+            center.x = (s16) rect_right;
             rect_bottom = 0x1EF;
-            texture_rect.half[5] = (s16) rect_bottom;
+            center.y = (s16) rect_bottom;
             draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
         }
         impact_tick = (s16) effect->timer;
@@ -391,7 +348,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->color.c.b = 0x80;
             first_sprite->color.c.g = 0x80;
             first_sprite->color.c.r = 0x80;
-            (*(Packed12 *)&child_effect->part) = particle_cleanup_still_child_command;
+            child_effect->part = particle_cleanup_still_child_command;
             first_sprite->source = &child_effect->part;
             ((SpritePartTexture *)first_sprite->source)->tpage = GetTPage(2, 2, 0x340, 0x154);
         }
@@ -423,7 +380,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)&child_effect->part) = particle_cleanup_bobbing_child_command;
+            child_effect->part = particle_cleanup_bobbing_child_command;
             second_sprite->source = &child_effect->part;
             ((SpritePartTexture *)second_sprite->source)->tpage = GetTPage(2, 1, 0x340, 0x1A8);
         }
@@ -455,14 +412,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.r = 0x80;
             second_sprite->scale_y = 0;
             second_sprite->scale_x = 0;
-            (*(Packed12 *)&child_effect->part) = particle_cleanup_animated_child_command;
+            child_effect->part = particle_cleanup_animated_child_command;
             second_sprite->source = &child_effect->part;
         }
         fourth_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(fourth_object);
         if (fourth_object != NULL) {
-            particle_owner = fourth_object;
-            sprite_resource = (void *) project_sprite_chain;
             child_effect->owner = parent;
             child_effect->target = parent->target;
             child_effect->spawner = effect;
@@ -470,7 +425,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             child_effect->animated_child = NODE_BODY(third_object);
             child_effect->bobbing_child = NODE_BODY(second_object);
             (fourth_object->update_callback) = &update_tiled_fade_effect;
-            register_node((ObjectNodeHeader *)particle_owner, sprite_resource);
+            register_node(fourth_object, project_sprite_chain);
             second_sprite = fourth_object->sprite;
             second_sprite->depth_bias = 0;
             render_value = second_sprite->flags | 0xC;
@@ -493,7 +448,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)&child_effect->part) = particle_cleanup_tiled_fade_command;
+            child_effect->part = particle_cleanup_tiled_fade_command;
             second_sprite->source = &child_effect->part;
         }
         spawn_tick = (s16) effect->timer;

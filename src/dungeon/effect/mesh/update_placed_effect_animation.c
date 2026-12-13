@@ -12,23 +12,6 @@
 #include "shared/entity.h"
 #include "slus.h"
 
-
-
-
-
-
-
-typedef struct {
-    s16 pad0;
-    u16 x;
-    s16 pad4;
-    u16 y;
-    s16 pad8;
-    s16 z;
-    u8 pad0C[8];
-} Scratch81978428;
-
-
 extern void func_800243C0(void *, void *);
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item.h"
@@ -45,9 +28,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
     ObjectPosition *target_pos;
     s32 step_count;
     SpriteFrameState *tile_map;
-    u8 *tint_data;
-    Scratch81978428 fallback_pos;
-    void *spawned_object;
+    SpriteFrameState *tint_data;
+    ObjectPosition fallback_pos;
+    ActorRecord *spawned_object;
     u16 timer;
     s32 state_index;
     s32 tile_step;
@@ -71,7 +54,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             next_state++;
             self->spell.phase = next_state;
             ((PlayerRecord *)init_page)->trail_sprite_source = 0;
-            func_800243C0((u8 *)self->spell.caster - 0x20, self->spell.context);
+            func_800243C0(NODE_HEADER(self->spell.caster), self->spell.context);
         }
     case 1:
         {
@@ -122,7 +105,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         if (spawned_object != 0) {
             target_pos = NODE_HEADER(spawned_object)->position;
         } else {
-            target_pos = (ObjectPosition *)&fallback_pos;
+            target_pos = &fallback_pos;
             {
                 u8 tile_x;
                 u8 tile_y;
@@ -191,7 +174,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
         {
             u16 next_state = 0x18;
-            void *child_object;
+            ActorRecord *child_object;
 
             self->timer = next_state;
             next_state = self->spell.phase;
@@ -199,34 +182,34 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             next_state++;
             self->spell.phase = next_state;
             if (child_object != 0) {
-                func_80025508(self, *(void **)((u8 *)child_object - 0x18));
+                func_80025508(self, NODE_HEADER(child_object)->position);
             }
         }
         break;
 
     case 4:
         {
-            ActorRecord *tinted_object = (ActorRecord *)self->object;
+            ActorRecord *tinted_object = self->object;
 
             if (tinted_object != 0) {
-                u8 *reloaded_object;
+                ActorRecord *reloaded_object;
                 s16 tint_timer;
 
                 tinted_object->flags1C |= 0x10000000;
                 tint_timer = self->timer;
-                reloaded_object = *(u8 **)((u8 *)self + 0x14);
-                tint_data = *(u8 **)(reloaded_object - 0x14);
+                reloaded_object = self->object;
+                tint_data = NODE_HEADER(reloaded_object)->sprite;
                 if (tint_timer >= 0xC) {
-                    u8 blue = tint_data[0xE] + 8;
-                    tint_data[0xE] = blue;
-                    if (tint_data[0xC] >= 0xE1) {
-                        tint_data[0xC] = 0xE0;
+                    u8 blue = tint_data->color.c.b + 8;
+                    tint_data->color.c.b = blue;
+                    if (tint_data->color.c.r >= 0xE1) {
+                        tint_data->color.c.r = 0xE0;
                     }
                 } else {
-                    u8 blue = tint_data[0xE] - 8;
-                    tint_data[0xE] = blue;
+                    u8 blue = tint_data->color.c.b - 8;
+                    tint_data->color.c.b = blue;
                     if (blue < 0x80) {
-                        tint_data[0xE] = 0x80;
+                        tint_data->color.c.b = 0x80;
                     }
                 }
             }
@@ -245,7 +228,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
 
         {
-            u8 *effect_object = self->object;
+            ActorRecord *effect_object = self->object;
 
             if (effect_object != 0) {
                 s32 effect_size = 10;
@@ -256,11 +239,11 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
                 {
                     u32 clear_tint_mask = 0xEFFFFFFF;
                     u32 neutral_color = 0x00808080;
-                    u8 *reset_object = self->object;
-                    tint_data = *(u8 **)(reset_object - 0x14);
+                    ActorRecord *reset_object = self->object;
+                    tint_data = NODE_HEADER(reset_object)->sprite;
 
-                    ((ActorRecord *)reset_object)->flags1C &= clear_tint_mask;
-                    ((SpriteFrameState *)tint_data)->color.word = neutral_color;
+                    reset_object->flags1C &= clear_tint_mask;
+                    tint_data->color.word = neutral_color;
                 }
             }
         }

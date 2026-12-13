@@ -1,85 +1,36 @@
 #include "common.h"
 #include "dungeon/effect/emission_data.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/entity.h"
+#include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
-
-typedef long long s64;
-typedef s32 M2C_UNK;
 
 #ifndef NULL
 #define NULL 0
 #endif
 
-typedef struct S_7FFE79F4_0 {
-    u8 pad_00[0x16];
-    u16 unk_16;
-    u8 pad_18[0x6];
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    void * unk_24;
-    u8 pad_28[0x14];
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
-} S_7FFE79F4_0;   /* arg0 in update_emitter_and_spawn_particles */
-
-   /* arg1 in update_emitter_and_spawn_particles */
-
-typedef struct S_7FFE79F4_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_7FFE79F4_2;
-
-typedef struct S_7FFE79F4_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    M2C_UNK * unk_10;
-    u8 pad_14[0x2A];
-    s16 unk_3E;
-    s16 unk_40;
-    u8 pad_42[0x6];
-    s16 unk_48;
-    s16 unk_4A;
-    u8 pad_4C[0xC];
-    u16 unk_58;
-    u16 unk_5A;
-} S_7FFE79F4_3;
-
-typedef struct S_7FFE79F4_4 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_7FFE79F4_4;
-
-extern M2C_UNK D_8010AA44;
+extern s32 D_8010AA44;
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
-void update_emitter_and_spawn_particles(void *emitter_arg, ObjectPosition *position, M2C_UNK init_arg) {
-    S_7FFE79F4_0 *emitter = emitter_arg;
+void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_arg) {
     s32 product;
     s32 coordinate;
     s32 spawn_count;
     u16 age;
     u16 life_left;
-    S_7FFE79F4_2 *parent;
-    S_7FFE79F4_4 *particle_pos;
-    S_7FFE79F4_3 *particle;
+    ObjectNodeHeader *parent;
+    ObjectPosition *particle_pos;
+    EmitterParticleNode *particle;
 
-    parent = emitter->unk_24;
-    position->x.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->x.w.i
-        + emitter->unk_3C);
-    position->y.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->y.w.i
-        + emitter->unk_3E);
-    position->z.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->z.w.i
-        + emitter->unk_40);
-    age = emitter->unk_16 + 1;
-    emitter->unk_16 = age;
+    parent = emitter->anchor;
+    position->x.w.i = (u16) (parent->position->x.w.i
+        + emitter->offset_x);
+    position->y.w.i = (u16) (parent->position->y.w.i
+        + emitter->offset_y);
+    position->z.w.i = (u16) (parent->position->z.w.i
+        + emitter->offset_z);
+    age = emitter->age + 1;
+    emitter->age = age;
     if ((s16) age < 0x14) {
         spawn_count = 0;
         do {
@@ -91,28 +42,28 @@ void update_emitter_and_spawn_particles(void *emitter_arg, ObjectPosition *posit
                 particle->unk_3E = product;
                 particle->unk_40 = product;
                 product = (func_700750E0() & 0x1F) << 7;
-                particle->unk_48 = product;
+                particle->angle = product;
                 product = 0x32;
-                particle->unk_4A = product;
-                particle_pos = particle->unk_08;
-                particle->unk_58 = (u16) position->x.w.i;
-                particle->unk_5A = (u16) position->y.w.i;
-                particle->unk_10 = &D_8010AA44;
-                product = particle->unk_4A * func_7006DD28(particle->unk_48);
-                coordinate = particle->unk_58;
+                particle->radius = product;
+                particle_pos = particle->header.position;
+                particle->origin_x = (u16) position->x.w.i;
+                particle->origin_y = (u16) position->y.w.i;
+                particle->header.update_callback = &D_8010AA44;
+                product = particle->radius * func_7006DD28(particle->angle);
+                coordinate = particle->origin_x;
                 coordinate += product >> 0xC;
-                particle_pos->unk_02 = coordinate;
-                product = particle->unk_4A * func_7006DC5C(particle->unk_48);
-                coordinate = particle->unk_5A;
+                particle_pos->x.w.i = coordinate;
+                product = particle->radius * func_7006DC5C(particle->angle);
+                coordinate = particle->origin_y;
                 coordinate += product >> 0xC;
-                particle_pos->unk_06 = coordinate;
+                particle_pos->y.w.i = coordinate;
                 product = func_700750E0() & 0x3F;
-                particle_pos->unk_0A = (s16)(position->z.w.i - product);
+                particle_pos->z.w.i = (s16)(position->z.w.i - product);
             }
         } while (spawn_count < 4);
     }
-    life_left = emitter->unk_1E - 1;
-    emitter->unk_1E = life_left;
+    life_left = emitter->lifetime - 1;
+    emitter->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
         u16 *counter = emitted_effect_counter;
         u16 next_counter;

@@ -46,22 +46,19 @@ void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition
     }
 }
 
-typedef struct {
-    ObjectNodeHeader header;
-    struct OrbitRingSpell *owner;
-} OwnedEffectNode;
-
 /* Creates a gray half-scale animated sprite at the supplied coordinates and stores the user data. */
-void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
-    OwnedEffectNode *obj;
+ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
+    ObjectNodeHeader *obj;
+    OrbitRingSpell **owner_slot;
     SpriteFrameState *render_data;
     ObjectPosition *coords;
 
-    obj = (OwnedEffectNode *)allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->header.update_callback = animate_randomly_rotated_sprite;
-        render_data = obj->header.sprite;
-        obj->owner = owner;
+        obj->update_callback = animate_randomly_rotated_sprite;
+        render_data = obj->sprite;
+        owner_slot = NODE_BODY(obj);
+        *owner_slot = owner;
         render_data->color.c.b = 0x80;
         render_data->color.c.g = 0x80;
         render_data->color.c.r = 0x80;
@@ -70,8 +67,8 @@ void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPositi
         render_data->scale_x = 0x800;
         render_data->clut = 0x7E07;
         render_data->flags |= 0x100;
-        register_node(&obj->header, project_sprite_chain);
-        coords = obj->header.position;
+        register_node(obj, project_sprite_chain);
+        coords = obj->position;
         coords->x.w.i = source_coords->x.w.i;
         coords->y.w.i = source_coords->y.w.i;
         coords->z.w.i = source_coords->z.w.i;
@@ -80,39 +77,28 @@ void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPositi
     return 0;
 }
 
-/*
- * Increments the referenced object counter and passes the low 32 bits of the value to the sprite
- * animation update.
- */
-void advance_counted_sprite_animation(void **object_ref, long long value) {
-    void *object;
-    u16 *counter;
-    u32 low_value;
+/* Count an update in the context stored by create_black_animated_sprite. */
+void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused, SpriteFrameState *sprite) {
+    CountedSpriteOwner *context = *owner;
 
-    object = *object_ref;
-    counter = (u16 *)((s8 *)object + 0x14);
-    low_value = value;
-    *counter = (u16)(*counter + 1);
-    advance_sprite_animation_and_textures(low_value);
+    context->updates++;
+    advance_sprite_animation_and_textures(sprite);
 }
-
-typedef struct {
-    ObjectNodeHeader header;
-    s32 context_value;
-} GrayscaleSpriteEffectNode;
 
 /* Creates an initially black, full-scale animated sprite at the supplied coordinates and links it to
    its context. */
-void *create_black_animated_sprite(s32 context_value, Row_818A4A64_S_818A4A64_2 *initial_position) {
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Row_818A4A64_S_818A4A64_2 *initial_position) {
     SpriteFrameState *render_state;
-    GrayscaleSpriteEffectNode *object;
+    ObjectNodeHeader *object;
+    CountedSpriteOwner **owner_slot;
     ObjectPosition *position;
 
-    object = (GrayscaleSpriteEffectNode *)allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        render_state = object->header.sprite;
-        object->header.update_callback = advance_counted_sprite_animation;
-        object->context_value = context_value;
+        render_state = object->sprite;
+        object->update_callback = advance_counted_sprite_animation;
+        owner_slot = NODE_BODY(object);
+        *owner_slot = context;
         render_state->color.c.b = 0;
         render_state->color.c.g = 0;
         render_state->color.c.r = 0;
@@ -120,8 +106,8 @@ void *create_black_animated_sprite(s32 context_value, Row_818A4A64_S_818A4A64_2 
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
         render_state->flags |= 0xC;
-        register_node(&object->header, project_sprite_chain);
-        position = object->header.position;
+        register_node(object, project_sprite_chain);
+        position = object->position;
         position->x.w.i = initial_position->unk_02;
         position->y.w.i = initial_position->unk_06;
         position->z.w.i = initial_position->unk_0A;
@@ -175,10 +161,9 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        random_value = (s32)cycle_sprite_height_and_position;
+        effect->update_callback = cycle_sprite_height_and_position;
         effect_data = NODE_BODY(effect);
         effect_data->spell = owner;
-        effect->update_callback = (void *)random_value;
         effect_data->height = effect_param;
         effect_data->height_step = (u16) (-6 - (rand() % 5));
         effect_data->center_x = (u16) origin->x.w.i;
@@ -229,13 +214,15 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
     s32 rotation_rng;
     SpriteFrameState *render_state;
     ObjectPosition *position;
-    OwnedEffectNode *object;
+    ObjectNodeHeader *object;
+    OrbitRingSpell **owner_slot;
 
-    object = (OwnedEffectNode *)allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        object->header.update_callback = randomize_counted_sprite_angle;
-        object->owner = owner;
-        render_state = object->header.sprite;
+        object->update_callback = randomize_counted_sprite_angle;
+        owner_slot = NODE_BODY(object);
+        *owner_slot = owner;
+        render_state = object->sprite;
         render_state->source = randomly_rotated_effect_sprite_commands;
         render_state->clut = 0x7E07;
         render_state->color.c.b = 0;
@@ -247,8 +234,8 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         render_state->angle_z = (s16) (rotation_rng % 0x1000);
         render_state->scale_y = 0;
         render_state->scale_x = 0;
-        register_node(&object->header, project_sprite_chain);
-        position = object->header.position;
+        register_node(object, project_sprite_chain);
+        position = object->position;
         {
             s32 unused_rng;
             unused_rng = rand();
@@ -258,7 +245,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         {
             u16 final_z = spawn_position->z.w.i;
             position->z.w.i = final_z;
-            return &object->header;
+            return object;
         }
     }
     return 0;

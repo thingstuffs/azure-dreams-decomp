@@ -81,7 +81,6 @@ typedef struct FadingMotionParticleBody {
 void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *source, ObjectPosition *position, s32 unused_spawn_context);
 void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
 void emit_particles_until_expired(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param);
-void *create_random_rotation_effect(void *data_addr, ObjectPosition *position_addr, s32 direction);
 void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsigned short event_id);
 
 s32 draw_linked_depth_sliced_quads(void *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state);
@@ -138,6 +137,16 @@ typedef struct ColorCyclingBurstEffect {
     u16 color_step;
     s16 duration;
 } ColorCyclingBurstEffect;
+
+/* The color burst passes its owner to each rising sprite. */
+typedef struct VerticalDriftBody {
+    DirectedMovementSpell *owner;
+    u16 age;
+    s16 unk_06;
+} VerticalDriftBody;
+
+void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s32 direction);
+void update_vertical_drift_effect(VerticalDriftBody *entry, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *source_data);
 s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *initial_data);

@@ -14,19 +14,7 @@ extern struct DungeonParameters shared_effect_ellipse_parameters;
 extern M2C_UNK linked_effect_segment_sprite_commands;
 extern M2C_UNK D_80024728;
 
-typedef struct S_80024ED4_4 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    s16 direction_angles[3];
-    u8 pad_12[0x2];
-    s16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
-    u8 pad_1A[0x16];
-    s16 unk_30;
-    u8 pad_32[0x6];
-    s16 unk_38;
-} S_80024ED4_4;
+#include "dungeon/effect/sprite.h"
 
 /* Creates up to sixteen linked effect segments at the given position. */
 void *create_linked_effect_segments(ObjectPosition *position) {
@@ -39,10 +27,10 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     u16 z;
     ObjectNodeHeader **parent;
     ObjectPosition *coords;
-    S_80024ED4_4 *segment_state;
+    FollowingColorEffect *segment_state;
     ObjectNodeHeader *segment;
     SpriteFrameState *render_state;
-    ObjectNodeHeader **previous_segment;
+    ObjectNodeHeader *previous_segment;
 
     previous_segment = NULL;
     segment_index = 0;
@@ -52,10 +40,7 @@ void *create_linked_effect_segments(ObjectPosition *position) {
         if (segment_index != 0) {
             alloc_flags = 0x212;
         }
-        parent = previous_segment;
-        if (previous_segment == NULL) {
-            parent = &scene_object_list_anchor.next;
-        }
+        parent = previous_segment ? &previous_segment->next : &scene_object_list_anchor.next;
         segment = allocate_list_node(alloc_flags, parent);
         segment_state = NODE_BODY(segment);
         if (segment != NULL) {
@@ -74,20 +59,20 @@ void *create_linked_effect_segments(ObjectPosition *position) {
             render_state->source = &linked_effect_segment_sprite_commands;
             render_state->scale_y = 0x800;
             render_state->scale_x = 0x800;
-            segment_state->unk_30 = 0x10;
+            segment_state->steps = 0x10;
             if (segment_index == 0) {
-                segment_state->unk_14 = (s16) (coords->x.w.i + (rcos(angle) >> 5));
-                segment_state->unk_16 = (s16) (coords->y.w.i + (rsin(angle) >> 5));
-                segment_state->unk_18 = (s16) (coords->z.w.i - 0x40);
-                compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->unk_14,
-                    (s32) segment_state->unk_16, (s32) segment_state->unk_18, segment_state->direction_angles);
+                segment_state->target_x = (s16) (coords->x.w.i + (rcos(angle) >> 5));
+                segment_state->target_y = (s16) (coords->y.w.i + (rsin(angle) >> 5));
+                segment_state->target_z = (s16) (coords->z.w.i - 0x40);
+                compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->target_x,
+                    (s32) segment_state->target_y, (s32) segment_state->target_z, segment_state->angles);
                 setup_params.words[0] = 0x01200340;
                 setup_params.words[1] = 0x200020;
                 draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params.rect, 1, 0);
             }
-            segment_state->unk_08 = previous_segment;
-            previous_segment = &segment->next;
-            segment_state->unk_38 = segment_index;
+            segment_state->node = previous_segment;
+            previous_segment = segment;
+            segment_state->brightness_bias = segment_index;
         } else {
             return previous_segment;
         }

@@ -86,8 +86,8 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPositio
 
 /* Inverts a tiled texture mask, draws clipped moving sprites, and fades them in and out before completion. */
 void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *offset_state, SpriteFrameState *render_state) {
-    Row_818FF19C_Rect8 moving_rect;
-    Row_818FF19C_Rect8 tile_rect;
+    RECT moving_rect;
+    RECT tile_rect;
     s16 draw_pos[2];
     s32 tile_col;
     s32 tile_row;
@@ -100,7 +100,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     s16 tile_x;
     s16 tile_y;
     u16 fill_pixel;
-    u8 *buffer_base;
+    u32 *buffer_base; /* StoreImage and LoadImage use words, the mask loop edits halfword pixels. */
     s32 frame;
     s16 next_frame;
     u16 *pixel;
@@ -120,7 +120,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     switch (stage) {
     case 0:
         tile_col = 0;
-        buffer_base = (u8 *)0x80020000;
+        buffer_base = (u32 *)0x80020000;
         fill_pixel = 0xFFFF;
         column_x = 0x340;
         do {
@@ -132,11 +132,11 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                 tile_rect.y = tile_y;
                 tile_rect.w = 0x18;
                 tile_rect.h = 0x15;
-                StoreImage(&tile_rect, (buffer_base + 0x5EE8));
+                StoreImage(&tile_rect, (buffer_base + 0x5EE8 / sizeof(*buffer_base)));
                 do {
                 } while (DrawSync(1) != 0);
 
-                pixel = (u16 *)(buffer_base + 0x5EE8);
+                pixel = (u16 *)(buffer_base + 0x5EE8 / sizeof(*buffer_base));
                 pixel_index = 0;
                 do {
                     if (*pixel == 0) {
@@ -148,7 +148,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                     pixel++;
                 } while (pixel_index < 0x1F8);
 
-                LoadImage(&tile_rect, (buffer_base + 0x5EE8));
+                LoadImage(&tile_rect, (buffer_base + 0x5EE8 / sizeof(*buffer_base)));
                 tile_row++;
                 tile_y += 0x15;
             } while (tile_row < 4);
@@ -192,7 +192,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         if (next_frame >= 0x65) {
             effect->timer = 0;
             effect->unk_00++;
-            ((Row_818FF19C_S_818FF19C_3 *)effect->spawner)->unk_90 = 1;
+            effect->spawner->fade_done = 1;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

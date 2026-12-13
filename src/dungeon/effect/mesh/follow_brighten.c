@@ -39,7 +39,7 @@ void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecor
 }
 
 /* Writes single pixels at VRAM coordinates (832, 256) and (832, 384), then waits for drawing to finish. */
-void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2) {
+void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused2) {
     RECT rect;
     u16 pixel;
 
@@ -189,7 +189,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
 }
 
 /* Projects 16 shaded line segments from scaled points and queues each visible segment with its draw mode. */
-s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase)
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase)
 {
   u8 *globals_page = resident_globals_page;
   s32 segment = 15;
@@ -201,7 +201,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
   GpuContext *initial_ctx;
   GameWork *render_state = &g_game_work;
   s32 depth;
-  initial_ctx = *((GpuContext **) (globals_page + 0x3160));
+  initial_ctx = ((GameWork *)(globals_page + 0x3160))->draw_buffer;
   scratch = PROJECTED_QUAD_SCRATCH;
   scratch->vertices[1].vz = initial_z;
   scratch->vertices[0].vz = initial_z;
@@ -234,7 +234,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
     {
       s32 shade_scale = (s32)globals_page;
       s32 saved_shade_scale = shade_scale;
-      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&shaded_line_color_scale_table)) + (color_index % 16)))));
+      globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[color_index % 16]);
       phase_offset = (s32)globals_page >> 18;
       globals_page = (u8 *)saved_shade_scale;
       initial_z = color_index + 1;
@@ -246,7 +246,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
       {
         biased_index_2 = color_index + 16;
       }
-      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&shaded_line_color_scale_table)) + (initial_z - ((biased_index_2 >> 4) << 4))))));
+      globals_page = (u8 *)((s32)globals_page * shaded_line_color_scale_table[initial_z - ((biased_index_2 >> 4) << 4)]);
       line_prim->g1 = intensity;
       phase_offset = (s32)globals_page >> 18;
       line_prim->r1 = phase_offset;
@@ -329,7 +329,7 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *hei
     s32 segment_index;
     s32 segment_limit;
     u16 height;
-    void *segment_source;
+    RadialTargetSpellBody *segment_source;
 
     trig_buffer = trig_table;
     table_index = 0x10;
@@ -382,7 +382,7 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *tar
     s32 circle_index;
     s32 entry_index;
     u16 angle_offset;
-    void *source_arg;
+    RadialTargetSpellBody *source_arg;
 
     circle_table = circle_values;
     circle_index = 0x10;
@@ -412,7 +412,7 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *tar
 /* Draws the remaining shaded rings after the current segment index using phase-dependent radii and
    height offsets. */
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *target, SpriteFrameState *context) {
-    void *effect_arg;
+    RadialTargetSpellBody *effect_arg;
     s32 wave_table[34];
     s32 *table_ptr;
     s32 *sample_ptr;
@@ -495,9 +495,14 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     s32 color;
     u16 source_z;
     SpriteFrameState *target_info;
-    ObjectPosition *step_x;
-    u8 *angle_update;
-    u8 *angle_clear;
+    /* Position and direction entries occupy this register at different times. */
+    void *binding;
+    ObjectPosition *source_position;
+    s16 *step_x;
+    /* Keep the ring_heights displacement on the reverse halfword scans. */
+    enum { RING_HEIGHT_OFFSET = 0x1A / sizeof(s16) };
+    s16 *angle_update;
+    s16 *angle_clear;
     ObjectNodeHeader **effect_create;
     s32 index;
     s32 next_state;
@@ -515,7 +520,9 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     s32 angle_adjusted;
     u16 lowered_z;
     s16 *step_y;
+    /* The terrain probe height and the address of the local target share this temporary. */
     s32 target;
+    ObjectPosition *destination;
     u16 tile_x;
     u16 tile_y;
     s16 grid_x;
@@ -525,18 +532,18 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     ObjectPosition *cleanup_base;
 
     index = 7;
-    angle_update = (u8 *)state_arg + 14;
+    angle_update = (s16 *)state_arg + 7;
     entity = state_arg->spell.caster;
 loop_0:
     {
-        angle_raw = *(u16 *)(angle_update + 26) + (u16)state_arg->angleStep;
+        angle_raw = angle_update[RING_HEIGHT_OFFSET] + (u16)state_arg->angleStep;
         angle_signed = (s16)angle_raw;
         angle_adjusted = angle_signed;
-        *(u16 *)(angle_update + 26) = angle_raw;
+        angle_update[RING_HEIGHT_OFFSET] = angle_raw;
         angle_raw = angle_signed - (((angle_adjusted / 128)) << 7);
-        *(u16 *)(angle_update + 26) = angle_raw;
+        angle_update[RING_HEIGHT_OFFSET] = angle_raw;
         index--;
-        angle_update -= 2;
+        angle_update--;
     }
     if (index >= 0)
         goto loop_0;
@@ -559,11 +566,11 @@ loop_0:
         state_arg->angleStep = 4;
         state_arg->spell.phase++;
         index = 7;
-        angle_clear = (u8 *)state_arg + 14;
+        angle_clear = (s16 *)state_arg + 7;
         do {
-            *(s16 *)(angle_clear + 26) = 0;
+            angle_clear[RING_HEIGHT_OFFSET] = 0;
             index--;
-            angle_clear -= 2;
+            angle_clear--;
         } while (index >= 0);
         index = 9;
         do {
@@ -585,10 +592,11 @@ loop_0:
             }
         }
 
-        step_x = header->position;
-        motion_arg->x.w.i = step_x->x.w.i;
-        motion_arg->y.w.i = step_x->y.w.i;
-        source_z = step_x->z.w.i;
+        binding = header->position;
+        source_position = binding;
+        motion_arg->x.w.i = source_position->x.w.i;
+        motion_arg->y.w.i = source_position->y.w.i;
+        source_z = source_position->z.w.i;
         motion_arg->z.w.i = source_z;
         if (!(header->sprite->flags & 0x8000)) {
             motion_arg->x.w.i += work.distance[0];
@@ -676,14 +684,15 @@ loop_0:
             if ((s16)collision_result != 0) {
                 break;
             }
-            step_x = (ObjectPosition *)&dir_step_x[state_arg->direction];
+            binding = &dir_step_x[state_arg->direction];
+            step_x = binding;
             target = (u16)entity->ground_height;
             target -= 32;
             target = (u32)target << 16;
             target >>= 16;
             step_y = &dir_step_y[state_arg->direction];
             terrain_height = sample_terrain_surface_height(
-                ((grid_x + *(s16 *)step_x) << 6) + 32 & 0xFFE0,
+                ((grid_x + *step_x) << 6) + 32 & 0xFFE0,
                 ((grid_y + *step_y) << 6) + 32 & 0xFFE0,
                 target);
             if ((s16)terrain_height >= 513 ||
@@ -703,11 +712,12 @@ loop_0:
         target_x = ((final_x << 16) >> 10) + ((dir_step_x[state_arg->direction] + 1) << 5);
         ((ObjectPosition *)target)->x.w.i = target_x;
         target_y = ((saved_y << 16) >> 10) + ((dir_step_y[state_arg->direction] + 1) << 5);
-        ((ObjectPosition *)target)->y.w.i = target_y;
-        ((ObjectPosition *)target)->z.w.i = motion_arg->z.w.i + 32;
-        work.distance[0] = abs(((ObjectPosition *)target)->x.w.i - motion_arg->x.w.i);
-        work.distance[1] = abs(((ObjectPosition *)target)->y.w.i - motion_arg->y.w.i);
-        work.distance[2] = abs(((ObjectPosition *)target)->z.w.i - motion_arg->z.w.i);
+        destination = (ObjectPosition *)target;
+        destination->y.w.i = target_y;
+        destination->z.w.i = motion_arg->z.w.i + 32;
+        work.distance[0] = abs(destination->x.w.i - motion_arg->x.w.i);
+        work.distance[1] = abs(destination->y.w.i - motion_arg->y.w.i);
+        work.distance[2] = abs(destination->z.w.i - motion_arg->z.w.i);
 
         state_arg->duration = work.distance[0];
         do {
@@ -721,9 +731,9 @@ loop_0:
         if (state_arg->duration == 0) {
             state_arg->duration = 1;
         }
-        motion_arg->velocity_x.v = (((ObjectPosition *)target)->x.v - motion_arg->x.v) / state_arg->duration;
-        motion_arg->velocity_y.v = (((ObjectPosition *)target)->y.v - motion_arg->y.v) / state_arg->duration;
-        motion_arg->velocity_z.v = (((ObjectPosition *)target)->z.v - motion_arg->z.v) / state_arg->duration;
+        motion_arg->velocity_x.v = (destination->x.v - motion_arg->x.v) / state_arg->duration;
+        motion_arg->velocity_y.v = (destination->y.v - motion_arg->y.v) / state_arg->duration;
+        motion_arg->velocity_z.v = (destination->z.v - motion_arg->z.v) / state_arg->duration;
         state_arg->spell.phase = 8;
         state_arg->timer = 0;
         state_arg->timer2 = 0;

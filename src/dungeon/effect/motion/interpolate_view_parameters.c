@@ -202,11 +202,11 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
    completion counter. */
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *target)
 {
-    B22_81893474_EffectState *post_object;
-    B22_81893474_EffectState *pre_object;
+    TargetedDamageSpell *post_object;
+    TargetedDamageSpell *pre_object;
 
     pre_object = object_slot->owner;
-    pre_object->field_14 += 1;
+    pre_object->active_child_count += 1;
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
         u16 object_count;
@@ -217,28 +217,30 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
         post_object = object_slot->owner;
         NODE_HEADER(object_slot)->flags = slot_flags | 0x8000;
         global_flags = object_flag_block.flags;
-        object_count = post_object->y;
+        object_count = post_object->completed_b;
         object_flag_block.flags = global_flags | 0x8000;
-        post_object->y = object_count + 1;
+        post_object->completed_b = object_count + 1;
     }
 }
 
 /* Creates a gray animated sprite with copied motion and the owner's link for completion bookkeeping. */
-void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_data) {
+void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *initial_data) {
     ObjectNodeHeader *owner_node;
-    s32 owner_value;
+    TargetedDamageSpell *owner;
     SpriteFrameState *render_state;
-    Row_81916E00_S_80024600_0 *object;
+    ObjectNodeHeader *object;
+    TargetCompletionEffectBody *body;
     ObjectPosition *object_data;
 
-    owner_node = NODE_HEADER(owner_data);
-    object = (Row_81916E00_S_80024600_0 *)allocate_list_node(0x212, &owner_node->next);
+    owner_node = NODE_HEADER(projectile);
+    object = allocate_list_node(0x212, &owner_node->next);
     if (object != NULL) {
-        object->unk_10 = &D_8002457C;
-        owner_value = *owner_data;
-        render_state = object->unk_0C;
-        object->unk_24 = 0;
-        object->unk_20 = owner_value;
+        object->update_callback = &D_8002457C;
+        owner = projectile->owner;
+        render_state = object->sprite;
+        body = NODE_BODY(object);
+        body->completion_count = 0;
+        body->owner = owner;
         render_state->color.word = 0x808080;
         render_state->clut = 0x7DCF;
         render_state->flags = (u16) (render_state->flags | 0xC);
@@ -248,7 +250,7 @@ void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_d
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
-        object_data = object->unk_08;
+        object_data = object->position;
         *object_data = *initial_data;
         return object;
     } else {
@@ -261,10 +263,10 @@ void *create_rotating_particle_sprite(s32 *owner_data, ObjectPosition *initial_d
 void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *position) {
     s32 angle_scale_x;
     s32 angle_scale_y;
-    Row_81916F10_S_80024710_1 *state;
+    TargetedDamageSpell *state;
 
     state = trail->owner;
-    state->unk_14 = (u16) (state->unk_14 + 1);
+    state->active_child_count = (u16) (state->active_child_count + 1);
     angle_scale_x = rsin(trail->polar_angle);
     position->x.v = (s32) (position->x.v + ((angle_scale_x >> 4) * (rsin(trail->heading) >> 4) * 0x1C));
     angle_scale_y = rsin(trail->polar_angle);
@@ -274,9 +276,8 @@ void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *positi
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
    set by step. */
-void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin, s16 size_step)
+ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step)
 {
-    Row_81917004_S_80024804_1 *source = source_arg;
     s16 saved_step = size_step;
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
@@ -298,7 +299,7 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
         effect_state = NODE_BODY(effect);
-        effect_state->owner = source->unk_00;
+        effect_state->owner = source->owner;
 
         step_word = (s32)saved_step << 16;
         part = effect->sprite;
@@ -323,8 +324,8 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
         position = effect->position;
         *position = *origin;
 
-        effect_state->polar_angle = source->unk_0E;
-        effect_state->heading = source->unk_10;
+        effect_state->polar_angle = source->polar_angle;
+        effect_state->heading = source->azimuth;
 
         direction_factor = rsin(effect_state->polar_angle);
         position->x.v -= (scaled_factor = direction_factor >> 4) *
@@ -344,7 +345,7 @@ void *create_radial_effect_from_source(void *source_arg, ObjectPosition *origin,
 
 /* Retires three child nodes, resets the sprite, scatters its position on a sphere, and creates a new
    child. */
-void burst_orbit_projectile(void *object, ObjectPosition *position, SpriteFrameState *visual) {
+void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *position, SpriteFrameState *visual) {
     s16 azimuth;
     s16 polar_angle;
     s32 radial_x;
@@ -357,26 +358,23 @@ void burst_orbit_projectile(void *object, ObjectPosition *position, SpriteFrameS
     s32 rotation_quotient;
     s32 polar_quotient;
     s32 *flags_base;
-    void **node_slot;
-    Row_81917234_S_80024A34_0 *node;
+    ObjectNodeHeader *node;
 
     node_index = 0;
     /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
     flags_base = (s32 *)(u32)0x80080000;
-    node_slot = object;
     do {
-        if ((node = node_slot[5]) != NULL) {
+        if ((node = object->slots[node_index]) != NULL) {
             u32 node_flags;
             s32 global_flags;
-            node_flags = node->unk_1E;
+            node_flags = node->flags;
             global_flags = flags_base[0x528];
             node_flags |= 0x8000;
             global_flags = global_flags | 0x8000;
-            node->unk_1E = node_flags;
+            node->flags = node_flags;
             flags_base[0x528] = global_flags;
         }
         node_index += 1;
-        node_slot += 1;
     } while (node_index < 3);
     select_record_entry_and_value(visual, rising_sprite_entries, 0);
     visual->color.c.b = 0xC0;
@@ -422,12 +420,12 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
     s16 past_target;
     u16 size;
     u8 intensity;
-    Row_8191740C_S_80024C0C_1 *object;
+    TargetedDamageSpell *object;
     ObjectFlagBlock *global_flags;
     s16 state;
 
     object = motion->owner;
-    object->unk_14++;
+    object->active_child_count++;
     state = motion->phase;
     switch (state) {
     case 0:
@@ -479,7 +477,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
         advance_sprite_animation_and_textures(effect);
         if (effect->flags & 0x6000) {
             object = motion->owner;
-            object->unk_16++;
+            object->completed_a++;
             global_flags = &object_flag_block;
             NODE_HEADER(motion)->flags |= 0x8000;
             global_flags->flags |= 0x8000;
@@ -562,10 +560,10 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
     s32 scale;
     s16 phase;
     u8 brightness;
-    Row_81917894_S_80025094_1 *owner;
+    TargetedDamageSpell *owner;
 
     owner = effect->owner;
-    owner->unk_14 = (u16) (owner->unk_14 + 1);
+    owner->active_child_count = (u16) (owner->active_child_count + 1);
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
     visual->angle_z = (u16) (visual->angle_z + 0x200);
@@ -633,6 +631,8 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
     owner_node = NODE_HEADER(object);
     effect = allocate_list_node(0x212, &owner_node->next);
     if (effect != NULL) {
+        SpriteFrameState *animated;
+        SpriteFrameState *sprite;
         saved_index = effect_index;
         state = NODE_BODY(effect);
         effect->update_callback = &D_80025094;
@@ -645,23 +645,26 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         state->target_x = src_transform->velocity_x.v;
         state->target_y = src_transform->velocity_y.v;
         state->target_z = src_transform->velocity_z.v;
+        /* The spell and then the sprite occupy the same saved register. */
         object = effect->sprite;
-        ((SpriteFrameState *)object)->color.c.b = 0x20;
-        ((SpriteFrameState *)object)->color.c.g = 0x20;
-        ((SpriteFrameState *)object)->color.c.r = 0x20;
-        ((SpriteFrameState *)object)->clut = 0x7DCF;
-        ((SpriteFrameState *)object)->flags = (u16) (((SpriteFrameState *)object)->flags | 0xC);
-        ((SpriteFrameState *)object)->tpage_abr = ((SpriteFrameState *)object)->tpage_abr | 0x20;
-        ((SpriteFrameState *)object)->flags = (u16) (((SpriteFrameState *)object)->flags | 0x100);
-        select_record_entry_and_value(object, &D_800DEB70, 0);
+        sprite = object;
+        sprite->color.c.b = 0x20;
+        sprite->color.c.g = 0x20;
+        sprite->color.c.r = 0x20;
+        sprite->clut = 0x7DCF;
+        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->tpage_abr = sprite->tpage_abr | 0x20;
+        sprite->flags = (u16) (sprite->flags | 0x100);
+        select_record_entry_and_value(sprite, &D_800DEB70, 0);
         adjusted_random = rand();
         random_value = adjusted_random;
         if (random_value < 0) {
             adjusted_random = random_value + 0xFFF;
         }
-        ((SpriteFrameState *)object)->angle_z = (s16) (random_value % 4096);
-        ((SpriteFrameState *)object)->scale_y = 0x400;
-        ((SpriteFrameState *)object)->scale_x = 0x400;
+        animated = object;
+        animated->angle_z = (s16) (random_value % 4096);
+        animated->scale_y = 0x400;
+        animated->scale_x = 0x400;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         *transform = *src_transform;

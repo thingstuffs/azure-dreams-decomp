@@ -78,15 +78,10 @@ typedef struct EntityEffectSequencePrefix {
     s16 path[18];
 } EntityEffectSequencePrefix;
 
-/* The inline commands start at body +0x8A, two bytes past word alignment. */
-typedef struct Row_819A1654_Blob12 {
-    SpritePartCommand command;
-} __attribute__((packed)) Row_819A1654_Blob12;
-
 typedef struct EntityEffectSequenceBody {
     EntityEffectSequencePrefix prefix;
     u8 pad78[0x12];
-    Row_819A1654_Blob12 sprite_source[2];
+    SpritePartTexture sprite_source[2]; /* two texture commands at body +0x8A */
 } EntityEffectSequenceBody;
 
 /* Body of the spell advance_entity_effect_sequence runs: the spell effect header, then the routine's own
@@ -107,40 +102,20 @@ typedef struct Row_819A1654_Entity {
     s16 base[3];
 } Row_819A1654_Entity;
 
-typedef struct Row_819A1654_World {
-    u8 pad0[0x2A];
-    u16 angle;
-    u8 pad2C[0x34];
-    void *focus;
-    u8 pad64[0x32];
-    s16 field96;
-    u8 pad98[0xE];
-    u16 fieldA6;
-    u8 fieldA8;
-    u8 padA9[0x4B];
-    s32 fieldF4;
-} Row_819A1654_World;
-
 typedef struct Row_819A1654_GlobalState {
     s32 flags;
     s32 pad4;
-    Row_819A1654_World *world;
+    ActorRecord *world;
 } Row_819A1654_GlobalState;
 
-
-typedef struct Row_819A1654_Point {
+typedef struct TrailOctantOffset {
     s16 x;
     u16 y;
-} Row_819A1654_Point;
+} TrailOctantOffset;
 
-typedef struct Row_819A1654_PointTable {
-    Row_819A1654_Point point[8];
-} Row_819A1654_PointTable;
-
-
-typedef struct Row_819A1654_Blob24 {
-    Row_819A1654_Blob12 entries[2];
-} __attribute__((packed)) Row_819A1654_Blob24;
+typedef struct TrailOctantTable {
+    TrailOctantOffset point[8];
+} TrailOctantTable;
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
@@ -156,10 +131,10 @@ extern Row_819A1654_GlobalState D_800814A0[];
 #include "dungeon/data.h"
 extern u16 D_80082E94;
 
-extern const Row_819A1654_PointTable linked_effect_octant_offsets[1];
-extern Row_819A1654_Blob12 linked_effect_rotating_particle_command[];
-extern Row_819A1654_Blob12 linked_effect_task_values[];
-extern Row_819A1654_Blob24 linked_effect_target_sprite_commands[];
+extern const TrailOctantTable linked_effect_octant_offsets[1];
+extern SpritePartTexture linked_effect_rotating_particle_command[];
+extern SpritePartTexture linked_effect_task_values[];
+extern SpritePartTexture linked_effect_target_sprite_commands[];
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *state, ObjectPosition *position, SpriteFrameState *appearance);
 void update_effect_countdown_fields(EntityEffectSequenceBody *object);
