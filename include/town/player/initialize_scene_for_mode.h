@@ -44,7 +44,6 @@ void clear_record_state_or_update(struct ObjectPosition *record);
 #include "town/map/position.h"
 #include "town/player/object.h"
 extern void submit_object_resource_data(void *owner);
-extern void store_position_and_compute_delta(ObjectPosition *position);
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"

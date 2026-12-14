@@ -4,7 +4,7 @@
 
 
 /* Reads a file range in 128-byte units and returns whether the full read succeeded. */
-s32 card_dev_read_file_units_128(s32 file_path, void *buffer, s32 block_count, s32 block_offset) {
+s32 card_dev_read_file_units_128(const void *file_path, void *buffer, s32 block_count, s32 block_offset) {
     s32 fd;
     s32 success;
     s32 byte_count;

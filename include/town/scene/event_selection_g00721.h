@@ -5,6 +5,8 @@
 #ifndef TOWN_SCENE_EVENT_SELECTION_G00721_H
 #define TOWN_SCENE_EVENT_SELECTION_G00721_H
 
+#include "town/player/state.h"
+
 #include "common.h"
 #include "shared/town_event_state.h"
 #include "script_symbols.h"
@@ -29,7 +31,6 @@ typedef s16 *(*GetHalfword)(s32, s32);
 s32 reset_event_selection_and_advance(void);
 extern LocalValues D_80019164;
 extern s8 home_default_script[];
-extern s32 func_8001E670(s32);
 
 /* Functions defined in this translation unit. */
 s32 choose_valid_entry_or_fallback(s32 candidate);

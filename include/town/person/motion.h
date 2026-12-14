@@ -72,4 +72,10 @@ extern s32 halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
 extern ObjectPosition *D_800834A0;
 
+/* update_jump_motion at 0x800CD158. */
+void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
+
+/* Linked copy of advance_bounded_motion. */
+void D_800C355C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+
 #endif

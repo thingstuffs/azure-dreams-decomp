@@ -18,8 +18,6 @@ typedef struct S_800161C0_2 {
     s16 unk_2A;
 } S_800161C0_2;   /* ((S_800161C0_1 *)town_scene_root->unk_24)->unk_74 in advance_mia_bikou_counter */
 
-extern void func_8001DCD4(s32 slot_id);
-
 /* Advance the counter up to five and process the current floor unless an early exit applies. */
 s32 advance_mia_bikou_counter(TownObjectSet *fallback_arg_a, s32 fallback_arg_b) {
     s32 count;

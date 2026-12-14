@@ -1,5 +1,6 @@
 #ifndef DUNGEON_DUNGEON_SETUP_H
 #define DUNGEON_DUNGEON_SETUP_H
+#include "dungeon/player/item.h"
 #include "dungeon/player/saved_held_item_data.h"
 #include "engine/audio/data.h"
 #include "dungeon/globals.h"
@@ -185,7 +186,6 @@ extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call e
 extern s32 test_resident_bit(s16 value);
 extern s32 func_80033BC0(s32);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
-extern void restore_inventory_and_familiars(void *, void *, u8, u8);
 #include "engine/texture.h"
 extern s32 get_entity_effect_value(void *, s32);
 #include "shared/sprite_source.h"

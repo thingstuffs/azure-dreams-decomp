@@ -1,3 +1,4 @@
+#include "dungeon/monster/dragon.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -22,10 +23,6 @@ typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActorActionView ActorActionView;
 typedef struct ActorSpriteView ActorSpriteView;
 
-
-
-void func_80152A3C(void *entity, R03_80170A28_S_80170A28_2 *motion, void *part);
-void func_80152E68(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
 extern M2C_UNK dreamin_slot_b_direction_frames;
 
 /* Allocates and initializes a dungeon object with the requested flags and placement. */

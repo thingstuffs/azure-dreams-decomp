@@ -7,6 +7,7 @@
 #include "engine/audio/spu/sound_reverb.h"
 
 /* Existing C interfaces with unresolved library attribution. */
+s32 SpuSetReverbModeParam(void *request);
 s32 write_spu_transfer_data(s32 data, u32 size);
 void apply_spu_voice_attributes(SpuVoiceAttr_ *attr);
 s32 get_spu_voice_volume(s16 entry_index, s16 *out_first_value, s16 *out_second_value);

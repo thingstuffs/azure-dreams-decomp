@@ -1,3 +1,4 @@
+#include "frontend/card.h"
 #include "shared/object_node.h"
 #include "frontend/libcard/card_chooser.h"
 #include "common.h"
@@ -6,8 +7,6 @@
 
 
 /* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
-
-extern void forward_target_value_initcardmessageobject_parameters(void *first_ptr, void *second_ptr);
 
 /* Narrow absolute symbol binds: these two -0x10 stores in the retail asm use
  * lui/addiu (address-of relocation form), not lui/ori (raw int), against two

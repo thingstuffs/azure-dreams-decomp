@@ -6,8 +6,6 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card/server_aliases.h"
 
-extern void initialize_card_message_object_with_code_0x13(void *object);
-
 /*
  * Returns to menu input when the card operation is already complete or succeeds, processing five
  * entries on success. On failure, opens message 0x13 and installs the follow-up handler.

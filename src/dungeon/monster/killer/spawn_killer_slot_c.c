@@ -1,3 +1,4 @@
+#include "dungeon/monster/dragon.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -22,9 +23,6 @@ typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActionState ActionState;
 typedef struct ActorSprite ActorSprite;
 
-
-
-void update_killer_motion_and_facing_slot_c(void *entity, R03_80170A28_S_80170A28_2 *motion, void *part);
 extern M2C_UNK killer_slot_c_direction_frames;
 extern M2C_UNK killer_slot_c_sleep_direction_frames;
 

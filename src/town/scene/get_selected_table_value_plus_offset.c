@@ -4,9 +4,6 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-extern s32 func_800007F0(s32);
-
-
 /* Returns the selected table entry's value plus the global offset after updating state. */
 s32 get_selected_table_value_plus_offset(void) {
     s32 selectedIndex;

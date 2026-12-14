@@ -25,8 +25,6 @@ s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
 /* Processes object action states, dispatches actor_arg actions, and updates directional tiles. */
 void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *context_arg, SpriteFrameState *target_arg, ActorRecord *actor_arg) {
     SpriteFrameState *target;

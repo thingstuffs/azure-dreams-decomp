@@ -1,3 +1,4 @@
+#include "town/scene/flags.h"
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 #include "script_symbols.h"
@@ -5,9 +6,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
-
-
-extern void func_80019988(void); /* this scene's placed copy of set_current_entry_script_flag */
 
 /* Advance the town scene: finish early on flag 0x1068, else arm the 0x949/0x94A record or run the step check, then hand back to the scene callback. */
 s32 advance_town_scene_finish_early(TownObjectSet *kind, void *param)

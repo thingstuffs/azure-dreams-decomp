@@ -1,3 +1,4 @@
+#include "town.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
@@ -7,7 +8,6 @@
 
 #include "town/system/clear_object_status_and_dispatch_target_api.h" /* extern */
 #include "town/system.h"
-void finalize_checked_object_or_fallback(void *object, void *check_data, void *fallback_data);
 extern M2C_UNK D_800F838C;
 
 /* Initialize the object with its state, resource data, and callback. */

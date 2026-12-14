@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_ids.h"
@@ -29,13 +30,11 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern void func_80174060(void *, void *, void *, void *);
-
 extern u8 picket_frame_set_3[];
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
 void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
-    void *context = in_context;
+    ObjectPosition *context = in_context;
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *input_state;
     s32 state;

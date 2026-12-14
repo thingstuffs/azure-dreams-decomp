@@ -1,3 +1,4 @@
+#include "dungeon/monster/saber.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -12,7 +13,6 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-extern void func_8016C698(void *actor_state, void *action_state, SpriteFrameState *sprite, void *orientation);
 
 /* Advance the entity along its path and update its heading and movement state. */
 void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *path) {

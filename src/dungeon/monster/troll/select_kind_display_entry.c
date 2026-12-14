@@ -1,3 +1,4 @@
+#include "dungeon/actor/motion.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -10,8 +11,6 @@
 #include "shared/entity.h"
 
 struct SpriteFrameState;
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
-
 
 /* Updates the kind-specific display table and selects its direction entry. */
 void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)

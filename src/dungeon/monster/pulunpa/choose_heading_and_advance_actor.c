@@ -1,3 +1,4 @@
+#include "dungeon/monster/nyuel.h"
 #include "dungeon/actor/lifecycle.h"
 #include "shared/tile_object.h"
 #include "shared/dungeon_height_query.h"
@@ -26,7 +27,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/item/actor_target.h"
 
 extern s16 sample_terrain_surface_height(s32, s32, s16);
-extern s16 func_80174BCC(void *, ObjectPosition *, SpriteFrameState *, void *);
 
 extern u16 reference_tile_position_alias;
 
@@ -49,7 +49,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     state_flags = g_dungeon_status.flags;
 
     if ((state_flags & 0x4000) || (s8)movement->movement_queue_state >= 0) {
-        if ((s8)movement->movement_queue_state >= 0 || func_80174BCC(body, position, sprite, movement) == 0) {
+        if ((s8)movement->movement_queue_state >= 0 || (s16)func_80174BCC(body, position, sprite, movement) == 0) {
             update_actor_status_and_mp(movement);
         } else {
             movement->action_flags = 0xC008;

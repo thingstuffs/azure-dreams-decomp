@@ -1,5 +1,7 @@
 #ifndef MODULE_DUNGEON_OVL_E0365C_H
 #define MODULE_DUNGEON_OVL_E0365C_H
+
+#include "dungeon/player/object/pending_activity.h"
 struct ActorRecord;
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
@@ -240,8 +242,6 @@ extern s32 get_actor_height_difference(void *,void *);
 extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
-s32 has_pending_dungeon_activity(void *unused_actor);
-s32 has_pending_actor_or_turn_action(void *unused_actor);
 struct S_80047738;
 
 extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);

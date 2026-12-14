@@ -25,5 +25,4 @@ extern void func_80158E94(void *actor_in, void *actor_data_in, SpriteFrameState 
 extern u8 viper_slot_c_idle_direction_frames[];
 extern u8 viper_frame_set_7[];
 
-void * func_80158894(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

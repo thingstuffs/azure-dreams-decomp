@@ -13,7 +13,6 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
-extern void func_8016B138(void *, void *, void *, void *);
 
 #ifndef NULL
 #define NULL 0

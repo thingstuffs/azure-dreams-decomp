@@ -75,4 +75,6 @@ char *uint_to_dec_str(u32 num, char *buf);
 #include "shared/entity.h"
 s32 take_status_slot_value(ActorRecord *slots, s8 type);
 
+s32 compare_record_sort_weights(void *left, void *right);
+
 #endif

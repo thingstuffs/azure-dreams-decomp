@@ -27,16 +27,12 @@ static u32 *movie_mdec_status_register;
 static s32 *movie_dma_priority_register;
 extern s32 func_8005FFFC(void);
 extern s32 func_8006005C(s32, void (*)(void));
-void set_movie_decode_mode(s32);
 DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *);
 DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *);
 #include "movie/playback/decoder_command.h"
-void configure_decoder_command_flags(u32 *, s32);
-void request_decoder_output_dma(s32, u32);
 s32 read_decoder_input_dma_status(s32);
 s32 read_decoder_output_dma_status(s32);
 s32 register_mode_zero_callback(void (*)(void));
-s32 register_mode_one_callback(void (*)(void));
 static void reset_decoder_and_load_tables(s32);
 static void start_decoder_input_dma(u32 *, u32);
 static void start_decoder_output_dma(s32, u32);

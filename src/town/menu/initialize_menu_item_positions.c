@@ -1,11 +1,11 @@
+#include "frontend/card.h"
 #include "frontend/card/slot_details.h"
 #include "common.h"
 
-extern void *build_drawing(void *, s32, s32);
 extern u8 D_800841DC[], D_8008423C[], D_8008429C[];
 /* Builds the menu drawing and assigns screen positions and sources to its four entries. */
 void initialize_menu_item_positions(CardDevSlotDetails *work) {
-    u8 *storage = work->border_packets;
+    CardShadedPanelPackets *storage = &work->border_packets;
     CardDevMenuEntry *item;
     build_drawing(storage, 0xF8, 0x48);
     item = work->entries[3];

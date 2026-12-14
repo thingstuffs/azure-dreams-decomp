@@ -60,14 +60,9 @@ extern void func_80066424(void *, s32, s32, s32, s32);
 extern void func_8006751C(void *, s32);
 extern void func_80067688(void *);
 extern void func_800678E0(void *);
-/* LIBPRESS public entries; signatures agree with its shared header. */
-extern void set_movie_decode_mode(s32);
-extern void configure_decoder_command_flags(u32 *, s32);
-extern void request_decoder_output_dma(s32, u32);
-extern s32 register_mode_one_callback(void (*)(void));
+#include "movie/playback/decoder_command.h"
 /* The unregistered VLC routine is an external platform boundary. */
 extern s32 func_80177E6C(s32, void *);
 
 void play_selected_movie_and_restore_display(void);
-void initialize_movie_decoder_and_start_stream(MovieState *, void (*)(void));
 #endif

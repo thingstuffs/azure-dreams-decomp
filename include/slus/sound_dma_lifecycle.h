@@ -74,6 +74,5 @@ extern char spu_fifo_busy_timeout_label[];
 extern char spu_fifo_status_timeout_label[];
 
 void DeliverEvent(u32 event_class, u32 event_spec);
-s32 _spu_t(s32 command, ...);
 
 #endif

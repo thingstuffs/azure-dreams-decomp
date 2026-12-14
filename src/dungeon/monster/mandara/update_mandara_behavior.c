@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "shared/sprite_source.h"
 #include "dungeon/effect/motion.h"
 #include "shared/dungeon_sprite_data.h"
@@ -22,7 +23,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/actor/callback.h"
-extern void func_80174250(void *, void *, void *, void *);
 
 #include "shared/record_ptrs.h"
 #include "dungeon/monster/mandara.h"

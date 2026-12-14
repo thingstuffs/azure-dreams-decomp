@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
@@ -7,8 +8,6 @@
 #include "dungeon/player.h"
 #include "dungeon/actor/position.h"
 #include "dungeon/player/object.h"
-
-extern void destination_motion_resume_address(void *actor, s32 actor_id, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Move the actor toward the destination tile and finish movement when the timer expires. */
 void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *destination, void *context) {
@@ -43,6 +42,6 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
             begin_player_trap_trigger(player, motion, destination, saved_context);
             return;
         }
-        player->actor.unk_8C.address = &destination_motion_resume_address;
+        player->actor.unk_8C.address = destination_motion_resume_address;
     }
 }

@@ -2,9 +2,6 @@
 #include "common.h"
 #include "dungeon/menu.h"
 
-extern void * create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 mode);
-
-
 #include "dungeon/level/floor_object_positions.h"
 
 /* Create purple markers at eligible entry positions. */

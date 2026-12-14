@@ -134,4 +134,16 @@ extern s16 devkit_slot_reset_flag_id[];
 
 void create_shrinking_white_fade_effect(struct IntVector3 *position);
 
+struct DungeonItemEntry;
+void *format_item_value_and_flag_marker(void *output, struct DungeonItemEntry *item);
+
+/* init_flagged_entity_action at 0x800AAA58. */
+void initialize_record_with_pointer_and_code(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* retire_object_or_animate_sprite at 0x800A7B14. */
+void finalize_checked_object_or_fallback(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* town_pair_table_has_first at 0x8001E7E4. */
+s32 record_value_table_contains_first_byte(s32);
+
 #endif

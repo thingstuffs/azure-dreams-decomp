@@ -61,7 +61,7 @@ void correct_fixed_point_value_at_boundaries(ObjectPosition *value);
 struct MovingCollider;
 s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
 void init_approach_record(struct TownPlayerRecord *record, ObjectPosition *setup_value, struct SpriteFrameState *init_context);
-void initialize_scene_action_record(struct TownPlayerRecord *record, void *ptr, struct SpriteFrameState *sprite);
+void initialize_scene_action_record(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_timed_scene_action(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *setup_value);
 void apply_velocity_friction(ObjectPosition *record);
 void noop_player_scene_action(void);
@@ -161,5 +161,10 @@ void reset_action_handler_on_flag(struct TownPlayerRecord *handler_slot, ObjectP
 void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, struct SpriteFrameState *sprite);
 
 void spawn_directional_effects(ObjectPosition *source, s32 effect_count);
+
+/* evaluate_primary_probe_samples at 0x80095BF0, 0x80095C20, 0x80095C50. */
+s16 call_callee_8008_c_570_global_800_d_0414_parameter(struct IntVector3 *, s32);
+s16 call_callee_8008_c_610_global_800_d_0418_parameter(struct IntVector3 *, s32);
+s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(struct IntVector3 *, s32);
 
 #endif

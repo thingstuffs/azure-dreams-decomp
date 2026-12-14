@@ -16,15 +16,6 @@
 
 /* Sparse views for fields not covered by the existing record types. */
 
-
-
-
-
-
-
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
-
 /* Advances a timed actor sequence, updating effects and directional animation before clearing completion flags. */
 void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *transform, SpriteFrameState *sprite_arg, ActorRecord *actor_arg) {
     u8 state;

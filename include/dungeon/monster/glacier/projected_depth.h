@@ -13,4 +13,8 @@ typedef struct GlacierProjectedDepthBody {
     ObjectPosition *reference_position;
 } GlacierProjectedDepthBody;
 
+struct ObjectNodeHeader;
+struct ObjectPosition;
+void initialize_depth_sprite_object(struct ObjectNodeHeader *object, void *state_value, struct ObjectPosition *source_params);
+
 #endif

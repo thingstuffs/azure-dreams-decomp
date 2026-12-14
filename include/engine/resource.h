@@ -43,7 +43,7 @@ void flag_object_for_removal(unsigned short *object);
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record);
 
 /* entry_sd_call.c */
-void request_scene_dispatch_state(s16 requested_state);
+void request_scene_dispatch_state(s32 requested_state);
 
 /* entry_set_scene_phase_callback.c */
 void begin_scene_dispatch_resource_loading(void);

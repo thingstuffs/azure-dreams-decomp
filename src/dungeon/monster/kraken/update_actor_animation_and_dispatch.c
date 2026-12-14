@@ -27,9 +27,7 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_80171884(Rec_func_800A9E70_arg0 *move_data, void *context, SpriteFrameState *sprite, ActorRecord *actor_data);
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-extern void func_80173D10(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates the actor animation and dispatches dungeon actions based on status and position. */
 /* Selects Kraken's movement, attacks, spells, and turn processing, resetting its vertical animation state

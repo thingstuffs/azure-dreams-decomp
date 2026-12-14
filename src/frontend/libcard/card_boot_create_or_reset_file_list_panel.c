@@ -1,3 +1,4 @@
+#include "frontend/libcard/command_panel.h"
 #include "frontend/libcard/slot_list.h"
 #include "common.h"
 #include "shared/object_node.h"
@@ -7,11 +8,8 @@
 #include "sdk/libc.h"
 #include "slus.h"
 #include "frontend/libcard/message.h"
-#include "frontend/libcard_callbacks_api.h"
+#include "frontend/libcard.h"
 
-extern void func_80024EEC(void *object);
-extern s32 link_file_list_node_pointers(void *target); /* Unprototyped: compile_error */
-extern void init_card_file_list_panel(CardFileListPanel *panel, ObjectNodeHeader *parent);
 
 
 

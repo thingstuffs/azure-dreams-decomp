@@ -6,10 +6,6 @@
 #include "town/player.h"
 #include "town/player/position.h"
 
-s16 call_callee_8008_c_570_global_800_d_0414_parameter(IntVector3 *input_value, s32 parameter);
-s16 call_callee_8008_c_610_global_800_d_0418_parameter(IntVector3 *input_value, s32 parameter);
-s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(IntVector3 *input_value, s32 parameter);
-
 /*
  * Chooses whether to apply X then Y boundary correction or Y then X from the signs of
  * town_collision_motion and probes at the previous axis positions. For diagonal movement, uses the

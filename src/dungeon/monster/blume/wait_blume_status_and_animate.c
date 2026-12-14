@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -24,8 +25,6 @@
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
-
-extern void func_80174890(void *, void *, void *, void *);
 
 #include "dungeon/monster/blume.h"
 #include "dungeon/actor.h"

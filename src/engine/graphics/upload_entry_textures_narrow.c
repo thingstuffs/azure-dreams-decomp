@@ -1,8 +1,7 @@
+#include "slus/owned_80047468.h"
 #include "common.h"
 #include "engine/graphics.h"
 #include "shared/sprite_part_command.h"
-
-extern void pack_texture_into_vram_narrow(SpritePartCommand *part, void *source, s32 data_offset);
 
 /* Packs and uploads entries with flags 0x60 clear using data offsets stored before the array. */
 void upload_entry_textures_narrow(SpritePartCommand *entries, void **source_record_ptr)

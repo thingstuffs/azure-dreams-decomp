@@ -7,9 +7,6 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card.h"
 
-extern void configure_target_for_active_state_and_entry(void *target, s32 entry_index);
-
-
 /* Run the slot operation to completion and update its counters. */
 s32 card_dev_run_slot_operation(s32 slot_index)
 {

@@ -4,9 +4,6 @@
 #include "town/person/object.h"
 #include "town/player.h"
 
-void func_800CE04C(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-
-
 /* Advance the object and motion state, then run the follow-up handler for a nonnegative step. */
 void advance_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     object->heading = (u16) (((u16)object->heading) + 0x400);

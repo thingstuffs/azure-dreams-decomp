@@ -1,4 +1,5 @@
 /* Relinked copy of town/func_808B81FC (func_808B81FC.c); it uses mode 2 (twin mode 3), otherwise retail differs only at relocation sites. */
+#include "town/devkit/state.h"
 #include "town/scene/data_access.h"
 #include "common.h"
 #include "town/scene.h"
@@ -6,8 +7,6 @@
 
 extern s32 scene_captured_value[];
 extern OvWork overlay_work_state;
-
-extern s32 set_flag_entry_has_bit(s32 index, s32 mode);
 
 /* Return the selected table value plus the global offset after mode-two calls. */
 s32 get_mode_two_adjusted_value(void) {

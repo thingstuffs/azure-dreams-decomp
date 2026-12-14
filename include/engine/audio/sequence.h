@@ -1,5 +1,6 @@
 #ifndef ENGINE_AUDIO_SEQUENCE_H
 #define ENGINE_AUDIO_SEQUENCE_H
+#include "engine/audio/sequence_control.h"
 /* Prototypes of the functions defined in src/engine/audio/sequence/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -235,12 +236,6 @@ void audio_refresh_all_voice_volumes(void);
 /* audio_refresh_sequence_voice_volumes.c */
 void audio_refresh_sequence_voice_volumes(void);
 
-/* audio_reset_all_voices.c */
-void audio_reset_all_voices(void);
-
-/* audio_reset_and_release_sequence_banks.c */
-void audio_reset_and_release_sequence_banks(void);
-
 /* audio_reset_sequence_subsystem.c */
 void audio_reset_sequence_subsystem(void);
 
@@ -252,12 +247,6 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
 
 /* audio_stop_effect_voice.c */
 s32 audio_stop_effect_voice(s16 slot_id);
-
-/* audio_stop_matching_effect_voices.c */
-void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
-
-/* audio_tick_sequence_tracks.c */
-s32 audio_tick_sequence_tracks(void);
 
 /* audio_update_voice_pitch.c */
 void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update);
@@ -335,13 +324,10 @@ void sound_free_sequence_slot(s32 slot_id);
 void sound_reset_indexed_voice_envelope(s32 request_index);
 
 /* sound_reset_indexed_voice_envelope_second.c */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 left_gain, s16 right_gain, s32 force_effect);
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect);
 
 /* sound_reset_sequence_slot_to_idle.c */
 void sound_reset_sequence_slot_to_idle(s16 slot_index);
-
-/* sound_run_guarded_sequence_update.c */
-void sound_run_guarded_sequence_update(void);
 
 /* set_channel_control_and_notify.c */
 void set_channel_control_and_notify(u8 index, s32 unused, s32 value);

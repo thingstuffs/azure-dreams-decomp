@@ -149,4 +149,14 @@ extern u32 has_available_object(struct ObjectNodeHeader *object);
 
 extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 
+void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 mode);
+
+struct MenuTableSetup;
+void set_attached_object_position(struct MenuTableSetup *setup, s32 alternate_position);
+
+/* Resident calls into the decoded menu at 0x80016000.
+ * release_menu_entry_object and get_menu_actor_mask use the menu image's own symbols. */
+void func_8001832C(struct ObjectNodeHeader *object);
+s32 func_800213AC(void);
+
 #endif

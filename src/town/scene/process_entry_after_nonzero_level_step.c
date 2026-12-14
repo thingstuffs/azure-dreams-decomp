@@ -1,7 +1,7 @@
+#include "town/scene/flags.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/player.h"
-void func_80016A78(void);
 /* Run the optional pre-step when the guard passes, then the main step. */
 void process_entry_after_nonzero_level_step(TownObjectSet *target, s32 param)
 {

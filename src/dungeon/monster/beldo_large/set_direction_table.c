@@ -1,4 +1,5 @@
 /* Encounter direction tables and timed effect sequences. */
+#include "dungeon/monster/beldo_large.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
@@ -10,8 +11,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
-
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 /*
  * Installs the supplied sprite table and selects its eight-way entry using the input facing

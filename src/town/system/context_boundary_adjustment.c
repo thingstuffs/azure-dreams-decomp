@@ -3,6 +3,7 @@
 #include "town/scene/collision.h"
 #include "town/scene/motion/offset_queries.h"
 static void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
+#include "town.h"
 /* extern */
 #include "m2c_compat.h"
 #include "town/scene/flags.h"

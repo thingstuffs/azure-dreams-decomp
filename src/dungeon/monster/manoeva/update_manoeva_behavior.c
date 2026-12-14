@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -22,8 +23,6 @@
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
-
-extern void func_801737B8(void *, void *, void *, void *);
 
 extern u8 manoeva_action_resume_address[];
 extern u8 manoeva_frame_set_1[];

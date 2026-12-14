@@ -46,7 +46,6 @@ extern s8 bicycle_fast_start_entries[];
 #include "town/data.h"
 extern void *D_80100E24_R;
 #include "town/player/state.h"
-extern void create_colored_scaled_effect(IntVector3 *position);
 extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"

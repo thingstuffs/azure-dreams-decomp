@@ -28,9 +28,6 @@
 #include "engine/texture.h"
 
 struct Owner_800A48F0; 
-void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
-
 
    /* the 0x14 bytes before entry in update_actor_callbacks_and_motion, addressed as entry[-1] */
 

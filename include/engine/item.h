@@ -67,9 +67,8 @@ s32 get_scaled_byte_value(struct DungeonItemEntry *item);
 
 /* create_item_label.c */
 void *create_item_label(struct DungeonItemEntry *item);
-s32 get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
+void get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
 int record_has_type_twenty(struct DungeonItemEntry *record);
-int read_item_category_flag_ten(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
 void *create_item_view_for_entry(int target, void *record_addr, int entry_value);
@@ -143,5 +142,8 @@ int resolve_item_record_slot_value(DungeonItemEntry *record);
 s32 format_item_name(u8 *text_target, DungeonItemEntry *item);
 
 extern char item_name_suffix_buffer[0x40];
+
+struct ItemDataSlotRecord;
+struct ItemDataSlotRecord *alloc_item_data_slot(s32 first_value, s32 second_value);
 
 #endif

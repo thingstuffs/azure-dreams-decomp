@@ -14,8 +14,6 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 #include "dungeon/monster/beldo_large_data.h"
 
 /* Move the actor back to its tile, update its animation, and advance its recovery state. */

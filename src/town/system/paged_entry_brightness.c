@@ -1,4 +1,5 @@
 /* Paged entry brightness and its file-private helper. */
+#include "town/shop/item.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "engine/item.h"
@@ -41,8 +42,6 @@ static void populate_paged_entries_with_brightness(ItemMenuPart **entries, Stora
         source_index += 1;
     }
 }
-
-extern void func_800B39E4(void *);
 
 /* Refresh the alternate storage menu's ten text parts. */
 void populate_record_page_entries(AlternateStorageOwner *record) {

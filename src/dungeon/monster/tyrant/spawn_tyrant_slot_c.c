@@ -1,4 +1,5 @@
 
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/monster_ids.h"
@@ -18,11 +19,6 @@
 typedef struct T_80170AA4_S_80170AA4_2 T_80170AA4_S_80170AA4_2;
 typedef struct ActorSpriteView ActorSpriteView;
 
-
-
-
-void func_80158AA4(void *actor, T_80170AA4_S_80170AA4_2 *motion, void *part);
-void update_a_dungeon_actor_s_behavior_facing_animation_state(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
 extern M2C_UNK tyrant_slot_c_direction_frames;
 extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
 

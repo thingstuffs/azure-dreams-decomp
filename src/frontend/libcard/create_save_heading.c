@@ -26,8 +26,8 @@ ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner)
     }
 
     initialize_save_heading_draw_state(work_state, SAVE_HEADING_COUNT);
-    object->sprite = work_state->display_data;
-    work_state->chain = link_save_heading_draw_nodes(work_state->links);
+    object->sprite = &work_state->display;
+    work_state->display.next = link_save_heading_draw_nodes(work_state->links);
     prepare_save_heading_layout(work_state, owner);
     return object;
 }

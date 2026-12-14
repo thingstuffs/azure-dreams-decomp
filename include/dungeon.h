@@ -34,9 +34,6 @@ void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameS
 struct MenuTableSetup;
 void initialize_nine_entry_links(struct MenuTableSetup *setup, s32 enable_flag);
 
-/* func_800D7484.c */
-s32 run_object_setup_and_finalize(struct MenuTableSetup *setup, s32 context);
-
 /* func_80F908F4.c */
 #include "dungeon/actor/hit_reaction_slot_f.h"
 

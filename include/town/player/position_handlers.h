@@ -34,4 +34,11 @@ void interpolate_actor_height_until_timeout(struct TownPlayerRecord *state, stru
 void update_airborne_object_until_ground(struct TownPlayerRecord *context, struct ObjectPosition *object, struct SpriteFrameState *sprite);
 
 extern s32 player_halfway_move_direction_frames;
+
+/* set_player_x_and_sync_collision at 0x800966F8. */
+void set_global_800_cfcea_initialize_call_callee_800954_c_4(struct ObjectPosition *, s32);
+
+/* set_player_y_and_sync_collision at 0x80096758. */
+void set_global_800_cfcec_initialize_call_callee_800954_dc(struct ObjectPosition *, s32);
+
 #endif

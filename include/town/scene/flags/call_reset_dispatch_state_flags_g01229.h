@@ -1,5 +1,7 @@
 #ifndef TOWN_SCENE_FLAGS_CALL_RESET_DISPATCH_STATE_FLAGS_G01229_H
 #define TOWN_SCENE_FLAGS_CALL_RESET_DISPATCH_STATE_FLAGS_G01229_H
+
+#include "town/player/state.h"
 /* Call reset dispatch state flags. Shared declarations. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804686A4. */
 
@@ -31,7 +33,6 @@ extern EventOpcodeHandler D_800178E8[4];
 extern void *D_8001E95C[0x10];
 
 /* Shared import declarations; data casts preserve each measured view. */
-extern u32 func_8001E670(s32 condition_id);
 extern void func_8001E5F0(s32 event_flag_id);
 
 /* Functions defined in this translation unit. */

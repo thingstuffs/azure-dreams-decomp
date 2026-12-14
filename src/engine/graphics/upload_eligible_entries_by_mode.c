@@ -1,3 +1,4 @@
+#include "slus/owned_80047468.h"
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "engine/graphics.h"
@@ -7,11 +8,6 @@
  * of two callback functions is invoked. This is the same struct as
  * src/w_80040BB4.c's S_80082E60, which currently names this byte pad_A
  * (unused there) -- it should be renamed field_A and reconciled. */
-
-
-
-extern void pack_texture_into_vram_wide(SpritePartCommand *part, void *record, s32 data_offset);
-extern void pack_texture_into_vram_narrow(SpritePartCommand *part, void *source, s32 data_offset);
 
 /* Dispatches eligible entries to the selected callback with a shared value and successive words preceding the array. */
 void upload_eligible_entries_by_mode(SpritePartCommand *entries, void **shared_value)

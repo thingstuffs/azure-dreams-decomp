@@ -2,8 +2,6 @@
 #include "town/devkit.h"
 #include "town/scene/hooks.h"
 
-extern void func_807002D4(s32 index);
-
 /* Devkit flag page 2: pass the value through when idle, else mark dirty and rescan. */
 s32 update_flag_page_2_value(s32 carry_value)
 {

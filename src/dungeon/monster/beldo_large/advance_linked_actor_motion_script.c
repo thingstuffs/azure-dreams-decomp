@@ -83,7 +83,6 @@ static __inline__ Resource10DirectionOffset *script_direction_at(Resource10Direc
 #include "engine/graphics/select_sprite_entry_api.h"         /* extern */
 #include "slus.h"
 s32 ground_items_lack_special_pair();                      /* extern */
-struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, SpriteFrameState *);      /* extern */
 extern Table32 beldo_direction_steps;
 extern Table32 beldo_script_velocity_steps;
 

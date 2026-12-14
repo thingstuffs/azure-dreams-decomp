@@ -1,3 +1,4 @@
+#include "town/person/state.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
@@ -7,8 +8,6 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-void func_800CDE9C(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initValue);     /* extern */
-void func_800CDFF8(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *output);
 
 /* Update spin and vertical motion, then handle ground contact and remaining bounces. */
 void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context) {

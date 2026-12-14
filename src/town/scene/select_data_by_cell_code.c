@@ -2,13 +2,11 @@
 #include "town/scene/mode_data.h"
 #include "town/scene.h"
 
-extern s32 select_mode_response_by_kind(s32, s32, s32);
-
 /*
  * Uses lookup overrides for scene_cell_dispatch_code zero and kind/index selection for code two;
  * returns zero for all other codes.
  */
-s32 select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d) {
+void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d) {
     s32 state = scene_cell_dispatch_code;
 
     if (state == 0) {

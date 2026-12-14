@@ -20,8 +20,7 @@ typedef struct CardHeadingDrawState {
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords common;
-    u8 display_data[0xC];
-    struct S_800491F4 *chain;
+    CardChoiceDisplayNode display;
     CardChoiceDisplayNode *links[SAVE_HEADING_COUNT];
     CardChoiceDisplayNode nodes[SAVE_HEADING_COUNT];
     MenuDisplayBlock blocks[SAVE_HEADING_COUNT];

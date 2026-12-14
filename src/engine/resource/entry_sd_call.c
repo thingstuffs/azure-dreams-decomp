@@ -7,7 +7,7 @@
 #include "slus/gp_d92c_owned.h"
 
 /* Updates the requested state and triggers transition handling when needed. */
-void request_scene_dispatch_state(s16 requested_state)
+void request_scene_dispatch_state(s32 requested_state)
 {
     u16 state_index = ((u16) requested_state) & 0xFFFF;
     DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];

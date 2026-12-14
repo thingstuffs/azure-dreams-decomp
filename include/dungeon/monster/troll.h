@@ -67,4 +67,14 @@ extern u8 D_80175DFC[];
 
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state);
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* Linked copy of create_targeted_motion_effect. */
+void func_8015921C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Linked copy of create_actor_action_effect. */
+void func_801594FC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

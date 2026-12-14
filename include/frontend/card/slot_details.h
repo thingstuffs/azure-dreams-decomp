@@ -1,6 +1,8 @@
 #ifndef FRONTEND_CARD_SLOT_DETAILS_H
 #define FRONTEND_CARD_SLOT_DETAILS_H
 
+#include "frontend/libcard/message.h"
+
 #include "frontend/card/server_menu.h"
 #include "shared/object_node.h"
 
@@ -8,7 +10,7 @@
  * rows, seven text rows and ten icon rows share its 21-entry display table. */
 typedef struct CardDevSlotDetails {
     ObjectNodeHeader *owner;
-    u8 border_packets[0x78];
+    CardShadedPanelPackets border_packets;
     s32 selected_slot;
     u8 text_buffers[7][0x108];
     u8 pad_7B8[0x318];
@@ -30,5 +32,7 @@ s32 register_owner_handler_table(CardDevMenuEntry **entries);
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
 
 extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
+
+void card_dev_clear_slot_words(CardDevSlotDetails *object);
 
 #endif

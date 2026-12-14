@@ -4,7 +4,6 @@
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
-u8 *func_80027080(u8 *packets, s32 width, s32 height);       /* extern */
 
 /* Initializes the object and positions its four components. */
 void card_boot_initialize_save_heading_layout(CardHeadingDrawState *object) {

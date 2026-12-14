@@ -17,4 +17,10 @@ extern u8 stealth_sleep_direction_frames[];
 extern ActorActionHandler stealth_callbacks[];
 
 void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
+
+void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+
+/* Linked copy of update_entity_callbacks_and_floor. */
+void D_8014CA8C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
 #endif

@@ -1,10 +1,6 @@
+#include "town/shop/state.h"
 #include "common.h"
 #include "town/scene/flags.h"
-
-
-extern s32 test_indexed_flag_treating_indices(s32 flag);
-extern void func_80003BCC(s32 flag);
-extern void func_80003C1C(s32 flag);
 
 /*
  * Sets or clears the entry's value flag according to its test flag, then sets the test flag.

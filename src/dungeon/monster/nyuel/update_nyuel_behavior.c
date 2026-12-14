@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "common.h"
 #include "dungeon/monster/hikewne.h"
@@ -21,7 +22,6 @@
 #include "dungeon/monster/nyuel_frames.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates entity actions, facing, and animation from state and terrain. */
 /* Selects Nyuel's movement, attacks, spells, and turn processing, dimming its status sprite when its

@@ -1,18 +1,19 @@
 typedef signed int s32;
 typedef unsigned int u32;
 
-extern u32 squared_distance_3s(s32, s32, s32, s32);
+#include "town/player/coordinates.h"
 
-/* Tests whether the computed value is below the squared threshold. */
-u32 is_distance_below_threshold(s32 input_a, s32 input_b, s32 threshold, s32 input_d)
+/* Tests whether the squared distance is below the squared threshold. */
+u32 is_distance_below_threshold(struct SVECTOR *point_a, struct SVECTOR *point_b, s32 threshold)
 {
     s32 threshold_copy;
 
-    if (threshold_copy) {
+    /* MATCH: Keep separate sign paths for the same squared limit to preserve register saves. */
+    if (threshold < 0) {
         threshold_copy = threshold;
-        return squared_distance_3s(input_a, input_b, threshold, input_d) < (u32)(threshold_copy * threshold_copy);
+        return squared_distance_3s(point_a, point_b) < (u32)threshold_copy * threshold_copy;
     } else {
         threshold_copy = threshold;
-        return squared_distance_3s(input_a, input_b, threshold, input_d) < (u32)(threshold_copy * threshold_copy);
+        return squared_distance_3s(point_a, point_b) < (u32)threshold_copy * threshold_copy;
     }
 }

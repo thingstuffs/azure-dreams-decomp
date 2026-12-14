@@ -12,4 +12,7 @@ extern u8 tyrant_dormant_direction_frames[];
 extern u8 tyrant_sleep_direction_frames[];
 extern u8 tyrant_spell_direction_frames[];
 
+extern u8 D_8016DFB8[];
+extern u8 D_8016E000[];
+
 #endif

@@ -36,4 +36,13 @@ s32 DisableEvent(s32 event);
 
 s32 erase(char *);
 
+/* _card_load */
+s32 func_80069C08(s32 channel);
+
+/* _card_status */
+s32 func_80069C18(s32 channel);
+
+/* _card_clear */
+s32 func_80069C38(s32 channel);
+
 #endif

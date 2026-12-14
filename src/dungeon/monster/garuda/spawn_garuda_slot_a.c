@@ -21,10 +21,6 @@ typedef struct ActionState ActionState;
 typedef struct ActorSprite ActorSprite;
 typedef struct CreatureState CreatureState;
 
-
-
-void func_8014CA78(void *obj, void *input_motion, SpriteFrameState *input_part);
-void update_creature_animation_and_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature);
 extern M2C_UNK garuda_slot_a_direction_frames;
 extern M2C_UNK garuda_slot_a_sleep_direction_frames;
 

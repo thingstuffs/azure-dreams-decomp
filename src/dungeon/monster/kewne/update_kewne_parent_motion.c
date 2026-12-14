@@ -1,3 +1,4 @@
+#include "dungeon/actor/motion.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "dungeon/monster/kewne.h"
@@ -5,9 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "engine/graphics.h"
-
-
-extern s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 struct SpriteFrameState;
 

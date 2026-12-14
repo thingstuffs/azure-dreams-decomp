@@ -1,9 +1,5 @@
+#include "town/scene.h"
 #include "common.h"
-
-typedef struct {
-    u32 flags;
-    u8 pad[24];
-} Struct8032FBA4Entry;
 
 /* Set flag 0x8000 on each entry listed before the 0xFF terminator. */
 void mark_indexed_records_8000(Struct8032FBA4Entry *entries, u8 *entry_indices) {

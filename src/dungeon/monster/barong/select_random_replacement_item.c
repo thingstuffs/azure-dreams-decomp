@@ -4,7 +4,7 @@
 #include "dungeon/monster/barong.h"
 
 /* Select a random eligible dungeon item and initialize its parameters. */
-s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
+s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor)
 {
     ItemCategory *item_category_table;
     ItemCategory *candidate_category;
@@ -19,8 +19,8 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
     accepted = 0;
     retries_left = 15;
     {
-        ItemRecord *records = item_category_groups[selection->group].records;
-        original_class = records[selection->index].flags & 0x3000;
+        ItemRecord *records = item_category_groups[selection->kind].records;
+        original_class = records[selection->subtype].flags & 0x3000;
     }
     item_category_table = item_category_groups;
 
@@ -48,15 +48,15 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
          * (adrando.com/guide/bugs.html).
          */
         if (retries_left >= 12) {
-            ItemRecord *records = item_category_table[selection->group].records;
-            class_check = records[selection->index].flags & 0x3000;
+            ItemRecord *records = item_category_table[selection->kind].records;
+            class_check = records[selection->subtype].flags & 0x3000;
             if (original_class == class_check) {
                 accepted = 1;
             }
             class_check = accepted;
         } else {
-            ItemRecord *records = item_category_table[selection->group].records;
-            class_check = records[selection->index].flags & 0x3000;
+            ItemRecord *records = item_category_table[selection->kind].records;
+            class_check = records[selection->subtype].flags & 0x3000;
             if (original_class >= class_check) {
                 accepted = 1;
             }
@@ -64,18 +64,18 @@ s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context)
         }
 
         if (class_check != 0) {
-            selection->group = category_index;
-            selection->index = item_index;
-            selection->param = 0;
+            selection->kind = category_index;
+            selection->subtype = item_index;
+            selection->amount = 0;
             selection->flags = 0;
             if ((u8)category_index == 4) {
                 selection->flags = 0x80;
                 if ((u8)item_index == 17) {
                     item_param = 1;
                 } else {
-                    item_param = (context[0x25] + 15) / 16;
+                    item_param = (actor->mp + 15) / 16;
                 }
-                selection->param = item_param;
+                selection->amount = item_param;
             }
             return 1;
         }

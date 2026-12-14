@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/player/input.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -26,7 +27,6 @@
 
 
 s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                   /* extern */
-void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 frame_index, s32 slot_index); /* extern */
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"

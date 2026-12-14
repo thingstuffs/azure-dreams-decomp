@@ -1,6 +1,8 @@
 #ifndef SLUS_JTBL_80041344_H
 #define SLUS_JTBL_80041344_H
 
+#include "engine/graphics/image_commands.h"
+
 /* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "sdk/libgpu.h"
@@ -21,7 +23,5 @@ extern void upload_vram_row_and_cache(void *src, s32 x, s32 y, s32 flags); /* Un
 extern void *memcpy(void *dst, void *src, u32 size);
 
 /* Process resource commands to upload images, copy data, and relocate pointers. */
-
-void run_image_load_commands(s32 data_base, void *scratch);
 
 #endif

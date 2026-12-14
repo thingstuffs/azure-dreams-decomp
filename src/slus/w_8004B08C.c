@@ -1,8 +1,7 @@
+#include "engine/util.h"
 #include "slus/sort_rank_81540.h"
 #include "slus.h"
 #include "sdk/memory.h"
-
-extern s32 compare_record_sort_weights(void *a0, void *a1);
 
 /* Sorts entries by category, then orders each group using discovery ranks from the original list. */
 void sort_entries_by_category(DungeonItemEntry **entries) {

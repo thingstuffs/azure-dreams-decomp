@@ -8,16 +8,9 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad0[0x2A];
-    u16 mode;
-    u8 pad2C[0x1C];
-    BarongItemDescriptor arg;
-} DungeonObjectArg;
-
 /* Creates a dungeon entity with the supplied position, direction, and object data. */
 void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused,
-                   DungeonObjectArg *object)
+                   ActorRecord *object)
 {
     ObjectNodeHeader *entity;
     TossedItemMotionBody *work;
@@ -41,26 +34,26 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     render->flags &= 0xFFF3;
     work = NODE_BODY(entity);
     work->owner = owner;
-    work->arg = object->arg;
-    select_random_replacement_item(&work->arg, object);
-    object->arg.index = 0;
-    object->arg.group = 0;
+    work->item = object->carried_item;
+    select_random_replacement_item(&work->item, object);
+    object->carried_item.subtype = 0;
+    object->carried_item.kind = 0;
 
     position = entity->position;
     position->x.w.i = source_pos->x.w.i;
     position->y.w.i = source_pos->y.w.i;
     position->z.w.i = source_pos->z.w.i - 0x20;
 
-    work->velocity_x = barong_direction_vectors[(object->mode >> 9) & 7].x << 18;
-    work->velocity_y = barong_direction_vectors[(object->mode >> 9) & 7].y << 18;
+    work->velocity_x = barong_direction_vectors[(object->facing >> 9) & 7].x << 18;
+    work->velocity_y = barong_direction_vectors[(object->facing >> 9) & 7].y << 18;
     work->velocity_z = 0xFFF80000;
     work->acceleration_z = 0x14900;
-    work->direction = (object->mode >> 9) & 7;
+    work->direction = (object->facing >> 9) & 7;
 
     render = entity->sprite;
     render->scale_y = 0x1000;
     render->scale_x = 0x1000;
-    render->depth_bias = barong_direction_vectors[(object->mode >> 9) & 7].y * 6;
+    render->depth_bias = barong_direction_vectors[(object->facing >> 9) & 7].y * 6;
 
     owner->unk_A0.parts.high = 0x4D;
     work->cell_x = (s16)source_pos->x.w.i / 0x40;
@@ -72,12 +65,12 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     render->color.c.g = 0x80;
     render->color.c.r = 0x80;
 
-    item_category = &item_category_table[work->arg.group];
+    item_category = &item_category_table[work->item.kind];
     /* The icon is the second halfword in both the five-word and three-word formats. */
     if (item_category->record_format == 0) {
-        word_index = work->arg.index * 5;
+        word_index = work->item.subtype * 5;
     } else {
-        word_index = work->arg.index * 3;
+        word_index = work->item.subtype * 3;
     }
     icon_words = item_category->records;
     render->source = results[icon_words[word_index * 2 + 1]];

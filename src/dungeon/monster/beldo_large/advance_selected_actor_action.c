@@ -24,9 +24,6 @@
 
    /* the 0x14 bytes before v0 in advance_selected_actor_action, addressed as v0[-1] */
 
-
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
 /* Advances the selected actor action through targeting, animation, and cleanup. */
 /* Starts Beldo's targeted spell with an eight-tick casting wait, then restores the current form's idle
  * frames and status. */

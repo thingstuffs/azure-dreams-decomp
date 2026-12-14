@@ -14,7 +14,7 @@ typedef struct MenuTableSetup {
     MenuDisplayNode *nodes; /* sixteen display nodes in one allocated body: update_dungeon_menu_object passes node i to slot callback i */
     MenuDisplayBlock *blocks;
     DisplayPositionWords *vectors;
-    s32 *record_lists;
+    void **record_lists;
 } MenuTableSetup;
 
 /* Body of the dungeon menu node create_dungeon_menu_object allocates (dungeon_menu_object); invalidate_hud_cache,
@@ -43,7 +43,7 @@ typedef struct DungeonMenuSetupBody {
 } DungeonMenuSetupBody;
 
 /* extern */
-extern M2C_UNK dungeon_menu_element_record_lists;
+extern void *dungeon_menu_element_record_lists; /* first of nine command pointers */
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern DisplayPositionWords dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);

@@ -13,9 +13,6 @@
 #include "engine/node.h"
 #include "slus.h"
 
-
-extern s32 D_80166D14(void *initial_state, void *context, void *data);
-
 /* Narrows the input to a signed 16-bit result. */
 static __inline__ s16 clamp_narrow(s32 value)
 {

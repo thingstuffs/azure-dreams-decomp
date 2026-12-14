@@ -4,8 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 
-extern void create_map_marker(u8, u8, s32, s32, s32);
-
 /* Create red markers at the owner positions of active list entries. */
 void draw_monster_map_markers(void)
 {

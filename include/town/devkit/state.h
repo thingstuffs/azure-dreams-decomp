@@ -30,4 +30,7 @@ extern s32 D_807013A4[];
 /* Address of the first step_flags word, four bytes into the first row. */
 extern s32 devkit_shop_entry_step_flags[];
 
+/* set_entry_bit_flag at 0x800036D8. */
+void set_flag_entry_has_bit(s32, s32);
+
 #endif

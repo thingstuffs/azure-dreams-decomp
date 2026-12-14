@@ -1,3 +1,4 @@
+#include "town.h"
 #include "town/event/object.h"
 #include "town/scene/motion.h"
 #include "common.h"

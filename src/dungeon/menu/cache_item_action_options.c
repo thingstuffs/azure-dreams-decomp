@@ -1,3 +1,4 @@
+#include "slus.h"
 #include "dungeon/menu_cache.h"
 #include "dungeon/menu_cache_paged.h"
 #include "engine/item.h"

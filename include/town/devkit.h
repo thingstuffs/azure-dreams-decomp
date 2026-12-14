@@ -378,4 +378,8 @@ typedef struct {
 } InputTable;
 
 extern s16 D_80700BAC[];
+
+/* Linked copy of set_devkit_flag_by_index. */
+void func_807002D4(s32);
+
 #endif

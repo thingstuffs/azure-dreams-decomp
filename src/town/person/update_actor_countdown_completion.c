@@ -5,7 +5,6 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-void func_800CB73C(TownObjectRecord *);                            /* extern */
 
 /* Decrement the actor's countdown and run its expiration actions when it expires. */
 void update_actor_countdown_completion(TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite) {

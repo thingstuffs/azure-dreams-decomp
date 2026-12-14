@@ -17,4 +17,8 @@ typedef struct GhoshGrowingParticleBody {
     s32 acceleration_z;
 } GhoshGrowingParticleBody;
 
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, struct ObjectPosition *position, struct SpriteFrameState *animation);
+
 #endif

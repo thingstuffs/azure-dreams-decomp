@@ -24,8 +24,6 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void create_timed_collision_effect(ActorRecord *, ObjectPosition *, SpriteFrameState *, s32, s32, s32);
-
 /* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
  * MP and restores idle. */

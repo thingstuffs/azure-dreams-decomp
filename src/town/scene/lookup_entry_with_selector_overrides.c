@@ -1,3 +1,4 @@
+#include "modules/town_ovl_3ef1c8.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene.h"
@@ -8,8 +9,6 @@
 
 #include "town/data.h"
 extern u8 D_8001A495[];
-
-extern s32 check_ready_or_run_followup(void);
 
 /* Looks up an entry and applies special-case overrides for selectors 0xB and 0x1C. */
 void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_arg, s32 selector)

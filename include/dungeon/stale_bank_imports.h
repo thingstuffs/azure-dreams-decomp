@@ -22,6 +22,7 @@ void func_80047454(void *);   /* current advance_sprite_animation_and_textures (
 void func_80098E28(s32);   /* current unlink_entity_node (0x8009A028, +0x1200; 112 twin call pairs) */
 s16 func_80098F70(void *, void *);   /* current check_entity_relation (0x8009A180, +0x1210; 1932 twin call pairs) */
 void func_8009900C(s32, s32, s32);   /* current cycle_map_cell_flags (0x8009A21C, +0x1210; 1694 twin call pairs) */
+void func_800991C0(s32, s32, u16);   /* current update_map_cell_flags_with_item_limit (0x8009A3D0, +0x1210) */
 s16 func_80099330(s32, s32, s32, s16);   /* current check_diagonal_side_height (0x8009A540, +0x1210; 3192 twin call pairs) */
 s16 func_800996B0(s16, void *, void *, s32);   /* current check_directional_move_and_terrain (0x8009A8C0, +0x1210; 1022 twin call pairs) */
 s16 func_8009EB6C(s32, s32, s32, s32);   /* current compare_monster_neighbor_values (0x8009FD7C, +0x1210; 3241 twin call pairs) */

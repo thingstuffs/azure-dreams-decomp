@@ -18,7 +18,5 @@ extern DispatchFunc item_menu_entry_change_handlers[];
 void dispatch_indexed_handler(struct ObjectNodeHeader *node, s32 handler_index);
 void dispatch_entry_change_handler(struct ObjectNodeHeader *node, s32 handler_index);
 struct ItemMenuInputObject;
-void update_active_entry_and_notify_handlers(struct ItemMenuInputObject *state, s32 input);
-void decrement_entry_and_notify_handlers(struct ItemMenuInputObject *state);
 
 #endif

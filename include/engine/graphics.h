@@ -1,5 +1,8 @@
 #ifndef ENGINE_GRAPHICS_H
 #define ENGINE_GRAPHICS_H
+
+#include "engine/graphics/sprite_packet.h"
+
 /* Prototypes of the functions defined in src/engine/graphics/ (one true prototype each; maintained by tools/headers). */
 
 #include "engine/graphics/sprite_list.h"
@@ -20,12 +23,10 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct WindowCursorBody;
 struct FrameState;
-struct Prim12;
 struct SVECTOR;
 struct CardDisplayNode;
 struct DispatchVramRow;
 struct SpritePartCommand;
-struct S_80047694;
 struct S_80047784;
 struct POLY_FT4;
 struct POLY_GT4;
@@ -134,9 +135,6 @@ void clear_and_draw_paired_text_rows(s16 row, struct CdCueSequenceFrame *frame);
 /* draw_glyph_row.c */
 void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes);
 
-/* draw_lit_mesh.c */
-void draw_lit_mesh(void *body, struct ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-
 /* draw_shaded_horizontal_line.c */
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step);
 
@@ -190,9 +188,6 @@ void init_panel_prims(struct PrimitivePairEntry *object);
 
 /* init_sixteen_packed_templates.c */
 void init_sixteen_packed_templates(void);
-
-/* init_tpage_prims.c */
-struct Prim12 *init_tpage_prims(struct Prim12 *prim);
 
 /* load_and_upload_sprite_resource.c */
 void load_and_upload_sprite_resource(s16 entity_type);
@@ -251,8 +246,6 @@ void *load_indexed_sprite_bundle(s32 resource_id);
 
 /* run_cd_image_commands.c */
 
-/* run_image_load_commands.c */
-
 /* transform_sprite_attachment_point.c */
 void transform_sprite_attachment_point(struct SpriteFrameState *transform, SpriteAttachmentEntry *point, struct SVECTOR *result);
 
@@ -279,9 +272,6 @@ void set_gauge_color_ratio(struct CardDisplayNode *outputs, s32 numerator, s32 d
 /* set_color_components_and_scaled_fields_second.c */
 void advance_gauge_ramp_and_decay(struct MenuSelectionBody *state, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
-/* set_sprite_animation_frame.c */
-void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 frame_index, s32 slot_index);
-
 /* sprite_projection.c */
 s32 project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
@@ -297,9 +287,6 @@ void upload_dispatch_entry_vram_rows(u16 entry_index);
 
 /* upload_eligible_entries_by_mode.c */
 void upload_eligible_entries_by_mode(struct SpritePartCommand *entries, void **shared_value);
-
-/* upload_entry_textures.c */
-void upload_entry_textures(struct S_80047694 *state);
 
 /* upload_entry_textures_narrow.c */
 void upload_entry_textures_narrow(struct SpritePartCommand *entries, void **source_record_ptr);
@@ -349,7 +336,5 @@ typedef struct {
 } ShadedLineRenderTemplate;
 
 extern ShadedLineRenderTemplate shaded_line_render_templates[16];
-
-void run_image_load_commands(s32 data_base, void *scratch);
 
 #endif

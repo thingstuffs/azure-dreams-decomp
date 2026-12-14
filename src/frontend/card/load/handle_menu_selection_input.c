@@ -10,9 +10,6 @@
 
 extern s32 boot_pressed_buttons;
 
-extern void func_804070C4(void *object);
-
-
 /* Handles menu selection, held-button repeats, and menu exit. */
 void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
 {
@@ -31,7 +28,7 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
         pressed_buttons = buttons[0];
         if (pressed_buttons & 0x40) {
             SD_Call_80063FF8(0x515);
-            func_804070C4(NODE_HEADER(screen));
+            card_dev_release_load_screen_parts(NODE_HEADER(screen));
             create_card_dev_slot_screen_effect(screen->request, screen->mode);
             return;
         }
@@ -82,6 +79,6 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
     if (direction == 1) {
         return;
     }
-    func_804070C4(NODE_HEADER(screen));
+    card_dev_release_load_screen_parts(NODE_HEADER(screen));
     create_card_dev_slot_screen_effect(screen->request, screen->mode);
 }

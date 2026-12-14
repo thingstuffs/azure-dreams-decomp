@@ -6,8 +6,8 @@
 #include "town/map.h"
 
 
-/* Selects a global array based on the object check and returns get_item_name_text's result. */
-int get_item_name_with_fallback_pair(struct DungeonItemEntry *object)
+/* Choose the fallback pair and submit the item name. */
+void get_item_name_with_fallback_pair(struct DungeonItemEntry *object)
 {
     int check_result = check_required_building_slots();
     char **selected_array;
@@ -18,5 +18,5 @@ int get_item_name_with_fallback_pair(struct DungeonItemEntry *object)
         selected_array = item_text_default_fallback_pair;
     }
 
-    return get_item_name_text(object, selected_array);
+    get_item_name_text(object, selected_array);
 }

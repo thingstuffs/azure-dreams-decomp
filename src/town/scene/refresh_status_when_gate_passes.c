@@ -3,8 +3,6 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 
-extern void func_807002D4(s32 index);
-
 /* When gate 2 and the counter both pass, refresh the status byte and return the stage handler's result. */
 s32 refresh_status_when_gate_passes(s32 entry)
 {

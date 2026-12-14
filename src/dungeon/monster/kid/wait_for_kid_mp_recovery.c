@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -19,8 +20,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern void func_80174218(void *, void *, void *, void *);
-
 extern u8 kid_action_resume_address[];
 
 
@@ -28,7 +27,7 @@ extern u8 kid_action_resume_address[];
 
 /* Advances entity animation states and handles pending actions. */
 void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    void *saved_context;
+    ObjectPosition *saved_context;
     register DungeonGlobalStatus *dungeon_state;
     ActorRecord *saved_entity;
     u8 state;

@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/object_node.h"
@@ -22,9 +23,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "dungeon/monster/kid_frames.h"
 #include "dungeon/actor/state.h"
-
-extern void func_80174218(void *, void *, void *, void *);
-
 
 /* Updates an actor's action state and animation before restoring its default callback. */
 void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

@@ -1,3 +1,5 @@
+#include "dungeon/monster/kewne.h"
+#include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -25,8 +27,6 @@
 #include "dungeon/actor/callback.h"
 void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_context, SpriteFrameState *position, ActorRecord *actor);
 s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
-extern void func_80173900(void *, void *, void *, void *);
-extern void begin_tyrant_defeat(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 extern s32 tyrant_action_resume_address;
 extern u8 tyrant_direction_frames[];

@@ -1,5 +1,7 @@
 #ifndef TOWN_SCENE_EVENT_START_DISPATCH_EVENT_G01230_H
 #define TOWN_SCENE_EVENT_START_DISPATCH_EVENT_G01230_H
+
+#include "town/player/state.h"
 /* Start dispatch event. Shared declarations. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804688AC. */
 
@@ -10,9 +12,6 @@
 #include "m2c_compat.h"
 #include "script_symbols.h"
 
-
-
-extern s32 func_8001E670(s32 id);
 extern void func_8001E578(s32 id);
 extern void func_8001E5F0(s32 id);
 #include "town/scene.h"

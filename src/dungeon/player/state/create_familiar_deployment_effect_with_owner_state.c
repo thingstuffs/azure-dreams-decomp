@@ -13,7 +13,6 @@
 #include "engine/node.h"
 
 #include "engine/node/allocation.h"                  /* extern */
-extern void dungeon_familiar_deploy_update_address(void *object_data, void *unused, void *state_data);
 
 /* Creates a sprite effect at the supplied position and links it to its owner. */
 void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner) {

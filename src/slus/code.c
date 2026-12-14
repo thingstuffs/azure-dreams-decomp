@@ -1,3 +1,6 @@
+#include "engine/graphics/sprite_packet.h"
+#include "engine/audio/sequence_control.h"
+#include "engine/effect/cd_sequence.h"
 #include "engine/graphics/sprite_animation.h"
 #include "engine/graphics/sprite_list.h"
 #include "sdk/libetc.h"
@@ -247,8 +250,6 @@ int read_stream_cue_start_offset(void)
     return ticks + status[1];
 }
 
-void draw_lit_mesh(void *body, struct ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-
 /* Draw each linked mesh from its node position and signed depth bias. */
 int draw_linked_lit_meshes(void *object, ObjectPosition *position, SpriteFrameState *record)
 {
@@ -276,8 +277,6 @@ short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition
 {
     return (short)draw_linked_sprites(payload, coords, record);
 }
-
-extern void upload_entry_textures(void *entry_state);
 
 /* Run both update steps on an entity. */
 void advance_sprite_animation_and_textures(void *entity)
@@ -311,7 +310,7 @@ int get_image_palette_address(int value)
 }
 
 /* Compute a block index from a raw address using signed division by 0xD000. */
-s32 get_resource_block_index_from_address(void *address)
+s32 get_resource_block_index_from_address(struct SpriteBundle *address)
 {
     return ((s32)address - (s32)sprite_resource_slot_buffers) / 0xD000;
 }
@@ -420,8 +419,8 @@ int record_has_type_twenty(DungeonItemEntry *record)
 }
 
 /* Process an object using the fixed global table. */
-int get_item_name(struct DungeonItemEntry *object) {
-    return get_item_name_text(object, item_name_text_table);
+void get_item_name(struct DungeonItemEntry *object) {
+    get_item_name_text(object, item_name_text_table);
 }
 
 struct DungeonItemEntry;
@@ -730,8 +729,6 @@ void *create_resource_transition_task(struct ObjectNodeHeader *owner)
     return scene_create_resource_transition(owner, 2);
 }
 
-extern struct Prim12 *init_tpage_prims(struct Prim12 *prim);
-
 /* Initialize four embedded records and then the containing object. */
 void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *object)
 {
@@ -744,7 +741,7 @@ void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *object)
 
 
 /* Link entries using the fixed index table and limit seven; returns the chain. */
-void *link_menu_backdrop_display_nodes(void *entries)
+void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries)
 {
     return build_reverse_indexed_chain(entries, menu_backdrop_link_indices, 7);
 }
@@ -808,14 +805,14 @@ struct VtableObj {
 };
 
 /* Node update callback: invoke the body's leading function pointer with the body, position and sprite. */
-void invoke_leading_object_callback(struct VtableObj *object, void *position, void *sprite)
+void invoke_leading_object_callback(struct VtableObj *object, struct ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     object->func(object, position, sprite);
 }
 
 
 /* Link entries using the fixed index table and limit 0x11. */
-void *link_selection_menu_entries(void *entries)
+void *link_selection_menu_entries(struct MenuSelectionWidgets *entries)
 {
     return build_reverse_indexed_chain(entries, selection_menu_link_indices, 0x11);
 }
@@ -880,19 +877,13 @@ void mark_color_fade_effect_complete(CdCueEffectNode *object)
     }
 }
 
-typedef void (*StateFunc)(void *);
+/* Trigger the cue sequence only while its callback owns this node. */
+void mark_timed_animation_sequence_complete(ObjectNodeHeader *node)
+{
+    if (node->update_callback == play_timed_animation_sequence) {
+        CdCueSequenceBody *sequence = NODE_BODY(node);
 
-typedef struct {
-    u8 pad_00[0x10];
-    StateFunc unk10;
-    u8 pad_14[0x2A - 0x14];
-    u16 unk2A;
-} Entity1;
-
-/* Mark the entity when its callback is play_timed_animation_sequence. */
-void mark_timed_animation_sequence_complete(Entity1 *entity) {
-    if (entity->unk10 == play_timed_animation_sequence) {
-        entity->unk2A = 1;
+        sequence->trigger = 1;
     }
 }
 
@@ -946,8 +937,6 @@ void func_800555FC(void) {
 void func_80055604(void) {
 }
 
-extern void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
-
 /* Stops the voices selected by the incoming packed key and channel. */
 void stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 {
@@ -997,7 +986,6 @@ void noop_midi_channel_pressure(s32 unused_arg0, s32 unused_arg1) {
 }
 
 extern int audio_sequence_active[4];
-extern s32 audio_tick_sequence_tracks(void);
 
 /* Invoke audio_tick_sequence_tracks when the global flag is set. */
 void tick_enabled_sequence_tracks(void) {
@@ -1053,8 +1041,6 @@ void set_audio_timer_state(int value) {
     audio_slot_service_word[0] = value;
 }
 
-extern void sound_run_guarded_sequence_update(void);
-
 /* Invoke sound_run_guarded_sequence_update when the global value is nonzero. */
 void run_enabled_sound_sequence_update(void)
 {
@@ -1072,8 +1058,6 @@ void audio_disable_mono_mix(void) {
 /* Return without performing any work. */
 void noop_audio_init_hook(void *unused_data, s32 unused_arg1, s32 unused_arg2) {
 }
-
-extern void audio_reset_all_voices(void);
 
 /* Run the three initialization routines in order. */
 void shut_down_spu_audio(void)
@@ -1101,7 +1085,6 @@ void enable_spu_reverb(void) {
     SpuSetReverb(1);
 }
 
-extern int SpuSetReverbModeParam(void *arg);
 
 struct Msg8005B3D8 {
     int type;   /* 0x00 */
@@ -1173,8 +1156,6 @@ void func_8005C9A0(void) {
 void set_spu_master_volume_pair(s16 first, s16 second) {
     sound_set_spu_master_volume(first, second);
 }
-
-extern void audio_reset_and_release_sequence_banks(void);
 
 /* Invokes audio_reset_and_release_sequence_banks with no arguments. */
 void reset_and_release_audio_sequence_banks(void)

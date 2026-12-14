@@ -10,8 +10,8 @@
 
 
    /* Select a state value and update the record according to its mode flag. */
-void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, void *default_value,
-    void *alternate_value, struct CollisionBounds *bounds) {
+void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, s32 *default_value,
+    s32 *alternate_value, struct CollisionBounds *bounds) {
     u8 mode = record->state_index;
 
     if (mode != 0) {

@@ -13,7 +13,7 @@ struct TownVec;
 s32 dispatch_first_failed_entry(void);
 
 /* select_data_by_cell_code.c */
-s32 select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d);
+void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d);
 
 /* process_town_records.c */
 void process_town_records(u32 records_address, s32 record_count);
@@ -395,5 +395,34 @@ void run_record_countdown_follow_up(void *, s32, s32);
 void func_80000C8C(void);
 s32 apply_stored_value_17974(void);
 s32 select_table_entry_zero(void);
+
+typedef struct Struct8032FBA4Entry {
+    u32 flags;
+    u8 pad[24];
+} Struct8032FBA4Entry;
+
+void mark_indexed_records_8000(Struct8032FBA4Entry *entries, u8 *entry_indices);
+
+void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 data_kind);
+
+struct TownSpawnEntry;
+
+/* blit_default_rectangle at 0x8001DDA0. */
+void blit_nonzero_rectangle_from_table_b(void);
+
+/* Linked copy of process_checked_entry. */
+s32 func_80017D48(struct TownObjectSet *, s32);
+
+/* Linked copy of prepare_stored_value_pair. */
+struct TownSpawnEntry *func_8001A7E8(void);
+
+/* Linked copy of prepare_selected_entry_buffer. */
+struct TownSpawnEntry *func_8001A6D0(s32);
+
+/* Linked copy of invoke_enabled_entry_callback. */
+void func_8001DCD4(s32);
+
+/* Linked copy of run_preliminary_callback_count_ten. */
+s32 func_8001822C(struct TownObjectSet *, s32);
 
 #endif

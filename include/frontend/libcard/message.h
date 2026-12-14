@@ -34,7 +34,7 @@ struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *p
 void card_boot_layout_empty_slot_window(struct CardSlotWindow *object);
 
 /* card_boot_link_message_display_entries.c */
-struct S_800491F4 *card_boot_link_message_display_entries(struct S_800491F4 **input);
+struct S_800491F4 *card_boot_link_message_display_entries(CardChoiceDisplayNode **input);
 
 /* card_boot_link_slot_window_entries.c */
 struct S_800491F4 *card_boot_link_slot_window_entries(CardChoiceDisplayNode **value);
@@ -119,7 +119,7 @@ typedef struct CardFileListPanel {
     /* 0xB04 */ MenuDisplayBlock heading_block;
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
-    /* 0xB2C */ MenuDisplayNode list_heading;
+    /* 0xB2C */ CardChoiceDisplayNode list_heading;
     /* 0xB3C */ CardFileListEntry *pointers[21];
     /* 0xB90 */ CardFileListEntry nodes[21];
     /* 0xCE0 */ MenuDisplayBlock blocks[21];
@@ -132,7 +132,7 @@ void init_card_choice_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *
 void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
 void init_card_continue_nodes(struct CardCommandPanelBody *owner, s32 count);
 void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
-void init_card_continue_templates(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void init_card_continue_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 extern RECT card_boot_save_icon_frame_rect;
 extern CardMessageDialogBody D_80028808;
@@ -140,5 +140,8 @@ extern CardMessageDialogBody D_80028808;
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
 void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value);
+
+/* Linked copy of init_card_continue_templates. */
+void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 #endif

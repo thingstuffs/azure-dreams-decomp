@@ -20,7 +20,7 @@ extern s32 D_800814A0;
 
 extern void mark_staged_motion_effect_complete(struct CdCueEffectNode *);
 extern void mark_sine_motion_effect_complete(struct ObjectNodeHeader *node);
-extern void mark_timed_animation_sequence_complete(void *);
+extern void mark_timed_animation_sequence_complete(struct ObjectNodeHeader *node);
 extern void mark_fade_in_out_effect_complete(struct CdCueEffectNode *);
 extern void mark_color_fade_effect_complete(struct CdCueEffectNode *);
 

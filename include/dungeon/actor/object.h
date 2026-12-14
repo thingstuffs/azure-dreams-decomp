@@ -5,10 +5,10 @@ struct SpriteFrameState;
 /* Function contracts owned by src/dungeon/actor/object/ (decision 74; maintained by tools/headers). */
 #include "common.h"
 s32 count_occupied_entity_slots(void *entity);
-s32 has_anchor_linked_object_flag(void *object);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct ActorRecord;
+s32 has_anchor_linked_object_flag(struct ActorRecord *object);
 struct Func8180F0F4_Obj;
 s32 find_actor_ring_slot_by_value(struct ActorRecord *target_actor);
 void *select_object_by_flags_and_keys(struct Func8180F0F4_Obj *first, struct Func8180F0F4_Obj *second, s16 *out_mask);
@@ -35,5 +35,14 @@ extern s32 D_80026E3C;
 extern s32 D_80027164;
 
 void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source);
+
+struct ObjectPosition;
+
+/* Linked copy of advance_object_countdown_and_invoke_handlers. */
+void func_800CB570(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* Linked copies of advance_object_countdown_and_invoke_handlers. */
+void func_800C68E0(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

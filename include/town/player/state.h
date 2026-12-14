@@ -113,4 +113,11 @@ extern s16 D_800D0454[];
 extern s32 town_item_menu_bag_full_message;
 
 void update_state_limits(ObjectPosition *position);
+
+/* get_script_flag_mask at 0x8001E670. */
+s32 func_8001E670(s32 flag_index);
+
+/* Linked copy of set_script_flag_bit. */
+void func_8001849C(s32);
+
 #endif

@@ -1,3 +1,4 @@
+#include "dungeon/actor/motion.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "dungeon/actor.h"
@@ -6,11 +7,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/beldo_large_frames.h"
-
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
-
 
 /*
  * Selects idle frames for Beldo's four forms, updates parent-relative movement, and handles the

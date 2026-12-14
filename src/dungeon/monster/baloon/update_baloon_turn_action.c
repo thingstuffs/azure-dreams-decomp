@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "dungeon/monster/baloon_frames.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -23,10 +24,6 @@
 #include "dungeon/player/object.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-
-extern void func_8017531C(void *, void *, void *, void *);
-
-
 
 /* Update actor movement, animation, and action handling for the dungeon turn. */
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

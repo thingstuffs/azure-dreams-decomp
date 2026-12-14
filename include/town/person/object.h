@@ -244,4 +244,19 @@ extern TownIndexedHandler D_800D561C[];
 
 void create_object_given_position_preset(void *position);
 
+/* Linked copy of initialize_orbiting_object. */
+void func_800CDE4C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* Linked copies of start_random_wait_select_setup. */
+void func_800CDF94(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_800CDE9C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* Linked copies of start_person_jump. */
+void func_800CE9EC(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_800CEB00(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* Linked copies of set_person_descriptor_tables. */
+void assign_object_data_pointers(struct TownObjectRecord *);
+void func_800CB73C(struct TownObjectRecord *);
+
 #endif

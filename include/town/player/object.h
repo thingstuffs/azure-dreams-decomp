@@ -106,5 +106,9 @@ void damp_velocity_toward_input_limits(ObjectPosition *object);
 
 extern s32 *town_player_handler_entries[];
 
+struct ObjectPosition;
+
+/* tick_countdown_and_initialize_object at 0x8009803C. */
+void tick_countdown_and_initialize_record(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

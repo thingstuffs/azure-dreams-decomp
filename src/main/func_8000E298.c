@@ -2,14 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-
-
-
-
-
-extern s32 func_80069C18(s32 slot_selector);
-extern s32 func_80069C38(s32 slot_selector);
-
 /* Updates the operation state and returns its status, clearing the selected slot in state 3. */
 s32 card_poll_selected_operation_state(void)
 {

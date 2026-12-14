@@ -1,3 +1,4 @@
+#include "dungeon/monster/grineut/path_motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -28,8 +29,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void func_80174924(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
-
 
 /*
  * Installs the supplied sprite direction map and selects its eight-way entry using creature facing

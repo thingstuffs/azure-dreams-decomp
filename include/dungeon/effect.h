@@ -174,4 +174,16 @@ void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *pos
 
 void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render);
 
+s32 choose_random_sign(void);
+
+struct TravelingSpellBody;
+struct SpriteFrameState;
+void update_pulsing_bolt_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+/* advance_actor_removal_callback at 0x800B318C. */
+void update_actor_transform_from_parent_callback(void *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Linked copy of process_linked_states_mode_zero. */
+s32 D_80166D14(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
 #endif

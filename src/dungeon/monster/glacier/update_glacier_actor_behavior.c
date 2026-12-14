@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"
@@ -26,9 +27,6 @@
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/glacier/direction_frames.h"
-
-extern void initialize_depth_sprite_object(ObjectNodeHeader *, void *, ObjectPosition *);
-extern void func_8017412C(void *, void *, void *, void *);
 
 #include "dungeon/monster/glacier.h"
 

@@ -1,3 +1,4 @@
+#include "frontend/libcard.h"
 #include "frontend/card/command_panel.h"
 #include "common.h"
 #include "shared/widget_views.h"
@@ -11,14 +12,6 @@
 
 
    /* ((S_8001C8C8_3 *)(((S_8001C8C8_1 *)arg0)->unk_1B8))->unk_04 in card_dev_init_row_panel */
-
-
-
-
-
-void initialize_values(CardDevCommandPanel *panel, s32 unused_row_y, s32 unused_lower_y, s32 unused_row);       /* extern */
-u8 *func_80403868(u8 *packets, s32 width, s32 height);
-
 
 /* Initialize the panel and position four rows of display elements. */
 void card_dev_init_row_panel(CardDevCommandPanel *panel) {

@@ -8,8 +8,6 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 
-extern void forward_target_value_initcardmessageobject(void *left, void *right);
-
 /* Updates the object's state and callback and performs a one-time transition. */
 void card_boot_update_object_state_and_callback(CardChooserBody *object)
 {

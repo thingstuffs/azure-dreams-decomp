@@ -7,8 +7,6 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/save_operation.h"
 
-extern void dispatch_operation_mode_context(void *, void *);
-
 /* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
 void select_card_slot_message(CardSaveOperationBody *task)
 {

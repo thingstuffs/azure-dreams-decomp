@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -18,7 +19,6 @@
 
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void update_killer_parent_motion(void *, void *, void *, void *);
 
 extern u8 killer_action_resume_address;
 #include "dungeon/monster/killer.h"

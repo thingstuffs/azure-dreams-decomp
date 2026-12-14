@@ -1,12 +1,9 @@
+#include "ovmovie.h"
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
-
-
-
-extern void play_selected_movie_and_restore_display(void);
 
 /* Refreshes dispatch state and resets it unless the resulting entry has type 4. */
 void play_scene_movie(void) {

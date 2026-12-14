@@ -24,8 +24,6 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
-extern void func_80151078(void *, void *, void *, void *);
-
 
 /* Update actor animation and dispatch dungeon actions based on status and position. */
 void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosition *actor_aux, SpriteFrameState *sprite, ActorRecord *entity) {

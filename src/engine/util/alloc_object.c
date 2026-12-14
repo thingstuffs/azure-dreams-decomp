@@ -1,3 +1,4 @@
+#include "slus.h"
 #include "common.h"
 #include "engine/audio/sequence.h"
 #include "engine/util.h"
@@ -5,8 +6,6 @@
 
 #include "engine/resource.h"
 #include "shared/sprite_part_command.h"
-
-extern int count_tagged_records(SpritePartTexture *commands);
 
 /* Allocate a 0x100-byte object holding a label's glyph display commands (the list an item menu part draws),
  * freeing it if the text yields none. */

@@ -7,4 +7,6 @@ typedef struct CameraPositionWork {
     struct ObjectPosition *position_source;
 } CameraPositionWork;
 
+void copy_camera_position_from_object(void *slot_work);
+
 #endif

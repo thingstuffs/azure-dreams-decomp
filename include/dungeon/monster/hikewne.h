@@ -49,4 +49,20 @@ extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
 void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);
 void update_directional_sprite_state_and_signals(ActorRecord *controller, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* Linked copies of choose_hikewne_move. */
+void func_80171854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void func_8015F854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Linked copies of update_hikewne_actor_behavior. */
+void D_8016B4D4(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void hikewne_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Linked copies of relink_hikewne_path. */
+s32 func_8016066C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+s32 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
+
 #endif

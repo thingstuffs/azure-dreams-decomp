@@ -14,8 +14,6 @@
 
 #include "dungeon/player/object/action_state.h"
 
-extern void update_actor_transform_from_parent_callback(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-
 /* Dispatch an target action and update the actor and destination state. */
 void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target)
 {

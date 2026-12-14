@@ -16,7 +16,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-extern void hikewne_action_resume_address(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/item.h"
 #include "engine/texture.h"

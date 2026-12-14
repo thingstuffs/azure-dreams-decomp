@@ -56,7 +56,7 @@ void *allocate_item_without_data_override(void *owner, s32 context, s32 mode, vo
 struct ItemViewDescriptor;
 void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, struct ItemViewDescriptor *descriptor, s32 setup_arg);
 s32 check_action_boundary_and_set_flag(void);
-void *create_item_view(s32 context, s32 related_context, s32 mode, void *descriptor, s32 item_data);
+void *create_item_view(s32 context, s32 related_context, s32 mode, struct ItemViewDescriptor *descriptor, s32 item_data);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
 s16 has_recorded_value_pair(s32 highByte, s32 lowByte);
 s32 release_entity_slot_and_update_flags(struct DungeonItemEntry *handle, s32 extra_cleanup);

@@ -9,9 +9,7 @@
 
 
 /* Return whether an enabled object has either linked object flagged with bit 0x10000. */
-s32 has_anchor_linked_object_flag(void *object_data) {
-    ActorRecord *object = object_data;
-
+s32 has_anchor_linked_object_flag(ActorRecord *object) {
     s32 slot_index;
     ActorRecord *linked_object;
     void *slot_base;

@@ -25,6 +25,9 @@ struct FrameNode;
 struct FrameState;
 struct Struct_C_next;
 struct VtableObj;
+struct SpriteBundle;
+struct AnimatedPanelLink;
+struct MenuSelectionWidgets;
 
 /* code.c */
 void initialize_memory_card_services(s32 enable_pad);
@@ -48,7 +51,7 @@ short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
 int get_image_palette_address(int value);
-s32 get_resource_block_index_from_address(void *address);
+s32 get_resource_block_index_from_address(struct SpriteBundle *address);
 void load_default_object_palette(short index);
 int load_wand_palette(short index);
 void load_equipment_change_palette(short index);
@@ -61,7 +64,7 @@ s32 count_nonzero_word_prefix(s32 *entries, s32 limit);
 void append_linked_chain(struct Struct_C_next *tail, struct Struct_C_next *node);
 int is_type_twenty(int type);
 s32 get_enabled_record_flag_priority(struct ActorRecord *record);
-int get_item_name(struct DungeonItemEntry *object);
+void get_item_name(struct DungeonItemEntry *object);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);
 int get_low_flag_priority(int flags);
 int set_flag_and_return_success(int *flag);
@@ -100,15 +103,15 @@ void clear_card_server_initialized_flag(void);
 #include "slus/resource_transition_task.h"
 struct SevenEntryMenuBackdropBody;
 void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *object);
-void *link_menu_backdrop_display_nodes(void *entries);
+void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
 void initialize_menu_record_value(struct AnimatedSelectionMenuBody *menu);
 int read_selected_menu_entry_word(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
 void handle_selection_menu_object_input(struct MenuSelectionBody *object);
-void invoke_leading_object_callback(struct VtableObj *object, void *position, void *sprite);
-void *link_selection_menu_entries(void *entries);
+void invoke_leading_object_callback(struct VtableObj *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void *link_selection_menu_entries(struct MenuSelectionWidgets *entries);
 void submit_enabled_saved_display_value(void);
 void run_town_movie_callbacks(void);
 void run_town_transition_callbacks(void);
@@ -248,7 +251,7 @@ void request_scene_state_with_parameters(u16 notify_value, s16 state_10, s16 sta
 void remove_runtime_callback(void (*value)(void));
 
 /* w_80049E88.c */
-s32 select_mapped_object_status_code(void *object);
+s32 select_mapped_object_status_code(struct ActorRecord *object);
 
 /* w_8004DCA8.c */
 void register_message_command_object(const void *object);
@@ -309,5 +312,10 @@ extern s32 runtime_directory_entry_count;
 extern int sound_payload_buffer;
 
 int main(void);
+
+int count_tagged_records(struct SpritePartTexture *commands);
+
+struct Source_827C;
+struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *source, short entry_id);
 
 #endif

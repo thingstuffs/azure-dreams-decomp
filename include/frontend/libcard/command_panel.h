@@ -33,4 +33,10 @@ typedef struct CardCommandPanelBody {
     CardChoiceDisplayNode nodes[CARD_COMMAND_ENTRIES];
     MenuDisplayBlock blocks[CARD_COMMAND_ENTRIES];
 } CardCommandPanelBody;
+
+/* Linked copies of card_boot_destroy_command_panel. */
+void func_80024EEC(struct ObjectNodeHeader *);
+void func_80024184(struct ObjectNodeHeader *);
+void func_80027458(struct ObjectNodeHeader *);
+
 #endif

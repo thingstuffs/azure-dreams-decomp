@@ -1,3 +1,4 @@
+#include "dungeon/monster/naplass/allocate_kind_object.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -21,10 +22,6 @@ typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActorActionView ActorActionView;
 typedef struct ActorSpriteView ActorSpriteView;
 
-
-
-void func_8015EA3C(void *entity, R03_80170A28_S_80170A28_2 *motion, void *part);
-void func_8015EE68(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
 extern M2C_UNK dreamin_slot_d_direction_frames;
 
 /* Allocates an entity and initializes its type, placement, flags, and callbacks. */

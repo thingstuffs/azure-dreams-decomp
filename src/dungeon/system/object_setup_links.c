@@ -5,7 +5,6 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 #include "m2c_compat.h"
 /* extern */
-void set_attached_object_position(MenuTableSetup *setup, s32 alternate_position);
 /* extern */
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag);
 

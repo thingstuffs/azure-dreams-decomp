@@ -95,4 +95,7 @@ extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);
 
+/* Linked copy of show_entity_message. */
+void func_801763CC(s32, struct ActorRecord *);
+
 #endif

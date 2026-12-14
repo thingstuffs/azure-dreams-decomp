@@ -12,8 +12,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
 
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
 extern M2C_UNK beldo_initial_direction_frames;
 
 

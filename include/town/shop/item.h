@@ -142,4 +142,8 @@ extern const RECT D_800D15B8;
 
 extern const RECT item_menu_gradient_panel_rectangle;
 
+/* Linked copies of clear_item_menu_entry_groups. */
+void func_800B39E4(struct ItemMenuPart **);
+void func_800B5020(struct ItemMenuPart **);
+
 #endif

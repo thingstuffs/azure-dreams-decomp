@@ -65,4 +65,8 @@ extern s32 scene_saved_choice_index;
 extern s16 scene_request_flag_id;
 
 extern s32 D_80019A70[];
+
+/* Linked copy of copy_indexed_entry_to_state. */
+struct TownSceneCopiedState *func_80017F5C(s32);
+
 #endif

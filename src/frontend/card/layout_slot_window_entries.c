@@ -1,9 +1,8 @@
+#include "frontend/libcard.h"
 #include "common.h"
 #include "frontend/card/slot_marker.h"
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
-
-u8 *func_80403F1C(u8 *packets, s32 width, s32 height);       /* extern */
 
 /* Absolute anchor for a table of 128-byte records; the two fields accessed here
  * are 8 bytes apart and sit just BEFORE this anchor address (negative offsets). */

@@ -1,3 +1,4 @@
+#include "town/devkit/state.h"
 #include "town/scene/data_access.h"
 #include "common.h"
 #include "town/scene.h"
@@ -5,8 +6,6 @@
 
 extern s32 scene_captured_value[];
 extern OvWork overlay_work_state;
-
-extern s32 set_flag_entry_has_bit(s32 index, s32 mode);
 
 /* Return the selected table value plus the global offset after mode-three calls. */
 s32 get_mode_three_adjusted_value(void) {

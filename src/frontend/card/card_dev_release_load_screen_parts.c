@@ -7,14 +7,14 @@
  * Devkit-server load-screen build of release_card_screen_parts: mark the screen's object dirty, release its
  * window and slot parts and the five slot windows, then raise the 0x8000 flag on the screen and on the card UI.
  */
-void card_dev_release_load_screen_parts(CardDevLoadNode *screen)
+void card_dev_release_load_screen_parts(ObjectNodeHeader *screen)
 {
     CardDevLoadSlotScreen *body;
     s32 i;
     u16 flags;
     s32 dirty;
 
-    body = &screen->body;
+    body = NODE_BODY(screen);
     if (screen != 0) {
         card_dev_flag_object_dirty(body->background);
         card_dev_refresh_info_object(body->information);
@@ -22,11 +22,11 @@ void card_dev_release_load_screen_parts(CardDevLoadNode *screen)
         for (i = 0; i < 5; i++) {
             card_dev_refresh_slot_window(body->windows[i]);
         }
-        flags = screen->node.flags;
+        flags = screen->flags;
         dirty = card_ui_dirty_flags;
         flags |= 0x8000;
         dirty |= 0x8000;
-        screen->node.flags = flags;
+        screen->flags = flags;
         card_ui_dirty_flags = dirty;
     }
 }

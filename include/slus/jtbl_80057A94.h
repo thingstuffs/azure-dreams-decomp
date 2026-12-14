@@ -4,6 +4,7 @@
 /* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "engine/audio/sequence.h"
+#include "engine/audio/spu.h"
 #include "engine/audio/ram_block.h"
 
 
@@ -24,7 +25,6 @@ typedef struct {
     s32 f14;
 } S_80057A94_msg;
 
-extern s32 SpuSetReverbModeParam(void *settings);
 
 /* Apply a command value to a cell field or dispatch a control message. */
 

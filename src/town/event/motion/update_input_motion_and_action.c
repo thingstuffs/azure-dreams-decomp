@@ -1,3 +1,4 @@
+#include "town.h"
 #include "shared/position_query.h"
 struct TownPlayerRecord;
 #include "town/event/mesh_motion.h"
@@ -16,9 +17,6 @@ struct TownPlayerRecord;
 #include "town/player/ground_input_fallback_g00532.h"
 struct TownObj;
 struct TownVec;
-
-extern void initialize_record_with_pointer_and_code(void *controller, void *object, struct SpriteFrameState *sprite);
-
 
 /* Updates input-driven motion and handles object action transitions. */
 void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *object, struct SpriteFrameState *sprite) {

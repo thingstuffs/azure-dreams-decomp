@@ -1,11 +1,14 @@
 #ifndef FRONTEND_LIBCARD_H
 #define FRONTEND_LIBCARD_H
+
+#include "frontend/libcard_callbacks_api.h"
 #include "frontend/libcard/slot_list.h"
 struct CardSaveImage;
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/message_dialog.h"
 struct ObjectNodeHeader;
 struct CardFileListPanel;
+struct CardFileListEntry;
 #include "frontend/libcard/save_heading.h"
 /* Prototypes of the functions defined in src/frontend/libcard/ (one true prototype each; maintained by tools/headers). */
 
@@ -75,7 +78,6 @@ struct CardMessageDialogBody;
 struct SpritePartTexture;
 struct CardChoiceOwner;
 struct S_800491F4;
-struct CardDisplayNode;
 
 /* advance_card_boot_stream_pair.c */
 void advance_card_boot_stream_pair(struct CardChoiceOwner *state);
@@ -221,9 +223,6 @@ void card_boot_refresh_five_slot_selection(CardSlotMenuState *state);
 /* card_boot_refresh_paired_choice_labels.c */
 void card_boot_refresh_paired_choice_labels(struct CardChoiceOwner *state);
 
-/* card_boot_render_panel_hierarchy.c */
-s16 card_boot_render_panel_hierarchy(void *body, s32 unused_arg, struct CardDisplayNode *node);
-
 /* card_boot_reset_command_panel_highlight.c */
 void card_boot_reset_command_panel_highlight(CardCommandPanelBody *panel);
 
@@ -242,7 +241,7 @@ void card_boot_return_from_save_menu(CardSaveMenuBody *menu);
 void card_boot_return_from_slot_menu(CardSlotMenuState *object_data);
 
 /* card_boot_save_selected_slot.c */
-void *card_boot_save_selected_slot(CardSaveMenuBody *menu);
+void card_boot_save_selected_slot(CardSaveMenuBody *menu);
 
 /* card_boot_select_copy_source_slot.c */
 void card_boot_select_copy_source_slot(struct CardSlotMenuState *menu);
@@ -424,8 +423,7 @@ void card_boot_format_empty_slot_guidance(struct CardFileListPanel *context);
 void card_boot_format_default_empty_slot_guidance(struct CardFileListPanel *context);
 
 /* link_file_list_node_pointers.c */
-void func_80024C48(struct S_800491F4 **target);
-void link_file_list_node_pointers(struct S_800491F4 **target);
+struct S_800491F4 *link_file_list_node_pointers(struct CardFileListEntry **target);
 
 /* create_next_card_slot_window.c */
 void create_next_card_slot_window(CardSlotMenuState *state_arg);
@@ -459,7 +457,12 @@ extern CardChooser card_boot_chooser_node;
 void func_800264D8(void *context);
 
 void func_800263C0(CardSaveMenuBody *menu);
-void func_80024BB4(MenuDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void func_80024BB4(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void set_save_heading_owner(ObjectNodeHeader **dest, ObjectNodeHeader *owner);
+
+/* Linked copies of card_boot_set_centered_rectangle. */
+u8 *func_80403868(u8 *, s32, s32);
+u8 *func_80403F1C(u8 *, s32, s32);
+u8 *func_80027080(u8 *, s32, s32);
 
 #endif

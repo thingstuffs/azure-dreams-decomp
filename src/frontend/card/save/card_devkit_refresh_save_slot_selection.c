@@ -3,8 +3,6 @@
 #include "frontend/card/save.h"
 #include "frontend/card/save_operation.h"
 
-extern void save_object_value_and_set_control_fields(struct ObjectNodeHeader *object, s32 new_value);
-
 /* Updates the five save-slot selection markers and the object displaying the selected index. */
 void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
     s32 sentinel;

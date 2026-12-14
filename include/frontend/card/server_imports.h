@@ -122,7 +122,7 @@ s32 EnableEvent_8007C9D8(s32 event);
 void EnterCriticalSection_8007CA38(void);
 void ExitCriticalSection_8007CA48(void);
 /* Devkit file stubs, at a common +0x129B4 offset from the resident SDK stubs. */
-s32 open_8007CA58(s32 path_address, s32 flags);
+s32 open_8007CA58(const void *path, s32 flags);
 s32 lseek_8007CA68(s32 file, s32 offset, s32 origin);
 s32 read_8007CA78(s32 file, void *buffer, s32 size);
 s32 write_8007CA88(s32 file, void *buffer, s32 size);
@@ -140,7 +140,7 @@ void _card_wait_80408654(s32);
 s32 _card_info_80408664(s32);
 s32 _card_load_80408674(s32);
 s32 _card_write_804086BC(s32, s32, s32);
-void _new_card_804086CC(s32);
+void _new_card_804086CC(void);
 void _ExitCard_804087C8(void);
 void install_card_bios_patch_804088A0(void);
 void swap_card_bios_patch_80408958(void);

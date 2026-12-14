@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -24,12 +25,9 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern void func_80173F28(void *, void *, void *, void *);
-
-
 /* Advance the actor action through animation setup, status handling, and completion. */
 void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
-    void *context = in_context;
+    ObjectPosition *context = in_context;
     ActorRecord *actor = in_actor;
     s32 state;
 

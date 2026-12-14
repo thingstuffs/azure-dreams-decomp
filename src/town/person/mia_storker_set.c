@@ -1,3 +1,4 @@
+#include "engine/node.h"
 #include "script_symbols.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -15,8 +16,6 @@
 #include "town/person/object.h"
 #include "town/person/timed_actor_motion_g00677_api.h"
 #include "town/person.h"
-
-extern void register_node_if_unregistered(void *block_data, void *registration_id);
 
 extern s32 mia_storker_heading_entries[];
 /* mia_storker_set: Creates a node and initializes its header and work data. */

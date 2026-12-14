@@ -56,4 +56,7 @@ void sell_flagged_entries(u8 *base_value);
 
 extern u8 D_80023FA8[];
 
+/* Linked copy of create_paletted_position_object. */
+void func_80023E6C(s32, s32, struct KeimaState *, s32);
+
 #endif

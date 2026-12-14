@@ -38,4 +38,14 @@ extern ActorActionHandler garuda_callbacks[];
 void *spawn_garuda_slot_c(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 void *spawn_garuda_slot_d(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* Linked copy of update_garuda_actor. */
+void func_8014CA78(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* update_creature_animation_action at 0x8014D058. */
+void update_creature_animation_and_action(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

@@ -1,10 +1,8 @@
+#include "town/person/motion.h"
 #include "common.h"
 #include "town/person.h"
 #include "shared/town_object.h"
 #include "engine/window.h"
-
-
-extern void D_800C355C(TownObjectRecord *, ObjectPosition *, SpriteFrameState *, s32);
 
 /* Chooses a random movement direction and advances the entity state. */
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *movement, SpriteFrameState *context) {

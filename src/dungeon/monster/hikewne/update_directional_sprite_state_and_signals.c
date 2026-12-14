@@ -1,3 +1,4 @@
+#include "dungeon/actor/motion.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
@@ -8,8 +9,6 @@
 #include "shared/entity.h"
 #include "records/Rec_func_8017360C_arg0.h"
 #include "dungeon/monster/hikewne_frames.h"
-
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 
 #include "dungeon/monster/hikewne.h"
 

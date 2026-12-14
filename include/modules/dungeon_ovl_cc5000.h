@@ -393,7 +393,6 @@ void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, S
 s32 try_begin_block_attack_slot_d(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
 void begin_block_attack_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 s32 check_block_action_ready_slot_d(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
-void finish_block_tile_move_slot_d(ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entry, ActorRecord *actor);
 void finish_block_linked_motion_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -411,13 +410,7 @@ void finish_block_terrain_move_slot_d(ActorRecord *state,ObjectPosition *positio
 void finish_block_spinning_fall_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void spin_and_fade_gray_sprite_slot_d(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void create_gray_fading_sprite_slot_d(void *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale);
-void draw_shaded_effect_quad_slot_d(RadialBandSegment *quad, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_d(void *point, ObjectPosition *position, SpriteFrameState *color);
-void update_flashing_effect_segment_slot_d(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *effect_param);
-void create_segmented_effect_rings_slot_d(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *entity);
 void func_80162BE8(u8 *task, void *context, u8 *input);
-void update_block_replacement_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_block_floor_trap_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 #endif

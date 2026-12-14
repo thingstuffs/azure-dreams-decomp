@@ -92,10 +92,10 @@ settle:
                     - position->z.w.i) / motion->settle_frames);
         }
         if (motion->settle_frames <= 0) {
-            colors[0] = motion->arg.index;
-            colors[1] = motion->arg.group;
-            colors[2] = motion->arg.param;
-            colors[3] = motion->arg.flags;
+            colors[0] = motion->item.subtype;
+            colors[1] = motion->item.kind;
+            colors[2] = motion->item.amount;
+            colors[3] = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
                           position->velocity_z.w.i, (s32)(unsigned long)object->source, colors);
             NODE_HEADER(motion)->flags |= 0x8000;

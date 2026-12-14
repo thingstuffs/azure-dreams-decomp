@@ -6,8 +6,6 @@
 
 
 extern u16 D_80700716;
-extern void func_80700BD8(s32 code);
-extern void func_80700C28(s32 code);
 
 /* Post the entry's code when the gates allow it and return the handler's result; otherwise check slot 0 and return the id. */
 s32 post_entry_gates_allow_handler(s32 id) {

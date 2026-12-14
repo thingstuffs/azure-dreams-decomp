@@ -116,7 +116,6 @@ void func_80018F74(s32 value0, s32 value1, s32 value2, s32 value3);
 s32 func_8001979C(s32 match_byte_1, s32 match_byte_0);
 void func_800187AC(void);
 s32 func_80019814(void *object, s32 index);
-s32 func_8001A220(s32, s32, s32);
 #include "town/scene.h"
 s32 select_response_with_count_override(s32 context, s32 check_value, s32 selector);
 void *select_lookup_with_progress_threshold(s32 selector, s32 check_value, s32 lookup_value);
@@ -134,7 +133,6 @@ s32 *select_response_by_selector_and_flags(struct TownObjectSet *context, s32 ch
 s32 select_lookup_or_threshold_fallback(struct TownObjectSet *value, s32 check_value, s32 lookup_value);
 s32 select_object_response_by_status(struct TownObjectSet *object, s32 check_mode, s32 context);
 s8 *get_progress_byte_pointer(void);
-s32 lookup_entry_with_default_fallback(s32 value, s32 check_value, s32 lookup_value);
 s32 select_one_time_interaction_response(struct TownObjectSet *object, s32 check_value, s32 selection);
 s32 select_event_response_with_flag_overrides(s32 object, s32 request, s32 context);
 s32 select_mode_nine_lookup(s32 input, s32 context, s32 mode);

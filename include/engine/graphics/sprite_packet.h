@@ -14,4 +14,8 @@ typedef struct TexturedSpritePacket {
     s16 width;
     s16 height;
 } TexturedSpritePacket;
+
+struct Prim12;
+struct Prim12 *init_tpage_prims(struct Prim12 *prim);
+
 #endif

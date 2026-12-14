@@ -1,3 +1,5 @@
+#include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -28,9 +30,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
-extern void func_80174598(void *, void *, void *, void *);
-
-extern void noise_ability_resume_address(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 
 /* Update the actor's dungeon behavior, facing, and directional animation. */
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor) {

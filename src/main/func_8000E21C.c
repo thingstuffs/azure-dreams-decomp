@@ -2,11 +2,6 @@
 #include "common.h"
 #include "main.h"
 
-extern s32 func_80069C08(s32 card_channel);
-
-
-
-
 /* Processes state 2, returning 5 on reset or advancing to state 3. */
 s32 card_boot_poll_state_two_transition(void)
 {

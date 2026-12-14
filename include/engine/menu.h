@@ -138,12 +138,10 @@ s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
 
 /* reset_menu_slot_leaf_records.c */
-void reset_menu_slot_leaf_records(void *slots);
+void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets);
 
 /* reset_six_object_leaf_records_second.c */
-struct S_800506BC_Obj;
-struct S_800506BC_Ctx;
-void initialize_gauge_menu_display_rows(struct S_800506BC_Obj *obj, struct S_800506BC_Ctx *ctx, void *unused_data);
+void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
 
 /* run_state_callback_and_restore.c */
 s32 run_state_callback_and_restore(MenuSelectionBody *state);

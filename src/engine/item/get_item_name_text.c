@@ -1,3 +1,4 @@
+#include "slus.h"
 #include "common.h"
 #include "shared/item_ids.h"
 #include "engine/item.h"
@@ -7,11 +8,8 @@
 
 #include "shared/dungeon_item_entries.h"
 
-extern s32 submit_script_with_registered_context(char *);
-
-
 /* Selects item text or a fallback, adjusts its special suffix, and passes it to submit_script_with_registered_context. */
-s32 get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
+void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
     char *item_text;
     s32 item_id;
     s32 record_words;
@@ -46,5 +44,5 @@ s32 get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
             item_text = item_name_suffix_buffer;
         }
     }
-    return submit_script_with_registered_context(item_text);
+    submit_script_with_registered_context(item_text);
 }

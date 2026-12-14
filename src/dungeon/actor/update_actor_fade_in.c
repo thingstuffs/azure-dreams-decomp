@@ -1,12 +1,10 @@
+#include "engine/node.h"
 #include "common.h"
 #include "dungeon/actor/effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/actor.h"
-
-void unlink_node(void *);
-void register_node(void *, void *);
 
 /* Restores neutral color, then counts down and finalizes the effect. */
 s32 update_actor_fade_in(ActorRecord *object_arg, ObjectPosition *unused, SpriteFrameState *effect_arg) {

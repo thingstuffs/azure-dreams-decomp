@@ -1,3 +1,4 @@
+#include "dungeon/monster/kid.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -56,7 +57,6 @@ extern s16 D_80174F48[];
 void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
-extern void func_8017487C(u8 *task, void *context, SpriteFrameState *input);
 
 /* Updates the turning, color fade, effect, and model replacement sequence. */
 /* Loads Nyuel's transition effects, fades the view tint and creates a cylinder, then replaces the actor

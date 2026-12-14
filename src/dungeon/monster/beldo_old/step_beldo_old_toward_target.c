@@ -14,7 +14,6 @@
 
 extern s32 return_zero_fn(void *, void *, void *, void *);
 extern void find_active_rect_containing_point(void *, s8, void *, void *); /* Unprototyped: stale-bank call (include/dungeon/stale_bank_imports.h); its callee at this address is not shown to be this function */
-extern void initialize_indexed_object_and_lookup_value(s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 extern ActorRecord *beldo_old_target_actor;   /* the primary actor pointer in this build */
 extern u8 free_node_list_head[];
@@ -195,7 +194,7 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
                 position_arg->tile_y;
             actor_arg->movement_queue_state++;
 
-            initialize_indexed_object_and_lookup_value(
+            func_800991C0(
                 position_arg->tile_x, position_arg->tile_y,
                 (actor_arg->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 

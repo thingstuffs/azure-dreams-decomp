@@ -13,8 +13,6 @@
 struct Dst;
 struct Elem;
 
-
-void func_800248C0(void *state, s32 unused, Rec_D_80082E80 *primitive);
 #include "dungeon/effect/sprite/flash_entries.h"
 
 /* Creates a colored object, copies its transform, and applies a vertical offset. */

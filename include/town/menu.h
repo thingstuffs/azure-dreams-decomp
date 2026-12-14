@@ -88,4 +88,6 @@ void set_window_sprite_for_mode(void *owner, struct SpriteFrameState *object, s3
 /* Functions defined in this translation unit. */
 void spawn_randomized_motion_burst(ObjectPosition *input);
 
+void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);
+
 #endif

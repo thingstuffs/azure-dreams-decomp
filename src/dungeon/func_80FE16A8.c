@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -22,8 +23,6 @@
 #include "dungeon/monster/killer.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_8016DA84(void *, void *, void *, void *);
-
 
 /* Updates the entity action, facing direction, and animation from dungeon state. */
 #include "dungeon.h"

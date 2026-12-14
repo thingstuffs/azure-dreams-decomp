@@ -3,7 +3,6 @@
 #include "m2c_compat.h"
 
 struct EntityRec;
-struct EntityRec; void set_global_800_cfcea_initialize_call_callee_800954_c_4(struct EntityRec *, s32);                  /* extern */
 #include "town/player/probe_offset_data.h"
 #include "town/player/position_handlers.h"
 
@@ -30,7 +29,7 @@ void clamp_x_to_probe_bounds(ObjectPosition *position) {
         }
         lower_bound = (get_probe_max_result(position) << 0x10) - 1;
         if (lower_bound >= position->x.v) {
-            set_global_800_cfcea_initialize_call_callee_800954_c_4((struct EntityRec *)(position), lower_bound);
+            set_global_800_cfcea_initialize_call_callee_800954_c_4(position, lower_bound);
         }
     }
 }

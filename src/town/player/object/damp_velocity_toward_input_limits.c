@@ -1,3 +1,4 @@
+#include "town.h"
 #include "town/player/position_handlers.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -6,13 +7,12 @@
 #include "shared/entity.h"
 #include "town/player/object.h"
 
-extern s16 input_angle_with_offset(s32, s16);
-
 /*
  * For held input, reduces oversized X/Y components by sine/cosine steps scaled by 64 and clamps at
  * direction-dependent limits scaled by 128.
  */
 void damp_velocity_toward_input_limits(ObjectPosition *object) {
+    s32 angle;
     s16 direction;
     s32 y_direction;
     s32 component_x;
@@ -33,7 +33,8 @@ void damp_velocity_toward_input_limits(ObjectPosition *object) {
     s32 clamp_work_y;
     s32 clamp_abs_y;
 
-    direction = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    direction = angle;
     if (direction != -1) {
         component_x = rsin(direction);
         current_abs_x = object->velocity_x.v;
@@ -57,9 +58,9 @@ void damp_velocity_toward_input_limits(ObjectPosition *object) {
             if (clamp_work_x) {
                 object->velocity_x.v = limit_x;
             }
-            clamp_work_x = (u32)(u16)direction << 16;
+            clamp_work_x = (u32)(u16)angle << 16;
         } else {
-            clamp_work_x = (u32)(u16)direction << 16;
+            clamp_work_x = (u32)(u16)angle << 16;
         }
 
         y_direction = (s32)clamp_work_x >> 16;

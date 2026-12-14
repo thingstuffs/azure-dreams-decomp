@@ -24,8 +24,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_8015C574(void *, ObjectPosition *, void *, ActorRecord *);
-
 
 /* Update actor animation, behavior, and facing from its status and player position. */
 void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

@@ -1,4 +1,5 @@
 /* Resident helpers for scene callbacks, shared resource pointers, item state and sound controls. */
+#include "engine/camera/position_work.h"
 #include "shared/runtime_dispatch.h"
 #include "slus/list_cursor_e0.h"
 #include "slus.h"
@@ -68,8 +69,6 @@ void reset_scene_frame_callback_list(void) {
 }
 
 /* func_8004D0C8 */
-
-void copy_camera_position_from_object(void *slot_work);
 
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
 void bind_view_triplet_source(void *state)

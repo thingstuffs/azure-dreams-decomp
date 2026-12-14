@@ -1,3 +1,4 @@
+#include "slus.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/level.h"
@@ -13,10 +14,7 @@ struct ObjectNodeHeader;
 #include "dungeon/player/object.h"
 #include "dungeon/effect/screen.h"
 
-struct Source_827C;
-
 extern s32 load_and_publish_texture_resource_pair(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern struct Source_827C * bind_sprite_resource_slot_record(struct Source_827C *source, short entry_id);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 extern s32 loaded_entity_sprite_resource[];

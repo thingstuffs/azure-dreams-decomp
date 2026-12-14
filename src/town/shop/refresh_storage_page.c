@@ -1,3 +1,4 @@
+#include "town/shop/item.h"
 #include "town/shop.h"
 #include "shared/object_flags.h"
 #include "engine/item.h"
@@ -11,7 +12,6 @@
 #include "town/person.h"
 #include "town/shop/object.h"
 #include "town/shop/state.h"
-extern void func_800B5020(void *work);
 
 void refresh_storage_page(StorageOwner *object) {
     func_800B5020(object->parts);

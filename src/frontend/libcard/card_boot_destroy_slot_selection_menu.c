@@ -5,9 +5,6 @@
 
 extern int D_800814A0;
 
-extern void func_80024EEC(void *object);
-extern void func_80024184(void *object);
-
 /* Processes the object's linked resources and five handles, then sets its and the global 0x8000 flags. */
 void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
 {

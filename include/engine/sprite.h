@@ -31,7 +31,7 @@ void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct S
 s32 *allocate_entry_slots(s32 *entries, u32 size, s32 skip_limit);
 
 /* get_item_name_with_fallback_pair.c */
-int get_item_name_with_fallback_pair(struct DungeonItemEntry *object);
+void get_item_name_with_fallback_pair(struct DungeonItemEntry *object);
 
 /* count_nonzero_word_prefix.c */
 void *append_allocated_node_body(s32 *values, s32 lookup_key);

@@ -4,7 +4,6 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-void func_800CDE4C(void *, s32, void *);    /* extern */
 #include "records/Rec_D_800CFCB4.h"
 #include "engine/window.h"
 #include "town/person.h"

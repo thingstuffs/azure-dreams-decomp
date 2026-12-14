@@ -19,10 +19,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-extern void D_8016B4D4(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
-
-
-
 /* Updates entity behavior, movement, directional animation, and ground-relative height. */
 /* Runs Hikewne state callbacks from hikewne_slot_f_behavior_handlers, alternates its bobbing idle frames, and resolves ground
  * contact. */

@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_ids.h"
@@ -22,9 +23,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/nyuel_frames.h"
 
 #include "dungeon/actor/state.h"
-
-extern void func_801737C4(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-
 
 /* Updates entity dimming, status behavior, and brightness recovery. */
 void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

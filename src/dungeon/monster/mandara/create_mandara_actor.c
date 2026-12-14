@@ -1,3 +1,4 @@
+#include "dungeon/monster/dragon.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
@@ -23,10 +24,6 @@ typedef void (*Callback)(void);
 
 
 #include "sdk/libgpu_types.h"
-
-
-
-extern void update_mandara_motion_and_facing(void);
 
 /* Creates Mandara with frames at func_80175258, copies its palette row and four strips, and attempts tile
  * placement. */

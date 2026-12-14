@@ -1,3 +1,4 @@
+#include "main.h"
 #include "shared/object_node.h"
 #include "shared/game_state.h"
 #include "shared/audio_commands.h"
@@ -9,14 +10,11 @@
 #include "main/data.h"
 #include "slus.h"
 
-extern void *card_boot_recheck_selected_channel(void);
 void configure_shared_fade_primitive(void);
 
 
 /* Processes the current selection and stores the next state. */
-void *card_boot_save_selected_slot(CardSaveMenuBody *menu) {
-    void *result;
-
+void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
     card_boot_prepare_save_buffer(0x80010000, menu->selection, menu->mode);
     if (card_boot_write_save_via_temporary_path(menu->selection, 0x80010000) == 0) {
         menu->saved_callback = card_boot_update_save_slot_menu_input;
@@ -34,7 +32,6 @@ void *card_boot_save_selected_slot(CardSaveMenuBody *menu) {
             NODE_HEADER(menu)->update_callback = card_boot_update_save_slot_menu_input;
         }
     }
-    result = card_boot_recheck_selected_channel();
+    card_boot_recheck_selected_channel();
     menu->progress_dialog_active = 0;
-    return result;
 }

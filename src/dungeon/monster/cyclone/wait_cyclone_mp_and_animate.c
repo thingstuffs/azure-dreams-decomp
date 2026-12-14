@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -14,8 +15,6 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
-
-extern void func_80174520(void *, void *, void *, void *);
 
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/actor.h"

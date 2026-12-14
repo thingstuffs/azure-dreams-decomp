@@ -30,9 +30,6 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 extern DungeonParameters pulsing_bolt_ellipse_parameters;
 #include "dungeon/effect.h"
 
-/* BYTES: Declare the updater before its entry pointer so it heads the bank rodata. */
-void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite);
-
 void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_pulsing_bolt_spell;
 

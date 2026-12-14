@@ -95,7 +95,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 if (node == 0) {
                     break;
                 }
-                cmd = *(SpritePartTexture **)node;
+                cmd = node->draw_commands;
                 if (cmd == 0) {
                     continue;
                 }

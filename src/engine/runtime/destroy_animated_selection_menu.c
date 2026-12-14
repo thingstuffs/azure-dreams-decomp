@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/menu.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
@@ -10,13 +11,11 @@
  * TWICE (load then store, in different registers) -- follow that. */
 extern int D_800814A0;
 
-extern void func_8001832C(AnimatedSelectionEntry *entry);
-
 /* Process a non-null entity's nonzero handles and set its flags and the global flags to include 0x8000. */
 void destroy_animated_selection_menu(ObjectNodeHeader *entity)
 {
     s32 handle_index;
-    AnimatedSelectionEntry **entry;
+    ObjectNodeHeader **entry;
 
     if (entity != 0) {
         handle_index = 0;

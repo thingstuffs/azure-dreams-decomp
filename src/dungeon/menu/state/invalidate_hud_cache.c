@@ -1,3 +1,4 @@
+#include "dungeon/menu/callback_position_updates_g00373.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/menu/state.h"
@@ -6,9 +7,6 @@
 
 /* Initializes state with complemented global values and updates it until completion. */
 #include "dungeon/menu/object_table_initialization_g00375.h"
-
-void slide_menu_cursor_to_index(DungeonMenuSetupBody *state);
-void update_state_activity_flags(DungeonMenuSetupBody *record);
 
 void invalidate_hud_cache(ObjectNodeHeader *node) {
     s16 global_value = current_dungeon_floor;

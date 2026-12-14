@@ -1,3 +1,4 @@
+#include "engine/util.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "slus/data.h"

@@ -1,3 +1,4 @@
+#include "dungeon/actor/object.h"
 #include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/person/object/initialize_object_entries_api.h"
@@ -5,8 +6,6 @@
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
 #include "town/person/object.h"
-
-extern void func_800C68E0(void *, s32, s32);
 
 /*
  * Initializes entries from D_800D58E0, clears the indexed object slot, and installs func_800C68E0

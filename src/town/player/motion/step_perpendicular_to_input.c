@@ -7,11 +7,6 @@
 #include "town.h"
 #include "town/player/motion.h"
 
-
-
-
-extern void func_800652AC(IntVector3 *, IntVector3 *, IntVector3 *);
-
 /*
  * Forms a perpendicular step of sine/cosine times 32 from the held input direction and applies it
  * only when the side-test sign is unchanged after movement.

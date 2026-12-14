@@ -1,3 +1,4 @@
+#include "dungeon/monster/baloon.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
 #include "shared/entity.h"
@@ -11,10 +12,6 @@
 #include "sdk/libc.h"
 
 typedef void (*LandingParticleCallback)(ScatterLandingSparksOnGridBody *, ObjectPosition *, SpriteFrameState *);
-
-s32 func_80167088(s32);
-
-
 
 /* Spawn particles at random positions in a grid around the source. */
 void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {

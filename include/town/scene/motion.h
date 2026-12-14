@@ -21,8 +21,6 @@ struct CollisionScratch;
 struct ScenePositionEntry;
 struct SpriteFrameState;
 
-void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position);
-
 /* clamp_position_y_to_bounds.c */
 void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition *position);
 

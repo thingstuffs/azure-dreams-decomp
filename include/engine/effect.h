@@ -198,7 +198,8 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
-void init_gauge_object(struct MenuSelectionBody *object, void *context);
+void init_gauge_object(struct MenuSelectionBody *object, s32 selection);
+void set_gauge_context(struct MenuSelectionBody *object, s32 selection);
 void init_gauge_blocks(struct MenuSelectionBody *owner, struct CardDisplayNode *object, MenuDisplayBlock *primary_data, DisplayPositionWords *vector);
 
 s32 calc_gauge_fill(ActorRecord *state);

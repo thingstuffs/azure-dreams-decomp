@@ -1,3 +1,4 @@
+#include "dungeon/monster/dragon.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -22,7 +23,6 @@
 
 
 #include "dungeon/monster/ifrit.h"
-void ifrit_slot_f_action_resume_address(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *actor_state);
 
 /* Creates an Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

@@ -18,26 +18,6 @@ struct SpriteFrameState;
 #include "shared/object_node.h"
 
 #include "dungeon/monster/saber.h"
-extern void func_80171B54(void);
-extern void func_80171B80(void);
-extern void func_80171B00(void);
-extern void func_80171AAC(void);
-extern void func_80171AE4(void);
-extern void func_80171B44(void);
-extern void func_80173020(void);
-extern void func_80173070(void);
-extern void func_80173158(void);
-extern void func_801731D0(void);
-extern void func_8017329C(void);
-extern void func_801734CC(void);
-extern void func_80173744(void);
-extern void func_801737CC(void);
-extern void func_8017334C(void);
-extern void func_80173344(void);
-extern void func_8017333C(void);
-extern void func_801732F8(void);
-extern void func_801732F0(void);
-extern void func_801732E8(void);
 
 struct CallbackBlock {
     void *callbacks[33];

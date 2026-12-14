@@ -1,11 +1,10 @@
+#include "shared/slus_callbacks.h"
 #include "shared/object_node.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/node.h"
 #include "dungeon/monster/glacier/projected_depth.h"
-
-extern void sprite_chain_projector_address(void);
 
 /* Initialize object rendering and copy the three supplied parameter fields. */
 void initialize_depth_sprite_object(ObjectNodeHeader *object, void *state_value, ObjectPosition *source_params)

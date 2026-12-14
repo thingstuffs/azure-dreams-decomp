@@ -1,3 +1,4 @@
+#include "town/shop/item.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "engine/item.h"
@@ -8,8 +9,6 @@
 #ifndef NULL
 #define NULL 0
 #endif
-
-extern void func_800B5020(void *a0);
 
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
 #include "town/shop/resource_entry_initialization_g01156.h"

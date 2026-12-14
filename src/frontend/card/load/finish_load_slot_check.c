@@ -5,8 +5,6 @@
 #include "shared/object_node.h"
 #include "frontend/card/server_aliases.h"
 
-extern void forward_value_initcardmessageobject(void *value);
-extern void func_804069FC(void);
 extern s32 D_80010208;
 
 /* Updates the state and selects its next callback based on the current entry check. */

@@ -18,8 +18,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-
 /* Advance the actor_arg state, updating directional tables and the shared counter. */
 void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg, SpriteFrameState *object_arg, ActorRecord *actor_arg) {
     SpriteFrameState *object;   /* UNRESOLVED C shape (pin): removing it changes the whole function shape; the source shape that makes it unnecessary has not been found */

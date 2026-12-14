@@ -1,3 +1,4 @@
+#include "town/system.h"
 #include "shared/minigame_body.h"
 #include "town/player/record.h"
 #include "town/minigame/keima.h"
@@ -29,7 +30,6 @@ typedef struct MinigameSlot {
 } MinigameSlot;
 
 void func_80021120();   /* extern */
-void func_80023E6C(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);   /* extern */
 s32 rsin();                             /* extern */
 s32 rcos();           /* extern */
 s32 rand();                      /* extern */

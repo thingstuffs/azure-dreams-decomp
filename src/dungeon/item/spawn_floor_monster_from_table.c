@@ -1,3 +1,4 @@
+#include "engine/entity.h"
 #include "dungeon/level/monster_spawn.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "common.h"
@@ -19,8 +20,6 @@
 
 typedef MonsterFactory SpawnFunc;
 
-
-extern void init_monster_from_stats(void *, s32); /* Unprototyped: the call needs this local declaration to preserve the full-width monster argument; the owning prototype declares it as a signed halfword */
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -31,7 +30,7 @@ struct EntityLinkNode;
 void spawn_floor_monster_from_table(s32 spawn_mode) {
     MonsterResourceSlot *resource_slot;
     ActorRecord *monster;
-    s32 monster_type;
+    s16 monster_type;
     s32 mode;
     s32 spawn_level;
     register u8 raw_variant;

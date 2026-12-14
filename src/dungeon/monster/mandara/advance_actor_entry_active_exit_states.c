@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "shared/sprite_part_command.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
@@ -29,9 +30,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/mandara_frames.h"
 
 #include "dungeon/actor/state.h"
-
-extern void func_80174250(void *, void *, void *, void *);
-
 
 /* Advances the actor action through its entry, active, and exit animation states. */
 /* Animates entry and exit palette changes for status slot 1, processes turns while active, and restores

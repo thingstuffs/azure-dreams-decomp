@@ -1,35 +1,28 @@
+#include "town.h"
+#include "engine/text.h"
 #include "common.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
 #include "engine/item.h"
 
-typedef struct {
-    u8 pad0;
-    u8 category;
-    s8 value;
-    u8 flags;
-} Item;
-
 extern ItemCategory item_category_groups[];
-extern u8 *remap_flagged_string_bytes(u8 *string);
-extern s32 build_positioned_text_glyphs(void *, u8 *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Format and output an item's value and flag marker for supported item categories. */
-s32 format_item_value_and_flag_marker(void *output, Item *item) {
+void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *item) {
     u8 text[0x20];
     u8 category;
     s32 category_kind;
 
     memset(text, 0x20, 0x20);
     text[0x1F] = 0;
-    category = item->category;
+    category = item->kind;
     category_kind = item_category_groups[category].name_format;
     if (category_kind == 1) {
-        s8 value = item->value;
+        s8 value = item->amount;
 
         if (value != 0) {
             text[0xA] = (value > 0) ? 0x6B : 0x6C;
-            func_8004E5A0((item->value >= 0) ? item->value : -item->value,
+            func_8004E5A0((item->amount >= 0) ? item->amount : -item->amount,
                           2, &text[0xB]);
             remap_flagged_string_bytes(&text[0xB]);
         }
@@ -41,7 +34,7 @@ s32 format_item_value_and_flag_marker(void *output, Item *item) {
         if (category != 4) {
             return 0;
         }
-        func_8004E5A0(item->value, 2, &text[0xB]);
+        func_8004E5A0(item->amount, 2, &text[0xB]);
         remap_flagged_string_bytes(&text[0xB]);
     }
     return build_positioned_text_glyphs(output, text, 0);

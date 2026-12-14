@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Configures the target using the active state and selected table entry. */
-void card_dev_build_slot_path(s32 target, s32 entry_index) {
+void card_dev_build_slot_path(void *target, s32 entry_index) {
     const char **active_value;
 
     active_value = &dev_card_paths[0];

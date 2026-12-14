@@ -15,13 +15,6 @@ typedef struct {
 
 extern BarongDirectionVector barong_direction_vectors[8];
 
-typedef struct {
-    u8 index;
-    u8 group;
-    u8 param;
-    u8 flags;
-} BarongItemDescriptor;
-
 extern ItemCategory item_category_groups[];
 
 /* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets
@@ -48,7 +41,7 @@ typedef struct TossedItemMotionBody {
     s16 direction;
     s16 settle_frames;
     u8 unk_28[4];
-    BarongItemDescriptor arg;
+    DungeonItemEntry item;
     u8 unk_30[4];
     void *owner;
     u8 unk_38[0x18];
@@ -122,5 +115,6 @@ extern u8 barong_action_resume_address[];
 
 extern ActorActionHandler barong_callbacks[];
 
-s32 select_random_replacement_item(BarongItemDescriptor *selection, u8 *context);
+void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused, ActorRecord *object);
+s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor);
 #endif

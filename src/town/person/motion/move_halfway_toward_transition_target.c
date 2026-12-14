@@ -1,10 +1,10 @@
+#include "town/person/object.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/town_object.h"
 
 struct SpriteFrameState;
-extern void func_800CE9EC(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
 /* Counts down to a transition and moves halfway toward the target with a Y offset. */
 void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)

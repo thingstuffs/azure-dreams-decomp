@@ -38,7 +38,7 @@ typedef struct CardDevLoadNode {
 struct CardDevLoadNode *card_dev_create_load_screen(struct ObjectNodeHeader *request, s32 mode);
 struct CardDevLoadNode *allocate_initializes(struct ObjectNodeHeader *request, s32 mode);
 
-void card_dev_release_load_screen_parts(CardDevLoadNode *screen);
+void card_dev_release_load_screen_parts(ObjectNodeHeader *screen);
 void card_dev_build_load_slot_windows(struct CardDevLoadSlotScreen *screen);
 
 /* card_devkit_highlight_selected_load_slot.c */

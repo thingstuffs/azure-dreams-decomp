@@ -1,3 +1,5 @@
+#include "dungeon/monster/hikewne.h"
+#include "dungeon/monster/troll/update_actor_activity_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -23,8 +25,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s32 func_80173EAC(void *entity_arg, void *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
-void update_directional_action_display(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Updates actor animation, facing, and actions from its dungeon state. */
 /* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for item

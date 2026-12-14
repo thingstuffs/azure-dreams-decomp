@@ -1,10 +1,9 @@
+#include "ovmovie.h"
 #include "common.h"
 
 #include "engine/movie.h"
 #include "engine/resource.h"
 #include "slus/data.h"
-
-extern void play_selected_movie_and_restore_display(void);
 
 /* Store the selected table value and flags with bit 30 set, then invoke the runtime handlers. */
 void play_movie_with_fixed_display_flag(s32 table_index, s32 flags)

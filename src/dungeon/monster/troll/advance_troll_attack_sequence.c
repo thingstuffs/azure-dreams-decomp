@@ -13,11 +13,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-
-extern void func_8015921C(void *, void *, void *, void *);
-extern void func_801594FC(void *, void *, void *, void *);
-
-
 /* Advances the actor's timed action sequence, updating animation and sound effects. */
 void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;

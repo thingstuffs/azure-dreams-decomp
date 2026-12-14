@@ -2,6 +2,7 @@
 
 #ifndef TOWN_EVENT_ACTOR_SCRIPT_MOTION_G00549_H
 #define TOWN_EVENT_ACTOR_SCRIPT_MOTION_G00549_H
+#include "town.h"
 
 struct ObjectPosition;
 struct SpriteFrameState;

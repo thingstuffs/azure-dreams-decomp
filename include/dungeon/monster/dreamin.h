@@ -33,4 +33,11 @@ void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg,
 
 void *move_expand_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* Linked copy of dispatch_dreamin_actions. */
+void func_80152E68(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

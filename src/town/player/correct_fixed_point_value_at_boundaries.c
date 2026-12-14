@@ -5,7 +5,6 @@
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 
-void set_global_800_cfcec_initialize_call_callee_800954_dc(ObjectPosition *, s32);                  /* extern */
 #include "town/player/probe_offset_data.h"
 
 /* Applies fixed-point boundary corrections according to town_secondary_probe_offset. */

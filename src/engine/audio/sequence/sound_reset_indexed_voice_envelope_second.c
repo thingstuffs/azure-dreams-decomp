@@ -8,7 +8,7 @@
 #include "engine/audio/bank_table.h"
 
 /* Allocates and configures voices for program tones matching the requested note. */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 left_gain, s16 right_gain, s32 force_effect)
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect)
 {
     SpuVoiceAttr_ voice_req;
     u16 left_scale;

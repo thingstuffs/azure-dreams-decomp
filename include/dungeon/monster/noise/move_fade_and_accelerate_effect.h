@@ -60,4 +60,12 @@ void * spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 /* Draw callback copy of queue_projected_mesh_points_and_texture_packets. */
 s32 func_80170D2C(u8 *node_data, u16 *position);
+
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* update_noise_behavior at 0x80171760. */
+void noise_ability_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

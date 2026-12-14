@@ -1,3 +1,4 @@
+#include "dungeon/monster/baloon.h"
 #include "slus.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -7,9 +8,6 @@
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/particle.h"
-
-
-s32 func_80167088(s32 limit);                         /* extern */
 
 /* Scale effect channels by remaining lifetime, randomize flags, and mark expiration. */
 void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *effect) {

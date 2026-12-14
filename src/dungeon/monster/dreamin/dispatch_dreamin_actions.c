@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -19,8 +20,6 @@
 #include "dungeon/actor/state.h"
 
 extern void advance_grineut_stored_path(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-
-extern void func_80173478(void *, void *, void *, void *);
 
 extern u8 dreamin_action_continuation_address[];
 #include "dungeon/monster/dreamin.h"

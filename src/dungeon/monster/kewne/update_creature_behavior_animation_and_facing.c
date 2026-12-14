@@ -24,8 +24,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_8016E574(void *, ObjectPosition *, void *, ActorRecord *);
-
 
 /* Updates creature behavior, animation, and facing according to its current state. */
 void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

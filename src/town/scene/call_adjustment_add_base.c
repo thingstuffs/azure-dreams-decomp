@@ -1,9 +1,9 @@
+#include "town/shop/state.h"
 #include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
 
-extern void func_80003BCC(s32);
 extern OvWork overlay_work_state;
 
 /* Call func_80003BCC and return the base value plus its adjustment. */

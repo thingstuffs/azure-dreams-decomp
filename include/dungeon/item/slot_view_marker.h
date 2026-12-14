@@ -30,4 +30,10 @@ typedef struct SlotViewMarkerBody {
     s16 slot;
 } SlotViewMarkerBody;
 
+struct LinkedParticleEffectBody;
+void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *data);
+
+/* Linked copy of advance_linked_particle_effect_state. */
+void func_801756D4(struct LinkedParticleEffectBody *);
+
 #endif

@@ -31,7 +31,7 @@ extern DisplayPositionWords display_vector_defaults;
  * head node, whose block and vector place the whole chain; each following node draws its command list with
  * its own block (tint, scale, position, ordering depth) and vector (rotation and offset). */
 typedef struct CardDisplayNode {
-    s32 draw_commands; /* command list; the drawer skips a node whose word is zero; card code also keeps integer handles here */
+    void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;
     s32 next; /* next node of the chain, or zero; card code stores linker results declared s32 here */

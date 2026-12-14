@@ -1,5 +1,6 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_DIALOG_LIFECYCLE_G00381_H
 #define FRONTEND_LIBCARD_MESSAGE_DIALOG_LIFECYCLE_G00381_H
+#include "frontend/libcard/message.h"
 /* Message dialog lifecycle; G00381; inferred-strong; CL/PD joins as listed below, no proven or weak cut crossed */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000F934, CL:main/func_8000FAE8, CL:main/func_8000FB20, CL:main/func_8000FB48, CL:main/func_8000FBE8, CL:main/func_8000FC48, CL:main/func_8000FC90. */
 
@@ -17,8 +18,6 @@
 
 /* arg0 in card_boot_activate_message_dialog */
 
-
-extern struct S_800491F4 *card_boot_link_message_display_entries(void *ptr);
 extern void register_node(void *base, void *handler);
 extern void *bzero(void *ptr, s32 size);
 extern u8 menu_backdrop_tag[];

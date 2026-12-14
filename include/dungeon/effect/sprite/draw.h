@@ -45,5 +45,4 @@ typedef struct SpriteStripProjection {
 
 void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset);
 s32 draw_linked_gap_effects(BoltBurst *state, ObjectPosition *position, SpriteFrameState *appearance);
-s32 choose_random_sign(void);
 #endif

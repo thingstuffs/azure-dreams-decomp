@@ -9,8 +9,6 @@
 #include "slus.h"
 #include "frontend/libcard/message.h"
 
-extern void func_80024184(void *object);
-
 /* Initialize the indexed object and its runtime state, then return the object. */
 struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index)
 {

@@ -1,10 +1,9 @@
 /* Relinked copy of town/func_808813CC (func_808813CC.c); retail differs only at relocation sites. */
+#include "town/shop/state.h"
 #include "town/scene/entry_flag_queries.h"
 #include "common.h"
 #include "town/scene/flags.h"
 
-
-extern void func_80700C28(s32 bit_index);
 extern u8 D_80700716[];
 
 /* Process the pair of 16-bit table entries at byte offset four. */

@@ -27,7 +27,6 @@ s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s16 end_y, u16 *flags);
 void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg);
 void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, struct SpriteFrameState *sprite, ActorRecord *stats_in);
@@ -75,6 +74,11 @@ extern const u8 zu_action_message_suffix[20];
 void *create_flagged_dungeon_object(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 void *create_masked_effect_node(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 void *spawn_zu_slot_d(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
+
+struct ObjectPosition;
+
+/* Linked copy of update_zu_behavior. */
+void func_8016B138(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif
 

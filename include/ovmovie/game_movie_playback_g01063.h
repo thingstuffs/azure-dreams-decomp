@@ -7,7 +7,6 @@
 /* Decodes and displays movie frames. */
 #include "ovmovie/movie_frame_playback_g00427.h"
 
-/* Functions defined in this translation unit. */
-void play_selected_movie_and_restore_display(void);
+#include "ovmovie.h"
 
 #endif

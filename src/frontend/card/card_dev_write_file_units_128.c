@@ -4,7 +4,7 @@
 
 
 /* Writes 128-byte blocks to a file, optionally creating it first. */
-s32 card_dev_write_file_units_128(s32 filename, void *buffer, s32 block_count, s32 block_offset, s32 skip_create) {
+s32 card_dev_write_file_units_128(const void *filename, void *buffer, s32 block_count, s32 block_offset, s32 skip_create) {
     s32 success;
     s32 fd;
     s32 byte_count;

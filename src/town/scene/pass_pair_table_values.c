@@ -1,8 +1,8 @@
 /* Relinked copy of town/pass_pair_16_bit_table (pass_pair_16_bit_table.c); retail differs only at relocation sites. */
+#include "town/shop/state.h"
 #include "common.h"
 #include "town/scene.h"
 
-extern void func_80000B90(u16);
 #include "town/data.h"
 
 /* Pass a pair of 16-bit table values to func_80000B90. */

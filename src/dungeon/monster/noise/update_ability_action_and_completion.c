@@ -21,8 +21,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
 
-
-void noise_ability_resume_address(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 extern u8 noise_direction_frames[9];
 
 /* Updates an actor's ability action, effects, and completion state. */

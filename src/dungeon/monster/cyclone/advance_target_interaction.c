@@ -12,13 +12,6 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-
-
-
-
-
-extern void func_801763CC(s32, void *);
-
 /* Advances the timed target interaction and updates the directional animation. */
 void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;

@@ -54,4 +54,10 @@ typedef struct SparkMotionBody {
 
 void accumulate_effect_motion(SparkMotionBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
+struct DirectionalParticleChainBody;
+struct ObjectPosition;
+
+/* Linked copy of update_spark_emitter_effect. */
+void func_800246DC(struct DirectionalParticleChainBody *, struct ObjectPosition *);
+
 #endif

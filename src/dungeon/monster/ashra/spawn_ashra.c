@@ -16,7 +16,6 @@
 /* dragon.h owns these declarations but also declares a different
  * advance_dragon_attack than ashra.h, so the two headers
  * cannot be combined in this file. */
-extern void update_entity_facing_motion_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 
 /* Allocate Ashra, set its spawn state and frames, and try a valid tile. */
 void *spawn_ashra(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

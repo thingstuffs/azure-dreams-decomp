@@ -2,8 +2,6 @@
 #include "common.h"
 #include "dungeon/menu.h"
 
-extern void * create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 mode);
-
 /* Create green markers for up to four leading type-2 entries. */
 void draw_elevator_map_markers(void) {
     DungeonFloorMarker *record;

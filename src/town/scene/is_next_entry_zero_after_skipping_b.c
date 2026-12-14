@@ -1,12 +1,11 @@
 /* Relinked copy of town/func_80878110 (func_80878110.c); retail differs only at relocation sites. */
+#include "town/shop/state.h"
 #include "town/scene/flag_list.h"
 #include "town/scene/entry_conditions.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/data.h"
 
-
-s32 func_80000BE4(s32 flag_index);                             /* extern */
 extern DevkitShopFlagLink D_00000DB4[];
 
 /* Skips entries accepted by func_80000BE4 and checks whether the next entry is zero. */

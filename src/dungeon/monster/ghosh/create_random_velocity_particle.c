@@ -10,9 +10,6 @@
 #include "slus.h"
 #include "dungeon/monster/ghosh.h"
 
-
-void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect_arg, ObjectPosition *position, SpriteFrameState *animation);
-
 /* Creates a visual effect at an offset position with randomized state. */
 /* Creates an offset dark-gray Ghosh particle with randomized velocity, scale 0x400, and the
  * growing-particle callback. */

@@ -8,8 +8,6 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-void func_800CDF94(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initValue);
-
 
 /* Advance motion, clamp at its limit, and handle the remaining steps. */
 void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context) {

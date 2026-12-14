@@ -16,7 +16,7 @@ s32 get_table_entry_by_flag(void);
 s32 count_dev_card_entries_matching_search_path(void);
 
 /* card_dev_cache_save_header.c */
-void card_dev_cache_save_header(s32 entry_index, void *source);
+void card_dev_cache_save_header(s32 entry_index, struct CardDevSaveWork *source);
 
 /* card_dev_run_selected_operation.c */
 s32 card_dev_run_selected_operation(s32 card_index);

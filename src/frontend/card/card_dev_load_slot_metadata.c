@@ -4,9 +4,6 @@
 #include "frontend/card/service.h"
 #include "main/data.h"
 
-extern void configure_target_for_active_state_and_entry(void *target, s32 entry_index);
-extern s32 read_file(void *file_path, void *buffer, s32 block_count, s32 block_offset);
-
 /* Looks up a slot's data and processes its record when the lookup succeeds. */
 s32 card_dev_load_slot_metadata(s32 slot_index) {
     u8 slot_data[32];

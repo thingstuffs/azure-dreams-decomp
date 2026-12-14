@@ -16,8 +16,6 @@ extern void PushMatrix(s32);
 #include "dungeon/effect/shade_callbacks_api.h"
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
-struct SVECTOR;
-extern void RotTransSV(struct SVECTOR *, struct SVECTOR *, s32 *);
 extern void RotMatrix(void *, void *);
 
 /* Rotate and move four effect vertices, fade their colors, and mark the effect expired when its lifetime ends. */

@@ -17,7 +17,6 @@
 extern AttachedParticleSteps attached_particle_points;
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/motion.h"
-extern void func_800246DC(void *effect, void *position);
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {

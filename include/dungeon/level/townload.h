@@ -1,5 +1,6 @@
 #ifndef DUNGEON_TOWN_LOAD_H
 #define DUNGEON_TOWN_LOAD_H
+#include "town/scene/resource.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "town/scene/resource_queue_data.h"
@@ -11,6 +12,4 @@ extern u8 town_character_reusable_resource[];
 s32 resource_value_table_contains(void *value);
 s32 has_listed_resource_in_slots(void);
 s32 find_slot_for_resource_entry(void);
-void reserve_twch_load(s32 entry_id);
-void load_reserved_slot_resources(void);
 #endif

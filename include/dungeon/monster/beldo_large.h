@@ -201,4 +201,12 @@ s16 func_8016F428(void *arg);
 void func_8016ECFC(void);
 void func_80170838(void);
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void update_phase_driven_motion_offset(struct ActorRecord *state, struct ObjectPosition *output, struct SpriteFrameState *sprite);
+
+/* update_multi_form_actor_control at 0x8016A36C. */
+void beldo_large_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

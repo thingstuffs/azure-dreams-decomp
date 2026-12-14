@@ -1,11 +1,10 @@
+#include "engine/util.h"
 #include "slus.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
-
-void *create_label_glyph_entries(char *text, s32 glyph_style);
 u32 strlen();                             /* extern */
 /* extern */
 

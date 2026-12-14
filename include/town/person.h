@@ -162,4 +162,9 @@ void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *
 /* Functions defined in this translation unit. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *updateContext);
 
+struct TownObjectRecord;
+
+/* Linked copy of replace_object_entry_and_apply_setup. */
+void func_800C8644(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
 #endif

@@ -1,9 +1,7 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "dungeon/system.h"
-
-
-void func_80016BDC(s16);                         /* extern */
+#include "town/scene/flags.h"
 
 /* Pass both signed 16-bit values in each pair to func_80016BDC. */
 void dispatch_packed_value_pairs(CallbackArgumentPair *pairs, s32 pairCount) {

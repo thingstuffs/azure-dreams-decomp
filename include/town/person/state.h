@@ -148,4 +148,7 @@ extern u8 D_800CBFAC[];
 extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];
 
+/* initialize_actor_reaction_and_fixed_state at 0x800CDFF8. */
+void func_800CDFF8(TownObjectRecord *actor, struct ObjectPosition *state, SpriteFrameState *output);
+
 #endif

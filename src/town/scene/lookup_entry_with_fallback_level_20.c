@@ -6,7 +6,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-s32 func_800179A0(void);
 extern M2C_UNK D_80019BD1;
 
 /* Look up an entry and return the fallback when its check succeeds. */

@@ -1,3 +1,4 @@
+#include "dungeon/monster/baloon.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -9,8 +10,6 @@
 #include "engine/graphics.h"
 
 typedef struct S_80045C34 S_80045C34;
-
-extern s32 func_80167088(s32 limit);
 
 /* Spawns an effect near the source with randomized position and sprite scale. */
 void create_jittered_landing_spark(ObjectNodeHeader *source)

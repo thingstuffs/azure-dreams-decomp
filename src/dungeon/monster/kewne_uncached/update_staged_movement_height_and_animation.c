@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/kewne_uncached.h"
@@ -16,11 +17,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
-
-extern void create_parent_attached_effect(void *, void *, void *);
-
-
-
 
 /* Updates the actor's staged movement, height, and directional animation. */
 void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosition *velocity, SpriteFrameState *sprite, ActorRecord *actor)

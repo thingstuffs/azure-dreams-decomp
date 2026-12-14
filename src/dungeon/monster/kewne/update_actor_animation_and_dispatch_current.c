@@ -1,3 +1,4 @@
+#include "dungeon/monster/hikewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
@@ -23,13 +24,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void func_8015F854(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
-s32 func_8015FF9C(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
-extern void func_80160234(ActorRecord *controller, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-extern void func_80160358(void *, void *, void *, void *);
-extern s32 func_8016066C(void *, void *, void *, s32);
-extern void func_80162574(void *, ObjectPosition *, void *, ActorRecord *);
-
 
 /* Update a dungeon actor's animation and dispatch its current behavior. */
 void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

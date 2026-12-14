@@ -1,3 +1,4 @@
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
 #include "dungeon/monster/cyclone.h"
@@ -8,12 +9,6 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-
-
-
-
-
-extern void spend_actor_mp(ActorRecord *, s32);
 struct SpriteFrameState;
 
 /* Advance the timed object state sequence and update its direction from flags. */

@@ -60,4 +60,11 @@ extern u8 D_80174108[];
 
 extern ActorActionHandler nyuel_callbacks[];
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* Linked copy of check_movement_and_initialize_action. */
+s32 func_80174BCC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

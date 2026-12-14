@@ -1,3 +1,4 @@
+#include "town.h"
 #include "shared/position_query.h"
 #include "town/scene/collision.h"
 #include "common.h"

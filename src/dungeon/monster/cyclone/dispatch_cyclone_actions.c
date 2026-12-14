@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -18,8 +19,6 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-
-extern void func_80174520(void *, void *, void *, void *);
 
 #include "dungeon/monster/cyclone_frames.h"
 #include "dungeon/monster/cyclone.h"

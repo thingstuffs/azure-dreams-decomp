@@ -273,4 +273,9 @@ extern u8 D_800F2B2C[0x28];
 extern HalfTable mogura_hit_scale_x_table;
 extern HalfTable mogura_hit_scale_y_table;
 
+struct TownCollectionLine;
+
+/* Linked copy of draw_translucent_gradient_line_list. */
+s32 D_8002222C(struct TownCollectionLine *);
+
 #endif

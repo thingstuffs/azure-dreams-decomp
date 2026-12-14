@@ -388,7 +388,6 @@ void finish_block_tile_move_slot_a(ActorRecord *state_arg,ObjectPosition *positi
 void update_block_hop_slot_a(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entry, ActorRecord *actor);
 void finish_block_linked_motion_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void update_actor_impact_hop(ActorRecord *state, struct ObjectPosition *motion, struct SpriteFrameState *action, ActorRecord *entity);
 void update_block_defeat_slot_a(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_shrink_slot_a(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
@@ -401,12 +400,6 @@ void finish_block_thrown_travel_slot_a(ActorRecord *body, ObjectPosition *positi
 void finish_block_terrain_move_slot_a(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_spinning_fall_slot_a(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_a(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void spin_and_fade_gray_sprite_slot_a(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void create_gray_fading_sprite_slot_a(void *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale);
-void draw_shaded_effect_quad_slot_a(RadialBandSegment *quad, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_a(void *point, ObjectPosition *position, SpriteFrameState *color);
-void update_flashing_effect_segment_slot_a(RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
-void create_segmented_effect_rings_slot_a(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *entity);
 void begin_block_action_23_slot_a(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void func_80150BE8(u8 *task, void *context, u8 *input);
 void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);

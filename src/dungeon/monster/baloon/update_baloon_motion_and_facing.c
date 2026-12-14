@@ -17,8 +17,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-
-extern void baloon_action_resume_address(void *, void *, void *, void *);
 #include "dungeon/monster/baloon.h"
 
 

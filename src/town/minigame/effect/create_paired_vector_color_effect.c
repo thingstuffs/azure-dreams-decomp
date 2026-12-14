@@ -1,3 +1,4 @@
+#include "town/minigame.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/node.h"
@@ -7,8 +8,6 @@
 #ifndef NULL
 #define NULL 0
 #endif
-
-extern void D_8002222C(void);
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
 void create_paired_vector_color_effect(void *effect_param, const CollectionLineVector *vectors,

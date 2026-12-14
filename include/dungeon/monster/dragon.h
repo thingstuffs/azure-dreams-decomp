@@ -117,4 +117,13 @@ void finish_dragon_action_flag(ActorRecord *state, ObjectPosition *motion, Sprit
 /* Compatibility for registered relink copies pending LL4 deletion.
  * Production home members use the shared concept directly. */
 
+/* Linked copies of update_dragon_motion_and_facing. */
+void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_80152A3C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_killer_motion_and_facing_slot_c(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_mandara_motion_and_facing(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+
+/* dispatch_dragon_actions at 0x8016AE84. */
+void ifrit_slot_f_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
 #endif

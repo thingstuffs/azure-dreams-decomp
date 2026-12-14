@@ -29,7 +29,7 @@ void init_trigger_action_object(TownObjectRecord *record_data, ObjectPosition *p
 void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
 
 /* select_object_state_by_mode.c */
-void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, void *default_value, void *alternate_value, struct CollisionBounds *bounds);
+void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, s32 *default_value, s32 *alternate_value, struct CollisionBounds *bounds);
 
 /* set_actor_drop_state.c */
 void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);

@@ -93,4 +93,16 @@ extern ActorActionHandler baloon_callbacks[];
 void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anchor, SpriteFrameState *object_template, ActorRecord *facing_source, s32 initial_value);
 
 void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity);
+
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+void create_timed_collision_effect(struct ActorRecord *unused_0, struct ObjectPosition *origin_ptr_in, struct SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
+
+/* update_baloon_turn_action at 0x80171F1C. */
+void baloon_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Linked copy of random_below_limit. */
+s32 func_80167088(s32);
+
 #endif

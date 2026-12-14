@@ -1,11 +1,11 @@
 /* Relinked copy of town/func_80878260 (func_80878260.c); retail differs only at relocation sites. */
+#include "town/shop/state.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/shop.h"
 #include "town/data.h"
 
 extern DevkitShopFlagLink D_00000DB4[];
-extern s32 func_80000BE4(u16 value);
 
 /* Select the first table entry whose value check returns zero; returns the selection's result. */
 s32 select_first_unmet_table_entry(void) {

@@ -5,7 +5,6 @@
 #include "town/scene/hooks.h"
 #include "town.h"
 
-extern s32 func_8001822C(SquareSceneEntry *, s32);
 s32 flag_entry_if_record_eleven(TownObjectSet *entry, s32 entry_index) {
     s32 result;
     if (town_pair_table_has_first(11) == 0) {

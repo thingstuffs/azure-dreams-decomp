@@ -34,6 +34,8 @@ void fade_panel_after_linked_flag(struct TownCollectionPanel *panel);
 void set_current_entry_script_flag(void);
 
 void clear_indexed_flag_unless_identifier(s32 flag_id);
+/* The same flag operation in the 0x80016000 scene copy. */
+void func_80016BDC(s32 flag_id);
 s32 *get_flag_test_table_address(void *unused_table_a, void *unused_table_b, s32 unused_value, s32 unused_line);
 void set_object_bitmap_bit(s32 bit_index);
 
@@ -100,5 +102,24 @@ extern s32 *devkit_flag_bitset_pointer[];
 
 s32 get_referenced_object_active_flag(void);
 void func_80016CD8(void);
+
+/* set_current_entry_script_flag at 0x800179A0. */
+void func_800179A0(void);
+
+/* set_current_entry_script_flag at 0x800178D0. */
+void func_800178D0(void);
+
+/* update_entry_value_flag_from_test_flag at 0x800007F0. */
+void func_800007F0(s32 entry_index);
+
+/* Linked copies of set_current_entry_script_flag. */
+void func_80019988(void);
+void func_80016A78(void);
+
+/* Linked copy of set_record_flag_on_query_failure. */
+s32 func_80017410(struct TownObjectSet *, s32);
+
+/* query_referenced_flag_for_table_entry at 0x80019DA0. */
+s32 resolve_entry_second_flag(struct ScenePositionEntry *, struct TownObjectSet *, s32);
 
 #endif

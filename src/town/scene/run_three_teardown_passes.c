@@ -1,3 +1,4 @@
+#include "town/scene/flags.h"
 #include "town/scene.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -6,8 +7,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 #include "town/scene/service.h"
-
-extern void func_80019988(void); /* this scene's placed copy of set_current_entry_script_flag */
 
 /* Run the three teardown passes; when the check fails, stop the scene object and report failure. */
 s32 run_three_teardown_passes(TownObjectSet *kind, s32 value)

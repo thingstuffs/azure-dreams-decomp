@@ -6,7 +6,6 @@
 #include "town/player/object.h"
 
 #include "town/player/object/entity_record_fields.h"                     /* extern */
-void tick_countdown_and_initialize_record(TownObjectRecord *state, s32 value, s32 mode);
 
 /* Initialize the object, clear the global flag, and invoke the follow-up routine. */
 void initialize_object_and_run_follow_up(TownPlayerRecord *object, ObjectPosition *followUpArg, struct SpriteFrameState *sprite) {

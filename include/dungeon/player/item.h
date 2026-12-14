@@ -70,4 +70,6 @@ extern u8 item_kind_damage_values[];
 
 extern char dungeon_ground_item_underfoot_message_suffix[];
 
+void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, u16 base_x, u16 base_y);
+
 #endif

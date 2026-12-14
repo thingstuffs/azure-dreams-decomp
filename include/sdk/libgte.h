@@ -48,6 +48,8 @@ s32 ratan2(s32, s32);
 void NormalColorCol(struct SVECTOR *, struct CVECTOR *, struct CVECTOR *);
 s32 ReadGeomScreen(void);
 
-void RotTransSV(struct SVECTOR *, struct SVECTOR *, s32 *);
+struct IntVector3;
+/* OuterProduct0 */
+void func_800652AC(struct IntVector3 *a, struct IntVector3 *b, struct IntVector3 *result);
 
 #endif

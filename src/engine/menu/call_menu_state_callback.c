@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/menu.h"
 #include "shared/object_node.h"
 #include "engine/menu.h"
 #include "slus/data.h"
@@ -9,8 +10,6 @@
    called as fn(parent_ptr, arg) */
 typedef s32 (*Fn_8007179C)(void *, s32);
 extern Fn_8007179C menu_state_callbacks[];
-
-extern s32 func_800213AC(void);
 
 /* Calls the object's state callback with its parent and a flag-dependent argument. */
 s32 call_menu_state_callback(MenuSelectionBody *obj) {

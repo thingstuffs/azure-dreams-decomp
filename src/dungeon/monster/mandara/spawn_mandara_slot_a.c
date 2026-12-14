@@ -26,7 +26,6 @@ typedef struct CreatureState CreatureState;
 
 
 extern M2C_UNK D_8014CB40;
-void update_creature_action_and_animation(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
 extern M2C_UNK mandara_slot_a_direction_frames;
 extern M2C_UNK mandara_slot_a_sleep_direction_frames;
 

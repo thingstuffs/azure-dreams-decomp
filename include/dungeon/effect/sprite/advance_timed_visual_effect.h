@@ -26,7 +26,6 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
 
 extern RECT tiled_fade_initial_tile_rect;
 extern SpritePartTexture mirrored_sprite_commands_template;
-void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, SpriteFrameState *scale_data);
 void finish_timed_visual_effect(MirroredSpriteBody *body);
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "shared/entity.h"

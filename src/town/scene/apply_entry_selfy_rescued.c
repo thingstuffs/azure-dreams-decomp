@@ -6,7 +6,6 @@
 #include "town/scene/hooks.h"
 
 extern void *select_response_checking_free_slots(SquareSceneEntry *, s32, s32);
-extern s32 func_80017410(SquareSceneEntry *, s32);
 
 s32 apply_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {

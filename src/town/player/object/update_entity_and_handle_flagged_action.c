@@ -1,3 +1,4 @@
+#include "town/player/action_initializers.h"
 #include "town/player.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -8,9 +9,6 @@
 #include "town/player/state.h"
 #include "shared/entity.h"
 
-
-
-extern void init_button_transition_action(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
 void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;

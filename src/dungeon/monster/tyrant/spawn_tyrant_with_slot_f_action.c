@@ -1,3 +1,5 @@
+#include "dungeon/monster/tyrant_frames.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "shared/entity.h"
 #include "shared/slus_callbacks.h"
 #include "shared/actor_status_flags.h"
@@ -13,12 +15,8 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 
-extern void D_8016AAA4(void);
-extern void D_8016DFB8(void);
-extern void D_8016E000(void);
-extern void tyrant_slot_f_action_callback(void);
-
-
+/* The action handler installed at +0x8C: the bank_107f000 placement of update_dungeon_actor_behavior at 0x8016AF68. */
+void tyrant_slot_f_action_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
@@ -83,7 +81,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         tail_actor = state_data;
         tail_actor->action_id = 0xFF;
         tail_actor->route_room = -1;
-        tail_actor->unk_8C.address = tyrant_slot_f_action_callback;
+        tail_actor->unk_8C.handler = tyrant_slot_f_action_callback;
         tail_flags = part_data->flags;
         tail_entity = part_data;
         tail_flags |= 0xC;

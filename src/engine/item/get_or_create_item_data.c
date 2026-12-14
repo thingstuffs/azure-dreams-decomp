@@ -3,10 +3,6 @@
 #include "engine/item.h"
 #include "sdk/libc.h"
 
-
-
-extern void *alloc_item_data_slot(s32 category, s32 item);
-
 /* Return existing item data, or allocate, clear, and register it. */
 void *get_or_create_item_data(s32 category, s32 item)
 {
