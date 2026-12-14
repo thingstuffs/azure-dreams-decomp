@@ -2376,7 +2376,7 @@ void update_block_replacement_slot_a(ActorRecord *state, ObjectPosition *positio
         state->action_phase = (u8) (state->action_phase + 1);
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-        unlink_entity_node((struct EntityLinkNode *)actor);
+        unlink_entity_node(actor);
         render_obj = (CL_CD7000_80174D14_S_80C97514_7 *)NODE_HEADER(actor);
         render_obj->unk_10 = (s32) (render_obj->unk_10 | 0x80000000);
         return;

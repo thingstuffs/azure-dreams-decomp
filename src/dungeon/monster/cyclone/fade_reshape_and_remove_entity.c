@@ -84,7 +84,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             }
             update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
         }
-        unlink_entity_node((struct EntityLinkNode *)entity);
+        unlink_entity_node(entity);
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -105,7 +105,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         }
         update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
     }
-    unlink_entity_node((struct EntityLinkNode *)entity);
+    unlink_entity_node(entity);
     NODE_HEADER(entity)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     play_sound_if_enabled(0x609);

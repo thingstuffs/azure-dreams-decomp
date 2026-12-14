@@ -41,7 +41,7 @@ struct ObjectPosition;
 #include "engine/node/allocation.h"
 #include "dungeon/actor/state.h"
 #include "sdk/libgte.h"
-struct EntityLinkNode;
+
 struct SpriteFrameState;
 struct ObjectPosition;
 
@@ -122,7 +122,7 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
-void unlink_entity_node(struct EntityLinkNode *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item.h"
 void *create_status_linked_render_effect();
 #include "dungeon/effect/sprite/shared_entries.h"

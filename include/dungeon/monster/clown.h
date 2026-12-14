@@ -40,7 +40,7 @@ struct ObjectPosition;
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/cyclone.h"
 #include "sdk/abs.h"
-struct EntityLinkNode;
+
 struct SpriteFrameState;
 struct ObjectPosition;
 
@@ -111,7 +111,7 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
-void unlink_entity_node(struct EntityLinkNode *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
 extern u8 clown_direction_frames[];

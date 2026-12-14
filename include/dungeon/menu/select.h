@@ -268,8 +268,8 @@ extern void set_troll_spawn_variant_code(struct ActorRecord *);
 extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);
 extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
-struct EntityLinkNode;
-extern void unlink_entity_node(struct EntityLinkNode *node);
+
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
 #include "dungeon/effect/tracked_sprite.h"
 void set_message_mode(int value);                     /* extern */

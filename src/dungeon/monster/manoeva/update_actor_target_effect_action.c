@@ -30,7 +30,7 @@ typedef struct S_80173D78_5 {
 #include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
 
-void unlink_entity_node();
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);

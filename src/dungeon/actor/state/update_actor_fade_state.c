@@ -11,7 +11,7 @@
 #include "shared/object_node.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/player/object.h"
-struct EntityLinkNode;
+
 
 
 
@@ -77,7 +77,7 @@ void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteF
                 }
                 update_map_cell_flags_with_item_limit(value24, value25, selectedValue);
             }
-            unlink_entity_node((struct EntityLinkNode *)entity);
+            unlink_entity_node(entity);
             NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             decrement_bounded_counter();

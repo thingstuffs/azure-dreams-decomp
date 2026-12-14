@@ -10,7 +10,7 @@ struct ObjectPosition;
 #include "dungeon/system.h"
 #include "engine/texture.h"
 #include "shared/sprite_frame_state.h"
-struct EntityLinkNode;
+
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -327,7 +327,7 @@ extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
-extern void unlink_entity_node(struct EntityLinkNode *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_movement_clearance_and_height(s16,void *,void *,s32);

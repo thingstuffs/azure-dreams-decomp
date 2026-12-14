@@ -9,7 +9,7 @@
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
 
-struct EntityLinkNode;
+
 
 
 
@@ -111,7 +111,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
             sound_flags = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
-        unlink_entity_node((struct EntityLinkNode *)entity);
+        unlink_entity_node(entity);
         NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;

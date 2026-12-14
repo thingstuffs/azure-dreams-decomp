@@ -14,7 +14,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-struct EntityLinkNode;
+
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -108,7 +108,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
             }
-            unlink_entity_node((struct EntityLinkNode *)entity);
+            unlink_entity_node(entity);
             NODE_HEADER(entity)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             play_sound_if_enabled(0x609);
@@ -166,7 +166,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     }
-    unlink_entity_node((struct EntityLinkNode *)entity);
+    unlink_entity_node(entity);
     NODE_HEADER(entity)->flags |= NODE_REMOVE;
     finished = 1;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;

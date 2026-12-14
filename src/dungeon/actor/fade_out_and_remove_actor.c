@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "dungeon/player/object.h"
 
-extern void unlink_entity_node(void *);
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Fades the actor to black, then triggers an effect and marks it for removal. */

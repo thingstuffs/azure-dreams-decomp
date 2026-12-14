@@ -18,7 +18,7 @@
 #include "engine/resource.h"
 #include "shared/object_node.h"
 #include "dungeon/player/object.h"
-struct EntityLinkNode;
+
 extern u8 resident_globals_page[];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -84,7 +84,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             }
             detach_record_and_update_slot_state(actor);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             {
                 DungeonObjectFlagPage *status_page;
                 DungeonGlobalStatus *actor_counts;

@@ -5,7 +5,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void unlink_entity_node(void *);
+#include "dungeon/level/unlink_entity_node_api.h"
 
 
 

@@ -21,7 +21,7 @@
 #include "slus.h"
 #include "dungeon/item.h"
 struct Entity;
-struct EntityLinkNode;
+
 
 s16 find_matching_initial_stat_slot(); /* Unprototyped: retail call passes more arguments than the callee reads */
 void copy_entity_record();
@@ -450,7 +450,7 @@ merge_donor_primary:
                 map_mask = 0x300;
             }
             update_map_cell_flags_with_item_limit(room_x, room_y, map_mask);
-            unlink_entity_node((struct EntityLinkNode *)donor);
+            unlink_entity_node(donor);
             if (owner_action == 1) {
 
                 GAME_STATE->town_monster_entries[donor->town_monster_slot].subtype = result->species;

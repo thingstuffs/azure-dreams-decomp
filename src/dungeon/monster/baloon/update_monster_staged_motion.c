@@ -272,7 +272,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             tile_flags = 0x3000;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
-        unlink_entity_node((void *)actor);
+        unlink_entity_node(actor);
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-struct EntityLinkNode;
+struct ActorRecord;
 
-void unlink_entity_node(struct EntityLinkNode *);
+void unlink_entity_node(struct ActorRecord *actor);
 
 #endif

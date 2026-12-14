@@ -1521,7 +1521,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
                 strength = 0x300;
             }
             update_map_cell_flags_with_item_limit((u8)(x),(u8)(y), strength);
-            unlink_entity_node((struct EntityLinkNode *)object);
+            unlink_entity_node(object);
             NODE_HEADER(object)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -2746,7 +2746,7 @@ store_next_state:
             sequence->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             node = NODE_HEADER(actor);
             *(u32 *)&node->update_callback |= 0x80000000;
         }
@@ -2762,7 +2762,7 @@ store_next_state:
         sequence->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(record->tile_x, record->tile_y, 0x300);
-        unlink_entity_node((struct EntityLinkNode *)actor);
+        unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         *(u32 *)&node->update_callback |= 0x80000000;
         return;

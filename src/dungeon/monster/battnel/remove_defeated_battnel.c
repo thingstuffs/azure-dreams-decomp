@@ -8,7 +8,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/battnel.h"
 
-extern void unlink_entity_node(void *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */

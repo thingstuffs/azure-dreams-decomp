@@ -13,7 +13,7 @@
 
 
 
-void unlink_entity_node(void *);
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Fades out an entity, then removes it and updates its tile flags. */

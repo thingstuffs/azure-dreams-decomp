@@ -2221,7 +2221,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
                 effect_state->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-                unlink_entity_node((struct EntityLinkNode *)actor);
+                unlink_entity_node(actor);
                 effect_node = NODE_HEADER(actor);
                 effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
                     | 0x80000000UL);
@@ -2240,7 +2240,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             effect_state->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             effect_node = NODE_HEADER(actor);
             effect_node->update_callback =
                 (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);

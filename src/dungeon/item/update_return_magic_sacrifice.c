@@ -19,7 +19,7 @@
 #include "engine/entity.h"
 #include "dungeon/effect/oriented_mesh_quads_g00367.h"
 #include "dungeon/player/object.h"
-struct EntityLinkNode;
+
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -154,7 +154,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             }
             update_map_cell_flags_with_item_limit(release_x, release_y, release_flags);
         }
-        unlink_entity_node((struct EntityLinkNode *)effect->actor);
+        unlink_entity_node(effect->actor);
         adjust_source_value_and_finalize(effect->actor, return_magic_sacrifice_message);
         effect->phase = (u16) effect->phase + 1;
         return;
@@ -201,7 +201,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         }
         detach_record_and_update_slot_state(effect->actor);
         if ((get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) != 0) {
-            unlink_entity_node((struct EntityLinkNode *)effect->actor);
+            unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
@@ -221,7 +221,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
                 tile_flags = 0x300;
             }
             update_map_cell_flags_with_item_limit(expired_x, expired_y, tile_flags);
-            unlink_entity_node((struct EntityLinkNode *)effect->actor);
+            unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);

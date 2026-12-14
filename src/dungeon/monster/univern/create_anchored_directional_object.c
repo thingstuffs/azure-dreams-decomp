@@ -1655,7 +1655,7 @@ void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion,
             sound_kind = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_kind);
-        unlink_entity_node((struct EntityLinkNode *)entity);
+        unlink_entity_node(entity);
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

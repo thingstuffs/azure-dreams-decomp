@@ -92,7 +92,7 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             y = tile->tile_y;
             tile_mask = (actor->flags1C & 0x2000) ? 0x300 : 0x3000;
             update_map_cell_flags_with_item_limit(x, y, tile_mask);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             NODE_HEADER(actor)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             {

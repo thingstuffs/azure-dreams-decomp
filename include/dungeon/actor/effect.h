@@ -64,7 +64,9 @@ typedef struct DroppedObjectMotionBody {
     s32 state_flags;
     u8 pad_20[0xA];
     s16 facing;
-    u8 pad_2C[0x34];
+    u8 pad_2C[0x2C];
+    ObjectNodeHeader *previous_actor_header; /* live actor list links, the same words as ActorRecord's: the creator joins the list through insert_node_before_primary_actor */
+    ObjectNodeHeader *next_actor_header;
     ActorRecord *source_actor;
     u8 pad_64[6];
     s16 movement_facing;

@@ -52,8 +52,8 @@ void func_80047E30(void);
 extern s32 queue_cd_resource(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void *register_and_upload_sprite_resource();
 extern s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-struct EntityLinkNode;
-void unlink_entity_node(struct EntityLinkNode *node);
+
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern u8 resource_queue_image_buffer[];
 extern u8 D_80023000[]; /* the dungeon engine's spelling: this address is another object there */

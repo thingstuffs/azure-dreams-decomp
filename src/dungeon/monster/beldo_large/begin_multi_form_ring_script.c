@@ -15,7 +15,7 @@ typedef struct S_8016EE8C_1 {
     s32 unk_296C;
 } S_8016EE8C_1;   /* page_800e in begin_multi_form_ring_script */
 
-void unlink_entity_node();                         /* extern */
+#include "dungeon/level/unlink_entity_node_api.h"
 extern u8 *multi_form_action_scripts;
 
 /*

@@ -14,7 +14,7 @@
 
 
 
-void unlink_entity_node(void *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Fade the entity to dark gray, then remove it and update its tile flags. */

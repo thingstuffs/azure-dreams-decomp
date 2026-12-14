@@ -954,7 +954,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
                 motion->z.w.i = effect_height_short((tile->tile_x << 6) | 0x20,
                     (tile->tile_y << 6) | 0x20, height);
                 emit_scattered_effects_unless_blocked(motion);
-                unlink_entity_node((struct EntityLinkNode *)object_data);
+                unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 return;
             }
         } else {
@@ -967,7 +967,7 @@ check_completion:
             NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
             floor_flags = object_flag_block.flags;
             floor_flags |= 0x8000;
-            unlink_entity_node((object_flag_block.flags = floor_flags, (struct EntityLinkNode *)object_data));
+            unlink_entity_node((object_flag_block.flags = floor_flags, (ActorRecord *)object_data));  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
             return;
         }
         break;
@@ -1000,14 +1000,14 @@ check_completion:
                 *(s32 *)&hit_object->carried_item = *object->item;
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
-                unlink_entity_node((struct EntityLinkNode *)object_data);
+                unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
             if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, (s32)(unsigned long)object_data) != 0) {
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
-                unlink_entity_node((struct EntityLinkNode *)object_data);
+                unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
@@ -1033,7 +1033,7 @@ check_completion:
             (s32)(unsigned long)tile->source, object->item);
         NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
-        unlink_entity_node((struct EntityLinkNode *)object_data);
+        unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     default:
         break;
@@ -1219,7 +1219,7 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
  * typed groups while the inner loop
  * scans their entries. The group count
  * is read before advancing the index. */
-struct EntityLinkNode;
+
 struct Node;
 
 #include "dungeon/system/random.h"

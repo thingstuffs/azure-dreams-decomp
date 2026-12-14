@@ -210,7 +210,7 @@ case 2:
         record = (FamiliarItemSlotView *)offset;
         record->familiar = spawned;
         update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, 0x300);
-        unlink_entity_node((struct EntityLinkNode *)spawned);
+        unlink_entity_node(spawned);
         shifted = NODE_HEADER(spawned);
         unlink_node(shifted);
         update_flags = 0x80000000;

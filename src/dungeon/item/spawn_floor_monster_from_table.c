@@ -20,7 +20,7 @@
 
 typedef MonsterFactory SpawnFunc;
 
-struct EntityLinkNode;
+
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -118,7 +118,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
             update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, 0x3000);
             detach_record_and_update_slot_state(monster);
-            unlink_entity_node((struct EntityLinkNode *)monster);
+            unlink_entity_node(monster);
             NODE_HEADER(monster)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

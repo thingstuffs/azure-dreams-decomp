@@ -8,7 +8,7 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void unlink_entity_node(void *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 
 /* Removes the active Beldo entity: detaches its record, updates the map cell flags at its tile,
  * unlinks its node and marks it for removal, then clears the slot. */

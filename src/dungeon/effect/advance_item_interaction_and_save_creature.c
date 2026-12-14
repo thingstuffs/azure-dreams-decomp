@@ -49,7 +49,7 @@ typedef struct S_func_800B1364_7 {
     s32 unk_10;
 } S_func_800B1364_7;
 #include "engine/graphics.h"
-struct EntityLinkNode;
+
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item.h"
@@ -105,7 +105,7 @@ void advance_item_interaction_and_save_creature(
     DungeonGlobalStatus *summon_state;
     DungeonItemEntry *item_entry;
     ActorRecord *stored_creature;
-    struct EntityLinkNode *finished_creature;
+    ActorRecord *finished_creature;
     ActorRecord *finished_actor;
     ActorRecord *saved_creature;
     ActionLogEntry *input_command;
@@ -413,7 +413,7 @@ void advance_item_interaction_and_save_creature(
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 10:
-        finished_creature = (struct EntityLinkNode *)actor->target;
+        finished_creature = actor->target;
         finished_actor = actor->target;
         if (!(finished_actor->flags1C & 0x800000)) {
             return;

@@ -35,7 +35,7 @@ struct ObjectPosition;
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-struct EntityLinkNode;
+
 struct ObjectPosition;
 struct SpriteFrameState;
 
@@ -306,7 +306,7 @@ extern void func_80042B68(ActorRecord *owner, s8 match_type);
 extern void unlink_node(ObjectNodeHeader *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
-extern void unlink_entity_node(struct EntityLinkNode *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);

@@ -31,7 +31,7 @@ struct DungeonItemEntry;
 #include "dungeon/data.h"
 
 struct Entity;
-struct EntityLinkNode;
+
 
 extern M2C_UNK summoned_creature_removed_message;
 extern M2C_UNK egg_bomb_monster_removed_message;
@@ -208,7 +208,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
              */
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
-        unlink_entity_node((struct EntityLinkNode *)actor);
+        unlink_entity_node(actor);
         NODE_HEADER(actor)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         state4_count = g_dungeon_status.activity_counts.parts.pending_action_count;
@@ -272,7 +272,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
              */
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
-        unlink_entity_node((struct EntityLinkNode *)actor);
+        unlink_entity_node(actor);
         update_flags = &object_flag_block.flags;
         NODE_HEADER(actor)->flags |= 0x8000;
         *update_flags |= OBJECT_REMOVE_PENDING;

@@ -8,7 +8,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level.h"
 #include "shared/object_node.h"
-struct EntityLinkNode;
+
 
 
 
@@ -51,7 +51,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         if (!(object->flags14 & 0x4000)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             detach_record_and_update_slot_state(object);
-            unlink_entity_node((struct EntityLinkNode *)object);
+            unlink_entity_node(object);
             NODE_HEADER(object)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {

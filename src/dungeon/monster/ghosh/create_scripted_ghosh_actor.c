@@ -52,7 +52,7 @@ void create_scripted_ghosh_actor(void) {
         sprite->scale_x = 0x1000;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                       (object_state->flags1C & 0x2000) ? 0x300 : 0x3000);
-        unlink_entity_node((struct EntityLinkNode *)object_state);
+        unlink_entity_node(object_state);
         object->update_callback = (s32 *) ((s32) object->update_callback | 0x80000000);
         create_tracked_fade_sprite(NODE_BODY(object), model, sprite);
         sprite_flags = sprite->flags;

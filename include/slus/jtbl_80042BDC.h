@@ -47,7 +47,7 @@ extern void           copy_entity_record(void *obj, void *ent);
 extern void           update_actor_status_and_mp(ActorRecord *obj);
 extern void begin_actor_move_to_target_facing(ActorRecord *obj,void *a1, void *a2, ActorRecord *a3);
 extern s32 update_actor_transform_from_parent(ActorRecord *obj, ObjectPosition *a1, SpriteFrameState *a2,ActorRecord *a3);
-extern void           unlink_entity_node(void *ent);
+#include "dungeon/level/unlink_entity_node_api.h"
 extern void           cycle_map_cell_flags(int a0, int a1, int a2);
 
 /* Dispatch entity actions, update flags, and create a replacement entity when requested. */

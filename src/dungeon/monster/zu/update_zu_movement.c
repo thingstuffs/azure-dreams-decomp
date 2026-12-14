@@ -32,7 +32,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/zu_frames.h"
 
-struct EntityLinkNode;
+
 void *(*const dungeon_fa7000_entry)(s16,s16,s16,s16) = spawn_zu_actor;
 void (*const dungeon_fa7000_update)(ActorRecord *,ObjectPosition *,SpriteFrameState *) = update_zu_movement;
 #include "common.h"
@@ -1753,7 +1753,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_d
         if (flags & 0x2000)
             tile_mask = 0x300;
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-        unlink_entity_node((struct EntityLinkNode *)object_data);
+        unlink_entity_node(object_data);
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -696,7 +696,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
         if (extra_cleanup != 0) {
             detach_record_and_update_slot_state(object);
         }
-        unlink_entity_node((struct EntityLinkNode *)object);
+        unlink_entity_node(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

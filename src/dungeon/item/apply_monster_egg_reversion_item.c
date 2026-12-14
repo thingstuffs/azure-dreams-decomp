@@ -26,7 +26,7 @@
 
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"
-struct EntityLinkNode;
+
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/actor/effect.h"
@@ -134,7 +134,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
 
-        unlink_entity_node((struct EntityLinkNode *)entity);
+        unlink_entity_node(entity);
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     } else {

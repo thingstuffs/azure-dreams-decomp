@@ -1583,7 +1583,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
             effect_id = 0x300;
         }
         update_map_cell_flags_with_item_limit((u8)(tile_x),(u8)(tile_y), effect_id);
-        unlink_entity_node((struct EntityLinkNode *)entity);
+        unlink_entity_node(entity);
         NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
@@ -2790,7 +2790,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
                 action->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-                unlink_entity_node((struct EntityLinkNode *)actor);
+                unlink_entity_node(actor);
                 effect_node = NODE_HEADER(actor);
                 effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
                     | 0x80000000UL);
@@ -2809,7 +2809,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             effect_node = NODE_HEADER(actor);
             effect_node->update_callback =
                 (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);

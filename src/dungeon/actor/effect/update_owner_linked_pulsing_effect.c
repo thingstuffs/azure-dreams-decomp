@@ -8,7 +8,7 @@
 
 
 
-void unlink_entity_node(void *node);
+#include "dungeon/level/unlink_entity_node_api.h"
 
 typedef struct S_800CB600_3 {
     u8 pad_00[0x10];
@@ -90,7 +90,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
             return;
         }
 
-        unlink_entity_node(effect);
+        unlink_entity_node((ActorRecord *)effect);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
         owner = (u8 *)effect - 0x20;
         owner->unk_10 |= 0x80000000;
         effect->scale_ticks = 0x10;

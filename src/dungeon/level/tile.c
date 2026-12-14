@@ -91,7 +91,7 @@ void insert_node_before_primary_actor(ObjectNodeHeader *entry)
 
 
 /* Unlink a node and advance the global cursor if it references that node. */
-void unlink_entity_node(EntityLinkNode *node) {
+void unlink_entity_node(ActorRecord *actor) {
     ObjectNodeHeader *cursor = actor_update_node_cursor;
     ActorRecord *links;
     ObjectNodeHeader *prev;
@@ -99,7 +99,7 @@ void unlink_entity_node(EntityLinkNode *node) {
     ActorRecord *prev_links;
     ActorRecord *next_links;
 
-    links = (ActorRecord *)node;
+    links = actor;
     if (cursor == NODE_HEADER(links)) {
         actor_update_node_cursor = links->next_actor_header;
     }
@@ -131,7 +131,7 @@ void remove_non_party_actors(void)
         if (!(entry->flags14 & 0x4000)) {
             node = NODE_HEADER(entry);
             node->flags = (u16)(node->flags | 0x1000);
-            unlink_entity_node((EntityLinkNode *)entry);
+            unlink_entity_node(entry);
         }
         entry = next_entry;
     } while (entry != dungeon_actor_ring_anchor);
@@ -197,7 +197,7 @@ s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor) {
     state_flags |= prev_link;
     entry->flags1C = state_flags;
     link_bits_2 = entry;
-    unlink_entity_node((void *)link_bits_2);
+    unlink_entity_node(link_bits_2);
 
     prev_link = (s32)(unsigned long)anchor->next_actor_header;
     entry->next_actor_header = (ObjectNodeHeader *)(unsigned long)prev_link;

@@ -24,7 +24,7 @@ struct SpriteFrameState;
 
 
 
-extern void unlink_entity_node(void *);
+#include "dungeon/level/unlink_entity_node_api.h"
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 #include "dungeon/monster/unicorn.h"
 extern u8 unicorn_defeat_direction_frames[];

@@ -176,7 +176,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         sequence->action_phase = (u8) (sequence->action_phase + 1);
         decrement_monster_entry_count(target->species, 3);
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
-        unlink_entity_node((struct EntityLinkNode *)target);
+        unlink_entity_node(target);
         object = ((S_801749A8_2 *)((u8 *)target - 0x20));
         object->unk_10 = object->unk_10 | 0x80000000;
         return;

@@ -179,7 +179,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-            unlink_entity_node((struct EntityLinkNode *)actor);
+            unlink_entity_node(actor);
             node = NODE_HEADER(actor);
             /* Active node dispatch tests the sign bit of this callback word. */
             *(u32 *)&node->update_callback |= 0x80000000;
@@ -196,7 +196,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         action->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
-        unlink_entity_node((struct EntityLinkNode *)actor);
+        unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         *(u32 *)&node->update_callback |= 0x80000000;
         return;

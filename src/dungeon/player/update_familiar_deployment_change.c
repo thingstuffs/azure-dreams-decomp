@@ -34,7 +34,7 @@ s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer w
 #include "dungeon/system.h"
 
 struct Entity;
-struct EntityLinkNode;
+
 extern s32 loaded_entity_sprite_resource;
 extern s16 familiar_deployment_slots;
 extern u8 dungeon_familiar_red_collar_label_message[15];
@@ -125,7 +125,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         mark_owned_linked_actor_actions(old_object);
         ((FamiliarItemSlotView *)((familiar_deployment_slots * 4) + (u8 *)actor))->familiar = 0;
         decrement_monster_entry_count(context->target->species, 3);
-        unlink_entity_node((struct EntityLinkNode *)context->target);
+        unlink_entity_node(context->target);
         removed_object = context->target;
         NODE_HEADER(removed_object)->flags = (u16) (NODE_HEADER(removed_object)->flags
             | 0x8000);
