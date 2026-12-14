@@ -66,6 +66,7 @@ class NameInfo:
     sites: list = field(default_factory=list)
     users: list = field(default_factory=list)
     header_users: list = field(default_factory=list)
+    vis: object = None         # typedef visibility of the definition's file (K&R keys)
 
     @property
     def owner(self):
@@ -73,15 +74,41 @@ class NameInfo:
 
     @property
     def keys(self):
-        return sorted({s.key for s in self.sites} | set(self.def_keys), key=repr)
+        return sorted({self.knr_key(s.key) for s in self.sites} | set(self.def_keys), key=repr)
+
+    def knr_key(self, key):
+        """A site key as the census compares it: for a name with one K&R definition, a key that spells at each
+        position the formal's declared type (the GNU override of the old-style definition) or its promoted type is
+        the definition's (promoted) key; any other key is itself."""
+        ds = [d for d in self.definitions if getattr(d, 'knr', False) and getattr(d, 'knr_params', None)]
+        if len(ds) != 1 or self.vis is None or key[1] is None:
+            return key
+        declared, promoted = knr_keys(ds[0], self.vis)
+        if key[0] != promoted[0] or key[2] != promoted[2] or len(key[1]) != len(promoted[1]):
+            return key
+        if all(k in (d, p) for k, d, p in zip(key[1], declared[1], promoted[1])):
+            return promoted
+        return key
 
     @property
     def conflict(self):
         return len(self.keys) > 1
 
+    @property
+    def knr(self):
+        """{'declared', 'promoted', 'narrowed', 'owner_header'} for a name with one K&R definition with readable formals
+        (the planner holds it as knr_definition: owner_header is the header it would own), else None."""
+        ds = [d for d in self.definitions if getattr(d, 'knr', False) and getattr(d, 'knr_params', None)]
+        if len(ds) != 1 or self.vis is None:
+            return None
+        declared, promoted = knr_keys(ds[0], self.vis)
+        return dict(declared=key_text(declared), promoted=key_text(promoted),
+                    narrowed=[i + 1 for i, (a, b) in enumerate(zip(declared[1], promoted[1])) if a != b],
+                    owner_header=getattr(self.row, 'header', None))
+
     def to_json(self):
         return dict(name=self.name, owner=self.owner, hold=None if self.owner else
-                    (self.row.reason if self.row is not None else 'no_definition'),
+                    (self.row.reason if self.row is not None else 'no_definition'), knr=self.knr,
                     definitions=[dict(path=d.path, proto=d.proto, static=d.static) for d in self.definitions],
                     distinct=len(self.keys), sites=[dict(path=s.path, line=s.line, header=s.in_header,
                                                          cls=s.cls, text=' '.join(s.text.split())[:160])
@@ -143,6 +170,17 @@ def sdk_row(name, site, vis):
     row = P.FnRow(name, SdkDefinition(site.path, proto, site.line), header=site.path, tags=tags, proto=proto)
     row.kind = 'sdk'
     return row, site_key(site.params, site.ret_spec, site.ret_ptr, vis)
+
+
+def knr_keys(d, vis):
+    """(declared key, promoted key) of a K&R definition (model.FuncDef with knr_params): the formals' own types
+    from the declaration list, and the types the calling convention passes after the default promotions (s16 ->
+    s32).  The promoted key is the definition's key: it is the only prototype C allows in scope of the
+    definition, so a declaration spelling it agrees by convention (decl_agreement kind knr_promotion when a
+    formal is narrower); the declared key says what the types are."""
+    declared = site_key(d.knr_params, d.ret_spec, d.ret_ptr, vis)
+    promoted = tuple(M.promote(M.canon(*M.param_parts(p)[:2], vis)) for p in d.knr_params)
+    return declared, (declared[0], tuple(p for p in promoted), declared[2])
 
 
 def key_text(key):
@@ -240,12 +278,16 @@ class Census:
     def info(self, name):
         defs = [d for d in self.plan.defs.get(name, []) if not getattr(d, 'kind', '')]
         row = self.plan.functions.get(name)
-        def_keys = [site_key(d.params, d.ret_spec, d.ret_ptr, self.tindex.visible(d.path)) for d in defs
+        def_keys = [knr_keys(d, self.tindex.visible(d.path))[1] if d.knr and d.knr_params else
+                    site_key(d.params, d.ret_spec, d.ret_ptr, self.tindex.visible(d.path)) for d in defs
                     if not d.static]
         if row is None and not defs and name in self.sdk_rows():
             row, key = self.sdk_rows()[name]
             def_keys = [key]
         info = NameInfo(name, row, defs, def_keys)
+        knr = [d for d in defs if d.knr]
+        if knr:
+            info.vis = self.tindex.visible(knr[0].path)
         for r in self.plan.sites_by_name.get(name, []):
             s = r.site
             if getattr(s, 'kind', '') == 'data' or s.storage == 'static':
@@ -308,6 +350,9 @@ def main(argv=None):
                                                               info.owner))
         for k in info.keys:
             print('   ', key_text(k))
+        if info.knr:
+            print('    K&R definition: declared %s, promoted %s, narrowed positions %s, would-be owner %s' % (
+                info.knr['declared'], info.knr['promoted'], info.knr['narrowed'] or 'none', info.knr['owner_header']))
     if args.json:
         args.json.write_text(json.dumps(rows, indent=1) + '\n')
     return 0

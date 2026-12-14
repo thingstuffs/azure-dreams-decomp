@@ -52,6 +52,19 @@ class LayoutTest(unittest.TestCase):
             self.assertEqual(L.materialize_flat(self.root / "projection", self.root), self.root / "src")
             self.assertFalse((self.root / "projection").exists())
 
+    def test_path_command_refuses_an_unregistered_id_with_no_file(self):
+        def path(rid):
+            return subprocess.run([sys.executable, str(ROOT / "tools/source_layout.py"), "--root", str(self.root),
+                                   "path", rid], capture_output=True, text=True)
+        done = path("dungeon/func_A")
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, str(L.row_path(self.rows[0], self.root))))
+        aux = self.root / "src/dungeon/aux.c"
+        aux.write_text("\n")
+        self.assertEqual(path("dungeon/aux").stdout.strip(), str(aux))        # an existing auxiliary TU
+        done = path("dungeon/func_C")
+        self.assertEqual((done.returncode, done.stdout), (1, ""))
+        self.assertIn("not a registered row id", done.stderr)
+
     @unittest.skipUnless((ROOT / 'tools/lanes/ledger.py').exists(), 'lane tooling is not part of this tree')
     def test_moved_file_live_projection_and_scans(self):
         new = self.move()

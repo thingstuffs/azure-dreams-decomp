@@ -22586,8 +22586,8 @@
     "full_generated_bytes": 180,
     "target_bytes": 176,
     "kit_overlay_length_cap": true,
-    "source": "work/native_lane/r121_remnants/candidates/state_struct.c",
-    "diagnostic": "work/native_lane/r121_remnants/holds/state_base.md"
+    "source": "candidate state_struct.c (not published)",
+    "diagnostic": "report state_base.md (not published)"
   },
   "native_certificate_claimed": false,
   "certificates_requiring_renewal": [

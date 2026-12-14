@@ -134,6 +134,35 @@ class ReadCounts(unittest.TestCase):
         self.assertEqual(h['placeholders']['temp_'], 1)
         self.assertEqual(h['placeholders']['in_comments'], 1)
 
+    def test_m2c_artifacts(self):
+        (self.root / 'include/m2c_compat.h').write_text('#define NULL 0\n#define M2C_BREAK() 0\ntypedef int M2C_UNK;\n')
+        (self.root / 'include/h_none.h').write_text('#include "m2c_compat.h"\n/* M2C_UNK in a comment, NULL too */\n')
+        (self.root / 'include/h_other.h').write_text('#include <m2c_compat.h>\nextern M2C_UNK D_80001234; /* extern */\n')
+        (self.root / 'src/m/m_null.c').write_text('#include "m2c_compat.h"\nvoid *p = NULL;\n')
+        (self.root / 'src/m/m_body.c').write_text(
+            '// #include "m2c_compat.h"\nvoid f(void)\n{\nloop_4:\n    goto loop_4;\nblock_2A:\n    goto block_2A;\n'
+            '    x = a->unk1C + b.field_0C + c->unk_1C;   /* unk20 field_10 */\n}\n')
+        (self.root / 'src/m/m_both.c').write_text(
+            '#include "m2c_compat.h"\n#include "x.h"\ns64 v; /* extern */\nstatic char *s = "NULL M2C_X goto loop_9";\n')
+        m = self.report()['m2c']['by_top']
+        # the compat header itself is not an includer; a commented include is not an include
+        self.assertEqual(m['include']['compat'], {'nothing': 1, 'NULL only': 0, 'other': 1})
+        self.assertEqual(m['src']['compat'], {'nothing': 0, 'NULL only': 1, 'other': 1})
+        # tokens: header 2 + typedef 1 in the compat header, 1 in h_other; none in comments or strings
+        self.assertEqual((m['include']['tokens'], m['include']['token_files']), (3, 2))
+        self.assertEqual(m['src']['tokens'], 0)
+        self.assertEqual((m['src']['labels'], m['src']['gotos'], m['src']['label_files']), (2, 2, 1))
+        self.assertEqual((m['include']['extern_comments'], m['src']['extern_comments']), (1, 1))
+        self.assertEqual((m['src']['unk_numbered'], m['src']['field_numbered']), (1, 1))   # unk1C, field_0C (not unk_1C)
+        lines = R.m2c_lines(self.report()['m2c'])
+        self.assertEqual(len(lines), 5)
+        self.assertTrue(all(line.startswith('m2c artifacts: ') and '(report only)' in line for line in lines))
+        self.assertIn('uses nothing 1\tNULL only 1\tother 2', lines[1])
+        R.write_lists(self.root / 'lists', self.report())
+        listed = (self.root / 'lists/m2c_compat_includers.tsv').read_text().splitlines()
+        self.assertEqual(listed[0], 'file\tuses')
+        self.assertIn('src/m/m_null.c\tNULL only', listed)
+
     def test_cache_round_trip_and_invalidation(self):
         cache = self.root / 'cache'
         first = self.report(cache)
@@ -146,7 +175,7 @@ class ReadCounts(unittest.TestCase):
         rep = self.report()
         lines = R.summary_lines(rep)
         self.assertTrue(all('(report only)' in line for line in lines))
-        self.assertEqual(len(lines), 11)
+        self.assertEqual(len(lines), 16)
         self.assertTrue(any(line.startswith('local views with <=2 non-pad fields') for line in lines))
         R.write_lists(self.root / 'lists', rep)
         self.assertTrue((self.root / 'lists/signature_conflicts.tsv').read_text().startswith('name\t'))

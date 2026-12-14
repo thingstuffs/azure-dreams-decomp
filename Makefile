@@ -1,4 +1,5 @@
-# Experimental original-style build. Production proof remains tools/build/gate_all.py.
+# Original-style build. `make check` is the complete-image proof: it compares every image with the disc and writes
+# build/check.json (docs/BUILD.md, "Configure, compile and compare").
 .DEFAULT_GOAL := all
 MAKEFLAGS += --no-builtin-rules
 .SUFFIXES:

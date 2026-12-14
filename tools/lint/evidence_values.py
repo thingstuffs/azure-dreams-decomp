@@ -11,7 +11,10 @@ byte/hex runs, coordinate pairs, brace lists, `bytes are|is|hold(s)|=` followed 
 `retail bytes` or `pointers`, glyph/entry values and quoted strings.  Exempt: offsets (+0x..), counts and sizes
 (a number followed by bytes, entries, elements ...), addresses of symbols (0x8.......), D_/func_ names, container
 offsets that locate bytes (TOWN 0xBBA8, offset 0x..), file paths, bank and image names, and index/flag constants
-spelled as `kind 0x..` words.  Only rows absent from the base revision are checked; older rows are not.
+spelled as `kind 0x..` words.  Only rows absent from the base revision are checked; older rows are not.  A row
+whose only change from a base row is a line citation after a src/ or include/ path (`path.c:12` -> `path.c:15`,
+`path.c:7-19` -> `path.c:7-21`, as ledger_refresh.py carries them) counts as the base row: its text was checked
+when it was added.
 
     python3 tools/lint/evidence_values.py BASE [--root DIR]     # exit 1 on any finding
 """
@@ -73,20 +76,30 @@ def findings(text):
     return out
 
 
+# A line citation after a src/ or include/ path, as tools/lint/ledger_refresh.py writes and carries them.
+LINE_CITE = re.compile(r'(?<![\w/.-])((?:src|include)/[\w/.+-]*?[\w+-]+\.(?:c|h|inc|s)):\d+(?:-\d+)?(?![\w])')
+
+
+def without_line_cites(line):
+    """The line with each `path:N` / `path:N-M` citation reduced to its path."""
+    return LINE_CITE.sub(r'\1', line)
+
+
 def _show(root, base, path):
     done = subprocess.run(['git', '-C', str(root), 'show', f'{base}:{path}'], capture_output=True, text=True)
     return done.stdout if done.returncode == 0 else ''
 
 
 def added_evidence(root, base):
-    """Yield (path, line number, evidence text) for the rows of the two files that BASE does not have."""
+    """Yield (path, line number, evidence text) for the rows of the two files that BASE does not have (line
+    citations ignored)."""
     root = Path(root)
-    old_tsv = set(_show(root, base, 'config/names.tsv').splitlines())
-    old_jsonl = set(_show(root, base, 'ledger/names.jsonl').splitlines())
+    old_tsv = {without_line_cites(line) for line in _show(root, base, 'config/names.tsv').splitlines()}
+    old_jsonl = {without_line_cites(line) for line in _show(root, base, 'ledger/names.jsonl').splitlines()}
     tsv = root / 'config/names.tsv'
     if tsv.is_file():
         for number, line in enumerate(tsv.read_text(errors='surrogateescape').splitlines(), 1):
-            if line in old_tsv or line.startswith('#'):
+            if without_line_cites(line) in old_tsv or line.startswith('#'):
                 continue
             fields = line.split('\t')
             if len(fields) > 3:
@@ -94,7 +107,7 @@ def added_evidence(root, base):
     jsonl = root / 'ledger/names.jsonl'
     if jsonl.is_file():
         for number, line in enumerate(jsonl.read_text(errors='surrogateescape').splitlines(), 1):
-            if not line.strip() or line in old_jsonl:
+            if not line.strip() or without_line_cites(line) in old_jsonl:
                 continue
             try:
                 record = json.loads(line)

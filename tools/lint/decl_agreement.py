@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check that every declaration of a changed function agrees with its definition.
 
-    decl_agreement.py BASE [HEAD] [--root DIR] [--fail-new] [--names f,g] [--no-data]
+    decl_agreement.py BASE [HEAD] [--root DIR] [--fail-new] [--fail-knr] [--names f,g] [--no-data]
     decl_agreement.py --data-census [--root DIR]
     decl_agreement.py --unprototyped-census [--root DIR]
+    decl_agreement.py --knr-census [--root DIR]
     decl_agreement.py --disagreement-coverage [--root DIR] [--covered TSV]... [--out TSV] [--fail-uncovered]
 
 GCC only compares a call with the declaration that is visible at the call, so a stale
@@ -43,6 +44,17 @@ reference's type at a position the site disagrees in (on BASE or HEAD; `count` c
 from BASE, the site is printed as CHANGED DISAGREEMENT with both pairs, and it fails --fail-new unless every
 changed position now agrees (the declaration got better there).  Otherwise it is ALREADY DISAGREED and does not
 fail.
+
+A K&R definition (`s32 f(a, b) s16 a; u8 *b; {`) is a definition: its formals' types come from the declaration
+list (an undeclared identifier is int) and its reference signature is the PROMOTED one (s8/u8/s16/u16 -> int,
+float -> double), which is what the calling convention passes and the only prototype C allows in scope of the
+definition.  A prototype that spells the promoted type where the formal is narrower agrees in convention, not in
+type: it gets the kind `knr_promotion`, report-only unless --fail-knr (new since BASE, like the other kinds), and
+never a `parameter N`; a prototype that spells the narrow type itself agrees (GNU C: a prototype whose type equals
+the formal's type before promotion overrides the old-style definition, cdk c-decl.c store_parm_decls), and any
+other type is a `parameter N` disagreement.  The
+definition's signature text carries `[K&R: declared types]` when a formal is narrowed, so the static proof
+(sig_solver.static_unified_proof) never takes it as equal to a prototype.  --knr-census lists them all.
 
 Function-pointer parameters compare by shape: parameter names and the pointer's own name
 are dropped, the return and inner parameter types are normalised recursively, and a
@@ -319,6 +331,85 @@ def find_matching(text, start):
     return -1
 
 
+KNR_IDENTIFIERS = re.compile(r'\s*[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s*$')
+KNR_ATTRIBUTE = re.compile(r'__attribute__\s*\(\(.*?\)\)', re.S)
+# the default argument promotions (C89 3.3.2.2) a K&R definition's formals get at the call boundary: char and
+# short of either sign become int (int holds every value of both, so unsigned short becomes int, not unsigned),
+# float becomes double; pointers, int-sized scalars and records by value are unchanged
+PROMOTIONS = {'char': 'int', 'signed char': 'int', 'unsigned char': 'int', 'short': 'int', 'unsigned short': 'int',
+              'float': 'double'}
+PROMOTED_ALIASES = {'s8': 'int', 'u8': 'int', 's16': 'int', 'u16': 'int', 'f32': 'double'}
+KNR_KIND = 'knr_promotion'
+
+
+class KnrEntry(tuple):
+    """A K&R (identifier-list) definition as a declarations() entry: the same 6 fields as any entry, the params
+    slot holding the PROMOTED formal types (what the calling convention passes and what a prototype in scope of
+    the definition must say, C89 3.5.4.3 / gcc "argument doesn't match prototype"), and `declared` the formals'
+    own types from the declaration list, in identifier-list order (an undeclared identifier is int)."""
+    declared = ()
+
+    def __new__(cls, fields, declared):
+        entry = tuple.__new__(cls, fields)
+        entry.declared = tuple(declared)
+        return entry
+
+    @property
+    def narrowed(self):
+        """1-based positions whose declared type differs from the promoted one (an s16 formal: int at the call)."""
+        return [i + 1 for i, (d, p) in enumerate(zip(self.declared, self[4] or ())) if d != p]
+
+
+def promote(normalized):
+    """The default argument promotion of one normalized type (normalize_type output)."""
+    if normalized.endswith('*') or '(' in normalized:
+        return normalized
+    base = ' '.join(w for w in normalized.split() if w not in ('const', 'volatile'))
+    return PROMOTIONS.get(base) or PROMOTED_ALIASES.get(base) or normalized
+
+
+def knr_declarator_name(part, wanted):
+    """The identifier a K&R parameter declarator declares (`*p`, `a[4]`, `(*fn)(int)`), when it is in wanted."""
+    pointer = re.search(r'\(\s*\*+\s*([A-Za-z_]\w*)\s*\)', part)
+    if pointer:
+        return pointer[1] if pointer[1] in wanted else None
+    head = part.split('[', 1)[0]
+    found = [w for w in re.findall(r'[A-Za-z_]\w*', head)]
+    return found[-1] if found and found[-1] in wanted else None
+
+
+def knr_formals(identifiers, declarations_text, aliases):
+    """(declared types, promoted types) of a K&R definition, in identifier-list order, from its identifier list and
+    the declaration list between `)` and `{`; None when the text is not exactly such a list (an identifier declared
+    twice, a declarator naming no listed identifier, an initializer, braces)."""
+    names = [n.strip() for n in identifiers.split(',')]
+    if not names or len(set(names)) != len(names) or any(n in BASE_TYPES or n in aliases for n in names):
+        return None
+    text = KNR_ATTRIBUTE.sub(' ', declarations_text)
+    if any(c in text for c in '={}') or not text.strip().endswith(';'):
+        return None
+    wanted, types = set(names), {}
+    for statement in text.split(';')[:-1]:
+        parts = split_params(statement)
+        if not parts or not parts[0]:
+            return None
+        first = knr_declarator_name(parts[0], wanted)
+        if first is None:
+            return None
+        at = re.search(r'\(\s*\*+\s*' + re.escape(first) + r'\b', parts[0]) or \
+            re.search(r'(?:\*\s*)*\b' + re.escape(first) + r'\b(?!.*\b' + re.escape(first) + r'\b)', parts[0])
+        spec = parts[0][:at.start()]
+        if not TOKEN.findall(spec):
+            return None
+        for index, part in enumerate(parts):
+            name = first if index == 0 else knr_declarator_name(part, wanted)
+            if name is None or name in types:
+                return None
+            types[name] = normalize_type(part if index == 0 else spec + ' ' + part, aliases)
+    declared = [types.get(n, 'int') for n in names]
+    return declared, [promote(t) for t in declared]
+
+
 def declarations(text, names, aliases, *, positions=False):
     """[(name, line, kind, return type, params, static)] for each declaration/definition of a wanted name.
 
@@ -338,7 +429,14 @@ def declarations(text, names, aliases, *, positions=False):
             continue
         tail = clean[close + 1:close + 200].lstrip()
         tail = re.sub(r'^(?:__attribute__\s*\(\(.*?\)\)\s*)+', '', tail)
-        if not tail or tail[0] not in ';{':
+        knr = None
+        if tail and tail[0] not in ';{' and KNR_IDENTIFIERS.match(clean[open_paren + 1:close]):
+            # a K&R definition: `T f(a, b) s16 a; u8 *b; {` (the declaration list can be longer than the window)
+            brace = clean.find('{', close)
+            knr = knr_formals(clean[open_paren + 1:close], clean[close + 1:brace], aliases) if brace > 0 else None
+            if knr is None:
+                continue
+        elif not tail or tail[0] not in ';{':
             continue
         # head: text back to the previous statement boundary
         begin = max(clean.rfind(c, 0, match.start()) for c in ';{}')
@@ -349,13 +447,34 @@ def declarations(text, names, aliases, *, positions=False):
         if not any(re.match(r'[A-Za-z_]', w) and w not in STORAGE for w in words):
             continue
         site = match.start() if positions else clean.count('\n', 0, match.start()) + 1
+        if knr is not None:
+            found.append(KnrEntry((match[1], site, 'def', normalize_type(head, aliases), knr[1], 'static' in words),
+                                  knr[0]))
+            continue
         found.append((match[1], site, 'def' if tail[0] == '{' else 'decl',
                       normalize_type(head, aliases),
                       normalize_params(clean[open_paren + 1:close], aliases), 'static' in words))
     return found
 
 
+def knr_view(declaration, reference):
+    """The reference a declaration is compared with: itself, or for a K&R definition (KnrEntry) a plain entry whose
+    type at each position is the formal's declared type when the declaration spells that (the GNU C rule: a prototype
+    in scope whose type equals the formal's type before promotion overrides the old-style definition, cdk c-decl.c
+    store_parm_decls "Adjust argument to match prototype", so the definition is then the prototyped one), else
+    the promoted type (what the calling convention passes when no such prototype is in scope).  Limit: the override
+    only happens for a prototype in scope at the definition; a narrow declaration in a file the definition's TU
+    never includes is taken as agreeing too (no include closure is checked; on MIPS PROMOTE_PROTOTYPES makes both
+    callers pass a full register, so only the type spelling differs)."""
+    if not isinstance(reference, KnrEntry) or declaration[4] is None or reference[4] is None:
+        return reference
+    params = [d if i < len(declaration[4]) and compatible(declaration[4][i], d) else p
+              for i, (d, p) in enumerate(zip(reference.declared, reference[4]))]
+    return tuple(reference[:4]) + (params,) + (reference[5],)
+
+
 def agrees(declaration, reference):
+    reference = knr_view(declaration, reference)
     _, _, _, ret, params, _ = declaration
     _, _, _, ref_ret, ref_params, _ = reference
     if ret != ref_ret:
@@ -379,6 +498,7 @@ def disagreement_kinds(declaration, reference):
     """The kinds of a declaration's disagreement with one reference: `return` (return type), `count` (parameter
     count) and `parameter N` (1-based position, over the positions both lists have).  Empty exactly when
     agrees() is true; an unprototyped `()` on either side has no count or parameter kinds."""
+    reference = knr_view(declaration, reference)
     kinds = set()
     if declaration[3] != reference[3]:
         kinds.add('return')
@@ -397,13 +517,37 @@ def site_kinds(entry, reference):
     kinds = disagreement_kinds(entry, reference)
     if entry[2] == 'decl' and entry[4] is None and reference[4]:
         kinds |= {'unprototyped'}
+    if entry[2] == 'decl' and knr_promoted_positions(entry, reference):
+        kinds |= {KNR_KIND}
     return kinds
+
+
+def knr_pairs(entry, reference):
+    """{(position, the K&R formal's declared type)} at the knr_promotion positions: a landing that narrows another
+    formal or retypes a narrowed one at a site BASE already had as knr_promotion adds a pair, and is new."""
+    if entry[2] != 'decl':
+        return frozenset()
+    return frozenset((i, reference.declared[i - 1]) for i in knr_promoted_positions(entry, reference))
+
+
+def knr_promoted_positions(entry, reference):
+    """1-based positions where a prototype agrees with a K&R definition only by the default promotions: it spells
+    the promoted type (int) where the definition declares a narrower one (s16).  The calling convention agrees
+    (ISO C allows only this prototype in scope of that definition), the types do not: the kind `knr_promotion`
+    (report-only unless --fail-knr), never `parameter N`.  A prototype spelling the narrow type itself agrees
+    (knr_view: GNU C lets it override the old-style definition, which is then the prototyped one, cdk c-decl.c);
+    any other type is a `parameter N` disagreement."""
+    if not isinstance(reference, KnrEntry) or entry[4] is None or reference[4] is None \
+            or len(entry[4]) != len(reference[4]):
+        return []
+    return [i for i in reference.narrowed if entry[4][i - 1] == reference[4][i - 1]]
 
 
 def site_types(entry, reference):
     """{kind: (declared, reference)} for every position a kind can name, against one reference: `return`, `count`
     (the two parameter counts) and `parameter N` over the longer list (None where a list has no such position).
     An unprototyped `()` on either side has no count or parameter positions."""
+    reference = knr_view(entry, reference)
     types = {'return': (entry[3], reference[3])}
     params, ref_params = entry[4], reference[4]
     if params is not None and ref_params is not None:
@@ -418,7 +562,7 @@ def changed_positions(kinds, types, base_kinds, base_types):
     """[(kind, BASE pair, HEAD pair)] for each kind the site has on BASE or HEAD whose (declared, reference) pair
     differs between them: the same kind set can hide another wrong type at a position."""
     out = []
-    for kind in sorted((set(kinds) | set(base_kinds)) - {'unprototyped'}, key=kind_order):
+    for kind in sorted((set(kinds) | set(base_kinds)) - {'unprototyped', KNR_KIND}, key=kind_order):
         before, after = (base_types or {}).get(kind), (types or {}).get(kind)
         if before != after:
             out.append((kind, before, after))
@@ -454,8 +598,12 @@ def void_stale_params(declaration, reference):
 
 
 def show_signature(entry):
+    """`ret name(params)`; a K&R definition shows its promoted formals and, when a formal is narrower than its
+    promotion, `[K&R: declared types]` after them (so its text never equals a prototype's: the types differ)."""
     name, _, _, ret, params, _ = entry
     inner = '()' if params is None else '(' + (', '.join(params) or 'void') + ')'
+    if isinstance(entry, KnrEntry) and entry.narrowed:
+        inner += ' [K&R: ' + ', '.join(entry.declared) + ']'
     return f'{ret} {name}{inner}'
 
 
@@ -608,7 +756,8 @@ def scan_sites(root, names, files=None, model=None, path_map=None):
             sites[(file, name)].append(dict(
                 name=name, file=file, line=entry[1], declared=show_signature(entry), kinds=kinds, types=types,
                 expected=show_signature(reference[closest]) if ranked else None, expected_at=at, reference=told,
-                scope=scopes.get((file, entry[1])), by_reference=by_reference))
+                scope=scopes.get((file, entry[1])), by_reference=by_reference,
+                knr=knr_pairs(entry, reference[closest]) if ranked else frozenset()))
             if reference and any(agrees(entry, r) for r in reference):
                 stale = [r for r in reference if void_stale_params(entry, r)]
                 if stale and entry[2] == 'decl':
@@ -651,9 +800,10 @@ def declaration_shapes(text):
     names = set(NAME_PAREN.findall(C.strip_comments(text))) - C.STOP - KEYWORD_HEADS
     found = declarations(text, names, {})
     bodies = function_bodies(text) if any(e[2] == 'decl' for e in found) else []
-    return collections.Counter((name, kind, ret, None if params is None else tuple(params), static,
-                                enclosing_function(bodies, line) if kind == 'decl' else None)
-                               for name, line, kind, ret, params, static in found)
+    return collections.Counter((e[0], e[2], e[3], None if e[4] is None else tuple(e[4]), e[5],
+                                enclosing_function(bodies, e[1]) if e[2] == 'decl' else None,
+                                getattr(e, 'declared', None))       # a K&R definition's declaration list
+                               for e in found)
 
 
 def declaration_change_names(root, base, head, rows=None):
@@ -851,7 +1001,7 @@ def new_problems(base_tree, head_tree, names, renames=None, function_renames=Non
     return split_change(base_tree, head_tree, names, renames, function_renames, model)[:2]
 
 
-def split_change(base_tree, head_tree, names, renames=None, function_renames=None, model=None):
+def split_change(base_tree, head_tree, names, renames=None, function_renames=None, model=None, knr=None):
     """(new, existing, unprototyped new, unprototyped existing): new_problems' split, plus the declarations that
     agree with their reference only because their parameter list is empty `()` while the reference has
     parameters (kind `unprototyped`, see site_kinds), split by the same rule: new when the site did not have the
@@ -860,7 +1010,11 @@ def split_change(base_tree, head_tree, names, renames=None, function_renames=Non
     A site whose kinds are those of BASE or fewer is compared per position (site_types): when the (declared,
     reference) pair of a kind it has on BASE or HEAD differs, the row carries `changed` [(kind, BASE pair, HEAD
     pair)]; it goes to the first list (`changed_fails`) when a changed position still disagrees on HEAD (another
-    wrong type at the same position), and stays in the second when every changed position now agrees."""
+    wrong type at the same position), and stays in the second when every changed position now agrees.
+
+    knr: a list that receives (new, existing) lists of the sites with the kind `knr_promotion` (a prototype that
+    agrees with a K&R definition only by the default promotions, knr_promoted_positions), split by the same rule.
+    That kind alone never makes a disagreement new: it is report-only unless the caller fails on knr's new list."""
     problems, sites = split_sites(base_tree, head_tree, names, renames, function_renames, model)
     new, existing, unproto_new, unproto_existing = [], [], [], []
 
@@ -868,7 +1022,7 @@ def split_change(base_tree, head_tree, names, renames=None, function_renames=Non
         row['base_kinds'] = site['base_kinds']
         row['base_declared'] = site['base']['declared'] if site['base'] else None
         row['base_types'] = site['base']['types'] if site['base'] else {}
-        return bool(row['kinds'] - site['base_kinds'])
+        return bool(row['kinds'] - site['base_kinds'] - {KNR_KIND})
 
     at = {(s['file'], s['name'], s['line']): s for found in sites.values() for s in found}
     forward = {old: new for new, old in (renames or {}).items()}
@@ -896,6 +1050,13 @@ def split_change(base_tree, head_tree, names, renames=None, function_renames=Non
         if key not in flagged and 'unprototyped' in site['kinds']:
             row = dict(site)
             (unproto_new if mark(row, site) else unproto_existing).append(row)
+    if knr is not None:
+        knr_new, knr_existing = [], []
+        for key, site in sorted(at.items()):
+            if KNR_KIND in site['kinds']:
+                before = (site['base'] or {}).get('knr', frozenset())
+                (knr_new if site.get('knr', frozenset()) - before else knr_existing).append(dict(site))
+        knr.extend([knr_new, knr_existing])
     return new, existing, unproto_new, unproto_existing
 
 
@@ -980,7 +1141,14 @@ def format_unprototyped(p):
             f"{show_reference(p)}")
 
 
-def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyped=(), unprototyped_existing=()):
+def format_knr(p):
+    return (f"K&R PROMOTION {p['file']}:{p['line']}: {p['name']} declared as `{p['declared']}`, the K&R definition "
+            f"is `{p['expected']}` ({p['expected_at']}): the calling convention agrees, the declared types do not "
+            f"[on BASE: {show_kinds(p['base_kinds']) if p.get('base') else 'no such site'}]{show_reference(p)}")
+
+
+def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyped=(), unprototyped_existing=(),
+           knr=(), knr_existing=(), fail_knr=False):
     out = out or sys.stdout
     for p in problems:
         print(format_changed(p) if p.get('changed') else format_problem(p), file=out)
@@ -991,18 +1159,23 @@ def report(problems, existing=(), out=None, void=(), fail_void=False, unprototyp
         print(format_unprototyped(p), file=out)
     for p in void:
         print(format_void(p), file=out)
-    failing = bool(problems) or bool(unprototyped) or (fail_void and bool(void))
+    for p in knr:
+        print(format_knr(p), file=out)
+    failing = bool(problems) or bool(unprototyped) or (fail_void and bool(void)) or (fail_knr and bool(knr))
     changed = [p for p in list(problems) + list(existing) if p.get('changed')]
     print(f'declaration agreement {"FAIL" if failing else "PASS"}: '
           f'{sum(1 for p in problems if not p.get("changed"))} new disagreeing '
           f'declarations ({sum(1 for p in existing if not p.get("changed"))} already disagreed on BASE, not failing); '
           f'unprototyped {len(unprototyped)} new ({len(unprototyped_existing)} already on BASE, not failing); '
           f'changed disagreements {len(changed)} ({sum(1 for p in changed if p.get("changed_fails"))} failing); '
-          f'void_pointer_stale {len(void)} ({"failing" if fail_void else "report-only"})', file=out)
+          f'void_pointer_stale {len(void)} ({"failing" if fail_void else "report-only"}); '
+          f'knr_promotion {len(knr)} new ({"failing" if fail_knr else "report-only"}; '
+          f'{len(knr_existing)} already on BASE, not failing)', file=out)
     return 1 if failing else 0
 
 
-def check_change(root, base, head_tree, names, renames=None, out=None, base_tree=None, fail_void=False, data=True):
+def check_change(root, base, head_tree, names, renames=None, out=None, base_tree=None, fail_void=False, data=True,
+                 fail_knr=False):
     """Entry point for lint_closure: exit code 1 when a changed function has a new stale declaration.
 
     base_tree is an already materialised BASE (lint_closure's); without it BASE is extracted here."""
@@ -1016,12 +1189,13 @@ def check_change(root, base, head_tree, names, renames=None, out=None, base_tree
                 base_tree.mkdir(exist_ok=True)
         if names:
             model = RegionModel.load(root)
+            knr = []
             new, existing, unproto, unproto_existing = split_change(
-                base_tree, head_tree, names, renames, function_renames(root, base, head_tree), model)
+                base_tree, head_tree, names, renames, function_renames(root, base, head_tree), model, knr=knr)
             void = void_pointer_stale(base_tree, head_tree, names, renames, model)
         else:
-            new, existing, unproto, unproto_existing, void = [], [], [], [], ()
-        code = report(new, existing, out, void, fail_void, unproto, unproto_existing)
+            new, existing, unproto, unproto_existing, void, knr = [], [], [], [], (), [(), ()]
+        code = report(new, existing, out, void, fail_void, unproto, unproto_existing, knr[0], knr[1], fail_knr)
         if data:
             code |= check_data(root, head_tree, base_tree, out)
     return code
@@ -1122,6 +1296,41 @@ def print_disagreement_coverage(root, covered=(), out_path=None, fail=False):
     return 1 if fail and uncovered else 0
 
 
+def knr_census(root):
+    """(K&R definitions, declaration sites of their names with their kinds): every identifier-list definition of
+    the tree (file, line, name, declared and promoted formals) and every declaration of those names."""
+    root = Path(root)
+    aliases = scalar_aliases(root)
+    defs = []
+    for rel in data_files(root):
+        if not rel.endswith('.c'):
+            continue
+        text = (root / rel).read_text(errors='replace')
+        names = set(NAME_PAREN.findall(C.strip_comments(text))) - C.STOP - KEYWORD_HEADS
+        if not re.search(r'\)\s*[A-Za-z_][^;{}()]*;', text):
+            continue
+        defs += [(rel, e) for e in declarations(text, names, aliases) if isinstance(e, KnrEntry)]
+    _, _, sites = scan_sites(root, {e[0] for _, e in defs})
+    return defs, sorted((s for found in sites.values() for s in found if s['line'] and
+                         not any(s['file'] == f and s['line'] == e[1] for f, e in defs)),
+                        key=lambda s: (s['file'], s['line']))
+
+
+def print_knr_census(root):
+    defs, sites = knr_census(root)
+    for rel, e in defs:
+        print(f"K&R DEFINITION {rel}:{e[1]}\t{e[0]}\t{show_signature(e)}\tdeclared ({', '.join(e.declared) or 'void'})"
+              f"\tnarrowed positions {','.join(map(str, e.narrowed)) or 'none'}")
+    for s in sites:
+        print(f"SITE {s['file']}:{s['line']}\t{s['name']}\t{s['declared']}\t{s['expected']}\t{s['expected_at']}\t"
+              f"{show_kinds(s['kinds'])}")
+    print(f"K&R definitions: {len(defs)} ({sum(1 for _, e in defs if e.narrowed)} with a formal narrower than its "
+          f"promotion); declaration sites {len(sites)}: {sum(1 for s in sites if KNR_KIND in s['kinds'])} "
+          f"{KNR_KIND}, {sum(1 for s in sites if s['kinds'] - {KNR_KIND, 'unprototyped'})} disagreeing, "
+          f"{sum(1 for s in sites if 'unprototyped' in s['kinds'])} unprototyped")
+    return 0
+
+
 def print_unprototyped_census(root):
     found = unprototyped_census(root)
     for s in found:
@@ -1159,6 +1368,12 @@ def main(argv=None):
     parser.add_argument('--fail-uncovered', action='store_true',
                         help='with --disagreement-coverage: exit 1 when a site is UNCOVERED')
     parser.add_argument('--names', help='comma-separated function names instead of the BASE..HEAD diff')
+    parser.add_argument('--fail-knr', action='store_true',
+                        help='also exit 1 for new knr_promotion sites (a prototype that agrees with a K&R definition '
+                             'only by the default promotions; report-only by default)')
+    parser.add_argument('--knr-census', action='store_true',
+                        help='no BASE: list every K&R definition of the tree, its declared and promoted formals, and '
+                             'every declaration of those names with its kinds')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.data_census:
@@ -1167,6 +1382,8 @@ def main(argv=None):
         return print_disagreement_coverage(root, args.covered, args.out, args.fail_uncovered)
     if args.unprototyped_census:
         return print_unprototyped_census(root)
+    if args.knr_census:
+        return print_knr_census(root)
     if not args.base:
         parser.error('BASE is required unless --data-census')
     with tempfile.TemporaryDirectory(prefix='decl_agreement.') as temporary:
@@ -1175,8 +1392,8 @@ def main(argv=None):
         renames = {new: old for status, old, new in C.changes(root, args.base, args.head) if status == 'R'}
         print(f'{len(names)} changed function declarations checked')
         code = check_change(root, args.base, head_tree, names, renames, fail_void=args.fail_void,
-                            data=not args.no_data)
-    return code if args.fail_new or args.fail_void else 0
+                            data=not args.no_data, fail_knr=args.fail_knr)
+    return code if args.fail_new or args.fail_void or args.fail_knr else 0
 
 
 # ---------------------------------------------------------------------------------------------

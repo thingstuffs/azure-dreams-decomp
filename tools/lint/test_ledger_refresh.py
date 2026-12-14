@@ -330,6 +330,73 @@ class LedgerTests(Fixture):
                                      'names,floors,bridges,accepted,proto,identities']), 0)
 
 
+class ContractRefreshTests(unittest.TestCase):
+    """--refresh-contract: a reviewed identity contract follows its header only while its parameters are unchanged."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        git(self.root, 'init', '-q')
+        (self.root / 'config').mkdir()
+        (self.root / 'config/names.tsv').write_text(HEADER)
+        (self.root / 'src').mkdir()
+        for name in 'abc':
+            (self.root / f'src/{name}.c').write_text('#include "node.h"\n')
+        self.header('void *alloc_node(s32 flags, Node **head);\nvoid *other(s32);\n')
+        rows = [dict(contract='void *alloc_node(s32 flags, Node **head);', contract_file='include/node.h',
+                     contract_symbol='alloc_node', file='src/a.c', symbol='func_80010000'),
+                dict(contract='void *other(s32);', contract_file='include/node.h', contract_symbol='other',
+                     file='src/b.c', symbol='func_80020000'),
+                dict(contract='s32 gone(void);', contract_file='include/node.h', contract_symbol='gone',
+                     file='src/c.c', symbol='func_80030000')]
+        path = self.root / R.IDENTITIES
+        path.parent.mkdir(parents=True)
+        path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'base')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def header(self, text):
+        path = self.root / 'include/node.h'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('typedef struct Node Node;\ntypedef int s32;\n' + text)
+
+    def refresh(self, contract, write=True):
+        with redirect_stdout(io.StringIO()):
+            r, _ = R.run(self.root, only=['identities'], write=write, refresh_contract=contract)
+        return r, [json.loads(line) for line in (self.root / R.IDENTITIES).read_text().splitlines()]
+
+    def test_a_retyped_return_is_refreshed_only_with_the_flag(self):
+        self.header('Node *alloc_node(s32 flags, Node **list_head);\nvoid *other(s32);\n')
+        _, rows = self.refresh(False)
+        self.assertEqual(rows[0]['contract'], 'void *alloc_node(s32 flags, Node **head);')
+        r, rows = self.refresh(True)
+        self.assertEqual(rows[0]['contract'], 'Node *alloc_node(s32 flags, Node **list_head);')
+        self.assertEqual(rows[1]['contract'], 'void *other(s32);')   # unchanged text: untouched
+        # the symbol the header no longer declares is reported, not rewritten
+        self.assertEqual([(u[0], u[2]) for u in r.unresolved], [('identities', 'gone')])
+        self.assertEqual(rows[2]['contract'], 's32 gone(void);')
+        _, again = self.refresh(True)
+        self.assertEqual(again, rows)   # a fixpoint
+
+    def test_a_changed_parameter_is_reported_not_rewritten(self):
+        self.header('void *alloc_node(s32 flags, void **head);\nvoid *other(s32, s32);\n')
+        r, rows = self.refresh(True)
+        self.assertEqual(rows[0]['contract'], 'void *alloc_node(s32 flags, Node **head);')
+        self.assertEqual(rows[1]['contract'], 'void *other(s32);')
+        reasons = {u[2]: u[3] for u in r.unresolved}
+        self.assertIn('parameters changed', reasons['alloc_node'])
+        self.assertIn('parameters changed', reasons['other'])
+
+    def test_a_repeated_declaration_is_reported(self):
+        self.header('void *alloc_node(s32 flags, Node **head);\nNode *alloc_node(s32, Node **);\nvoid *other(s32);\n')
+        r, rows = self.refresh(True)
+        self.assertEqual(rows[0]['contract'], 'void *alloc_node(s32 flags, Node **head);')
+        self.assertIn('2 declarations', {u[2]: u[3] for u in r.unresolved}['alloc_node'])
+
+
 class DataFileTests(Fixture):
     def test_deleted_data_file_follows_its_tables_in_the_same_commit(self):
         self.write('src/town/tables.c', 'static u32 town_table[2] = { 1, 2 };\nu8 *town_cursor = 0;\n')

@@ -501,6 +501,12 @@ def static_unified_proof(root, name):
             len(defs), ', '.join(sorted({D.show_signature(e) for _, e in defs})) or 'none')
     def_file, definition = defs[0]
     text = D.show_signature(definition)
+    if getattr(definition, 'narrowed', None):
+        # a K&R definition whose formals are narrower than their promotions: a prototype can agree with it by
+        # convention (promoted types) or by the GNU override (declared types), never by text; it keeps its hold
+        return None, '%s:%d is a K&R definition %s with formals narrower than their promotion (positions %s): ' \
+            'a static proof needs a prototyped definition' % (def_file, definition[1], text,
+                                                             ','.join(map(str, definition.narrowed)))
     for f, e in decls:
         kinds = D.site_kinds(e, definition)
         if kinds:

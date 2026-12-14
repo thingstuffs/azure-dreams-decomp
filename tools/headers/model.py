@@ -75,6 +75,7 @@ class FuncDef:
     knr: bool = False
     varargs: bool = False
     complex: bool = False
+    knr_params: list | None = None   # K&R: the formals as typed token lists ['u16', 'x'], identifier-list order
 
 
 @dataclass
@@ -374,7 +375,8 @@ def collect_files(corpus, tindex, files):
                 defs[d.name].append(FuncDef(
                     d.name, rel, it.line, 'static' in it.storage, tuple(it.spec), d.ptr, params or [],
                     proto_text_from(head), container_of(rel), knr=knr,
-                    varargs=any(p == ['...'] for p in (params or [])), complex=d.complex))
+                    varargs=any(p == ['...'] for p in (params or [])), complex=d.complex,
+                    knr_params=knr_formals(head, d.name, params) if knr else None))
                 continue
             if it.kind != 'decl' or 'typedef' in it.storage:
                 continue
@@ -390,6 +392,39 @@ def collect_files(corpus, tindex, files):
                                          storage, len(it.decls), 'extern' not in it.storage))
             del fdecls
     return defs, sites, data
+
+
+def knr_formals(masked_head, name, identifiers):
+    """A K&R definition's formals as typed parameter token lists (['u16', 'x'], ['s8', '*', 'tiles']) in the
+    identifier list's order, from the declaration list between the list's `)` and the body (masked_head: the
+    definition's text up to its `{`); an identifier the list does not declare is int.  None when a formal is a
+    complex declarator (a function pointer) or the list cannot be read."""
+    at = re.search(r'\b' + re.escape(name) + r'\s*\(', masked_head)
+    if at is None:
+        return None
+    close = cscan._match(masked_head, at.end() - 1, '(', ')')
+    names = [p[0] for p in identifiers]
+    declared = {}
+    for item in cscan.scan(masked_head[close:]).items:
+        if item.kind != 'decl':
+            return None
+        for formal in item.decls:
+            if formal.complex or formal.is_function or formal.name not in names:
+                return None
+            declared[formal.name] = list(item.spec) + ['*'] * (formal.ptr + (1 if formal.suffix.startswith('[') else 0)) \
+                + [formal.name]
+    return [declared.get(n, ['int', n]) for n in names]
+
+
+def promote(c):
+    """The default argument promotion of a canon() triple: a narrow integer (s8/u8/s16/u16/char) becomes s32
+    (int holds every value of each), f32 becomes f64; pointers, int-sized scalars and records are unchanged."""
+    base, ptr, kind = c
+    if ptr == 0 and kind == 'int' and base in ('char', 's8', 'u8', 's16', 'u16'):
+        return ('s32', 0, 'int')
+    if ptr == 0 and kind == 'float' and base == 'f32':
+        return ('f64', 0, 'float')
+    return c
 
 
 def proto_text_from(masked_head):

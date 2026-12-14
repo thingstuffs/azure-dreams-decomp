@@ -1,8 +1,8 @@
-"""Dead zero initializers at a declaration - the owner's 2026-09-23 ruling (docs/PIN_CAMPAIGN_CHARTER.md, "Ruling
+"""Dead zero initializers at a declaration - the 2026-09-23 ruling (docs/PIN_CAMPAIGN_CHARTER.md, "Ruling
 2026-09-23 - dead zero initializer"): `T v = 0;` / `= NULL` at a local's DECLARATION is ordinary C even when never
 read.  It emits no code but makes v multi-set (REG_N_SETS > 1) - the pure-C equivalent of what an ASM_KEEP fakes -
 so each landing that relies on it is a tracked spelling trade: a `{"kind": "dead_init", ...}` record in
-ledger/recipe_trades.jsonl (the first one: dungeon/func_809CAE20, lane r76_opus_b12_2).
+ledger/recipe_trades.jsonl (the first one: dungeon/func_809CAE20).
 
 `trades(cur, new)` finds the declarations that GAIN such an initializer between a row's current text and a landing
 candidate; tools/apply_candidates.py appends one record per applied landing that has any, so every landing path that
@@ -58,12 +58,12 @@ def removed_pins(cur, new):
     return out
 
 
-def record(row_id, cur, new, lane, at, round_tag="r76"):
+def record(row_id, cur, new, at, round_tag="r76"):
     """The recipe_trades.jsonl record for one landing, or None when the candidate adds no dead initializer."""
     tr = trades(cur, new)
     if not tr:
         return None
     return {"kind": "dead_init", "id": row_id, "site": "; ".join(removed_pins(cur, new)) or "-",
-            "init": "; ".join(t["init"] for t in tr), "lane": lane, "round": round_tag, "at": at,
-            "note": "owner ruling 2026-09-23 (charter): zero initializer at declaration, never read; makes the "
+            "init": "; ".join(t["init"] for t in tr), "round": round_tag, "at": at,
+            "note": "ruling 2026-09-23 (charter): zero initializer at declaration, never read; makes the "
                     "variable multi-set (recorded by tools/apply_candidates.py at landing)"}

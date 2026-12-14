@@ -391,7 +391,7 @@ do not judge whether a named local view is appropriate.
 
 ### Readability and prototype-gap counts (report only)
 
-`debt_check.py --summary` also prints ten report-only lines computed by
+`debt_check.py --summary` also prints report-only lines computed by
 `tools/lint/readcounts.py`. They have no baseline and `--check` never fails on
 them; they say how far the tree is from one canonical signature per function
 and from code a reader can follow. Comments and string contents never count.
@@ -414,6 +414,7 @@ read-and-hash pass. The item lists land in `build/readcounts/` (or
 | `stale tool comments` | Comments carrying lane or tool stamps (`cfail-repair`/`tf7-phase`, evidence banners, tool-written header notes, cohort/group ids, lane receipts, review pending, `MECHANISM:`); a comment counts once per tag. | `stale_tool_comments.tsv` |
 | `placeholder identifiers` | `argN`, `var_*` and `temp_*` identifier tokens in code, and how many are named only in comments. | `placeholder_identifiers_by_file.tsv` |
 | `weak parameter types` | Signature quality: parameters of `.c` function definitions (prototype-style lists) declared `void *`, a generated view (`tools/typing/caller_types.py`'s generated-name pattern), a struct typedef of the same file, or a byte pointer, by kind, and how many definitions have one. | `weak_parameters.tsv` |
+| `m2c artifacts` (five lines) | What an m2c import leaves behind that no counter above sees, all in code except the `/* extern */` comments: `M2C_` tokens in `src/` and in `include/` (with the files holding them); `#include "m2c_compat.h"` lines by what the including file uses from it (nothing, only `NULL`, anything else; `include/m2c_compat.h` itself excluded); m2c-numbered labels (`loop_N:`, `block_N:`, `caseN:`) and the gotos to them; `/* extern */` comments; `unkNN` (no underscore) and `field_XX` tokens. A report only: no baseline, no gate. | `m2c_compat_includers.tsv` |
 
 Unit tests: `python3 -m unittest tools/lint/test_readcounts.py`.
 
@@ -648,7 +649,12 @@ Tool notes (landing-review gaps): `debt_check.py --summary` keeps its report cac
 git-ignored so a stray `out/` cannot fail the lander's clean-worktree check.  Sign-view counting includes named
 `unsigned_*`/`signed_*` member views (`unsigned_parts`, `signed_halves`, ...) as `named_sign_views`.
 `decl_agreement.py` reports `void_pointer_stale` (a `void *` declaration of a record-pointer definition) and fails on
-it only with `--fail-void`; `lint_closure.py` reuses its BASE tree for the check.  `ledger_integrity.py --rederive`
+it only with `--fail-void`; `lint_closure.py` reuses its BASE tree for the check.  K&R (identifier-list)
+definitions are definitions: their reference signature is the promoted one (s8/u8/s16/u16 -> int, float -> double),
+the only prototype C allows in their scope.  A prototype that spells the promoted type where the formal is narrower
+gets the report-only kind `knr_promotion` (the calling convention agrees, the types do not; `--fail-knr` fails a new
+one, `lint_closure.py` always passes it, and `static_unified_proof` refuses it); a prototype spelling the narrow type itself agrees (GNU C lets it
+override the old-style definition: cdk `c-decl.c` store_parm_decls); any other type is a `parameter N` disagreement.  `--knr-census` lists every K&R definition and its declarations.  `ledger_integrity.py --rederive`
 moves lines by `git diff` hunk offsets before any text search.
 
 Sign decisions (R17): raw lbu/lhu counts are a biased vote because a signed field also compiles to lbu/lhu in

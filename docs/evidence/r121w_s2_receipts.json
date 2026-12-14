@@ -93,7 +93,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80A1DE24",
+          "working data func_80A1DE24 (not published)",
           "--start",
           "0xa3de24",
           "--end",
@@ -118,7 +118,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80A1DE24/DUNGEON_DUNGEON_80171624.text.s"
+          "candidate DUNGEON_DUNGEON_80171624.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9a4751a7cfbcef263aeced9cff524e0b97c6a3d05f327cbeb264c34b87496883"
@@ -457,7 +457,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EE0C90",
+          "working data func_80EE0C90 (not published)",
           "--start",
           "0xf00c90",
           "--end",
@@ -482,7 +482,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EE0C90/DUNGEON_DUNGEON_80172490.text.s"
+          "candidate DUNGEON_DUNGEON_80172490.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "7f278ebf8938080c86aca616bf918cbc6859fa8ee22e07f226a264a80688fd46"
@@ -822,7 +822,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E8C0DC",
+          "working data func_80E8C0DC (not published)",
           "--start",
           "0xeac0dc",
           "--end",
@@ -847,7 +847,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E8C0DC/DUNGEON_DUNGEON_801718DC.text.s"
+          "candidate DUNGEON_DUNGEON_801718DC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "06c5112802304e61a32ddd13fbd9d504dee06aca70ee39aeadf02472280d2006"
@@ -1187,7 +1187,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FB2368",
+          "working data func_80FB2368 (not published)",
           "--start",
           "0xfd2368",
           "--end",
@@ -1212,7 +1212,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FB2368/DUNGEON_DUNGEON_80171B68.text.s"
+          "candidate DUNGEON_DUNGEON_80171B68.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "4064a2af14be544d90301b5107f2364a78877029579dafa3a4ebdb0d34f6b79b"
@@ -1552,7 +1552,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FDBE7C",
+          "working data func_80FDBE7C (not published)",
           "--start",
           "0xffbe7c",
           "--end",
@@ -1577,7 +1577,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FDBE7C/DUNGEON_DUNGEON_8017167C.text.s"
+          "candidate DUNGEON_DUNGEON_8017167C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "87c205d72824d3455cea215954215029da1c200275ab168124a9cffad13e7b4a"
@@ -1917,7 +1917,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D8FDCC",
+          "working data func_80D8FDCC (not published)",
           "--start",
           "0xdafdcc",
           "--end",
@@ -1942,7 +1942,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D8FDCC/DUNGEON_DUNGEON_801715CC.text.s"
+          "candidate DUNGEON_DUNGEON_801715CC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bacb01a2a509fff2343a6c83216295225d91a748352925b7b6a21e81b59f6afb"
@@ -2279,7 +2279,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF7258",
+          "working data func_80BF7258 (not published)",
           "--start",
           "0xc17258",
           "--end",
@@ -2304,7 +2304,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF7258/DUNGEON_DUNGEON_80164A58.text.s"
+          "candidate DUNGEON_DUNGEON_80164A58.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9ef92028bfb7206860ed0f4f69ec40f0df2f0d3248499eb527aa523e98b64032"
@@ -2531,7 +2531,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80C09258",
+          "working data func_80C09258 (not published)",
           "--start",
           "0xc29258",
           "--end",
@@ -2556,7 +2556,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80C09258/DUNGEON_DUNGEON_80152A58.text.s"
+          "candidate DUNGEON_DUNGEON_80152A58.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "d8fadf2f2fe77c0c67c6a0f8969cb3efdf1b6ac92547d614ae60a127ecc15991"
@@ -2801,9 +2801,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E67EF4/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E67EF4/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -2824,8 +2824,8 @@
           "--valid-syntax",
           "-f",
           "func_8016B6F4",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E67EF4/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80E67EF4/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "08f5c2d9f8efe531e130840c5b0879eb0fc4d3d32c3fc3f474ef668701fefddb"
@@ -3271,9 +3271,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AA4E48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AA4E48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -3294,8 +3294,8 @@
           "--valid-syntax",
           "-f",
           "func_8016E648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AA4E48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AA4E48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8929e22159b10e2b274c0d7bbfb0671623cddbb131b4875c01e92e0bfa07610f"
@@ -3693,9 +3693,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AAAE48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AAAE48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -3716,8 +3716,8 @@
           "--valid-syntax",
           "-f",
           "func_80168648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AAAE48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AAAE48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1ef4c16f26154f5715c08ef98de80d7967335c7c3eaa1ec4ebb574bb7fd70405"
@@ -4121,9 +4121,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB0E48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB0E48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -4144,8 +4144,8 @@
           "--valid-syntax",
           "-f",
           "func_80162648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB0E48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB0E48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "604581b9ff474b03fe2519b051a27ca2ef83862c0e1d62616dffc4a82b76b9cf"
@@ -4621,9 +4621,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB6E48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB6E48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -4644,8 +4644,8 @@
           "--valid-syntax",
           "-f",
           "func_8015C648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB6E48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AB6E48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3f4bf28e748b755820166e0d85ad8911241b7247a145b2d538d6f032569596b6"
@@ -5121,9 +5121,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80ABCE48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80ABCE48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -5144,8 +5144,8 @@
           "--valid-syntax",
           "-f",
           "func_80156648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80ABCE48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80ABCE48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b166e663c401bd17788981a23677ac32445c1456df498eecadd199ca732593de"
@@ -5621,9 +5621,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AC2E48/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AC2E48/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -5644,8 +5644,8 @@
           "--valid-syntax",
           "-f",
           "func_80150648",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AC2E48/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80AC2E48/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8c363a7201f09e8fa52c47a18490465fb8dd871504ee8619b07fc199964f6b78"
@@ -6121,9 +6121,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9D69C/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9D69C/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -6144,8 +6144,8 @@
           "--valid-syntax",
           "-f",
           "func_8016AE9C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9D69C/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9D69C/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1dedf6fb2e9260ca050b86317ed34e73af4028178f5a1ddb66f3d53cb4b90b9d"
@@ -6568,9 +6568,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B4DC70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B4DC70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -6591,8 +6591,8 @@
           "--valid-syntax",
           "-f",
           "func_8016F470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B4DC70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B4DC70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "13fe70990b76afa688f5523ce4cc3abd74edc08d9eb5f29472946ef3b25b4e6f"
@@ -6996,9 +6996,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B53C70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B53C70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -7019,8 +7019,8 @@
           "--valid-syntax",
           "-f",
           "func_80169470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B53C70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B53C70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "68ed6d8430991262f96d152b31da4701b2e115449d4fce66726a2e5ffef8e6be"
@@ -7430,9 +7430,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B59C70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B59C70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -7453,8 +7453,8 @@
           "--valid-syntax",
           "-f",
           "func_80163470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B59C70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B59C70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bd9088bd9b3ad1b479e23206ae8885f32e5cafe5a037bd1f06babd00ebcd2617"
@@ -7936,9 +7936,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B5FC70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B5FC70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -7959,8 +7959,8 @@
           "--valid-syntax",
           "-f",
           "func_8015D470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B5FC70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B5FC70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "63a77a95f98bc4f685ad3e3ad2fe615ffc1807c19058b319f473d1af0ee5b24f"
@@ -8442,9 +8442,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B65C70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B65C70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -8465,8 +8465,8 @@
           "--valid-syntax",
           "-f",
           "func_80157470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B65C70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B65C70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ca836dd8cf0b2081bc8c18556ae1a3e14bd857469b3370c86feaf22d815fb0c6"
@@ -8948,9 +8948,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B6BC70/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B6BC70/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -8971,8 +8971,8 @@
           "--valid-syntax",
           "-f",
           "func_80151470",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B6BC70/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B6BC70/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1fba2e08160579b83aa140b008fcf5886df04b9562d01c1112635f45919843c6"
@@ -9453,9 +9453,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF1814/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF1814/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -9476,8 +9476,8 @@
           "--valid-syntax",
           "-f",
           "func_8016B014",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF1814/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BF1814/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "f80b2760e6311e120b597bbafff8b2d3e8220a9f4ae777dc55f1c252da69217d"
@@ -9894,9 +9894,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA11A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA11A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -9917,8 +9917,8 @@
           "--valid-syntax",
           "-f",
           "func_8016E9A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA11A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA11A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "7ccc63a5991d7589f9253afcee3911cc6544bbf35ea0c4424a26213d7f73f11f"
@@ -10279,9 +10279,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA71A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA71A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -10302,8 +10302,8 @@
           "--valid-syntax",
           "-f",
           "func_801689A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA71A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BA71A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e17e3f8cbac823b659f0fb55fd029c06033a4d62489fabfadce9a34f477db78e"
@@ -10670,9 +10670,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BAD1A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BAD1A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -10693,8 +10693,8 @@
           "--valid-syntax",
           "-f",
           "func_801629A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BAD1A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BAD1A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "26081e07a79ded0c11ea7234179f5b45ca3246e8a8c87972f0154a4b823aace6"
@@ -11121,9 +11121,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB31A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB31A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -11144,8 +11144,8 @@
           "--valid-syntax",
           "-f",
           "func_8015C9A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB31A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB31A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ed70c6f04de76f2b28190ff6fe1de7c4fe7298b880f299ee304e2ae28864332b"
@@ -11572,9 +11572,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB91A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB91A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -11595,8 +11595,8 @@
           "--valid-syntax",
           "-f",
           "func_801569A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB91A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BB91A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "249a6cce5d5b2e98bc382988488d8ededf0648a1243f82e365782ea246699790"
@@ -12023,9 +12023,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BBF1A8/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BBF1A8/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -12046,8 +12046,8 @@
           "--valid-syntax",
           "-f",
           "func_801509A8",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BBF1A8/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80BBF1A8/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e9de85c1c077355d0c81112d2b1f8c9a7fe93aee7db5cd72d698125705d31e68"
@@ -12473,9 +12473,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC6398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC6398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -12496,8 +12496,8 @@
           "--valid-syntax",
           "-f",
           "func_8016DB98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC6398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC6398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b75eefee7ceb5b78e2745cbb101fb044a94d9b576c2d3f99580e037dd1c5f685"
@@ -12848,9 +12848,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCC398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCC398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -12871,8 +12871,8 @@
           "--valid-syntax",
           "-f",
           "func_80167B98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCC398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCC398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c73623c3f0f024dfc52c603d27785423a77c3d2483f170679688e6f75def1fb0"
@@ -13229,9 +13229,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD2398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD2398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -13252,8 +13252,8 @@
           "--valid-syntax",
           "-f",
           "func_80161B98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD2398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD2398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "237cffd789d4ad7f92f3dc3d8855b56b2dc9f93db5b53f1a1da19c29cc6c56f2"
@@ -13652,9 +13652,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD8398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD8398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -13675,8 +13675,8 @@
           "--valid-syntax",
           "-f",
           "func_8015BB98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD8398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD8398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e0ab11e7729cc0d70a9f3ed40042a339da794a7e29b518e14d48af5aecfa90b3"
@@ -14075,9 +14075,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDE398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDE398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -14098,8 +14098,8 @@
           "--valid-syntax",
           "-f",
           "func_80155B98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDE398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDE398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b63763f07c8d2fa94b7e683cf2a971b98775f822abfcd1b054ec415aa8f1cc18"
@@ -14498,9 +14498,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE4398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE4398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -14521,8 +14521,8 @@
           "--valid-syntax",
           "-f",
           "func_8014FB98",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE4398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE4398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "4b5eb52967fee9f147cab0b708f1b61fc3a24e3533d3e2fb5e93e0592dbcbe30"
@@ -14922,9 +14922,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9F13C/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9F13C/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -14945,8 +14945,8 @@
           "--valid-syntax",
           "-f",
           "func_8016C93C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9F13C/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80B9F13C/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "7f97e552c175fa9e631abe377d4850d1fc99e7fe98c80cf76aefb256069a45b1"
@@ -15208,7 +15208,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80DEC220",
+          "working data func_80DEC220 (not published)",
           "--start",
           "0xe0c220",
           "--end",
@@ -15233,7 +15233,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80DEC220/DUNGEON_DUNGEON_8016DA20.text.s"
+          "candidate DUNGEON_DUNGEON_8016DA20.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ea65bdf56eb5278eb22dda819e393a1ec35e9152100b22e70d6d2a50211f2784"
@@ -15430,7 +15430,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC8828",
+          "working data func_80CC8828 (not published)",
           "--start",
           "0xce8828",
           "--end",
@@ -15455,7 +15455,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC8828/DUNGEON_DUNGEON_80170028.text.s"
+          "candidate DUNGEON_DUNGEON_80170028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "37a3d06cc0387309a78ee77adfafeaf687a87052204edd47a41c357fbfb29049"
@@ -15652,7 +15652,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCE828",
+          "working data func_80CCE828 (not published)",
           "--start",
           "0xcee828",
           "--end",
@@ -15677,7 +15677,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCE828/DUNGEON_DUNGEON_8016A028.text.s"
+          "candidate DUNGEON_DUNGEON_8016A028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "fc82eb7de637df7652a4ecb8c1d96c5fea620d13545ac2a5cc3109ca57b43a6c"
@@ -15880,7 +15880,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD4828",
+          "working data func_80CD4828 (not published)",
           "--start",
           "0xcf4828",
           "--end",
@@ -15905,7 +15905,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD4828/DUNGEON_DUNGEON_80164028.text.s"
+          "candidate DUNGEON_DUNGEON_80164028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "a0bd226103596fc0249dfc389a746acd78552666d1c847e8f57bedbae54e5024"
@@ -16108,7 +16108,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDA828",
+          "working data func_80CDA828 (not published)",
           "--start",
           "0xcfa828",
           "--end",
@@ -16133,7 +16133,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDA828/DUNGEON_DUNGEON_8015E028.text.s"
+          "candidate DUNGEON_DUNGEON_8015E028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "387047c2d05d03982eedbd1da96722c9c27e26bc6cb361eb2df35ac1cb17bdb6"
@@ -16336,7 +16336,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE0828",
+          "working data func_80CE0828 (not published)",
           "--start",
           "0xd00828",
           "--end",
@@ -16361,7 +16361,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE0828/DUNGEON_DUNGEON_80158028.text.s"
+          "candidate DUNGEON_DUNGEON_80158028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "48911f4f61080ca9118524209ee4b145be1f9b0bee3569bed8280394b7f84be9"
@@ -16564,7 +16564,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE6828",
+          "working data func_80CE6828 (not published)",
           "--start",
           "0xd06828",
           "--end",
@@ -16589,7 +16589,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE6828/DUNGEON_DUNGEON_80152028.text.s"
+          "candidate DUNGEON_DUNGEON_80152028.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c59b9ed4d0b40506701331735ed35bfa424a84e0e72c93ce40a69e6fce8c2ae2"
@@ -16792,7 +16792,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EE5C98",
+          "working data func_80EE5C98 (not published)",
           "--start",
           "0xf05c98",
           "--end",
@@ -16817,7 +16817,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EE5C98/DUNGEON_DUNGEON_8016B498.text.s"
+          "candidate DUNGEON_DUNGEON_8016B498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "2120cc7f906cbbd6813dbcd96e3971be356a7bb0a80777056f4f86f46a40febd"
@@ -16967,7 +16967,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EEBC98",
+          "working data func_80EEBC98 (not published)",
           "--start",
           "0xf0bc98",
           "--end",
@@ -16992,7 +16992,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EEBC98/DUNGEON_DUNGEON_80165498.text.s"
+          "candidate DUNGEON_DUNGEON_80165498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b6b7b39004442f87cf2222970892d7ab7cfc8ec139189764c044f2d013df65d3"
@@ -17154,7 +17154,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EF1C98",
+          "working data func_80EF1C98 (not published)",
           "--start",
           "0xf11c98",
           "--end",
@@ -17179,7 +17179,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EF1C98/DUNGEON_DUNGEON_8015F498.text.s"
+          "candidate DUNGEON_DUNGEON_8015F498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "a0cbfec80297bf76672503a66bbde3389c16491644e29c316b9fc93d7e911844"
@@ -17341,7 +17341,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EF7C98",
+          "working data func_80EF7C98 (not published)",
           "--start",
           "0xf17c98",
           "--end",
@@ -17366,7 +17366,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EF7C98/DUNGEON_DUNGEON_80159498.text.s"
+          "candidate DUNGEON_DUNGEON_80159498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "020a0de188d17d513d544d0b5ffbb2bee1ab6158631aac8ea6f90aa8b0a905ad"
@@ -17528,7 +17528,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EFDC98",
+          "working data func_80EFDC98 (not published)",
           "--start",
           "0xf1dc98",
           "--end",
@@ -17553,7 +17553,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80EFDC98/DUNGEON_DUNGEON_80153498.text.s"
+          "candidate DUNGEON_DUNGEON_80153498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ddeda54d0ee4536d23d16234ad288e4fd418f528ed13556ea80a22403778ad57"
@@ -17715,7 +17715,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F03C98",
+          "working data func_80F03C98 (not published)",
           "--start",
           "0xf23c98",
           "--end",
@@ -17740,7 +17740,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F03C98/DUNGEON_DUNGEON_8014D498.text.s"
+          "candidate DUNGEON_DUNGEON_8014D498.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ea77de45f786e87c6cf14ec2ae770e2441b3787ebd55a3a91ea4c3aa0a9584d2"
@@ -17911,7 +17911,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC866C",
+          "working data func_80CC866C (not published)",
           "--start",
           "0xce866c",
           "--end",
@@ -17936,7 +17936,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CC866C/DUNGEON_DUNGEON_8016FE6C.text.s"
+          "candidate DUNGEON_DUNGEON_8016FE6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "f70b867b629d4b162f7e42c9f35b5e62a95b2d021b8b599b7f532c675cd5e42c"
@@ -18090,7 +18090,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCE66C",
+          "working data func_80CCE66C (not published)",
           "--start",
           "0xcee66c",
           "--end",
@@ -18115,7 +18115,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CCE66C/DUNGEON_DUNGEON_80169E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80169E6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b8404a7fa32374832b98fbf8155d842ad9f02c48935c4e8d6111d1c0e30236f6"
@@ -18269,7 +18269,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD466C",
+          "working data func_80CD466C (not published)",
           "--start",
           "0xcf466c",
           "--end",
@@ -18294,7 +18294,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CD466C/DUNGEON_DUNGEON_80163E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80163E6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8bef783ae96985a6c5a44a328f755f8ceef15ec7478e1b15582429925b7e21a5"
@@ -18454,7 +18454,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDA66C",
+          "working data func_80CDA66C (not published)",
           "--start",
           "0xcfa66c",
           "--end",
@@ -18479,7 +18479,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CDA66C/DUNGEON_DUNGEON_8015DE6C.text.s"
+          "candidate DUNGEON_DUNGEON_8015DE6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3acda529ae8cc31883e0644f1db0ddf9a0dfdcd794d6ff929402780a1629c8d9"
@@ -18639,7 +18639,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE066C",
+          "working data func_80CE066C (not published)",
           "--start",
           "0xd0066c",
           "--end",
@@ -18664,7 +18664,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE066C/DUNGEON_DUNGEON_80157E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80157E6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3cc47c7f7626289407e6cef750e19f6036e9e34aec61d189e5a0536cbe126848"
@@ -18824,7 +18824,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE666C",
+          "working data func_80CE666C (not published)",
           "--start",
           "0xd0666c",
           "--end",
@@ -18849,7 +18849,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CE666C/DUNGEON_DUNGEON_80151E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80151E6C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "dfde2d5c71334ddd581fc9273f97415ee9c40fb97dbfc43e0c626002c5cb8b3a"
@@ -19002,7 +19002,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80DEC4E0",
+          "working data func_80DEC4E0 (not published)",
           "--start",
           "0xe0c4e0",
           "--end",
@@ -19027,7 +19027,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80DEC4E0/DUNGEON_DUNGEON_8016DCE0.text.s"
+          "candidate DUNGEON_DUNGEON_8016DCE0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bedecdfe46277f20800bce73da6571911d320739f45871c0b51857ec810caf02"
@@ -19178,7 +19178,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809A97C0",
+          "working data func_809A97C0 (not published)",
           "--start",
           "0x9c97c0",
           "--end",
@@ -19203,7 +19203,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809A97C0/DUNGEON_DUNGEON_8016EFC0.text.s"
+          "candidate DUNGEON_DUNGEON_8016EFC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1f6c1807fa856f8b868342b347d44ee6cd92130b71cf187dd17a3f3af19363a3"
@@ -19331,7 +19331,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809AF7C0",
+          "working data func_809AF7C0 (not published)",
           "--start",
           "0x9cf7c0",
           "--end",
@@ -19356,7 +19356,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809AF7C0/DUNGEON_DUNGEON_80168FC0.text.s"
+          "candidate DUNGEON_DUNGEON_80168FC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c80b80ce789b3df2bcf2c177cccd1a1439ffcec449e92c3b2d42d753f3243bbc"
@@ -19484,7 +19484,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809B57C0",
+          "working data func_809B57C0 (not published)",
           "--start",
           "0x9d57c0",
           "--end",
@@ -19509,7 +19509,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809B57C0/DUNGEON_DUNGEON_80162FC0.text.s"
+          "candidate DUNGEON_DUNGEON_80162FC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "d71db7bd690200c95665ef1566f9c6fbf1f85b790732a77bb023a102cbf507d9"
@@ -19649,7 +19649,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809BB7C0",
+          "working data func_809BB7C0 (not published)",
           "--start",
           "0x9db7c0",
           "--end",
@@ -19674,7 +19674,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809BB7C0/DUNGEON_DUNGEON_8015CFC0.text.s"
+          "candidate DUNGEON_DUNGEON_8015CFC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c911cf9750365674f48cb98cffe0d36386feb1d5ea4947b55ce075eaa708c3b4"
@@ -19814,7 +19814,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C17C0",
+          "working data func_809C17C0 (not published)",
           "--start",
           "0x9e17c0",
           "--end",
@@ -19839,7 +19839,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C17C0/DUNGEON_DUNGEON_80156FC0.text.s"
+          "candidate DUNGEON_DUNGEON_80156FC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1fbdb7df343271566133d780b1a8b125ffa167f2fe01db1e663b2bb17f6f2a6a"
@@ -19979,7 +19979,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C77C0",
+          "working data func_809C77C0 (not published)",
           "--start",
           "0x9e77c0",
           "--end",
@@ -20004,7 +20004,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C77C0/DUNGEON_DUNGEON_80150FC0.text.s"
+          "candidate DUNGEON_DUNGEON_80150FC0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "23057ef630e59549d2973111d371e1dd75a8746175cfd2d6d2a8e7d4764abc9b"
@@ -20143,7 +20143,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_8028D574",
+          "working data func_8028D574 (not published)",
           "--start",
           "0x2ad574",
           "--end",
@@ -20168,7 +20168,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_8028D574/TOWN_TOWN_80017D74.text.s"
+          "candidate TOWN_TOWN_80017D74.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "7b9cd38af97d2498f4195c3abb6603c37d72e624b0cdd82c71b562f00e2d54ee"
@@ -20265,7 +20265,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803CD3F0",
+          "working data func_803CD3F0 (not published)",
           "--start",
           "0x3ed3f0",
           "--end",
@@ -20290,7 +20290,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803CD3F0/TOWN_TOWN_8001E3F0.text.s"
+          "candidate TOWN_TOWN_8001E3F0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1a2c1185fd7e1bd07ddcff9a04650fbe0ca4d5a76844de0ee296c7610688fcb3"
@@ -20462,7 +20462,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D8650",
+          "working data func_803D8650 (not published)",
           "--start",
           "0x3f8650",
           "--end",
@@ -20487,7 +20487,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D8650/TOWN_TOWN_80019650.text.s"
+          "candidate TOWN_TOWN_80019650.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b440ada2968dc85d88436c28068f6af94f7f234fa3b49d38b012c6151fbc3b60"
@@ -20659,7 +20659,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DCE50",
+          "working data func_803DCE50 (not published)",
           "--start",
           "0x3fce50",
           "--end",
@@ -20684,7 +20684,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DCE50/TOWN_TOWN_80019650.text.s"
+          "candidate TOWN_TOWN_80019650.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b440ada2968dc85d88436c28068f6af94f7f234fa3b49d38b012c6151fbc3b60"
@@ -20854,7 +20854,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DF3E0",
+          "working data func_803DF3E0 (not published)",
           "--start",
           "0x3ff3e0",
           "--end",
@@ -20879,7 +20879,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DF3E0/TOWN_TOWN_800173E0.text.s"
+          "candidate TOWN_TOWN_800173E0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "091f5ab52564e84d9ee4b985f6d9bf340f084ed59c0fb87571c7d6339d90808d"
@@ -21085,7 +21085,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_80028E68",
+          "working data func_80028E68 (not published)",
           "--start",
           "0x48e68",
           "--end",
@@ -21110,7 +21110,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_80028E68/TOWN_TOWN_800C65C8.text.s"
+          "candidate TOWN_TOWN_800C65C8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "19e41da10f069157be4d1744dba28cbbf9623a0964f35bc973dc50ce84674597"
@@ -21198,7 +21198,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_81810808",
+          "working data func_81810808 (not published)",
           "--start",
           "0x1830808",
           "--end",
@@ -21223,7 +21223,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_81810808/DUNGEON_DUNGEON_80025808.text.s"
+          "candidate DUNGEON_DUNGEON_80025808.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bf81aedb7e2b0e412f6f67ae31bec10128d48bf6a74c267a949ab6939063dd60"
@@ -21319,7 +21319,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8097E8A8",
+          "working data func_8097E8A8 (not published)",
           "--start",
           "0x99e8a8",
           "--end",
@@ -21344,7 +21344,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8097E8A8/DUNGEON_DUNGEON_8016E0A8.text.s"
+          "candidate DUNGEON_DUNGEON_8016E0A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "400049d79166647ffa6331275dc0b8c49ea3b70ad36523c8c9012b7ea8d5c020"
@@ -21424,7 +21424,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809848A8",
+          "working data func_809848A8 (not published)",
           "--start",
           "0x9a48a8",
           "--end",
@@ -21449,7 +21449,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809848A8/DUNGEON_DUNGEON_801680A8.text.s"
+          "candidate DUNGEON_DUNGEON_801680A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "0eac44d8b2db0579b23fb589b4f9966d3331821cff097dd79e2ec65746bd84d4"
@@ -21535,7 +21535,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8098A8A8",
+          "working data func_8098A8A8 (not published)",
           "--start",
           "0x9aa8a8",
           "--end",
@@ -21560,7 +21560,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8098A8A8/DUNGEON_DUNGEON_801620A8.text.s"
+          "candidate DUNGEON_DUNGEON_801620A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "41137376a440787f471fe3a7ba5cd29ab72d93354361ce1e9a0bdb4b8cf7f149"
@@ -21646,7 +21646,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809908A8",
+          "working data func_809908A8 (not published)",
           "--start",
           "0x9b08a8",
           "--end",
@@ -21671,7 +21671,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809908A8/DUNGEON_DUNGEON_8015C0A8.text.s"
+          "candidate DUNGEON_DUNGEON_8015C0A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "433dc02f85e02d1f24dd441383dd827cb0031e5bd385f6ac627c8ae8e1477288"
@@ -21757,7 +21757,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809968A8",
+          "working data func_809968A8 (not published)",
           "--start",
           "0x9b68a8",
           "--end",
@@ -21782,7 +21782,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809968A8/DUNGEON_DUNGEON_801560A8.text.s"
+          "candidate DUNGEON_DUNGEON_801560A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c77fbd67eb93241c9b5b7eaf5dbb8df5f5fb77c22504773e4126ab1478fb134d"
@@ -21868,7 +21868,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8099C8A8",
+          "working data func_8099C8A8 (not published)",
           "--start",
           "0x9bc8a8",
           "--end",
@@ -21893,7 +21893,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_8099C8A8/DUNGEON_DUNGEON_801500A8.text.s"
+          "candidate DUNGEON_DUNGEON_801500A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "37e9ba1a4cb3765e6289e04e4bfa9c4579f6e1b80eb660122aa138306c278946"
@@ -21979,7 +21979,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809A8F10",
+          "working data func_809A8F10 (not published)",
           "--start",
           "0x9c8f10",
           "--end",
@@ -22004,7 +22004,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809A8F10/DUNGEON_DUNGEON_8016E710.text.s"
+          "candidate DUNGEON_DUNGEON_8016E710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "14488a8ff6181bf2e5bfba8596636e90eec72741b539c52b6fa19e2deb2559f4"
@@ -22084,7 +22084,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809AEF10",
+          "working data func_809AEF10 (not published)",
           "--start",
           "0x9cef10",
           "--end",
@@ -22109,7 +22109,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809AEF10/DUNGEON_DUNGEON_80168710.text.s"
+          "candidate DUNGEON_DUNGEON_80168710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b07d9ba9bea79d590149caff17d5f22f33efac356a238a935e16501d89c9b820"
@@ -22195,7 +22195,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809B4F10",
+          "working data func_809B4F10 (not published)",
           "--start",
           "0x9d4f10",
           "--end",
@@ -22220,7 +22220,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809B4F10/DUNGEON_DUNGEON_80162710.text.s"
+          "candidate DUNGEON_DUNGEON_80162710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "57e17c834c238025dd5819c5fd48b85ec958f0e85ed0dec9059e96d543b7e6f5"
@@ -22306,7 +22306,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809BAF10",
+          "working data func_809BAF10 (not published)",
           "--start",
           "0x9daf10",
           "--end",
@@ -22331,7 +22331,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809BAF10/DUNGEON_DUNGEON_8015C710.text.s"
+          "candidate DUNGEON_DUNGEON_8015C710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "f22657ed58a1c5342c72a2d56274ec40a16ae81a0e0b883faeff052492bc631d"
@@ -22417,7 +22417,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C0F10",
+          "working data func_809C0F10 (not published)",
           "--start",
           "0x9e0f10",
           "--end",
@@ -22442,7 +22442,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C0F10/DUNGEON_DUNGEON_80156710.text.s"
+          "candidate DUNGEON_DUNGEON_80156710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "6568e50ac1c5f97f9ddc5a285204850aba0fc2a295446efb820033977fedb026"
@@ -22528,7 +22528,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C6F10",
+          "working data func_809C6F10 (not published)",
           "--start",
           "0x9e6f10",
           "--end",
@@ -22553,7 +22553,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_809C6F10/DUNGEON_DUNGEON_80150710.text.s"
+          "candidate DUNGEON_DUNGEON_80150710.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e6a75494f67553932d55c773a51f3de385b7e45fb35bfc633feba789d721fcc7"
@@ -22639,9 +22639,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF0F2C/region_context",
+          "working data region_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF0F2C/region_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -22662,8 +22662,8 @@
           "--valid-syntax",
           "-f",
           "func_8016E72C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF0F2C/region_context/body.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF0F2C/region_context/switch_table.rodata.s"
+          "candidate body.text.s (not published)",
+          "candidate switch_table.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ee00b11fecd954f1f80dc1e75de9c0c91d2cc15b2691cb87bcd76643a02760a2",
@@ -23012,9 +23012,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF6F2C/region_context",
+          "working data region_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF6F2C/region_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -23035,8 +23035,8 @@
           "--valid-syntax",
           "-f",
           "func_8016872C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF6F2C/region_context/body.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CF6F2C/region_context/switch_table.rodata.s"
+          "candidate body.text.s (not published)",
+          "candidate switch_table.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e1ba6c99053e76927ceab252be47e1b4ad85449db4c4a3c6579f002d3c28063a",
@@ -23403,9 +23403,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CFCF2C/region_context",
+          "working data region_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CFCF2C/region_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -23426,8 +23426,8 @@
           "--valid-syntax",
           "-f",
           "func_8016272C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CFCF2C/region_context/body.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80CFCF2C/region_context/switch_table.rodata.s"
+          "candidate body.text.s (not published)",
+          "candidate switch_table.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "402e5d74ce0f2ba394888c6f69372a3a4f8e6f1d5cdcbd6e08bea7bc7b2e4ee8",
@@ -23812,9 +23812,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D08F2C/region_context",
+          "working data region_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D08F2C/region_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -23835,8 +23835,8 @@
           "--valid-syntax",
           "-f",
           "func_8015672C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D08F2C/region_context/body.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D08F2C/region_context/switch_table.rodata.s"
+          "candidate body.text.s (not published)",
+          "candidate switch_table.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "178b7d7bff7566af0668d37cb1960739e195d176576424a110a618e4fae6cfd7",
@@ -24221,9 +24221,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D0EF2C/region_context",
+          "working data region_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D0EF2C/region_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -24244,8 +24244,8 @@
           "--valid-syntax",
           "-f",
           "func_8015072C",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D0EF2C/region_context/body.text.s",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80D0EF2C/region_context/switch_table.rodata.s"
+          "candidate body.text.s (not published)",
+          "candidate switch_table.rodata.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "05e338914797bd9f3ed2ea16cfc8e68ac90b783b41005444a7e57053adb7b4fc",
@@ -24630,7 +24630,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F8EC94",
+          "working data func_80F8EC94 (not published)",
           "--start",
           "0xfaec94",
           "--end",
@@ -24655,7 +24655,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F8EC94/DUNGEON_DUNGEON_8016C494.text.s"
+          "candidate DUNGEON_DUNGEON_8016C494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "cf97e42f3c5744924149130be82c164a0a2b4554941dc7e71f4849e8ec737991"
@@ -24914,7 +24914,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F94C94",
+          "working data func_80F94C94 (not published)",
           "--start",
           "0xfb4c94",
           "--end",
@@ -24939,7 +24939,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F94C94/DUNGEON_DUNGEON_80166494.text.s"
+          "candidate DUNGEON_DUNGEON_80166494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "4f68d68480724e7e18d18edea16faa5e8cb16ffc7c80c5520b352389fe80f824"
@@ -25210,7 +25210,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F9AC94",
+          "working data func_80F9AC94 (not published)",
           "--start",
           "0xfbac94",
           "--end",
@@ -25235,7 +25235,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80F9AC94/DUNGEON_DUNGEON_80160494.text.s"
+          "candidate DUNGEON_DUNGEON_80160494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "34cdc8f841f3c169fea78048fddbd279dd4dfb717fa0756d099e835155ea02de"
@@ -25518,7 +25518,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FA0C94",
+          "working data func_80FA0C94 (not published)",
           "--start",
           "0xfc0c94",
           "--end",
@@ -25543,7 +25543,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FA0C94/DUNGEON_DUNGEON_8015A494.text.s"
+          "candidate DUNGEON_DUNGEON_8015A494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ea165aadac02f50c618edee38333ceb70003c4de78e27e0f3b9097e58e0e97a3"
@@ -25826,7 +25826,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FA6C94",
+          "working data func_80FA6C94 (not published)",
           "--start",
           "0xfc6c94",
           "--end",
@@ -25851,7 +25851,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FA6C94/DUNGEON_DUNGEON_80154494.text.s"
+          "candidate DUNGEON_DUNGEON_80154494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8b5131db7c2c2af36d0c43b19db0c77ddc98861aafa746c7bcecd0e293b1e769"
@@ -26134,7 +26134,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FACC94",
+          "working data func_80FACC94 (not published)",
           "--start",
           "0xfccc94",
           "--end",
@@ -26159,7 +26159,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/dungeon/func_80FACC94/DUNGEON_DUNGEON_8014E494.text.s"
+          "candidate DUNGEON_DUNGEON_8014E494.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "cb328c4c2c75aab9853d679d9baf5fcfeb82a3d4149f7501cbdc40a419d5480c"
@@ -26443,7 +26443,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803CCFB0",
+          "working data func_803CCFB0 (not published)",
           "--start",
           "0x3ecfb0",
           "--end",
@@ -26468,7 +26468,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803CCFB0/TOWN_TOWN_8001DFB0.text.s"
+          "candidate TOWN_TOWN_8001DFB0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "fa00b421dc0dd038c28de61d68ffb648c0e5702812da167f534c0f47f8a46405"
@@ -26688,7 +26688,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D2D04",
+          "working data func_803D2D04 (not published)",
           "--start",
           "0x3f2d04",
           "--end",
@@ -26713,7 +26713,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D2D04/TOWN_TOWN_80019D04.text.s"
+          "candidate TOWN_TOWN_80019D04.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c519036d7e514620dc3cd70697662a178cde217af225c731e69d56548d48b927"
@@ -26897,7 +26897,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D8210",
+          "working data func_803D8210 (not published)",
           "--start",
           "0x3f8210",
           "--end",
@@ -26922,7 +26922,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803D8210/TOWN_TOWN_80019210.text.s"
+          "candidate TOWN_TOWN_80019210.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3516cbf90f5efe77fffc4e977545de876facb842824a8b73b78483cb778e53fd"
@@ -27106,7 +27106,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DCA10",
+          "working data func_803DCA10 (not published)",
           "--start",
           "0x3fca10",
           "--end",
@@ -27131,7 +27131,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DCA10/TOWN_TOWN_80019210.text.s"
+          "candidate TOWN_TOWN_80019210.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3516cbf90f5efe77fffc4e977545de876facb842824a8b73b78483cb778e53fd"
@@ -27315,7 +27315,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DEFA0",
+          "working data func_803DEFA0 (not published)",
           "--start",
           "0x3fefa0",
           "--end",
@@ -27340,7 +27340,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_803DEFA0/TOWN_TOWN_80016FA0.text.s"
+          "candidate TOWN_TOWN_80016FA0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "c79bcb40a99d5521743b0fa963684bfbddd32ae424788e8a60353365d7d4f77c"
@@ -27603,7 +27603,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1658",
+          "working data func_800D1658 (not published)",
           "--start",
           "0x51658",
           "--end",
@@ -27628,7 +27628,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1658/TOWN_TOWN_800CEDB8.text.s"
+          "candidate TOWN_TOWN_800CEDB8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3d81ea43b5a375d5bdfbaa290bfd2311fe52737fd336abd18bd20a69a40bafa6"
@@ -27770,7 +27770,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D16B4",
+          "working data func_800D16B4 (not published)",
           "--start",
           "0x516b4",
           "--end",
@@ -27795,7 +27795,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D16B4/TOWN_TOWN_800CEE14.text.s"
+          "candidate TOWN_TOWN_800CEE14.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "dd008467389b76da13eb313fda61934a34fbd368312917c9c8144d89b49c6ecb"
@@ -27937,7 +27937,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1710",
+          "working data func_800D1710 (not published)",
           "--start",
           "0x51710",
           "--end",
@@ -27962,7 +27962,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1710/TOWN_TOWN_800CEE70.text.s"
+          "candidate TOWN_TOWN_800CEE70.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "fbf45de361ec10a040c87ef5d5877f275801f966f5715b629eabb2e0b6bee70e"
@@ -28104,7 +28104,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D176C",
+          "working data func_800D176C (not published)",
           "--start",
           "0x5176c",
           "--end",
@@ -28129,7 +28129,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D176C/TOWN_TOWN_800CEECC.text.s"
+          "candidate TOWN_TOWN_800CEECC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "182807cbbd0a61a50b89e1a9f6b9cd956862425f79bd35276e0ebea471a21ce3"
@@ -28271,7 +28271,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D17C8",
+          "working data func_800D17C8 (not published)",
           "--start",
           "0x517c8",
           "--end",
@@ -28296,7 +28296,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D17C8/TOWN_TOWN_800CEF28.text.s"
+          "candidate TOWN_TOWN_800CEF28.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "107264682a259e2d092301d7ce21eebe67a6a6507015a9da5d688920b407a41c"
@@ -28438,7 +28438,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1824",
+          "working data func_800D1824 (not published)",
           "--start",
           "0x51824",
           "--end",
@@ -28463,7 +28463,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1824/TOWN_TOWN_800CEF84.text.s"
+          "candidate TOWN_TOWN_800CEF84.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bc74a0724f4c783cd35c2a1afd872c2b1826327f5401f19f685bf8b64fcffadf"
@@ -28605,7 +28605,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1880",
+          "working data func_800D1880 (not published)",
           "--start",
           "0x51880",
           "--end",
@@ -28630,7 +28630,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1880/TOWN_TOWN_800CEFE0.text.s"
+          "candidate TOWN_TOWN_800CEFE0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "f1c072db41741da47aa5097d01810c4ae551bba719b6c97a00525c6666ee96f1"
@@ -28772,7 +28772,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D18DC",
+          "working data func_800D18DC (not published)",
           "--start",
           "0x518dc",
           "--end",
@@ -28797,7 +28797,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D18DC/TOWN_TOWN_800CF03C.text.s"
+          "candidate TOWN_TOWN_800CF03C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "edd96ddb935d8ce8509d51db5304803cbf2992b026cfca016bfb17ce6bc5c4c0"
@@ -28939,7 +28939,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1938",
+          "working data func_800D1938 (not published)",
           "--start",
           "0x51938",
           "--end",
@@ -28964,7 +28964,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1938/TOWN_TOWN_800CF098.text.s"
+          "candidate TOWN_TOWN_800CF098.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "874721c0aa627bf718a06d3a825a3d11f8ee75974276eb1ca3f66cb8b6dbaab8"
@@ -29106,7 +29106,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1994",
+          "working data func_800D1994 (not published)",
           "--start",
           "0x51994",
           "--end",
@@ -29131,7 +29131,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1994/TOWN_TOWN_800CF0F4.text.s"
+          "candidate TOWN_TOWN_800CF0F4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "d6c1abd76b6dc14edb895d3643b595d4ce2a3906c38bd7e64577cd05a9c7b178"
@@ -29273,7 +29273,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D19F0",
+          "working data func_800D19F0 (not published)",
           "--start",
           "0x519f0",
           "--end",
@@ -29298,7 +29298,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D19F0/TOWN_TOWN_800CF150.text.s"
+          "candidate TOWN_TOWN_800CF150.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "0d78f8722e046d1c2fbc6b447bfda13d6b198d1ccf606e0c3075a2226184c4ec"
@@ -29440,7 +29440,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1B0C",
+          "working data func_800D1B0C (not published)",
           "--start",
           "0x51b0c",
           "--end",
@@ -29465,7 +29465,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1B0C/TOWN_TOWN_800CF26C.text.s"
+          "candidate TOWN_TOWN_800CF26C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "f41bbadfc060e553960ce756f8bdfbe36739427dc147e372a8c1be0899c7a2d6"
@@ -29607,7 +29607,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1C28",
+          "working data func_800D1C28 (not published)",
           "--start",
           "0x51c28",
           "--end",
@@ -29632,7 +29632,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1C28/TOWN_TOWN_800CF388.text.s"
+          "candidate TOWN_TOWN_800CF388.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b5077e8d5d1169074b5f3a6f92f2aa263444726d023a41155195e7569af2451f"
@@ -29774,7 +29774,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1C84",
+          "working data func_800D1C84 (not published)",
           "--start",
           "0x51c84",
           "--end",
@@ -29799,7 +29799,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1C84/TOWN_TOWN_800CF3E4.text.s"
+          "candidate TOWN_TOWN_800CF3E4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "99c8837a08cf3583772c707f0a8cc6610a26273bd2f4697121fad7deb124f5d1"
@@ -30007,7 +30007,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB974",
+          "working data func_800CB974 (not published)",
           "--start",
           "0x4b974",
           "--end",
@@ -30032,7 +30032,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB974/TOWN_TOWN_800C90D4.text.s"
+          "candidate TOWN_TOWN_800C90D4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "cdf2bef88172af7ad6c904e30f39de2e6eddc99a6d5ebef2fe8e80df149cd11c"
@@ -30237,7 +30237,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB9BC",
+          "working data func_800CB9BC (not published)",
           "--start",
           "0x4b9bc",
           "--end",
@@ -30262,7 +30262,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB9BC/TOWN_TOWN_800C911C.text.s"
+          "candidate TOWN_TOWN_800C911C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "beade293208e6dbfb80ccaf9a3edb8509fdfeffbca3249b33ec9c894205cfe4a"
@@ -30467,7 +30467,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CBA4C",
+          "working data func_800CBA4C (not published)",
           "--start",
           "0x4ba4c",
           "--end",
@@ -30492,7 +30492,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CBA4C/TOWN_TOWN_800C91AC.text.s"
+          "candidate TOWN_TOWN_800C91AC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e7cfcc58aa9e6d23dbbb37b56901f2fe3b699095dc73839819f02ccd0c0c2c8c"
@@ -30697,7 +30697,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CBAFC",
+          "working data func_800CBAFC (not published)",
           "--start",
           "0x4bafc",
           "--end",
@@ -30722,7 +30722,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CBAFC/TOWN_TOWN_800C925C.text.s"
+          "candidate TOWN_TOWN_800C925C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "13d1a46710b0e475947749d51da5399edc9614d9e3243a6c49cc0c9f200e7309"
@@ -30927,7 +30927,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CC04C",
+          "working data func_800CC04C (not published)",
           "--start",
           "0x4c04c",
           "--end",
@@ -30952,7 +30952,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CC04C/TOWN_TOWN_800C97AC.text.s"
+          "candidate TOWN_TOWN_800C97AC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9e74243cc9d95c952bcd1aeb62ce8fb007e0eaf5ea0056904fad89d2ce2fccbe"
@@ -31091,7 +31091,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1CE0",
+          "working data func_800D1CE0 (not published)",
           "--start",
           "0x51ce0",
           "--end",
@@ -31116,7 +31116,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1CE0/TOWN_TOWN_800CF440.text.s"
+          "candidate TOWN_TOWN_800CF440.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "86fb9356166e9ee9856c7d77fd26103cfcf7e7d73623c886a0943b3f148ba8eb"
@@ -31255,7 +31255,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1D28",
+          "working data func_800D1D28 (not published)",
           "--start",
           "0x51d28",
           "--end",
@@ -31280,7 +31280,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1D28/TOWN_TOWN_800CF488.text.s"
+          "candidate TOWN_TOWN_800CF488.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "88a3e41f1aca0210ed3d25c4db93c1a19560085f2beb5f1ca289ad364fd8d213"
@@ -31419,7 +31419,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1D70",
+          "working data func_800D1D70 (not published)",
           "--start",
           "0x51d70",
           "--end",
@@ -31444,7 +31444,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1D70/TOWN_TOWN_800CF4D0.text.s"
+          "candidate TOWN_TOWN_800CF4D0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "d31114249992b84e85cf3416515761ca39b1175bebfa4c7fef2ce2571f93a01f"
@@ -31583,7 +31583,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1DB8",
+          "working data func_800D1DB8 (not published)",
           "--start",
           "0x51db8",
           "--end",
@@ -31608,7 +31608,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1DB8/TOWN_TOWN_800CF518.text.s"
+          "candidate TOWN_TOWN_800CF518.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "329b297237f941009a2a283d14476673a97bacb3f89c73f5fc42c3a105baf507"
@@ -31747,7 +31747,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E00",
+          "working data func_800D1E00 (not published)",
           "--start",
           "0x51e00",
           "--end",
@@ -31772,7 +31772,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E00/TOWN_TOWN_800CF560.text.s"
+          "candidate TOWN_TOWN_800CF560.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3146efdf4babfe6ceff4d6d90eeed4cb8511087afd74eb4d7cfa6050df281fa4"
@@ -31911,7 +31911,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E48",
+          "working data func_800D1E48 (not published)",
           "--start",
           "0x51e48",
           "--end",
@@ -31936,7 +31936,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E48/TOWN_TOWN_800CF5A8.text.s"
+          "candidate TOWN_TOWN_800CF5A8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9347b24319470ba7ca43182343d3b863a13ee86d770af755e998ae11907966db"
@@ -32075,7 +32075,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E90",
+          "working data func_800D1E90 (not published)",
           "--start",
           "0x51e90",
           "--end",
@@ -32100,7 +32100,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1E90/TOWN_TOWN_800CF5F0.text.s"
+          "candidate TOWN_TOWN_800CF5F0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1ca7411a1e2f7ad219b5ecdb583787fd60958568cd48a0b7c294fc17365c3350"
@@ -32239,7 +32239,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1ED8",
+          "working data func_800D1ED8 (not published)",
           "--start",
           "0x51ed8",
           "--end",
@@ -32264,7 +32264,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1ED8/TOWN_TOWN_800CF638.text.s"
+          "candidate TOWN_TOWN_800CF638.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "0be46fabf96bba30747e4f67095579f236123ae38e242ad260f96cbbd3e2b6c7"
@@ -32469,7 +32469,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1F78",
+          "working data func_800D1F78 (not published)",
           "--start",
           "0x51f78",
           "--end",
@@ -32494,7 +32494,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1F78/TOWN_TOWN_800CF6D8.text.s"
+          "candidate TOWN_TOWN_800CF6D8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "79d45fd2977a11ee33121333cf6f18aa986c590f5963f165bc6fd8a334d43ffa"
@@ -32699,7 +32699,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9B24",
+          "working data func_800C9B24 (not published)",
           "--start",
           "0x49b24",
           "--end",
@@ -32724,7 +32724,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9B24/TOWN_TOWN_800C7284.text.s"
+          "candidate TOWN_TOWN_800C7284.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "70c80c3d5d879766ecbaf07a985fb9bdab26da5d8f9761729b212680de28d960"
@@ -32929,7 +32929,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9B6C",
+          "working data func_800C9B6C (not published)",
           "--start",
           "0x49b6c",
           "--end",
@@ -32954,7 +32954,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9B6C/TOWN_TOWN_800C72CC.text.s"
+          "candidate TOWN_TOWN_800C72CC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3d22a01137a70522a18a3f7ea39bc9a8fb38ca3b681d949415e571b8002308b0"
@@ -33159,7 +33159,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9BB4",
+          "working data func_800C9BB4 (not published)",
           "--start",
           "0x49bb4",
           "--end",
@@ -33184,7 +33184,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9BB4/TOWN_TOWN_800C7314.text.s"
+          "candidate TOWN_TOWN_800C7314.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e5fdc20b000f8863c450545198f0ac5a74e3d5496f2a382779c30d295673a449"
@@ -33389,7 +33389,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9C64",
+          "working data func_800C9C64 (not published)",
           "--start",
           "0x49c64",
           "--end",
@@ -33414,7 +33414,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9C64/TOWN_TOWN_800C73C4.text.s"
+          "candidate TOWN_TOWN_800C73C4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "ac82757618779609135984471237c6b0f42d8bccd6a66cf1766d3d505acd4e7f"
@@ -33619,7 +33619,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9CAC",
+          "working data func_800C9CAC (not published)",
           "--start",
           "0x49cac",
           "--end",
@@ -33644,7 +33644,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9CAC/TOWN_TOWN_800C740C.text.s"
+          "candidate TOWN_TOWN_800C740C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "6ac4988e418e68658a122af8957f13f9579b3f19b5f85e2817aaf82eb94befd5"
@@ -33849,7 +33849,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9CF4",
+          "working data func_800C9CF4 (not published)",
           "--start",
           "0x49cf4",
           "--end",
@@ -33874,7 +33874,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9CF4/TOWN_TOWN_800C7454.text.s"
+          "candidate TOWN_TOWN_800C7454.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "386bf3e7eebbd60f797bb16c3700302e68a34a5b6b179ac78f8ede8e05bac318"
@@ -34079,7 +34079,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9D3C",
+          "working data func_800C9D3C (not published)",
           "--start",
           "0x49d3c",
           "--end",
@@ -34104,7 +34104,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9D3C/TOWN_TOWN_800C749C.text.s"
+          "candidate TOWN_TOWN_800C749C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "32a375a7cd21524a19cdeeb5a9356f35c5587f6ee2e3f6c0fbc4dea0211c27a6"
@@ -34309,7 +34309,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9D84",
+          "working data func_800C9D84 (not published)",
           "--start",
           "0x49d84",
           "--end",
@@ -34334,7 +34334,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9D84/TOWN_TOWN_800C74E4.text.s"
+          "candidate TOWN_TOWN_800C74E4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "35279a2e9cd9c34f5c4fb7648f656ae78de137be54f2772dbefc8af298dc82bb"
@@ -34539,7 +34539,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9DCC",
+          "working data func_800C9DCC (not published)",
           "--start",
           "0x49dcc",
           "--end",
@@ -34564,7 +34564,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9DCC/TOWN_TOWN_800C752C.text.s"
+          "candidate TOWN_TOWN_800C752C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "5e517ed560a49ecea3b1239a3be70fd27ebd2b683ed049ef620d38b51b8eae6f"
@@ -34769,7 +34769,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9E14",
+          "working data func_800C9E14 (not published)",
           "--start",
           "0x49e14",
           "--end",
@@ -34794,7 +34794,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9E14/TOWN_TOWN_800C7574.text.s"
+          "candidate TOWN_TOWN_800C7574.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "0ba0c57bd9a143eee5705b2f93ab9669a2eeeb3a2391ccb99bbb46db4a9bb283"
@@ -34999,7 +34999,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9E5C",
+          "working data func_800C9E5C (not published)",
           "--start",
           "0x49e5c",
           "--end",
@@ -35024,7 +35024,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9E5C/TOWN_TOWN_800C75BC.text.s"
+          "candidate TOWN_TOWN_800C75BC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9b69e24ffa720a11682b156af548312a9b958af6ac6ea28f8dea754da020e8ca"
@@ -35229,7 +35229,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD4C8",
+          "working data func_800CD4C8 (not published)",
           "--start",
           "0x4d4c8",
           "--end",
@@ -35254,7 +35254,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD4C8/TOWN_TOWN_800CAC28.text.s"
+          "candidate TOWN_TOWN_800CAC28.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "4577163db97eb972d83ca6d1c6635e8c0bc718640007a46f3fe15e9966715216"
@@ -35393,7 +35393,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD510",
+          "working data func_800CD510 (not published)",
           "--start",
           "0x4d510",
           "--end",
@@ -35418,7 +35418,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD510/TOWN_TOWN_800CAC70.text.s"
+          "candidate TOWN_TOWN_800CAC70.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3285ed3784b74aac3fad3dd3ef19bedc465484a986a6c207d0105af82134f146"
@@ -35623,7 +35623,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD668",
+          "working data func_800CD668 (not published)",
           "--start",
           "0x4d668",
           "--end",
@@ -35648,7 +35648,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD668/TOWN_TOWN_800CADC8.text.s"
+          "candidate TOWN_TOWN_800CADC8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "9c17a5f0703da7c3078cf9c3b717d7b86d101bf90231f3f0c754b22ebc688fb2"
@@ -35853,7 +35853,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD6B0",
+          "working data func_800CD6B0 (not published)",
           "--start",
           "0x4d6b0",
           "--end",
@@ -35878,7 +35878,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD6B0/TOWN_TOWN_800CAE10.text.s"
+          "candidate TOWN_TOWN_800CAE10.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1786a65c791149572d15bb5c17b62aa8f1259fd947296ba30a00a874e8d61570"
@@ -36083,7 +36083,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD6F8",
+          "working data func_800CD6F8 (not published)",
           "--start",
           "0x4d6f8",
           "--end",
@@ -36108,7 +36108,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD6F8/TOWN_TOWN_800CAE58.text.s"
+          "candidate TOWN_TOWN_800CAE58.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "87600dda253d29dc4d42ad70e41d2cfa8c094fb387afd70792c03d67cb3c32cf"
@@ -36313,7 +36313,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD740",
+          "working data func_800CD740 (not published)",
           "--start",
           "0x4d740",
           "--end",
@@ -36338,7 +36338,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD740/TOWN_TOWN_800CAEA0.text.s"
+          "candidate TOWN_TOWN_800CAEA0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b06d2cc75789f5651c7f926fc0a7d048a1205156a0d765f80abf46e4da857943"
@@ -36543,7 +36543,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD788",
+          "working data func_800CD788 (not published)",
           "--start",
           "0x4d788",
           "--end",
@@ -36568,7 +36568,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD788/TOWN_TOWN_800CAEE8.text.s"
+          "candidate TOWN_TOWN_800CAEE8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "b50d94e78c9332edeb36102c191af8a0780e908d41273b2c87a582896f27981e"
@@ -36773,7 +36773,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD7D0",
+          "working data func_800CD7D0 (not published)",
           "--start",
           "0x4d7d0",
           "--end",
@@ -36798,7 +36798,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD7D0/TOWN_TOWN_800CAF30.text.s"
+          "candidate TOWN_TOWN_800CAF30.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e3828694ba1e6b819bc7d171ab43ee0570f07e4dc61af10badd6010bfba622b1"
@@ -37003,7 +37003,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD880",
+          "working data func_800CD880 (not published)",
           "--start",
           "0x4d880",
           "--end",
@@ -37028,7 +37028,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD880/TOWN_TOWN_800CAFE0.text.s"
+          "candidate TOWN_TOWN_800CAFE0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "6549cc663c6c041ea74551fd953387e30e3eee56029a7683ccd03f826a35cea7"
@@ -37233,7 +37233,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD2E4",
+          "working data func_800CD2E4 (not published)",
           "--start",
           "0x4d2e4",
           "--end",
@@ -37258,7 +37258,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CD2E4/TOWN_TOWN_800CAA44.text.s"
+          "candidate TOWN_TOWN_800CAA44.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8b3336e1a97ec18446303f7600dd9a0c678460afb59afbb4b72903b6b8b60143"
@@ -37463,7 +37463,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF304",
+          "working data func_800CF304 (not published)",
           "--start",
           "0x4f304",
           "--end",
@@ -37488,7 +37488,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF304/TOWN_TOWN_800CCA64.text.s"
+          "candidate TOWN_TOWN_800CCA64.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3d49d6e91e2927e06c14a4561a62ebfd1e1ced2a0b2a95467ee0f3220ea5fbf0"
@@ -37693,7 +37693,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF104",
+          "working data func_800CF104 (not published)",
           "--start",
           "0x4f104",
           "--end",
@@ -37718,7 +37718,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF104/TOWN_TOWN_800CC864.text.s"
+          "candidate TOWN_TOWN_800CC864.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "8b260e87dfb6069ab182f28589a23dfc398a4fa69511035eb41d42dcf59a73cb"
@@ -37923,7 +37923,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C97C0",
+          "working data func_800C97C0 (not published)",
           "--start",
           "0x497c0",
           "--end",
@@ -37948,7 +37948,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C97C0/TOWN_TOWN_800C6F20.text.s"
+          "candidate TOWN_TOWN_800C6F20.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "2d910e50ab6dc4ec2ed9fd60098bef4892e0d6b5930c3bc9866db83a0dfbadd0"
@@ -38153,7 +38153,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9910",
+          "working data func_800C9910 (not published)",
           "--start",
           "0x49910",
           "--end",
@@ -38178,7 +38178,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9910/TOWN_TOWN_800C7070.text.s"
+          "candidate TOWN_TOWN_800C7070.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e07244ebbac16ab944159f86e748b354ef5897716cbb7a7347aeefd61294d14a"
@@ -38383,7 +38383,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C7C50",
+          "working data func_800C7C50 (not published)",
           "--start",
           "0x47c50",
           "--end",
@@ -38408,7 +38408,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C7C50/TOWN_TOWN_800C53B0.text.s"
+          "candidate TOWN_TOWN_800C53B0.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "2bcee64a3fe5f46d345ef90a3d1cd2839643d9fc845cfbd814819974f5e9d8f7"
@@ -38613,7 +38613,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9668",
+          "working data func_800C9668 (not published)",
           "--start",
           "0x49668",
           "--end",
@@ -38638,7 +38638,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9668/TOWN_TOWN_800C6DC8.text.s"
+          "candidate TOWN_TOWN_800C6DC8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "5e58551a767249a469141e124619ca6ce894d0b58cbe060b6760ec6a1ad6c9e4"
@@ -38843,7 +38843,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9710",
+          "working data func_800C9710 (not published)",
           "--start",
           "0x49710",
           "--end",
@@ -38868,7 +38868,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9710/TOWN_TOWN_800C6E70.text.s"
+          "candidate TOWN_TOWN_800C6E70.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "857b51b9826eb137f343d997a5c99f00ed8b4ae3740fd124c2b153005d935b7d"
@@ -39002,7 +39002,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9120",
+          "working data func_800C9120 (not published)",
           "--start",
           "0x49120",
           "--end",
@@ -39027,7 +39027,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9120/TOWN_TOWN_800C6880.text.s"
+          "candidate TOWN_TOWN_800C6880.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "0730a99c12742086de4ed0fff837244eb4a8d75b0f601326a1ab7286f78df617"
@@ -39161,7 +39161,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C91EC",
+          "working data func_800C91EC (not published)",
           "--start",
           "0x491ec",
           "--end",
@@ -39186,7 +39186,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C91EC/TOWN_TOWN_800C694C.text.s"
+          "candidate TOWN_TOWN_800C694C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "a8acb897c51c4003a6f67b54ee9910144b7624ed778c8d653d9758a0f972ca98"
@@ -39320,7 +39320,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9384",
+          "working data func_800C9384 (not published)",
           "--start",
           "0x49384",
           "--end",
@@ -39345,7 +39345,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800C9384/TOWN_TOWN_800C6AE4.text.s"
+          "candidate TOWN_TOWN_800C6AE4.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "fa4f2b1bd428ed13055da61aa3c7c7fc905ccc72a65fb8bdfa8b80e795b7a739"
@@ -39479,7 +39479,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB2A8",
+          "working data func_800CB2A8 (not published)",
           "--start",
           "0x4b2a8",
           "--end",
@@ -39504,7 +39504,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CB2A8/TOWN_TOWN_800C8A08.text.s"
+          "candidate TOWN_TOWN_800C8A08.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "102de82189f96eae0d2e5d03e10b82074d20a8b4e4eefe801b02f994ee46e290"
@@ -39638,7 +39638,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CEF9C",
+          "working data func_800CEF9C (not published)",
           "--start",
           "0x4ef9c",
           "--end",
@@ -39663,7 +39663,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CEF9C/TOWN_TOWN_800CC6FC.text.s"
+          "candidate TOWN_TOWN_800CC6FC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "7f05a22a3a46f6204472ccd9fe29ee2b3e811f6044bf99fdb7546db2f44df206"
@@ -39797,7 +39797,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF200",
+          "working data func_800CF200 (not published)",
           "--start",
           "0x4f200",
           "--end",
@@ -39822,7 +39822,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF200/TOWN_TOWN_800CC960.text.s"
+          "candidate TOWN_TOWN_800CC960.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "79d0856f15e8f57fbad689e6a17656e448674a7b5c08b79196249c9a6fd96912"
@@ -39956,7 +39956,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF34C",
+          "working data func_800CF34C (not published)",
           "--start",
           "0x4f34c",
           "--end",
@@ -39981,7 +39981,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF34C/TOWN_TOWN_800CCAAC.text.s"
+          "candidate TOWN_TOWN_800CCAAC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "1ff996de669c84cb2affffbd2b0f90559df16c5aa961b8139a8f17fbfef41d2e"
@@ -40115,7 +40115,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF3AC",
+          "working data func_800CF3AC (not published)",
           "--start",
           "0x4f3ac",
           "--end",
@@ -40140,7 +40140,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CF3AC/TOWN_TOWN_800CCB0C.text.s"
+          "candidate TOWN_TOWN_800CCB0C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "bfe6aa788de7719ce8955c2d4f2767d14c9780783beb1d0772ff8acbb9bc3dd9"
@@ -40274,7 +40274,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1A4C",
+          "working data func_800D1A4C (not published)",
           "--start",
           "0x51a4c",
           "--end",
@@ -40299,7 +40299,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1A4C/TOWN_TOWN_800CF1AC.text.s"
+          "candidate TOWN_TOWN_800CF1AC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "92e49b68be2bca90adceccc13a2c98b4c0207d6d97400f36ac46fc5445289fe1"
@@ -40433,7 +40433,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1AAC",
+          "working data func_800D1AAC (not published)",
           "--start",
           "0x51aac",
           "--end",
@@ -40458,7 +40458,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1AAC/TOWN_TOWN_800CF20C.text.s"
+          "candidate TOWN_TOWN_800CF20C.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "3f732b59bad47a3299949e0a43d7dc74e2a2094b08390f8196b797a63997d75a"
@@ -40592,7 +40592,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1B68",
+          "working data func_800D1B68 (not published)",
           "--start",
           "0x51b68",
           "--end",
@@ -40617,7 +40617,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1B68/TOWN_TOWN_800CF2C8.text.s"
+          "candidate TOWN_TOWN_800CF2C8.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "46080d34f6fb20e982ccf2fa046c854f42e967059a3ff3caaab683907bd37acd"
@@ -40751,7 +40751,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1BC8",
+          "working data func_800D1BC8 (not published)",
           "--start",
           "0x51bc8",
           "--end",
@@ -40776,7 +40776,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800D1BC8/TOWN_TOWN_800CF328.text.s"
+          "candidate TOWN_TOWN_800CF328.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "fbc86e73ace5d4924a0a7075d954fb127b013e76d74c29cd3205424728c7a9bf"
@@ -40981,7 +40981,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CEE9C",
+          "working data func_800CEE9C (not published)",
           "--start",
           "0x4ee9c",
           "--end",
@@ -41006,7 +41006,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s2/evidence/first_pass/town/func_800CEE9C/TOWN_TOWN_800CC5FC.text.s"
+          "candidate TOWN_TOWN_800CC5FC.text.s (not published)"
         ],
         "commands_cwd": ".",
         "raw_sha256": "e7e72eca2120fc834252a267bf46d6f15626d25ab0bb7da863b11efd96b196c9"
@@ -41036,7 +41036,7 @@
       "subs": 66,
       "indels": 4,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80A20A28/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80A734C0",
@@ -41046,7 +41046,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1396,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80A734C0/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41056,7 +41056,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41066,7 +41066,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41076,7 +41076,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41086,7 +41086,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41096,7 +41096,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41106,7 +41106,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_006/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41116,7 +41116,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_007/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41126,7 +41126,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_008/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41136,7 +41136,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_009/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41146,7 +41146,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_010/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41156,7 +41156,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_011/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41166,7 +41166,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_012/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41176,7 +41176,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_013/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41186,7 +41186,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_014/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41196,7 +41196,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_015/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41206,7 +41206,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_016/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41216,7 +41216,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_017/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41226,7 +41226,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_018/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41236,7 +41236,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_019/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41246,7 +41246,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_020/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41256,7 +41256,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_021/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41266,7 +41266,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_022/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41276,7 +41276,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_023/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41286,7 +41286,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_024/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41296,7 +41296,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_025/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41306,7 +41306,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_026/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41316,7 +41316,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_027/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41326,7 +41326,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_028/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41336,7 +41336,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_029/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41346,7 +41346,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_030/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41356,7 +41356,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_031/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41366,7 +41366,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_032/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41376,7 +41376,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_033/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41386,7 +41386,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_034/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41396,7 +41396,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_035/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41406,7 +41406,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_036/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41416,7 +41416,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_037/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41426,7 +41426,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_038/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41436,7 +41436,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_039/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41446,7 +41446,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_040/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41456,7 +41456,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_041/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41466,7 +41466,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_042/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41476,7 +41476,7 @@
       "subs": 61,
       "indels": 23,
       "generated_size": 1424,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_043/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41486,7 +41486,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1416,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_044/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80AF1A80",
@@ -41496,7 +41496,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1420,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80AF1A80/cleanup_045/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41506,7 +41506,7 @@
       "subs": 4,
       "indels": 4,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41516,7 +41516,7 @@
       "subs": null,
       "indels": null,
       "generated_size": null,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41526,7 +41526,7 @@
       "subs": 8,
       "indels": 4,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41536,7 +41536,7 @@
       "subs": 6,
       "indels": 2,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41546,7 +41546,7 @@
       "subs": 0,
       "indels": 6,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41556,7 +41556,7 @@
       "subs": 32,
       "indels": 5,
       "generated_size": 1468,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/grid_bounds/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41566,7 +41566,7 @@
       "subs": 4,
       "indels": 4,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/grid_nostrength/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41576,7 +41576,7 @@
       "subs": 5,
       "indels": 4,
       "generated_size": 1464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/grid_select/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B467DC",
@@ -41586,7 +41586,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1456,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B467DC/score/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80B9913C",
@@ -41596,7 +41596,7 @@
       "subs": 15,
       "indels": 7,
       "generated_size": 1140,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80B9913C/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80C6B878",
@@ -41606,7 +41606,7 @@
       "subs": 14,
       "indels": 7,
       "generated_size": 1528,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80C6B878/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41616,7 +41616,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41626,7 +41626,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41636,7 +41636,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41646,7 +41646,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41656,7 +41656,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41666,7 +41666,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_006/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41676,7 +41676,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_007/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41686,7 +41686,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_008/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41696,7 +41696,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_009/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41706,7 +41706,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_010/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41716,7 +41716,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_011/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41726,7 +41726,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_012/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41736,7 +41736,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_013/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41746,7 +41746,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_014/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE94C0",
@@ -41756,7 +41756,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 664,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE94C0/cleanup_015/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE9F34",
@@ -41766,7 +41766,7 @@
       "subs": 30,
       "indels": 8,
       "generated_size": 1044,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE9F34/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE9F34",
@@ -41776,7 +41776,7 @@
       "subs": 30,
       "indels": 8,
       "generated_size": 1044,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE9F34/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CE9F34",
@@ -41786,7 +41786,7 @@
       "subs": 33,
       "indels": 10,
       "generated_size": 1044,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CE9F34/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CEA348",
@@ -41796,7 +41796,7 @@
       "subs": 7,
       "indels": 2,
       "generated_size": 868,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CEA348/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CEA348",
@@ -41806,7 +41806,7 @@
       "subs": 7,
       "indels": 2,
       "generated_size": 868,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CEA348/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80CEA348",
@@ -41816,7 +41816,7 @@
       "subs": 6,
       "indels": 4,
       "generated_size": 868,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80CEA348/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80D66164",
@@ -41826,7 +41826,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80D66164/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80D66164",
@@ -41836,7 +41836,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80D66164/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80D66164",
@@ -41846,7 +41846,7 @@
       "subs": 27,
       "indels": 10,
       "generated_size": 1464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80D66164/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80D66164",
@@ -41856,7 +41856,7 @@
       "subs": 27,
       "indels": 10,
       "generated_size": 1464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80D66164/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80D66164",
@@ -41866,7 +41866,7 @@
       "subs": 37,
       "indels": 10,
       "generated_size": 1472,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80D66164/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E0D2E8",
@@ -41876,7 +41876,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1452,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E0D2E8/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E0D2E8",
@@ -41886,7 +41886,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1452,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E0D2E8/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E0D2E8",
@@ -41896,7 +41896,7 @@
       "subs": 5,
       "indels": 4,
       "generated_size": 1452,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E0D2E8/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E0D2E8",
@@ -41906,7 +41906,7 @@
       "subs": 5,
       "indels": 4,
       "generated_size": 1452,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E0D2E8/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E0D2E8",
@@ -41916,7 +41916,7 @@
       "subs": 14,
       "indels": 4,
       "generated_size": 1460,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E0D2E8/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80E64FF0",
@@ -41926,7 +41926,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 1448,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80E64FF0/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80EE30E0",
@@ -41936,7 +41936,7 @@
       "subs": 10,
       "indels": 2,
       "generated_size": 1368,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80EE30E0/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41946,7 +41946,7 @@
       "subs": 65,
       "indels": 18,
       "generated_size": 988,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41956,7 +41956,7 @@
       "subs": 58,
       "indels": 13,
       "generated_size": 984,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41966,7 +41966,7 @@
       "subs": 5,
       "indels": 6,
       "generated_size": 988,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41976,7 +41976,7 @@
       "subs": 53,
       "indels": 11,
       "generated_size": 976,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41986,7 +41986,7 @@
       "subs": 2,
       "indels": 5,
       "generated_size": 984,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -41996,7 +41996,7 @@
       "subs": 2,
       "indels": 9,
       "generated_size": 992,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_006/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -42006,7 +42006,7 @@
       "subs": 4,
       "indels": 13,
       "generated_size": 1000,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_007/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -42016,7 +42016,7 @@
       "subs": 34,
       "indels": 48,
       "generated_size": 996,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_008/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -42026,7 +42026,7 @@
       "subs": 33,
       "indels": 51,
       "generated_size": 1000,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_009/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80F90E88",
@@ -42036,7 +42036,7 @@
       "subs": 3,
       "indels": 27,
       "generated_size": 1008,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80F90E88/cleanup_010/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB402C",
@@ -42046,7 +42046,7 @@
       "subs": 60,
       "indels": 0,
       "generated_size": 1768,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB402C/forward_break/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42056,7 +42056,7 @@
       "subs": 5,
       "indels": 7,
       "generated_size": 600,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42066,7 +42066,7 @@
       "subs": 5,
       "indels": 7,
       "generated_size": 600,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42076,7 +42076,7 @@
       "subs": 15,
       "indels": 27,
       "generated_size": 608,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42086,7 +42086,7 @@
       "subs": 16,
       "indels": 23,
       "generated_size": 616,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42096,7 +42096,7 @@
       "subs": 14,
       "indels": 22,
       "generated_size": 636,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB4C24",
@@ -42106,7 +42106,7 @@
       "subs": 14,
       "indels": 20,
       "generated_size": 636,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB4C24/cleanup_006/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_80FB5398",
@@ -42116,7 +42116,7 @@
       "subs": 90,
       "indels": 4,
       "generated_size": 1508,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_80FB5398/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_81005278",
@@ -42126,7 +42126,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1504,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_81005278/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_81005278",
@@ -42136,7 +42136,7 @@
       "subs": 7,
       "indels": 0,
       "generated_size": 1504,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_81005278/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_81005278",
@@ -42146,7 +42146,7 @@
       "subs": 5,
       "indels": 4,
       "generated_size": 1504,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_81005278/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_81005278",
@@ -42156,7 +42156,7 @@
       "subs": 5,
       "indels": 4,
       "generated_size": 1504,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_81005278/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_81005278",
@@ -42166,7 +42166,7 @@
       "subs": 14,
       "indels": 4,
       "generated_size": 1512,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_81005278/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_8102FCB8",
@@ -42176,7 +42176,7 @@
       "subs": 5,
       "indels": 8,
       "generated_size": 1924,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_8102FCB8/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_8102FCB8",
@@ -42186,7 +42186,7 @@
       "subs": 2,
       "indels": 8,
       "generated_size": 1924,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_8102FCB8/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_8102FCB8",
@@ -42196,7 +42196,7 @@
       "subs": 2,
       "indels": 8,
       "generated_size": 1924,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_8102FCB8/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_8102FCB8",
@@ -42206,7 +42206,7 @@
       "subs": 21,
       "indels": 16,
       "generated_size": 1932,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_8102FCB8/cleanup_004/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_8102FCB8",
@@ -42216,7 +42216,7 @@
       "subs": 21,
       "indels": 16,
       "generated_size": 1932,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_8102FCB8/cleanup_005/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_810318E4",
@@ -42226,7 +42226,7 @@
       "subs": 17,
       "indels": 7,
       "generated_size": 1608,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_810318E4/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_810332A4",
@@ -42236,7 +42236,7 @@
       "subs": 117,
       "indels": 13,
       "generated_size": 2540,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_810332A4/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_810332A4",
@@ -42246,7 +42246,7 @@
       "subs": 15,
       "indels": 13,
       "generated_size": 2540,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_810332A4/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_810332A4",
@@ -42256,7 +42256,7 @@
       "subs": 103,
       "indels": 0,
       "generated_size": 2544,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_810332A4/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_810332A4",
@@ -42266,7 +42266,7 @@
       "subs": 178,
       "indels": 6,
       "generated_size": 2544,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_810332A4/forward_break/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_812A524C",
@@ -42276,7 +42276,7 @@
       "subs": 144,
       "indels": 67,
       "generated_size": 5476,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_812A524C/big_structured/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "dungeon/func_812A524C",
@@ -42286,7 +42286,7 @@
       "subs": 0,
       "indels": 0,
       "generated_size": 5464,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/dungeon_func_812A524C/score/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "main/func_800213FC",
@@ -42296,7 +42296,7 @@
       "subs": 9,
       "indels": 19,
       "generated_size": 260,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/main_func_800213FC/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "main/func_800213FC",
@@ -42306,7 +42306,7 @@
       "subs": 7,
       "indels": 4,
       "generated_size": 224,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/main_func_800213FC/cleanup_002/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "main/func_800213FC",
@@ -42316,7 +42316,7 @@
       "subs": 7,
       "indels": 4,
       "generated_size": 224,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/main_func_800213FC/cleanup_003/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "main/func_800213FC",
@@ -42326,7 +42326,7 @@
       "subs": 8,
       "indels": 4,
       "generated_size": 224,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/main_func_800213FC/forward_break/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "town/func_8032EF6C",
@@ -42336,7 +42336,7 @@
       "subs": 18,
       "indels": 6,
       "generated_size": 252,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/town_func_8032EF6C/cleanup_001/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     },
     {
       "id": "town/func_80476DBC",
@@ -42346,24 +42346,24 @@
       "subs": 14,
       "indels": 20,
       "generated_size": 236,
-      "receipt": "work/native_lane/r121w_s2/evidence/scores/town_func_80476DBC/structured_loop/receipt.json"
+      "receipt": "working data receipt.json (not published)"
     }
   ],
   "full_proof_archives": [
     {
-      "path": "work/native_lane/r121w_s2/state/admitted.json.gz",
+      "path": "working data admitted.json.gz (not published)",
       "sha256": "99b4bfe60a3355ec67e36e44a8ea2c1ecacc3e25909a50ad2d0757246941cd9e"
     },
     {
-      "path": "work/native_lane/r121w_s2/evidence/plans.json.gz",
+      "path": "working data plans.json.gz (not published)",
       "sha256": "64efe370d84d84aeb3b8e8b14cecd6b2626f2535da7c84299c5b25b6edfecd94"
     },
     {
-      "path": "work/native_lane/r121w_s2/evidence/plan_holds.json.gz",
+      "path": "working data plan_holds.json.gz (not published)",
       "sha256": "08bcd9a74276d6cf36993b88f6a972f8671b748c3f0a73f0965b7aa9acf47f1d"
     },
     {
-      "path": "work/native_lane/r121w_s2/evidence/survey.json.gz",
+      "path": "working data survey.json.gz (not published)",
       "sha256": "daca17fb9463e502964a030feb0c3f0f9d0021238e1b154ed051acb83e52f281"
     }
   ],
@@ -42372,7 +42372,7 @@
     "m2c_commit": {
       "path": "toolchain/genuine/m2c/PINNED_COMMIT.txt",
       "sha256": "da7c955a5bd5537fac43018435518398d9f46fb4ef9ba28c9f93a4d82b2fc79f",
-      "commit": "2853e09 matt-kempster/m2c upstream HEAD, bumped 2026-07-16 from ~June-19 snapshot (owner-directed); rollback snapshot: work/fable_plan_20260716/m2c_snapshot_pre_bump"
+      "commit": "2853e09 matt-kempster/m2c upstream HEAD, bumped 2026-07-16 from ~June-19 snapshot; rollback snapshot: working data m2c_snapshot_pre_bump (not published)"
     },
     "m2c_driver": {
       "path": "toolchain/genuine/m2c/m2c.py",

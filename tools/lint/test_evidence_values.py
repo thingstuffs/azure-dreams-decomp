@@ -69,6 +69,35 @@ class EvidenceValueTests(unittest.TestCase):
                              [['config/names.tsv', '2'], ['ledger/names.jsonl', '1']])
             self.assertNotIn('71 72', '\n'.join(problems))
 
+    def test_a_row_that_only_moves_a_line_cite_is_not_new(self):
+        # every value below is invented for the test
+        self.assertEqual(evidence_values.without_line_cites('src/a/b.c:7-19: reads; caller at include/c.h:13'),
+                         'src/a/b.c: reads; caller at include/c.h')
+        self.assertEqual(evidence_values.without_line_cites('ratio 3:4 at +0x10'), 'ratio 3:4 at +0x10')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            def run(*args):
+                subprocess.run(['git', '-C', temp, '-c', 'user.name=t', '-c', 'user.email=t@invalid', *args],
+                               check=True, capture_output=True)
+            (root / 'config').mkdir()
+            (root / 'ledger').mkdir()
+            tsv = ('0x80000000\tfunc_80000000\tmoved_cite\tsrc/x/y.c:7-19: list 1,2,3,4; caller at src/x/z.c:15\n'
+                   '0x80000004\tfunc_80000004\treworded\tsrc/x/y.c:30: list 5,6,7,8\n')
+            jsonl = json.dumps({'addr': '0x8', 'evidence': 'pairs (7,8),(-7,8) at src/x/y.c:40'}) + '\n'
+            (root / 'config/names.tsv').write_text(tsv)
+            (root / 'ledger/names.jsonl').write_text(jsonl)
+            run('init', '-q')
+            run('add', '-A')
+            run('commit', '-q', '-m', 'base')
+            (root / 'config/names.tsv').write_text(
+                tsv.replace('z.c:15', 'z.c:13').replace('y.c:7-19', 'y.c:8-20')
+                .replace('y.c:30: list 5,6,7,8', 'y.c:31: list 5,6,7,9'))
+            (root / 'ledger/names.jsonl').write_text(jsonl.replace('y.c:40', 'y.c:44'))
+            problems = evidence_values.check(root, 'HEAD')
+            # the line-cite-only rows count as the base rows; the row whose text changed is checked
+            self.assertEqual([p.split(':')[:2] for p in problems], [['config/names.tsv', '2']])
+
 
 if __name__ == '__main__':
     unittest.main()

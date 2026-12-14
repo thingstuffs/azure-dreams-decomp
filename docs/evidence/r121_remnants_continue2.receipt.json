@@ -14191,7 +14191,7 @@
       "retail_sha256": "86f581f56049ac6078a13756da712851982d1a8a7ce61a6ba832b15ac7df2787",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10a9060_truebase_8016a860/build/dungeon_deep_10a9060_truebase_8016a860.window.bin",
       "log_sha256": "a8feebf67c7de0a9fbbf688d4ab0599135dc06d0a14942da60b2dd1fa8106436",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_10af284_truebase_80164a84.overlay.yaml",
@@ -14213,7 +14213,7 @@
       "retail_sha256": "7ca66ff9ba70ea5b13204dec79bb3e4ffa0bcb429816e88431b77bbcbf1ca323",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10af284_truebase_80164a84/build/dungeon_deep_10af284_truebase_80164a84.window.bin",
       "log_sha256": "eb55163546391a94299c1b883322de67582548342eceaec8fcc849d7e3c2b534",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_10b5284_truebase_8015ea84.overlay.yaml",
@@ -14235,7 +14235,7 @@
       "retail_sha256": "e136cc0119430d20fd25282922ce58e825eafe0a3d70f5b934967584f27a7b17",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10b5284_truebase_8015ea84/build/dungeon_deep_10b5284_truebase_8015ea84.window.bin",
       "log_sha256": "46cacfd941ae8b33a08d63e5e54b3863dd10e5f2d0854dab02b50dd12575c823",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_10bb284_truebase_80158a84.overlay.yaml",
@@ -14257,7 +14257,7 @@
       "retail_sha256": "dffc76b9a84af46f11cc0b952fe9fdeb34d7d313a71c3e6033dc3cd99bf24be9",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10bb284_truebase_80158a84/build/dungeon_deep_10bb284_truebase_80158a84.window.bin",
       "log_sha256": "ccdef3aec09cd36a8d211b18c7b0bd47cada6a4d42a2907601dd87e0f2f59d88",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_10c1284_truebase_80152a84.overlay.yaml",
@@ -14279,7 +14279,7 @@
       "retail_sha256": "da5367a109fdad7a33e3996ae70b002c579cbc6d12aa90e16735c601dbe6809b",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10c1284_truebase_80152a84/build/dungeon_deep_10c1284_truebase_80152a84.window.bin",
       "log_sha256": "b9eba05009a11483817b329a2a95210c0c86abb5ec739e990ec7aa128267850b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_10c7284_truebase_8014ca84.overlay.yaml",
@@ -14301,7 +14301,7 @@
       "retail_sha256": "3f24721ca038f21da972db7ada9e390e55bf164dd2394c4f152bdf4be57f1cec",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_10c7284_truebase_8014ca84/build/dungeon_deep_10c7284_truebase_8014ca84.window.bin",
       "log_sha256": "d59137c83f57cf0ce988cf03d3417451fcf0587fe8b74c08c223073c67217fb4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_1277060_truebase_8016a860.overlay.yaml",
@@ -14323,7 +14323,7 @@
       "retail_sha256": "40d3afb59e6a61caba46ddbd2734f19f169731888b1df19ae4c31a19cb8d248b",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_1277060_truebase_8016a860/build/dungeon_deep_1277060_truebase_8016a860.window.bin",
       "log_sha256": "21682402aba9548e92481250c44478b39b67c1e1d19a19bddfa484ed4d4f818b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_127d060_truebase_80164860.overlay.yaml",
@@ -14345,7 +14345,7 @@
       "retail_sha256": "8938d4790edca0fdc69fe78401fe35277586c404b859453b52385320203762b2",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_127d060_truebase_80164860/build/dungeon_deep_127d060_truebase_80164860.window.bin",
       "log_sha256": "b57f78f9d49937d722feb56fe4160ea24813fc5555081063db24e01e5abbc2b7",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_1283060_truebase_8015e860.overlay.yaml",
@@ -14367,7 +14367,7 @@
       "retail_sha256": "2a3ffa3fbf0604353f63feea5cc3d03961517b15b6f4ef0cc57cf0aeb5d1f7d9",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_1283060_truebase_8015e860/build/dungeon_deep_1283060_truebase_8015e860.window.bin",
       "log_sha256": "f1564b054f89f499d81474d397521c976eec0d554c8fabe744b6abeb6db86c12",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_1289060_truebase_80158860.overlay.yaml",
@@ -14389,7 +14389,7 @@
       "retail_sha256": "54dac40bab5c3b9f8a861464b71a051ffc0bca1dc691aedf47c60f03dcb9db00",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_1289060_truebase_80158860/build/dungeon_deep_1289060_truebase_80158860.window.bin",
       "log_sha256": "357dd29beb282a3b68015f5640c084c521c659088efaf9f8b92a269bb97a60df",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_128f060_truebase_80152860.overlay.yaml",
@@ -14411,7 +14411,7 @@
       "retail_sha256": "1d41cdf4d158e495dcd9999e63eeea3bcb4fa78d32231eef9095e10cfb51b92c",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_128f060_truebase_80152860/build/dungeon_deep_128f060_truebase_80152860.window.bin",
       "log_sha256": "e03e437886f72c5b811ada94878c73010b6debda46fa93fcc5b405e7060d830a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_1295060_truebase_8014c860.overlay.yaml",
@@ -14433,7 +14433,7 @@
       "retail_sha256": "f1db93a5b7570bd7bdf9f020ce213d48f5e78a5218606b970c0b814ea6abd616",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_1295060_truebase_8014c860/build/dungeon_deep_1295060_truebase_8014c860.window.bin",
       "log_sha256": "8cbde5161433483ed9a5a07dac1d1e483bc94d1a9d2750ad0a9a09fd15ae95aa",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_129b060_truebase_8016f860.overlay.yaml",
@@ -14455,7 +14455,7 @@
       "retail_sha256": "9fe45436e2055279b5e5f5b09488b6d23cb2daa6c46cbf70fbf539e35b83c8b2",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_129b060_truebase_8016f860/build/dungeon_deep_129b060_truebase_8016f860.window.bin",
       "log_sha256": "33802793ed221639cff9e14dd0514d77944b3b599b206a0664ce7ae8d7e00ed9",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12a1060_truebase_80169860.overlay.yaml",
@@ -14477,7 +14477,7 @@
       "retail_sha256": "95a3c4accc7455adf5fac47450f99519d797a97bc3d9cabdfb87d2d02748ce1a",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12a1060_truebase_80169860/build/dungeon_deep_12a1060_truebase_80169860.window.bin",
       "log_sha256": "176e359c2162f28ad70925c9f33e4339e2541576480bc8a6e7239e0414725fa0",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12a7060_truebase_80163860.overlay.yaml",
@@ -14499,7 +14499,7 @@
       "retail_sha256": "bd0a0490963c755e0bbd3de39262514ef1ab0004c73b9eb662fcfdd45df16b18",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12a7060_truebase_80163860/build/dungeon_deep_12a7060_truebase_80163860.window.bin",
       "log_sha256": "6735ffefd5e9c64ce398c9e4f5bc3cc1a2f691c7b43cc4e3ecca27ef2f338c2a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12ad060_truebase_8015d860.overlay.yaml",
@@ -14521,7 +14521,7 @@
       "retail_sha256": "4fd268e020647f31e15d0386d4fd7924f33dbcdae14d92c5be3ae8a491184faf",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12ad060_truebase_8015d860/build/dungeon_deep_12ad060_truebase_8015d860.window.bin",
       "log_sha256": "0006ea0d154a9dd4e444b71903d6df62121965eb4bfbf91ff1fe1a0d24289208",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12b3060_truebase_80157860.overlay.yaml",
@@ -14543,7 +14543,7 @@
       "retail_sha256": "13bbf543af5e2e1d7611c0ff80242edd7b8524742819840057495c77897eb652",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12b3060_truebase_80157860/build/dungeon_deep_12b3060_truebase_80157860.window.bin",
       "log_sha256": "2c1d1b13b649bf62657fc8e6e4a20b901de112dfc1eebd43d971d6e5926d0efc",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12b9060_truebase_80151860.overlay.yaml",
@@ -14565,7 +14565,7 @@
       "retail_sha256": "0c695e8c8be0e8925aaa5600fb48ea042bdb112ace265ed67493d7fcfebc8a5a",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12b9060_truebase_80151860/build/dungeon_deep_12b9060_truebase_80151860.window.bin",
       "log_sha256": "babab7e82f829d2f24763c973fbaaf2deca892a46db153f69dbbde0bcaab0d0c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_12bf060_truebase_8014b860.overlay.yaml",
@@ -14587,7 +14587,7 @@
       "retail_sha256": "cc452d40da18e31e3766f0cebe7e7b46f1b9da8ed590d98b46b75d603e71d2c4",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_12bf060_truebase_8014b860/build/dungeon_deep_12bf060_truebase_8014b860.window.bin",
       "log_sha256": "4a14dcb068a9f2c514d7072107cf450f2003e0ff55a9b731d07dfbec383bce5b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/dungeon_deep_525000_truebase_8001c800.overlay.yaml",
@@ -14609,7 +14609,7 @@
       "retail_sha256": "fd14f10d496a92bff9c7560f10c0132f79cfb6acc63898b92c2e58f865d1536b",
       "rebuilt_file": "build_ovl/work/s3_splat/dungeon_deep_525000_truebase_8001c800/build/dungeon_deep_525000_truebase_8001c800.window.bin",
       "log_sha256": "1d3aad45df3c7458b0f51626f7d7d26dc0b076b23ed7e0bd071df0c35f983b6c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/main_boot.overlay.yaml",
@@ -14644,7 +14644,7 @@
       "retail_sha256": "7d62c94bc406d7ef6fd9cd51e61c9b31d1dfc278536167868492ff2bf315b142",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4004E4_true_800164E4/build/town_r121c2_4004E4_true_800164E4.window.bin",
       "log_sha256": "9791bde323c60e957b7e125d2b376560bc2f71f3736e06eeb230048966872c32",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_400530_true_80016530.overlay.yaml",
@@ -14666,7 +14666,7 @@
       "retail_sha256": "9fcb862fe106e7538b0ef555884ba8766e51e0644f83f8e757d2ebf70a04aefd",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_400530_true_80016530/build/town_r121c2_400530_true_80016530.window.bin",
       "log_sha256": "913256ddbf3e6ab6ea39e79c3253f0a7f4c35cc12cb15d8046549f4c8c1640f3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_40189C_true_8001789C.overlay.yaml",
@@ -14688,7 +14688,7 @@
       "retail_sha256": "af37aff9e63077f2c9a1896122e7f62758a163cebbb3fe68fa00aab623b6d60c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_40189C_true_8001789C/build/town_r121c2_40189C_true_8001789C.window.bin",
       "log_sha256": "09811abca15aa37d56aac4231c5cd19d148ec172ca5b7684a9fb5020393b03b0",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_401D68_true_80017D68.overlay.yaml",
@@ -14710,7 +14710,7 @@
       "retail_sha256": "7e8ac78da92ade35fc138aaa63fc39605f117c5afd4778b43951c13817f5b7c8",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_401D68_true_80017D68/build/town_r121c2_401D68_true_80017D68.window.bin",
       "log_sha256": "e47b83bbbc5475513fd61c1a6221e60975721830c69b712336a5035674a642ed",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_40225C_true_8001825C.overlay.yaml",
@@ -14730,7 +14730,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_40225C_true_8001825C/build/town_r121c2_40225C_true_8001825C.window.bin",
       "log_sha256": "00aed8eab662029f31c093507a96a5d8c8b546f4c40db067cfc443398dae6873",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4022EC_true_800182EC.overlay.yaml",
@@ -14750,7 +14750,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4022EC_true_800182EC/build/town_r121c2_4022EC_true_800182EC.window.bin",
       "log_sha256": "fcc332990d67ff9ba9a75c2b5d7eea874bea1726205ce77cdb3b21f21149040c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_437930_true_80016130.overlay.yaml",
@@ -14772,7 +14772,7 @@
       "retail_sha256": "62e1c5d2bc08af36aa73ba1b7795be3d98140cf6057d1d2d8c987b4e9afb23b5",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_437930_true_80016130/build/town_r121c2_437930_true_80016130.window.bin",
       "log_sha256": "290508bf150f08b95688162ef190923167c4e3ac4929865d62f4b60c2283ccd7",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_437A28_true_80016228.overlay.yaml",
@@ -14794,7 +14794,7 @@
       "retail_sha256": "da82dc1438316130710943b4c509535135746c5675244e8f000fd9a8d563f08c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_437A28_true_80016228/build/town_r121c2_437A28_true_80016228.window.bin",
       "log_sha256": "2c67d368dc6e9d8dce5b196f9e9ef3d942f34aaff3bae54f54d7007f1eea66fc",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_439500_true_80017D00.overlay.yaml",
@@ -14816,7 +14816,7 @@
       "retail_sha256": "b79cbe65e9a4b7a1b5a85eecb0ff26872983d00d17d48b20d514bf9c8c3fe42b",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_439500_true_80017D00/build/town_r121c2_439500_true_80017D00.window.bin",
       "log_sha256": "cee02a68527fe8147ba0770625c6456ce0fa13491f2ee280c02792cdabf355e2",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4399CC_true_800181CC.overlay.yaml",
@@ -14838,7 +14838,7 @@
       "retail_sha256": "9bf72f3e8adb8f09f642a24d014b26f6e830bc9414208c3f2fdb3bd1d389c675",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4399CC_true_800181CC/build/town_r121c2_4399CC_true_800181CC.window.bin",
       "log_sha256": "a6bc979dc0977b534d59722c2f02a8c101f2312ee1381014a17e9573272fc9b3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_439EC0_true_800186C0.overlay.yaml",
@@ -14858,7 +14858,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_439EC0_true_800186C0/build/town_r121c2_439EC0_true_800186C0.window.bin",
       "log_sha256": "9c36f2286d47423a5cf6e9fdfea5cea516a87940581fbbb757516ef9d3d09d5d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_439F50_true_80018750.overlay.yaml",
@@ -14878,7 +14878,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_439F50_true_80018750/build/town_r121c2_439F50_true_80018750.window.bin",
       "log_sha256": "ba15e57b9464838a6297d9d91880d0b8ed4ac610d8f18a19a05c00d3468aaee8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_450FA8_true_800167A8.overlay.yaml",
@@ -14900,7 +14900,7 @@
       "retail_sha256": "dfd88fadc6bd0d6d173f05c76c8a0a007a91f16c1a8752e180712d0fc17ee3ee",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_450FA8_true_800167A8/build/town_r121c2_450FA8_true_800167A8.window.bin",
       "log_sha256": "1a72e8ab136168ad086634c48b5413e541a5748c8d6987588b180f75cbb43dc8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_451474_true_80016C74.overlay.yaml",
@@ -14922,7 +14922,7 @@
       "retail_sha256": "2cad4273a3e4034fa188c0b5b54868416434f1fda17deaeca53908cc6a68f0d0",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_451474_true_80016C74/build/town_r121c2_451474_true_80016C74.window.bin",
       "log_sha256": "c3978c747a3152a7f2fb4468c07056b9633c82a09aac5c978b056353857da9a0",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_451968_true_80017168.overlay.yaml",
@@ -14942,7 +14942,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_451968_true_80017168/build/town_r121c2_451968_true_80017168.window.bin",
       "log_sha256": "06e8b55bea6f41d8d4028f88cc6bdebf593e77d1f899649ca45843086ddf2db4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4519F8_true_800171F8.overlay.yaml",
@@ -14962,7 +14962,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4519F8_true_800171F8/build/town_r121c2_4519F8_true_800171F8.window.bin",
       "log_sha256": "a29f6b3ae3bfe4f05d0062cab01f7af5cd23844d85d535656e55b6530ed1d169",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_45887C_true_8001687C.overlay.yaml",
@@ -14984,7 +14984,7 @@
       "retail_sha256": "cd98230708bb4979648ca7082dc9c182e63cd73d3332145b752742dd45d1151b",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_45887C_true_8001687C/build/town_r121c2_45887C_true_8001687C.window.bin",
       "log_sha256": "c90831a536dcbc367e05db9e1777bb2ec3241b1ebf32462d957f5f9319cc0e5f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_458D48_true_80016D48.overlay.yaml",
@@ -15006,7 +15006,7 @@
       "retail_sha256": "447ac1be3dcfbbfbfa5ce305b10ea0e53a534698276ca760894bd75eaa4e7875",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_458D48_true_80016D48/build/town_r121c2_458D48_true_80016D48.window.bin",
       "log_sha256": "b069e248a660af7edf9a26faa0b9eb2c28cd78a89222090fd05e1a64b74aea29",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_45923C_true_8001723C.overlay.yaml",
@@ -15026,7 +15026,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_45923C_true_8001723C/build/town_r121c2_45923C_true_8001723C.window.bin",
       "log_sha256": "18be28086ddae933c383fda5f2774958b7f8ab0667295cd562c5a5032d28f0eb",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4592CC_true_800172CC.overlay.yaml",
@@ -15046,7 +15046,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4592CC_true_800172CC/build/town_r121c2_4592CC_true_800172CC.window.bin",
       "log_sha256": "c7dcc96192991d747d50b320d1111d92985c373a71203c16748b795f367aa7a4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4708A0_true_800168A0.overlay.yaml",
@@ -15068,7 +15068,7 @@
       "retail_sha256": "627725ad01d686f530d7060a359eb507590af54e531d63c758492b4c1c5bb516",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4708A0_true_800168A0/build/town_r121c2_4708A0_true_800168A0.window.bin",
       "log_sha256": "8a2d54764fc928e9ebea6abc03f37ffefd4ee9e780b059be08e9661609432d1b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_470D6C_true_80016D6C.overlay.yaml",
@@ -15090,7 +15090,7 @@
       "retail_sha256": "9c67adbdb02a8c3bf020d8042c23abcafe7ebef88579b153b74fd85074614758",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_470D6C_true_80016D6C/build/town_r121c2_470D6C_true_80016D6C.window.bin",
       "log_sha256": "645f0b3c7d0fa18251b8af731f609c491f54a6f66ca52fdbc311587020ba92b8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_471260_true_80017260.overlay.yaml",
@@ -15110,7 +15110,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_471260_true_80017260/build/town_r121c2_471260_true_80017260.window.bin",
       "log_sha256": "a5833a4a50a056b946740e51f9c3383c6221948172dd7c3da882038574b92c80",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4712F0_true_800172F0.overlay.yaml",
@@ -15130,7 +15130,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4712F0_true_800172F0/build/town_r121c2_4712F0_true_800172F0.window.bin",
       "log_sha256": "fa27b83b87c042c6f9410309a2231ee740371bd10898784b802823033255b023",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_480784_true_80016784.overlay.yaml",
@@ -15152,7 +15152,7 @@
       "retail_sha256": "94910d107f0f3cd59acecd424c26438ceb8e393be3e88f79a23f6ce51d61b3ef",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_480784_true_80016784/build/town_r121c2_480784_true_80016784.window.bin",
       "log_sha256": "0c6c79400d7c4aeeebbaef29da91d413d7de0cf12504e2416326452dafaf870b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_480C50_true_80016C50.overlay.yaml",
@@ -15174,7 +15174,7 @@
       "retail_sha256": "85666323eefeca9203a3ccbcccf3e4715acc787878fd6cf174fb9ca423f46e68",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_480C50_true_80016C50/build/town_r121c2_480C50_true_80016C50.window.bin",
       "log_sha256": "9e55c84de8fea624e06fa1ac84412965ced8f657f3bbce6f3108fce82dc45f9f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_481144_true_80017144.overlay.yaml",
@@ -15194,7 +15194,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_481144_true_80017144/build/town_r121c2_481144_true_80017144.window.bin",
       "log_sha256": "28f578fac17b0e137c681029732e8451877bc2db68169146d5cccdf8930e164c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4811D4_true_800171D4.overlay.yaml",
@@ -15214,7 +15214,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4811D4_true_800171D4/build/town_r121c2_4811D4_true_800171D4.window.bin",
       "log_sha256": "462696a95660b6ce55605f7bfbff87e9bce8ef2d596046e7d00f523f9b7252ab",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_48E168_true_80016168.overlay.yaml",
@@ -15236,7 +15236,7 @@
       "retail_sha256": "03e0cc885b5424a2effc91688911aefe3ad05c961d25c9cdef8be875e7d27b88",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_48E168_true_80016168/build/town_r121c2_48E168_true_80016168.window.bin",
       "log_sha256": "79bbad10919c4922921c39d0a1b0c12dee524e7801f31b78a58f65e00942269e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_48E82C_true_8001682C.overlay.yaml",
@@ -15258,7 +15258,7 @@
       "retail_sha256": "1d3678d8cd12f98b9da124a53823a943bc058e9b458dec7e6ef9c8091902ea6a",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_48E82C_true_8001682C/build/town_r121c2_48E82C_true_8001682C.window.bin",
       "log_sha256": "ea379143eddb9c7e2b96f8772b911a25a4fb5335375498c68f5e153d0034ac51",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_48ECF8_true_80016CF8.overlay.yaml",
@@ -15280,7 +15280,7 @@
       "retail_sha256": "23a4d488bfdf31c34c2f91e233288e8b51b2606f2f0d8fcb9c247416a4f08b2c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_48ECF8_true_80016CF8/build/town_r121c2_48ECF8_true_80016CF8.window.bin",
       "log_sha256": "9645f05c7e7b2aa2b5c4d08f7d99c1889673acdaf09d3c6765c082ac7945095e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_48F1EC_true_800171EC.overlay.yaml",
@@ -15300,7 +15300,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_48F1EC_true_800171EC/build/town_r121c2_48F1EC_true_800171EC.window.bin",
       "log_sha256": "5d41c38372919525b24e6652580a1b98397f541407e667bf3102af7f7607f059",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_48F27C_true_8001727C.overlay.yaml",
@@ -15320,7 +15320,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_48F27C_true_8001727C/build/town_r121c2_48F27C_true_8001727C.window.bin",
       "log_sha256": "dfd3fef9654f96fee60bb77efa32fc2f24912dbde967e8e81a618ae0b10abb18",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4A04E4_true_80017CE4.overlay.yaml",
@@ -15342,7 +15342,7 @@
       "retail_sha256": "dba3dec64ada0c5e1ec49609853867e7de7f0746d1bf51ac6a81c9f988ce3fc5",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4A04E4_true_80017CE4/build/town_r121c2_4A04E4_true_80017CE4.window.bin",
       "log_sha256": "d9e0b86ef7ebfe5a979c35dfaf35931f7ed188bfe99d66bd3be210e38d3337b6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4A09B0_true_800181B0.overlay.yaml",
@@ -15364,7 +15364,7 @@
       "retail_sha256": "99d58cdd0190dab3b8639b69b0e80dfc9263315420523213df8056c094480097",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4A09B0_true_800181B0/build/town_r121c2_4A09B0_true_800181B0.window.bin",
       "log_sha256": "ecf237e05f271096a50599c6778c6d1d4fc6c5823c099df95c96dc17f7f14328",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4A0EA4_true_800186A4.overlay.yaml",
@@ -15384,7 +15384,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4A0EA4_true_800186A4/build/town_r121c2_4A0EA4_true_800186A4.window.bin",
       "log_sha256": "0fc9b82b9388d5ab765acb9048f514248ab2d03b23813d94b74034a0dfdc200e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4A0F34_true_80018734.overlay.yaml",
@@ -15404,7 +15404,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4A0F34_true_80018734/build/town_r121c2_4A0F34_true_80018734.window.bin",
       "log_sha256": "498a7bfa524ddd2e181c2ccc71bbe56c13e9cbc46512d7aeed0b73c03c05d464",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D01CC_true_800169CC.overlay.yaml",
@@ -15426,7 +15426,7 @@
       "retail_sha256": "53b7beda12aa875ee2984912328ec018aa2d38d9c6f5bafaf6416ab645fbb48b",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D01CC_true_800169CC/build/town_r121c2_4D01CC_true_800169CC.window.bin",
       "log_sha256": "a008a3837815ec0fd9b6cc6aa9caad591b3db8e54c427a616da5d47ab4a402c7",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D0698_true_80016E98.overlay.yaml",
@@ -15448,7 +15448,7 @@
       "retail_sha256": "8c9fa7c281a897458a325d6bde5566f91341590b38f3c4e44f49d4b0a78baa88",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D0698_true_80016E98/build/town_r121c2_4D0698_true_80016E98.window.bin",
       "log_sha256": "d5061e841d99f7880e9feb84cc6c2589b8c3d2ff861f95c4711ce6ca88683daf",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D0B8C_true_8001738C.overlay.yaml",
@@ -15468,7 +15468,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D0B8C_true_8001738C/build/town_r121c2_4D0B8C_true_8001738C.window.bin",
       "log_sha256": "4c29c8c0c66ec6a5d41b9fe4b22825948bd8efbce1aefe493bdcf7ebd0df6a39",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D0C1C_true_8001741C.overlay.yaml",
@@ -15488,7 +15488,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D0C1C_true_8001741C/build/town_r121c2_4D0C1C_true_8001741C.window.bin",
       "log_sha256": "8ba41df375cc7ed417d67169eaff5c787a2769e316b54e0c3c0915fd776b25fd",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D9718_true_80016718.overlay.yaml",
@@ -15510,7 +15510,7 @@
       "retail_sha256": "7361177360f1bd92c7dce9464b84a21949b14e5f7f7905a2b6a02ba9fafd301d",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D9718_true_80016718/build/town_r121c2_4D9718_true_80016718.window.bin",
       "log_sha256": "4539b7d5e88b7f818dfe544a71f0b3be1a9013f40099746c67e7818888d50dd6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4D9BE4_true_80016BE4.overlay.yaml",
@@ -15532,7 +15532,7 @@
       "retail_sha256": "152406713a469351b62ffccdcf817de32eb2b663a777857ebac5f325c2211c3a",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4D9BE4_true_80016BE4/build/town_r121c2_4D9BE4_true_80016BE4.window.bin",
       "log_sha256": "6f630a7474aeccf9432e64ed7975977310352b304cef831e684c5f172cca753d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4DA0D8_true_800170D8.overlay.yaml",
@@ -15552,7 +15552,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4DA0D8_true_800170D8/build/town_r121c2_4DA0D8_true_800170D8.window.bin",
       "log_sha256": "e6bd9053f725c236dcea01ee955d7324cf035b03426bdd879ea3381762aebb45",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4DA168_true_80017168.overlay.yaml",
@@ -15572,7 +15572,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4DA168_true_80017168/build/town_r121c2_4DA168_true_80017168.window.bin",
       "log_sha256": "41b144d5cd8438080da37609de52853e5e800946f7649ab7a1db4c639fd6c331",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4F9168_true_80016168.overlay.yaml",
@@ -15594,7 +15594,7 @@
       "retail_sha256": "54c41b18ccc5e121e8d1bd0f9f39154db21ea8223ed9efae7b2baaf6a455f1db",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4F9168_true_80016168/build/town_r121c2_4F9168_true_80016168.window.bin",
       "log_sha256": "4e85f976d10b4865ead10622878e908824d71d9be030802e5639bc6968aa427a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4F97CC_true_800167CC.overlay.yaml",
@@ -15616,7 +15616,7 @@
       "retail_sha256": "3a7dd6409d72da46a8c565814133a998191f7aaf570b70e3f1e3b3836ec44fb4",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4F97CC_true_800167CC/build/town_r121c2_4F97CC_true_800167CC.window.bin",
       "log_sha256": "6a8c76dc43702f5cd778b05be2e35f9271421d6b29b3db70327dc9d4bb4087cc",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4F9C98_true_80016C98.overlay.yaml",
@@ -15638,7 +15638,7 @@
       "retail_sha256": "f13124ffa0339ef2746c96e3d8aa15ae46dbb3e7cc830debca26d19411d58304",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4F9C98_true_80016C98/build/town_r121c2_4F9C98_true_80016C98.window.bin",
       "log_sha256": "b919e063f88487768b1a7c4444f828bedf27ae951c23457b072ecc02997493f4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4FA18C_true_8001718C.overlay.yaml",
@@ -15658,7 +15658,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4FA18C_true_8001718C/build/town_r121c2_4FA18C_true_8001718C.window.bin",
       "log_sha256": "fadc9b563e51a2fdb30239f510cf2bd1868ea61066aa82f9d60ea74cb36f7d9b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_4FA21C_true_8001721C.overlay.yaml",
@@ -15678,7 +15678,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_4FA21C_true_8001721C/build/town_r121c2_4FA21C_true_8001721C.window.bin",
       "log_sha256": "11050f740106fbfc35a6af08402d071cd502dfdeca471bc9406e8ef3bc910530",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_51E6D0_true_800166D0.overlay.yaml",
@@ -15698,7 +15698,7 @@
       "bytes": 8,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_51E6D0_true_800166D0/build/town_r121c2_51E6D0_true_800166D0.window.bin",
       "log_sha256": "e45bf6e18dbe8479c51e6279848c4a8fe4623235b3cd25777ebf3e15dbd2693b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_51FB98_true_80017B98.overlay.yaml",
@@ -15720,7 +15720,7 @@
       "retail_sha256": "f196d9789b32699d0574e6d3c4bd8f5a76f4397813fe8cda28ecc3513a2182cf",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_51FB98_true_80017B98/build/town_r121c2_51FB98_true_80017B98.window.bin",
       "log_sha256": "f2778bc13c42b784fdf595e50f43b0939dfce3781fa90b3996021a3312022c93",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_520064_true_80018064.overlay.yaml",
@@ -15742,7 +15742,7 @@
       "retail_sha256": "24a9663c16739161d3e7c3808c1f7c13a18bbe63e91260f2a57d0f5ee90c8ac6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_520064_true_80018064/build/town_r121c2_520064_true_80018064.window.bin",
       "log_sha256": "4ebf921b0934dffc15dcd0cd1889cd2584ba4355b52aa1deca7aa4f78ca84d36",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_520558_true_80018558.overlay.yaml",
@@ -15762,7 +15762,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_520558_true_80018558/build/town_r121c2_520558_true_80018558.window.bin",
       "log_sha256": "20c3832a202357f11839dd6de1e0284cb56d59d67f7a8630bad8c941257f8a92",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5205E8_true_800185E8.overlay.yaml",
@@ -15782,7 +15782,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5205E8_true_800185E8/build/town_r121c2_5205E8_true_800185E8.window.bin",
       "log_sha256": "2563146452590d392473865c174567b359c96851fb9e1c3c26b2d09312ff9086",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_55210C_true_8001610C.overlay.yaml",
@@ -15804,7 +15804,7 @@
       "retail_sha256": "7f74df53c9e5c5ab4fced9ee92e1da1a4e6498a3aab13b9bbe731c0dc3117143",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_55210C_true_8001610C/build/town_r121c2_55210C_true_8001610C.window.bin",
       "log_sha256": "4fd1104bbe9910bf7fa892e1b0fbf8316ed67e08e2e4ba78e9cb7936364a345b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_552174_true_80016174.overlay.yaml",
@@ -15826,7 +15826,7 @@
       "retail_sha256": "9f5e4d9ec9ff15674d7d69464cc86cc55c9e69bf767036ed615315bfde43b342",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_552174_true_80016174/build/town_r121c2_552174_true_80016174.window.bin",
       "log_sha256": "0dfe3d22548e4691727699ba6deee14d8dea3091e265e8d86d04d8d9e2f91dde",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_552200_true_80016200.overlay.yaml",
@@ -15848,7 +15848,7 @@
       "retail_sha256": "8aefc04e11ae9f6b483ca3a67c6cb4acaec9c0dbc6a392709ed00d6946bfb1bd",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_552200_true_80016200/build/town_r121c2_552200_true_80016200.window.bin",
       "log_sha256": "399d2a73d442a084baa73e0e072f7bd3408723127ed6624adf25c9db2d0f38fa",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_552E0C_true_80016E0C.overlay.yaml",
@@ -15870,7 +15870,7 @@
       "retail_sha256": "28200fde001a2bc1de9be95a2e117f5087bf0bbd538ce8104e95c1ddcf3f1cb4",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_552E0C_true_80016E0C/build/town_r121c2_552E0C_true_80016E0C.window.bin",
       "log_sha256": "ed25b7a68cb4f42b41ccd6d54fcc2aaf040c70d90fcad04ad687bcb2ad7d5007",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_554468_true_80018468.overlay.yaml",
@@ -15892,7 +15892,7 @@
       "retail_sha256": "f32fd6deee9d3f6110b266c683fb898c72e73013c910b6db366bededfcc05777",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_554468_true_80018468/build/town_r121c2_554468_true_80018468.window.bin",
       "log_sha256": "42bc047e493c12b21179bc98099eb0c3b989b8c7bcff2efe8586135f54216bfb",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_554934_true_80018934.overlay.yaml",
@@ -15914,7 +15914,7 @@
       "retail_sha256": "f52c6d2b2d3f8fa39b8d492ea554ebdc9f5f017b6be86afae32e28b8e58e772c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_554934_true_80018934/build/town_r121c2_554934_true_80018934.window.bin",
       "log_sha256": "5150f3c854ffc6105114c7ad04be68810af9611ac5bf9a4e20412b868dfd77c3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_554E28_true_80018E28.overlay.yaml",
@@ -15934,7 +15934,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_554E28_true_80018E28/build/town_r121c2_554E28_true_80018E28.window.bin",
       "log_sha256": "e97b2078d56a37511a895f5d175e0241d218b680821067a426c2aaae132ee990",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_554EB8_true_80018EB8.overlay.yaml",
@@ -15954,7 +15954,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_554EB8_true_80018EB8/build/town_r121c2_554EB8_true_80018EB8.window.bin",
       "log_sha256": "5b952167a28faa529a6c09ec1477c7ccd637c1361900206804cb10600626f0f1",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5811DC_true_800161DC.overlay.yaml",
@@ -15976,7 +15976,7 @@
       "retail_sha256": "5d3cb1c7253e794dd7f3961be9e88a73cf1e746fce7e298df3e856d92a90d03a",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5811DC_true_800161DC/build/town_r121c2_5811DC_true_800161DC.window.bin",
       "log_sha256": "fd818661b1c09b1981c6aafe0bca85cee95aa6d926ec561a0f41b4ceb99c8fbf",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_581310_true_80016310.overlay.yaml",
@@ -15998,7 +15998,7 @@
       "retail_sha256": "065371339cffa9f17be4b826c423a33256b5b6e29d9064a9548f4e397fd4d537",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_581310_true_80016310/build/town_r121c2_581310_true_80016310.window.bin",
       "log_sha256": "fe6267c04166e77c79e590ebf9877d813294bf8bb7e681b61a0bf4be2ee08855",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5822B4_true_800172B4.overlay.yaml",
@@ -16020,7 +16020,7 @@
       "retail_sha256": "8d06aee31fc3d96cc019859fa29e148806a2a310e34169fd3da5c2788792f6b6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5822B4_true_800172B4/build/town_r121c2_5822B4_true_800172B4.window.bin",
       "log_sha256": "142a751a9fd50f529e434066cfc7e04fbc9bf1ea98ef842f7a0ed7aff4e7f222",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_582780_true_80017780.overlay.yaml",
@@ -16042,7 +16042,7 @@
       "retail_sha256": "99081bbeac3553d2345a51cdf9501fcd1b1281443cc2d860d31155af7b8f4409",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_582780_true_80017780/build/town_r121c2_582780_true_80017780.window.bin",
       "log_sha256": "45fcfcfc34268d2dc93b48e0cd62785ec1d1813af13d7745c7d06529d55a58ae",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_582C74_true_80017C74.overlay.yaml",
@@ -16062,7 +16062,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_582C74_true_80017C74/build/town_r121c2_582C74_true_80017C74.window.bin",
       "log_sha256": "1b1836b5af255ca8b6c79dc20908db843549c2dc80d40484680b125b56c01347",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_582D04_true_80017D04.overlay.yaml",
@@ -16082,7 +16082,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_582D04_true_80017D04/build/town_r121c2_582D04_true_80017D04.window.bin",
       "log_sha256": "0396f9adf61749456380b4867a312636d4da361eb86596fa67b9c64709a0b15a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5956E0_true_80016EE0.overlay.yaml",
@@ -16104,7 +16104,7 @@
       "retail_sha256": "f3618dd74aa81160911d2341e0d08668943c024bfee826fdbd5f76f19900b5b6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5956E0_true_80016EE0/build/town_r121c2_5956E0_true_80016EE0.window.bin",
       "log_sha256": "6e7ca4e1559605c36a3041ee0411a466111081d283e72197635fb98080443872",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_596684_true_80017E84.overlay.yaml",
@@ -16126,7 +16126,7 @@
       "retail_sha256": "f8ba321a5b4bab865144d0854a54f82e069ed01184aded9a316347096bf42c21",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_596684_true_80017E84/build/town_r121c2_596684_true_80017E84.window.bin",
       "log_sha256": "b152ff389b209ef7e63308271a083c5b4de8d0bcc213c65200f4d14f6985290c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_596B50_true_80018350.overlay.yaml",
@@ -16148,7 +16148,7 @@
       "retail_sha256": "99830077bdbf265a8f4027e13a15a86db61d6fe73ce6edc4c7b1e67cca1bd686",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_596B50_true_80018350/build/town_r121c2_596B50_true_80018350.window.bin",
       "log_sha256": "5b0611b8e60f1e4dd2df95ebd1df3aba7a6c827fd0fea29aeadafb91569c60ab",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_597044_true_80018844.overlay.yaml",
@@ -16168,7 +16168,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_597044_true_80018844/build/town_r121c2_597044_true_80018844.window.bin",
       "log_sha256": "89542a2b78bcd4ee3ce363f93c1ea3913eacdd6d28b0dcda83b5a0aee7c9b4e6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5970D4_true_800188D4.overlay.yaml",
@@ -16188,7 +16188,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5970D4_true_800188D4/build/town_r121c2_5970D4_true_800188D4.window.bin",
       "log_sha256": "1981b51d0a2f3a251300156c57f97ee5147bf9f465401475bca5c38b75e5a29f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B2100_true_80016100.overlay.yaml",
@@ -16210,7 +16210,7 @@
       "retail_sha256": "16bb74357db8c0a7df92d24f3af3e6b8f6bfcb92afc994d585e186c556b0f289",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B2100_true_80016100/build/town_r121c2_5B2100_true_80016100.window.bin",
       "log_sha256": "76a988a75c8e12cd0532ac99241eeeebf8ff4957db8429fc69c33c248a776588",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B21D0_true_800161D0.overlay.yaml",
@@ -16232,7 +16232,7 @@
       "retail_sha256": "fd48daaedcf57143cc7ab0121010ab5818c86654f613bd4751c512c63bf33d24",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B21D0_true_800161D0/build/town_r121c2_5B21D0_true_800161D0.window.bin",
       "log_sha256": "cde88a532449171374b23140088b09633654eb8b6f1c81d095e500df14e0f7ec",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B2230_true_80016230.overlay.yaml",
@@ -16254,7 +16254,7 @@
       "retail_sha256": "d6815155d8aa25df89d2c7103b7d2f366827566c8a1344122b8bda8c79237944",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B2230_true_80016230/build/town_r121c2_5B2230_true_80016230.window.bin",
       "log_sha256": "71bd807fa12bce3c529da79ed56e20a423f3114f213a25a34cd079bbfe9956d9",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B288C_true_8001688C.overlay.yaml",
@@ -16276,7 +16276,7 @@
       "retail_sha256": "8ba179ccf672418d025d98859c614e9d15dd545e742bea4e22cc8dfddc424dae",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B288C_true_8001688C/build/town_r121c2_5B288C_true_8001688C.window.bin",
       "log_sha256": "ec931cbefc88a3fcdebf906f98844398f8ebe5efcfb8414e82b4960c338777ff",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B2D58_true_80016D58.overlay.yaml",
@@ -16298,7 +16298,7 @@
       "retail_sha256": "3bf4636b7092cd819561a6cbd21657753e288b7344e7844d1e07710515bc98f6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B2D58_true_80016D58/build/town_r121c2_5B2D58_true_80016D58.window.bin",
       "log_sha256": "25319b5502abc306bd672aa017a04602e94f45efc7e15c8767216c3ea9cbe65f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B324C_true_8001724C.overlay.yaml",
@@ -16318,7 +16318,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B324C_true_8001724C/build/town_r121c2_5B324C_true_8001724C.window.bin",
       "log_sha256": "c8c8b233628e0ad84e4ae8fea5d86341c7c40400bb8ef315fa7a18660e00e33c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5B32DC_true_800172DC.overlay.yaml",
@@ -16338,7 +16338,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5B32DC_true_800172DC/build/town_r121c2_5B32DC_true_800172DC.window.bin",
       "log_sha256": "5372c9eb15b6fc7b101ee7d1ae30b413d3eecdba9b54f9095fc56757a3094499",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C711C_true_8001611C.overlay.yaml",
@@ -16360,7 +16360,7 @@
       "retail_sha256": "fa791ace5431c6ba3d610f5a277963175a83c2c41ead28372c39157f011e0fcf",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C711C_true_8001611C/build/town_r121c2_5C711C_true_8001611C.window.bin",
       "log_sha256": "787676d06447b62a623e77874c0a74605d1c2bbd48cecf1f8cfa9a7eec6c412d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C7190_true_80016190.overlay.yaml",
@@ -16382,7 +16382,7 @@
       "retail_sha256": "faf653d96bde4acfd74585b3f5306190e5c7ce03d0f26572e77e4c4e8c523631",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C7190_true_80016190/build/town_r121c2_5C7190_true_80016190.window.bin",
       "log_sha256": "d8edd937684464a287691228589863e0a0d04d62fc6c650d546acef90c6a330f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C71E8_true_800161E8.overlay.yaml",
@@ -16404,7 +16404,7 @@
       "retail_sha256": "5a1c63353157669f7814f005a72f280eb15454a892d40880b60150ba0abba5ee",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C71E8_true_800161E8/build/town_r121c2_5C71E8_true_800161E8.window.bin",
       "log_sha256": "b629eee74ac1833484383dfe2a56c35832e0c382d0e99547d9075fa4e670ca39",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C7920_true_80016920.overlay.yaml",
@@ -16426,7 +16426,7 @@
       "retail_sha256": "520687a4249ddc777904c24c72ca930f6bcc69848ce27368d80dfa953e995a7e",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C7920_true_80016920/build/town_r121c2_5C7920_true_80016920.window.bin",
       "log_sha256": "102ec21dd524dd1273af3927c42736ac974a34ee80e4ffa7534e47be584874d3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C7DEC_true_80016DEC.overlay.yaml",
@@ -16448,7 +16448,7 @@
       "retail_sha256": "49e1ff42ff390d02b8d7d1d04607ec04363f8e474e56f8d5e88b31863ce53d42",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C7DEC_true_80016DEC/build/town_r121c2_5C7DEC_true_80016DEC.window.bin",
       "log_sha256": "a5cd25e302d83d9ccb6a1aa25827e3cc3ed01b85e141b43f0ff77770cf0b3b8b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C82E0_true_800172E0.overlay.yaml",
@@ -16468,7 +16468,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C82E0_true_800172E0/build/town_r121c2_5C82E0_true_800172E0.window.bin",
       "log_sha256": "09735ba9583b8e4cbe27f224bf0c10902909ce7b0509ebad9bf7484990166651",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5C8370_true_80017370.overlay.yaml",
@@ -16488,7 +16488,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5C8370_true_80017370/build/town_r121c2_5C8370_true_80017370.window.bin",
       "log_sha256": "253d98df9323cfb3f4adf87e8c75726223642fdd7fbe2464fbec609c7cc25ef1",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5DBF88_true_80016788.overlay.yaml",
@@ -16510,7 +16510,7 @@
       "retail_sha256": "85eb10c7409704af7c04089caa044d7787e491943365bc9db767fba4a3f7fc13",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5DBF88_true_80016788/build/town_r121c2_5DBF88_true_80016788.window.bin",
       "log_sha256": "b7d88c166bd03ecdbf44c29a3eb207a26440fae8dc3e7f6f587ebf0da9c3faf3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5DBFF4_true_800167F4.overlay.yaml",
@@ -16530,7 +16530,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5DBFF4_true_800167F4/build/town_r121c2_5DBFF4_true_800167F4.window.bin",
       "log_sha256": "16c41496c729a3a4ffdf0efde435e844399bb045329bee7f727d73a2488b14d8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_5FF74C_true_8001674C.overlay.yaml",
@@ -16552,7 +16552,7 @@
       "retail_sha256": "9f300dc1edca245853fb4a6dc4c9b71f39b52422c58b97ff97718f9669c0588b",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_5FF74C_true_8001674C/build/town_r121c2_5FF74C_true_8001674C.window.bin",
       "log_sha256": "a8e3dceade085aa42592f9f2d5d824db3d3d87ae5aa11b66ca0f1c723f399198",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6007C8_true_800177C8.overlay.yaml",
@@ -16574,7 +16574,7 @@
       "retail_sha256": "c68c722b844b674bc1c99c00f6782ed0bffa1f0b7ba9fc8049edb1d3b0df1af9",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6007C8_true_800177C8/build/town_r121c2_6007C8_true_800177C8.window.bin",
       "log_sha256": "4dbe078aa0e42dd6188123d45617f681334bc511eed58918fb802b1518945b62",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_600C94_true_80017C94.overlay.yaml",
@@ -16596,7 +16596,7 @@
       "retail_sha256": "dbf6e24ea808cabda5dea8f326473464de92d4e744ecaffd408f38805cfddd3d",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_600C94_true_80017C94/build/town_r121c2_600C94_true_80017C94.window.bin",
       "log_sha256": "8e29e221e46d2254743e006391999333036f334548b23d244b796cbdbd1bb6c1",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_601188_true_80018188.overlay.yaml",
@@ -16616,7 +16616,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_601188_true_80018188/build/town_r121c2_601188_true_80018188.window.bin",
       "log_sha256": "528248d117a7b6f381342e6014a7187f8e93ddbc20bf8272306a6574bd15bd12",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_601218_true_80018218.overlay.yaml",
@@ -16636,7 +16636,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_601218_true_80018218/build/town_r121c2_601218_true_80018218.window.bin",
       "log_sha256": "f69dce5be17598d4a2f93de4f212d537d430e28c22b723f6b1380607625281c7",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_618898_true_80017898.overlay.yaml",
@@ -16658,7 +16658,7 @@
       "retail_sha256": "9bab8e78a8cd05562029e92e7f19b88d8185a3ef18ae091270a9149f975a9944",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_618898_true_80017898/build/town_r121c2_618898_true_80017898.window.bin",
       "log_sha256": "79fad47d55fde017c4aafe61f2244b6960b46fc9ac3249e4d1ecb2b44b44337f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_618D64_true_80017D64.overlay.yaml",
@@ -16680,7 +16680,7 @@
       "retail_sha256": "357326077f9c284e87a3519e48bce33ce56407449a60537de7ef84602c0e0936",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_618D64_true_80017D64/build/town_r121c2_618D64_true_80017D64.window.bin",
       "log_sha256": "48e00ff9785902071664609a697c75c162d7b7da4e3ef568452489eedde37b4e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_619258_true_80018258.overlay.yaml",
@@ -16700,7 +16700,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_619258_true_80018258/build/town_r121c2_619258_true_80018258.window.bin",
       "log_sha256": "e66c0c3508bf1db9c99b6b9301aac329a9c1d0a9c8e3ef107cc81df1b11acad6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6192E8_true_800182E8.overlay.yaml",
@@ -16720,7 +16720,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6192E8_true_800182E8/build/town_r121c2_6192E8_true_800182E8.window.bin",
       "log_sha256": "9bbe7c7ce73b6b9fbb27b57e218ed8fba63558b17df133dc242b1b788520626f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_62973C_true_8001673C.overlay.yaml",
@@ -16742,7 +16742,7 @@
       "retail_sha256": "a34d0195014e36d80e29eee2908bce4499143055515e114414ef9dea9ec61405",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_62973C_true_8001673C/build/town_r121c2_62973C_true_8001673C.window.bin",
       "log_sha256": "1616f6177eedfba7a8d5f1fd56c4763c49c228b3f3d2ec92bacec74bde832b12",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_629C08_true_80016C08.overlay.yaml",
@@ -16764,7 +16764,7 @@
       "retail_sha256": "bf51eedef7f8a59342f2da50ba146a5cc8c0e109816ab98e79bc095a919059de",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_629C08_true_80016C08/build/town_r121c2_629C08_true_80016C08.window.bin",
       "log_sha256": "373bff879f63b98a778e5ee7d7395ac5bb97ecf4af122666e844631d8a05c39a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_62A0FC_true_800170FC.overlay.yaml",
@@ -16784,7 +16784,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_62A0FC_true_800170FC/build/town_r121c2_62A0FC_true_800170FC.window.bin",
       "log_sha256": "27f24945b5cb1d71ef6bf55fc33a461a64826521bbddd71def5d0cbb648d4676",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_62A18C_true_8001718C.overlay.yaml",
@@ -16804,7 +16804,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_62A18C_true_8001718C/build/town_r121c2_62A18C_true_8001718C.window.bin",
       "log_sha256": "a6682061cf70a58ec722d0847500e91692b08b28d3adabd374a3d9ddee7d36c6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_646FA0_true_80017FA0.overlay.yaml",
@@ -16826,7 +16826,7 @@
       "retail_sha256": "bd20a01029b81d4b1fd03bea620477c8bfd8fc624baee6e6d3bbdd2989429a73",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_646FA0_true_80017FA0/build/town_r121c2_646FA0_true_80017FA0.window.bin",
       "log_sha256": "ee6872b93f82697013765fa2792adc2c4ba2700c0f908e132223e5e180747ace",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64746C_true_8001846C.overlay.yaml",
@@ -16848,7 +16848,7 @@
       "retail_sha256": "af9feda053c831b4e0e5977b0597d2a7e5e46517a811305dd9985d88f1502a41",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64746C_true_8001846C/build/town_r121c2_64746C_true_8001846C.window.bin",
       "log_sha256": "f8fc5bdf6faa3e9cb4d3aebde3925965ca7dfecd246ae5f247ee1f1305ec0eec",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_647960_true_80018960.overlay.yaml",
@@ -16868,7 +16868,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_647960_true_80018960/build/town_r121c2_647960_true_80018960.window.bin",
       "log_sha256": "3de7391d806a9eb68dae8cd35412bf41e30f4f99c93a23eb20aa5f7c0e29f622",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6479F0_true_800189F0.overlay.yaml",
@@ -16888,7 +16888,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6479F0_true_800189F0/build/town_r121c2_6479F0_true_800189F0.window.bin",
       "log_sha256": "b63944aa7a213b0fe3c9baf95debc430e264241de1f5709ce5813d1c493d1621",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64937C_true_8001637C.overlay.yaml",
@@ -16910,7 +16910,7 @@
       "retail_sha256": "bcf60dce044d45dc65ae44409ebf33dab47544b5bcd5949a47eb6c32de6ce2ea",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64937C_true_8001637C/build/town_r121c2_64937C_true_8001637C.window.bin",
       "log_sha256": "39b03d3a8d42cd7ee30e84d7b456766678f01ebf4366bcbb66c76d70a2a649b8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_649970_true_80016970.overlay.yaml",
@@ -16932,7 +16932,7 @@
       "retail_sha256": "59f76dfd40205cd345cc610510317943aef84d012f46e026ffa6cceb922c5a66",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_649970_true_80016970/build/town_r121c2_649970_true_80016970.window.bin",
       "log_sha256": "551a8db3e92c77a62ee56f6d645183090d62d22fc61bbc6abc86665c13b19489",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_649E3C_true_80016E3C.overlay.yaml",
@@ -16954,7 +16954,7 @@
       "retail_sha256": "42a87d6ac4421decebd68c187612e5205645068c434ab349cbb67fb1d83071ef",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_649E3C_true_80016E3C/build/town_r121c2_649E3C_true_80016E3C.window.bin",
       "log_sha256": "002624fd1ca32d350e9b925fa809672ae7973a542f37c29c10e5b1f91335644f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64A330_true_80017330.overlay.yaml",
@@ -16974,7 +16974,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64A330_true_80017330/build/town_r121c2_64A330_true_80017330.window.bin",
       "log_sha256": "5be87a48e246a4a1beded054f0c889fe8796163a16011a435123b173c2dca5da",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64A3C0_true_800173C0.overlay.yaml",
@@ -16994,7 +16994,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64A3C0_true_800173C0/build/town_r121c2_64A3C0_true_800173C0.window.bin",
       "log_sha256": "ffd8a5ba767a94e01a43a49c3978d9a2de6bf815e4ae67d01f0b916fd36a3d7a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64B384_true_80016384.overlay.yaml",
@@ -17016,7 +17016,7 @@
       "retail_sha256": "4e362e166715ed030399198fb79c639ebdee86b87009b731f3995d486b8ae570",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64B384_true_80016384/build/town_r121c2_64B384_true_80016384.window.bin",
       "log_sha256": "a79ae9a1e45f94da0e34d4a07282d0e7fb683128b3fcf048992c5158bd2d3480",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64B96C_true_8001696C.overlay.yaml",
@@ -17038,7 +17038,7 @@
       "retail_sha256": "2bd18549c28a7c623e4f16bb67c95700fb123aa290708581c0334fa2660a92ac",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64B96C_true_8001696C/build/town_r121c2_64B96C_true_8001696C.window.bin",
       "log_sha256": "16d609d41a19dc67af2fed451f0060c174d9cc64376ccf2171d220816865dcc9",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64BE38_true_80016E38.overlay.yaml",
@@ -17060,7 +17060,7 @@
       "retail_sha256": "e1aa2df164a71331d612f42f4a3e94d56cd79b0035f0fee983848f4e93a7095c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64BE38_true_80016E38/build/town_r121c2_64BE38_true_80016E38.window.bin",
       "log_sha256": "8b184750f7445c6848c321673bbc1e3e32043d970a1a1aece4afe071cacb4f12",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64C32C_true_8001732C.overlay.yaml",
@@ -17080,7 +17080,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64C32C_true_8001732C/build/town_r121c2_64C32C_true_8001732C.window.bin",
       "log_sha256": "a141b4328b1155255399b64862aa4989374905cada9eed77264350e925ac971e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64C3BC_true_800173BC.overlay.yaml",
@@ -17100,7 +17100,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64C3BC_true_800173BC/build/town_r121c2_64C3BC_true_800173BC.window.bin",
       "log_sha256": "f593e2db400b44e12fd35dd4e6fcd73d2a6dd8e6c5356f4e78f3b317bd957686",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64D32C_true_8001632C.overlay.yaml",
@@ -17122,7 +17122,7 @@
       "retail_sha256": "701c2b9d14e769984cfa58dc965cd5a1da09c7d6eefb62d33eaf2555b2c2b5d0",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64D32C_true_8001632C/build/town_r121c2_64D32C_true_8001632C.window.bin",
       "log_sha256": "8985b0b841f629237994da0d24ce3e52bce6aed9e7677b1215ac39ee4ab55e03",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64D914_true_80016914.overlay.yaml",
@@ -17144,7 +17144,7 @@
       "retail_sha256": "1807e47021edd56a49b8ea711e1e3d886bf3accdfa51d0d085449adac82ea0ce",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64D914_true_80016914/build/town_r121c2_64D914_true_80016914.window.bin",
       "log_sha256": "16cb2077617774f2b11e0b170a6e2e4aa5fe42b9c5be30b46ef1e0f1384a2023",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64DDE0_true_80016DE0.overlay.yaml",
@@ -17166,7 +17166,7 @@
       "retail_sha256": "5a32d02210a67a1155b4b99531a31918905999aaca76ae72cde4dcc3c12e54a3",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64DDE0_true_80016DE0/build/town_r121c2_64DDE0_true_80016DE0.window.bin",
       "log_sha256": "cc4284ad1340df95bb7406c83b4820b05f4cc4f03f3b3d0b75ec65af3c5848a3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64E2D4_true_800172D4.overlay.yaml",
@@ -17186,7 +17186,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64E2D4_true_800172D4/build/town_r121c2_64E2D4_true_800172D4.window.bin",
       "log_sha256": "34df9491dbc2b07e1594cc5aea6953efb31058ad1aea62bf8b4086ec6a62c088",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64E364_true_80017364.overlay.yaml",
@@ -17206,7 +17206,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64E364_true_80017364/build/town_r121c2_64E364_true_80017364.window.bin",
       "log_sha256": "34d5cf219612f34691a7861c5354eef0307c33cbbfc5ccc8633bf606f1782bc7",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64F190_true_80016190.overlay.yaml",
@@ -17228,7 +17228,7 @@
       "retail_sha256": "20a9892e9840028923433dd9bba38970d70c02ca27ea827138485350124ff478",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64F190_true_80016190/build/town_r121c2_64F190_true_80016190.window.bin",
       "log_sha256": "4af2254af5da393bdfe89e82d5a9bd8159bf73f747aba39827ea9de0189f158d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64F778_true_80016778.overlay.yaml",
@@ -17250,7 +17250,7 @@
       "retail_sha256": "37ecc0344716b96a7afc39e42af930ed31f317dd3d7eea34466ceae056401bbc",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64F778_true_80016778/build/town_r121c2_64F778_true_80016778.window.bin",
       "log_sha256": "a75e58360aa4a5037d64cfb0d1890052c9ff2b8f0e49ebb0829674821a8c258a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_64FC44_true_80016C44.overlay.yaml",
@@ -17272,7 +17272,7 @@
       "retail_sha256": "22505c50966a8e629d589ddb2784bb2af076c3ef1faef8041541117789087fcd",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_64FC44_true_80016C44/build/town_r121c2_64FC44_true_80016C44.window.bin",
       "log_sha256": "d493766860da0a98ad5968af0ee24a7d832e83207f46a21e18eca2c5bacf8659",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_650138_true_80017138.overlay.yaml",
@@ -17292,7 +17292,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_650138_true_80017138/build/town_r121c2_650138_true_80017138.window.bin",
       "log_sha256": "85b710c0b6828644069a28868866f315a4f2194983c4f08978033e9c4667ac64",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6501C8_true_800171C8.overlay.yaml",
@@ -17312,7 +17312,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6501C8_true_800171C8/build/town_r121c2_6501C8_true_800171C8.window.bin",
       "log_sha256": "0ee62c7f2f3422c87167622e3cac3e57943a32cd69cad75aff1cb55b822de499",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_651100_true_80016100.overlay.yaml",
@@ -17334,7 +17334,7 @@
       "retail_sha256": "241df516cde99c99cc316469f5d07aeec85f8b0cf263764874fce24b3d0a2716",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_651100_true_80016100/build/town_r121c2_651100_true_80016100.window.bin",
       "log_sha256": "b36b7dcef169ea840edbfb59f1987f236e42d165a9976605a81070dee8fa75a3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6516E8_true_800166E8.overlay.yaml",
@@ -17356,7 +17356,7 @@
       "retail_sha256": "d83b22b44b5b9632bb526bdb6ca246acf448c89ce8baffde9ac3d308bd08f3ab",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6516E8_true_800166E8/build/town_r121c2_6516E8_true_800166E8.window.bin",
       "log_sha256": "09f627ff9af04c8c54c0e47d2251f304857aa9accb93fc3d069ceba52753b77a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_651BB4_true_80016BB4.overlay.yaml",
@@ -17378,7 +17378,7 @@
       "retail_sha256": "680cfdb1bf9537f5eabcb1894328afded7f66cff7f5fb1de0ca6b8f9839e8cd6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_651BB4_true_80016BB4/build/town_r121c2_651BB4_true_80016BB4.window.bin",
       "log_sha256": "b8e9e2b1e1ea3a498441cdb8ce744f458093a9f839d666d608d2e9415ceb67c1",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6520A8_true_800170A8.overlay.yaml",
@@ -17398,7 +17398,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6520A8_true_800170A8/build/town_r121c2_6520A8_true_800170A8.window.bin",
       "log_sha256": "f73feee8fe81cc833f9510e6510c2e22374e9791c98d1210d151b2ece0bb1ba4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_652138_true_80017138.overlay.yaml",
@@ -17418,7 +17418,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_652138_true_80017138/build/town_r121c2_652138_true_80017138.window.bin",
       "log_sha256": "8b73f26ff3d73f4360b287704830bd83b30e5e1125a89c6497bfb59e52244b64",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65561C_true_8001761C.overlay.yaml",
@@ -17440,7 +17440,7 @@
       "retail_sha256": "efe8792ac057130460d6add62674b2cb22c5c12f0870e563c18a3b29c9bb89b2",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65561C_true_8001761C/build/town_r121c2_65561C_true_8001761C.window.bin",
       "log_sha256": "b5d7b4612d5db71bd51f317793a4a05acec536a42d6f69f8180989073ee398ba",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_655AE8_true_80017AE8.overlay.yaml",
@@ -17462,7 +17462,7 @@
       "retail_sha256": "eaa2c687706a77f7fd8d8c12ad04365d63869f761e448a3173d997d30a8d4897",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_655AE8_true_80017AE8/build/town_r121c2_655AE8_true_80017AE8.window.bin",
       "log_sha256": "b1e92ca5f4b077d3cc27ef7e8a648253490bce815ebf394e568f12f5f6a637a4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_655FDC_true_80017FDC.overlay.yaml",
@@ -17482,7 +17482,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_655FDC_true_80017FDC/build/town_r121c2_655FDC_true_80017FDC.window.bin",
       "log_sha256": "ea9cde1fa6e62639ecf001242307655f9e139387e67135ee05e5d71cc8946aa1",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65606C_true_8001806C.overlay.yaml",
@@ -17502,7 +17502,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65606C_true_8001806C/build/town_r121c2_65606C_true_8001806C.window.bin",
       "log_sha256": "44638c25e6f2158fb56b19efe5b5626b70c0699479afd357152f673011dc357e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_658580_true_80016D80.overlay.yaml",
@@ -17524,7 +17524,7 @@
       "retail_sha256": "1ada07e097c097771dfdcba97f7df1c6b07b2caa341851424d2b22a7980a7dd7",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_658580_true_80016D80/build/town_r121c2_658580_true_80016D80.window.bin",
       "log_sha256": "949f40b8302233fbcd4a1c08ff63f2bc9dca3e1e5177a93608183df62d145963",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_658FC8_true_800177C8.overlay.yaml",
@@ -17546,7 +17546,7 @@
       "retail_sha256": "c68c722b844b674bc1c99c00f6782ed0bffa1f0b7ba9fc8049edb1d3b0df1af9",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_658FC8_true_800177C8/build/town_r121c2_658FC8_true_800177C8.window.bin",
       "log_sha256": "828ccc975eaaa6e782e33eb4a65821881b97c62ca6c780d46c1e39ae4a6b317a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_659494_true_80017C94.overlay.yaml",
@@ -17568,7 +17568,7 @@
       "retail_sha256": "9b2c9831c39d51cdfd8858a644b207e8cd7836639bb283f45ab83f0f39f4a69b",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_659494_true_80017C94/build/town_r121c2_659494_true_80017C94.window.bin",
       "log_sha256": "cf34a4a97eb55dec471ef5c408153142a2c2134b0e8e2b221086376975e94694",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_659988_true_80018188.overlay.yaml",
@@ -17588,7 +17588,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_659988_true_80018188/build/town_r121c2_659988_true_80018188.window.bin",
       "log_sha256": "a10b4ead3efeb158f053cb32a18c8995e0501330b5c739ec59da65686efe66c9",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_659A18_true_80018218.overlay.yaml",
@@ -17608,7 +17608,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_659A18_true_80018218/build/town_r121c2_659A18_true_80018218.window.bin",
       "log_sha256": "d38e1986614ec5dc7e87abb75d5a2ef7cefda477b51956f7f530f560d30b049f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65B100_true_80016100.overlay.yaml",
@@ -17630,7 +17630,7 @@
       "retail_sha256": "e75489bada9839ecc101bee4a9f81e1a2c9f1f40b8de582863c4f1ca9f7381b7",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65B100_true_80016100/build/town_r121c2_65B100_true_80016100.window.bin",
       "log_sha256": "bc0d74a7786375e52e92e68f83be23f5a5e783bf5d4dd8146e3b9a0a243e9e2f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65B790_true_80016790.overlay.yaml",
@@ -17652,7 +17652,7 @@
       "retail_sha256": "fe50dc790b3ce4b9e8ba9eb2d9b542fe99045f962e1cba07599106d6aad828f6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65B790_true_80016790/build/town_r121c2_65B790_true_80016790.window.bin",
       "log_sha256": "a2e5a55ab5e246cb4cd6ae76ace736d4fb718891041a21f9d32da71ea6a928a8",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65BC5C_true_80016C5C.overlay.yaml",
@@ -17674,7 +17674,7 @@
       "retail_sha256": "ce101ea84a42095da29507ca149dd8364049060e4bbe423ba8875854f1d9b377",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65BC5C_true_80016C5C/build/town_r121c2_65BC5C_true_80016C5C.window.bin",
       "log_sha256": "e7499cfad394e6aff2fbfae1f0bf62f3cb6588d7b6032640f775053216c04e83",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65C150_true_80017150.overlay.yaml",
@@ -17694,7 +17694,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65C150_true_80017150/build/town_r121c2_65C150_true_80017150.window.bin",
       "log_sha256": "9933bf537b190251dd8ee6a49b879fd5fed289d7515fbd110ec7abbee12bc9ec",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_65C1E0_true_800171E0.overlay.yaml",
@@ -17714,7 +17714,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_65C1E0_true_800171E0/build/town_r121c2_65C1E0_true_800171E0.window.bin",
       "log_sha256": "766301eed9d2c8ec10d918e9c2e7d6275d7bf4c0cbb449872597517f7b798dca",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6721C4_true_800169C4.overlay.yaml",
@@ -17736,7 +17736,7 @@
       "retail_sha256": "342b2f3ce370d8ca13e69b234c0c7de970df681b677440564219c18a94354001",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6721C4_true_800169C4/build/town_r121c2_6721C4_true_800169C4.window.bin",
       "log_sha256": "78e35ff5e9d967ee79195943ef86d8049c52a08dbc39c8b8812b61290cf7224c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_672690_true_80016E90.overlay.yaml",
@@ -17758,7 +17758,7 @@
       "retail_sha256": "07b8b5ff22c728b0f1f0beab6e2738ecacf9b522b96278ab3e5dfe6082818e49",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_672690_true_80016E90/build/town_r121c2_672690_true_80016E90.window.bin",
       "log_sha256": "9cabda791da0cccd4a697369c17eab7c7391ee2d20c97f5de6cb6e727867f37c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_672B84_true_80017384.overlay.yaml",
@@ -17778,7 +17778,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_672B84_true_80017384/build/town_r121c2_672B84_true_80017384.window.bin",
       "log_sha256": "2ad174855da1d8c5c17187c914b9fa63eec7ce3ea783379a06dd342fddd7c05e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_672C14_true_80017414.overlay.yaml",
@@ -17798,7 +17798,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_672C14_true_80017414/build/town_r121c2_672C14_true_80017414.window.bin",
       "log_sha256": "d596a8d2901d6c8b154f2dcba9b40afd75a470aa3361dd269ee820b1887eb78c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F6BC_true_800186BC.overlay.yaml",
@@ -17818,7 +17818,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F6BC_true_800186BC/build/town_r121c2_68F6BC_true_800186BC.window.bin",
       "log_sha256": "e370dfa311b890f1cd7bc8f144f9582a58feb87b4768d2ce019045dda9a4162d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F6D0_true_800186D0.overlay.yaml",
@@ -17838,7 +17838,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F6D0_true_800186D0/build/town_r121c2_68F6D0_true_800186D0.window.bin",
       "log_sha256": "58aa49f2de28564cd67bdef36466abcd27ddb3505cb3c39787a77605876e2a5a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F6E4_true_800186E4.overlay.yaml",
@@ -17858,7 +17858,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F6E4_true_800186E4/build/town_r121c2_68F6E4_true_800186E4.window.bin",
       "log_sha256": "531bb6b5c72324d415ea07d137b546fd0d678da43095f1fa856c1f38f6b6b3b0",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F6F8_true_800186F8.overlay.yaml",
@@ -17880,7 +17880,7 @@
       "retail_sha256": "c204c08f85208af39566703b8edf1e7252860d8fc6d080d44a0a6a88b545ecc6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F6F8_true_800186F8/build/town_r121c2_68F6F8_true_800186F8.window.bin",
       "log_sha256": "91348b73bd8d212d1a1275a8c948a1c6b0a04b0bda637bbf4ce177b8b356fd9f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F854_true_80018854.overlay.yaml",
@@ -17902,7 +17902,7 @@
       "retail_sha256": "c8eb400580648921dd13763e9e4393deae7225bb2bc0b4fd54018131df3403dc",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F854_true_80018854/build/town_r121c2_68F854_true_80018854.window.bin",
       "log_sha256": "1da95614232a3ca351fe3558328a71d37ceff182b8bf20686d605269f9b8c519",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_68F8EC_true_800188EC.overlay.yaml",
@@ -17924,7 +17924,7 @@
       "retail_sha256": "5733b344ff9603127c722fd2a968c0322099d018c4cc1eb6cbc10c1a335bae63",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_68F8EC_true_800188EC/build/town_r121c2_68F8EC_true_800188EC.window.bin",
       "log_sha256": "16a2709ed53cf820871e68e62b31790dd127ae5f32bc4001285da8e9769a41ac",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_690880_true_80019880.overlay.yaml",
@@ -17946,7 +17946,7 @@
       "retail_sha256": "5b84ff153b1c79b981e839492e31716de4ebc6742979b056da79c6427f0f923e",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_690880_true_80019880/build/town_r121c2_690880_true_80019880.window.bin",
       "log_sha256": "9dccbabf115b2183c4cd69860761ff8770ddbf721059d812deaacec7c43169b3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_690D4C_true_80019D4C.overlay.yaml",
@@ -17968,7 +17968,7 @@
       "retail_sha256": "f751e274ecfcb354a7bf35b287cd1debfe58b8874c6a1139d30b269dbee1ae0f",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_690D4C_true_80019D4C/build/town_r121c2_690D4C_true_80019D4C.window.bin",
       "log_sha256": "9f0a849d58173225524e2552cb99690c2b877f44d00c271cd02b4213d7d883b2",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_691240_true_8001A240.overlay.yaml",
@@ -17988,7 +17988,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_691240_true_8001A240/build/town_r121c2_691240_true_8001A240.window.bin",
       "log_sha256": "9350ce9142f96373da012046495b049124db969e7edaf37fb15304baaf6799ff",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6912D0_true_8001A2D0.overlay.yaml",
@@ -18008,7 +18008,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6912D0_true_8001A2D0/build/town_r121c2_6912D0_true_8001A2D0.window.bin",
       "log_sha256": "d2dcd7be05019ed7c4adbf62ba376cfc5de50dc19abcb7965e3ac07aaa251394",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AA288_true_80016288.overlay.yaml",
@@ -18030,7 +18030,7 @@
       "retail_sha256": "11b21cd32556337cd169fa86cd1808f338931dd9c7bc3984ce1ba53baebc5b5d",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AA288_true_80016288/build/town_r121c2_6AA288_true_80016288.window.bin",
       "log_sha256": "8d665a1b87b9f804d114ba95547fb92ab9c5881370d1d412f13a646d8464b972",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AA308_true_80016308.overlay.yaml",
@@ -18052,7 +18052,7 @@
       "retail_sha256": "abd8b82e1313e3eaa08e51d59f0154373f6e880294131da862548a162912f3a6",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AA308_true_80016308/build/town_r121c2_6AA308_true_80016308.window.bin",
       "log_sha256": "a23c1921c92d14336826909fd619a38f5d4654965f9a85d1b6f82f569ab85ad5",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AAB30_true_80016B30.overlay.yaml",
@@ -18074,7 +18074,7 @@
       "retail_sha256": "9e72e3befeb173683c008c11835668ad5638096f44e0848414071c1d82d19602",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AAB30_true_80016B30/build/town_r121c2_6AAB30_true_80016B30.window.bin",
       "log_sha256": "3e9a581d3903a992f45a5084869f1ccefa85545eb854587e22d945ad253ad536",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AAFFC_true_80016FFC.overlay.yaml",
@@ -18096,7 +18096,7 @@
       "retail_sha256": "52095cc58a8f337a78794030bb0028704f214990f86d9a548917843b8a0f7512",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AAFFC_true_80016FFC/build/town_r121c2_6AAFFC_true_80016FFC.window.bin",
       "log_sha256": "528daae64aad907b005ae5530b3acc4357551e34747b1ca2b1c329411b15b15e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AB4F0_true_800174F0.overlay.yaml",
@@ -18116,7 +18116,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AB4F0_true_800174F0/build/town_r121c2_6AB4F0_true_800174F0.window.bin",
       "log_sha256": "1f42e3ca975fa7d887dedb23620595e62c6bfcfa8052c643f21bda18c96a8037",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6AB580_true_80017580.overlay.yaml",
@@ -18136,7 +18136,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6AB580_true_80017580/build/town_r121c2_6AB580_true_80017580.window.bin",
       "log_sha256": "00a6bb232103a62b557af44e1bf047f2d8ea333a2a781464c8e3075e2857ff3b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6CC98C_true_8001618C.overlay.yaml",
@@ -18158,7 +18158,7 @@
       "retail_sha256": "305a95e2acef87a5f827e86c99b5ea47a48b5364af18543047cf33971ddfe488",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6CC98C_true_8001618C/build/town_r121c2_6CC98C_true_8001618C.window.bin",
       "log_sha256": "a1560b2c4b61973cb4d7857d5df57b1132bdee5fe233913bf0d74d895da6ad79",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6CCF74_true_80016774.overlay.yaml",
@@ -18180,7 +18180,7 @@
       "retail_sha256": "e0f123f98efd5009b3221f9b65a9256e73ac76a8985472c9e32bb77cf5b9ce69",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6CCF74_true_80016774/build/town_r121c2_6CCF74_true_80016774.window.bin",
       "log_sha256": "858226faef7447a453fac8ad4c762a1fc1b3968cabf3623ca1231f972cc33514",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6CD440_true_80016C40.overlay.yaml",
@@ -18202,7 +18202,7 @@
       "retail_sha256": "7b2ebb5b5acdac84d3d47a186926fe22df3daf4c1bbff6603c6ff01947383b52",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6CD440_true_80016C40/build/town_r121c2_6CD440_true_80016C40.window.bin",
       "log_sha256": "88d4bb15d8d7e876d79bc9509644bec3104599bf4dbca889a1a1c3dd5217b9ae",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6CD934_true_80017134.overlay.yaml",
@@ -18222,7 +18222,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6CD934_true_80017134/build/town_r121c2_6CD934_true_80017134.window.bin",
       "log_sha256": "361f9d06d2dad52971f97e6b531346e99fe762039054a03aef9c463c26015d2a",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6CD9C4_true_800171C4.overlay.yaml",
@@ -18242,7 +18242,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6CD9C4_true_800171C4/build/town_r121c2_6CD9C4_true_800171C4.window.bin",
       "log_sha256": "52f13d5abee72bb9514271fe0279feb37ba1fd46cd3be3f8193a80be7e2a817f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6E1D30_true_80016530.overlay.yaml",
@@ -18264,7 +18264,7 @@
       "retail_sha256": "c3b07b8315f74e6aac6270c33db95753ffeaa64aa35ee6257dc6d91b97776765",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6E1D30_true_80016530/build/town_r121c2_6E1D30_true_80016530.window.bin",
       "log_sha256": "41da7f072422c7401dd8054a1f45879621efe144bffdbfb0a57a566ee4f27d77",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6E23D0_true_80016BD0.overlay.yaml",
@@ -18286,7 +18286,7 @@
       "retail_sha256": "3e2997f0a76fbffe7b24ea63a3a57d9375adc931e9ef63f7fbe33acfd89f573e",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6E23D0_true_80016BD0/build/town_r121c2_6E23D0_true_80016BD0.window.bin",
       "log_sha256": "58f7d16e8c84cea89b717e3bde41378815b69b181117968bb517b198eb58c82d",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6E289C_true_8001709C.overlay.yaml",
@@ -18308,7 +18308,7 @@
       "retail_sha256": "43d83eb9bdc492ef46e9283745eff916322d76fdfe9b06d5cb9a92cdcecbdd99",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6E289C_true_8001709C/build/town_r121c2_6E289C_true_8001709C.window.bin",
       "log_sha256": "2c78170ca117f8e4cfdef6d25f53150f2bc038d22bb1f5577435c8d989f77f88",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6E2D90_true_80017590.overlay.yaml",
@@ -18328,7 +18328,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6E2D90_true_80017590/build/town_r121c2_6E2D90_true_80017590.window.bin",
       "log_sha256": "b56b0d09133065851cbba7f03a0ff78cd65a4f3c6f8dc84b89d1a10dde7bdf4c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6E2E20_true_80017620.overlay.yaml",
@@ -18348,7 +18348,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6E2E20_true_80017620/build/town_r121c2_6E2E20_true_80017620.window.bin",
       "log_sha256": "18e65fa1d19b4853c86194b5964a116e17c04c0c6be542e555491e91212e207b",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F07C0_true_80016FC0.overlay.yaml",
@@ -18370,7 +18370,7 @@
       "retail_sha256": "f38500947b557db225c2591e3c59df023ee703aa2171f3aac11abc5ca2ba7d6f",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F07C0_true_80016FC0/build/town_r121c2_6F07C0_true_80016FC0.window.bin",
       "log_sha256": "6ea6c3a760bcecdc27c20136b08e876ef5fa7e1200ecb2035d1e6798a9b2acdf",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F0C8C_true_8001748C.overlay.yaml",
@@ -18392,7 +18392,7 @@
       "retail_sha256": "8e6e008f856e2fe5aaa9773e0d6828fa2b64b89377891db88c0820b14fe9a879",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F0C8C_true_8001748C/build/town_r121c2_6F0C8C_true_8001748C.window.bin",
       "log_sha256": "bfb02449a885d2d36bd199f7fbc217b801a90bcf1d4a8aa8a747ed85f8025795",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F1180_true_80017980.overlay.yaml",
@@ -18412,7 +18412,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F1180_true_80017980/build/town_r121c2_6F1180_true_80017980.window.bin",
       "log_sha256": "26445d9e35c1a1975204accaee2a6479e1562d9787b0b54a19c845125051b1a6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F1210_true_80017A10.overlay.yaml",
@@ -18432,7 +18432,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F1210_true_80017A10/build/town_r121c2_6F1210_true_80017A10.window.bin",
       "log_sha256": "a2526d3cb96f129bda5a511660496f375278f1df22fe99289f305dbf627afb00",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F4928_true_80016128.overlay.yaml",
@@ -18454,7 +18454,7 @@
       "retail_sha256": "82f65631985b7a074b89ae3be6c3ea7cdc2daffbb3b511b83155f629d361d92a",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F4928_true_80016128/build/town_r121c2_6F4928_true_80016128.window.bin",
       "log_sha256": "f9f569ae388a1c1d0aebe25285835e042ae5dce49e02fcc651f0648d3c2b37d3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F4F28_true_80016728.overlay.yaml",
@@ -18476,7 +18476,7 @@
       "retail_sha256": "4aaff011aea975faa5a1724310925eb1957397bfac16864671fc5d4199ffefa4",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F4F28_true_80016728/build/town_r121c2_6F4F28_true_80016728.window.bin",
       "log_sha256": "62d299484faae9b1d55592af69927e053f49407127cfcd9d69360521a5566301",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F53F4_true_80016BF4.overlay.yaml",
@@ -18498,7 +18498,7 @@
       "retail_sha256": "f5f7341255c1af1c9407ae3ffc79b111df6e87ee3fc4a208ed29e0c78aff77d8",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F53F4_true_80016BF4/build/town_r121c2_6F53F4_true_80016BF4.window.bin",
       "log_sha256": "4d981744ded9a639b4aafd7cd4da61ad8864a584d74c0d694f047777ad141a4f",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F58E8_true_800170E8.overlay.yaml",
@@ -18518,7 +18518,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F58E8_true_800170E8/build/town_r121c2_6F58E8_true_800170E8.window.bin",
       "log_sha256": "d4f8dd8c445e89d2a23884853800e1d4c4a2f6be7d8b544df66a485afb4f4c34",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F5978_true_80017178.overlay.yaml",
@@ -18538,7 +18538,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F5978_true_80017178/build/town_r121c2_6F5978_true_80017178.window.bin",
       "log_sha256": "badade14d0366e752c0fb1063e9b7aa4c1b427594e44fbae97cb2a95a9381213",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F7128_true_80016128.overlay.yaml",
@@ -18560,7 +18560,7 @@
       "retail_sha256": "ce8ce00d6349c2b86527c99fde70c4cc2317a0c76003e49fc1b85050f15410c7",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F7128_true_80016128/build/town_r121c2_6F7128_true_80016128.window.bin",
       "log_sha256": "d0d19b9dfc705ffc5f65ed993f1935d1237773d504674cc7761dafbe7b3e403e",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F7728_true_80016728.overlay.yaml",
@@ -18582,7 +18582,7 @@
       "retail_sha256": "4aaff011aea975faa5a1724310925eb1957397bfac16864671fc5d4199ffefa4",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F7728_true_80016728/build/town_r121c2_6F7728_true_80016728.window.bin",
       "log_sha256": "3c166b4df5b8eb250d9f5071d4265c654220aa497453417296ec2ca882c57264",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F7BF4_true_80016BF4.overlay.yaml",
@@ -18604,7 +18604,7 @@
       "retail_sha256": "f999dd1db34861d4b790b1ffb130932384f58f92301102e1a672618d31bd8bcf",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F7BF4_true_80016BF4/build/town_r121c2_6F7BF4_true_80016BF4.window.bin",
       "log_sha256": "666e6309964c1b30653444082a048a02efa9a14a1856b2d907a524c3ae5549f3",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F80E8_true_800170E8.overlay.yaml",
@@ -18624,7 +18624,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F80E8_true_800170E8/build/town_r121c2_6F80E8_true_800170E8.window.bin",
       "log_sha256": "652ddc9045c28d818959b1551e613bf379dabada356f9a88e68181be1cd93709",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6F8178_true_80017178.overlay.yaml",
@@ -18644,7 +18644,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6F8178_true_80017178/build/town_r121c2_6F8178_true_80017178.window.bin",
       "log_sha256": "cf6e9d6ad80ced410b7d4e30536a453441c04386d09e65fdb5e2b4d2e71bcb6c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6FE2A4_true_80016AA4.overlay.yaml",
@@ -18666,7 +18666,7 @@
       "retail_sha256": "c8ffc2b8687c2a3f51e1cc178879e7f94f79323e23d66ea5f150ef096a20a4a0",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6FE2A4_true_80016AA4/build/town_r121c2_6FE2A4_true_80016AA4.window.bin",
       "log_sha256": "086d08d53b0854694778d549f818e2ad25f251be1b3f93c80c17dc773520a2ce",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6FE770_true_80016F70.overlay.yaml",
@@ -18688,7 +18688,7 @@
       "retail_sha256": "08ddd156c1bdbe1844bdf99e943c29f09ffd7a6e60bed092090fb8ac83245e49",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6FE770_true_80016F70/build/town_r121c2_6FE770_true_80016F70.window.bin",
       "log_sha256": "63bb0229caeac45719e1a1f5dedd1d27204d68c1bff22566f33ffbb4aec962f4",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6FEC64_true_80017464.overlay.yaml",
@@ -18708,7 +18708,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6FEC64_true_80017464/build/town_r121c2_6FEC64_true_80017464.window.bin",
       "log_sha256": "08689a15ccbfea436dd1e1b2d44b6599c5bafa49e9b1347a01230a5c53b31ad0",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_6FECF4_true_800174F4.overlay.yaml",
@@ -18728,7 +18728,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_6FECF4_true_800174F4/build/town_r121c2_6FECF4_true_800174F4.window.bin",
       "log_sha256": "0873f631900aefa5d853d282252fd608c8ec54564ed20effeefbaedad1a7eff5",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_7051EC_true_800161EC.overlay.yaml",
@@ -18750,7 +18750,7 @@
       "retail_sha256": "948b2674aab9a9c16a578f9d2915ab28ca540792be48eb269f9e77753affe65d",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_7051EC_true_800161EC/build/town_r121c2_7051EC_true_800161EC.window.bin",
       "log_sha256": "cf0465c37341350c92c02727599687d57eb2de01b1b0acd7f0498dafd3f55298",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_705824_true_80016824.overlay.yaml",
@@ -18772,7 +18772,7 @@
       "retail_sha256": "6d784d4c84de00fcc856684e18b3fd3d31fd1ad3818060ba974f73829c2978e8",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_705824_true_80016824/build/town_r121c2_705824_true_80016824.window.bin",
       "log_sha256": "716a1aaf859fada167dfdb2665ed97d653ea58876b801f77b29fba23151e3806",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_705CF0_true_80016CF0.overlay.yaml",
@@ -18794,7 +18794,7 @@
       "retail_sha256": "3deec4a08796ceeade4b4bf849df7e6cb5f5fe8060518e2ae19fa52500e09c9d",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_705CF0_true_80016CF0/build/town_r121c2_705CF0_true_80016CF0.window.bin",
       "log_sha256": "6980276e4e9fcb7f3774bb957688894e6a0e3b21638600b74eec1011a0f21ba6",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_7061E4_true_800171E4.overlay.yaml",
@@ -18814,7 +18814,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_7061E4_true_800171E4/build/town_r121c2_7061E4_true_800171E4.window.bin",
       "log_sha256": "22c94d51fcc7647bee0f5ab8b3cfc6bd01ffe1b8d576eef1fd7363dc96e67557",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_706274_true_80017274.overlay.yaml",
@@ -18834,7 +18834,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_706274_true_80017274/build/town_r121c2_706274_true_80017274.window.bin",
       "log_sha256": "a97063e012de9ae58a7e027a93b143e7aca1eb7ac2fc6b389bb78faecee74c6c",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_71A84C_true_8001684C.overlay.yaml",
@@ -18856,7 +18856,7 @@
       "retail_sha256": "0d886bdbf2b5ca805b2f12e0abee8e3ea90ecfc0317d07da689d14db1e7e373f",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_71A84C_true_8001684C/build/town_r121c2_71A84C_true_8001684C.window.bin",
       "log_sha256": "4dffbedecb03e996397d2692ad4267f314b3d87a32d7175fabcf59e2909c6568",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_71AD18_true_80016D18.overlay.yaml",
@@ -18878,7 +18878,7 @@
       "retail_sha256": "21f87358688602e17bc7a0067358c3817d29f91d7dedd7b309ff6bb0caad6d0c",
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_71AD18_true_80016D18/build/town_r121c2_71AD18_true_80016D18.window.bin",
       "log_sha256": "5def60a2b4f8f382057b31bf4a4190fdbafa7854f37f180498e81a761364c821",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_71B20C_true_8001720C.overlay.yaml",
@@ -18898,7 +18898,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_71B20C_true_8001720C/build/town_r121c2_71B20C_true_8001720C.window.bin",
       "log_sha256": "9acd5708efc93f667d21b5eb70d7eb7b0794d79bd3dec818e3de6f5c4e922666",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     },
     {
       "config": "config/overlays/town_r121c2_71B29C_true_8001729C.overlay.yaml",
@@ -18918,7 +18918,7 @@
       "bytes": 12,
       "rebuilt_file": "build_ovl/work/s3_splat/town_r121c2_71B29C_true_8001729C/build/town_r121c2_71B29C_true_8001729C.window.bin",
       "log_sha256": "58fe9933e1a09d1162d76134e7563230631cb5c5d56f941682ba25518d070d45",
-      "retained_projection": "work/native_lane/r121_remnants/evidence/continue2_retained_after_tail.json"
+      "retained_projection": "working data continue2_retained_after_tail.json (not published)"
     }
   ],
   "queue_status": {

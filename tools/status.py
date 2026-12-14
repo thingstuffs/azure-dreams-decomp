@@ -358,8 +358,8 @@ def _recipe_tracker(rs, curc):
             worst.append((n, r["id"], r["cfg"], best or "?"))
     tot = sum(v["rows"] for v in cats.values()); tp = sum(v["pins"] for v in cats.values())
     out = ["\n## Likely incorrect compiler (registered recipe vs the real build)\n",
-           "The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects "
-           "(r84_fable_build). A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = "
+           "The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. "
+           "A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = "
            "ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.\n",
            (f"**{tot} rows** differ from their module's recipe ({tp} pins among them)." if tot else "**Compilers are aligned: 0 rows differ from their module's recipe.**")
            + f" {len(rev)} rows sit at a registered recipe backed by per-row compiler evidence; {len(unconf)} attributions are unconfirmed; "
@@ -489,7 +489,7 @@ def main():
             denom = dict(rows=len(sel), bytes=sum(r['size'] for r in sel), exact=len(ex), exact_bytes=sum(r['size'] for r in ex), unverified=len(nb))
     out.append(placement_unproven_status(rs))
     bad = [r for r in rs if r["stock"] and r["id"] in base and base[r["id"]].get("exact") is False]
-    parked = (", ".join(sorted(PARKED_CONTAINERS)) + " parked by the owner (listed, excluded from ALL).") if PARKED_CONTAINERS else "No container is parked (ovmovie unparked by the owner 2026-10-14)."
+    parked = (", ".join(sorted(PARKED_CONTAINERS)) + " parked (listed, excluded from ALL).") if PARKED_CONTAINERS else "No container is parked (ovmovie unparked 2026-10-14)."
     sec["proof"].append(f"{parked} Ordinary SLUS rows use pinned-TU object verification; grouped module candidates use the full SLUS image gate, including sibling functions and owned data. Historical raw baselines stay per row. Overlay rows use retail-slice comparison through the per-row scorer, with complete make image proof as the landing check. Non-stock rows (bridge cells, per-row assembler dials, platform asm) would be excluded; there are {nonstock} at the pin.\n")
     out.append(f"\nBaseline NOT exact: {len(bad)} rows" + (": " + ", ".join(r["id"] for r in bad[:20]) if bad else "") + "\n")
     out = sec["modules"]
@@ -658,12 +658,12 @@ def main():
     trade_tab += [("oddities (zero-byte fences retail needs)", f"{len(_odd)}", "ledger/oddities.jsonl"),
                   ("one-trip barrier rows", f"{len(_ot)}", "ledger/onetrip_barrier_rows.jsonl"),
                   ("load-bearing one-trip rows", f"{len(_otl)}", "ledger/onetrip_loadbearing.jsonl")]
-    out.append(f"Tracked, not pins (owner 2026-10-06): oddities {len(_odd)} (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, "
+    out.append(f"Tracked, not pins (decision 2026-10-06): oddities {len(_odd)} (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, "
                f"not removal targets: {', '.join(o['id'] for o in _odd) or '-'}); one-trip barrier rows {len(_ot)} (ledger/onetrip_barrier_rows.jsonl); "
                f"load-bearing one-trip rows {len(_otl)} (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{{}}while(0) row above).")
     _comp = [i for i, c in live.items() if c["composite_asm"]]
     trade_tab.append(("carve debt: composite rows", f"{sum(live[i]['composite_asm'] for i in _comp):,} statements in {len(_comp):,} rows", "tools/pin_census.py composite_asm_spans"))
-    out.append(f"Carve debt - composite rows (r95 decisions item 8 kept the spelling for bytes; r99: it is an artifact of one-row-per-function "
+    out.append(f"Carve debt - composite rows (a recorded decision kept the spelling for bytes; it is an artifact of one-row-per-function "
                f"carving, owned by module placement): the `asm(\"func_X\")` data prefix (another function's jump table / overlay data that retail "
                f"places before this row's code) and its `.globl/.type/.size func_X` stamp (`pin_census.composite_asm_spans`), "
                f"{sum(live[i]['composite_asm'] for i in _comp):,} statements in {len(_comp):,} rows - counted here, not in the inline-asm row "
@@ -690,14 +690,14 @@ def main():
     out.append(f"Site-for-pin trades (`ledger/recipe_trades.jsonl` records shaped "
                f'`{{"kind":"site_for_pin","id":row,"site":"LABEL_AS_CALL|ITC|PASSTHRU","pin":macro,'
                f'"residue_without_pin":str,"at":iso,"note":str}}` -- one pin, or two when one is not enough '
-               f'(owner ruling 2026-09-22 afternoon, "accept 2 pins") -- charter rule 3, "a pin moved elsewhere is not '
+               f'(ruling 2026-09-22, "accept 2 pins") -- charter rule 3, "a pin moved elsewhere is not '
                f'a removal"; the trade is tracked, and L4 is where pins stop counting toward removal regardless): '
                f"{site_for_pin:,}.\n")
     dead_init = sum(1 for t in trades if t.get("kind") == "dead_init")
     trade_tab.append(("dead-initializer trades", f"{dead_init:,}", "ledger/recipe_trades.jsonl"))
     out.append(f"Dead-initializer trades (`ledger/recipe_trades.jsonl` records shaped "
-               f'`{{"kind":"dead_init","id":row,"site":pins,"init":decl,"lane":lane,"at":iso,"note":str}}` -- a '
-               f"never-read `= 0` at a declaration makes the variable multi-set; ordinary C by the owner ruling "
+               f'`{{"kind":"dead_init","id":row,"site":pins,"init":decl,"at":iso,"note":str}}` -- a '
+               f"never-read `= 0` at a declaration makes the variable multi-set; ordinary C by the ruling of "
                f"2026-09-23, tracked as a spelling trade, informational, the pin count is unchanged; appended by "
                f"tools/apply_candidates.py at landing): {dead_init:,}.\n")
 
@@ -711,17 +711,17 @@ def main():
             top = ", ".join(f"{r.split('/')[-1]} {n}" for r, n in per_row.most_common(4))
             return f"{label}: {len(sites):,} sites in {len(per_row):,} rows ({live:,} rows still carry a union; most: {top})"
         trade_tab.append(("union trades (tracked, plausibility unproven)", f"{len(unions):,} open of {len(unions_all):,} sites", "ledger/union_trades.jsonl"))
-        out.append("Union trades (`ledger/union_trades.jsonl`, owner 2026-10-13: kept as nicer-than-a-pin but TRACKED - their "
-                   "plausibility as original 1997 code is unproven; census work/native_lane/_r118/union_census): "
+        out.append("Union trades (`ledger/union_trades.jsonl`, decision 2026-10-13: kept as nicer-than-a-pin but TRACKED - their "
+                   "plausibility as original 1997 code is unproven): "
                    + _union_line("union_idiom", "zero-init one-member idiom (accepted trade)") + "; "
-                   + _union_line("union_host_merge", "host-merge levers (int/pointer share one union variable; owner ruling pending)")
+                   + _union_line("union_host_merge", "host-merge levers (int/pointer share one union variable; ruling pending)")
                    + f". Resolved by re-spells (original-C shapes, byte-exact): {len(unions_all) - len(unions):,} of {len(unions_all):,} recorded sites."
                    + " Refused union levers (float launders, dead-value keepers) are recorded in the hard basket.\n")
 
     dead_branch = sorted({t["id"] for t in trades if t.get("kind") == "dead_branch"})
     if dead_branch:
         trade_tab.append(("dead-branch trades (decision 45)", f"{len(dead_branch):,} rows", "ledger/recipe_trades.jsonl"))
-        out.append(f"Dead-branch trades (decision 45, owner 2026-10-13; `ledger/recipe_trades.jsonl` kind dead_branch - a one-arm "
+        out.append(f"Dead-branch trades (decision 45, 2026-10-13; `ledger/recipe_trades.jsonl` kind dead_branch - a one-arm "
                    f"`if (value) {{ local = 0; }}` over a retail-evidenced value whose arm sets a never-read local, reconstructing a "
                    f"set-but-unused leftover that jump2 deletes while delete_computation keeps the load): {len(dead_branch):,} rows "
                    f"({', '.join(r.split('/')[-1] for r in dead_branch)}).\n")
@@ -729,7 +729,7 @@ def main():
     dead_arm = sorted({t["id"] for t in trades if t.get("kind") == "dead_arm"})
     if dead_arm:
         trade_tab.append(("dead-arm trades (decision 46)", f"{len(dead_arm):,} rows", "ledger/recipe_trades.jsonl"))
-        out.append(f"Dead-arm trades (decision 46, owner 2026-10-13; `ledger/recipe_trades.jsonl` kind dead_arm - a never-taken "
+        out.append(f"Dead-arm trades (decision 46, 2026-10-13; `ledger/recipe_trades.jsonl` kind dead_arm - a never-taken "
                    f"arm over a never-reassigned local that combine folds after flow counted it, so sched/global/reload still see "
                    f"it and jump2 deletes it; the arm body is a RECONSTRUCTION, only its shape is byte-evidenced): {len(dead_arm):,} rows "
                    f"({', '.join(r.split('/')[-1] for r in dead_arm)}).\n")
@@ -830,7 +830,7 @@ def main():
             out.extend(_details("Naming and module evidence carried per row (docs/EVIDENCE.md, ledger/evidence/rows.jsonl)", [], ev))
         else:
             out.extend(_details("Naming and module evidence carried per row (docs/EVIDENCE.md, ledger/evidence/rows.jsonl)", ev[i0:i0 + 2], ev[i0 + 2:]))
-        out.append("\nEvery lane prompt (tools/agent_task.py) carries the row's block; L4 module placement must agree with the assertion source map.")
+        out.append("\n`tools/evidence.py show <row>` prints a row's block; L4 module placement must agree with the assertion source map.")
     except Exception as e:
         out.append(f"\n(evidence census unavailable: {type(e).__name__})")
     whole_coverage = coverage_summary(ROOT)

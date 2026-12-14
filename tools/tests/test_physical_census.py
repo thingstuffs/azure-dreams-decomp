@@ -63,6 +63,25 @@ class PhysicalCensusTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'class totals differ'):
                 census.check_summary(report, summary)
 
+    def test_summary_carries_the_opaque_read_subtotal_and_reads_back(self):
+        report = {'town': dict(file_bytes=40, classes={'c_text': 8, 'scene_resource_read': 20, 'unclassed': 12},
+                               c_placement_bytes=4, opaque_reads={'scene_resource_read': 6, 'card_labels': 3}),
+                  'main': dict(file_bytes=10, classes={'c_text': 10}, c_placement_bytes=0)}
+        text = census.table(report)
+        self.assertTrue(text.endswith('opaque_read_subtotal\t0\t9\t9\n'))
+        back = census.read_table(text)
+        self.assertEqual(census.table(back), text)
+        self.assertEqual(census.totals(back), census.totals(report))
+        self.assertEqual(census.readme_row(back), census.readme_row(report))
+        # the subtotal is not a class: it never enters the class totals
+        self.assertNotIn('opaque_read_subtotal', back['town']['classes'])
+        # a table written before the subtotal row reads back with no opaque reads
+        older = census.read_table(text.rsplit('opaque_read_subtotal', 1)[0])
+        self.assertEqual(census.opaque_read_bytes(older), 0)
+        self.assertEqual(census.totals(older), census.totals(report))
+        with self.assertRaisesRegex(ValueError, 'does not add up'):
+            census.read_table(text.replace('opaque_read_subtotal\t0\t9\t9', 'opaque_read_subtotal\t0\t9\t8'))
+
     def test_check_prints_scan_limit_rows(self):
         report = {'town': dict(file_bytes=24, classes={'c_text': 8, 'unclassed': 16},
                                c_placement_bytes=0, unclassed_bytes_in_verified_copies=16)}

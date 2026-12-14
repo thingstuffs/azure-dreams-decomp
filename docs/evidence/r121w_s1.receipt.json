@@ -1,6 +1,6 @@
 {
   "schema": "azure-clean.r121w-s1.v1",
-  "lane": "work/native_lane/r121w_s1",
+  "lane": "working data (not published)",
   "raw_commands_cwd": ".",
   "gate_command_cwd": ".",
   "base_registry_sha256": "03f1913a34ee5ad9503852b317b19e6b24a7b4408d3fdcda1748ef0de8bcbe79",
@@ -12,11 +12,11 @@
     "upstream_git_objects_supplied": false
   },
   "input_hashes": {
-    "work/native_lane/r121w_s1/BRIEF.md": "421283e2b7f69bd05b4a3b6a5dc2c26539688a1c06eda30a73951559b926690b",
-    "work/native_lane/r121w_s1/refs/holds.tsv": "4cb8653a660600dbd1447e177df88918f13b381d8cbe35da3a16b47dfafe3aae",
-    "work/native_lane/r121w_s1/refs/sdk2_BRIEF.md": "650c20073073eb19102cacfd6c30eb6ad56726dbad97176a75b2537fcc1d08eb",
-    "work/native_lane/r121w_s1/refs/sdk2_REPORT.md": "60c75f5f7661490dadc4b23ddbc717042a920294782417999b663e222db2bd28",
-    "work/native_lane/r121w_s1/refs/sdk2_results.tsv": "44c60acd0432c245774c5645436b12d8c77f6572449fd14f00dd77dd12c15df8"
+    "report BRIEF.md (not published)": "421283e2b7f69bd05b4a3b6a5dc2c26539688a1c06eda30a73951559b926690b",
+    "working data holds.tsv (not published)": "4cb8653a660600dbd1447e177df88918f13b381d8cbe35da3a16b47dfafe3aae",
+    "report sdk2_BRIEF.md (not published)": "650c20073073eb19102cacfd6c30eb6ad56726dbad97176a75b2537fcc1d08eb",
+    "report sdk2_REPORT.md (not published)": "60c75f5f7661490dadc4b23ddbc717042a920294782417999b663e222db2bd28",
+    "working data sdk2_results.tsv (not published)": "44c60acd0432c245774c5645436b12d8c77f6572449fd14f00dd77dd12c15df8"
   },
   "rows": [
     {
@@ -49,7 +49,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.01,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D01758/raw.c:120: invalid use of void expression | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D01758/raw.c:174: void value not ignored as it ought to be"
+        "err": "gcc: candidate raw.c (not published):120: invalid use of void expression | candidate raw.c (not published):174: void value not ignored as it ought to be"
       },
       "link_image": "dungeon/region_d21758_d21e78",
       "bindings": {
@@ -650,7 +650,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D01758",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D01758/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "39fa6f1aaba76a8aaf44ac68447f17808a66b8b63a353d83eeda554ccb41a17e",
         "disasm_command": [
           ".venv/bin/python",
@@ -658,7 +658,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D01758",
+          "working data func_80D01758 (not published)",
           "--start",
           "0xd21758",
           "--end",
@@ -683,7 +683,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D01758/DUNGEON_DUNGEON_8015AF58.text.s"
+          "candidate DUNGEON_DUNGEON_8015AF58.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -1309,7 +1309,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_809A7D60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809A7D60/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "dfbad696b5226d20baf0ec2dbc4f1c4cb32b22d3473432de35a7a032d456e749",
         "disasm_command": [
           ".venv/bin/python",
@@ -1317,9 +1317,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809A7D60/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809A7D60/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -1340,8 +1340,8 @@
           "--valid-syntax",
           "-f",
           "func_8016D560",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809A7D60/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809A7D60/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -1987,7 +1987,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_809ADD60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809ADD60/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "dc6eb08dbd314ab31bd025c18f69f0eac872934c5fe141c4056c8117ec04d5a2",
         "disasm_command": [
           ".venv/bin/python",
@@ -1995,9 +1995,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809ADD60/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809ADD60/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -2018,8 +2018,8 @@
           "--valid-syntax",
           "-f",
           "func_80167560",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809ADD60/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809ADD60/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -2701,7 +2701,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_809B3D60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B3D60/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "30e0d3de47b300239f8e784f758f8a6fe642f279b3fd64652689096751d2c1e4",
         "disasm_command": [
           ".venv/bin/python",
@@ -2709,9 +2709,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B3D60/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B3D60/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -2732,8 +2732,8 @@
           "--valid-syntax",
           "-f",
           "func_80161560",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B3D60/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B3D60/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -3415,7 +3415,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_809B9D60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B9D60/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8ff8678875cdd90bded8f9335ac4ef3749cef8797791232d6429fb02042f8b52",
         "disasm_command": [
           ".venv/bin/python",
@@ -3423,9 +3423,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B9D60/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B9D60/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -3446,8 +3446,8 @@
           "--valid-syntax",
           "-f",
           "func_8015B560",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B9D60/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809B9D60/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -4129,7 +4129,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_809C5D60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809C5D60/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "feaaec85803041149cd97833021baf990c7327af156ff2e279a3b115cbbde670",
         "disasm_command": [
           ".venv/bin/python",
@@ -4137,9 +4137,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809C5D60/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809C5D60/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -4160,8 +4160,8 @@
           "--valid-syntax",
           "-f",
           "func_8014F560",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809C5D60/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_809C5D60/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -4206,7 +4206,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.93,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A50B34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a6e000_a71ffc",
       "bindings": {},
@@ -4866,7 +4866,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A50B34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A50B34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "bde355d95ecd28f6ffbb7e6e69299afbe362aa2b35c33a1b677cabcd8ed380dc",
         "disasm_command": [
           ".venv/bin/python",
@@ -4874,7 +4874,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A50B34",
+          "working data func_80A50B34 (not published)",
           "--start",
           "0xa70b34",
           "--end",
@@ -4899,7 +4899,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A50B34/DUNGEON_DUNGEON_8016E334.text.s"
+          "candidate DUNGEON_DUNGEON_8016E334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -4942,7 +4942,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.93,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A56B34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a74000_a77ffc",
       "bindings": {},
@@ -5602,7 +5602,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A56B34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A56B34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "193007adf407ba64c01b2fb7e92d05f221439ac733f3b9c9740605c86e1964f8",
         "disasm_command": [
           ".venv/bin/python",
@@ -5610,7 +5610,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A56B34",
+          "working data func_80A56B34 (not published)",
           "--start",
           "0xa76b34",
           "--end",
@@ -5635,7 +5635,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A56B34/DUNGEON_DUNGEON_80168334.text.s"
+          "candidate DUNGEON_DUNGEON_80168334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -5678,7 +5678,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.1,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A5CB34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a7a000_a7dffc",
       "bindings": {},
@@ -6338,7 +6338,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A5CB34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A5CB34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "80615c928da138fd9802eb121697a8d8a72c6b7a23dac5353dd447fb7103fbdf",
         "disasm_command": [
           ".venv/bin/python",
@@ -6346,7 +6346,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A5CB34",
+          "working data func_80A5CB34 (not published)",
           "--start",
           "0xa7cb34",
           "--end",
@@ -6371,7 +6371,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A5CB34/DUNGEON_DUNGEON_80162334.text.s"
+          "candidate DUNGEON_DUNGEON_80162334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -6414,7 +6414,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.12,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A62B34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a80000_a83ffc",
       "bindings": {},
@@ -7074,7 +7074,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A62B34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A62B34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "4cad4226ea697ea21aa41629e2fa2a5851000520134b99802a98de8bf320bbf5",
         "disasm_command": [
           ".venv/bin/python",
@@ -7082,7 +7082,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A62B34",
+          "working data func_80A62B34 (not published)",
           "--start",
           "0xa82b34",
           "--end",
@@ -7107,7 +7107,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A62B34/DUNGEON_DUNGEON_8015C334.text.s"
+          "candidate DUNGEON_DUNGEON_8015C334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -7150,7 +7150,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.06,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A68B34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a86000_a89ffc",
       "bindings": {},
@@ -7810,7 +7810,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A68B34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A68B34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "ece72f0a6193b84688fa5cbf0a456feee864a2b31019678db4312eafe1c39162",
         "disasm_command": [
           ".venv/bin/python",
@@ -7818,7 +7818,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A68B34",
+          "working data func_80A68B34 (not published)",
           "--start",
           "0xa88b34",
           "--end",
@@ -7843,7 +7843,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A68B34/DUNGEON_DUNGEON_80156334.text.s"
+          "candidate DUNGEON_DUNGEON_80156334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -7886,7 +7886,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.99,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A6EB34/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_a8c000_a8fffc",
       "bindings": {},
@@ -8546,7 +8546,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80A6EB34",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A6EB34/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "cb404df406152e6b4b5b348ff904592fbeff75a2285cb41d5a05feac84b582ff",
         "disasm_command": [
           ".venv/bin/python",
@@ -8554,7 +8554,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A6EB34",
+          "working data func_80A6EB34 (not published)",
           "--start",
           "0xa8eb34",
           "--end",
@@ -8579,7 +8579,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80A6EB34/DUNGEON_DUNGEON_80150334.text.s"
+          "candidate DUNGEON_DUNGEON_80150334.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -8622,7 +8622,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.05,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B9A34C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bb7000_bbb6d8",
       "bindings": {},
@@ -9282,7 +9282,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B9A34C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B9A34C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b2bf270f6e10f85dc71b42fafd40da56fe1b8745a66db6352493f8704e29a08a",
         "disasm_command": [
           ".venv/bin/python",
@@ -9290,7 +9290,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B9A34C",
+          "working data func_80B9A34C (not published)",
           "--start",
           "0xbba34c",
           "--end",
@@ -9315,7 +9315,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B9A34C/DUNGEON_DUNGEON_80173B4C.text.s"
+          "candidate DUNGEON_DUNGEON_80173B4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -9358,7 +9358,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.93,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA034C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bbd000_bc3000",
       "bindings": {},
@@ -10018,7 +10018,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BA034C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA034C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "6ed2aad8b88aea9f2d5996ce955484be578091d6787ce81bcc316813ec72848a",
         "disasm_command": [
           ".venv/bin/python",
@@ -10026,7 +10026,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA034C",
+          "working data func_80BA034C (not published)",
           "--start",
           "0xbc034c",
           "--end",
@@ -10051,7 +10051,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA034C/DUNGEON_DUNGEON_8016DB4C.text.s"
+          "candidate DUNGEON_DUNGEON_8016DB4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -10094,7 +10094,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.97,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA634C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bc3298_bc76d8",
       "bindings": {},
@@ -10754,7 +10754,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BA634C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA634C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8d508a6ea982683019e5e3c567284973973d216531b21f95e1dd2751fb97f43d",
         "disasm_command": [
           ".venv/bin/python",
@@ -10762,7 +10762,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA634C",
+          "working data func_80BA634C (not published)",
           "--start",
           "0xbc634c",
           "--end",
@@ -10787,7 +10787,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BA634C/DUNGEON_DUNGEON_80167B4C.text.s"
+          "candidate DUNGEON_DUNGEON_80167B4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -10830,7 +10830,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.98,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BAC34C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bc9000_bcf000",
       "bindings": {},
@@ -11490,7 +11490,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BAC34C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BAC34C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "904fd6c787ed5fe8fb8e24fb01466d97167fd3243a7627d9b19a891274c250ff",
         "disasm_command": [
           ".venv/bin/python",
@@ -11498,7 +11498,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BAC34C",
+          "working data func_80BAC34C (not published)",
           "--start",
           "0xbcc34c",
           "--end",
@@ -11523,7 +11523,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BAC34C/DUNGEON_DUNGEON_80161B4C.text.s"
+          "candidate DUNGEON_DUNGEON_80161B4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -11566,7 +11566,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.03,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB234C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bcf000_bd5000",
       "bindings": {},
@@ -12226,7 +12226,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BB234C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB234C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8e3dec2d5d227aa9ee27c58d821cf0d07f8bad493c0cd79414e5347800224a8d",
         "disasm_command": [
           ".venv/bin/python",
@@ -12234,7 +12234,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB234C",
+          "working data func_80BB234C (not published)",
           "--start",
           "0xbd234c",
           "--end",
@@ -12259,7 +12259,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB234C/DUNGEON_DUNGEON_8015BB4C.text.s"
+          "candidate DUNGEON_DUNGEON_8015BB4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -12302,7 +12302,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.03,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB834C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bd5298_bd96d8",
       "bindings": {},
@@ -12962,7 +12962,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BB834C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB834C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "41d31343e7c97ea94eac1f9e2fe557d8ef6f46213307d3d36e2907f8c442f12f",
         "disasm_command": [
           ".venv/bin/python",
@@ -12970,7 +12970,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB834C",
+          "working data func_80BB834C (not published)",
           "--start",
           "0xbd834c",
           "--end",
@@ -12995,7 +12995,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BB834C/DUNGEON_DUNGEON_80155B4C.text.s"
+          "candidate DUNGEON_DUNGEON_80155B4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -13038,7 +13038,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.05,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BBE34C/raw.c:160: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):160: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_bdb000_be1000",
       "bindings": {},
@@ -13698,7 +13698,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80BBE34C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BBE34C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "fda946be60c8652f56521f2c9bad3e099d02949c7660ecda6d6f41c26ef4a250",
         "disasm_command": [
           ".venv/bin/python",
@@ -13706,7 +13706,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BBE34C",
+          "working data func_80BBE34C (not published)",
           "--start",
           "0xbde34c",
           "--end",
@@ -13731,7 +13731,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80BBE34C/DUNGEON_DUNGEON_8014FB4C.text.s"
+          "candidate DUNGEON_DUNGEON_8014FB4C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -13774,7 +13774,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.99,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CA2640/raw.c:119: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CA2640/raw.c:126: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):119: invalid type argument of `unary *' | candidate raw.c (not published):126: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_cbf120_cc3a3c",
       "bindings": {},
@@ -14611,7 +14611,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CA2640",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CA2640/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "e6a7ddaeddf9327fd97cef6d798198739ec7d05b1ffc54e74538bb7e1c2fe4a8",
         "disasm_command": [
           ".venv/bin/python",
@@ -14619,7 +14619,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CA2640",
+          "working data func_80CA2640 (not published)",
           "--start",
           "0xcc2640",
           "--end",
@@ -14644,7 +14644,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CA2640/DUNGEON_DUNGEON_80167E40.text.s"
+          "candidate DUNGEON_DUNGEON_80167E40.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -14687,7 +14687,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.98,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CB4640/raw.c:119: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CB4640/raw.c:126: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):119: invalid type argument of `unary *' | candidate raw.c (not published):126: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_cd1120_cd5a3c",
       "bindings": {},
@@ -15524,7 +15524,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CB4640",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CB4640/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "2dd83743b61745cad89fcb064bdaf22f1ce8a0241753e17d3888d2c71b6baee7",
         "disasm_command": [
           ".venv/bin/python",
@@ -15532,7 +15532,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CB4640",
+          "working data func_80CB4640 (not published)",
           "--start",
           "0xcd4640",
           "--end",
@@ -15557,7 +15557,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CB4640/DUNGEON_DUNGEON_80155E40.text.s"
+          "candidate DUNGEON_DUNGEON_80155E40.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -15600,7 +15600,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.94,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_ce6030_ce8ac0",
       "bindings": {
@@ -16255,7 +16255,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CC6398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b75eefee7ceb5b78e2745cbb101fb044a94d9b576c2d3f99580e037dd1c5f685",
         "disasm_command": [
           ".venv/bin/python",
@@ -16263,9 +16263,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -16286,8 +16286,8 @@
           "--valid-syntax",
           "-f",
           "func_8016DB98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -16332,7 +16332,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.92,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_cec030_ceeac0",
       "bindings": {
@@ -16978,7 +16978,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CCC398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c73623c3f0f024dfc52c603d27785423a77c3d2483f170679688e6f75def1fb0",
         "disasm_command": [
           ".venv/bin/python",
@@ -16986,9 +16986,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -17009,8 +17009,8 @@
           "--valid-syntax",
           "-f",
           "func_80167B98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -17055,7 +17055,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.95,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_cef2e0_cf4ac0",
       "bindings": {
@@ -17749,7 +17749,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD2398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "237cffd789d4ad7f92f3dc3d8855b56b2dc9f93db5b53f1a1da19c29cc6c56f2",
         "disasm_command": [
           ".venv/bin/python",
@@ -17757,9 +17757,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -17780,8 +17780,8 @@
           "--valid-syntax",
           "-f",
           "func_80161B98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -17826,7 +17826,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.96,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_cf52e0_cfaac0",
       "bindings": {
@@ -18520,7 +18520,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD8398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "e0ab11e7729cc0d70a9f3ed40042a339da794a7e29b518e14d48af5aecfa90b3",
         "disasm_command": [
           ".venv/bin/python",
@@ -18528,9 +18528,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -18551,8 +18551,8 @@
           "--valid-syntax",
           "-f",
           "func_8015BB98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -18597,7 +18597,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.96,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_cfb2e0_d00ac0",
       "bindings": {
@@ -19291,7 +19291,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CDE398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b63763f07c8d2fa94b7e683cf2a971b98775f822abfcd1b054ec415aa8f1cc18",
         "disasm_command": [
           ".venv/bin/python",
@@ -19299,9 +19299,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -19322,8 +19322,8 @@
           "--valid-syntax",
           "-f",
           "func_80155B98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -19368,7 +19368,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.96,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/raw.c:124: case label not within a switch statement | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/raw.c:125: case label not within a switch statement | work/native_lan\u2026"
+        "err": "gcc: candidate raw.c (not published):124: case label not within a switch statement | candidate raw.c (not published):125: case label not within a switch statement | working data native_lan (not published)\u2026"
       },
       "link_image": "dungeon/region_d04030_d06ac0",
       "bindings": {
@@ -20062,7 +20062,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE4398",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "4b5eb52967fee9f147cab0b708f1b61fc3a24e3533d3e2fb5e93e0592dbcbe30",
         "disasm_command": [
           ".venv/bin/python",
@@ -20070,9 +20070,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -20093,8 +20093,8 @@
           "--valid-syntax",
           "-f",
           "func_8014FB98",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4398/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -20490,7 +20490,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812AE130",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812AE130/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "5eaea09bde8b5f8794952dc9ba5e1c3873fd6f627383557acd392de503c3735d",
         "disasm_command": [
           ".venv/bin/python",
@@ -20498,9 +20498,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812AE130/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812AE130/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -20521,8 +20521,8 @@
           "--valid-syntax",
           "-f",
           "func_8016D930",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812AE130/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812AE130/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -20930,7 +20930,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812B4130",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812B4130/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "edef4589bb843866460d8949eb8e24afc6f19771b877feefd529e5e5dd89bd63",
         "disasm_command": [
           ".venv/bin/python",
@@ -20938,9 +20938,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812B4130/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812B4130/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -20961,8 +20961,8 @@
           "--valid-syntax",
           "-f",
           "func_80167930",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812B4130/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812B4130/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -21382,7 +21382,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812BA130",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812BA130/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "54023b9a822be8e79c25ec9e7db962827881f928715f21112d4eac325ed6cc41",
         "disasm_command": [
           ".venv/bin/python",
@@ -21390,9 +21390,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812BA130/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812BA130/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -21413,8 +21413,8 @@
           "--valid-syntax",
           "-f",
           "func_80161930",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812BA130/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812BA130/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -21834,7 +21834,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812C0130",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C0130/bank_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "f61ce8aef55069b0cfb126bf79495f3e0d65e7e422981bd4f429d4d68a951b89",
         "disasm_command": [
           ".venv/bin/python",
@@ -21842,9 +21842,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C0130/bank_context",
+          "working data bank_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C0130/bank_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -21865,8 +21865,8 @@
           "--valid-syntax",
           "-f",
           "func_8015B930",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C0130/bank_context/bank_text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C0130/bank_context/bank_header.rodata.s"
+          "candidate bank_text.text.s (not published)",
+          "candidate bank_header.rodata.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2",
         "inline_table_context": null,
@@ -21911,7 +21911,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.03,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D008B4/raw.c:31: too few arguments to function | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D008B4/raw.c:43: called object is not a function | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D0\u2026"
+        "err": "gcc: candidate raw.c (not published):31: too few arguments to function | candidate raw.c (not published):43: called object is not a function | working data func_80D0 (not published)\u2026"
       },
       "link_image": "dungeon/region_d208b4_d20cbc",
       "bindings": {
@@ -22151,7 +22151,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D008B4",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D008B4/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "2bcb6958c7405efe7d8d55f92ca0c85351f227f3feb4e82ed1ec97a119420deb",
         "disasm_command": [
           ".venv/bin/python",
@@ -22159,7 +22159,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D008B4",
+          "working data func_80D008B4 (not published)",
           "--start",
           "0xd208b4",
           "--end",
@@ -22184,7 +22184,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D008B4/DUNGEON_DUNGEON_8015A0B4.text.s"
+          "candidate DUNGEON_DUNGEON_8015A0B4.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -22546,7 +22546,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80E3F504",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80E3F504/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "01db619374d82f1807c9dcdb26252684586ae89ae98c1fa8783ae072682c57da",
         "disasm_command": [
           ".venv/bin/python",
@@ -22554,7 +22554,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80E3F504",
+          "working data func_80E3F504 (not published)",
           "--start",
           "0xe5f504",
           "--end",
@@ -22579,7 +22579,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80E3F504/DUNGEON_DUNGEON_8016CD04.text.s"
+          "candidate DUNGEON_DUNGEON_8016CD04.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -22622,7 +22622,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.83,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8046CFB0/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_8046CFB0/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_3e8280_3ed488",
       "bindings": {
@@ -22991,7 +22991,7 @@
       "raw_first_pass": {
         "id": "town/func_8046CFB0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8046CFB0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "fa00b421dc0dd038c28de61d68ffb648c0e5702812da167f534c0f47f8a46405",
         "disasm_command": [
           ".venv/bin/python",
@@ -22999,7 +22999,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8046CFB0",
+          "working data func_8046CFB0 (not published)",
           "--start",
           "0x3ecfb0",
           "--end",
@@ -23024,7 +23024,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8046CFB0/TOWN_TOWN_8001DFB0.text.s"
+          "candidate TOWN_TOWN_8001DFB0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -23067,7 +23067,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.88,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_80472D04/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_80472D04/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_3ef1c8_3f33d0",
       "bindings": {
@@ -23400,7 +23400,7 @@
       "raw_first_pass": {
         "id": "town/func_80472D04",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_80472D04/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c519036d7e514620dc3cd70697662a178cde217af225c731e69d56548d48b927",
         "disasm_command": [
           ".venv/bin/python",
@@ -23408,7 +23408,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_80472D04",
+          "working data func_80472D04 (not published)",
           "--start",
           "0x3f2d04",
           "--end",
@@ -23433,7 +23433,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_80472D04/TOWN_TOWN_80019D04.text.s"
+          "candidate TOWN_TOWN_80019D04.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -23476,7 +23476,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.87,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_80478210/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_80478210/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_3f6298_3f86e8",
       "bindings": {
@@ -23809,7 +23809,7 @@
       "raw_first_pass": {
         "id": "town/func_80478210",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_80478210/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "3516cbf90f5efe77fffc4e977545de876facb842824a8b73b78483cb778e53fd",
         "disasm_command": [
           ".venv/bin/python",
@@ -23817,7 +23817,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_80478210",
+          "working data func_80478210 (not published)",
           "--start",
           "0x3f8210",
           "--end",
@@ -23842,7 +23842,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_80478210/TOWN_TOWN_80019210.text.s"
+          "candidate TOWN_TOWN_80019210.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -23885,7 +23885,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.9,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8047CA10/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_8047CA10/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_3faa98_3fcee8",
       "bindings": {
@@ -24218,7 +24218,7 @@
       "raw_first_pass": {
         "id": "town/func_8047CA10",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047CA10/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "3516cbf90f5efe77fffc4e977545de876facb842824a8b73b78483cb778e53fd",
         "disasm_command": [
           ".venv/bin/python",
@@ -24226,7 +24226,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047CA10",
+          "working data func_8047CA10 (not published)",
           "--start",
           "0x3fca10",
           "--end",
@@ -24251,7 +24251,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047CA10/TOWN_TOWN_80019210.text.s"
+          "candidate TOWN_TOWN_80019210.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -24294,7 +24294,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.89,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8047EFA0/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_8047EFA0/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_3fe0d0_3ff478",
       "bindings": {
@@ -24645,7 +24645,7 @@
       "raw_first_pass": {
         "id": "town/func_8047EFA0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047EFA0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c79bcb40a99d5521743b0fa963684bfbddd32ae424788e8a60353365d7d4f77c",
         "disasm_command": [
           ".venv/bin/python",
@@ -24653,7 +24653,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047EFA0",
+          "working data func_8047EFA0 (not published)",
           "--start",
           "0x3fefa0",
           "--end",
@@ -24678,7 +24678,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8047EFA0/TOWN_TOWN_80016FA0.text.s"
+          "candidate TOWN_TOWN_80016FA0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -24721,7 +24721,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.03,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_8188D6D0/raw.c:66: invalid operands to binary * | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_8188D6D0/raw.c:70: invalid operands to binary *"
+        "err": "gcc: candidate raw.c (not published):66: invalid operands to binary * | candidate raw.c (not published):70: invalid operands to binary *"
       },
       "link_image": "dungeon/region_18ad004_18ae1dc",
       "bindings": {
@@ -25160,7 +25160,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_8188D6D0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_8188D6D0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "6f4c369f471975a6fc0d178f1a8569ef3fad4f48ddd6eef659b2a8f1ecd08cdf",
         "disasm_command": [
           ".venv/bin/python",
@@ -25168,7 +25168,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_8188D6D0",
+          "working data func_8188D6D0 (not published)",
           "--start",
           "0x18ad6d0",
           "--end",
@@ -25193,7 +25193,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_8188D6D0/DUNGEON_DUNGEON_80024ED0.text.s"
+          "candidate DUNGEON_DUNGEON_80024ED0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -25236,7 +25236,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.03,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B4CE18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B4CE18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b69244_b6e1dc",
       "bindings": {},
@@ -25951,7 +25951,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B4CE18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B4CE18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8a51fc3273df3977cbab98074db63217661960302f7115033188f480d281b84b",
         "disasm_command": [
           ".venv/bin/python",
@@ -25959,7 +25959,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B4CE18",
+          "working data func_80B4CE18 (not published)",
           "--start",
           "0xb6ce18",
           "--end",
@@ -25984,7 +25984,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B4CE18/DUNGEON_DUNGEON_8016E618.text.s"
+          "candidate DUNGEON_DUNGEON_8016E618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -26027,7 +26027,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.09,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B52E18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B52E18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b6f244_b741dc",
       "bindings": {},
@@ -26742,7 +26742,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B52E18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B52E18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b6c0ba99c1180def58a32636da72b64d4b98fe3fc604a3f6b4faf3953d66f0e2",
         "disasm_command": [
           ".venv/bin/python",
@@ -26750,7 +26750,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B52E18",
+          "working data func_80B52E18 (not published)",
           "--start",
           "0xb72e18",
           "--end",
@@ -26775,7 +26775,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B52E18/DUNGEON_DUNGEON_80168618.text.s"
+          "candidate DUNGEON_DUNGEON_80168618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -26818,7 +26818,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.06,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B58E18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B58E18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b75244_b7a1dc",
       "bindings": {},
@@ -27533,7 +27533,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B58E18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B58E18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "59f394e82c217118317f9bacfeb3cbff7996506f5127d98e9a91e760d45fe60e",
         "disasm_command": [
           ".venv/bin/python",
@@ -27541,7 +27541,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B58E18",
+          "working data func_80B58E18 (not published)",
           "--start",
           "0xb78e18",
           "--end",
@@ -27566,7 +27566,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B58E18/DUNGEON_DUNGEON_80162618.text.s"
+          "candidate DUNGEON_DUNGEON_80162618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -27609,7 +27609,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.05,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B5EE18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B5EE18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b7b244_b801dc",
       "bindings": {},
@@ -28324,7 +28324,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B5EE18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B5EE18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "051538502235de1d146d62eaf95072036684fdd76b3f16eb7742095cc1c52f31",
         "disasm_command": [
           ".venv/bin/python",
@@ -28332,7 +28332,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B5EE18",
+          "working data func_80B5EE18 (not published)",
           "--start",
           "0xb7ee18",
           "--end",
@@ -28357,7 +28357,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B5EE18/DUNGEON_DUNGEON_8015C618.text.s"
+          "candidate DUNGEON_DUNGEON_8015C618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -28400,7 +28400,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.1,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B64E18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B64E18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b81244_b861dc",
       "bindings": {},
@@ -29115,7 +29115,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B64E18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B64E18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "af3d49215c6cfe88d5875f7eca0aefddc7466f0ae9c25af31d767309a2f10edf",
         "disasm_command": [
           ".venv/bin/python",
@@ -29123,7 +29123,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B64E18",
+          "working data func_80B64E18 (not published)",
           "--start",
           "0xb84e18",
           "--end",
@@ -29148,7 +29148,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B64E18/DUNGEON_DUNGEON_80156618.text.s"
+          "candidate DUNGEON_DUNGEON_80156618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -29191,7 +29191,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.06,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B6AE18/raw.c:100: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B6AE18/raw.c:107: invalid type argument of `unary *'"
+        "err": "gcc: candidate raw.c (not published):100: invalid type argument of `unary *' | candidate raw.c (not published):107: invalid type argument of `unary *'"
       },
       "link_image": "dungeon/region_b87244_b8c1dc",
       "bindings": {},
@@ -29906,7 +29906,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80B6AE18",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B6AE18/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8783239bd6d6f71354b43a0c05ed5b027c9e99efc9e759d9c6e39db276b03a0e",
         "disasm_command": [
           ".venv/bin/python",
@@ -29914,7 +29914,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B6AE18",
+          "working data func_80B6AE18 (not published)",
           "--start",
           "0xb8ae18",
           "--end",
@@ -29939,7 +29939,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80B6AE18/DUNGEON_DUNGEON_80150618.text.s"
+          "candidate DUNGEON_DUNGEON_80150618.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -30228,7 +30228,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D0286C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D0286C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "ff803191c45b1c3374d27ce959b51715df728b018c7bcfa655d12ddfd1afb78b",
         "disasm_command": [
           ".venv/bin/python",
@@ -30236,7 +30236,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D0286C",
+          "working data func_80D0286C (not published)",
           "--start",
           "0xd2286c",
           "--end",
@@ -30261,7 +30261,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D0286C/DUNGEON_DUNGEON_8015C06C.text.s"
+          "candidate DUNGEON_DUNGEON_8015C06C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -30304,7 +30304,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.06,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFA1C/raw.c:42: `sp12' undeclared (first use this function) | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFA1C/raw.c:42: (Each undeclared identifier is reported only once | work/native_lane/r121w_s1/evide\u2026"
+        "err": "gcc: candidate raw.c (not published):42: `sp12' undeclared (first use this function) | candidate raw.c (not published):42: (Each undeclared identifier is reported only once | working data evide (not published)\u2026"
       },
       "link_image": "dungeon/region_d1fa1c_d1fcfc",
       "bindings": {
@@ -30453,7 +30453,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFFA1C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFA1C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "17e0656de2656b1471172b5294c6920802014bcb18025bc94a743187bac9dd8e",
         "disasm_command": [
           ".venv/bin/python",
@@ -30461,7 +30461,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFA1C",
+          "working data func_80CFFA1C (not published)",
           "--start",
           "0xd1fa1c",
           "--end",
@@ -30486,7 +30486,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFA1C/DUNGEON_DUNGEON_8015921C.text.s"
+          "candidate DUNGEON_DUNGEON_8015921C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -30975,7 +30975,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812A9DA0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812A9DA0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c7cb896923a799a6d61b8116419018b4d2687fac7c0b5417fc554058975cfe1e",
         "disasm_command": [
           ".venv/bin/python",
@@ -30983,7 +30983,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812A9DA0",
+          "working data func_812A9DA0 (not published)",
           "--start",
           "0x12c9da0",
           "--end",
@@ -31008,7 +31008,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812A9DA0/DUNGEON_DUNGEON_801755A0.text.s"
+          "candidate DUNGEON_DUNGEON_801755A0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -31497,7 +31497,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812C7DA0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C7DA0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "28250fecb23b7c5ce12327b0e53ac1ce6f8468a6d95a3266899705321bd295dd",
         "disasm_command": [
           ".venv/bin/python",
@@ -31505,7 +31505,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C7DA0",
+          "working data func_812C7DA0 (not published)",
           "--start",
           "0x12e7da0",
           "--end",
@@ -31530,7 +31530,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812C7DA0/DUNGEON_DUNGEON_801575A0.text.s"
+          "candidate DUNGEON_DUNGEON_801575A0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -32019,7 +32019,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_812CDDA0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812CDDA0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "f91d23a4f0e4d60ac8f60c132568edc34f2b98efbc0a265c296dcff76c052574",
         "disasm_command": [
           ".venv/bin/python",
@@ -32027,7 +32027,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812CDDA0",
+          "working data func_812CDDA0 (not published)",
           "--start",
           "0x12edda0",
           "--end",
@@ -32052,7 +32052,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_812CDDA0/DUNGEON_DUNGEON_801515A0.text.s"
+          "candidate DUNGEON_DUNGEON_801515A0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -32095,7 +32095,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.01,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC8828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC8828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_ce6030_ce8ac0",
       "bindings": {
@@ -32396,7 +32396,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CC8828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC8828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "37a3d06cc0387309a78ee77adfafeaf687a87052204edd47a41c357fbfb29049",
         "disasm_command": [
           ".venv/bin/python",
@@ -32404,7 +32404,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC8828",
+          "working data func_80CC8828 (not published)",
           "--start",
           "0xce8828",
           "--end",
@@ -32429,7 +32429,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC8828/DUNGEON_DUNGEON_80170028.text.s"
+          "candidate DUNGEON_DUNGEON_80170028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -32472,7 +32472,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.09,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_cec030_ceeac0",
       "bindings": {
@@ -32779,7 +32779,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CCE828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "fc82eb7de637df7652a4ecb8c1d96c5fea620d13545ac2a5cc3109ca57b43a6c",
         "disasm_command": [
           ".venv/bin/python",
@@ -32787,7 +32787,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE828",
+          "working data func_80CCE828 (not published)",
           "--start",
           "0xcee828",
           "--end",
@@ -32812,7 +32812,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE828/DUNGEON_DUNGEON_8016A028.text.s"
+          "candidate DUNGEON_DUNGEON_8016A028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -32855,7 +32855,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.01,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD4828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD4828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_cef2e0_cf4ac0",
       "bindings": {
@@ -33162,7 +33162,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD4828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD4828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "a0bd226103596fc0249dfc389a746acd78552666d1c847e8f57bedbae54e5024",
         "disasm_command": [
           ".venv/bin/python",
@@ -33170,7 +33170,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD4828",
+          "working data func_80CD4828 (not published)",
           "--start",
           "0xcf4828",
           "--end",
@@ -33195,7 +33195,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD4828/DUNGEON_DUNGEON_80164028.text.s"
+          "candidate DUNGEON_DUNGEON_80164028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -33238,7 +33238,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.0,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_cf52e0_cfaac0",
       "bindings": {
@@ -33545,7 +33545,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CDA828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "387047c2d05d03982eedbd1da96722c9c27e26bc6cb361eb2df35ac1cb17bdb6",
         "disasm_command": [
           ".venv/bin/python",
@@ -33553,7 +33553,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA828",
+          "working data func_80CDA828 (not published)",
           "--start",
           "0xcfa828",
           "--end",
@@ -33578,7 +33578,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA828/DUNGEON_DUNGEON_8015E028.text.s"
+          "candidate DUNGEON_DUNGEON_8015E028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -33621,7 +33621,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.08,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE0828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE0828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_cfb2e0_d00ac0",
       "bindings": {
@@ -33928,7 +33928,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE0828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE0828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "48911f4f61080ca9118524209ee4b145be1f9b0bee3569bed8280394b7f84be9",
         "disasm_command": [
           ".venv/bin/python",
@@ -33936,7 +33936,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE0828",
+          "working data func_80CE0828 (not published)",
           "--start",
           "0xd00828",
           "--end",
@@ -33961,7 +33961,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE0828/DUNGEON_DUNGEON_80158028.text.s"
+          "candidate DUNGEON_DUNGEON_80158028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -34004,7 +34004,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.05,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE6828/raw.c:46: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE6828/raw.c:51: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pa\u2026"
+        "err": "gcc: candidate raw.c (not published):46: void value not ignored as it ought to be | candidate raw.c (not published):51: void value not ignored as it ought to be | working data first_pa (not published)\u2026"
       },
       "link_image": "dungeon/region_d04030_d06ac0",
       "bindings": {
@@ -34311,7 +34311,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE6828",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE6828/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c59b9ed4d0b40506701331735ed35bfa424a84e0e72c93ce40a69e6fce8c2ae2",
         "disasm_command": [
           ".venv/bin/python",
@@ -34319,7 +34319,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE6828",
+          "working data func_80CE6828 (not published)",
           "--start",
           "0xd06828",
           "--end",
@@ -34344,7 +34344,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE6828/DUNGEON_DUNGEON_80152028.text.s"
+          "candidate DUNGEON_DUNGEON_80152028.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -34387,7 +34387,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.29,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFCFC/raw.c:74: `sp14' undeclared (first use this function) | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFCFC/raw.c:74: (Each undeclared identifier is reported only once | work/native_lane/r121w_s1/evide\u2026"
+        "err": "gcc: candidate raw.c (not published):74: `sp14' undeclared (first use this function) | candidate raw.c (not published):74: (Each undeclared identifier is reported only once | working data evide (not published)\u2026"
       },
       "link_image": "dungeon/region_d1fcfc_d1ff90",
       "bindings": {
@@ -34554,7 +34554,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFFCFC",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFCFC/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c49fc35fc2df9a4463cb2a6c356746ef8608b29f1af3ab0b1f8071e965818ab6",
         "disasm_command": [
           ".venv/bin/python",
@@ -34562,7 +34562,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFCFC",
+          "working data func_80CFFCFC (not published)",
           "--start",
           "0xd1fcfc",
           "--end",
@@ -34587,7 +34587,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFCFC/DUNGEON_DUNGEON_801594FC.text.s"
+          "candidate DUNGEON_DUNGEON_801594FC.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -34630,7 +34630,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.09,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF794/raw.c:64: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF794/raw.c:64: invalid use of void expression"
+        "err": "gcc: candidate raw.c (not published):64: void value not ignored as it ought to be | candidate raw.c (not published):64: invalid use of void expression"
       },
       "link_image": "dungeon/region_d1f794_d1fa1c",
       "bindings": {},
@@ -34731,7 +34731,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFF794",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF794/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "014d4879d4190a2832befdfa2096fd6b17476cf92407127a7dce54dc25cca27c",
         "disasm_command": [
           ".venv/bin/python",
@@ -34739,7 +34739,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF794",
+          "working data func_80CFF794 (not published)",
           "--start",
           "0xd1f794",
           "--end",
@@ -34764,7 +34764,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF794/DUNGEON_DUNGEON_80158F94.text.s"
+          "candidate DUNGEON_DUNGEON_80158F94.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -35326,7 +35326,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_804FEBF4",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_804FEBF4/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "359f095fc53dcf4335e9a5212fe6c0c06d80b94202b0a13cce1047b2ac6a7bd5",
         "disasm_command": [
           ".venv/bin/python",
@@ -35334,7 +35334,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_804FEBF4",
+          "working data func_804FEBF4 (not published)",
           "--start",
           "0x51ebf4",
           "--end",
@@ -35359,7 +35359,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_804FEBF4/DUNGEON_DUNGEON_800163F4.text.s"
+          "candidate DUNGEON_DUNGEON_800163F4.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -35589,7 +35589,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CC866C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC866C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "f70b867b629d4b162f7e42c9f35b5e62a95b2d021b8b599b7f532c675cd5e42c",
         "disasm_command": [
           ".venv/bin/python",
@@ -35597,7 +35597,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC866C",
+          "working data func_80CC866C (not published)",
           "--start",
           "0xce866c",
           "--end",
@@ -35622,7 +35622,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC866C/DUNGEON_DUNGEON_8016FE6C.text.s"
+          "candidate DUNGEON_DUNGEON_8016FE6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -35852,7 +35852,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CCE66C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE66C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b8404a7fa32374832b98fbf8155d842ad9f02c48935c4e8d6111d1c0e30236f6",
         "disasm_command": [
           ".venv/bin/python",
@@ -35860,7 +35860,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE66C",
+          "working data func_80CCE66C (not published)",
           "--start",
           "0xcee66c",
           "--end",
@@ -35885,7 +35885,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCE66C/DUNGEON_DUNGEON_80169E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80169E6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -36121,7 +36121,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD466C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD466C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8bef783ae96985a6c5a44a328f755f8ceef15ec7478e1b15582429925b7e21a5",
         "disasm_command": [
           ".venv/bin/python",
@@ -36129,7 +36129,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD466C",
+          "working data func_80CD466C (not published)",
           "--start",
           "0xcf466c",
           "--end",
@@ -36154,7 +36154,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD466C/DUNGEON_DUNGEON_80163E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80163E6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -36390,7 +36390,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CDA66C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA66C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "3acda529ae8cc31883e0644f1db0ddf9a0dfdcd794d6ff929402780a1629c8d9",
         "disasm_command": [
           ".venv/bin/python",
@@ -36398,7 +36398,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA66C",
+          "working data func_80CDA66C (not published)",
           "--start",
           "0xcfa66c",
           "--end",
@@ -36423,7 +36423,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDA66C/DUNGEON_DUNGEON_8015DE6C.text.s"
+          "candidate DUNGEON_DUNGEON_8015DE6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -36659,7 +36659,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE066C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE066C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "3cc47c7f7626289407e6cef750e19f6036e9e34aec61d189e5a0536cbe126848",
         "disasm_command": [
           ".venv/bin/python",
@@ -36667,7 +36667,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE066C",
+          "working data func_80CE066C (not published)",
           "--start",
           "0xd0066c",
           "--end",
@@ -36692,7 +36692,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE066C/DUNGEON_DUNGEON_80157E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80157E6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -36928,7 +36928,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE666C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE666C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "dfde2d5c71334ddd581fc9273f97415ee9c40fb97dbfc43e0c626002c5cb8b3a",
         "disasm_command": [
           ".venv/bin/python",
@@ -36936,7 +36936,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE666C",
+          "working data func_80CE666C (not published)",
           "--start",
           "0xd0666c",
           "--end",
@@ -36961,7 +36961,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE666C/DUNGEON_DUNGEON_80151E6C.text.s"
+          "candidate DUNGEON_DUNGEON_80151E6C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -37004,7 +37004,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.29,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00238/raw.c:48: `sp12' undeclared (first use this function) | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00238/raw.c:48: (Each undeclared identifier is reported only once | work/native_lane/r121w_s1/evide\u2026"
+        "err": "gcc: candidate raw.c (not published):48: `sp12' undeclared (first use this function) | candidate raw.c (not published):48: (Each undeclared identifier is reported only once | working data evide (not published)\u2026"
       },
       "link_image": "dungeon/region_d20238_d203ec",
       "bindings": {
@@ -37105,7 +37105,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D00238",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00238/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "2f28a72b889cdf6bdaece9730bdc4acdc1304c945506db5e7b2ffa221456c26d",
         "disasm_command": [
           ".venv/bin/python",
@@ -37113,7 +37113,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00238",
+          "working data func_80D00238 (not published)",
           "--start",
           "0xd20238",
           "--end",
@@ -37138,7 +37138,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00238/DUNGEON_DUNGEON_80159A38.text.s"
+          "candidate DUNGEON_DUNGEON_80159A38.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -37865,7 +37865,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFFF90",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFF90/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "409573ee3558c39b369d98e9c878a1b5d482dd5de63027aac0a59a49fa92a3ed",
         "disasm_command": [
           ".venv/bin/python",
@@ -37873,7 +37873,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFF90",
+          "working data func_80CFFF90 (not published)",
           "--start",
           "0xd1ff90",
           "--end",
@@ -37898,7 +37898,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFFF90/DUNGEON_DUNGEON_80159790.text.s"
+          "candidate DUNGEON_DUNGEON_80159790.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -37941,7 +37941,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.11,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D003EC/raw.c:36: `sp12' undeclared (first use this function) | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D003EC/raw.c:36: (Each undeclared identifier is reported only once | work/native_lane/r121w_s1/evide\u2026"
+        "err": "gcc: candidate raw.c (not published):36: `sp12' undeclared (first use this function) | candidate raw.c (not published):36: (Each undeclared identifier is reported only once | working data evide (not published)\u2026"
       },
       "link_image": "dungeon/region_d203ec_d20564",
       "bindings": {
@@ -38055,7 +38055,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D003EC",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D003EC/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "2abe039842fac885115da0c808cee63e13a24583de4dff91277ca76cb40ae52f",
         "disasm_command": [
           ".venv/bin/python",
@@ -38063,7 +38063,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D003EC",
+          "working data func_80D003EC (not published)",
           "--start",
           "0xd203ec",
           "--end",
@@ -38088,7 +38088,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D003EC/DUNGEON_DUNGEON_80159BEC.text.s"
+          "candidate DUNGEON_DUNGEON_80159BEC.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38131,7 +38131,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.04,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D026AC/raw.c:40: case label not within a switch statement"
+        "err": "gcc: candidate raw.c (not published):40: case label not within a switch statement"
       },
       "link_image": "dungeon/region_d226ac_d227f0",
       "bindings": {
@@ -38336,7 +38336,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D026AC",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D026AC/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "3b90b0dc87c5cc40e66844031bcf74c991e68ca19309a099b819cbbe66e54db5",
         "disasm_command": [
           ".venv/bin/python",
@@ -38344,7 +38344,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D026AC",
+          "working data func_80D026AC (not published)",
           "--start",
           "0xd226ac",
           "--end",
@@ -38369,7 +38369,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D026AC/DUNGEON_DUNGEON_8015BEAC.text.s"
+          "candidate DUNGEON_DUNGEON_8015BEAC.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38510,7 +38510,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D00128",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00128/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "8f81ebc065d13db4d8e4c0031c06cf9f2e5b6d230c3187c154d1efd4b38d207d",
         "disasm_command": [
           ".venv/bin/python",
@@ -38518,7 +38518,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00128",
+          "working data func_80D00128 (not published)",
           "--start",
           "0xd20128",
           "--end",
@@ -38543,7 +38543,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D00128/DUNGEON_DUNGEON_80159928.text.s"
+          "candidate DUNGEON_DUNGEON_80159928.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38586,7 +38586,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.91,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C630/raw.c:17: void value not ignored as it ought to be"
+        "err": "gcc: candidate raw.c (not published):17: void value not ignored as it ought to be"
       },
       "link_image": "town/region_5dc630_5dc720",
       "bindings": {
@@ -38633,7 +38633,7 @@
       "raw_first_pass": {
         "id": "town/func_8065C630",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C630/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "a30a3e2ac63146d27c18932b472f71a4de2056419cea585c065cb62bb1bab315",
         "disasm_command": [
           ".venv/bin/python",
@@ -38641,7 +38641,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C630",
+          "working data func_8065C630 (not published)",
           "--start",
           "0x5dc630",
           "--end",
@@ -38666,7 +38666,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C630/TOWN_TOWN_80016E30.text.s"
+          "candidate TOWN_TOWN_80016E30.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38709,7 +38709,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.89,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C55C/raw.c:17: void value not ignored as it ought to be"
+        "err": "gcc: candidate raw.c (not published):17: void value not ignored as it ought to be"
       },
       "link_image": "town/region_5dc55c_5dc630",
       "bindings": {
@@ -38756,7 +38756,7 @@
       "raw_first_pass": {
         "id": "town/func_8065C55C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C55C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "140aff4c338710bd14bc0e90c85d9fc2aa3e2f0f9be1713a1a23716e633791ca",
         "disasm_command": [
           ".venv/bin/python",
@@ -38764,7 +38764,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C55C",
+          "working data func_8065C55C (not published)",
           "--start",
           "0x5dc55c",
           "--end",
@@ -38789,7 +38789,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C55C/TOWN_TOWN_80016D5C.text.s"
+          "candidate TOWN_TOWN_80016D5C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38842,7 +38842,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFF62C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF62C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "83b2301d9e72817684fb9de9592eea5a8e4f7c3aee6068c6df4c5a55f9b808eb",
         "disasm_command": [
           ".venv/bin/python",
@@ -38850,7 +38850,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF62C",
+          "working data func_80CFF62C (not published)",
           "--start",
           "0xd1f62c",
           "--end",
@@ -38875,7 +38875,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF62C/DUNGEON_DUNGEON_80158E2C.text.s"
+          "candidate DUNGEON_DUNGEON_80158E2C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -38928,7 +38928,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFF6F4",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF6F4/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "ebd39188f3301a5ef24c2e213b785a00260204e7c201aef91500c23be9bd988b",
         "disasm_command": [
           ".venv/bin/python",
@@ -38936,7 +38936,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF6F4",
+          "working data func_80CFF6F4 (not published)",
           "--start",
           "0xd1f6f4",
           "--end",
@@ -38961,7 +38961,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF6F4/DUNGEON_DUNGEON_80158EF4.text.s"
+          "candidate DUNGEON_DUNGEON_80158EF4.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -39004,7 +39004,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 0.93,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C75C/raw.c:14: invalid operands to binary -"
+        "err": "gcc: candidate raw.c (not published):14: invalid operands to binary -"
       },
       "link_image": "town/region_5dc75c_5dc7e4",
       "bindings": {
@@ -39075,7 +39075,7 @@
       "raw_first_pass": {
         "id": "town/func_8065C75C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C75C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "81e3ac75f5ab2e87596e547a8705591678c6185830ef2d6f905682119b27a942",
         "disasm_command": [
           ".venv/bin/python",
@@ -39083,7 +39083,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C75C",
+          "working data func_8065C75C (not published)",
           "--start",
           "0x5dc75c",
           "--end",
@@ -39108,7 +39108,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C75C/TOWN_TOWN_80016F5C.text.s"
+          "candidate TOWN_TOWN_80016F5C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -39161,7 +39161,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFF540",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF540/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "d25b629b606fb747aeb313393340979757b74a257169b57a55834c3e59123ed4",
         "disasm_command": [
           ".venv/bin/python",
@@ -39169,7 +39169,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF540",
+          "working data func_80CFF540 (not published)",
           "--start",
           "0xd1f540",
           "--end",
@@ -39194,7 +39194,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF540/DUNGEON_DUNGEON_80158D40.text.s"
+          "candidate DUNGEON_DUNGEON_80158D40.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -39603,7 +39603,7 @@
       "raw_first_pass": {
         "id": "town/func_8065D4FC",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D4FC/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "674a8a349199f2acb15273187bd2ba999765478f6090a6e4b62c9bdeb0c0e814",
         "disasm_command": [
           ".venv/bin/python",
@@ -39611,7 +39611,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D4FC",
+          "working data func_8065D4FC (not published)",
           "--start",
           "0x5dd4fc",
           "--end",
@@ -39636,7 +39636,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D4FC/TOWN_TOWN_80017CFC.text.s"
+          "candidate TOWN_TOWN_80017CFC.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -39775,7 +39775,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CC0030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC0030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "441e84668af8963994831df9a8e92f32cc9e08be2f4770d7b48b17a58e1327cd",
         "disasm_command": [
           ".venv/bin/python",
@@ -39783,7 +39783,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC0030",
+          "working data func_80CC0030 (not published)",
           "--start",
           "0xce0030",
           "--end",
@@ -39808,7 +39808,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC0030/DUNGEON_DUNGEON_80173830.text.s"
+          "candidate DUNGEON_DUNGEON_80173830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -39981,7 +39981,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CC6030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "0e8e83a96eb7575f540befb8317d072cba750f35ad2bb242d307a3ee641ced93",
         "disasm_command": [
           ".venv/bin/python",
@@ -39989,7 +39989,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6030",
+          "working data func_80CC6030 (not published)",
           "--start",
           "0xce6030",
           "--end",
@@ -40014,7 +40014,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CC6030/DUNGEON_DUNGEON_8016D830.text.s"
+          "candidate DUNGEON_DUNGEON_8016D830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -40199,7 +40199,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CCC030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "7488e7806d23b447d65a22de2626f6f6bb023c9dbbd835477a33b728bf683d55",
         "disasm_command": [
           ".venv/bin/python",
@@ -40207,7 +40207,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC030",
+          "working data func_80CCC030 (not published)",
           "--start",
           "0xcec030",
           "--end",
@@ -40232,7 +40232,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CCC030/DUNGEON_DUNGEON_80167830.text.s"
+          "candidate DUNGEON_DUNGEON_80167830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -40417,7 +40417,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD2030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "cf31358de47219bd9e827f450447c675b54ecc8afdfd15c19b071f5bcbaab797",
         "disasm_command": [
           ".venv/bin/python",
@@ -40425,7 +40425,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2030",
+          "working data func_80CD2030 (not published)",
           "--start",
           "0xcf2030",
           "--end",
@@ -40450,7 +40450,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD2030/DUNGEON_DUNGEON_80161830.text.s"
+          "candidate DUNGEON_DUNGEON_80161830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -40635,7 +40635,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CD8030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "c3fb3d7d5078c62ca60cadfa9466641f5534f612b73cff2bbef9c34194e5b866",
         "disasm_command": [
           ".venv/bin/python",
@@ -40643,7 +40643,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8030",
+          "working data func_80CD8030 (not published)",
           "--start",
           "0xcf8030",
           "--end",
@@ -40668,7 +40668,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CD8030/DUNGEON_DUNGEON_8015B830.text.s"
+          "candidate DUNGEON_DUNGEON_8015B830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -40853,7 +40853,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CDE030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "e2f90e0fee6803a02f83e56efa025db0a55f03e416a74194e5e02789ee7fe576",
         "disasm_command": [
           ".venv/bin/python",
@@ -40861,7 +40861,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE030",
+          "working data func_80CDE030 (not published)",
           "--start",
           "0xcfe030",
           "--end",
@@ -40886,7 +40886,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CDE030/DUNGEON_DUNGEON_80155830.text.s"
+          "candidate DUNGEON_DUNGEON_80155830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41071,7 +41071,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CE4030",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4030/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "182f486c9303ddcf2f5eb7d9d5b46250b50f414ea5d35cd73b73e0c95fd05b2f",
         "disasm_command": [
           ".venv/bin/python",
@@ -41079,7 +41079,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4030",
+          "working data func_80CE4030 (not published)",
           "--start",
           "0xd04030",
           "--end",
@@ -41104,7 +41104,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CE4030/DUNGEON_DUNGEON_8014F830.text.s"
+          "candidate DUNGEON_DUNGEON_8014F830.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41256,7 +41256,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D027F0",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D027F0/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "e0e970460c9eaf7b3a5cc7f1fd4434a847719050c1b3da1b42ebd9159bb2d8d0",
         "disasm_command": [
           ".venv/bin/python",
@@ -41264,7 +41264,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D027F0",
+          "working data func_80D027F0 (not published)",
           "--start",
           "0xd227f0",
           "--end",
@@ -41289,7 +41289,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D027F0/DUNGEON_DUNGEON_8015BFF0.text.s"
+          "candidate DUNGEON_DUNGEON_8015BFF0.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41381,7 +41381,7 @@
       "raw_first_pass": {
         "id": "town/func_8065D474",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D474/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "d9e36fa2aaf167c94dd246ad3fd3924470e81dc49498b0756408cd7ac074e191",
         "disasm_command": [
           ".venv/bin/python",
@@ -41389,7 +41389,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D474",
+          "working data func_8065D474 (not published)",
           "--start",
           "0x5dd474",
           "--end",
@@ -41414,7 +41414,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D474/TOWN_TOWN_80017C74.text.s"
+          "candidate TOWN_TOWN_80017C74.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41474,7 +41474,7 @@
       "raw_first_pass": {
         "id": "town/func_8065CB54",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065CB54/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "6ddee8f4a1de8d3239cfe0411489f29f2322866b6e1adf86bec1204ca51ef10c",
         "disasm_command": [
           ".venv/bin/python",
@@ -41482,7 +41482,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065CB54",
+          "working data func_8065CB54 (not published)",
           "--start",
           "0x5dcb54",
           "--end",
@@ -41507,7 +41507,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065CB54/TOWN_TOWN_80017354.text.s"
+          "candidate TOWN_TOWN_80017354.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41560,7 +41560,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80CFF5C4",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF5C4/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "d05dc5b197cf02e6f9b31b9faed448b90c382ff5eb35b5c033f20495aea6afcf",
         "disasm_command": [
           ".venv/bin/python",
@@ -41568,7 +41568,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF5C4",
+          "working data func_80CFF5C4 (not published)",
           "--start",
           "0xd1f5c4",
           "--end",
@@ -41593,7 +41593,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80CFF5C4/DUNGEON_DUNGEON_80158DC4.text.s"
+          "candidate DUNGEON_DUNGEON_80158DC4.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41713,7 +41713,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D02B60",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02B60/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "5e3396d7eaf14c1b746cd8330fb219714ad74b4802e626d7c5df545f359071e5",
         "disasm_command": [
           ".venv/bin/python",
@@ -41721,7 +41721,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02B60",
+          "working data func_80D02B60 (not published)",
           "--start",
           "0xd22b60",
           "--end",
@@ -41746,7 +41746,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02B60/DUNGEON_DUNGEON_8015C360.text.s"
+          "candidate DUNGEON_DUNGEON_8015C360.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -41936,7 +41936,7 @@
       "raw_first_pass": {
         "id": "town/func_8065C96C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C96C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "4e5614ba15b51442d1f52cf6665e6ebd9524cb3709a98575e0685ca4eb67c8dd",
         "disasm_command": [
           ".venv/bin/python",
@@ -41944,7 +41944,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C96C",
+          "working data func_8065C96C (not published)",
           "--start",
           "0x5dc96c",
           "--end",
@@ -41969,7 +41969,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C96C/TOWN_TOWN_8001716C.text.s"
+          "candidate TOWN_TOWN_8001716C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -42022,7 +42022,7 @@
       "raw_first_pass": {
         "id": "town/func_8065D41C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D41C/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b7ebe61a8fc975434ebb6971404ec453f89b97900ac83493f9fc4592dfb0184c",
         "disasm_command": [
           ".venv/bin/python",
@@ -42030,7 +42030,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D41C",
+          "working data func_8065D41C (not published)",
           "--start",
           "0x5dd41c",
           "--end",
@@ -42055,7 +42055,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D41C/TOWN_TOWN_80017C1C.text.s"
+          "candidate TOWN_TOWN_80017C1C.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -42108,7 +42108,7 @@
       "raw_first_pass": {
         "id": "town/func_8065C720",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C720/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "4b39fee06de558b9164f4e281cd59346cc72b53c93c4ff5c747c41741036c417",
         "disasm_command": [
           ".venv/bin/python",
@@ -42116,7 +42116,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C720",
+          "working data func_8065C720 (not published)",
           "--start",
           "0x5dc720",
           "--end",
@@ -42141,7 +42141,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065C720/TOWN_TOWN_80016F20.text.s"
+          "candidate TOWN_TOWN_80016F20.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -42276,7 +42276,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D03818",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D03818/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "b8c3849f8beede22545bf4ead8baac16c78269d256eb80eab9da6f3844d3da4e",
         "disasm_command": [
           ".venv/bin/python",
@@ -42284,7 +42284,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D03818",
+          "working data func_80D03818 (not published)",
           "--start",
           "0xd23818",
           "--end",
@@ -42309,7 +42309,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D03818/DUNGEON_DUNGEON_8015D018.text.s"
+          "candidate DUNGEON_DUNGEON_8015D018.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -42382,7 +42382,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D037D8",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D037D8/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "658e210272a5d6861e311a7eb9765ac05212a8275625bda52e66bbf2740e01e1",
         "disasm_command": [
           ".venv/bin/python",
@@ -42390,7 +42390,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D037D8",
+          "working data func_80D037D8 (not published)",
           "--start",
           "0xd237d8",
           "--end",
@@ -42415,7 +42415,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D037D8/DUNGEON_DUNGEON_8015CFD8.text.s"
+          "candidate DUNGEON_DUNGEON_8015CFD8.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -42458,7 +42458,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 2.05,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/raw.c:133: duplicate case value | work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/raw.c:66: this is the first entry for that value | work/native_lane/r121w_s1/evidence\u2026"
+        "err": "gcc: candidate raw.c (not published):133: duplicate case value | candidate raw.c (not published):66: this is the first entry for that value | working data (not published)\u2026"
       },
       "link_image": "dungeon/region_d22f2c_d23444",
       "bindings": {
@@ -43013,7 +43013,7 @@
       "raw_first_pass": {
         "id": "dungeon/func_80D02F2C",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "10e319dbabb40da27bb309f38fea913d690c5ac9ca209b4960abeb81a77fedab",
         "disasm_command": [
           ".venv/bin/python",
@@ -43021,9 +43021,9 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context",
+          "working data tables_context (not published)",
           "--file-splits",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/splits.csv",
+          "working data splits.csv (not published)",
           "--endian",
           "little",
           "--arch-level",
@@ -43044,8 +43044,8 @@
           "--valid-syntax",
           "-f",
           "func_8015C72C",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/text.text.s",
-          "work/native_lane/r121w_s1/evidence/first_pass/dungeon/func_80D02F2C/tables_context/header.rodata.s"
+          "candidate text.text.s (not published)",
+          "candidate header.rodata.s (not published)"
         ],
         "raw_profile": "r121w_s1-bounded-retail-jump-table-context",
         "context": {
@@ -43111,7 +43111,7 @@
         "class": "build-fail",
         "signals": [],
         "secs": 1.21,
-        "err": "gcc: work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D0BC/raw.c:45: invalid type argument of `unary *' | work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D0BC/raw.c:68: void value not ignored as it ought to be | work/native_lane/r121w_s1/evidence/first_pass/town/func\u2026"
+        "err": "gcc: candidate raw.c (not published):45: invalid type argument of `unary *' | candidate raw.c (not published):68: void value not ignored as it ought to be | working data func (not published)\u2026"
       },
       "link_image": "town/region_5dd0bc_5dd41c",
       "bindings": {
@@ -43457,7 +43457,7 @@
       "raw_first_pass": {
         "id": "town/func_8065D0BC",
         "ok": true,
-        "raw": "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D0BC/raw.c",
+        "raw": "candidate raw.c (not published)",
         "sha256": "cb6617b2f8729586c73a3182ca3b7c756b8d85c7cd247903de3abac01e3f0d55",
         "disasm_command": [
           ".venv/bin/python",
@@ -43465,7 +43465,7 @@
           "spimdisasm",
           "singleFileDisasm",
           "work/disc/containers/TOWN_TOWN.BIN",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D0BC",
+          "working data func_8065D0BC (not published)",
           "--start",
           "0x5dd0bc",
           "--end",
@@ -43490,7 +43490,7 @@
           "--target",
           "mipsel-gcc-c",
           "--valid-syntax",
-          "work/native_lane/r121w_s1/evidence/first_pass/town/func_8065D0BC/TOWN_TOWN_800178BC.text.s"
+          "candidate TOWN_TOWN_800178BC.text.s (not published)"
         ],
         "raw_profile": "sdk2-leading-jump-table-context-v2"
       },
@@ -43978,13 +43978,13 @@
   ],
   "gate_transaction": "r121w_s1-fac3f3f2c58746923e85",
   "gate_command": [
-    "work/native_lane/r121w_s1/../../../.venv/bin/python",
+    "working data python (not published)",
     "-u",
     "tools/build/gate_all.py",
     "--workers",
     "4",
     "--receipts",
-    "work/native_lane/r121w_s1/evidence/gate_receipts",
+    "working data gate_receipts (not published)",
     "--transaction",
     "r121w_s1-fac3f3f2c58746923e85",
     "--only-window",
@@ -44082,177 +44082,177 @@
   ],
   "gate_receipts": [
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/index.json",
+      "path": "working data index.json (not published)",
       "sha256": "6d4eda5af5e2137181da9e78d4c2a114618d6872f6489ae09c1842bb31d5ad3c",
       "bytes": 554
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_12c6000_truebase_80171800/modules.json",
+      "path": "working data modules.json (not published)",
       "sha256": "aa507f6a7c3a5de5e77b77ae65a10305010d2b70c43780e8f03dfb89b2d015d7",
       "bytes": 516
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_12c6000_truebase_80171800/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "f9eb43c8deba6ae8a357734a5aabbe0f1469e4dd2ec2a24f46b92406fc419559",
       "bytes": 3585
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_12c6000_truebase_80171800/manifest.json",
+      "path": "working data manifest.json (not published)",
       "sha256": "d484eb1161b15ae70a5b430eb2e641a76e473cebc87856f83b1b2f8dceaecf6f",
       "bytes": 9708
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules.json",
+      "path": "working data modules.json (not published)",
       "sha256": "d1c21f18189b3e48d9fc9c0f687ddb11f59b7afa84ed2522034444c7ed1aa07c",
       "bytes": 6734
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "61e000576900292d45599832e5d2c873440d0e0f7d29bfea6c814c29dedb3830",
       "bytes": 40629
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/manifest.json",
+      "path": "working data manifest.json (not published)",
       "sha256": "597224b2227d7467939a63658c8720e2e844489dfb52c4729149c6528555c3f7",
       "bytes": 61805
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_12c6000_truebase_80171800/modules/dungeon_ovl_12c50ac/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "3a232a6da24d88467c2f4eb5d9da84ab532a57a27f1ecd231fac741ffbfdc984",
       "bytes": 16653
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_12c6000_truebase_80171800/modules/dungeon_ovl_12c50ac/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "9d2d46dbfd34f1d157891f2a0d854ec913d58cb628cca9654022566493452ea6",
       "bytes": 663
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p07/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "11b31f75d0212adb3965f0c10f3ae04cb0d7e166625b2ba8a179abca81f8dee3",
       "bytes": 10690
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p07/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "e5fedf4676f0a3113af71a1977318a09ca195b09a40589c62e2ec4de870755bd",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p03/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "528e33fe872878ba4f751d85ad75ba5091c7c527c2f42ac3e9b25d40152efe11",
       "bytes": 11884
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p03/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "89103deda8ba8bc658a422d150c9b423675e4f8bd88382cc533e98ffa6233961",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d28bc4_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "13b1bd6f1a8807d81c015996087d04aa7c3731ee09f1a88c00d9b530670d93f7",
       "bytes": 6838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d28bc4_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "38c1a88d4db312609bda36695b889db1f21a5472988b3e1414dcabfb9a20797f",
       "bytes": 666
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p01/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "e2bce123e79dc118e347ebcf77f252452bde4daf1db58c181c07b8f92f5967b2",
       "bytes": 12859
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p01/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "697468d6bde79ba65361a638800b49275113982114f20f13dea02841c6939767",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "1dc2608ff1d02d533b3b5ece70d9eeb118a22df0978ce730c1a12baa32fbebcd",
       "bytes": 5494
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "27b727ff04d32e532236ac41e6594e3a4ec7ac7b2c8451d800a63b8c8e2c6f16",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d10bc4_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "c95217cfcb1caeae44a7602a961d22c4a97bff2ff1338bf14d682d04a11464fd",
       "bytes": 6838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d10bc4_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "93c18e892e9f867db69386460c99ca2d179fadcb8ea198067ffdc6206df0238c",
       "bytes": 666
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p01/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "d824285974c34c8563e38c1160f1c5eac6cd4d64b771a6884e17838936ffccef",
       "bytes": 3838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p01/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "4ddaabb76f36d20386af650945618f67ba955c7a445bf9738b1514abc2b45ea8",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d16bc4_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "f9db4131c080576db70b68d61051a016850a2caf847ac924bb12544996729005",
       "bytes": 6838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d16bc4_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "ad3af3796d127d322b16aa23a5b518dedbeec6dbec1ed9e6a1108bf13b5885d3",
       "bytes": 666
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d2ebc4_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "794db39fb56ac64e9447e6e7addf2a53eec7cfa6b051915b6590082372502044",
       "bytes": 6838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d2ebc4_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "dea61607607e3f55317f9b23ae2344368dd03e5322436a8ab8ceaa7386f581ac",
       "bytes": 666
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d1cbc4_p02/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "0b19b3b1d66d29ed50f6412e6996a38cc5cd1af65842858425c2b9a81ec90065",
       "bytes": 6838
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_d1cbc4_p02/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "e105e34ceb940f68472ce31a9146aa0407082417a7bbd2203e308efd80d65fb7",
       "bytes": 666
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p04/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "50c04a8e3ac40132d76b9f61d9e04c3db7c82e20b4d87b5b0c8a441d441a13cc",
       "bytes": 4083
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p04/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "54445b40ee7eafb00929e05c06b9172d5ab833997c0966024b7b1869ff780048",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p06/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "83550a5ce12072c941106f27cf2373b9f3f64089966beba6716d0db02ca676a2",
       "bytes": 5229
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f469800_p06/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "6f46450e181dd486e271a21f970d2f7f88ed9d7c63643cf9db85a65719449401",
       "bytes": 668
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p04/receipt.json",
+      "path": "working data receipt.json (not published)",
       "sha256": "01c25133dd3075eb2c7dc839167378b9f9843fc411e025843691e8b88caf9db1",
       "bytes": 3670
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/gate_receipts/dungeon_deep_t8_0d07/modules/dungeon_ovl_7f43f800_p04/rodata_proof.json",
+      "path": "working data rodata_proof.json (not published)",
       "sha256": "080308bc69d89662bf1009699a90177042033a287887267bbaf0c43680d4746c",
       "bytes": 668
     }
@@ -44271,26 +44271,26 @@
   "objects": "docs/evidence/r121w_s1_objects.json",
   "rowbase": "docs/evidence/r121w_s1_rowbase.json",
   "contracts": "docs/evidence/r121w_s1_contracts.json",
-  "m2c_commit": "2853e09 matt-kempster/m2c upstream HEAD, bumped 2026-07-16 from ~June-19 snapshot (owner-directed); rollback snapshot: work/fable_plan_20260716/m2c_snapshot_pre_bump",
+  "m2c_commit": "2853e09 matt-kempster/m2c upstream HEAD, bumped 2026-07-16 from ~June-19 snapshot; rollback snapshot: working data m2c_snapshot_pre_bump (not published)",
   "source_rules": "No new production C TUs; unchanged matched stock C sources, zero pins/asm/volatile/NON_MATCHING/pragma/goto in donors. No masked acceptance. Every changed word independently bound to a native ELF relocation. Raw generator output unedited. No binary deliveries.",
   "local_large_receipts": [
     {
-      "path": "work/native_lane/r121w_s1/evidence/contract_survey.json",
+      "path": "working data contract_survey.json (not published)",
       "bytes": 4107004,
       "sha256": "5a9fa9396fd3218f7f8548af35e5d189fff5c13b0cabb825e4f1c1032f27f72c"
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/admission/raw_scored.json",
+      "path": "working data raw_scored.json (not published)",
       "bytes": 2637892,
       "sha256": "8a7d83df98cbd7a0c1e3021374da737796e586b6958f21fd43b7b91988046263"
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/stage/complete.json",
+      "path": "working data complete.json (not published)",
       "bytes": 2496061,
       "sha256": "eda726bcefaa5f0ba6a6a12966c85a86bf90352a02c599c8edbf0c270709ea68"
     },
     {
-      "path": "work/native_lane/r121w_s1/evidence/final_state.json",
+      "path": "working data final_state.json (not published)",
       "bytes": 2523629,
       "sha256": "68010278ef82f2bb132cfa323b4f787c720396ccbdf2204c43c83ddb9be13c31"
     }

@@ -245,6 +245,31 @@ class Lint(unittest.TestCase):
         _, _, _, kinds, _ = self.run_lint(names, views=two)
         self.assertIn('grammar', kinds)
 
+    def test_a_copy_in_a_slot_bank_resolves_through_its_binding(self):
+        # One object copied into two slot banks of one layout: the copy's location maps to the copy bank's own
+        # address, and the link entry of that bank binds the home address there (tools/gate/linklist.py).
+        def bank(name, foff, vma, entries, layout='fam'):
+            v = dict(view(name, foff, 0x1000, vma, entries), schema='azure-clean.linklist.v0')
+            if layout:
+                v['layout'] = layout
+            return v
+        views = [bank('town/bank_h', 0x800000, 0x80170000,
+                      [entry('town/func_K', 'town/func_K', 0x800000, 0x80170000, 0x40)]),
+                 bank('town/bank_c', 0x801000, 0x8016F000,
+                      [entry('town/func_KC', 'town/func_K', 0x801000, 0x8016F000, 0x40)]),
+                 bank('town/bank_d', 0x802000, 0x8016E000,
+                      [entry('town/func_KD', 'town/func_K', 0x802000, 0x8016E000, 0x40)], layout=None)]
+        names = '0x80170100\tD_80170100\tobj\tev\ttown:0x800100,town:0x801100\n'
+        _, _, _, kinds, problems = self.run_lint(names, views=views)
+        self.assertEqual(problems, [])
+        # a location the bank's entries do not bind the address to still fails, and so does a bank of no layout
+        for loc in ('town:0x801200', 'town:0x802100'):
+            _, _, _, kinds, problems = self.run_lint('0x80170100\tD_80170100\tobj\tev\t%s\n' % loc, views=views)
+            self.assertEqual(kinds, {'location'}, (loc, problems))
+        # link lists that do not validate (these fixture views) are reported, not raised
+        _, _, _, kinds, _ = self.run_lint('0x80090010\tD_80090010\tobj\tev\ttown:0x700020\n')
+        self.assertTrue({'location', 'links'} <= kinds, kinds)
+
     def test_ratchet(self):
         names = ('0x80016000\tfunc_80016000\talpha\tev\n0x80016000\tfunc_80016000\tbeta\tev\n')
         root, _, need, _, _ = self.run_lint(names)
@@ -271,6 +296,22 @@ class Lint(unittest.TestCase):
                 '0x80016000\tfunc_80016000\tnewcomer\tev\n')
             self.assertEqual(C.main(['--root', str(root), '--fail-new']), 1)
             self.assertEqual(C.main(['--root', str(root)]), 0)                        # report-only exits 0
+
+    def test_known_unresolved_scopes_are_baselined_and_new_ones_fail(self):
+        with tempfile.TemporaryDirectory() as td:
+            known = '0x80016000\tfunc_80016000\talpha\tev\ttown:0x999999\n'
+            root = write_tree(td, known)
+            self.assertEqual(C.main(['--root', str(root), '--fail-new']), 1)          # no baseline file
+            self.assertEqual(C.main(['--root', str(root), '--write-baseline']), 0)
+            base = json.loads((root / C.BASELINE).read_text())
+            self.assertEqual(base['unresolved'], [['location', '0x80016000', 'func_80016000', 'alpha',
+                                                   'town:0x999999 lies inside no home row']])
+            self.assertEqual(C.main(['--root', str(root), '--fail-new']), 0)
+            # a line move keeps the anchor; another unresolved scope fails
+            (root / 'config/names.tsv').write_text('# moved\n' + known)
+            self.assertEqual(C.main(['--root', str(root), '--fail-new']), 0)
+            (root / 'config/names.tsv').write_text(known + '0x80016000\tfunc_80016000\tbeta\tev\ttown:0x999998\n')
+            self.assertEqual(C.main(['--root', str(root), '--fail-new']), 1)
 
 
 class RefreshStep(unittest.TestCase):

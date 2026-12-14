@@ -550,7 +550,15 @@ def main():
     if args.command == "check":
         print("layout OK: " + str(validate(args.root)) + " rows")
     elif args.command == "path":
-        print(row_path(args.row_id, args.root))
+        path = row_path(args.row_id, args.root)
+        # row_path() still answers the flat default for an unregistered id (old staging readers ask for auxiliary
+        # TUs); the command prints it only when that file exists.  A load-address spelling such as a names.tsv
+        # old symbol is not a row id for an overlay row, and its flat default names no file.
+        if args.row_id not in registry(args.root) and not path.is_file():
+            raise SystemExit("%s is not a registered row id (ledger/rows.jsonl) and %s does not exist; overlay row ids "
+                             "spell the row's address, not its load address (config/names.tsv evidence names the source "
+                             "of a load-address symbol)" % (args.row_id, path))
+        print(path)
     elif args.command == "ids":
         import sys
         print(",".join(row_ids_for_paths(args.paths or sys.stdin.read().splitlines(), args.root)))

@@ -13,7 +13,9 @@ canonical signature per function and from code a reader can follow:
   5. duplicate #include lines, stale tool comments, placeholder identifiers (argN, var_, temp_);
   6. signature quality: parameters of .c function definitions declared `void *`, a byte pointer, a
      generated view (S_<addr>, Row_, Rec_, B<n>_, R<n>_, *_pre, Func<addr>, any 8-hex name: caller_types.py's
-     pattern) or a struct typedef of the same .c file (prototype-style parameter lists only).
+     pattern) or a struct typedef of the same .c file (prototype-style parameter lists only);
+  7. m2c artifacts: M2C_ tokens (src and include), m2c_compat.h includers by what they use (nothing, NULL
+     only, other), m2c-numbered labels and gotos, `/* extern */` comments, unkNN and field_XX tokens.
 
 Everything is lexical (comments and string contents never count) and cached per file by
 content hash; the whole aggregate is cached again by the hash of every input, so an unchanged
@@ -58,6 +60,23 @@ TOOL_TAGS = (
     ('MECHANISM note', re.compile(r'\bMECHANISM:')),
 )
 PLACEHOLDERS = ('arg', 'var_', 'temp_')
+# m2c artifacts (report only): tokens an m2c import leaves behind that no other counter above sees.
+M2C_TOKEN = re.compile(r'\bM2C_\w+')
+M2C_COMPAT_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]m2c_compat\.h[>"]', re.M)
+M2C_COMPAT_USES = (
+    ('NULL', re.compile(r'\bNULL\b')),
+    ('basic types', re.compile(r'\b(?:f32|f64|s64|u64)\b')),
+    ('M2C_ macro', re.compile(r'\bM2C_\w+')),
+    ('helper', re.compile(r'\b(?:MULTU?_HI|DMULTU?_HI|GLUE_F64|CLZ|REVERSE_BITS|ROTATE_RIGHT|ARM_RRX|BSWAP\w*)\b')),
+)
+M2C_LABEL = re.compile(r'^\s*(?:block|loop|label|case|M2C_|block_\w*)_?[0-9A-Fa-f]+:\s*(?:;|/\*|$)'
+                       r'|^\s*(?:block|loop)_[0-9A-Za-z_]+:', re.M)
+M2C_GOTO = re.compile(r'\bgoto\s+(?:block|loop)_\w+')
+EXTERN_COMMENT = re.compile(r'/\*\s*extern\s*\*/')
+UNK_NUMBERED = re.compile(r'\bunk[0-9A-F]{2,}\b')
+FIELD_NUMBERED = re.compile(r'\bfield_?[0-9A-F]{2,}\b')
+COMPAT_HEADER = 'include/m2c_compat.h'
+M2C_CLASSES = ('nothing', 'NULL only', 'other')
 # Weak parameter kinds (signature quality); GENERATED_VIEW is tools/typing/caller_types.py's GENERATED.
 GENERATED_VIEW = re.compile(r'(?:^|_)S_(?:func_)?[0-9A-Fa-f]{6,8}(?:_|$)|^Row_|^Rec_|^R\d+_|^B\d+_|_pre$|'
                             r'^Func[0-9A-Fa-f]{8}|[0-9A-Fa-f]{8}')
@@ -227,7 +246,18 @@ def struct_typedefs(clean):
     return out
 
 
-def file_facts(text, is_c):
+def m2c_facts(text, nocomment, clean, rel):
+    """Per-file m2c artifact counts (code only, except `/* extern */` comments, which are comments)."""
+    includes = rel != COMPAT_HEADER and bool(M2C_COMPAT_INCLUDE.search(nocomment))
+    uses = sorted(name for name, rx in M2C_COMPAT_USES if rx.search(clean)) if includes else []
+    return dict(tokens=len(M2C_TOKEN.findall(clean)),
+                compat=None if not includes else ('nothing' if not uses else 'NULL only' if uses == ['NULL'] else 'other'),
+                labels=len(M2C_LABEL.findall(clean)), gotos=len(M2C_GOTO.findall(clean)),
+                extern_comments=len(EXTERN_COMMENT.findall(text)),
+                unk_numbered=len(UNK_NUMBERED.findall(clean)), field_numbered=len(FIELD_NUMBERED.findall(clean)))
+
+
+def file_facts(text, is_c, rel=''):
     comments, nocomment, clean = split_text(text)
     counts = collections.Counter()
     names = {1: collections.Counter(), 2: collections.Counter()}
@@ -252,7 +282,7 @@ def file_facts(text, is_c):
                                     placeholders=sum(in_comments[g] for g in (5, 6, 7))),
                 structs=struct_typedefs(clean) if is_c else [],
                 include_dups=sorted([name, n - 1] for name, n in seen.items() if n > 1),
-                tags=tags)
+                tags=tags, m2c=m2c_facts(text, nocomment, clean, rel))
 
 
 
@@ -331,7 +361,7 @@ def collect(root):
 
 def file_result(rel, key, text, cache_dir, cache_value):
     def calculate():
-        return file_facts(text, rel.endswith('.c'))
+        return file_facts(text, rel.endswith('.c'), rel)
     if cache_dir is None:
         return calculate()
     return cache_value(cache_dir / CACHE_SUBDIR, rel, key, calculate)
@@ -373,7 +403,19 @@ def aggregate(per_file, aliases):
     tag_sites = []
     tag_comments = 0
     comment_tokens = collections.Counter()
+    m2c = collections.Counter()
+    m2c_files = collections.Counter()
+    compat_includers = []
     for rel, f in sorted(per_file.items()):
+        top = rel.split('/', 1)[0]
+        for key, n in f['m2c'].items():
+            if key == 'compat':
+                if n:
+                    m2c[top, 'compat', n] += 1
+                    compat_includers.append((rel, n))
+            else:
+                m2c[top, key] += n
+                m2c_files[top, key] += bool(n)
         for name, line, kind, head, params, static, body in f['decls']:
             if static:
                 continue
@@ -475,7 +517,17 @@ def aggregate(per_file, aliases):
                      tag_comments=tag_comments, tags=dict(tags),
                      placeholders=dict(placeholders, total=sum(placeholders.values()),
                                            in_comments=comment_tokens['placeholders'])),
+        m2c=dict(
+            by_top={top: dict(
+                tokens=m2c[top, 'tokens'], token_files=m2c_files[top, 'tokens'],
+                labels=m2c[top, 'labels'], gotos=m2c[top, 'gotos'],
+                label_files=len({rel for rel, f in per_file.items() if rel.startswith(top + '/')
+                                 and (f['m2c']['labels'] or f['m2c']['gotos'])}),
+                extern_comments=m2c[top, 'extern_comments'], extern_files=m2c_files[top, 'extern_comments'],
+                unk_numbered=m2c[top, 'unk_numbered'], field_numbered=m2c[top, 'field_numbered'],
+                compat={c: m2c[top, 'compat', c] for c in M2C_CLASSES}) for top in ('src', 'include')}),
         lists=dict(
+            m2c_includers=compat_includers,
             conflicts=conflicts, dup_defs=dup_defs,
             func=sorted(((n, c, len(func_files[n])) for n, c in func.items()), key=lambda t: (-t[1], t[0])),
             data=sorted(((n, c, len(data_files[n])) for n, c in data.items()), key=lambda t: (-t[1], t[0])),
@@ -529,6 +581,28 @@ def summary_lines(rep):
         f'\tvar_ {ph.get("var_", 0)}\ttemp_ {ph.get("temp_", 0)}\tnamed in comments {ph["in_comments"]}',
         f'weak parameter types (report only)\t{w["total"]}\tvoid {w["void"]}\tgenerated {w["generated"]}'
         f'\tfile-local {w["file_local"]}\tbyte {w["byte"]}\tin {w["functions"]} of {w["definitions"]} definitions',
+    ] + m2c_lines(rep['m2c'])
+
+
+def m2c_lines(m):
+    """The m2c artifacts block: counts only, no baseline, no gate."""
+    s, i = m['by_top']['src'], m['by_top']['include']
+
+    def both(key):
+        return s[key] + i[key]
+    compat = {c: s['compat'][c] + i['compat'][c] for c in M2C_CLASSES}
+    return [
+        f'm2c artifacts: M2C_ tokens (report only)\t{both("tokens")}\tsrc {s["tokens"]} in {s["token_files"]} files'
+        f'\tinclude {i["tokens"]} in {i["token_files"]} files',
+        f'm2c artifacts: m2c_compat.h includers (report only)\t{sum(compat.values())}'
+        f'\tuses nothing {compat["nothing"]}\tNULL only {compat["NULL only"]}\tother {compat["other"]}'
+        f'\tsrc {sum(s["compat"].values())} include {sum(i["compat"].values())}',
+        f'm2c artifacts: numbered labels and gotos (report only)\tlabels {both("labels")}\tgotos {both("gotos")}'
+        f'\tin {s["label_files"] + i["label_files"]} files',
+        f'm2c artifacts: /* extern */ comments (report only)\t{both("extern_comments")}'
+        f'\tin {s["extern_files"] + i["extern_files"]} files',
+        f'm2c artifacts: unkNN and field_XX tokens (report only)\tunkNN {both("unk_numbered")}'
+        f'\tfield_XX {both("field_numbered")}',
     ]
 
 
@@ -560,6 +634,7 @@ def write_lists(out, rep):
     tsv('stale_tool_comments.tsv', ['file', 'line', 'tags'], [[r, l, ','.join(h)] for r, l, h in L['tag_sites']])
     tsv('placeholder_identifiers_by_file.tsv', ['file', 'tokens', 'by_kind'],
         [[r, n, json.dumps(c, sort_keys=True)] for r, n, c in L['placeholder_files']])
+    tsv('m2c_compat_includers.tsv', ['file', 'uses'], L['m2c_includers'])
     tsv('weak_parameters.tsv', ['file', 'line', 'function', 'index', 'kind', 'parameter'], L['weak_params'])
     summary = {k: v for k, v in rep.items() if k != 'lists'}
     (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')

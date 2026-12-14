@@ -2,6 +2,7 @@
 """Re-derive every stored path, line, caller, function name and spelling in the public ledgers.
 
     ledger_refresh.py [--root R] [--base BASE] (--check | --write) [--list] [--only NAME,...] [--no-history]
+                      [--refresh-contract]
 
 Renames (config/names.tsv function rows, `git mv` of the files named after them) leave rows behind in
 every ledger and evidence file that cites a function or a file: prototype-floor callers and blocking
@@ -63,6 +64,14 @@ What is re-derived (each value is rewritten only when exactly one current value 
                   field rule without record layouts). Source witnesses in config/union_cast_witnesses.tsv
                   identify a retained cast by its function, member, and unique source anchor.
   layout_inline   tools/typing/refresh_layout_inline.py against --base (default HEAD); `tu_new` must exist.
+  contract text   only with --refresh-contract: a ledger/prototype_identities.jsonl `contract` (the reviewed
+                  declaration text tools/proto/prototypes.py matches against the owning header) is rewritten to the
+                  header's current declaration when the identity it records is unchanged: `contract_file` holds
+                  exactly one prototyped, single-declarator, non-static, non-variadic declaration of
+                  `contract_symbol`, and its parameter types (typedef-normalised, names ignored) equal the recorded
+                  contract's.  The return type and parameter names may differ (a later landing typed them).  Any
+                  other difference (a parameter retyped, added or dropped, the declaration gone or repeated) is
+                  reported as UNRESOLVED for a new review, never rewritten.  The hashed review file is not touched.
 
 Frozen (never rewritten): `(renamed from X)` text, also `(renamed from X, earlier Y)`, and `previously X`
 text (it records the old name on purpose),
@@ -1102,6 +1111,64 @@ def identity_row(r, row, where):
     return r.value('identities', where, row, files, None)
 
 
+class ContractRefresh:
+    """--refresh-contract: the owning header's current text of a reviewed identity contract (see the docstring)."""
+
+    def __init__(self, root):
+        import decl_agreement as D
+        from tools.headers import model as M
+
+        class NoTypes:  # header declarations need no typedef view (only definitions do)
+            def visible(self, rel):
+                return {}
+        self.root, self.D, self.M = Path(root), D, M
+        self.corpus, self.types = M.Corpus(self.root, files=[]), NoTypes()
+        self.aliases = D.scalar_aliases(self.root)
+        self.sites = {}
+
+    def signature(self, text, name):
+        """(return, params) of the one declaration of name in text, typedef-normalised; or None."""
+        found = [d for d in self.D.declarations(text if text.rstrip().endswith(';') else text.rstrip() + ';',
+                                                 {name}, self.aliases) if d[2] == 'decl']
+        return (found[0][3], None if found[0][4] is None else tuple(found[0][4])) if len(found) == 1 else None
+
+    def declarations(self, path, name):
+        if path not in self.sites:
+            self.sites[path] = (self.M.collect_files(self.corpus, self.types, [path])[1]
+                                if (self.root / path).is_file() else None)
+        if self.sites[path] is None:
+            return None
+        return [s for s in self.sites[path] if s.name == name]
+
+    def row(self, r, row, where):
+        contract, path, name = row.get('contract'), row.get('contract_file'), row.get('contract_symbol')
+        if not all(isinstance(x, str) and x for x in (contract, path, name)):
+            return row
+        sites = self.declarations(path, name)
+        if sites is None:
+            r.fail('identities', where, path, 'contract file missing; contract text not refreshed')
+            return row
+        if len(sites) == 1 and ' '.join(sites[0].text.split()) == ' '.join(contract.split()):
+            return row
+        if len(sites) != 1:
+            r.fail('identities', where, name, f'{len(sites)} declarations in {path}; contract text not refreshed')
+            return row
+        site = sites[0]
+        if (site.params is None or site.complex or site.ndecl != 1 or site.storage == 'static'
+                or any(p == ['...'] for p in site.params)):
+            r.fail('identities', where, name, 'the current declaration is not a plain prototype; not refreshed')
+            return row
+        old, new = self.signature(contract, name), self.signature(site.text, name)
+        if old is None or new is None:
+            r.fail('identities', where, name, 'contract text not parsed; not refreshed')
+            return row
+        if old[1] != new[1]:
+            r.fail('identities', where, name, f'parameters changed {old[1]} -> {new[1]}: the identity needs a new '
+                                              'review; contract text not refreshed')
+            return row
+        return dict(row, contract=' '.join(site.text.split()))
+
+
 def union_rows(r, files):
     """ledger/unions.jsonl: ids/files of renamed headers (coupled), cited sites and prose, then cast lines."""
     renamed_ids = {}
@@ -1639,7 +1706,7 @@ def basename_now(r, where, base):
 
 # ---------------------------------------------------------------- main
 
-def run(root, base=None, only=None, history=True, write=False):
+def run(root, base=None, only=None, history=True, write=False, refresh_contract=False):
     """(Refresher, Files) after refreshing the selected ledgers in memory (written when write)."""
     started = time.time()
     r = Refresher(root, history, base)
@@ -1651,6 +1718,9 @@ def run(root, base=None, only=None, history=True, write=False):
         refresh_jsonl(r, files, FLOORS, 'floors', lambda row, where: floor_row(r, row, where))
     if 'identities' in want:
         refresh_jsonl(r, files, IDENTITIES, 'identities', lambda row, where: identity_row(r, row, where))
+        if refresh_contract:
+            contracts = ContractRefresh(root)
+            refresh_jsonl(r, files, IDENTITIES, 'identities', lambda row, where: contracts.row(r, row, where))
     if 'bridges' in want:
         refresh_jsonl(r, files, BRIDGES, 'bridges', lambda row, where: bridge_row(r, row, where))
     renamed_ids = union_rows(r, files) if 'unions' in want else {}
@@ -1688,11 +1758,14 @@ def main(argv=None):
     parser.add_argument('--only', help='comma-separated subset of: ' + ','.join(LEDGERS))
     parser.add_argument('--no-history', action='store_true', help="HEAD's table and tree only")
     parser.add_argument('--fail-unresolved', action='store_true', help='unresolved values fail too')
+    parser.add_argument('--refresh-contract', action='store_true',
+                        help='also rewrite prototype_identities contract text from the owning header when the '
+                             'identity (its parameter types) is unchanged')
     args = parser.parse_args(argv)
     only = args.only.split(',') if args.only else None
     if only and set(only) - set(LEDGERS):
         parser.error('unknown ledger: ' + ', '.join(sorted(set(only) - set(LEDGERS))))
-    r, files = run(args.root.resolve(), args.base, only, not args.no_history, args.write)
+    r, files = run(args.root.resolve(), args.base, only, not args.no_history, args.write, args.refresh_contract)
     tally = collections.Counter(c[0] for c in r.changes)
     open_ = collections.Counter(u[0] for u in r.unresolved)
     limit = None if args.list else 20

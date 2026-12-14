@@ -671,7 +671,7 @@ def run(args, parser):
 def decl_check(args, root, head_tree, names, renames, base_tree=None):
     import decl_agreement
     return decl_agreement.check_change(root, args.base, head_tree, names, renames, base_tree=base_tree,
-                                       fail_void=getattr(args, 'fail_void', False))
+                                       fail_void=getattr(args, 'fail_void', False), fail_knr=True)
 
 
 def write_json(path, data):
@@ -1138,7 +1138,7 @@ def run_full(args, root, out, started, registered=()):
         import decl_agreement
         names = decl_agreement.changed_function_names(root, args.base, None)
         result |= decl_agreement.check_change(root, args.base, root, names, renames,
-                                                 fail_void=args.fail_void)
+                                                 fail_void=args.fail_void, fail_knr=True)
     # lint_build exits 1 on any failed compiler job; failures BASE already had (report found none new) do not
     # stop the census from being saved for the next landing
     if args.save_census and result == 0 and (code == 0 or head_failures):

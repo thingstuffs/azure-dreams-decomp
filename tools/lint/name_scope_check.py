@@ -21,19 +21,24 @@ A scope does not resolve when
   evidence     the evidence of a scoped row contains a # (parsers cut a line at the first #);
   renormalise  a location lies in a placed copy: `tools/name_scope.py renormalise` moves it to its home;
   location     function: a location lies inside no home row of its container; data: no real image of its container
-               maps it back to the row's address;
+               maps it back to the row's address, either directly or through a link entry of that image that binds
+               the row's address there (tools/gate/linklist.py binding rules: explicit bindings, a slot bank of the
+               home's layout, the image symbol map), which is how a copy of one object in each monster bank is keyed;
   alignment    function: the home row's load address + (location - home file offset) is not the row's address;
   definition   function: no source of the home row (layout, link-graph units, module members, inline members,
                c_path) defines the new name or the old symbol;
   image        data: two locations in one (container, image delta);
   entry        data: a location that is a function row's location or the first byte of a home code row;
-  duplicate    one location carries two names.
+  duplicate    one location carries two names;
+  links        the link lists do not validate (tools/gate/linklist.py), so no binding could be applied.
 A row with a scope the table has no need for (single-object address) is not an error.
 
-Ratchet: tools/lint/name_scope_baseline.json holds the counts and the (addr, old, new) anchors of the unscoped rows
-that need a scope.  --fail-new exits 1 on an unscoped need row that is not in the baseline (a new row, or a scoped row
-that lost its scope) and on any scope that does not resolve; --write-baseline rewrites the file from the table.
-Retiring a row or scoping it only shrinks the set.  This lint is not part of any gate.
+Ratchet: tools/lint/name_scope_baseline.json holds the counts, the (addr, old, new) anchors of the unscoped rows
+that need a scope, and the (kind, addr, old, new, message) anchors of the known scopes that do not resolve (a
+problem with no row, such as `links`, keeps its `where` in place of the row).  --fail-new exits 1 on an unscoped
+need row that is not in the baseline (a new row, or a scoped row that lost its scope) and on an unresolved scope the
+baseline does not hold; --write-baseline rewrites the file from the table.  Retiring a row, scoping it or fixing a
+scope only shrinks the sets.  This lint is not part of any gate.
 
 Summary fields: rows, addresses, multi_name (addresses, rows), need_scope (rows, addresses) = multi_name + one_row
 (heads_only = start at the address, upper = also contained in a multi-function source), scoped rows, and one count
@@ -135,7 +140,45 @@ def need_rows(table, geometry, sources, report=None):
     return need
 
 
-def check_scopes(table, geometry, sources):
+class Bindings:
+    """The link entries of each image and the address each binds a home address to (tools/gate/linklist.py):
+    a placed copy in a monster bank holds the home's object at its own slot address, not at the home address."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.tables = None
+        self.error = None            # why the link lists could not be read (reported once as a 'links' problem)
+
+    def _load(self):
+        """Read the link lists on first use: a table whose data scopes all map directly never needs them."""
+        if self.tables is not None or self.error is not None:
+            return
+        from gate import linklist
+        self._linklist = linklist
+        try:
+            self.tables = linklist.load(self.root)
+        except ValueError as e:
+            self.error = str(e)
+            return
+        self.by_image = collections.defaultdict(list)
+        for entry in self.tables[2].values():
+            self.by_image[entry['image']].append(entry)
+
+    def bound(self, image, address):
+        """The addresses the entries of an image bind a home address to (the address itself included)."""
+        self._load()
+        out = {address}
+        if self.tables is None:
+            return out
+        for entry in self.by_image.get(image, ()):
+            try:
+                out.add(self._linklist._binding(self.tables, entry, address))
+            except (KeyError, ValueError):
+                continue
+        return out
+
+
+def check_scopes(table, geometry, sources, bindings=None):
     """The scoped rows that do not resolve: [(kind, where, message)]."""
     problems = [('grammar', 'config/names.tsv:%d' % n, msg) for n, msg in table.errors]
     holders = collections.defaultdict(set)
@@ -155,7 +198,10 @@ def check_scopes(table, geometry, sources):
         if is_code(row):
             check_function_row(row, where, geometry, sources, problems)
         else:
-            check_data_row(row, where, geometry, function_locations, problems)
+            check_data_row(row, where, geometry, function_locations, problems, bindings)
+    if bindings is not None and bindings.error:
+        problems.append(('links', 'config/link', 'link lists unreadable, no placement bindings applied: '
+                         + bindings.error))
     return problems
 
 
@@ -179,11 +225,13 @@ def check_function_row(row, where, geometry, sources, problems):
                              % (loc, owned[1], row.new, row.old)))
 
 
-def check_data_row(row, where, geometry, function_locations, problems):
+def check_data_row(row, where, geometry, function_locations, problems, bindings=None):
     deltas = collections.Counter()
     for loc in row.scope:
-        maps = [im for im in geometry.images.with_foff(loc.container, loc.offset)
-                if im.vma + (loc.offset - im.foff) == row.addr]
+        held = geometry.images.with_foff(loc.container, loc.offset)
+        maps = [im for im in held if im.vma + (loc.offset - im.foff) == row.addr]
+        if not maps and bindings is not None:
+            maps = [im for im in held if im.vma + (loc.offset - im.foff) in bindings.bound(im.name, row.addr)]
         if not maps:
             problems.append(('location', where, '%s lies in no real image that maps it to 0x%08X' % (loc, row.addr)))
             continue
@@ -208,21 +256,40 @@ def anchors(rows):
     return sorted(['0x%08X' % r.addr, r.old, r.new] for r in rows)
 
 
-def baseline_document(need, rows):
+def problem_anchors(problems, rows):
+    """Sorted [kind, addr, old, new, message] anchors of unresolved scopes ([kind, where, message] when the problem
+    names no table row), so that a line number moving does not change the anchor."""
+    by_line = {r.line: r for r in rows}
+    out = []
+    for kind, where, message in problems:
+        number = where.rpartition(':')[2] if where.startswith('config/names.tsv:') else ''
+        row = by_line.get(int(number)) if number.isdigit() else None
+        if row is None:
+            out.append([kind, where, message])
+        else:
+            out.append([kind, '0x%08X' % row.addr, row.old, row.new, message])
+    return sorted(out)
+
+
+def baseline_document(need, rows, problems=()):
     unscoped = [r for r in need.values() if not r.scope]
     return collections.OrderedDict([
         ('schema', BASELINE_SCHEMA),
         ('counts', collections.OrderedDict([('need_scope_rows', len(need)), ('unscoped_need_rows', len(unscoped)),
-                                            ('names_rows', len(rows))])),
+                                            ('names_rows', len(rows)), ('unresolved', len(problems))])),
         ('unscoped', anchors(unscoped)),
+        ('unresolved', problem_anchors(problems, rows)),
     ])
 
 
 def baseline_text(document):
     """The baseline file text: the counts, then one anchor per line."""
     head = json.dumps({k: document[k] for k in ('schema', 'counts')}, indent=1)[:-2]
-    lines = ',\n'.join('  ' + json.dumps(a) for a in document['unscoped'])
-    return head + ',\n "unscoped": [\n' + lines + '\n ]\n}\n'
+    parts = []
+    for key in ('unscoped', 'unresolved'):
+        lines = ',\n'.join('  ' + json.dumps(a) for a in document.get(key, ()))
+        parts.append(' "%s": [\n%s\n ]' % (key, lines) if lines else ' "%s": []' % key)
+    return head + ',\n' + ',\n'.join(parts) + '\n}\n'
 
 
 def read_baseline(path):
@@ -250,6 +317,19 @@ def ratchet(need, baseline):
     return new, gone
 
 
+def ratchet_problems(problems, rows, baseline):
+    """(new, gone) anchors of unresolved scopes against the baseline's `unresolved` list, with multiplicity."""
+    have = collections.Counter(tuple(a) for a in baseline.get('unresolved', ()))
+    new = []
+    for anchor in problem_anchors(problems, rows):
+        if have[tuple(anchor)] > 0:
+            have[tuple(anchor)] -= 1
+        else:
+            new.append(anchor)
+    gone = sorted(list(k) for k, n in have.items() for _ in range(n))
+    return new, gone
+
+
 def analyse(root):
     root = Path(root)
     table = N.NameTable.read(root)
@@ -267,7 +347,7 @@ def analyse(root):
     bands = collections.Counter(band_of(r.addr) for r in need.values())
     report['bands'] = dict(sorted(bands.items()))
     report['scoped_rows'] = sum(1 for r in rows if r.scope)
-    problems = check_scopes(table, geometry, sources)
+    problems = check_scopes(table, geometry, sources, Bindings(root))
     report['problems'] = collections.Counter(p[0] for p in problems)
     return report, need, problems, table
 
@@ -294,7 +374,7 @@ def main(argv=None):
             print('UNRESOLVED %s %s: %s' % (kind, where, message))
     failed = False
     if a.write_baseline:
-        baseline_path.write_text(baseline_text(baseline_document(need, table.rows)))
+        baseline_path.write_text(baseline_text(baseline_document(need, table.rows, problems)))
         print('baseline written: %s' % baseline_path)
     if a.fail_new:
         baseline = read_baseline(baseline_path)
@@ -308,7 +388,12 @@ def main(argv=None):
                       % (row.line, row.addr, row.old, row.new))
             if gone:
                 print('ratchet: %d baseline anchors no longer need a scope (shrink the baseline)' % len(gone))
-            failed = bool(new) or bool(problems)
+            new_problems, gone_problems = ratchet_problems(problems, table.rows, baseline)
+            for anchor in new_problems:
+                print('NEW unresolved %s: the baseline does not hold it' % ' '.join(anchor))
+            if gone_problems:
+                print('ratchet: %d baseline unresolved scopes now resolve (shrink the baseline)' % len(gone_problems))
+            failed = bool(new) or bool(new_problems)
     print('name_scope: rows %(rows)d addresses %(addresses)d; multi_name %(multi_name_addresses)d addresses '
           '%(multi_name_rows)d rows; need_scope %(need_scope_rows_upper)d rows on %(need_scope_addresses_upper)d '
           'addresses (heads only: %(need_scope_rows_heads_only)d rows on %(need_scope_addresses_heads_only)d); '

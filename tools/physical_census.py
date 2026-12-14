@@ -8013,6 +8013,12 @@ def dump_fill(streams):
     return '[\n' + ',\n'.join(json.dumps(stream, sort_keys=True) for stream in streams) + '\n]\n'
 
 
+# Rows of the summary table that are not classes: the container size, the compiled-C share of the placed rows and
+# the opaque-read subtotal (bytes of checked reads whose contents stay opaque; a part of the checked classes, the
+# figure the README census row quotes).  A reader adds the classes only.
+TABLE_EXTRA_ROWS = ('file_bytes', 'c_placement_bytes', 'opaque_read_subtotal')
+
+
 def table(report):
     names = sorted(report)
     labels = ['file_bytes', *CLASSES, 'unclassed', 'c_placement_bytes']
@@ -8020,7 +8026,29 @@ def table(report):
     for label in labels:
         values = [report[c].get(label, report[c]['classes'].get(label, 0)) for c in names]
         lines.append(label + '\t' + '\t'.join(map(str, (*values, sum(values)))))
+    values = [sum(report[c].get('opaque_reads', {}).values()) for c in names]
+    lines.append('opaque_read_subtotal\t' + '\t'.join(map(str, (*values, sum(values)))))
     return '\n'.join(lines) + '\n'
+
+
+def read_table(text):
+    """The report shape table() needs, read back from a summary table (classes, file_bytes, c_placement_bytes and
+    the opaque-read subtotal as one opaque read per container), so a reader recomputes totals() and readme_row()
+    from the committed file alone.  A table written before the subtotal row has no opaque reads."""
+    rows = [line.split('\t') for line in text.splitlines() if line]
+    names = rows[0][1:-1]
+    report = {c: {'classes': {}} for c in names}
+    for label, *values in rows[1:]:
+        if len(values) != len(names) + 1 or sum(map(int, values[:-1])) != int(values[-1]):
+            raise ValueError(f'summary row {label} does not add up to its total')
+        for c, value in zip(names, values):
+            if label == 'opaque_read_subtotal':
+                report[c]['opaque_reads'] = {'summary': int(value)}
+            elif label in TABLE_EXTRA_ROWS:
+                report[c][label] = int(value)
+            else:
+                report[c]['classes'][label] = int(value)
+    return report
 
 
 def check_summary(report, summary):
