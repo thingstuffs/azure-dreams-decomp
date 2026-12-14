@@ -106,7 +106,7 @@ within their groups to the result's element where their definition does not
 match it. Effective spell levels are then recomputed by `apply_entity_effects`.
 This is a prioritized merge, not random selection from all parental spells.
 
-Talents use a different rule. Let `M[s] = D_8006D6D8[s]`, the species' native
+Talents use a different rule. Let `M[s] = monster_native_trait_masks[s]`, the species' native
 talent mask, and `F` the actor's +0x54 word:
 
 ```text

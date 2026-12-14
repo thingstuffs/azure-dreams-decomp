@@ -5,6 +5,11 @@ types and ownership with evidence: a byte match establishes output identity,
 not the meaning of a proposed name. Keep changes small enough to review as one
 function, feature or coherent rename/type change.
 
+The [remaining-work measure](README.md#remaining-work) lists what is still
+open: pointer casts, prototypes, record types, unions, data types and
+unclassed disc bytes. [Open work](docs/OPEN_ITEMS.md) explains how to choose a
+task.
+
 ## Inputs and rights
 
 Bring your own NTSC-U disc and follow [BUILD.md](docs/BUILD.md) to provision
@@ -152,8 +157,12 @@ shared concept headers for reused constants and types, and local definitions
 for private implementation details. Keep the reasoning separate from proof
 hashes so a reviewer can assess both.
 
-`STATUS.md`, container `INDEX.md` files and most of `ledger/` are generated or
-machine-maintained. Use their tools rather than hand-editing measurements.
+`STATUS.md` (written by `tools/status.py`), container `INDEX.md` files, most
+of `ledger/`, the landing accounts under `docs/landings/`, and the README's
+disc census row and the census section of
+[physical_coverage.md](docs/evidence/physical_coverage.md) (written by
+`tools/physical_census.py`) are generated or machine-maintained. Use their
+tools rather than hand-editing measurements.
 Do not hand-edit hash-guarded `config/link_graph/` shards. Keep proof attachments
 small; summarize larger results with hashes and reproduction commands rather
 than adding binary output or large dumps.
@@ -188,6 +197,10 @@ python3 tools/source_layout.py --root . check
 python3 tools/docs/check_links.py README.md CONTRIBUTING.md docs/BUILD.md docs/LAYOUT.md docs/README.md docs/guide
 python3 tools/prepublish_scan.py
 ```
+
+The pre-publish scan already lists some oversized ledger and index files and
+two placeholder test addresses on a clean checkout; a change should add no new
+finding.
 
 Review the diff for unrelated generated changes and include the evidence,
 commands and results needed to reproduce your proof. Do not submit ignored

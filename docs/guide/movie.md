@@ -42,7 +42,7 @@ the approaching frame limit starts the volume fade. `decode_next_movie_frame`
 polls for input and changes the active decode buffer; `poll_movie_frame_and_update_dimensions`
 updates frame number, dimensions and rounded strip height from frame metadata.
 
-The relevant views are `MovieState`, `MovieBuffer`, `MovieEntity`, `FrameInfo`
+The relevant views are `MovieState`, `MovieBuffer`, `FrameInfo`
 and display/draw environments, declared through
 [`movie_display_setup_g00426.h`](../../include/ovmovie/movie_display_setup_g00426.h)
 and [`movie_frame_playback_g00427.h`](../../include/ovmovie/movie_frame_playback_g00427.h).

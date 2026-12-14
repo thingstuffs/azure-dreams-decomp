@@ -12,10 +12,10 @@ does not grant rights in Konami's work. See [NOTICE](NOTICE) and
 
 ## Current status
 
-Snapshot at `a2a6b38c13`, from [generated status](STATUS.md), the
-[disc census](docs/evidence/physical_coverage.md), the
-[readability census](tools/readability/score.py) and the
-[declaration and cast counters](tools/lint/debt_check.py):
+Measured at `dce2eb55fd` from [generated status](STATUS.md), the
+[disc census](docs/evidence/physical_coverage.md) and the
+[readability census](tools/readability/score.py). The ownership row is from
+the report recorded at `a2a6b38c13`:
 
 | Measurement | Result |
 | --- | --- |
@@ -23,10 +23,10 @@ Snapshot at `a2a6b38c13`, from [generated status](STATUS.md), the
 | Registered build images | **1,494/1,494** matched in the recorded image proof |
 | Overlay code reconstructed as C | **7,779,672 of 7,781,272** classified code bytes (99.98%) in MAIN, TOWN, DUNGEON and OVMOVIE; the other 1,600 are Sony library code kept as assembler. SLUS: 181,104 of 225,000 code bytes, with 43,872 library bytes and 24 bytes of hand assembler |
 | Compressed menu program | **431** functions built from C and compared with the disc's compressed streams; **2,104** bytes (text 1,964, alignment 128, data 12; no code) are still imported from your disc |
-| Readability levels, by registered bytes | **L3 87.8%, L4 12.5%, L5 12.1%**; **zero pin sites** |
-| Source census | **5,953 C files + 2 local headers**, **8,555 function definitions**; **8,533 (99.7%)** have names other than address placeholders |
+| Readability levels, by registered bytes | **L3 87.8%, L4 12.5%, L5 12.0%**; **zero pin sites** |
+| Source census | **5,951 C files + 2 local headers**, **8,556 function definitions**; **8,534 (99.7%)** have names other than address placeholders |
 | Disc census, 50,952,192 bytes | **7,973,717** with C, **42,696,530** in checked classes, including **84,037** in bounded reads with opaque contents, **84,560** in declared classes, **197,385** unclassed |
-| Ownership report (report only, no gate) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
+| Ownership report (report only, no gate; recorded at `a2a6b38c13`) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
 
 These measurements have different denominators. The overlay C figure covers
 classified or estimated code bytes; the disc census covers all 50,952,192 bytes
@@ -47,19 +47,9 @@ original identifiers. See
 [counting conventions](docs/guide/README.md#counts-and-identities) and
 [readability methodology](docs/READABILITY.md).
 
-Typing and declarations are the open work, counted rather than scored:
-
-| Counter | Now |
-| --- | --- |
-| Pointer casts | **18,455**, plus **5,996** accessor-macro casts (5,045 in headers, 951 file-local) |
-| Generated layout views / union definitions | **4,080** / **1,139** |
-| Parameters declared `void *`, as a byte pointer or as a generated view | **2,805** |
-| Local `extern` declarations / prototype names with several signatures | **5,853** / **443** |
-| `goto` / `volatile` sites | **223** / **49** |
-
-Since October a tree-wide rename gave records, functions and data names that
-say what they hold or do, and the compressed menu program is rebuilt from C and
-compared with the disc (`make decoded-images`, part of `make all` and
+A tree-wide rename has given records, functions and data names that say what
+they hold or do. The compressed menu program is rebuilt from C and compared
+with the disc (`make decoded-images`, part of `make all` and
 `make check`; see [decoded images](docs/DECODED_IMAGES.md)). The disc census
 and the [ownership check](docs/CLOSURE.md) say which bytes the tree owns and
 which it does not yet.
@@ -72,6 +62,28 @@ placements and compiler-generated switch-table contents; readability and
 historical compiler fidelity have additional requirements. See
 [build proof](docs/BUILD.md#what-the-check-proves), [quality levels](docs/PLAN.md)
 and [fidelity limits](docs/FIDELITY.md).
+
+## Remaining work
+
+The registered images already match the disc, so most open work is making
+the C say what the bytes mean. The goal is that every prototype is resolved,
+every type is defined once, any cast left has a reason to exist, and every
+disc byte has a class. The project tracks this with one measure, and each
+landing reports it before and after the change. It counts:
+
+| Item | What is counted |
+| --- | --- |
+| Pointer casts | Pointer casts in the C that are still open. A cast stays open until the value it casts has its proper type. |
+| Prototypes | Function prototypes that are not yet resolved. |
+| Record types | Structure types not yet settled into one definition, such as generated layout views. |
+| Unions | Unions still open under [the union policy](docs/union_policy.md), which keeps a union only with proof that its members describe the same object. |
+| Data types | Global data whose type is not yet settled. |
+| Unclassed disc bytes | Bytes of the disc that the [disc census](docs/evidence/physical_coverage.md) has not yet assigned to C or to a checked or declared class. This is reported beside the others, not added to them. |
+
+The first five are added together into one total. The descriptions above are
+summaries; for the counts, read the newest account in
+[docs/landings/](docs/landings/). Each account lists the counts before and
+after, the changed files and the checks the landing ran.
 
 ## Build
 
@@ -96,6 +108,14 @@ units, supply the assembler from your own [Psy-Q SDK](docs/TOOLCHAIN_PSYQ.md)
 before configuration. Without it the build records `maspsx_only`; a matching
 image alone does not claim genuine assembler comparison. The repository neither
 includes nor downloads the proprietary SDK.
+
+## How changes land
+
+Changes reach `master` as landings. A landing is one commit whose images were
+all checked against the disc. Its message gives the remaining-work counts
+before and after and the checks it ran, and it adds an account file under [docs/landings/](docs/landings/) with the full detail:
+changed files, record and declaration changes, casts, and what stays open.
+The landing also regenerates [STATUS.md](STATUS.md) with `tools/status.py`.
 
 ## Read the code
 

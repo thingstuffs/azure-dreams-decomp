@@ -59,7 +59,7 @@ loads a set of file descriptors and a sprite bundle.
 `initialize_dungeon_floor_state` can pack a floor-specific CD read, submit it
 through `Control_CD` and drain the queue.
 [`load_floor_spawn_tables`](../../src/dungeon/level/generate.c) reads a resource
-into `D_8014A000`, copies two 32-byte table blocks and records a track variant.
+into `dungeon_resource_buffer`, copies two 32-byte table blocks and records a track variant.
 These are distinct resource operations; they are not evidence that every bank
 contains a whole floor.
 

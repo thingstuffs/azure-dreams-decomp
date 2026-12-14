@@ -17,9 +17,9 @@ starting points for connecting town interactions to the data they inspect.
 | `scene/` | Scene/script helpers, including `dialogue/` ([`select_next_dialogue_line`](../../src/town/scene/dialogue/select_next_dialogue_line.c)) and `money/` ([`has_money_at_least`](../../src/town/scene/money/has_money_at_least.c)) |
 | `person/` | Actor lookup and behavior: [`anyone_now_pos_get`](../../src/town/person/anyone_now_pos_get.c) reads an indexed object's position into script variables |
 | `player/` | Input and interaction: [`update_actor_input_and_interaction`](../../src/town/player/input/update_actor_input_and_interaction.c) combines motion/collision work with action dispatch |
-| `shop/` | Shop-entry and display helpers: [`refresh_lshop_entry_list`](../../src/town/shop/refresh_lshop_entry_list.c) releases an entry then compacts the list |
+| `shop/` | Shop-entry and display helpers: [`release_lshop_entry` and `compact_lshop_entry_list`](../../src/town/shop/object/lshop_g00008.c) clear one entry slot, then compact the list |
 | `menu/` | Catalog UI: [`handle_catalog_grid_input`](../../src/town/menu/input/handle_catalog_grid_input.c) handles selection and exit actions |
-| `minigame/` | Separate game controllers; [`initialize_mogura_minigame`](../../src/town/minigame/initialize_mogura_minigame.c) initializes state and linked display objects |
+| `minigame/` | Separate game controllers; [`initialize_mole_minigame`](../../src/town/minigame/initialize_mogura_minigame.c) initializes state and linked display objects |
 | `event/` | Action/object helpers, such as [`resolve_owner_position_and_dispatch`](../../src/town/event/resolve_owner_position_and_dispatch.c) |
 | `system/` | Shared town support; [`create_item_menu_child_object`](../../src/town/system/actor_display_resource.c) allocates a child object and attaches display resources |
 | `devkit/` | Retained diagnostic paths; [`dev_report_kind_mode_sno`](../../src/town/devkit/dev_report_kind_mode_sno.c) prints kind, mode and scene/sequence values |
@@ -34,12 +34,12 @@ guessing a behavior from their address.
 ## State and a reading route
 
 [`Rec_D_80016000`](../../include/shared/town_root.h), reached through the
-`D_80016000` pointer, contains service and state pointers typed as
+`town_scene_root` pointer ([record_ptrs.h](../../include/shared/record_ptrs.h)), contains service and state pointers typed as
 [`TownServiceTable`](../../include/shared/town_services.h) and
 [`TownStateRecord`](../../include/shared/town_state.h). Those headers document
 observed fields; many remain unknown. In
 [`has_money_at_least`](../../src/town/scene/money/has_money_at_least.c), follow
-`root->unk_38->unk_2D5C`; in
+`town_scene_root->town_state->money` (the word at +0x2D5C); in
 [`select_next_dialogue_line`](../../src/town/scene/dialogue/select_next_dialogue_line.c),
 compare the tested flags from [`script_symbols.h`](../../include/script_symbols.h)
 with [`TownEventState`](../../include/shared/town_event_state.h).

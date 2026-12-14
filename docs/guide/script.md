@@ -246,7 +246,7 @@ mnemonic). Operands are listed in script order.
 | `0x25` | `script_poll_service` | call# | Poll service number n every frame (with v0..v3) until it returns nonzero; result in v15. | unused |
 | `0x2F` | `script_call_service_from_table` | call#, data32 | Call entry n of a function table whose pointer is stored at data32; result in v15. | unused |
 | `0x26` | `script_call_indexed_handler` | u8 | Call entry n of a resident handler table, then resume the message window. | unused |
-| `0x27` | `script_poll_group_handler` | u8 group, u8 entry | Poll handler [group][entry] until it returns nonzero. | unused |
+| `0x27` | `script_poll_group_handler` | u8 group, u8 entry | Poll handler `[group][entry]` until it returns nonzero. | unused |
 | `0x4C` | `script_call_native` | func32 | Call the native function at the given address with v0..v3; result in v15. | common |
 
 ### Actors and staging

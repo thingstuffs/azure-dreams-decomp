@@ -1,8 +1,10 @@
 # Reading the source
 
 Choose a game feature, follow its callbacks, and resolve a row ID whenever an
-old address name leads to a missing file. These guides describe the source at
-snapshot `f4f4ed991`; each feature example links to its implementation.
+old address name leads to a missing file. These guides were first written
+against snapshot `f4f4ed991` and their named functions were rechecked against
+commit `dce2eb55fd`; each feature example links to its implementation, and the
+link check below keeps those links pointing at files that exist.
 
 | Guide | Start here for |
 | --- | --- |
@@ -71,8 +73,8 @@ The README's source census uses
 `readability-v2`. It reads every physical `.c`/`.h` file under `src/` once,
 including local headers, static helpers, K&R definitions and both sides of
 conditional compilation, without expanding includes or multiplying placements.
-At snapshot `a2a6b38c13` it finds 5,955 files (5,953 C files and 2 headers) and
-8,555 function definitions. Of those, 8,533 (99.7%) have names other than
+At commit `dce2eb55fd` it finds 5,953 files (5,951 C files and 2 headers) and
+8,556 function definitions. Of those, 8,534 (99.7%) have names other than
 address placeholders: identifiers matching
 `(?:func_|w_|sub_)[0-9A-Fa-f]{8}(?:_.*)?` in full are excluded. This measures
 spelling, not recovered original names or reviewed gameplay meanings.

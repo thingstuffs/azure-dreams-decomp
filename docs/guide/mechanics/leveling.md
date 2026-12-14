@@ -149,5 +149,5 @@ Mode 3 is changed to mode 2 for Pita Fruit and Meat. The result is clamped to
 max MP with fraction `0xff` when over that maximum. Exactly 256 MP wraps
 before this cap:
 [B003](../../BUGS.md#b003--an-exact-256-mp-food-total-wraps-to-zero).
-The separate low-MP creature food AI path can consume Meat without restoration:
+The separate low-MP creature food decision path can consume Meat without restoration:
 [DB001/DB007](../../BUGS.md#dungeon-audit-db001-db007).

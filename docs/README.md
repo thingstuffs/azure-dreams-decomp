@@ -18,7 +18,11 @@ for measured coverage and remaining limitations. The
 | Improve a function or field name | [Naming evidence](EVIDENCE.md) and [symbol conventions](SYMBOLS.md) |
 | Improve a shared type | [Type consolidation](TYPE_CONSOLIDATION.md) and [struct census](STRUCT_CENSUS.md) |
 | Understand repeated code and disc coverage | [Link lists and byte maps](LINK_LISTS.md) |
-| Build all overlay module windows | [Psy-Q requirement](TOOLCHAIN_PSYQ.md) |
+| Run the genuine assembler comparison | [Psy-Q requirement](TOOLCHAIN_PSYQ.md) |
+| See which disc bytes the tree owns | [Disc census](evidence/physical_coverage.md) and [ownership check](CLOSURE.md) |
+| Understand the compressed menu program | [Decoded images](DECODED_IMAGES.md) |
+| See what each landing changed and what remains | [Landing accounts](landings/) and the [remaining-work measure](../README.md#remaining-work) |
+| Propose or remove a union | [Union policy](union_policy.md) |
 | Review compilation boundaries | [Executable modules](SLUS_MODULES.md), [function partitions](SLUS_PARTITIONS.md), [overlay module placements](LL5_MODULE_PLACEMENTS.md) |
 | Read known game bugs and their community sources | [Known bugs](BUGS.md) (with adrando guide credit) |
 | Choose further work | [Open work](OPEN_ITEMS.md) |
@@ -40,7 +44,12 @@ remain useful for candidate diagnostics. See [BUILD.md](BUILD.md).
 
 The byte maps also describe library code, data, padding and unresolved spans.
 Matching every registered C row does not mean that every byte on the disc is C.
-Use the separate coverage and quality tables in generated status.
+Use the separate coverage and quality tables in generated status, and the
+[disc census](evidence/physical_coverage.md) for every byte of the disc.
+
+Each landing commit adds an account under [landings/](landings/). It gives the
+remaining-work counts before and after, the files changed, and the checks the
+landing ran. The newest account is the latest public record of what is open.
 
 ## Contribute a better name, type or shape
 

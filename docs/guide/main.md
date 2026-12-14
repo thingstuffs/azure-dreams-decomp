@@ -35,10 +35,10 @@ in the save payload.
 ## Data to keep beside the code
 
 [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares
-`MainCardPair`, `CallbackSet` / `CallbackWork`, `MainCardDirectoryEntry` and
-`MainSaveSlot`, plus channel, directory and operation-state globals. Its header
-explicitly describes these as runtime/storage views without an enclosing
-allocation claim. [`main/data.h`](../../include/main/data.h) collects imported
+`CallbackSet` / `CallbackWork` and `MainCardDirectoryEntry`, plus channel,
+directory and operation-state globals. Its header describes these as
+runtime/storage views without an enclosing allocation claim. The save image
+itself is [`CardSaveImage`](../../include/frontend/card/save_image.h). [`main/data.h`](../../include/main/data.h) collects imported
 MAIN data declarations. The shared
 [`PadState`](../../include/shared/pad_state.h) has held and pressed words with
 an unclassified middle word; retain that distinction when following menu input.

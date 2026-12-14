@@ -15,7 +15,7 @@ modifier or egg heat count, for example. It is not a universal item level.
 | Kind | Header name / role | Route to read |
 | --- | --- | --- |
 | 0 | None | Empty entry |
-| 1, 2, 3 | Herb, fruit, seed | Per-subtype callback from `D_800DD6B8[kind-1][id-1]` |
+| 1, 2, 3 | Herb, fruit, seed | Per-subtype callback from `dungeon_category_action_handlers[kind-1][id-1]` |
 | 4 | Ball | [`use_magic_ball`](../../../src/dungeon/item/use_magic_ball.c) |
 | 5, 6, 7 | Scroll, crystal, bell | Per-subtype callback; shared food/target fallback can apply |
 | 8, 9, 10 | Glasses, loupe, sand | Per-subtype callback; reveal/identify/charge handlers below |

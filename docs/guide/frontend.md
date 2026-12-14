@@ -36,11 +36,12 @@ callback slot and registers `build_settings_sprite_tiles` for drawing.
 has a state switch: it changes selection/slider values, updates sound-volume
 scales, commits display settings and advances the fade/exit sequence.
 
-The input function's local `Menu` and `Gfx` types are useful views of settings
-state; [`GameWork`](../../include/shared/game_work.h) provides button words.
-For card storage use the views in
-[`main_server_ship.h`](../../include/modules/main_server_ship.h), not the
-settings `Menu` layout. Object headers and payloads are explained by
+The input function receives the screen's
+[`SettingsScreenBody`](../../include/frontend/settings.h);
+[`GameWork`](../../include/shared/game_work.h) provides button words.
+For card storage use [`CardSaveImage`](../../include/frontend/card/save_image.h)
+and the views in [`main_server_ship.h`](../../include/modules/main_server_ship.h),
+not the settings record. Object headers and payloads are explained by
 [`allocate_list_node`](../../src/engine/node/allocate_list_node.c) and
 [`ObjectNodeHeader`](../../include/shared/object_node.h).
 

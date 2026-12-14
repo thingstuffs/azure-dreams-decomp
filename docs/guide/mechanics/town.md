@@ -30,7 +30,7 @@ and category-callback price catalog requires reading those data bindings too.
 
 Verified by reading
 [`has_money_at_least`](../../../src/town/scene/money/has_money_at_least.c),
-[`has_enough_money_for_stored_price`](../../../src/town/scene/money/has_enough_money_for_stored_price.c)
+[`has_money_for_progress_step`](../../../src/town/scene/has_money_for_progress_step.c)
 and [`subtract_money`](../../../src/town/scene/money/subtract_money.c).
 Ordinary wallet checks compare the town state's +0x2d5c word against an
 unsigned amount; the subtraction helper directly subtracts its argument and

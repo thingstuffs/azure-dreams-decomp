@@ -16,7 +16,7 @@ between `src/slus/` and feature folders under `src/engine/`; the
 | `src/slus/code2.c` | [`set_scene_phase_callback` and `reset_scene_frame_callback_list`](../../src/slus/code2.c) maintain scene callbacks |
 | CD command cohort | [`Control_CD`](../../src/slus/w_8003E4FC.c) queues commands; [`service_cd_command_queue`](../../src/slus/w_8003E758.c) advances their state |
 | CD-owned storage | [`cd_command_state_owned.c`](../../src/slus/cd_command_state_owned.c) defines queue state and includes cohort members |
-| Sound-owned storage / transfers | [`clear_spu_reverb_work_area`](../../src/slus/sound_streaming_transfer.c) transfers zeroed chunks to SPU memory and waits for completion events |
+| Sound-owned storage / transfers | [`SpuClearReverbWorkArea`](../../src/slus/sound_streaming_transfer.c) transfers zeroed chunks to SPU memory and waits for completion events |
 | `src/engine/scene/`, `src/engine/audio/` | Named resident routines such as [`initialize_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c) and [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) |
 
 These are reading entry points, not a claim that every C file is an original
