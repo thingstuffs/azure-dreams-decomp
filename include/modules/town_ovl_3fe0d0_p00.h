@@ -14,12 +14,6 @@ typedef struct {
     s32 unused;
 } CallbackEntry;
 typedef struct {
-    u8 pad0[8];
-    s32 callbackIndex;
-    u8 padC[0x34];
-    CallbackEntry *callbacks;
-} Runtime;
-typedef struct {
     void *_0;
     s32 _4;
     s32 _8;

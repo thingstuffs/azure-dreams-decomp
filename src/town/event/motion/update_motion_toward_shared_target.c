@@ -3,7 +3,6 @@
 #include "shared/entity_objects.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009B828_arg0.h"
 #include "town/player/position.h"
 #include "town/scene/motion.h"
 #include "town.h"

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/game_state.h"
-#include "records/Rec_func_80021E88_arg1.h"
 #include "town/menu.h"
 #include "town/minigame/object.h"
 #include "town/minigame/effect.h"

@@ -199,7 +199,6 @@ typedef struct {
 /* Street-event opcode 0x4C callbacks. */
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-#include "records/Rec_D_800FE490.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 void func_800C8D34(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);

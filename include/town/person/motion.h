@@ -8,9 +8,6 @@ struct TownObjectRecord;
 
 #include "common.h"
 #include "shared/town_object.h"
-#include "records/Rec_func_800AAE98_arg0.h"
-#include "records/Rec_func_800AB014_arg0.h"
-#include "records/Rec_func_800C9B44_arg0.h"
 #include "shared/dungeon_delay_views.h"
 #include "shared/entity.h"
 

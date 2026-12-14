@@ -64,11 +64,11 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     case 1:
     {
         TownBuildingSlotRectangle *entries;
-        u8 *slots_page;
+        GameState *slots_page;
         s32 excluded_id = 0;
         slot = 0;
-        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
-        slots_page = (u8 *)0x80010000;
+        /* BYTES: index from the save page before adding the building slot offset. */
+        slots_page = GAME_STATE;
         entries = &town_building_slot_rectangles[0];
         record_id = key & 0xFF;
         match_records = town_building_records;

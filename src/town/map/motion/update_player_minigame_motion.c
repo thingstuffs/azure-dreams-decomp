@@ -17,11 +17,7 @@
 #include "town/player/position.h"
 #include "town/scene/resource.h"
 
-typedef struct {
-    s32 w[5];
-} Blk20;
-
-typedef struct InputRecord InputRecord;
+#include "slus/map_state.h"
 #include "engine/texture.h"
 #include "town/player.h"
 #include "town/map/object.h"
@@ -30,15 +26,13 @@ struct IntVector3;                       /* extern */
 #include "town/scene/secondary_object_list_g00528.h"
 extern Rec_D_80100D98 town_position_reference_state;
 extern u8 dir_sprite_flag[];
-extern M2C_UNK race_track_exit_map_change;
-#include "records/Rec_D_800FE490.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition ground_probe;
-    Blk20 event_params;
+    struct InputRecord event_params;
     s32 prev_stage;
     s16 course_type;
     s32 wait_stage;
@@ -257,7 +251,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         break;
     case 4:
-        event_params = *(Blk20 *) &race_track_exit_map_change;
+        event_params = race_track_exit_map_change;
         reserve_tw_mon_load(2);
         change_map(&event_params);
         actor->state = (s16) ((u16) actor->state + 1);

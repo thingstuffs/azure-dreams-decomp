@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/town/minigame/object/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/scene/collision.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -36,7 +37,8 @@ typedef struct MoleGameController {
  * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
  * the two routines use are named; the node is a scene list node (init_scene_node_mode_1). */
 typedef struct MoleActorBody {
-    u8 pad0[0x48];
+    SceneCollider scene;
+    u8 pad_18[0x30];
     void *surfaced_data; /* D_800200FC, stored when the mole reaches the surface and becomes hittable */
     u8 pad4C[0x68 - 0x4C];
     s16 phase; /* the switch in update_actor_movement_animation_collision: 0 starts the rise, 8 retires the node */
@@ -53,7 +55,8 @@ typedef struct MoleActorBody {
 
 /* Body for the minigame target routine's phase, countdown, and setup value. */
 typedef struct ObjectStatePositionObject {
-    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x00 */ SceneCollider scene;
+    /* 0x18 */ u8 pad_18[0x30];
     /* 0x48 */ s32 setup_value;
     /* 0x4C */ u8 pad_4C[0x1C];
     /* 0x68 */ s16 phase;
@@ -69,7 +72,8 @@ typedef struct MinigameTransitionObject {
     /* 0x00 */ s16 state;
     /* 0x02 */ u8 pad_02[2];
     /* 0x04 */ struct TownEffect *owner; /* the display root */
-    /* 0x08 */ u8 mode_record[0x48]; /* scene node record of init_scene_node_mode_3 */
+    /* 0x08 */ SceneCollider scene;
+    /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ void *callback_data;
     /* 0x54 */ s16 index; /* selects the digit's mesh and screen column */
 } MinigameTransitionObject;

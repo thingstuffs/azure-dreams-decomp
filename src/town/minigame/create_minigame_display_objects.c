@@ -100,7 +100,7 @@ void create_minigame_display_objects(void)
         prim->y.v = 0x02C00000;
         prim->z.v = 0;
         gauge->mode_data = callback;
-        init_scene_node_mode_3(gauge->mode_record, node->position, slot_machine_lit_mesh_bounds);
+        init_scene_node_mode_3(&gauge->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
     child_index = 4;

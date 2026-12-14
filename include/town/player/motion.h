@@ -6,7 +6,6 @@ struct TownObjectRecord;
 
 #include "common.h"
 #include "shared/town_object.h"
-#include "records/Rec_func_80097D54_arg0.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
 #include "town/player/record.h"

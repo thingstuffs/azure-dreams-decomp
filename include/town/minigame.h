@@ -9,7 +9,6 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/scene.h"
-#include "records/Rec_func_80021E88_arg1.h"
 #include "town/minigame/pickup_data.h"
 #include "town/minigame/effect.h"
 #include "town/minigame/state.h"
@@ -62,7 +61,8 @@ typedef struct MinigameGaugeBody {
     /* 0x00 */ State8081FF68 *machine;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
-    /* 0x08 */ u8 mode_record[0x48];
+    /* 0x08 */ SceneCollider scene;
+    /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ u8 *mode_data;
 } MinigameGaugeBody;
 

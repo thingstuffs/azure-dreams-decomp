@@ -12,6 +12,8 @@
 
 struct SpriteFrameState;
 struct TownPlayerRecord;
+struct InputRecord;
+extern struct InputRecord race_track_exit_map_change;
 struct ShortLivedParticleBody;
 struct TownBurstParticleBody;
 

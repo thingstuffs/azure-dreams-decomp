@@ -24,14 +24,6 @@ struct SpriteFrameState;
 #include "town/menu.h"
 #include "shared/vector.h"
 
-typedef struct func_8009F880_S_8009CFE0_0 {
-    u8 pad_00[0x84];
-    u16 start_x;
-    u16 start_y;
-    u8 pad_88[0x10];
-    TownSpawnEntry *spawn_entry;
-} func_8009F880_S_8009CFE0_0;
-
 #include "town/scene/resource.h"
 #include "shared/town_pointees.h"
 #include "shared/town_services.h"

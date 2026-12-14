@@ -19,7 +19,7 @@ s8 *slots_out;
     u32 first_id;
     u32 second_id;
     u8 single_id;
-    u8 *slot_pair;
+    TownBuildingSlotCursor *slot_pair;
     TownBuildingSlotRectangle *entry;
     TownBuildingRecord *match_record;
     TownBuildingRecord *match_records;
@@ -75,20 +75,20 @@ s8 *slots_out;
     case 1:
     {
         TownBuildingSlotRectangle *entries;
-        u8 *slots_page;
+        GameState *slots_page;
         s32 excluded_id = 0;
         slot = 0;
-        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
-        slots_page = (u8 *)0x80010000;
+        /* BYTES: index from the save page before adding the building slot offset. */
+        slots_page = GAME_STATE;
         entries = &town_building_slot_rectangles[0];
         record_id = record_key & 0xFF;
         match_records = town_building_records;
         match_record = match_records + record_id;
         do {
             slot_index = slot & 0xFF;
-            slot_pair = (u8 *)(slot_index * 2 + (unsigned long)slots_page);
-            first_id = slot_pair[0x33A4];
-            if (first_id == record_id || (second_id = slot_pair[0x33A5], second_id == record_id)) {
+            slot_pair = (TownBuildingSlotCursor *)(slot_index * 2 + (unsigned long)slots_page);
+            first_id = slot_pair->building_id;
+            if (first_id == record_id || (second_id = slot_pair->palette, second_id == record_id)) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;

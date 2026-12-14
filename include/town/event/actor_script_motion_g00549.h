@@ -1,4 +1,3 @@
-#include "records/Rec_func_8009B828_arg0.h"
 #include "shared/town_object.h"
 
 #ifndef TOWN_EVENT_ACTOR_SCRIPT_MOTION_G00549_H

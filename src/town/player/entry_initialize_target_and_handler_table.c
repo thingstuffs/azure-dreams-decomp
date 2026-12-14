@@ -2,7 +2,6 @@
 #include "town/player/position_handlers.h"
 #include "common.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_80097D54_arg0.h"
 #include "engine/script.h"
 #include "shared/town_object.h"
 #include "town.h"

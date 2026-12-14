@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "records/Rec_func_80097D54_arg0.h"
 #include "town/person/position.h"
 #include "town/player/motion.h"
 #include "shared/sprite_frame_state.h"

@@ -7,14 +7,6 @@
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 
-typedef struct {
-    u8 pad0[0xBC];
-    u16 field_BC;
-    u16 field_BE;
-    u8 pad_C0[8];
-    s16 field_C8;
-} GlobalState;
-
 #include "town/menu/view_state.h"
 #include "sdk/libgte.h"
 

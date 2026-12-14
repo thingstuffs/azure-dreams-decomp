@@ -31,7 +31,6 @@ struct Dst;
 struct Elem;
 
 /* extern */
-struct Rec_func_8008F074_arg0;
 
 /* extern */
 

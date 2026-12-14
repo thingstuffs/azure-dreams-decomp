@@ -111,7 +111,7 @@ s32 initialize_casino_minigame(void)
             position->y.v = 0x03600000;
             position->z.v = 0;
             digit->callback_data = callback_data;
-            init_scene_node_mode_3(digit->mode_record, position, casino_digit_bounds);
+            init_scene_node_mode_3(&digit->scene, position, casino_digit_bounds);
         }
         index--;
     } while (index >= 0);

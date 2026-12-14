@@ -10,10 +10,15 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-typedef struct TownPropPosition { s32 unk_00, unk_04, z; } TownPropPosition;
+
+/* Every interactive prop registers its body in the scene collider ring.
+ * Each update below owns the data following its interaction script. */
 /* The Yorozu item constructor stores its pair of alternating mesh indices at +0xA0. */
 typedef struct YorozuMeshProp {
-    u8 pad_00[0x68];
+    SceneCollider scene;
+    u8 pad_18[0x30];
+    const u8 *interaction_script;
+    u8 pad_4C[0x1C];
     u16 phase;
     u8 pad_6A[0x36];
     const s32 *mesh_indices;
@@ -23,7 +28,10 @@ struct SpriteSourceEntry;
 
 /* Five map rows toggle between two sprite sources. */
 typedef struct YorozuToggleProp {
-    u8 pad_00[0x68];
+    SceneCollider scene;
+    u8 pad_18[0x30];
+    const u8 *interaction_script;
+    u8 pad_4C[0x1C];
     u16 phase;
     u8 pad_6A[0x36];
     struct SpriteSourceEntry *sources[2];
@@ -33,7 +41,10 @@ struct EventToriInBody;
 struct EventToriChildBody;
 /* The Yorozu pose prop saves its initial height before the installed animation advances. */
 typedef struct YorozuPoseProp {
-    u8 pad_00[0x68];
+    SceneCollider scene;
+    u8 pad_18[0x30];
+    const u8 *interaction_script;
+    u8 pad_4C[0x1C];
     s16 state;
     u8 pad_6A[2];
     s16 pose_ticks;

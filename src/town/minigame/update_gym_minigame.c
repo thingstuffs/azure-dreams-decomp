@@ -204,7 +204,7 @@ loop_0:
                     position->x.v = 0x03800000;
                     position->y.v = 0x03C00000;
                     position->z.v = 0;
-                    score->child = state_obj;
+                    score->controller = state_obj;
                     score->state = 0x20;
                     score->timer = 4;
                 }
@@ -279,7 +279,7 @@ loop_0:
                     score->timer;
                 position->velocity_z.v = 0xFFF40000;
                 position->velocity_y.v = 0x180000 / score->timer;
-                score->child = state_obj;
+                score->controller = state_obj;
             }
         }
         if (state_obj->flags & 1) {
@@ -329,7 +329,7 @@ loop_0:
                     score->timer;
                 position->velocity_z.v = 0xFFF40000;
                 position->velocity_y.v = 0x180000 / score->timer;
-                score->child = state_obj;
+                score->controller = state_obj;
                 score->state = 0x40;
             }
 

@@ -95,8 +95,7 @@ void init_runtime_pointers_from_shared_buffer(void);
 s32 check_object_callback_returns_two(void);
 
 struct SceneCollider;
-struct TownSceneListNode;
-s32 append_scene_list_node(struct TownSceneListNode *node);
+s32 append_scene_list_node(struct SceneCollider *node);
 
 extern s32 D_80018BEC;
 extern s32 D_80018FEC;

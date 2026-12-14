@@ -4,7 +4,6 @@
 #include "m2c_compat.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009B828_arg0.h"
 #include "town/event/motion.h"
 #include "town/scene/motion.h"
 #include "town/menu/indexed_effect_vectors_g00583.h"

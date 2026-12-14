@@ -6,7 +6,6 @@ struct EntityRec;
 
 #include "common.h"
 #include "town/system/object_hooks.h"
-#include "records/Rec_func_800C9B44_arg0.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
@@ -90,8 +89,6 @@ void begin_mother_event_pause(TownObjectRecord *object, ObjectPosition *unused, 
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-#include "records/Rec_func_800AAE98_arg0.h"
-#include "records/Rec_func_800AB030_arg0.h"
 s32 advance_person_sine_offset(TownObjectRecord *record);
 void allocate_variant_object(s32 variant, s32 x, s32 y);
 s32 check_heading_past_half_sector(s32 angle, s16 divisions);

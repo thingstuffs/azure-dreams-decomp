@@ -9,7 +9,7 @@
 #include "town/map/object.h"
 
 /* Creates an object at the given position and initializes its graphics. */
-struct ObjectNodeHeader *create_town_prop_graphic_object(TownPropPosition *position, void (*update)(), struct SpriteSourceEntry *frames) {
+struct ObjectNodeHeader *create_town_prop_graphic_object(const s32 *position, void (*update)(), struct SpriteSourceEntry *frames) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
     ObjectPosition *object_pos;
@@ -20,9 +20,9 @@ struct ObjectNodeHeader *create_town_prop_graphic_object(TownPropPosition *posit
         render_data = object->sprite;
         object_pos = object->position;
         object->update_callback = update;
-        object_pos->x.v = (s32) position->unk_00;
-        object_pos->y.v = (s32) position->unk_04;
-        object_pos->z.v = (s32) position->z;
+        object_pos->x.v = position[0];
+        object_pos->y.v = position[1];
+        object_pos->z.v = position[2];
         render_data->color.word = 0x808080;
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;

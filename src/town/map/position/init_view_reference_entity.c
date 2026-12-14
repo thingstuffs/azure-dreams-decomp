@@ -14,12 +14,10 @@
 #include "town/player.h"
 
 struct S_8003FE78;
-struct Rec_D_800FE490; 
 
 #include "slus/map_state.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "town/data.h"
-#include "records/Rec_D_800FE490.h"
 #include "shared/dungeon_projectile_views.h"
 #include "town/scene.h"
 #include "engine/scene.h"

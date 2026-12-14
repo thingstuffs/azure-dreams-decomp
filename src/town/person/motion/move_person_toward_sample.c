@@ -1,6 +1,5 @@
 #include "common.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800AAE98_arg0.h"
 #include "town/person/person_record_history_g00592.h"
 #include "town/person/lookup_motion.h"
 #include "town/person.h"

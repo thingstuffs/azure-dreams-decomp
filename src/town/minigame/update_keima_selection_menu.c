@@ -195,7 +195,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             first_factor = prices[selected_pair->first];
             quantity = entity->quantity;
             scaled_quantity = quantity * (s16)first_factor;
-            second_factor = prices[(s16)selected_pair->second];
+            second_factor = prices[selected_pair->second];
             total_factor = scaled_quantity * second_factor;
             keima_payout_remaining = total_factor * 100;
             keima_selection_mask = option_ids.value[entity->selection];

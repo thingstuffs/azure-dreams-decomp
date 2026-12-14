@@ -2,6 +2,7 @@
 #define TOWN_SCENE_STATE_DATA_H
 
 #include "common.h"
+#include "town/map/variant_data.h"
 
 /* Bank 4CF800 selects the argument to scene service 0x230 with this halfword. */
 extern s16 scene_selection_index;
@@ -43,21 +44,18 @@ extern s32 scene_state_dispatch_context;
 typedef struct TownEntryStatus {
     u8 pad_00;
     u8 countdown;
-    u8 pad_02[2];
+    u8 counter; /* Library action sets two and clears its script flag at zero. */
+    u8 pad_03;
     u8 state;
     u8 pad_05[3];
 } TownEntryStatus;
 
 void decrement_entry_counter_if_flag(void);
 
-typedef struct TownSceneCopiedState {
-    u8 pad0[0x20];
-    s32 unk20;
-    u16 unk24;
-    u16 unk26;
-} TownSceneCopiedState;
+/* Both scene choice callbacks return the start of a terminated spawn list. */
+typedef TownSpawnEntry TownSceneCopiedState;
 
-TownSceneCopiedState *copy_indexed_entry_to_state(s32 entry_index);
+TownSpawnEntry *copy_indexed_entry_to_state(s32 entry_index);
 
 struct TownObjectSet;
 extern struct TownObjectSet *scene_saved_choice_row;

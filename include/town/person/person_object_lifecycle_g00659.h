@@ -36,7 +36,6 @@ typedef struct {
 typedef void (*FuncPtr)(void *, void *, void *);
 
 /* extern */
-struct Rec_func_8008F074_arg0;
 
 void unlink_node_if_registered(void *block_data);
 #include "town/menu.h"

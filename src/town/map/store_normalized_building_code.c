@@ -1,14 +1,7 @@
 #include "common.h"
 #include "town/map.h"
+#include "town/map/variant_data.h"
 #include "shared/game_state.h"
-
-
-
-typedef struct S_800B8B00_0 {
-    u8 pad_00[0x33A4];
-    u8 unk_33A4;
-    u8 unk_33A5;
-} S_800B8B00_0;
 
 /* Stores a normalized code in its designated slot, avoiding duplicate code 9 entries. */
 void store_normalized_building_code(s32 code) {
@@ -17,8 +10,8 @@ void store_normalized_building_code(s32 code) {
     s16 code_index;
     s32 scan_count;
     s32 duplicate_code;
-    S_800B8B00_0 *scan_slot;
-    u8 *scan_base;
+    TownBuildingSlotCursor *scan_slot;
+    GameState *scan_base;
 
     stored_code = code;
     slot_ids = building_pair_indices;
@@ -33,13 +26,13 @@ void store_normalized_building_code(s32 code) {
     case 0x2A:
         stored_code = 9;
         scan_count = 0;
-        /* BYTES: keep the literal page address; naming the slots through GAME_STATE changes the compiled code here (the unit differs). */
-        scan_base = (u8 *)0x80010000;
+        /* BYTES: index from the save page before adding the building slot offset. */
+        scan_base = GAME_STATE;
         duplicate_code = 9;
         do {
-            scan_slot = (u8 *)((u32)(slot_ids.value[scan_count] * 2) + (unsigned long)scan_base);
-            if (scan_slot->unk_33A4 == duplicate_code) return;
-            if (scan_slot->unk_33A5 == duplicate_code) return;
+            scan_slot = (TownBuildingSlotCursor *)((u32)(slot_ids.value[scan_count] * 2) + (unsigned long)scan_base);
+            if (scan_slot->building_id == duplicate_code) return;
+            if (scan_slot->palette == duplicate_code) return;
             scan_count += 1;
         } while (scan_count < 5);
         scan_count = 0;

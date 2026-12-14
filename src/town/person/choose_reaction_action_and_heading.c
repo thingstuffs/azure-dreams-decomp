@@ -1,6 +1,5 @@
 #include "common.h"
 #include "shared/entity.h"
-#include "records/Rec_func_800C9B44_arg0.h"
 #include "engine/window.h"
 #include "town/person.h"
 

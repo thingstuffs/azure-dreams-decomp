@@ -13,11 +13,11 @@
 /* Update object motion, scoring, and timed state transitions. */
 void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 {
-    GymState *child;
+    GymState *controller;
     s16 ticks_left;
     u16 state;
 
-    child = obj->child;
+    controller = obj->controller;
     motion->x.v += motion->velocity_x.v;
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += motion->velocity_y.v;
@@ -39,10 +39,10 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
         y = motion->z.v;
         if (y > (s32)0xFFF00000) {
-            if (!(child->flags & 1)) {
+            if (!(controller->flags & 1)) {
                 SD_Call(0x506);
             }
-            child->flags |= 1;
+            controller->flags |= 1;
             obj->state = 0xFF;
             return;
         }
@@ -50,7 +50,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
 
-        if (obj->state == 0 && (child->flags & 1)) {
+        if (obj->state == 0 && (controller->flags & 1)) {
             break;
         }
         if (gym_lane_delay != 0) {
@@ -61,12 +61,12 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         }
 
         SD_Call(0x512);
-        signed_score = child->score;
-        score = child->score;
+        signed_score = controller->score;
+        score = controller->score;
         if (signed_score < 9999) {
             if (obj->state == 0) {
                 score++;
-                child->score = score;
+                controller->score = score;
                 if ((GAME_STATE->gym_high_score << 16) < (score << 16)) {
                     GAME_STATE->gym_high_score = score;
                 }
@@ -135,7 +135,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
 
-        if (GAME_STATE->gym_high_score == child->score) {
+        if (GAME_STATE->gym_high_score == controller->score) {
             sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
             SD_Call(0x300);
             state = obj->state + 1;
@@ -153,7 +153,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
     case 0x42:
     {
-        child->flags |= 2;
+        controller->flags |= 2;
         {
             s32 x = motion->x.v;
             s32 z = motion->y.v;

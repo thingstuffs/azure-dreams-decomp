@@ -21,7 +21,7 @@ void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the de
 
 
 /* Copies an item into a slot and creates a saved actor record for type 0x13 entries. */
-static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
+static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry) {
     TownSlotSnapshot *copy_src;
     s32 record_index;
     GameState *state;
@@ -30,10 +30,10 @@ static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *sour
     TownSlotModeDetails *detail_src;
 
     entry = find_unused_default_pool_slot();
-    entry->subtype = source_entry->unk_00;
-    entry->kind = source_entry->unk_01;
-    entry->amount = source_entry->unk_02;
-    entry->flags = source_entry->unk_03;
+    entry->subtype = source_entry->subtype;
+    entry->kind = source_entry->kind;
+    entry->amount = source_entry->amount;
+    entry->flags = source_entry->flags;
     if (entry->kind == 0x13) {
         memset(&town_actor_scratch, 0, 0x54);
         init_monster_from_stats(&town_actor_scratch, entry->subtype);
@@ -59,21 +59,19 @@ static void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *sour
 
 /* Creates an item from four parameter bytes in a free slot, returning NULL when no slot is available. */
 void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3) {
-    s8 item_bytes[4];
+    DungeonItemEntry item;
     s32 slot;
     void *result;
-    s8 *item_bytes_ptr;
 
     slot = get_item_chk();
-    item_bytes_ptr = item_bytes;
     if (slot == -1) {
         result = 0;
     } else {
-        item_bytes[0] = item_byte_0;
-        item_bytes[1] = item_byte_1;
-        item_bytes[2] = item_byte_2;
-        item_bytes[3] = item_byte_3;
-        result = copy_item_entry_to_slot(slot, item_bytes_ptr);
+        item.subtype = item_byte_0;
+        item.kind = item_byte_1;
+        item.amount = item_byte_2;
+        item.flags = item_byte_3;
+        result = copy_item_entry_to_slot(slot, &item);
     }
     return result;
 }

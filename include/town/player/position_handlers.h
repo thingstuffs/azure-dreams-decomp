@@ -5,7 +5,6 @@ struct SpriteFrameState;
 
 /* Position handlers and coordinate queries; private body access views stay opaque. */
 struct ObjectPosition;
-struct Rec_func_80097D54_arg0;
 struct SpriteFrameState;
 struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;

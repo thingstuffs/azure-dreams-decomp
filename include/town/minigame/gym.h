@@ -1,6 +1,7 @@
 #ifndef TOWN_MINIGAME_GYM_H
 #define TOWN_MINIGAME_GYM_H
 #include "common.h"
+#include "town/scene/collision.h"
 #include "shared/entity.h"
 
 extern s16 gym_lane;
@@ -23,13 +24,13 @@ typedef struct GymState {
  * phase callback, which reads the controller's state through the first word. */
 typedef struct GymPhaseSpriteBody {
     GymState *controller;
-    u8 scene_node; /* address passed to init_scene_node_mode_3 */
-    u8 pad_05[0x47];
+    SceneCollider scene_node;
+    u8 pad_1C[0x30];
     s32 *shared_data;
 } GymPhaseSpriteBody;
 
 typedef struct GymScoreObject {
-    GymState *child;
+    GymState *controller;
     u8 pad_04[0x4C];
     s16 state;
     s16 timer;

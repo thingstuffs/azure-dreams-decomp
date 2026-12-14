@@ -25,7 +25,6 @@ struct ShopWindow;
 s32 load_menu_display_resource(struct ShopWindow *, s32);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct func_8009F880_S_8009CFE0_0;
 struct ObjectPosition;
 s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 

@@ -7,7 +7,7 @@
 /* Selects a value with a fallback and stores its converted result in the town entry. */
 s32 pick_enabled_entry_choice(TownObjectSet *set, s32 entry_index) {
     s32 selected_value;
-    SceneChoiceValue *entry_value;
+    TownSpawnEntry *entry_value;
 
     scene_update_state = 2;
     if (count_enabled_town_entries() == 0) {

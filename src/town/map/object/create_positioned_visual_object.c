@@ -8,7 +8,7 @@
 #include "town/map/object.h"
 
 /* Creates an object at the supplied position and initializes its visual properties. */
-struct ObjectNodeHeader *create_positioned_visual_object(TownPropPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index) {
+struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, void (*update)(), s32 angle, s32 mesh_index) {
     ObjectNodeHeader *object;
     SpriteFrameState *visual;
     ObjectPosition *position;
@@ -25,9 +25,9 @@ struct ObjectNodeHeader *create_positioned_visual_object(TownPropPosition *sourc
         visual->color.word = 0x808080;
         visual->source = mesh_index;
         position = object->position;
-        position->x.v = source_pos->unk_00;
-        position->y.v = source_pos->unk_04;
-        position->z.v = source_pos->z;
+        position->x.v = source_pos[0];
+        position->y.v = source_pos[1];
+        position->z.v = source_pos[2];
     }
     return object;
 }

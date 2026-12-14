@@ -7,8 +7,8 @@
 
 /* Ten timed steps for each area. Each panel uses the launch data of its column. */
 typedef struct ScoreColumnMotion {
-    u32 velocity_x;
-    u32 accel_x;
+    s32 velocity_x;
+    s32 accel_x;
     u16 timer;
 } ScoreColumnMotion;
 
@@ -76,8 +76,8 @@ struct SpriteFrameState;
  * The callback subsequently interprets these bytes as its mutable effect body. */
 typedef struct RisingScoreSpawn {
     RisingScorePanel *root;
-    u32 velocity_x;
-    u32 accel_x;
+    s32 velocity_x;
+    s32 accel_x;
     u16 mode;
     u16 timer;
     u16 flags;

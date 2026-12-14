@@ -21,7 +21,7 @@ void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the de
 
 
 /* Copies an entry into a slot, creating an associated record for type 0x13. */
-void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
+void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry) {
     TownSlotSnapshot *copy_src;
     s32 record_index;
     GameState *state;
@@ -30,10 +30,10 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
     void *detail_src;
 
     entry = find_unused_default_pool_slot();
-    entry->subtype = source_entry->unk_00;
-    entry->kind = source_entry->unk_01;
-    entry->amount = source_entry->unk_02;
-    entry->flags = source_entry->unk_03;
+    entry->subtype = source_entry->subtype;
+    entry->kind = source_entry->kind;
+    entry->amount = source_entry->amount;
+    entry->flags = source_entry->flags;
     if (entry->kind == 0x13) {
         memset(&town_actor_scratch, 0, 0x54);
         func_80042640(&town_actor_scratch, entry->subtype);

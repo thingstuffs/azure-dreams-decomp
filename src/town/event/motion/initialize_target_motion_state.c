@@ -1,7 +1,6 @@
 #include "town/scene/collision.h"
 #include "common.h"
 #include "shared/entity.h"
-#include "records/Rec_func_8009B828_arg0.h"
 #include "shared/position_views.h"
 #include "town/event/motion.h"
 

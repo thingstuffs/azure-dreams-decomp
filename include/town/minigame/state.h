@@ -4,6 +4,7 @@ struct SceneTileObject;
 /* Prototypes of the functions defined in src/town/minigame/state/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/scene/collision.h"
 #include "records/Rec_D_80082D58.h"
 #include "shared/sprite_frame_state.h"
 #include "town/minigame/position.h"
@@ -13,7 +14,8 @@ struct LitMeshSprite;
 
 /* The fixed effect creator writes setup_value and installs the interaction callback. */
 typedef struct FixedInteractionEffectBody {
-    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x00 */ SceneCollider scene;
+    /* 0x18 */ u8 pad_18[0x30];
     /* 0x48 */ s32 setup_value;
     /* 0x4C */ u8 pad_4C[0x1C];
     /* 0x68 */ s16 state;
@@ -23,7 +25,8 @@ typedef struct FixedInteractionEffectBody {
 
 /* Casino slot-machine state and its three reel objects. */
 typedef struct State8081FF68 {
-    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x00 */ SceneCollider scene;
+    /* 0x18 */ u8 pad_18[0x30];
     /* 0x48 */ void *parent;
     /* 0x4C */ struct MinigameReelNode *slot[3];
     /* 0x58 */ s32 work;
@@ -95,7 +98,8 @@ void retire_delayed_scene_text_on_completion(struct TownCollectionText *object);
 void update_value_text_entry(TextEntryObject *text_entry);
 
 /* toggle_gym_sprite_by_scene_phase.c */
-void toggle_gym_sprite_by_scene_phase(s16 **value_ptr, struct ObjectPosition *unused, SpriteFrameState *object);
+struct GymPhaseSpriteBody;
+void toggle_gym_sprite_by_scene_phase(struct GymPhaseSpriteBody *body, struct ObjectPosition *unused, SpriteFrameState *object);
 
 /* update_tile_row_position.c */
 void update_tile_row_position(struct SceneTileObject *object);

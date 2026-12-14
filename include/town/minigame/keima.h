@@ -35,7 +35,7 @@ typedef struct {
 
 typedef struct {
     s16 first;
-    u16 second;
+    s16 second;
 } KeimaFactorPair;
 
 typedef struct {

@@ -29,13 +29,14 @@ extern u8 snowball_actor_throw_frames[];
 typedef struct {
     u16 x;
     u16 y;
-} D_80026DE0Entry;
+} SnowballTargetPosition;
 
 typedef struct PtrSet {
     void *ptr[3];
 } PtrSet;
 
 extern PtrSet snowball_target_launch_animations;
-extern D_80026DE0Entry snowball_target_spawn_positions[3][8];
+/* Eight target slots for each round, immediately before the column labels. */
+extern SnowballTargetPosition snowball_target_spawn_positions[8][8];
 
 #endif

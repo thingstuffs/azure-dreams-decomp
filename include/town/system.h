@@ -7,7 +7,6 @@ struct DungeonItemEntry;
 #include "shared/town_object.h"
 
 struct SpriteFrameState;
-#include "records/Rec_func_800AD7F8_arg0.h"
 
 struct KeimaState;
 
