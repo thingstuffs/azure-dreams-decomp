@@ -48,15 +48,6 @@ typedef struct S_func_800B1364_7 {
     u8 pad_0C[0x4];
     s32 unk_10;
 } S_func_800B1364_7;
-
-
-typedef struct S_func_800B1364_11 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-} S_func_800B1364_11;
-
-
-
 #include "engine/graphics.h"
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -117,7 +108,7 @@ void advance_item_interaction_and_save_creature(
     struct EntityLinkNode *finished_creature;
     ActorRecord *finished_actor;
     ActorRecord *saved_creature;
-    S_func_800B1364_11 *input_command;
+    ActionLogEntry *input_command;
     ObjectNodeHeader *item_effect;
     HeldItemAttachment *item_state;
     ActorRecord *creature;
@@ -195,7 +186,7 @@ void advance_item_interaction_and_save_creature(
                 build_floating_number_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
                 return;
             }
-            command = input_command->unk_01 & 0xF8;
+            command = input_command->action & 0xF8;
             active_actor_command_code = command;
             if (command != 0x60) {
                 read_monster_script_entry();

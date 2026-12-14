@@ -37,36 +37,30 @@ typedef struct GrowingTimedSpriteBody {
     s32 velocity_y;
     s32 velocity_z;
 } GrowingTimedSpriteBody;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} B32_818CFB74_ShortVec;
+/* The star takes both horizontal velocities from the same direction entry. */
 typedef struct {
     s16 x;
     u16 y;
 } B32_818CFB74_OffsetPair;
 typedef struct {
     B32_818CFB74_OffsetPair entry[8];
-} B32_818CFB74_PackedOffsets;
-typedef struct {
-    u8 bytes[12];
-} __attribute__((packed)) B32_818CFB74_PackedTemplate;
+} ChasingStarOffsets;
+/* The spell follows the spawned star until the child signals completion. */
 typedef struct {
     SpellEffectHeader spell;
     u8 padC[0x72];
-    u16 variant7E;
+    u16 direction;
     u8 pad80[4];
-    s16 counter84;
-    s16 advance86;
-    s16 sentinel88;
+    s16 cleanup_ticks;
+    s16 child_finished;
+    s16 follow_marker;
     u8 pad8A[0x16];
-    u8 valueA0;
-    u8 valueA1;
+    u8 next_tile_x;
+    u8 next_tile_y;
     u8 padA2[6];
-    ObjectNodeHeader *spawnA8;
-    ObjectPosition *savedPositionAC;
-} B32_818CFB74_State;
+    ObjectNodeHeader *star;
+    ObjectPosition *star_position;
+} ChasingStarSpellBody;
 /* Body of the chasing star follow_entity_effect_and_cleanup spawns: its phase and a counter (the spawn
  * distance, then the updates counted in each phase), the steps left while it flies without a target, the
  * spell variant and direction it was spawned with, its sprite command template, the caster and its target,
@@ -81,10 +75,10 @@ typedef struct ChasingStarMotionBody {
     u8 spell_variant;
     s16 direction;
     u8 pad_18[0x8];
-    B32_818CFB74_PackedTemplate sprite_template;
-    void *caster;
-    void *target;
-    B32_818CFB74_State *spell_state;
+    SpritePartTexture sprite_template;
+    ActorRecord *caster;
+    ActorRecord *target;
+    ChasingStarSpellBody *spell_state;
     s16 target_tile_x;
     s16 target_tile_y;
     s16 caster_tile_x;
@@ -94,10 +88,6 @@ typedef struct ChasingStarMotionBody {
     s32 velocity_y;
     s32 velocity_z;
 } ChasingStarMotionBody;
-typedef struct B32_818CF0E8_S_818CF0E8_7 {
-    u8 pad_00[0x60];
-    struct ActorRecord *target; /* actor handed to the target-record effect trigger */
-} B32_818CF0E8_S_818CF0E8_7;
 typedef struct SlidingGroundSpriteBody {
     u8 pad_00[0x2];
     u16 ticks_left;
@@ -120,11 +110,11 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *p
 void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
-void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, ObjectPosition *position, SpriteFrameState *graphic);
+void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPosition *position, SpriteFrameState *graphic);
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);
 s16 sample_terrain_surface_height(s32, s32, s16);
-extern const B32_818CFB74_PackedOffsets sprite_route_direction_offsets;
+extern const ChasingStarOffsets sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);
 void *func_8003DF74(void *, void *, void *, s32);

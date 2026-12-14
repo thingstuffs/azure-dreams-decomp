@@ -19,13 +19,8 @@ typedef struct {
     s16 z;
 } Vec3s;
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Vec3i;
-
-extern void draw_ball_effect_points(void *, s16, Vec3i *); /* Unprototyped: retail call passes more arguments than the callee reads */
+/* In this image the call at 0x800249A8 enters build_offset_transform. */
+extern void draw_ball_effect_points(void *, s16, VECTOR *);
 extern void compute_direction_angles_between_points(s16 from_x, s16 from_y, s16 from_z, s16 to_x, s16 to_y, s16 to_z, s16 *angles);
 extern s32 create_random_spin_effect(s16, s16, s16, s16);
 
@@ -35,7 +30,7 @@ extern s32 create_random_spin_effect(s16, s16, s16, s16);
 /* Per-frame update for a following color effect: blend its position and shade toward a target node or a palette color, then fade it out over its lifetime. */
 void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *tint) {
     SVECTOR offset;
-    Vec3i delta;
+    VECTOR delta;
     Vec3s color;
     s32 diff;
     s32 iter;
@@ -160,9 +155,9 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 state->angles[2] += (color.z - (s16)state->angles[2]) >> 2;
 
                 draw_ball_effect_points(&state->angles[0], state->speed, &delta);
-                pos->x.v += delta.x;
-                pos->y.v += delta.y;
-                pos->z.v += delta.z;
+                pos->x.v += delta.vx;
+                pos->y.v += delta.vy;
+                pos->z.v += delta.vz;
 
                 state->speed = 0xA0;
                 state->steps--;

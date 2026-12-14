@@ -1,3 +1,4 @@
+#include "engine/camera/position_work.h"
 #include "dungeon/effect/shade/update_oscillating_fading_effect.h"
 #include "dungeon/level.h"
 #include "sdk/libgte.h"
@@ -28,12 +29,13 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     u16 initial_value;
     GameView *global_state;
     ObjectPosition *transform;
-    Row_818F34E4_S_80024CE4_0 *view_state;
+    void *slot_work;
+    CameraPositionWork *view_state;
 
     pulsing_bolt_effect_updated = 1;
     global_state = (&g_game_work.view);
-    /* BYTES: Keep the callback-data base until the shared view slot exposes it. */
-    view_state = (u8 *) global_state + 0xB8;
+    slot_work = &global_state->slot[0].unk_04;
+    view_state = slot_work;
     initialized = effect->initialized;
     initial_value = effect->initialized;
     if (initialized == 0) {

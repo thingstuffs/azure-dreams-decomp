@@ -9,6 +9,8 @@ struct ObjectPosition;
 #include "dungeon/effect/spell_effect.h"
 #include "shared/entity.h"
 #include "shared/vector.h"
+#include "shared/animation_views.h"
+#include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte.h"
 typedef struct {
@@ -22,8 +24,19 @@ extern const OffsetTable impact_direction_steps;
 struct S_80024BF4_1;
 struct S_80024BF4_2;
 struct ImpactParticleWork;
-struct S_80025FB0_0;
-struct S_80025FB0_1;
+
+/* One 22-byte transform in an impact link's animation. Byte 21 controls
+ * whether the copied matrix is scaled to zero. */
+typedef struct ImpactTransformEntry {
+    PackedWords4 words;
+    s16 m22;
+    s8 tx;
+    s8 ty;
+    s8 tz;
+    s8 enabled;
+} ImpactTransformEntry;
+
+
 /* Timers and facing selected by the impact spell while spawning particles. */
 typedef struct ImpactFadeSpell {
     SpellEffectHeader spell;
@@ -44,7 +57,7 @@ struct OwnerFollowingWork;
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
 s32 func_80025CE8(s32, s32, s32, s32);
-void copy_effect_transform(struct S_80025FB0_1 *dst, struct S_80025FB0_0 *src);
+void copy_effect_transform(AnimFrame *dst, ImpactTransformEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s32,s32,s32,s32,s32,s32);
@@ -96,6 +109,7 @@ s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct Spr
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_owner_following_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-extern u8 owner_following_chain_sources[];
+/* One model slot per impact link (include/dungeon/effect/screen/transform_shade_and_queue_model_quads.h). */
+extern LauncherAnimationSlot owner_following_chain_sources[];
 extern u8 particle_fade_image[];
 #endif

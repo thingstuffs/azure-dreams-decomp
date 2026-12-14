@@ -26,18 +26,9 @@ typedef struct RotatingEffectQuadBody {
     struct ObjectPosition *source_position;
     struct SpriteFrameState *source_sprite;
     struct TargetParticleStatusSpellBody *owner;
-    u16 unk_50;
-    s16 unk_52;
-    u16 unk_54;
-    s16 unk_56;
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    u16 unk_60;
-    u16 unk_62;
-    s16 unk_64;
-    s16 unk_66;
+    s16 vertex_x[4];
+    s16 vertex_y[4];
+    s16 vertex_z[4];
 } RotatingEffectQuadBody;
 
 #endif

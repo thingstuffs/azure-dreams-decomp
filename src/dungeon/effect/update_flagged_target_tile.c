@@ -10,20 +10,11 @@
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
 
-typedef struct S_800B2FAC_0 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} S_800B2FAC_0;   /* arg2 in update_flagged_target_tile */
-
-struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
+/* actor_render_callbacks[8] receives the same actor in both body slots. */
 /* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
-void update_flagged_target_tile(void *unused_0, void *unused_1, void *source_arg, ActorRecord *target) {
-    S_800B2FAC_0 *source = source_arg;
+void update_flagged_target_tile(ActorRecord *unused_0, ObjectPosition *unused_1, SpriteFrameState *source, ActorRecord *target) {
     void *target_body;
     s32 update_mask;
     s32 target_flags;
@@ -31,15 +22,15 @@ void update_flagged_target_tile(void *unused_0, void *unused_1, void *source_arg
     u8 tile_y;
 
     target_body = target;
-    if (source->unk_14 & 0xE000) {
-        if (((s32)g_dungeon_status.pending_display_owner) == (target_body - 0x20)) {
+    if (source->flags & 0xE000) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(target_body)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
         distribute_experience_awards(target);
         detach_record_and_update_slot_state(target);
         target_flags = target->flags1C;
-        tile_x = source->unk_24;
-        tile_y = source->unk_25;
+        tile_x = source->tile_x;
+        tile_y = source->tile_y;
         update_mask = 0x3000;
         if (target_flags & 0x2000) {
             update_mask = 0x300;

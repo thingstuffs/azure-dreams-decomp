@@ -224,14 +224,12 @@ void move_fade_and_expand_effect(HomingEffectBody *effect, ObjectPosition *motio
     s32 next_x;
     u16 scale;
     u16 count_or_scale;
-    int zero;
     u8 brightness;
     u8 faded_brightness;
     count_or_scale = image_tint_update_count + 1;
     next_x = motion->x.v + motion->velocity_x.v;
     image_tint_update_count = (u16) count_or_scale;
     motion->x.v = next_x;
-    zero = 0;
     motion->y.v = motion->y.v + motion->velocity_y.v;
     motion->z.v = motion->z.v + motion->velocity_z.v;
     motion->velocity_z.v = motion->velocity_z.v + 0xC000;
@@ -247,9 +245,9 @@ void move_fade_and_expand_effect(HomingEffectBody *effect, ObjectPosition *motio
     sprite->scale_y = count_or_scale;
     frames_left = effect->remaining_ticks - 1;
     effect->remaining_ticks = frames_left;
-    if ((frames_left << 0x10) <= zero) {
+    if ((frames_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags = (u16) ((NODE_HEADER(effect)->flags) | NODE_REMOVE);
-        ((s32 *)(&object_flag_block))[zero] = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
@@ -1071,7 +1069,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             do {
                 NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags
                     | 0x8000);
-                (*&object_flag_block.flags) = (s32) (object_flag_block.flags | 0x8000);
+                object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 return;
             } while (0);
         }
@@ -1120,7 +1118,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
 
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags
             | 0x8000);
-        (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }
     actor_sprite = owner_node->sprite;

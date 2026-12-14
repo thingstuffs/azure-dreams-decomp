@@ -18,7 +18,8 @@ void fade_timed_quad_vertices(struct FadingSequenceChildBody *fade);
 void try_apply_attached_actor_status(struct S_81832FE8_0 *owner);
 
 
-void advance_centered_fading_effect(void *effect, ObjectPosition *position, void *color);
+struct FadingMotionParticleBody;
+void advance_centered_fading_effect(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset);
 void advance_projectile_burst_and_impact(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -41,13 +42,13 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
 void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 struct ConvergingFadeBody;
 void update_converging_fading_particle(struct ConvergingFadeBody *effect, ObjectPosition *position);
-/* Countdown state and the copied starting position for the clipped rotating sprites. */
+/* Countdown state and texture command for the clipped rotating sprites. */
 typedef struct RotatingClippedSpriteBody {
     u8 pad_00[0x18];
     u16 ticks_remaining;
     s16 unk_1A;
     u8 pad_1C[0xC];
-    u8 initial_position[0xC];
+    SpritePartTexture part;
 } RotatingClippedSpriteBody;
 
 typedef struct TwoRowObjectGroupBody {
@@ -63,18 +64,8 @@ typedef struct TwoRowObjectGroupBody {
         struct { u8 pad[0x3]; u8 v; } at03;
     } color;
     u8 pad_14[0xC];
-    struct {
-        u16 unk_20;
-        u16 unk_22;
-        u16 unk_24;
-        u8 pad_26[0x2];
-    } unk_20;
-    struct {
-        u16 unk_00;
-        u16 unk_02;
-        u16 unk_04;
-        u16 unk_06;
-    } points[4];
+    SVECTOR origin;
+    SVECTOR points[4];
 } TwoRowObjectGroupBody;
 void create_two_row_object_group(void *payload, s16 value_scale);
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data);
@@ -335,7 +326,8 @@ void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origi
 void create_terrain_seeking_point_effect(struct ObjectNodeHeader *source, s32 property_34, s32 property_28, s16 property_52, s16 x_offset, s16 y_offset, s16 z_offset);
 struct TexturedSparkSphereBody;
 void draw_textured_sphere_mesh(struct TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *material, u16 depth_bias);
-void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position, SpriteFrameState *material, s16 depth_bias);
+struct RotatingEffectQuadBody;
+void project_textured_quad_or_callback(struct RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *material, s16 depth_bias);
 struct TargetParticleStatusSpellBody;
 void update_animated_effect_sprite(struct TargetParticleStatusSpellBody *effect, ObjectPosition *entity, SpriteFrameState *sprite);
 void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *effect_position);
@@ -401,11 +393,11 @@ typedef struct TimedParticleEmitter {
 
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
 
-void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
+void spawn_periodic_source_effect(TimedParticleEmitter *source, ObjectPosition *origin, s32 renderer_argument);
 
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context);
 
-void spawn_alternating_tick_effects(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
+void spawn_alternating_tick_effects(TimedParticleEmitter *source, ObjectPosition *origin, s32 renderer_argument);
 
 struct ObjectNodeHeader;
 void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_value, s16 effect_size,
@@ -415,7 +407,7 @@ extern s32 D_8004136C;
 extern u8 color_cycling_pulse_sprite_sources[48];
 extern u8 ribbon_particle_update_address[];
 extern u8 actor_effect_impact_sprite_commands[16];
-extern u8 moving_effect_sprite_command[12];
+extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
 extern s32 D_8010AC34;

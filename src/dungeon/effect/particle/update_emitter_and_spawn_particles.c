@@ -39,22 +39,22 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
             if (particle != NULL) {
                 func_7010AE28(particle, emitter, position, init_arg);
                 product = 0x28;
-                particle->unk_3E = product;
-                particle->unk_40 = product;
+                particle->body.remaining_ticks = product;
+                particle->body.initial_ticks = product;
                 product = (func_700750E0() & 0x1F) << 7;
-                particle->angle = product;
+                particle->body.angle = product;
                 product = 0x32;
-                particle->radius = product;
+                particle->body.radius = product;
                 particle_pos = particle->header.position;
-                particle->origin_x = (u16) position->x.w.i;
-                particle->origin_y = (u16) position->y.w.i;
+                particle->body.origin_x = (u16) position->x.w.i;
+                particle->body.origin_y = (u16) position->y.w.i;
                 particle->header.update_callback = &D_8010AA44;
-                product = particle->radius * func_7006DD28(particle->angle);
-                coordinate = particle->origin_x;
+                product = particle->body.radius * func_7006DD28(particle->body.angle);
+                coordinate = particle->body.origin_x;
                 coordinate += product >> 0xC;
                 particle_pos->x.w.i = coordinate;
-                product = particle->radius * func_7006DC5C(particle->angle);
-                coordinate = particle->origin_y;
+                product = particle->body.radius * func_7006DC5C(particle->body.angle);
+                coordinate = particle->body.origin_y;
                 coordinate += product >> 0xC;
                 particle_pos->y.w.i = coordinate;
                 product = func_700750E0() & 0x3F;
@@ -68,8 +68,9 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
         u16 *counter = emitted_effect_counter;
         u16 next_counter;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(emitter)->flags;
+
+        *flag_word |= 0x8000;
         next_counter = *counter - 1;
         particle_object_flags |= 0x8000;
         *counter = next_counter;

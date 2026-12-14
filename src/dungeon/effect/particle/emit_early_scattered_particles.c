@@ -25,8 +25,8 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
             spawn_count++;
             if (particle != 0) {
                 func_7010B30C(particle, self, origin, spawn_param);
-                particle->unk_3E = 10;
-                particle->unk_40 = 10;
+                particle->body.remaining_ticks = 10;
+                particle->body.initial_ticks = 10;
                 particle->header.update_callback = D_8010B008;
                 motion = particle->header.position;
                 {
@@ -49,8 +49,9 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
         u16 *active_count = emitted_effect_counter;
         u16 remaining_count;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        *((u16 *)self - 1) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(self)->flags;
+
+        *flag_word |= 0x8000;
         remaining_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = remaining_count;

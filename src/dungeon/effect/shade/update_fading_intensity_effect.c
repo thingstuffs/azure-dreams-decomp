@@ -2,26 +2,12 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/shade.h"
 
-typedef struct Inner {
-    u8 pad[0xC];
-    u16 counter;
-} Inner;
-
-typedef struct Obj {
-    Inner *inner;
-    u16 timer;
-    u8 pad6[2];
-    s16 value;
-    u8 intensity;
-} Obj;
-
-
 /* Advance the object timer, update intensity and cycling values, and mark completion at 48 ticks. */
-void update_fading_intensity_effect(Obj *obj)
+void update_fading_intensity_effect(MotionCopyQuadBody *obj)
 {
     s16 timer;
 
-    obj->inner->counter++;
+    obj->owner->active_child_count++;
     obj->timer++;
     timer = obj->timer;
 
@@ -32,7 +18,7 @@ void update_fading_intensity_effect(Obj *obj)
     }
 
     if (timer < 0x10) {
-        obj->intensity = *(u8 *)&obj->timer * 8;
+        obj->intensity = (u8)obj->timer * 8;
     } else if (timer < 0x20) {
         obj->intensity = 0x80;
     } else {
@@ -41,16 +27,16 @@ void update_fading_intensity_effect(Obj *obj)
 
     switch ((s16)obj->timer % 4) {
     case 0:
-        obj->value = 0x7DCF;
+        obj->clut = 0x7DCF;
         break;
     case 1:
-        obj->value = 0x7E00;
+        obj->clut = 0x7E00;
         break;
     case 2:
-        obj->value = 0x7E01;
+        obj->clut = 0x7E01;
         break;
     case 3:
-        obj->value = 0x7E02;
+        obj->clut = 0x7E02;
         break;
     }
 }

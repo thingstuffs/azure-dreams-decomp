@@ -57,18 +57,6 @@ typedef struct DeceleratingSpriteEffect {
 } DeceleratingSpriteEffect;
 
 /* Creates an object, initializes its visual state, and copies the initial data. */
-typedef struct Row_81916C1C_Prim81916C1C {
-    u8 pad0[4];
-    s8 x0;
-    s8 x1;
-    u8 y0;
-    u8 flags;
-    s16 x2;
-    s16 y2;
-    s16 x3;
-    s16 y3;
-} Row_81916C1C_Prim81916C1C;
-
 typedef struct TargetCompletionEffectBody {
     TargetedDamageSpell *owner;
     u16 completion_count;
@@ -114,7 +102,7 @@ typedef struct AttachedRandomAngleEffectBody {
  * (the compiler merges the identical stage tails into one copy). */
 void view_interpolation_update_address(void);
 void register_node(void *, void *);
-void SetTile(void *, s32);
+void SetTile(void *);
 void AddPrim(void *, void *);
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
@@ -131,7 +119,7 @@ extern s32 orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern u8 D_80024C0C[];
 extern u8 orbit_projectile_sprite_source[];
-extern s32 D_800DEB70;
+#include "dungeon/effect/sprite/shared_entries.h"
 extern M2C_UNK D_80025094;
 extern u8 entity_height_offsets[];
 struct TrackedCameraWork;

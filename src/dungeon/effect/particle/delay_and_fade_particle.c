@@ -11,6 +11,7 @@
 #include "shared/dir_step.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "engine/graphics.h"
@@ -18,11 +19,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "engine/node.h"
-
-typedef struct S_81850800_10 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_81850800_10;
 
 typedef struct ParticleEffect {
     TimedSpellBody *owner;
@@ -34,20 +30,18 @@ typedef struct ParticleEffect {
 } ParticleEffect;
 
 
-void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFlagsView *sprite);
-void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFlagsView *) = decrement_flagged_item_parameters;
-
-/* Advance a directional effect, spawn its particles, and apply its target impact. */
+void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = decrement_flagged_item_parameters;
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFlagsView *sprite)
+void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 step_x;
     s32 step_y;
     s32 state;
     s32 mode;
-    void (*effect_flags)(void *, void *, void *);
+    void (*update_particle)(void *, void *, void *);
     s32 tiles_ahead;
     s32 off_x;
     s32 off_y;
@@ -57,7 +51,9 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     s32 tile_x;
     s32 tile_y;
     s32 color;
-    s32 copy_value;
+    s32 caster_tile_x;
+    s32 coordinate;
+    void *commands;
     s32 spawn_color;
     u32 tile_step_x;
     s32 tile_step_y;
@@ -68,7 +64,9 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     s16 ground_height;
     ActorRecord *caster_data;
     SpriteFrameState *caster_sprite;
-    SpriteFrameState *work;
+    ObjectNodeHeader *caster_node;
+    /* The caster header supplies the ground query. Each spawn then supplies its sprite. */
+    void *node_or_sprite;
     ObjectNodeHeader *obj;
     ActorRecord *target;
     ParticleEffect *effect_data;
@@ -76,29 +74,26 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     void *binding;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *spawn_cb;
-    S_81850800_10 *particle_anim;
-    u8 *step_x_table;
+    SpriteSourceEntry *particle_anim;
     u8 *step_y_table;
     s32 pix_x;
     s32 origin_y;
     u8 origin_x;
     s32 pix_y;
     caster_data = owner->effect.caster;
-    step_x_table = (u8 *)dir_step_x;
     magnitude = (u16)caster_data->facing;
     facing_shift = magnitude >> 8;
     caster_sprite = NODE_HEADER(caster_data)->sprite;
     base_y = facing_shift & 0xE;
-    step_x_table = (base_y + step_x_table);
-    step_x = *(s16 *)step_x_table;
+    /* The facing mask gives a byte offset into the two halfword tables. */
+    step_x = dir_step_x[base_y >> 1];
     step_y_table = (u8 *)dir_step_y;
     base_y = (s32)step_y_table + base_y;
     timer = owner->ticks_left - 1;
     base_y = *(s16 *)base_y;
     step_y = base_y;
-    /* The caster's node header: work->source below is the header's position slot (+0x08). The same local
-       later holds sprite parts; a separate ObjectNodeHeader local changes register allocation. */
-    work = (SpriteFrameState *)NODE_HEADER(caster_data);
+    node_or_sprite = NODE_HEADER(caster_data);
+    caster_node = node_or_sprite;
     mode = (s16)owner->effect.phase;
     owner->ticks_left = timer;
 
@@ -139,10 +134,10 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
         } else {
             binding = NODE_HEADER(target)->sprite;
             target_sprite = binding;
-            copy_value = caster_sprite->tile_x;
+            caster_tile_x = caster_sprite->tile_x;
             base_y = target_sprite->tile_x;
             facing_shift = target_sprite->tile_y;
-            dx = base_y - copy_value;
+            dx = base_y - caster_tile_x;
             base_y = caster_sprite->tile_y;
             facing_shift -= base_y;
             if (((u16)target_sprite->flags & 0x8000) &&
@@ -204,45 +199,45 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
     case 1:
         ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
                             (u16)motion->y.w.i,
-                            ((ObjectPosition *)work->source)->z.w.i -
-                                  0x30);
+                            caster_node->position->z.w.i - 0x30);
         motion->z.w.i = ground_height;
         if (ground_height >= 0x200) {
-            motion->z.w.i =
-                ((ObjectPosition *)work->source)->z.w.i;
+            motion->z.w.i = caster_node->position->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
         obj = allocate_list_node(0x112, spawn_cb);
         if (obj != 0) {
             ObjectPosition *spawn_position;
+            SpriteFrameState *work;
 
             obj->update_callback = delay_and_fade_particle;
             binding = obj->position;
             spawn_position = binding;
-            work = obj->sprite;
-            copy_value = motion->x.v;
-            spawn_position->x.v = copy_value;
+            node_or_sprite = obj->sprite;
+            work = node_or_sprite;
+            coordinate = motion->x.v;
+            spawn_position->x.v = coordinate;
             binding = obj->position;
             spawn_position = binding;
-            copy_value = motion->y.v;
+            coordinate = motion->y.v;
             effect_data = NODE_BODY(obj);
-            spawn_position->y.v = copy_value;
+            spawn_position->y.v = coordinate;
             binding = obj->position;
             spawn_position = binding;
-            copy_value = motion->z.v;
+            coordinate = motion->z.v;
             spawn_color = 0xC00000;
-            spawn_position->z.v = copy_value;
+            spawn_position->z.v = coordinate;
             work->scale_y = 0x1000;
             work->scale_x = 0x1000;
             work->tpage_abr = 0x60;
             work->flags |= 0xC;
             work->frame_entry = countdown_sprite_entries;
-            copy_value = ((S_81850800_10 *)countdown_sprite_entries)->unk_04;
+            commands = ((SpriteSourceEntry *)countdown_sprite_entries)->source;
             spawn_color |= 0x8080;
             work->frame_index = 0;
             work->frame_ticks = 0;
             work->color.word = spawn_color;
-            work->source = copy_value;
+            work->source = commands;
             effect_data->owner = owner;
             effect_data->delay = rand() & 3;
             effect_data->lifetime = (rand() & 3) + 8;
@@ -262,34 +257,36 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                 obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
                     ObjectPosition *spawn_position;
+                    SpriteFrameState *work;
 
                     obj->update_callback = delay_and_fade_particle;
                     binding = obj->position;
                     spawn_position = binding;
-                    work = obj->sprite;
-                    copy_value = motion->x.v;
-                    spawn_position->x.v = copy_value;
+                    node_or_sprite = obj->sprite;
+                    work = node_or_sprite;
+                    coordinate = motion->x.v;
+                    spawn_position->x.v = coordinate;
                     binding = obj->position;
                     spawn_position = binding;
-                    copy_value = motion->y.v;
+                    coordinate = motion->y.v;
                     effect_data = NODE_BODY(obj);
-                    spawn_position->y.v = copy_value;
+                    spawn_position->y.v = coordinate;
                     binding = obj->position;
                     spawn_position = binding;
-                    copy_value = motion->z.v;
+                    coordinate = motion->z.v;
                     spawn_color = 0x600000;
-                    spawn_position->z.v = copy_value;
+                    spawn_position->z.v = coordinate;
                     work->scale_x = 0x2000;
                     work->scale_y = 0x2800;
                     work->tpage_abr = 0x20;
                     work->flags |= 0xC;
                     work->frame_entry = countdown_sprite_entries;
-                    copy_value = ((S_81850800_10 *)countdown_sprite_entries)->unk_04;
+                    commands = ((SpriteSourceEntry *)countdown_sprite_entries)->source;
                     spawn_color |= 0x6060;
                     work->frame_index = 0;
                     work->frame_ticks = 0;
                     work->color.word = spawn_color;
-                    work->source = copy_value;
+                    work->source = commands;
                     effect_data->owner = owner;
                     timer = owner->ticks_left;
                     effect_data->lifetime = 8;
@@ -298,13 +295,15 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                     effect_data->delay = timer;
                 }
                 dx = 0x3C;
-                effect_flags = delay_and_fade_particle;
-                particle_anim = (S_81850800_10 *)directional_effect_entries;
+                update_particle = delay_and_fade_particle;
+                particle_anim = (SpriteSourceEntry *)directional_effect_entries;
                 do {
                     obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (obj != 0) {
-                        work = obj->sprite;
-                        obj->update_callback = effect_flags;
+                        SpriteFrameState *work;
+                        node_or_sprite = obj->sprite;
+                        work = node_or_sprite;
+                        obj->update_callback = update_particle;
                         obj->position->x.w.i =
                             motion->x.w.i + (rand() & 0x3F) - 0x20;
                         obj->position->y.w.i =
@@ -317,12 +316,12 @@ void decrement_flagged_item_parameters(TimedSpellBody *owner, ObjectPosition *mo
                         work->tpage_abr = 0x60;
                         work->frame_entry = particle_anim;
                         work->flags |= 0xC;
-                        copy_value = particle_anim->unk_04;
+                        commands = particle_anim->source;
                         color |= 0x8080;
                         work->frame_index = 0;
                         work->frame_ticks = 0;
                         work->color.word = color;
-                        work->source = copy_value;
+                        work->source = commands;
                         obj->position->velocity_x.v =
                             step_x * (rand() << 3);
                         effect_data = NODE_BODY(obj);
@@ -386,7 +385,7 @@ void delay_and_fade_particle(void *effect, void *position, void *primitive)
 {
     ParticleEffect *p = effect;
     ObjectPosition *motion = position;
-    SpriteFrameState *sprite= primitive;
+    SpriteFrameState *sprite = primitive;
 
     p->owner->particle_flags |= 0x8000;
     switch (p->state) {

@@ -3,71 +3,33 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
-
-typedef struct S_7FFE7BE8_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x1C];
-    s32 unk_2C;
-    u8 pad_30[0x14];
-    void * unk_44;
-} S_7FFE7BE8_0;   /* arg0 in initialize_source_position_object */
-
-typedef struct S_7FFE7BE8_1 {
-    u8 pad_00[0x10];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-} S_7FFE7BE8_1;
-
-
-
-   /* arg2 in initialize_source_position_object */
-
-typedef struct S_7FFE7BE8_4 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    u8 pad_10[0x2];
-    s16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_7FFE7BE8_4;
-
-typedef struct S_7FFE7BE8_5 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_7FFE7BE8_5;   /* arg1 in initialize_source_position_object */
-
-
-#include "shared/object_node.h"
+#include "dungeon/effect/emission_data.h"
 
 /* Initialize the object from its source and position, then configure its display state. */
-void initialize_source_position_object(S_7FFE7BE8_0 *object, S_7FFE7BE8_5 *source, ObjectPosition *position)
+void initialize_source_position_object(EmitterParticleNode *object, TimedParticleEmitter *source,
+                                       ObjectPosition *position, s32 unused)
 {
-    S_7FFE7BE8_1 *display_flags;
-    S_7FFE7BE8_4 *display_state;
+    SpriteFrameState *display_flags;
+    SpriteFrameState *display_state;
     ObjectPosition *object_position;
     s32 source_value;
 
-    object->unk_44 = source;
+    object->body.source_emitter = source;
     func_70040A18(object, &D_8004136C);
-    display_flags = object->unk_0C;
-    display_flags->unk_10 = 0x20;
-    display_flags->unk_14 = display_flags->unk_14 | 0xC;
-    object_position = object->unk_08;
+    display_flags = object->header.sprite;
+    display_flags->tpage_abr = 0x20;
+    display_flags->flags = display_flags->flags | 0xC;
+    object_position = object->header.position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;
     object_position->z.w.i = position->z.w.i;
-    display_state = object->unk_0C;
-    display_state->unk_1E = 0x800;
-    display_state->unk_1C = 0x800;
-    object->unk_2C = source->unk_0C;
-    source_value = source->unk_0C;
-    display_state->unk_12 = 0x7DCF;
-    display_state->unk_0C = source_value;
-    display_state->unk_14 |= 0x100;
+    display_state = object->header.sprite;
+    display_state->scale_y = 0x800;
+    display_state->scale_x = 0x800;
+    object->body.color.word = source->color;
+    source_value = source->color;
+    display_state->clut = 0x7DCF;
+    display_state->color.word = source_value;
+    display_state->flags |= 0x100;
     func_7003A7C4(display_state, positioned_effect_source, 0);
 }

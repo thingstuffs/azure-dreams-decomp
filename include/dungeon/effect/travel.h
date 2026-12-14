@@ -18,7 +18,7 @@ typedef union TrackingTilePair {
 
 typedef struct TrackingEffect {
     SpellEffectHeader spell;
-    void *child;
+    ObjectNodeHeader *child;
     u16 target_x;
     u16 target_y;
     s16 target_z;

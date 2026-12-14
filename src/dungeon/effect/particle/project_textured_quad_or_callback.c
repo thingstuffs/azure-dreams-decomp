@@ -73,28 +73,9 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
 
 typedef void (*Callback)(void *, void *, void *, void *);
 
-   /* global_value in project_textured_quad_or_callback */
-
-typedef struct S_81874988_4 {
-    u8 pad_00[0x50];
-    u16 unk_50;
-    u16 unk_52;
-    u16 unk_54;
-    u16 unk_56;
-    u16 unk_58;
-    u16 unk_5A;
-    u16 unk_5C;
-    u16 unk_5E;
-    u16 unk_60;
-    u16 unk_62;
-    u16 unk_64;
-    u16 unk_66;
-} S_81874988_4;   /* arg0 in project_textured_quad_or_callback */
-
 /* Projects a textured quad and queues it for drawing, or invokes its texture callback. */
-void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position, SpriteFrameState *material, s16 depth_bias)
+void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *material, s16 depth_bias)
 {
-    S_81874988_4 *quad = quad_arg;
     GpuContext *render_state = g_game_work.draw_buffer;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     POLY_FT4 *packet;
@@ -140,18 +121,18 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
         scratch->uv_u_extent = texture->data.texture.width;
         scratch->uv_v_extent = texture->data.texture.height;
 
-        scratch->vertices[0].vx = quad->unk_50;
-        scratch->vertices[1].vx = quad->unk_52;
-        scratch->vertices[2].vx = quad->unk_54;
-        scratch->vertices[3].vx = quad->unk_56;
-        scratch->vertices[0].vy = quad->unk_58;
-        scratch->vertices[1].vy = quad->unk_5A;
-        scratch->vertices[2].vy = quad->unk_5C;
-        scratch->vertices[3].vy = quad->unk_5E;
-        scratch->vertices[0].vz = quad->unk_60;
-        scratch->vertices[1].vz = quad->unk_62;
-        scratch->vertices[2].vz = quad->unk_64;
-        scratch->vertices[3].vz = quad->unk_66;
+        scratch->vertices[0].vx = quad->vertex_x[0];
+        scratch->vertices[1].vx = quad->vertex_x[1];
+        scratch->vertices[2].vx = quad->vertex_x[2];
+        scratch->vertices[3].vx = quad->vertex_x[3];
+        scratch->vertices[0].vy = quad->vertex_y[0];
+        scratch->vertices[1].vy = quad->vertex_y[1];
+        scratch->vertices[2].vy = quad->vertex_y[2];
+        scratch->vertices[3].vy = quad->vertex_y[3];
+        scratch->vertices[0].vz = quad->vertex_z[0];
+        scratch->vertices[1].vz = quad->vertex_z[1];
+        scratch->vertices[2].vz = quad->vertex_z[2];
+        scratch->vertices[3].vz = quad->vertex_z[3];
 
         depth_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                               &scratch->vertices[2], &scratch->vertices[3],
@@ -259,7 +240,7 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
 /* Draw the record and then every record chained through each header's chain_next link (the record
  * follows its node header); each node supplies the position and sprite pointers for its record.
  * The chain ends at a null link. */
-s32 project_linked_quad_record(void *record, ObjectPosition *context, SpriteFrameState *data) {
+s32 project_linked_quad_record(RotatingEffectQuadBody *record, ObjectPosition *context, SpriteFrameState *data) {
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -268,7 +249,7 @@ s32 project_linked_quad_record(void *record, ObjectPosition *context, SpriteFram
         if (node == 0) {
             return 0;
         }
-        record = node + 1;
+        record = NODE_BODY(node);
         context = node->position;
         data = node->sprite;
     }
@@ -844,24 +825,24 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
     /* BYTES: A direct marker read with the named removal access changes the update sequence. */
     if ((s16)owner->quad_marker == 0x37) {
         /* vertex 0 of the quad */
-        effect->unk_50 =
+        effect->vertex_x[0] =
             (u16)((effect->radius *
                    rcos(effect->angle)) >> 12);
         y_factor = rsin(effect->angle);
-        effect->unk_58 = (effect->radius * y_factor) >> 12;
-        effect->unk_60 = 0;
+        effect->vertex_y[0] = (effect->radius * y_factor) >> 12;
+        effect->vertex_z[0] = 0;
         /* x of vertices 1..3 */
-        effect->unk_52 = effect->unk_50 + 0x10;
-        effect->unk_54 = effect->unk_50;
-        effect->unk_56 = effect->unk_50 + 0x10;
+        effect->vertex_x[1] = effect->vertex_x[0] + 0x10;
+        effect->vertex_x[2] = effect->vertex_x[0];
+        effect->vertex_x[3] = effect->vertex_x[0] + 0x10;
         /* y of vertices 1..3 */
-        effect->unk_5A = effect->unk_58;
-        effect->unk_5C = effect->unk_58;
-        effect->unk_5E = effect->unk_58;
+        effect->vertex_y[1] = effect->vertex_y[0];
+        effect->vertex_y[2] = effect->vertex_y[0];
+        effect->vertex_y[3] = effect->vertex_y[0];
         /* z of vertices 1..3 */
-        effect->unk_62 = effect->unk_60;
-        effect->unk_64 = effect->unk_60 + 0x10;
-        effect->unk_66 = effect->unk_60 + 0x10;
+        effect->vertex_z[1] = effect->vertex_z[0];
+        effect->vertex_z[2] = effect->vertex_z[0] + 0x10;
+        effect->vertex_z[3] = effect->vertex_z[0] + 0x10;
         position_out->x.v = effect->source_position->x.v;
         position_out->y.v = effect->source_position->y.v;
         position_out->z.v = effect->source_position->z.v;
@@ -1065,16 +1046,12 @@ L0_adjust_z:
 
                 particle = NODE_BODY(spawn);
                 quad = particle;
-                {
-                    void *spawn_copy = spawn;
-                    u8 *tbl = project_linked_quad_record;
-                    quad->source_actor = obj;
-                    quad->source_position = entity;
-                    quad->source_sprite = sprite;
-                    quad->owner = effect;
-                    spawn->update_callback = update_effect_quad_and_completion;
-                    register_node(spawn_copy, tbl);
-                }
+                quad->source_actor = obj;
+                quad->source_position = entity;
+                quad->source_sprite = sprite;
+                quad->owner = effect;
+                spawn->update_callback = update_effect_quad_and_completion;
+                register_node(spawn, project_linked_quad_record);
                 work = spawn->sprite;
                 work->flags |= 0xC;
                 work->tpage_abr = 0x20;

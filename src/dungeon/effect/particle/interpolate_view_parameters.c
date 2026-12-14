@@ -17,7 +17,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18e8800_entry)(B31_818C8FD0_S_func_818C8FD0_1 *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
+void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
 const B31_818C8FD0_OffsetTable interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
    /* the 0x2 bytes before arg0 in interpolate_view_parameters, addressed as arg0[-1] */
@@ -294,7 +294,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
 }
 
 /* Updates an effect through attachment, motion, and timed cleanup. */
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, SpriteFrameState *part)
+void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part)
 {
     s16 delta[3];
     s32 mode;
@@ -314,12 +314,12 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
     offsets = *offset_source;
     offset_table = &offsets;
     one = 1;
-    frame_count = state->unk_82;
+    frame_count = state->frame_count;
     mode = state->spell.phase;
     owner_node = NODE_HEADER(object);
     owner_pos = owner_node->position;
     frame_count++;
-    state->unk_82 = frame_count;
+    state->frame_count = frame_count;
 
     switch (mode) {
     case 0:
@@ -329,7 +329,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
         select_record_entry_and_value(part, directional_sprite_entries, 0);
         angle = object->facing;
         moving_particle_effect_updated = one;
-        state->unk_7E = (angle >> 9) & 7;
+        state->direction = (angle >> 9) & 7;
         state->spell.phase++;
     case 1:
         {
@@ -360,7 +360,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                 }
 
                 if (state->spell.context[0] & 0x80) {
-                    state->unk_84 = 0;
+                    state->timer = 0;
                     state->spell.phase++;
                     return;
                 }
@@ -379,25 +379,25 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
 
                 effect = NODE_BODY(effect_node);
 
-                direction_index = state->unk_7E;
+                direction_index = state->direction;
                 effect->step_x = (s32)offset_table->pairs[direction_index].x << 16;
-                direction_index = state->unk_7E;
+                direction_index = state->direction;
                 effect->step_y = (s32)offset_table->pairs[direction_index].y << 16;
                 effect->source = object;
                 effect->target = object->target;
-                effect->chain_index = ((s16)state->unk_84 - 1) / 2;
+                effect->chain_index = ((s16)state->timer - 1) / 2;
                 effect->variant = state->spell.variant;
-                effect->direction = state->unk_7E;
+                effect->direction = state->direction;
 
                 {
-                    direction_index = state->unk_7E * 2;
+                    direction_index = state->direction * 2;
                     tile = NODE_HEADER(object)->sprite;
-                    state->unk_A0 =
+                    state->tile_x =
                         tile->tile_x + dir_step_x[direction_index >> 1];
                 }
                 {
-                    direction_index = state->unk_7E * 2;
-                    state->unk_A1 =
+                    direction_index = state->direction * 2;
+                    state->tile_y =
                         tile->tile_y + dir_step_y[direction_index >> 1];
                 }
 
@@ -434,11 +434,11 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                     }
                     end_time = effect->ticks;
                     end_time += 0x3C;
-                    state->unk_86 = end_time;
+                    state->end_time = end_time;
                 } else {
                     effect->ticks = 0x20;
                     effect->has_target = 0;
-                    state->unk_86 = effect->ticks + 0x1E;
+                    state->end_time = effect->ticks + 0x1E;
                 }
 
                 effect_node->update_callback = update_particle_spawning_effect;
@@ -457,21 +457,21 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
                         effect_part->scale_y = 0x1000;
                         effect_part->scale_x = 0x1000;
                     }
-                    state->unk_A8 = effect_node;
-                    state->unk_AC = effect_pos;
-                    state->unk_88 = 0x63;
+                    state->child = effect_node;
+                    state->child_position = effect_pos;
+                    state->tracking_state = 0x63;
                 }
             }
             state->spell.phase++;
             return;
         }
     case 3:
-        if (state->unk_88 == 0x63) {
-            effect_node = state->unk_A8;
-            effect_pos = state->unk_AC;
+        if (state->tracking_state == 0x63) {
+            effect_node = state->child;
+            effect_pos = state->child_position;
 
             if (effect_node->flags & 0x8000) {
-                state->unk_88 = 0;
+                state->tracking_state = 0;
             } else {
                 output_pos->x.v = effect_pos->x.v;
                 output_pos->y.v = effect_pos->y.v;
@@ -484,14 +484,14 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, Object
     }
 
     {
-        u16 old_timer = state->unk_84;
+        u16 old_timer = state->timer;
         s16 timer = old_timer + 1;
 
-        state->unk_84 = timer;
-        if (state->unk_86 < timer) {
+        state->timer = timer;
+        if (state->end_time < timer) {
             s32 active_flag = moving_particle_effect_updated;
 
-            state->unk_84 = old_timer;
+            state->timer = old_timer;
             if (active_flag == 0) {
                 g_dungeon_status.active_actor = 0;
                 NODE_HEADER(state)->flags |= NODE_REMOVE;

@@ -587,7 +587,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         } else {
             input_page = (u8 *)0x80080000;
         }
-        if (!(*(u16 *)(input_page + 0x2E94) & 0x8000)) {
+        if (!(((SpriteFrameState *)(input_page + 0x2E80))->flags & 0x8000)) {
             tint_delay = effect_arg->ticks_left - 1;
             effect_arg->ticks_left = tint_delay;
             if ((s16)tint_delay >= 0) {

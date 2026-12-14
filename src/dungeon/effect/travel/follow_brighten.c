@@ -37,7 +37,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     u8 *tail_page1;
     s32 velocity;
     register s32 state;
-    s32 scratch[4];
+    SVECTOR offset;
+    GpuRectBuffer rect;
     u32 color;
     u32 init_flags;
     u32 init_size;
@@ -68,13 +69,13 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             ((MovingParameter *)effect_params)->outer_color = 0;
             self->direction = (owner_flags >> 9) & 7;
         }
-        scratch[2] = init_flags;
-        scratch[3] = init_size;
-        draw_textured_ellipse(effect_params - 12, (GpuRect *)(scratch + 2), 1, 0);
+        rect.words[0] = init_flags;
+        rect.words[1] = init_size;
+        draw_textured_ellipse(effect_params - 12, &rect.rect, 1, 0);
         self->spell.phase++;
     case 1:
         if (get_sprite_attachment_vector(base->sprite->source,
-                          base->sprite, scratch, 0) == 0) {
+                          base->sprite, &offset, 0) == 0) {
             if (!(base->sprite->flags & 0x8000)) {
                 break;
             }
@@ -86,7 +87,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             motion->z.w.i = height;
             self->height.w.i = height;
         } else {
-            u16 height = record->z.w.i + ((OriginOffsetView *)scratch)->z;
+            u16 height = record->z.w.i + offset.vz;
             motion->z.w.i = height;
             self->height.w.i = height;
         }

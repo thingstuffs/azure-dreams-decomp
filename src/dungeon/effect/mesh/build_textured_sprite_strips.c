@@ -20,7 +20,7 @@
 void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_traveling_strip_effect;
 const u16 strip_texture_rect[4] = {832,256,96,84};
 const u16 strip_small_texture_rect[4] = {832,340,4,4};
-const s16 strip_direction_steps[8][2] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}};
+const SignedPair16 strip_direction_steps[8] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}};
 
 
 /* Apply a chance-based effect that halves the target actor's current defense and reports the result. */
@@ -1353,13 +1353,10 @@ update_coords:
                 child_render->color.c.r = 128;
                 {
                     SpritePartTexture *descriptor_src = traveling_strip_animation_slot_commands;
-                    /* Keep the part offset on the stores to the two commands. */
-                    u8 *descriptor_dest = (u8 *)child_data;
 
                     do {
-                        *(SpritePartTexture *)(descriptor_dest + 0x20) = *descriptor_src;
+                        child_data->parts[index] = *descriptor_src;
                         descriptor_src++;
-                        descriptor_dest += sizeof(*descriptor_src);
                         index++;
                     } while (index < 2);
                 }

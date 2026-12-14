@@ -40,7 +40,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     s32 state;
     s16 spawn_height;
     s32 direction_step;
-    long state_step;
+    s32 state_step;
     s32 height_result;
     u32 height_offset;
     u32 target_height;
@@ -293,8 +293,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         self->spell.phase = state_step;
 
     case 4:
-        state_step = (long)self->child;
-        if ((((ObjectNodeHeader *)state_step)->flags & 0x8000) == 0) {
+        if ((self->child->flags & NODE_REMOVE) == 0) {
             break;
         }
         target = owner->target;
@@ -550,7 +549,7 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
     register ObjectPosition *origin = source_pos;
     register s16 state_param = effect_param;
     register s32 effect_index = 0;
-    register s32 *callback = advance_rising_fading_emitter;
+    void (*callback)(RisingFadingEmitterBody *, ObjectPosition *, SpriteFrameState *) = advance_rising_fading_emitter;
     register u16 *counter_page = (u16 *)0x80020000;
     register s32 component_offset = -0x400;
     register ObjectNodeHeader *effect;

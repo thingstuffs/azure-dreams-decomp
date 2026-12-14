@@ -212,8 +212,8 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
         }
     }
 }
-/* Eight direction pairs; scale-one motion and scale-five spawn offsets. */
-const Row_819A1450_LocalTable rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
+/* Eight direction pairs for unit motion and eight spawn offsets of radius five. */
+const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
 const TrailOctantTable linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
@@ -385,12 +385,11 @@ void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPositi
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-/* Creates a randomly rotated gray sprite at an actor-relative offset with velocity from its direction
-   table. */
-void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, s16 offset_x, s16 offset_y,
-                   s16 offset_z)
+/* Offset the sprite from the saved origin and give it the selected direction step. */
+void create_rotating_directional_sprite(Row_819A1654_Entity *source, ObjectPosition *unused_1,
+                                        SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z)
 {
-    Row_819A1450_LocalTable direction_table;
+    SpriteDirectionSteps direction_table;
     ObjectNodeHeader *node;
     SpriteFrameState *part;
     ObjectPosition *coords;
@@ -416,16 +415,16 @@ void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, Objec
         coords->x.w.i = offset_x;
         coords->y.w.i = offset_y;
         coords->z.w.i = offset_z;
-        coords->x.w.i += source->unk_84;
-        coords->y.w.i += source->unk_86;
-        coords->z.w.i += source->unk_88;
+        coords->x.w.i += (u16)source->base[0];
+        coords->y.w.i += (u16)source->base[1];
+        coords->z.w.i += (u16)source->base[2];
 
-        direction = source->unk_36;
+        direction = source->point_index;
         coords->velocity_x.v =
-            (s32)direction_table.entries[direction].first << 20;
-        direction = source->unk_36;
+            (s32)direction_table.entries[direction].x << 20;
+        direction = source->point_index;
         coords->velocity_y.v =
-            (s32)direction_table.entries[direction].second << 20;
+            (s32)direction_table.entries[direction].y << 20;
 
         part = node->sprite;
         part->scale_y = 0x800;
@@ -983,8 +982,8 @@ loop_1:
                 g_dungeon_status.active_actor = 0;
                 linked_effect_chain_count[0] = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                NODE_HEADER(entity)->flags |= 0x8000;
-                D_800814A0[0].flags |= OBJECT_REMOVE_PENDING;
+                NODE_HEADER(entity)->flags |= NODE_REMOVE;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 break;
             }
             linked_effect_update_flag[0] = 0;

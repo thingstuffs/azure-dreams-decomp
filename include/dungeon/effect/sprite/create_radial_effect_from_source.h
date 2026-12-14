@@ -9,28 +9,25 @@
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/effect/rotating_quad.h"
 #include "sdk/libgpu_types.h"
 
-/* Eight-byte point copied into the two glow rows and projected from scratch. */
-typedef struct GlowPoint {
-    u16 x, y, z, pad;
-} GlowPoint;
-
-struct Motion;
-/* The effect's colour record: three bytes fading toward black. */
-typedef struct EffectColor {
-    u8 pad_00[12];
-    u8 red;
-    u8 green;
-    u8 blue;
-} EffectColor;
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *, SpriteFrameState *);
 void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);
 void update_offset_particle_emitter(struct GradientLineParticleBody *, ObjectPosition *, SpriteFrameState *);
-struct RadialQuadWork;
-void update_rotating_quad_effect(struct RadialQuadWork *, ObjectPosition *, SpriteFrameState *);
-struct RadialQuadPacketSource;
-s32 queue_linked_shaded_quads(struct RadialQuadPacketSource *);
+
+/* Fragment body shared by the creator, rotation update and linked draw.
+ * The vertices start at +0x30 here, four bytes earlier than in RotatingFadeQuadBody. */
+typedef struct RadialQuadBody {
+    u8 pad_00[0x1A];
+    s16 frames_left;
+    u8 pad_1C[0x14];
+    RotatingQuadVertex vertices[4];
+    SpriteColor colors[2];
+} RadialQuadBody;
+
+void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrameState *);
+s32 queue_linked_shaded_quads(RadialQuadBody *);
 extern u16 radial_ring_active_effect_count[];
 extern u16 radial_sequence_frame_activity_count;
 extern s16 radial_emitter_ring_ready_flag[];
@@ -44,11 +41,17 @@ s32 queue_glow_grid_quads(void);
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];
+/* Signed world points in the two glow rows, eight bytes per slot. */
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
     s16 pad;
 } FragmentGridVertex;
+
+/* These line nodes use the second half of their position for the end point. */
+#define RADIAL_LINE_END_X(p) ((p)->velocity_x.w.i)
+#define RADIAL_LINE_END_Y(p) ((p)->velocity_y.w.i)
+#define RADIAL_LINE_END_Z(p) ((p)->velocity_z.w.i)
 
 #endif

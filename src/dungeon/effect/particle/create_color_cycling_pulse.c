@@ -10,15 +10,6 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 word[3];
-} __attribute__((packed)) PackedCopy12;
-
-#include "m2c_compat.h"
-
-   /* ctrl in create_color_cycling_pulse */
-
-
 /* Create and initialize an object at the supplied position with a fixed Z offset. */
 void create_color_cycling_pulse(ObjectPosition *origin)
 {
@@ -55,10 +46,10 @@ void create_color_cycling_pulse(ObjectPosition *origin)
         control->depth_bias = 0;
         control->flags = control->flags | 0x80;
 
-        (*(PackedCopy12 *)&node->parts[0]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0));
-        (*(PackedCopy12 *)&node->parts[1]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0xC));
-        (*(PackedCopy12 *)&node->parts[2]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x18));
-        (*(PackedCopy12 *)&node->parts[3]) = (*(PackedCopy12 *)(color_cycling_pulse_sprite_sources + 0x24));
+        __builtin_memcpy(&node->parts[0], color_cycling_pulse_sprite_sources + 0, sizeof(node->parts[0]));
+        __builtin_memcpy(&node->parts[1], color_cycling_pulse_sprite_sources + 0xC, sizeof(node->parts[0]));
+        __builtin_memcpy(&node->parts[2], color_cycling_pulse_sprite_sources + 0x18, sizeof(node->parts[0]));
+        __builtin_memcpy(&node->parts[3], color_cycling_pulse_sprite_sources + 0x24, sizeof(node->parts[0]));
         control->source = node->parts;
     }
 }

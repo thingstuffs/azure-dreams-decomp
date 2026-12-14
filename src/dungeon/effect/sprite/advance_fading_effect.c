@@ -407,16 +407,15 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     depth_or_tag = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
     scratch->depth_bucket = depth_or_tag;
     if ((u32)depth_or_tag < 0x1E0U) {
-        unsigned long entry_addr;
+        s32 entry_offset;
         u32 *ot_base;
         s32 low_mask;
         low_mask = 0x00FFFFFF;
-        entry_addr = depth_or_tag << 2;
+        entry_offset = depth_or_tag << 2;
         ot_base = scratch->ordering_table;
         depth_or_tag = 0xFF000000;
-        /* BYTES: The depth calculation and link write change when the table is indexed directly. */
-        entry_addr += (unsigned long)ot_base;
-        ((GpuLinkTag *)&packet->tag)->addr = *(u32 *)entry_addr & low_mask;
+        /* BYTES: Keep the byte offset until the load so the shift precedes the table lookup. */
+        ((GpuLinkTag *)&packet->tag)->addr = ot_base[entry_offset >> 2] & low_mask;
 
         phase_or_depth = scratch->depth_bucket;
         ordering_table = scratch->ordering_table;
@@ -432,7 +431,8 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
 void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
 {
     ActorRecord *root;
-    ovl_188298c_818632E4_RootPrefix *prefix;
+    /* Caster header, then either the linked position or the forward target coordinates. */
+    void *source;
     SpriteFrameState *lookup;
     SpriteFrameState *lookup_2;
     ObjectPosition *root_motion;
@@ -461,29 +461,31 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         ctrl->timer = 0;
         ctrl->spell.phase++;
         ctrl->angle = ((u16)root->facing >> 9) & 7;
-        step = 7;
-        slot = (u8 *)ctrl + 7;
+        /* Clear slots[7] through slots[0]. Keep the slot offset (+0x16) on the store. */
+        step = sizeof(ctrl->slots) - 1;
+        slot = (u8 *)ctrl + step;
         do {
-            slot[22] = 0;
+            slot[0x16] = 0;
             step--;
             slot--;
         } while (step >= 0);
         render_data->color.word = 0x00808080;
 
     case 1:
-        prefix = (ovl_188298c_818632E4_RootPrefix *)NODE_HEADER(root);
-        if (resolve_record_orientation_or_fallback(prefix->lookup->source, prefix->lookup, &delta, 0) == 0) {
-            if (!(prefix->lookup->flags & 0x8000)) {
+        source = NODE_HEADER(root);
+        if (resolve_record_orientation_or_fallback(((ObjectNodeHeader *)source)->sprite->source,
+                                                   ((ObjectNodeHeader *)source)->sprite, &delta, 0) == 0) {
+            if (!(((ObjectNodeHeader *)source)->sprite->flags & 0x8000)) {
                 break;
             }
         }
 
-        root_motion = prefix->motion;
+        root_motion = ((ObjectNodeHeader *)source)->position;
         motion->x.w.i = root_motion->x.w.i;
         motion->y.w.i = root_motion->y.w.i;
         start_z = root_motion->z.w.i;
         motion->z.w.i = start_z;
-        if (!(prefix->lookup->flags & 0x8000)) {
+        if (!(((ObjectNodeHeader *)source)->sprite->flags & 0x8000)) {
             motion->x.w.i += delta.vx;
             motion->y.w.i += delta.vy;
             motion->z.w.i += delta.vz;
@@ -497,12 +499,15 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         ctrl->saved = *motion;
         linked_root = root->target;
         if (linked_root != 0) {
-            prefix = (ovl_188298c_818632E4_RootPrefix *)NODE_HEADER(linked_root)->position;
+            ObjectPosition *linked_position;
+
+            source = NODE_HEADER(linked_root)->position;
+            linked_position = source;
 
             start_coord = motion->x.w.i;
-            delta.vx = __builtin_abs(((ObjectPosition *)prefix)->x.w.i - start_coord);
+            delta.vx = __builtin_abs(linked_position->x.w.i - start_coord);
 
-            delta.vy = __builtin_abs(((ObjectPosition *)prefix)->y.w.i - motion->y.w.i);
+            delta.vy = __builtin_abs(linked_position->y.w.i - motion->y.w.i);
 
             linked_root = root->target;
             start_coord = motion->z.w.i;
@@ -513,8 +518,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             ctrl->cell_x = lookup->tile_x;
             ctrl->cell_y = lookup->tile_y;
 
-            ctrl->target[0].v = ((ObjectPosition *)prefix)->x.v;
-            ctrl->target[1].v = ((ObjectPosition *)prefix)->y.v;
+            ctrl->target[0].v = linked_position->x.v;
+            ctrl->target[1].v = linked_position->y.v;
             linked_root = root->target;
             diff = (u16)linked_root->ground_height;
             ctrl->target[2].w.frac = 0;
@@ -525,7 +530,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
         } else {
             step = 0;
-            lookup_2 = prefix->lookup;
+            lookup_2 = ((ObjectNodeHeader *)source)->sprite;
             cell_x = lookup_2->tile_x;
             cell_y = lookup_2->tile_y;
             final_x = cell_x;
@@ -576,18 +581,21 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             } while (step < 8);
 
             {
+                Fixed1616 *target;
 
-                prefix = (ovl_188298c_818632E4_RootPrefix *)ctrl->target;
-                ((Fixed1616 *)prefix)[2].v = 0;
-                ((Fixed1616 *)prefix)[1].v = 0;
-                ctrl->target[0].v = 0;
-                ((Fixed1616 *)prefix)[0].w.i = ((final_x << 16) >> 10) + 32;
-                ((Fixed1616 *)prefix)[1].w.i = ((final_y << 16) >> 10) + 32;
-                ((Fixed1616 *)prefix)[2].w.i = -1024;
-                ((Fixed1616 *)prefix)[2].w.i = sample_terrain_surface_height((u16)((Fixed1616 *)prefix)[0].w.i,
-                                               (u16)((Fixed1616 *)prefix)[1].w.i, -1024);
-                if ((s16)((Fixed1616 *)prefix)[2].w.i >= 513) {
-                    ((Fixed1616 *)prefix)[2].w.i = motion->z.w.i + 32;
+                source = ctrl->target;
+                target = source;
+
+                target[2].v = 0;
+                target[1].v = 0;
+                target[0].v = 0;
+                target[0].w.i = ((final_x << 16) >> 10) + 32;
+                target[1].w.i = ((final_y << 16) >> 10) + 32;
+                target[2].w.i = -1024;
+                target[2].w.i = sample_terrain_surface_height((u16)target[0].w.i,
+                                                            (u16)target[1].w.i, -1024);
+                if ((s16)target[2].w.i >= 513) {
+                    target[2].w.i = motion->z.w.i + 32;
                 }
             }
 

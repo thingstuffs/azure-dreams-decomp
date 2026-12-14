@@ -19,15 +19,6 @@ typedef struct MotionWork {
     s16 probe_delta[3];
 } MotionWork;
 
-typedef struct Position16 {
-    u16 pad0;
-    s16 x;
-    u16 pad4;
-    s16 y;
-    u16 pad8;
-    s16 z;
-} Position16;
-
 extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
 extern void interpolate_view_parameters(ActorRecord *, s32, void *);
 
@@ -37,9 +28,10 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     ActorRecord *owner;
     ObjectNodeHeader *owner_meta;
     SpriteFrameState *owner_node;
-    void *source_motion;
+    ObjectPosition *source_motion;
     ObjectPosition *target_pos;
-    Position16 *table_x_entry;
+    void *position_or_step;
+    s16 *table_x_entry;
     MotionWork work;
     s32 index;
     s32 state_index;
@@ -84,11 +76,11 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         }
     }
 
-    source_motion = owner_meta->position;
-    table_x_entry = source_motion;
-    motion->x.w.i = table_x_entry->x;
-    motion->y.w.i = table_x_entry->y;
-    source_z = table_x_entry->z;
+    position_or_step = owner_meta->position;
+    source_motion = position_or_step;
+    motion->x.w.i = source_motion->x.w.i;
+    motion->y.w.i = source_motion->y.w.i;
+    source_z = source_motion->z.w.i;
     motion->z.w.i = source_z;
 
     if (!(owner_meta->sprite->flags & 0x8000)) {
@@ -163,14 +155,15 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
                                    (s16)(state->direction << 9)) != 0) {
                 break;
             }
-            table_x_entry = (Position16 *)&dir_step_x[state->direction];
+            position_or_step = &dir_step_x[state->direction];
+            table_x_entry = position_or_step;
             probe_z = (u16)owner->ground_height;
             probe_z -= 0x20;
             probe_z = (u32)probe_z << 16;
             probe_z >>= 16;
             table_y_entry = &dir_step_y[state->direction];
             ground_z = sample_terrain_surface_height(
-                ((grid_x + *((s16 *)table_x_entry)) << 6) + 0x20 & 0xFFE0,
+                ((grid_x + *table_x_entry) << 6) + 0x20 & 0xFFE0,
                 ((grid_y + *table_y_entry) << 6) + 0x20 & 0xFFE0,
                 probe_z);
             if ((s16)ground_z >= 0x201 || (s16)(ground_z - owner->ground_height) < -0x3F) {

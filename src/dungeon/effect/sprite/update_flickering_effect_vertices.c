@@ -310,7 +310,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         obj->vx0 = vertex_extent;
 
         size_random = rand();
-        vertex_cursor = (u8 *)obj + 0x18;
+        /* Keep the vertex index displacement separate from the height offset. */
+        vertex_cursor = (u8 *)obj + 3 * sizeof(DungeonVertex);
         size_jitter = (size_random & 7) + 8;
         vertex_size += size_jitter;
         vertex_size = -vertex_size;
@@ -323,8 +324,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         obj->angle2 += 0x100;
 
         do {
-            *(u16 *)(vertex_cursor + 0x2C) = rand() & 15;
-            vertex_cursor -= 8;
+            ((DungeonVertex *)(vertex_cursor + 0x28))->z = rand() & 15;
+            vertex_cursor -= sizeof(DungeonVertex);
         } while (--height_or_index >= 0);
 
         packet.source = &obj->vx0;
@@ -409,8 +410,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             SetDrawMode(draw_mode, 0, 0,
                 GetTPage(0, blend_mode, 0, 0) & 0xFFFF, 0);
 
-            byte_offset = (point_index * 8) + 0x28;
-            depth_index = RotTransPers((u8 *)item_data + byte_offset,
+            depth_index = RotTransPers(&((SVECTOR *)&item_data->vx0)[point_index],
                 (s32 *)screen_coords, &screen_coords[2], &screen_coords[2]) - 8;
 
             triangle->x0 = screen_coords[0] + (rand() & 1) + 1;

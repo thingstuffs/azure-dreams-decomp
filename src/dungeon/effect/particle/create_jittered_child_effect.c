@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
+#include "shared/fade_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
@@ -8,26 +9,12 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 
-   /* pos in create_jittered_child_effect */
-
-typedef struct S_80165018_4 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    u8 pad_0C[0x26];
-    s16 unk_32;
-    s16 unk_34;
-} S_80165018_4;   /* tail in create_jittered_child_effect */
-
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_jittered_child_effect */
-
-
 /* Create an effect at a randomized offset from its parent and initialize its state. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
                    s16 offset_z) {
     ObjectNodeHeader *effect;
     SpriteFrameState *state;
-    S_80165018_4 *effect_data;
+    FadeEffect *effect_data;
     ObjectPosition *transform;
     s16 jitter;
     s16 coordinate;
@@ -59,10 +46,10 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
         transform->velocity_z.v = 0;
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
-        effect_data->unk_32 = effect_size;
-        effect_data->unk_34 = effect_size;
+        effect_data->remaining = effect_size;
+        effect_data->total = effect_size;
         register_node(effect, child_particle_draw_address);
-        effect_data->unk_00 = effect_value;
-        effect_data->unk_08 = effect_value;
+        effect_data->base_color.word = effect_value;
+        effect_data->output = effect_value;
     }
 }

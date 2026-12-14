@@ -28,7 +28,7 @@ void create_two_row_object_group(void *payload, s16 value_scale) {
                 data->unk_02 = 0x20;
                 data->row = row;
                 data->angle = (column << 9) + (row == 0 ? 0x100 : 0);
-                __builtin_memcpy(&data->unk_20, payload, sizeof(data->unk_20));
+                __builtin_memcpy(&data->origin, payload, sizeof(data->origin));
                 data->unk_06 = GetClut(value_scale << 4, 0x1F8);
                 object->update_callback = update_rotating_effect_vertices;
                 register_node(object, draw_linked_textured_quads);
@@ -138,23 +138,16 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
 
 
 typedef struct WorkBlock {
-    s16 *source_vertices;
-    s16 *dest_vertices;
+    SVECTOR *source_vertices;
+    SVECTOR *dest_vertices;
     s32 rot_xy;
     u16 rot_z;
     s32 trans_xy;
     s32 trans_z_word;
     s16 vertex_count;
     s16 rotation_mode;
-    s16 unk1C;
-    s16 unk1E;
-    s16 v0_x;
-    s16 v0_y;
-    s16 v0_z;
-    s16 unk26;
-    s16 v1_x;
-    s16 v1_y;
-    s16 v1_z;
+    u8 pad_1C[4];
+    SVECTOR vertices[2];
 } WorkBlock;
 
 s32 rsin(s32);
@@ -170,19 +163,19 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     s32 phase_value_2;
     s32 state;
 
-    work.v1_x = 0;
-    work.v0_x = 0;
+    work.vertices[1].vx = 0;
+    work.vertices[0].vx = 0;
     if (effect_data->row != 0) {
-        work.v0_y = 0x30;
-        work.v1_y = effect_data->unk_02 + 0x30;
+        work.vertices[0].vy = 0x30;
+        work.vertices[1].vy = effect_data->unk_02 + 0x30;
     } else {
         phase_value_2 = effect_data->unk_02;
-        work.v1_y = 0x30;
-        work.v0_y = (phase_value_2 * 2) + 0x40;
+        work.vertices[1].vy = 0x30;
+        work.vertices[0].vy = (phase_value_2 * 2) + 0x40;
     }
-    work.v0_z = (s16)(rsin(((s16)effect_data->unk_02 - 0x20) << 6) >> 6);
-    work.source_vertices = &work.v0_x;
-    work.v1_z = 0;
+    work.vertices[0].vz = (s16)(rsin(((s16)effect_data->unk_02 - 0x20) << 6) >> 6);
+    work.source_vertices = work.vertices;
+    work.vertices[1].vz = 0;
     work.vertex_count = 2;
     phase_value = ((u16)effect_data->angle);
     work.rot_xy = 0;
@@ -191,15 +184,15 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     work.rotation_mode = 0;
     work.rot_z = phase_value;
     for (index = 0; index < 2; index++) {
-        work.dest_vertices = (s16 *)&effect_data->points[index * 2];
+        work.dest_vertices = &effect_data->points[index * 2];
         transform_rotated_vertices(&work);
         work.rot_z += 0x200;
     }
 
     for (index = 3; index >= 0; index--) {
-        effect_data->points[index].unk_00 += effect_data->unk_20.unk_20;
-        effect_data->points[index].unk_02 += effect_data->unk_20.unk_22;
-        effect_data->points[index].unk_04 += effect_data->unk_20.unk_24;
+        effect_data->points[index].vx += effect_data->origin.vx;
+        effect_data->points[index].vy += effect_data->origin.vy;
+        effect_data->points[index].vz += effect_data->origin.vz;
     }
 
     state = (s16)effect_data->unk_00;
@@ -314,7 +307,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     SpriteSourceEntry *link;
     ObjectNodeHeader *object;
     SpriteFrameState *node;
-    u8 *work;
+    ScatteredTimedEffectBody *work;
     ScatteredTimedEffectBody *timed;
     s32 offset_roll_a;
     s32 spread_roll_b;
@@ -334,8 +327,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             object->update_callback = update_timed_effect_animation;
             register_node(object, project_sprite_chain);
             node = object->sprite;
-            work = (u8 *)object;
-            work += 0x20;
+            work = NODE_BODY(object);
 
             offset_roll_a = rand();
             {
@@ -353,7 +345,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
                 position->y.w.i + (spread_roll_a % 64 + spread_roll_b % 64 - 64) / 2;
 
             object->position->z.w.i = owner->ground_height;
-            timed = (ScatteredTimedEffectBody *)work;
+            timed = work;
             timed->landing_height = position->z.w.i;
 
             divisor = (rand() & 3) + 4;

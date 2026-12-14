@@ -44,26 +44,15 @@ typedef struct Row_819A0FC0_S_func_819A0FC0_1 {
     s8 unk_0E;
 } Row_819A0FC0_S_func_819A0FC0_1;
 
-/* Decrement the count, update the object angle and components, and flag completion. */
-typedef struct Row_819A1450_S_819A1450_4 {
-    u8 pad_00[0x36];
-    s16 unk_36;
-    u8 pad_38[0x4C];
-    u16 unk_84;
-    u16 unk_86;
-    u16 unk_88;
-} Row_819A1450_S_819A1450_4;
-
+/* The steps are shifted into velocity words. The last three Y steps store -1 as 0xFFFF. */
 typedef struct {
-    s16 first;
-    u16 second;
+    s16 x;
+    u16 y;
 } Row_819A1450_LocalEntry;
 
 typedef struct {
     Row_819A1450_LocalEntry entries[8];
-} Row_819A1450_LocalTable;
-
-/* Creates an effect at an offset from the source with direction-based motion. */
+} SpriteDirectionSteps;
 
 typedef struct EntityEffectSequencePrefix {
     u8 pad0[0xC];
@@ -102,12 +91,6 @@ typedef struct Row_819A1654_Entity {
     s16 base[3];
 } Row_819A1654_Entity;
 
-typedef struct Row_819A1654_GlobalState {
-    s32 flags;
-    s32 pad4;
-    ActorRecord *world;
-} Row_819A1654_GlobalState;
-
 typedef struct TrailOctantOffset {
     s16 x;
     u16 y;
@@ -122,12 +105,12 @@ struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void 
 s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);
 #include "slus.h"
-void D_80024C50(void *, void *, void *, s32, s32, s32);
+/* Same bank address as create_rotating_directional_sprite. */
+void D_80024C50(Row_819A1654_Entity *, ObjectPosition *, SpriteFrameState *, s16, s16, s16);
 
-extern const Row_819A1450_LocalTable rotating_sprite_direction_steps;
+extern const SpriteDirectionSteps rotating_sprite_direction_steps;
 extern u8 D_800246F0[];
 #include "dungeon/effect/sprite/directional_entries.h"
-extern Row_819A1654_GlobalState D_800814A0[];
 #include "dungeon/data.h"
 extern u16 D_80082E94;
 
@@ -144,8 +127,8 @@ void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *primitive);
 void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPosition *unused, SpriteFrameState *obj);
-void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, s16 offset_x, s16 offset_y,
-                   s16 offset_z);
+void create_rotating_directional_sprite(Row_819A1654_Entity *source, ObjectPosition *unused_1,
+                                        SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
 void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition *saved_context, SpriteFrameState *saved_data);
 extern s16 linked_effect_update_flag[];
 #endif

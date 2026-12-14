@@ -46,34 +46,37 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     s32 intensity;
     s16 color_value;
     s8 frames_left;
-    TILE *packet;
+    void *packet;
+    TILE *tile;
     GameWork *render_context;
 
     packet = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = packet + 1;
-    packet->w = 0x140;
-    packet->x0 = 0;
-    packet->y0 = 0;
-    packet->h = 0xE0;
+    tile = packet;
+    g_game_work.draw_buffer->packetCursor = tile + 1;
+    tile->w = 0x140;
+    tile->x0 = 0;
+    tile->y0 = 0;
+    tile->h = 0xE0;
     intensity = (0xC0 / fade->depth_bias) * (s8)fade->frame_ticks;
     color_value = intensity;
     render_context = &g_game_work;
     if (fade->frame_index != 0) {
-        packet->b0 = color_value;
-        packet->g0 = color_value;
-        packet->r0 = color_value;
+        tile->b0 = color_value;
+        tile->g0 = color_value;
+        tile->r0 = color_value;
     } else {
         /* BYTES: The color and command are stored together before SetTile. */
-        *(s32 *)&packet->r0 = color_value;
+        *(s32 *)&tile->r0 = color_value;
     }
     SetTile(packet, intensity);
-    packet->code = (u8) (packet->code | 2);
-    AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], packet);
+    tile = packet;
+    tile->code = (u8) (tile->code | 2);
+    AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], tile);
     {
         DR_MODE *mode;
 
         packet = render_context->draw_buffer->packetCursor;
-        mode = (DR_MODE *)packet;
+        mode = packet;
         render_context->draw_buffer->packetCursor = mode + 1;
         /* Preserve the ordering link while setting the command count. */
         ((GpuLinkTag *)&mode->tag)->len = 1;
@@ -163,23 +166,12 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 #include "modules/trap_effects_candidate.h"
 extern u8 D_800E0000[];
 
-
-
-
-typedef struct S_8009C12C_4 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x3D66];
-    void * unk_3D7C;
-} S_8009C12C_4;
-
 /* Resolve an attack against the linked target and display its damage and effects. */
 void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
     s16 tile_result;
     s16 height_diff;
     s32 damage;
     s16 message_state;
-    s16 *opposite_x_ptr;
     s32 d;
     s32 opp;
     s32 x;
@@ -206,7 +198,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     u16 *attack_script;
     u16 target_traits;
     u8 kind_check;
-    S_8009C12C_4 *target_data;
+    void *target_data;
     s32 element_product;
     ActorRecord *target;
     void *blocked_actor;
@@ -243,7 +235,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     kind_check = attacker->species;
     if (attacker_kind >= 0) {
         target_data = NODE_HEADER(target)->sprite;
-        target_traits = target_data->unk_14;
+        target_traits = ((SpriteFrameState *)target_data)->flags;
         if (!(sprite->flags & target_traits & 0x8000)
             || ((kind_check == MONSTER_STEALTH) && (attacker->unk_A4.halves.high != 0) && !(target_traits & 0x8000))) {
             message_cursor = append_entity_display_text(attacker, message_start);
@@ -423,9 +415,9 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         prepare_quarter_damage_return(attacker, target);
     }
     effect_flags = 0xDFFFFFFF;
-    target_data = (S_8009C12C_4 *)D_800E0000;
     target_flags = target->flags1C & effect_flags;
-    target_data = target_data->unk_3D7C;
+    /* This use loads dungeon_actor_ring_anchor through the page base. */
+    target_data = *(ActorRecord **)(D_800E0000 + 0x3D7C);
     target->flags1C = target_flags;
     if (target == target_data) {
         pass_quarter_damage_to_target(target, attacker);
@@ -445,13 +437,12 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     attacker->target = target;
     g_dungeon_status.pending_display_owner = NODE_HEADER(target);
     if (attacker->flags1C & 0x01000000) {
-        opposite_x_ptr = (s16 *)(4);
         play_sound_if_enabled(0x700);
         effect_flags = *(u16 *)&attacker->flags14;
         effect_flags &= 0x2000;
         effect_flags <<= 0x10;
         effect_flags >>= 0x10;
-        create_fullscreen_fade(effect_flags, (s32)opposite_x_ptr);
+        create_fullscreen_fade(effect_flags, 4);
     }
     play_sound_if_enabled(0x601);
     if (!(sprite->flags & 0x8000)) {
@@ -525,7 +516,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
          */
         if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
                            ((u16)(a->ground_height)) - 0x20) << 16) != 0) {
-            ent2 = (ActorRecord *)find_eligible_actor_at_tile_and_height(a,
+            ent2 = find_eligible_actor_at_tile_and_height(a,
                                  (u16)(b->tile_x + (u16)dir_step_x[direction_index] * savedMult),
                                  (u16)(b->tile_y + (u16)dir_step_y[direction_index] * savedMult),
                                  a->ground_height);
@@ -612,8 +603,11 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
         } else {
             value = 0;
         }
-        if (((s16)(s32)((u8 *)value + ent2->unk_70) >> 7) > 0) {
-            return ent2;
+        {
+            s32 sum = value + ent2->unk_70;
+            if (((s16)sum >> 7) > 0) {
+                return ent2;
+            }
         }
     }
     a->flags14 &= ~0x4000000;

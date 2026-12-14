@@ -227,11 +227,6 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused,
 }
 
 
-typedef struct AlignedOffsetPair {
-    s16 x;
-    u16 y;
-} AlignedOffsetPair;
-
 typedef struct Actor33 {
     SpellEffectHeader spell;
     u8 pad0C[0x6C];
@@ -353,13 +348,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             actor->countdown = distance * 4 - 3;
         }
         {
-            AlignedOffsetPair *offset_base = (AlignedOffsetPair *)offsets.bytes;
+            typedef __typeof__(offsets.pairs[0]) ActorStep;
+            ActorStep *offset_base = offsets.pairs;
             {
-                AlignedOffsetPair *offset = &offset_base[actor->direction];
+                ActorStep *offset = &offset_base[actor->direction];
                 motion->velocity_x.v = offset->x << 16;
             }
             {
-                AlignedOffsetPair *offset = &offset_base[actor->direction];
+                ActorStep *offset = &offset_base[actor->direction];
                 motion->velocity_y.v = offset->y << 16;
             }
         }

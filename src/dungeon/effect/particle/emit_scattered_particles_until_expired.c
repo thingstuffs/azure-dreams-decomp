@@ -25,8 +25,8 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
             particle_index++;
             if (particle != 0) {
                 func_7010D810(particle, self, origin, spawn_arg);
-                particle->unk_3E = 32;
-                particle->unk_40 = 32;
+                particle->body.remaining_ticks = 32;
+                particle->body.initial_ticks = 32;
                 particle->header.update_callback = func_8010D440;
                 motion = particle->header.position;
                 {
@@ -50,8 +50,9 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
         u16 *global_count = emitted_effect_counter;
         u16 remaining_count;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        *((u16 *)self - 1) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(self)->flags;
+
+        *flag_word |= 0x8000;
         remaining_count = *global_count - 1;
         particle_object_flags |= 0x8000;
         *global_count = remaining_count;

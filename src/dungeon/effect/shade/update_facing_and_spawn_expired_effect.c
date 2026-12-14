@@ -33,7 +33,7 @@ typedef struct {
 void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
     Vec3u16 delta;
     s16 facing;
-    void *direction_frames;
+    u8 *direction_frames;
     u16 ticks_left;
     SpriteFrameState *effect_render;
     SpriteFrameState *owner;
@@ -44,7 +44,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
     if (state->direction_index != facing) {
         direction_frames = sprite->frameTable;
         if (direction_frames != 0) {
-            select_indirect_table_entry(sprite, *((u8 *)direction_frames + facing), sprite->frame_index);
+            select_indirect_table_entry(sprite, direction_frames[facing], sprite->frame_index);
         }
         state->direction_index = facing;
     }

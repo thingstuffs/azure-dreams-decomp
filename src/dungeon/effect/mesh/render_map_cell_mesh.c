@@ -149,7 +149,8 @@ void render_map_cell_mesh(void) {
     u8 neighbor_face_flags;
     s32 face_flags;
     GameView *view;
-    u8 *packet;
+    /* The same temporary holds the view and then the current packet. */
+    void *packet;
     MapGrid *map;
     GameWork *scene;
     CellFace *face;
@@ -158,6 +159,7 @@ void render_map_cell_mesh(void) {
     DungeonGenerationCell *neighbor;
     void *packet_addr;
     u8 *packet_code;
+    u8 *packet_bytes;
     void *render_input;
     s32 loop_tmp;
     s32 view_depth;
@@ -193,7 +195,7 @@ void render_map_cell_mesh(void) {
         view_depth = scratch->view_height;
         scene->view.clip_height = 0x1BA;
         build_screen_outline(view, view_corners, view_depth);
-        packet = (u8 *)view;
+        packet = view;
         reset_page = (u8 *)0x800E0000;
         if (reset_page[-0x30A8] != 0) {
             corner_0_x = (u16)view_corners[0].vx;
@@ -336,11 +338,12 @@ void render_map_cell_mesh(void) {
             u32 draw_mode;
             u32 draw_flags;
             s32 map_height;
-            u8 *render_buffer;
+            void *render_buffer;
 
-            render_input = packet + 8;
+            view = packet;
+            render_input = view->outline;
             edges = scratch->edges;
-            base_color = ((GameView *)packet)->tint.word;
+            base_color = view->tint.word;
             edge_count = &scratch->active_edges;
             scratch->color = base_color;
             context = scene->draw_buffer;
@@ -366,10 +369,11 @@ void render_map_cell_mesh(void) {
             scratch->overlay_color = flat_color;
             scratch->draw_mode = draw_mode;
             /* one local holds the context, then a packet limit 0xAF3A bytes into it (inside the packet storage) */
-            render_buffer = (u8 *)scene->draw_buffer;
+            render_buffer = scene->draw_buffer;
             scratch->map_height = map_height;
-            packet = ((GpuContext *)render_buffer)->packetCursor;
-            render_buffer += 0xAF3A;
+            context = render_buffer;
+            packet = context->packetCursor;
+            render_buffer = (u8 *)render_buffer + 0xAF3A;
             scratch->last_normal = 0xFFFF;
             scratch->packet_end = render_buffer;
             scratch->active_edges = 4U;
@@ -470,7 +474,8 @@ next_edge_step:
                         cell_index = scratch->row_base + scratch->column;
                         scratch->cell_index = cell_index;
                         cell = (DungeonGenerationCell *)((cell_index * 6) + (unsigned long)cells);
-                        packet_code = packet + 7;
+                        packet_bytes = packet;
+                        packet_code = packet_bytes + 7;
                         if (cell->kind != 0) {
                             /* BYTES: Preserve the full height store before the unsigned halfword reads. */
                             scratch->cell_height = cell->value;
@@ -683,7 +688,8 @@ next_face:
                                             *(s32 *)(packet_code + 0xD) = face->uv1_tpage;
                                             *(u16 *)(packet_code + 0x15) = scratch->face_attr.h.y;
                                             *(u16 *)(packet_code + 0x1D) = scratch->face_uv3;
-                                            gte_stsxy(packet + 0x20);
+                                            packet_bytes = packet;
+                                            gte_stsxy(packet_bytes + 0x20);
                                             gte_stszotz(&scratch->otz4);
                                             {
                                                 s32 depth_sum;
@@ -734,7 +740,8 @@ next_face:
 
                                                             overlay_addr = (s32) packet & column_mask;
                                                             edge_progress = *overlay_entry;
-                                                            packet += 0x28;
+                                                            packet_bytes = packet;
+                                                            packet = packet_bytes + 0x28;
                                                             edge_progress &= tag_mask;
                                                             edge_progress |= overlay_addr;
                                                             *overlay_entry = edge_progress;
@@ -763,7 +770,8 @@ next_face:
                                             OT_SETADDR(packet, OT_GETADDR((scratch->otz * 4) + scratch->ot_base, column_mask), tag_mask, column_mask);
                                             ot_entry = (scratch->otz * 4) + scratch->ot_base;
                                             *ot_entry = (*ot_entry & tag_mask) | (s32)packet_addr;
-                                            packet += 0x28;
+                                            packet_bytes = packet;
+                                            packet = packet_bytes + 0x28;
                                             face_skip = scratch->face_skip;
                                             if ((face_skip & 0xF) == row_mask) {
                                                 if (((s8) scratch->face_flags) >= 0) {
@@ -798,7 +806,8 @@ next_face:
                                 }
                             } while (0);
 
-                            if (scratch->packet_end < packet) {
+                            packet_bytes = packet;
+                            if (scratch->packet_end < packet_bytes) {
                                 scene->draw_buffer->packetCursor = packet;
                                 return;
                             }

@@ -13,7 +13,7 @@
 #define NULL 0
 #endif
 
-extern s32 D_800DEB70;
+#include "dungeon/effect/sprite/shared_entries.h"
 
 /*
  * Allocates type 0x212 with handler D_8002548C and gray D_800DEB70 sprite data at scale 0x1800.
@@ -29,7 +29,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
 
     effect = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (effect != NULL) {
-        void *sprite_data = &D_800DEB70;
+        SpriteSourceEntry *sprite_data = D_800DEB70;
 
         effect->update_callback = &D_8002548C;
         {

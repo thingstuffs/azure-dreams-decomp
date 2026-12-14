@@ -3,20 +3,15 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "slus.h"
-#include "shared/dungeon_effect_state.h"
-
-typedef struct {
-    void *owner;
-    u16 elapsed_ticks;
-} State;
+#include "dungeon/effect/shade.h"
 
 /* Updates effect motion and fading, marking completion when the timer expires. */
-void update_fading_drift_effect(State *state, ObjectPosition *position, SpriteFrameState *visual) {
-    B22_81893474_EffectState *owner;
+void update_fading_drift_effect(DimmedCopyBody *state, ObjectPosition *position, SpriteFrameState *visual) {
+    DirectedMovementSpell *owner;
     u8 color;
 
     owner = state->owner;
-    owner->unkC += 1;
+    owner->active_child_count += 1;
     state->elapsed_ticks += 1;
     visual->angle_z += 0x480;
     position->z.v += 0xFFF60000;

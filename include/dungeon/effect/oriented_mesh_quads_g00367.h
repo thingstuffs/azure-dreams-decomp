@@ -75,19 +75,6 @@ typedef struct OrientedMeshScratch {
     u16 segment_angle;
 } OrientedMeshScratch;
 
-typedef struct S_800CEFB8_6 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u16 unk_04;
-    u16 unk_06;
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A;
-    u8 unk_0B;
-} S_800CEFB8_6;
-
 struct MATRIX *CompMatrix(void *, void *, void *);
 s32 PushMatrix(void);
 struct MATRIX *ScaleMatrix(void *, void *);
@@ -96,7 +83,7 @@ void SetTransMatrix(void *);
 s32 RotTransPers(void *, s32 *, s32 *, s32 *);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 s32 RotMatrix(void *, void *);
-u16 ratan2();
+s32 ratan2(s32, s32);
 
 /* Functions defined in this translation unit. */
 struct ObjectPosition;

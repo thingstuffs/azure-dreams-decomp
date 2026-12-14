@@ -10,25 +10,8 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 
-   /* (sc) in draw_shaded_textured_quad */
-
-   /* angle_addr in draw_shaded_textured_quad */
-
-
-   /* arg1 in draw_shaded_textured_quad */
-
-
-typedef struct S_818C29D4_6 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x2];
-    u16 unk_08;
-    u8 unk_0A;
-} S_818C29D4_6;   /* arg0 in draw_shaded_textured_quad */
-
-
 /* Builds and queues a shaded textured quad with texture-window commands. */
-s32 draw_shaded_textured_quad(S_818C29D4_6 *sprite, ObjectPosition *position)
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *position)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s32 angle;
@@ -69,16 +52,16 @@ s32 draw_shaded_textured_quad(S_818C29D4_6 *sprite, ObjectPosition *position)
     ((GpuLinkTag *)&poly->tag)->len = 12;
     poly->code = 0x3E;
     poly->tpage = GetTPage(0, 1, 0x280, 0x100);
-    poly->clut = sprite->unk_08;
+    poly->clut = sprite->clut;
     poly->r0 = 0; poly->g0 = 0; poly->b0 = 0;
     poly->r1 = 0; poly->g1 = 0; poly->b1 = 0;
-    poly->r2 = sprite->unk_0A;
-    poly->g2 = sprite->unk_0A;
-    poly->b2 = sprite->unk_0A;
-    poly->r3 = sprite->unk_0A;
-    poly->g3 = sprite->unk_0A;
-    poly->b3 = sprite->unk_0A;
-    texture_v = (sprite->unk_04 % 4) << 3;
+    poly->r2 = sprite->intensity;
+    poly->g2 = sprite->intensity;
+    poly->b2 = sprite->intensity;
+    poly->r3 = sprite->intensity;
+    poly->g3 = sprite->intensity;
+    poly->b3 = sprite->intensity;
+    texture_v = ((s16)sprite->timer % 4) << 3;
     poly->u0 = 0; poly->v0 = texture_v;
     poly->u1 = 0x3F; poly->v1 = texture_v;
     poly->u2 = 0x3F; poly->v2 = texture_v + 0x3F;

@@ -226,7 +226,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     VertexTransformRequest transform;
-    Row_818E0D94_OutputVector offset;
+    SVECTOR offset;
     TimedSpellBody *effect_state;
     u16 size;
     s8 shade;
@@ -251,22 +251,22 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
         height += 0x200;
         height += height_jitter;
         effect->angles.vz = height;
-        offset.x = rsin(phase) / 80;
+        offset.vx = rsin(phase) / 80;
     }
-    offset.y = 0;
+    offset.vy = 0;
     {
         s32 z_jitter;
         s32 neg_tick;
 
         z_jitter = rand() & 3;
         neg_tick = 0 - effect->ticks;
-        offset.z = (neg_tick * 4) + z_jitter - 1;
+        offset.vz = (neg_tick * 4) + z_jitter - 1;
     }
 
-    shade = (offset.x + 0x28) - effect->ticks;
+    shade = ((u16)offset.vx + 0x28) - effect->ticks;
     sprite->color.c.g = shade;
     sprite->color.c.r = shade;
-    shade = (offset.x + 0x60) - effect->ticks;
+    shade = ((u16)offset.vx + 0x60) - effect->ticks;
     sprite->color.c.b = shade;
 
     transform.source = &offset;
@@ -277,9 +277,9 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     transform.rotation_mode = 0;
     transform_rotated_vertices(&transform);
 
-    position->x.w.i = offset.x;
-    position->y.w.i = offset.y;
-    position->z.w.i = offset.z;
+    position->x.w.i = offset.vx;
+    position->y.w.i = offset.vy;
+    position->z.w.i = offset.vz;
     advance_sprite_animation_and_textures(sprite);
 
     if (sprite->flags & 0x6000) {

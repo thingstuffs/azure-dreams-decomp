@@ -50,7 +50,6 @@ s32 decrement_flagged_item_parameters(ActorRecord *object) {
    amounts. */
 void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *output)
 {
-    Copy24 *copy_src;
     ActorRecord *effect;
     ObjectPosition *output_data;
     FallingParticleEffectBody *search_origin;
@@ -138,8 +137,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             ActorRecord *lookup_origin = target;
             while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
                 if ((target->flags1C & 0x2000) == 0) {
-                    copy_src = (Copy24 *)(u32)self->spell.variant;
-                    apply_attack_power_and_element_effects(target, 0x20, (s32)copy_src, 0xA,
+                    apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, 0xA,
                                   effect->facing, effect, 2);
                 }
                 decrement_flagged_item_parameters(target);

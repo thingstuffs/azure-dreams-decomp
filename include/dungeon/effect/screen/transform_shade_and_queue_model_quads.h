@@ -5,6 +5,7 @@
 #include "m2c_compat.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
+#include "shared/animation_views.h"
 
 /* The spark constructors set a 32 by 32 copy and a displacement of (1, 0).
  * The screen copy bounds both rectangles before queuing the move. */
@@ -31,14 +32,35 @@ typedef struct RingSparkBody {
     u16 ticks_left;
 } RingSparkBody;
 
-struct ShadedModelQuad;
+/* One 32-byte face contains four position and normal indices and the
+ * texture coordinates copied to the projected POLY_GT4. */
+typedef struct ShadedModelQuad {
+    u16 vertices[4];
+    u32 uv0_clut;
+    u32 uv1_tpage;
+    u16 normals[4];
+    u8 pad18[2];
+    u16 uv2;
+    u16 uv3;
+    u8 type;
+    s8 end;
+} ShadedModelQuad;
+
 struct SVECTOR;
 /* The first three words of a model source select its face, position and normal arrays. */
 typedef struct ShadedModel {
-    struct ShadedModelQuad *quads;
+    ShadedModelQuad *quads;
     struct SVECTOR *positions;
     struct SVECTOR *normals;
 } ShadedModel;
+
+/* A 16-byte model slot: the model draw reads the model, and the slot's selectors follow entries to 22-byte
+ * animation entries. The nine-effect launcher assigns one per child (linked_homing_part_animation_slots) and the
+ * impact chain one per link (owner_following_chain_sources). */
+typedef struct LauncherAnimationSlot {
+    ShadedModel model;
+    AnimEntry *entries;
+} LauncherAnimationSlot;
 
 struct ObjectPosition;
 struct SpriteFrameState;

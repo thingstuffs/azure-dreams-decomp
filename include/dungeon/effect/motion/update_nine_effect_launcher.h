@@ -20,6 +20,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 
 /* Spell that starts the ellipse launcher, dims the image and restores the tint. */
 typedef struct ImageTintTransitionBody {
@@ -96,11 +97,6 @@ typedef struct LinkedHomingEffectBody {
 typedef struct ActorPointerSlotView {
     ActorRecord *actor;
 } ActorPointerSlotView;
-/* The launcher assigns one 16-byte slot per child; its final word points to 22-byte animation entries. */
-typedef struct LauncherAnimationSlot {
-    u8 pad_00[0xC];
-    AnimEntry *entries;
-} LauncherAnimationSlot;
 typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
     u8 pad_00[0x5C];
     s32 unk_5C;

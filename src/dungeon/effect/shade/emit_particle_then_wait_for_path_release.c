@@ -46,11 +46,11 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
         }
         effect->phase++;
         if (effect->slot == 0x6F) {
-            path_effect_release_flag.value = 1;
+            path_effect_release_flag = 1;
         }
         break;
     case 1:
-        if (path_effect_release_flag.value != 0) {
+        if (path_effect_release_flag != 0) {
             visual->depth_bias = -0x100;
             effect->delay = 0x10U;
             effect->phase++;

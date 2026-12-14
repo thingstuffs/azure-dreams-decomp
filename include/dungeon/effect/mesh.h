@@ -177,7 +177,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused, SpriteFrameState *state);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void render_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
@@ -269,12 +269,12 @@ typedef struct StripScreenPoint {
     s16 y;
 } StripScreenPoint __attribute__((packed));
 
-/* Body of the shaded rotating vertex strip (create_particle_burst_effect's node): a word copied from the
- * creator's source, the strip's shade type, index and step, and three parallel 30-entry tables, one radius,
+/* Body of the shaded rotating vertex strip (create_particle_burst_effect's node): the interpolated
+ * line's spell, the strip's shade type, index and step, and three parallel 30-entry tables, one radius,
  * angle and height per strip point (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5
  * and 6). */
 typedef struct ShadedVertexStripRecord {
-    s32 unk_00;
+    PlacedEffectSpellBody *unk_00; /* update_timed_particle_arrays increments the spell's line_activity */
     s16 type;
     s16 index;
     s16 add;

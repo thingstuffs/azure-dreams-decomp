@@ -17,6 +17,8 @@
 #include "dungeon/item.h"
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgte.h"
+#include "dungeon/effect/particle/vertex_transform.h"
 #include "slus.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite/moving_entries.h"
@@ -53,7 +55,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     s16 position_offset[3];
     JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
-    u8 *global_slot;
+    PlayerRecord **global_slot;
     PlayerRecord *global_object;
     PlayerRecord *reloaded_object;
 
@@ -62,10 +64,10 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     sequence->phase_timer = timer;
     switch (state) {
     case 0:
-        global_slot = (u8 *)&D_800814A0[2];
-        global_object = (PlayerRecord *)*(void **)global_slot;
+        global_slot = (PlayerRecord **)&D_800814A0[2];
+        global_object = *global_slot;
         global_object->special_attack = 1;
-        reloaded_object = *(void **)global_slot;
+        reloaded_object = *global_slot;
         reloaded_object->trail_sprite_source = 0;
 
         out_position->x.v = owner_object->position->x.v;
@@ -245,7 +247,6 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 
 
 
-s32 rsin(s32, s16 *); /* extern */
 
 /* Move toward the target while spawning effects, then mark the sequence complete. */
 void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPosition *position, SpriteFrameState *context) {
@@ -276,7 +277,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                 - position->z.w.i) << 0xE));
             effects_left = 0;
             position->z.v = (s32) (position->z.v
-                - (rsin(((s16) object->stage_ticks << 0xB) / 10, ((s16 *)(&view_reference_entity))) << 9));
+                - (rsin(((s16) object->stage_ticks << 0xB) / 10) << 9));
             do {
                 effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
@@ -401,40 +402,13 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
 
 
 #include "shared/game_work.h"
-s32 RotTransPers(void *, s32 *, s32 *, s32 *);
-void transform_rotated_vertices();
-typedef struct
-{
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-}
-E_SVEC;
-typedef struct
-{
-    void *p0;
-    void *p1;
-    s16 f08;
-    s16 f0A;
-    u16 f0C;
-    s16 f0E;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-    s32 f1C;
-}
-E_PRIM;
 /* Emit each chain node's four trail quads into the display list, depth-sorted into the OT. */
 s32 draw_chained_trail_quads(SpriteTrailBody *node)
 {
-    E_SVEC scratch;
+    SVECTOR scratch;
     s32 otz[6];
     ScreenPoint16 sxy[6] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
-    E_PRIM prim;
+    VertexTransformRequest transform;
     s32 p;
     s32 i;
     s32 mid_otz;
@@ -456,26 +430,25 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
             i -= 1;
         }
         while (i >= 0);
-        scratch.x = (u16)obj->points[0].vx;
-        scratch.y = (u16)obj->points[0].vy;
-        scratch.z = (u16)((u16)obj->points[0].vz + 0x30);
+        scratch.vx = obj->points[0].vx;
+        scratch.vy = obj->points[0].vy;
+        scratch.vz = obj->points[0].vz + 0x30;
         RotTransPers(&scratch, (s32 *)&sxy[5], &p, &p);
-        scratch.x = 0;
-        scratch.z = 0;
-        prim.p1 = &scratch;
-        prim.p0 = &scratch;
-        prim.f0A = 0;
-        prim.f08 = 0;
-        prim.f14 = 0;
-        prim.f12 = 0;
-        prim.f10 = 0;
-        prim.f1A = 0;
-        prim.f18 = 1;
-        dy = sxy[0].vy;
-        dy = dy - (sxy[5].vy);
-        scratch.y = (u16) abs((s32) dy);
-        prim.f0C = ((u16)(base->view.camera_rotation.parts.viewAngle));
-        transform_rotated_vertices(&prim, sxy[5].vy);
+        scratch.vx = 0;
+        scratch.vz = 0;
+        transform.destination = &scratch;
+        transform.source = &scratch;
+        transform.rotation.vy = 0;
+        transform.rotation.vx = 0;
+        transform.translation.vz = 0;
+        transform.translation.vy = 0;
+        transform.translation.vx = 0;
+        transform.rotation_mode = 0;
+        transform.count = 1;
+        dy = sxy[0].vy - sxy[5].vy;
+        scratch.vy = abs(dy);
+        transform.rotation.vz = base->view.camera_rotation.parts.viewAngle;
+        transform_rotated_vertices(&transform);
         for (i = 0; i < 4; i++) {
             poly = base->draw_buffer->packetCursor;
             base->draw_buffer->packetCursor = poly + 1;
@@ -484,14 +457,14 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
             SetSemiTrans(poly, 1);
             poly->tpage = obj->tpage;
             poly->clut = obj->clut;
-            poly->x0 = (s16) (sxy[i].vx - scratch.x);
-            poly->x1 = (s16) (sxy[i + 1].vx - scratch.x);
-            poly->x2 = (s16) (sxy[i].vx + scratch.x);
-            poly->x3 = (s16) (sxy[i + 1].vx + scratch.x);
-            poly->y0 = (s16) (sxy[i].vy - scratch.y);
-            poly->y2 = (s16) (sxy[i].vy + scratch.y);
-            poly->y1 = (s16) (sxy[i + 1].vy - scratch.y);
-            poly->y3 = (s16) (sxy[i + 1].vy + scratch.y);
+            poly->x0 = (s16) (sxy[i].vx - scratch.vx);
+            poly->x1 = (s16) (sxy[i + 1].vx - scratch.vx);
+            poly->x2 = (s16) (sxy[i].vx + scratch.vx);
+            poly->x3 = (s16) (sxy[i + 1].vx + scratch.vx);
+            poly->y0 = (s16) (sxy[i].vy - scratch.vy);
+            poly->y2 = (s16) (sxy[i].vy + scratch.vy);
+            poly->y1 = (s16) (sxy[i + 1].vy - scratch.vy);
+            poly->y3 = (s16) (sxy[i + 1].vy + scratch.vy);
             colour_a = (u8)obj->tex_u;
             poly->u2 = colour_a;
             poly->u0 = colour_a;

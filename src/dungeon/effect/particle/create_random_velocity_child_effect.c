@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/object_node.h"
+#include "shared/fade_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
@@ -9,26 +10,15 @@
 #define NULL 0
 #endif
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_random_velocity_child_effect */
-
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/data.h"
 
-typedef struct S_80164ED0_1 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    u8 pad_0C[0x26];
-    s16 unk_32;
-    s16 unk_34;
-} S_80164ED0_1;
-
 /* Creates an effect relative to its parent with randomized motion and initial state values. */
 void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z)
 {
-    S_80164ED0_1 *effect_data;
+    FadeEffect *effect_data;
     ObjectNodeHeader *effect;
 
     effect = allocate_list_node(0x211, &parent->next);
@@ -48,10 +38,10 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
         effect_data = NODE_BODY(effect);
         (effect->position)->velocity_z.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);
-        effect_data->unk_32 = pair_value;
-        effect_data->unk_34 = pair_value;
+        effect_data->remaining = pair_value;
+        effect_data->total = pair_value;
         register_node(effect, child_particle_draw_address);
-        effect_data->unk_00 = state_value;
-        effect_data->unk_08 = state_value;
+        effect_data->base_color.word = state_value;
+        effect_data->output = state_value;
     }
 }

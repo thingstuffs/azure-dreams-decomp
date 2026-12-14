@@ -14,22 +14,24 @@ struct ActorRecord;
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 struct ObjectPosition;
-typedef struct B31_818C8FD0_S_func_818C8FD0_1 {
+
+/* This spell follows its spawned projectile until the child requests removal. */
+typedef struct AttachedProjectileSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x72];
-    s16 unk_7E;
+    s16 direction;
     u8 pad_80[2];
-    u16 unk_82;
-    u16 unk_84;
-    s16 unk_86;
-    s16 unk_88;
+    u16 frame_count;
+    u16 timer;
+    s16 end_time;
+    s16 tracking_state;
     u8 pad_8A[0x16];
-    u8 unk_A0;
-    u8 unk_A1;
+    u8 tile_x;
+    u8 tile_y;
     u8 pad_A2[6];
-    void *unk_A8;
-    void *unk_AC;
-} B31_818C8FD0_S_func_818C8FD0_1;
+    struct ObjectNodeHeader *child;
+    ObjectPosition *child_position;
+} AttachedProjectileSpellBody;
 typedef struct ParticleSpawningEffectBody {
     s16 phase;
     s16 ticks;
@@ -41,7 +43,7 @@ typedef struct ParticleSpawningEffectBody {
     u16 direction;
     u8 pad_18[0x14];
     ActorRecord *source;
-    void *target;
+    ActorRecord *target;
     u8 pad_34[0x24];
     s32 step_x;
     s32 step_y;
@@ -78,7 +80,7 @@ typedef struct ExpandingParticleBody {
 void interpolate_view_parameters(ExpandingParticleBody *state, struct ObjectPosition *position, SpriteFrameState *object);
 void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
-void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, ObjectPosition *output_pos, SpriteFrameState *part);
+void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
         /* extern */

@@ -124,16 +124,18 @@ typedef struct SpiralingBody {
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    u8 pad_0C[0x4];
+    ActorRecord *target;
     s16 center_x;
     s16 center_y;
-    u8 pad_14[0x10];
+    u16 center_z;
+    u8 pad_16[0xE];
     s16 state;
-    u8 pad_26[0x2];
+    u16 start_angle;
     s16 orbit_angle;
     u16 frame_count;
     s16 frames_left;
-    u8 pad_2E[0x6];
+    u8 pad_2E[0x4];
+    s16 mirrored;
     s16 radius;
 } SpiralingBody;
 

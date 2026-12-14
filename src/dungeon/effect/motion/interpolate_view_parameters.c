@@ -1,3 +1,4 @@
+#include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/object_node_flags.h"
@@ -155,7 +156,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, Spr
 {
     TargetedDamageSpell *owner;
     GpuContext *render_state;
-    Row_81916C1C_Prim81916C1C *prim;
+    TILE *prim;
     s32 step;
     s8 x_value;
     s8 remaining;
@@ -165,17 +166,17 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, Spr
     render_state = g_game_work.draw_buffer;
     prim = render_state->packetCursor;
     render_state->packetCursor = prim + 1;
-    prim->x3 = 0x140;
-    prim->x2 = 0;
-    prim->y2 = 0;
-    prim->y3 = 0xE0;
+    prim->w = 0x140;
+    prim->x0 = 0;
+    prim->y0 = 0;
+    prim->h = 0xE0;
     step = (s8)sprite->frame_ticks;
-    prim->y0 = 0xC0;
+    prim->b0 = 0xC0;
     x_value = -0x40 - step * 0x30;
-    prim->x1 = x_value;
-    prim->x0 = x_value;
-    SetTile(prim, step);
-    prim->flags |= 2;
+    prim->g0 = x_value;
+    prim->r0 = x_value;
+    SetTile(prim);
+    prim->code |= 2;
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], prim);
     remaining = sprite->frame_ticks - 1;
     sprite->frame_ticks = remaining;
@@ -655,7 +656,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         sprite->flags = (u16) (sprite->flags | 0xC);
         sprite->tpage_abr = sprite->tpage_abr | 0x20;
         sprite->flags = (u16) (sprite->flags | 0x100);
-        select_record_entry_and_value(sprite, &D_800DEB70, 0);
+        select_record_entry_and_value(sprite, D_800DEB70, 0);
         adjusted_random = rand();
         random_value = adjusted_random;
         if (random_value < 0) {

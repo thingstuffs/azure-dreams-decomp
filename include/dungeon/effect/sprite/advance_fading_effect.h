@@ -26,11 +26,6 @@ struct SpriteFrameState;
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
-typedef struct ovl_188298c_818632E4_RootPrefix {
-    u8 pad00[8];
-    ObjectPosition *motion;
-    SpriteFrameState *lookup;
-} ovl_188298c_818632E4_RootPrefix;
 extern u32 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
 extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"

@@ -4,14 +4,15 @@
 #include "sdk/libgte.h"
 
 /* Builds a transform with a fixed-point offset and passes it to the output helper. */
-void build_offset_transform(s32 source, s32 offset, s32 output) {
-    s32 transform[10];
+void build_offset_transform(SVECTOR *source, s32 offset, VECTOR *output) {
+    MATRIX transform;
+    s32 input[2]; /* Packed SVECTOR, XY in the first word and Z in the second. */
 
-    transform[7] = 0;
-    transform[6] = 0;
-    transform[5] = 0;
-    transform[8] = 0;
-    transform[9] = offset << 0xC;
-    RotMatrix(source, transform);
-    transform_vector_with_saved_matrix(transform, &transform[8], output);
+    transform.t[2] = 0;
+    transform.t[1] = 0;
+    transform.t[0] = 0;
+    input[0] = 0;
+    input[1] = offset << 0xC;
+    RotMatrix(source, &transform);
+    transform_vector_with_saved_matrix(&transform, input, output);
 }

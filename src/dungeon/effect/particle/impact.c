@@ -4,7 +4,7 @@
 #include "sdk/libc.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
-#include "dungeon/level/terrain_surface_height_g00351.h"
+#include "dungeon/level/generation_cell.h"
 #include "slus.h"
 /* Map surface queries, particle bursts, owner-following effects, and linked mesh rendering. */
 
@@ -34,7 +34,7 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
     Vertex *vertices;
     Vertex *planes;
     Primitive *best_polygon;
-    TerrainMapCell *map_entry;
+    DungeonGenerationCell *map_entry;
     WorkPair *vertex_xy;
     Vertex *plane_vertex;
     MapGrid *map_data;
@@ -55,14 +55,14 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (TerrainMapCell *)((long)cell_index * sizeof(TerrainMapCell) +
-                                   (unsigned long)map_data->cells);
+    map_entry = (DungeonGenerationCell *)((long)cell_index * sizeof(DungeonGenerationCell) +
+                                          (unsigned long)map_data->cells);
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->face_index != 0) {
-        scratch->query.face_offset = -map_entry->height_offset;
-        best_polygon = map_data->cell_faces[map_entry->face_index];
+    if (map_entry->kind != 0) {
+        scratch->query.face_offset = -map_entry->value;
+        best_polygon = map_data->cell_faces[map_entry->kind];
         polygon = best_polygon;
         if (planes[best_polygon->next].z < -0x7FF) {
             do {
@@ -655,20 +655,20 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
 /* Complete callable clone in selector 72. */
 
 /* Draw each linked mesh with zero depth bias; follow the node stored before its mesh. */
-s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *transform, SpriteFrameState *object) {
+s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *position, SpriteFrameState *sprite) {
     ImpactParticleWork *mesh = initial_mesh;
     ObjectNodeHeader *node;
 
     for (;;) {
-        project_visible_textured_quad(mesh, transform, object, 0);
+        project_visible_textured_quad(mesh, position, sprite, 0);
         /* the preceding header's +0x18 holds the next node */
         node = NODE_HEADER(mesh)->chain_next;
         if (node == 0) {
             return 0;
         }
         mesh = NODE_BODY(node);
-        transform = node->position;
-        object = node->sprite;
+        position = node->position;
+        sprite = node->sprite;
     }
 }
 
@@ -956,31 +956,9 @@ void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_
 }
 
 
-typedef struct {
-    s32 words[4];
-} __attribute__((packed)) Copy16;
-
-typedef struct S_80025FB0_0 {
-    Copy16 words;
-    s16 unk_10;
-    s8 unk_12;
-    s8 unk_13;
-    s8 unk_14;
-    s8 unk_15;
-} S_80025FB0_0;   /* arg1 in copy_effect_transform */
-
-typedef struct S_80025FB0_1 {
-    Copy16 words;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-} S_80025FB0_1;   /* arg0 in copy_effect_transform */
-
 /* The leading 0x20 bytes receive the expanded sprite-entry transform. */
 typedef struct OwnerFollowingWork {
-    S_80025FB0_1 transform;
+    AnimFrame transform;
     ObjectNodeHeader *owner;
     u8 pad_24[8];
     u16 state;
@@ -1198,7 +1176,6 @@ u16 angle;
     s32 failure_test;
     s32 flag_work;
     s32 index_offset;
-    s32 asset_offset;
     u16 render_flags;
     u16 cleanup_flags;
     s32 color;
@@ -1231,13 +1208,12 @@ u16 angle;
             position->y.w.i = y + (((s32)y_offset << 16) >> 9);
 
             render = (*slot)->sprite;
-            asset_offset = (s32)(s16)object_index * 0x10;
             render->angle_z = angle - 0x400;
             render->angle_x = 0x400;
             render->offset_x = 0x1000;
             render->scale_y = 0x1000;
             render->scale_x = 0x1000;
-            render->source = owner_following_chain_sources + asset_offset;
+            render->source = &owner_following_chain_sources[(s16)object_index];
             render_flags = render->flags;
             render->tpage_abr = 0x20;
             render->color.word = color;
@@ -1295,18 +1271,18 @@ u16 angle;
 
 
 /* Copy a compact record, widen its signed fields, and apply zero values when its flag is clear. */
-void copy_effect_transform(S_80025FB0_1 *dst, S_80025FB0_0 *src) {
+void copy_effect_transform(AnimFrame *dst, ImpactTransformEntry *src) {
     s32 zero_args[4];
     s32 signed_field;
 
     dst->words = src->words;
-    signed_field = src->unk_10;
+    signed_field = src->m22;
 
-    dst->unk_10 = signed_field;
-    dst->unk_14 = (s32) src->unk_12;
-    dst->unk_18 = (s32) src->unk_13;
-    dst->unk_1C = (s32) src->unk_14;
-    if (src->unk_15 == 0) {
+    dst->m22 = signed_field;
+    dst->tx = (s32) src->tx;
+    dst->ty = (s32) src->ty;
+    dst->tz = (s32) src->tz;
+    if (src->enabled == 0) {
         zero_args[2] = 0;
         zero_args[1] = 0;
         zero_args[0] = 0;
@@ -1316,19 +1292,13 @@ void copy_effect_transform(S_80025FB0_1 *dst, S_80025FB0_0 *src) {
 
 /* Complete callable clone in selector 72. */
 
-/* update_owner_following_effect selects a transform entry from this sprite source. */
-typedef struct ImpactMeshSource {
-    u8 pad_00[0xC];
-    S_80025FB0_0 *entries;
-} ImpactMeshSource;
-
 /* Resolve the current entry, apply an index step, and enforce the index bounds. */
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index) {
     s16 step;
     u32 clamp_flags;
     s8 index;
     s32 initial_index = sprite->frame_index;
-    ImpactMeshSource *source = sprite->source;
+    LauncherAnimationSlot *source = sprite->source;
 
     sprite->frame_entry = &source->entries[initial_index];
     step = *index_step;
@@ -1357,7 +1327,7 @@ void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min
 
 /* Select the transform entry used by the owner's mesh. */
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index) {
-    ImpactMeshSource *source = sprite->source;
+    LauncherAnimationSlot *source = sprite->source;
 
     sprite->frame_entry = &source->entries[entry_index];
 }

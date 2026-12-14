@@ -6,13 +6,6 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/data.h"
 
-
-
-typedef struct S_800D5F80_2 {
-    s16 unk_00;
-    s16 unk_02;
-} S_800D5F80_2;
-
 /* Checks whether the position ahead passes the collision and height tests. */
 s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *orientation) {
     s16 surface_height;
@@ -20,15 +13,15 @@ s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *or
     s32 probe_x;
     s16 probe_height;
     s32 height;
-    void *offset_table;
-    S_800D5F80_2 *offset;
+    ActorDirectionStep *offset_table;
+    ActorDirectionStep *offset;
 
     height = position->z.w.i;
     probe_height = height - 0x20;
     offset_table = actor_direction_step_pairs;
-    offset = offset_table + ((orientation->facing >> 7) & 0x1C);
-    probe_x = (position->x.w.i + (offset->unk_00 << 6)) & 0xFFFF;
-    probe_y = (position->y.w.i + (offset->unk_02 << 6)) & 0xFFFF;
+    offset = &offset_table[(orientation->facing >> 9) & 7];
+    probe_x = (position->x.w.i + (offset->x << 6)) & 0xFFFF;
+    probe_y = (position->y.w.i + (offset->y << 6)) & 0xFFFF;
     if ((check_left_tile_and_center_height(probe_x, probe_y, probe_height) << 0x10) == 0) {
         surface_height = sample_terrain_surface_height(probe_x, probe_y, probe_height);
         if (!(surface_height < 0x200 &&

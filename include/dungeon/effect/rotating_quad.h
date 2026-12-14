@@ -7,11 +7,6 @@ typedef struct RotatingQuadVertex {
     u16 x, y, z, pad;
 } RotatingQuadVertex;
 
-typedef struct RotatingQuadColor {
-    u8 r, g, b, pad;
-} RotatingQuadColor;
-
-
 /* Lifetime, vertices and fading color pairs shared by the rotating quad callbacks. */
 typedef struct RotatingFadeQuadBody {
     u8 pad_00[0x1A];

@@ -4,79 +4,55 @@
 #include "m2c_compat.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
-
-typedef struct S_7FFE7804_0 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xF];
-    s16 unk_1E;
-    s16 unk_20;
-    u8 pad_22[0x6];
-    u16 unk_28;
-    s16 unk_2A;
-    u8 pad_2C[0xC];
-    u16 unk_38;
-    u16 unk_3A;
-} S_7FFE7804_0;   /* arg0 in advance_centered_fading_effect */
-
-
-typedef struct S_7FFE7804_2 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-} S_7FFE7804_2;   /* arg2 in advance_centered_fading_effect */
+#include "dungeon/effect/emission_data.h"
 
 /* Advance the effect around its center, fade its color, and flag it when its lifetime ends. */
-void advance_centered_fading_effect(void *effect_arg, ObjectPosition *position, void *color_arg) {
-    S_7FFE7804_2 *color = color_arg;
-    S_7FFE7804_0 *effect = effect_arg;
+void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 life_left;
     s32 arithmetic;
     s32 product;
     u16 next_angle;
     u16 angle;
 
-    angle = effect->unk_28;
+    angle = (u16)effect->angle;
     next_angle = angle + 0xC8;
-    effect->unk_28 = next_angle;
+    effect->angle = next_angle;
     if ((s16) next_angle >= 0x1001) {
-        effect->unk_28 = (u16) (angle - 0xF38);
+        effect->angle = (u16) (angle - 0xF38);
     }
     {
-        product = effect->unk_2A * func_7006DD28((s16)effect->unk_28);
-        arithmetic = effect->unk_38;
+        product = effect->radius * func_7006DD28((s16)effect->angle);
+        arithmetic = effect->origin_x;
         arithmetic += product >> 12;
         position->x.w.i = arithmetic;
     }
     {
-        product = effect->unk_2A * func_7006DC5C((s16)effect->unk_28);
-        arithmetic = effect->unk_3A;
+        product = effect->radius * func_7006DC5C((s16)effect->angle);
+        arithmetic = effect->origin_y;
         arithmetic += product >> 12;
         position->y.w.i = arithmetic;
     }
     {
-        product = effect->unk_0C * effect->unk_1E;
-        arithmetic = effect->unk_20;
-        color->unk_0C = product / arithmetic;
+        product = effect->color.c.r * effect->remaining_ticks;
+        arithmetic = effect->initial_ticks;
+        sprite->color.c.r = product / arithmetic;
     }
     {
-        product = effect->unk_0D * effect->unk_1E;
-        arithmetic = effect->unk_20;
-        color->unk_0D = product / arithmetic;
+        product = effect->color.c.g * effect->remaining_ticks;
+        arithmetic = effect->initial_ticks;
+        sprite->color.c.g = product / arithmetic;
     }
     {
-        product = effect->unk_0E * effect->unk_1E;
-        arithmetic = effect->unk_20;
-        color->unk_0E = product / arithmetic;
+        product = effect->color.c.b * effect->remaining_ticks;
+        arithmetic = effect->initial_ticks;
+        sprite->color.c.b = product / arithmetic;
     }
-    life_left = (u16)effect->unk_1E - 1;
-    effect->unk_1E = life_left;
+    life_left = (u16)effect->remaining_ticks - 1;
+    effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+        u16 *flag_word = &NODE_HEADER(effect)->flags;
+
+        *flag_word |= 0x8000;
         particle_object_flags |= 0x8000;
     }
 }

@@ -9,12 +9,11 @@
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 
-typedef void (*Callback)(s32, void *, void *, void *);
-
-
+/* This draw path supplies the body and three part arguments. */
+typedef void (*MeshPartCallback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
-void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpritePartCommand *part;
@@ -35,7 +34,7 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
     u8 part_command;
     u8 draw_command;
     GameWork *work = &g_game_work;
-    Callback callback;
+    MeshPartCallback callback;
 
     scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->matrix_D0.t[0] = position->x.w.i;
@@ -212,9 +211,9 @@ void transform_sprite_parts_to_quads(s32 context, ObjectPosition *position, Spri
                                 }
             }
         } else {
-            callback = *(Callback *)&part->data;
+            callback = (MeshPartCallback)part->data.callback;
             if (callback != 0) {
-                callback(context, position, sprite, part);
+                callback(payload, position, sprite, part);
             }
         }
 

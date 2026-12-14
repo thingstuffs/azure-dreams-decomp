@@ -30,16 +30,16 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
         if (particle != 0) {
             func_7010BD54(particle, emitter, position, spawn_context);
             particle_coords = particle->header.position;
-            particle->unk_3E = 0x14;
-            particle->unk_40 = 0x14;
+            particle->body.remaining_ticks = 0x14;
+            particle->body.initial_ticks = 0x14;
             particle->header.update_callback = &D_8010BA44;
             particle_coords->x.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
                 + particle_coords->x.v);
             particle_coords->y.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
                 + particle_coords->y.v);
             particle_render = particle->header.sprite;
-            particle->command = scattered_emitter_sprite_command;
-            particle_render->source = &particle->command;
+            particle->body.command = scattered_emitter_sprite_command;
+            particle_render->source = &particle->body.command;
             particle_render->scale_x = 0x400;
         }
     }
@@ -49,8 +49,9 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
         u16 *global_count = emitted_effect_counter;
         u16 next_global_count;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(emitter)->flags;
+
+        *flag_word |= 0x8000;
         next_global_count = *global_count - 1;
         particle_object_flags |= 0x8000;
         *global_count = next_global_count;

@@ -71,7 +71,7 @@ typedef struct TexturedSparkSphereBody {
     u8 pad78[8];
     s32 acceleration;
 } TexturedSparkSphereBody;
-s32 project_linked_quad_record(void *, ObjectPosition *, SpriteFrameState *);
+s32 project_linked_quad_record(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 s32 draw_chained_object_records(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
 s32 project_colored_point(TerrainSeekingPointBody *, ObjectPosition *);
 void advance_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);

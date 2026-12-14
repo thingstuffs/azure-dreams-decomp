@@ -12,10 +12,6 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    u32 value;
-} __attribute__((packed)) PackedWord;
-
 s32 get_item_sprite_source(void *item_data);
 extern void place_item_at_valid_floor_position(s32, s32, s32, void *, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/effect/tracked_sprite.h"
@@ -46,7 +42,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         grid_position = NODE_BODY(effect);
         grid_position->grid_x = x >> 6;
         grid_position->grid_y = y >> 6;
-        *(PackedWord *)&grid_position->item = *(PackedWord *)item;
+        grid_position->item = *item;
         create_tracked_effect(effect, 0, 0, 0);
         play_sound_if_enabled(0x51C);
     } else {

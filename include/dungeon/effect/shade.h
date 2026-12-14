@@ -6,7 +6,6 @@ struct FadeEffect;
 #include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
-struct Obj;
 void apply_random_value_gain(ActorRecord *target, int amount_param, ActorRecord *record);
 void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, ActorRecord *record);
 struct ColorEffectSource;
@@ -16,7 +15,6 @@ void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int co
 
 struct FadingMotionParticleBody;
 void advance_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *color);
-void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data);
 
 void *create_fading_particle_ring(void *owner_body, void *source, int unused, int object_value);
 
@@ -67,7 +65,11 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
 
 #include "sdk/libgte_matrix.h"
 
-/* Color and countdown shared by the damped and jittering particles. */
+/* Body of the 0x212 particle a TimedParticleEmitter spawns. The initializer (init_fading_particle_from_emitter
+ * here, initialize_source_position_object in the head bank) saves the emitter and copies its color; the damped,
+ * jittering and centered updates fade that color by remaining_ticks / initial_ticks. The head-bank sector
+ * particles also orbit an origin (angle, radius) and carry their own sprite command; the SLUS emitters leave
+ * those members unused. */
 typedef struct FadingMotionParticleBody {
     u8 pad_00[0xC];
     SpriteColor color;
@@ -76,6 +78,14 @@ typedef struct FadingMotionParticleBody {
     s16 initial_ticks;
     u8 pad_22[0x2];
     struct TimedParticleEmitter *source_emitter;
+    s16 angle;
+    s16 radius;
+    u8 pad_2C[0xC];
+    u16 origin_x;
+    u16 origin_y;
+    u8 pad_3C[4];
+    u16 origin_z;
+    SpritePartTexture command;
 } FadingMotionParticleBody;
 
 void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *source, ObjectPosition *position, s32 unused_spawn_context);
@@ -128,6 +138,25 @@ typedef struct DirectedMovementSpell {
     s16 duration;
 } DirectedMovementSpell;
 
+/* The directed spell creates this quad with a copy of its motion.
+ * Its update cycles the CLUT and fades the bottom two vertices. */
+typedef struct MotionCopyQuadBody {
+    DirectedMovementSpell *owner;
+    u16 timer;
+    s16 unk_06;
+    u16 clut;
+    u8 intensity;
+} MotionCopyQuadBody;
+
+void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *initial_data);
+
+/* A dimmed copy of the burst spins and fades for sixteen ticks. */
+typedef struct DimmedCopyBody {
+    DirectedMovementSpell *owner;
+    u16 elapsed_ticks;
+    s16 unk_06;
+} DimmedCopyBody;
+
 /* The color-cycling child moves and grows before emitting its burst. */
 typedef struct ColorCyclingBurstEffect {
     DirectedMovementSpell *owner;
@@ -163,7 +192,5 @@ extern u8 D_800240C0[9];
 extern u8 D_80024A08[9];
 extern u8 D_800D5AC0[];
 extern u8 D_800E2450[];
-
-extern SVECTOR D_80026648[];
 
 #endif

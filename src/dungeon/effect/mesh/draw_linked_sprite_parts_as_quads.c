@@ -15,7 +15,7 @@ s32 draw_linked_sprite_parts_as_quads(void *payload, ObjectPosition *position, S
 {
     ObjectNodeHeader *next;
     do {
-        transform_sprite_parts_to_quads((s32)payload, position, render_state, render_state->depth_bias);
+        transform_sprite_parts_to_quads(payload, position, render_state, render_state->depth_bias);
         next = NODE_HEADER(payload)->chain_next;
         if (next == 0) break;
         payload = NODE_BODY(next);

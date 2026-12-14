@@ -50,8 +50,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 delta_y;
     s32 target_x;
     struct SpriteAttachmentEntry *transform_result;
-    s32 tile_object;
-    ActorRecord *found_tile;
+    s32 tile_component;
+    ActorRecord *target_actor;
     u16 steps_left;
     u16 update_x;
     u16 update_y;
@@ -129,7 +129,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             break;
         case 2:
             if (effect_in->ticks_left == 0) {
-                if ((check_layer_offset_height(((effect_in->tile_x << 6) + 0x20) & 0xFFE0,
+                tile_component = ((effect_in->tile_x << 6) + 0x20) & 0xFFE0;
+                if ((check_layer_offset_height(tile_component,
                     ((effect_in->tile_y << 6) + 0x20) & 0xFFE0,
                     (s16) (effect_in->ground_height - 0x20),
                     (s16) (effect_in->direction << 9)) << 0x10) != 0
@@ -161,15 +162,15 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             motion_in->x.w.i =
                 (u16) motion_in->x.w.i
             + ((target_x - delta_x) / effect_in->ticks_left);
-            tile_object = effect_in->tile_y;
-            tile_object <<= 6;
+            tile_component = effect_in->tile_y;
+            tile_component <<= 6;
             delta_y = motion_in->y.w.i - 0x20;
-            tile_object -= delta_y;
-            tile_object /= effect_in->ticks_left;
+            tile_component -= delta_y;
+            tile_component /= effect_in->ticks_left;
             next_z = (u16) motion_in->z.w.i + 5;
             motion_in->z.w.i = next_z;
             motion_in->y.w.i =
-                (u16) motion_in->y.w.i + tile_object;
+                (u16) motion_in->y.w.i + tile_component;
             if (((s16) effect_in->ground_height - 0x10) < next_z) {
                 motion_in->z.w.i =
                     (s16) (effect_in->ground_height - 0x10);
@@ -177,11 +178,10 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             move_ticks = effect_in->ticks_left - 1;
             effect_in->ticks_left = move_ticks;
             if (move_ticks == 2) {
-                found_tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
+                target_actor = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
-                if (found_tile != 0) {
-                    tile_object = (s32)(unsigned long)found_tile;
-                    apply_attack_power_and_element_effects((ActorRecord *)(unsigned long)tile_object, 0xC, linked_effect_chain_attack_option, 9,
+                if (target_actor != 0) {
+                    apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, 9,
                         (s32) (s16) (effect_in->direction << 9), linked_effect_chain_attack_event[0], 5);
                 }
             }

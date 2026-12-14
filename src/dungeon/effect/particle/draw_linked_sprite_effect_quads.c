@@ -3,6 +3,7 @@
 #include "slus.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
+#include "shared/vector.h"
 #include "shared/object_node_flags.h"
 #include "shared/dungeon_sprite_data.h"
 /* Linked sprite quad rendering, nearby target effects, and fading radial grids. */
@@ -46,7 +47,7 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
     s32 pos_y;
     s32 pos_z;
     ActorRecord *target;
-    u8 *visual;
+    void *visual;
     SpriteEffect *sprite_effect;
     RadialGridEffectBody *grid;
     SpriteFrameState *model;
@@ -85,7 +86,7 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
                 offset.vx = 0;
             }
             visual = NODE_BODY(object_data);
-            sprite_effect = (SpriteEffect *)visual;
+            sprite_effect = visual;
             object_data->update_callback = update_animated_target_effect;
             register_node(object_data, draw_linked_sprite_effect_quads);
             pos_x = ((ObjectNodeHeader *)location)->position->x.v + (offset.vx << 0x10);
@@ -129,7 +130,7 @@ void update_directional_actor_effect(DirectionalTargetSpell *effect, ObjectPosit
         object_data = allocate_list_node(0x302, &scene_object_list_anchor.next);
         if (object_data != 0) {
             visual = NODE_BODY(object_data);
-            grid = (RadialGridEffectBody *)visual;
+            grid = visual;
             object_data->update_callback = advance_radial_grid_age_and_expire;
             register_node(object_data, draw_fading_radial_effect_grid);
             direction = (primary_actor_record->facing >> 9) & 7;
@@ -182,28 +183,20 @@ next_target:
 #include "shared/gpu_packets.h"
 
 
-/* The two projected points (centre and one edge): x/y in 4-byte slots. */
-typedef struct ScreenPoints {
-    u16 x0;
-    s16 y0;
-    u16 x1;
-    s16 y1;
-} ScreenPoints;
-
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
 s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
     SVECTOR world_pos;
-    ScreenPoints screen_points;
+    ScreenPoint16 screen_points[2];
     s32 projection_scratch;
     SpriteEffect *node = first_item;
     GameWork *render_state = &g_game_work;
-    void *screen_base = &screen_points;
+    s32 *screen_base = (s32 *)screen_points;
     ObjectNodeHeader *next_node;
 
     for (;;) {
         SpriteEffect *item = node;
-        void *screen_point;
+        s32 *screen_point;
         s32 point_index;
         u32 depth_index;
         s32 half_width;
@@ -219,12 +212,12 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
         screen_point = screen_base;
         do {
             depth_index = RotTransPers(&world_pos, screen_point, &projection_scratch, &projection_scratch) - 8;
-            screen_point = (u8 *)screen_point + 4;
+            screen_point++;
             point_index++;
             world_pos.vz += item->size;
         } while (point_index < 2);
 
-        half_width = (screen_points.y0 - screen_points.y1) >> 1;
+        half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;
         if (depth_index < 0x1E0U) {
             GpuContext *packet_pool;
             POLY_FT4 *packet;
@@ -246,16 +239,16 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
 
             packet->tpage = item->tpage;
             packet->clut = item->clut;
-            screen_coord = screen_points.x0 + half_width;
+            screen_coord = screen_points[0].vx + half_width;
             packet->x1 = screen_coord;
             packet->x0 = screen_coord;
-            screen_coord = screen_points.x0 - half_width;
+            screen_coord = screen_points[0].vx - half_width;
             packet->x3 = screen_coord;
             packet->x2 = screen_coord;
-            screen_coord = screen_points.y0;
+            screen_coord = screen_points[0].vy;
             packet->y2 = screen_coord;
             packet->y0 = screen_coord;
-            screen_coord = screen_points.y1;
+            screen_coord = screen_points[1].vy;
             packet->y3 = screen_coord;
             packet->y1 = screen_coord;
 
@@ -490,14 +483,16 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *object) {
 
 /* Draw fading radial grids of shaded quads for the linked effects. */
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
-    u16 vertex[4];
-    u32 screen_grid[16][16];
+    SVECTOR vertex;
+    s32 screen_grid[16][16];
     s32 depth_cue;
     s32 projection_flags;
     RadialGridEffectBody *effect;
     ObjectNodeHeader *next_node;
     GameWork *gw = &g_game_work;
+    /* The scratchpad holds one packed shade for each of the 16 by 16 vertices. */
     u8 *scratch = (u8 *)0x1f800000;
+    u32 *shades = (u32 *)scratch;
     s32 grid_last = 15;
 
     do {
@@ -506,7 +501,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
         {
             s32 seed_index = 7;
             u32 *seed_color;
-            seed_color = (u32 *)scratch + 7;
+            seed_color = &shades[7];
             seed_loop: {
                 s32 phase;
                 s32 shade;
@@ -536,16 +531,16 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                     s32 faded_shade;
                     s32 column_offset = column << 6;
 
-                    vertex[0] = effect->origin_x + column_offset;
-                    vertex[1] = effect->origin_y + row_offset;
-                    vertex[2] = effect->origin_z;
-                    RotTransPers(vertex, &screen_grid[column][row],
+                    vertex.vx = effect->origin_x + column_offset;
+                    vertex.vy = effect->origin_y + row_offset;
+                    vertex.vz = effect->origin_z;
+                    RotTransPers(&vertex, &screen_grid[column][row],
                         &depth_cue, &projection_flags);
 
-                    vertex[0] -= effect->center_x;
-                    dx_square = (s16)vertex[0] * (s16)vertex[0];
-                    vertex[1] -= effect->center_y;
-                    dy_square = (s16)vertex[1] * (s16)vertex[1];
+                    vertex.vx -= effect->center_x;
+                    dx_square = vertex.vx * vertex.vx;
+                    vertex.vy -= effect->center_y;
+                    dy_square = vertex.vy * vertex.vy;
                     distance = SquareRoot0(dx_square + dy_square);
                     shade = rsin(
                         100 * (distance >> 2) -
@@ -593,12 +588,12 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                     if (draw_row) {
                         s32 row_offset = row << 6;
                         s32 column_limit;
-                        u8 *color_column;
+                        u32 *color_column;
 
                         do {
                             POLY_G4 *quad;
                             u32 *vertex_colors;
-                            color_column = (u8 *)((column << 2) + (unsigned long)scratch);
+                            color_column = &shades[column];
 
                             {
                                 GpuContext *packet_pool;

@@ -27,13 +27,6 @@ typedef struct SpiralingSpriteEffectBody {
     s16 unk_4C;
 } SpiralingSpriteEffectBody;
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} Row_818E0D94_OutputVector;
-
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
 void initialize_timed_motion_step(u16, u32);

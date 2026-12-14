@@ -743,12 +743,12 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
 }
 
    /* Advance the effect animation and flag completion when its countdown expires. */
-void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *transform) {
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 next_u;
 
     effect->ticks_left = effect->ticks_left - 1;
-    transform->scale_x = (u16)(transform->scale_x - 0x300);
-    transform->scale_y = (u16)(transform->scale_y - 0x200);
+    sprite->scale_x = (u16)(sprite->scale_x - 0x300);
+    sprite->scale_y = (u16)(sprite->scale_y - 0x200);
     next_u = effect->part.u0 - 0x18;
     effect->part.u0 = next_u;
     if ((next_u & 0xFF) == 0xE8) {

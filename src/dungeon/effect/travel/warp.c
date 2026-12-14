@@ -645,8 +645,8 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 #include "m2c_compat.h"
 
 
-s32 rsin();
-s32 rcos();
+s32 rsin(s32);
+s32 rcos(s32);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"
 void RotTrans(void *, void *, s32 *);
@@ -922,12 +922,13 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         effect_state = NODE_BODY(objects[piece_index]);
         if (piece_index != 0) {
             u32 link_value;
+            u32 parent_index;
 
             link_data = warp_piece_link_parents + piece_index;
-            link_value = *link_data;
-            if (link_value != 0) {
+            parent_index = *link_data;
+            if (parent_index != 0) {
                 link_data = (u8 *)0x7FFFFFFF;
-                link_value = (u32)objects[link_value - 1] & (u32)link_data;
+                link_value = (u32)objects[parent_index - 1] & (u32)link_data;
             } else {
                 link_value = (u32)objects[piece_index - 1];
             }
@@ -1160,8 +1161,6 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
 
 #include "records/Rec_func_80025D28_arg0.h"
 
-extern s32 rsin();
-extern s32 rcos();
 
 /* Update two animated points, fade their intensity, and flag expiration. */
 void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPosition *points, SpriteFrameState *appearance) {
@@ -1205,7 +1204,7 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
     side_offset_x = side_direction_x * state->unk_40;
     points->velocity_x.v = (state->unk_1C << 0x10) +
         (radial_offset_x >> 7) + (side_offset_x << 6);
-    end_wave_y = rsin(phase_angle, side_offset_x);
+    end_wave_y = rsin(phase_angle);
     direction_y = rsin(state->unk_36 + 0x400);
     side_direction_y = rsin(state->unk_36 + 0x800);
     radial_offset_y = end_wave_y * direction_y;
@@ -1216,7 +1215,7 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
     points->velocity_y.v = (state->unk_1E << 0x10) +
         (radial_offset_y >> 7) + (side_offset_y << 6);
     points->velocity_z.v = (state->unk_20 << 0x10) +
-        ((rcos(phase_angle, side_offset_y) * state->unk_3E) << 5);
+        ((rcos(phase_angle) * state->unk_3E) << 5);
     state->unk_40 = (u16)state->unk_40 + 2;
     state->unk_38 = (u16)state->unk_38 + 1;
     intensity = appearance->color.c.g;
@@ -1315,8 +1314,6 @@ typedef struct WarpTrailSpriteBody {
 
 extern Coord warp_motion_target;
 
-extern s32 rsin(s32);
-extern s32 rcos(s32);
 
 /* Spawns an effect actor or builds a curved trail toward the saved position. */
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {

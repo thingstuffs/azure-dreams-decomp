@@ -240,18 +240,6 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 }
 
 
-typedef struct SpiralState {
-    u8 pad_00[0x0C];
-    void *target;
-    u16 x, y, z;
-    u8 pad_16[0x10];
-    u16 angle, reverse_angle;
-    u8 pad_2A[2];
-    s16 lifetime;
-    u8 pad_2E[4];
-    s16 mirrored;
-} SpiralState;
-
 /* Spawn the spiraling effect unless the shared bank stop flag is set.
  * The third ABI argument is unused in retail. The final argument mirrors
  * the direction and is retained in the spawned state.
@@ -259,7 +247,7 @@ typedef struct SpiralState {
 void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
     ObjectNodeHeader *node;
-    SpiralState *state;
+    SpiralingBody *state;
     ObjectPosition *position;
     ObjectPosition *target_position;
     SpriteFrameState *sprite;
@@ -280,30 +268,30 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, ActorRecord *targe
     sprite->tpage_abr = 0x20;
     sprite->flags |= 0xC;
     state = NODE_BODY(node);
-    state->angle = angle;
-    if (mirrored != 0) state->angle = angle + 0x800;
-    state->reverse_angle = 0x1000 - state->angle;
+    state->start_angle = angle;
+    if (mirrored != 0) state->start_angle = angle + 0x800;
+    state->orbit_angle = 0x1000 - state->start_angle;
     if (target == 0) {
         origin = &reference_tile_object;
         offset = ((u32)angle >> 9) & 7;
         coordinate = ((origin->tile_x + dir_step_x[offset]) << 6) + 0x20;
         position->x.w.i = coordinate;
-        state->x = coordinate;
+        state->center_x = coordinate;
         coordinate_y = ((origin->tile_y + dir_step_y[offset]) << 6) + 0x20;
         position->y.w.i = coordinate_y;
-        state->y = coordinate_y;
-        state->z = position->z.w.i = primary_actor_record->ground_height;
+        state->center_y = coordinate_y;
+        state->center_z = position->z.w.i = primary_actor_record->ground_height;
     } else {
         target_position = NODE_HEADER(target)->position;
-        state->x = position->x.w.i = target_position->x.w.i;
-        state->y = position->y.w.i = target_position->y.w.i;
-        state->z = target_position->z.w.i;
+        state->center_x = position->x.w.i = target_position->x.w.i;
+        state->center_y = position->y.w.i = target_position->y.w.i;
+        state->center_z = target_position->z.w.i;
         height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, target_position->z.w.i);
         if ((s16)height > 0x200) height = (u16)target_position->z.w.i;
         position->z.w.i = height;
     }
     state->target = target;
-    state->lifetime = 0x40;
+    state->frames_left = 0x40;
     state->mirrored = mirrored;
 }
 

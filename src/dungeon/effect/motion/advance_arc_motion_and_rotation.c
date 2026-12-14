@@ -23,7 +23,7 @@ void advance_arcing_effect_motion(TransformArcSpriteBody *state, ObjectPosition 
     motion->y.v = y_pos + y_step;
     state->base_z += motion->velocity_z.v;
     motion->z.v = state->base_z -
-        ((rsin((0x800 / state->duration) * state->elapsed, y_step) >> 4) * 0xC000);
+        ((rsin((0x800 / state->duration) * state->elapsed) >> 4) * 0xC000);
     sprite->angle_z += 0x300;
     next_frame = (u16)state->elapsed + 1;
     state->elapsed = next_frame;

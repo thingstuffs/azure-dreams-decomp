@@ -14,10 +14,6 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-typedef struct S_800253C0_11 {
-    u32 unk_00;
-} S_800253C0_11;   /* amounts in advance_paired_object_sequence */
-
 #include "dungeon/data.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect/screen.h"
@@ -140,7 +136,7 @@ case 4:
         timer = sequence->action_timer;
         delta = (32 - brightness) / timer;
         brightness = brightness + delta;
-        message_text = &scene->view.tint.parts.tint_r;
+        message_text = &scene->view.tint.word;
         object_index_m = 0;
         move_scene = &g_game_work;
         table_x = dir_step_x;
@@ -203,7 +199,7 @@ case 4:
             GameWork *snap_scene;
             s16 *snap_x;
             s16 *snap_y;
-            ((S_800253C0_11 *)(u8 *)message_text)->unk_00 = 0x2C202020;
+            *(u32 *)message_text = 0x2C202020;
             object_index_m = 0;
             snap_scene = &g_game_work;
             snap_x = dir_step_x;
@@ -321,7 +317,7 @@ case 4:
             message_text = expand_text_control_codes(fusion_period, message_text);
             {
                 familiar =
-                    (ActorRecord *)select_object_by_flags_and_keys(sequence->unk_AC.address,
+                    select_object_by_flags_and_keys(sequence->unk_AC.address,
                     sequence->unk_B0.address,
                     &result_flags);
                 owner->target = familiar;
@@ -529,7 +525,7 @@ loop_7:
         register u32 clear_flags;
 
         step = (128 - scene->view.tint.parts.tint_r) / sequence->action_timer;
-        page_cursor = (&scene->view.tint.parts.tint_r);
+        page_cursor = (u8 *)&scene->view.tint.word;
         object_index_m = 0;
         shade = scene->view.tint.parts.tint_r + step;
         scene->view.tint.parts.tint_r = shade;
@@ -583,7 +579,7 @@ loop_7:
         if (ticks > 0) {
             return;
         }
-        ((S_800253C0_11 *)page_cursor)->unk_00 = 0x2C808080;
+        *(u32 *)page_cursor = 0x2C808080;
         object_index_m = 0;
         clear_flags = 0xFFEFFFFF;
         do {

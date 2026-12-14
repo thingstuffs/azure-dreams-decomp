@@ -8,18 +8,19 @@
 #include "dungeon/effect/motion.h"
 
 
-#include "shared/sprite_frame_state.h"/* Eases a sprite toward its moving target, advances its animation, and removes it after brightening. */
+#include "shared/sprite_frame_state.h"
+
+/* Eases a sprite toward its moving target, advances its animation, and removes it after brightening. */
 void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *position, SpriteFrameState *visual) {
     s32 current_x;
     s32 current_y;
     s32 current_z;
     s32 delta;
     u16 ticks_left;
-    Row_818E71DC_S_800249DC_1 *owner;
+    DirectionalEffectWork *owner;
 
     owner = motion->unk_00;
-    owner->unk_10 =
-        (s32)(owner->unk_10 | 0x8000);
+    owner->child_flags |= 0x8000;
 
     ticks_left = motion->unk_48 - 1;
     motion->unk_48 = ticks_left;
@@ -108,18 +109,18 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
 /* Projects linked effects as four jittered strips of textured quads and queues them by depth. */
 s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) {
     for (;;) {
-        Row_818E747C_Point3 world_points[5];
+        SVECTOR world_points[5];
         s16 depths[8];
         s16 scratch[8];
         s16 projection_aux[8];
-        Row_818E747C_Point2 screen_points[6];
-        Row_818E747C_Point2 strip_points[5];
-        Row_818E747C_Point2 *screen_base;
-        Row_818E747C_Point2 *strip_base;
-        Row_818E747C_Point2 *corner;
-        Row_818E747C_Point2 *jitter_corner;
-        Row_818E747C_Point2 *jitter_point;
-        Row_818E747C_Point2 *segment_start;
+        ScreenPoint16 screen_points[6];
+        ScreenPoint16 strip_points[5];
+        ScreenPoint16 *screen_base;
+        ScreenPoint16 *strip_base;
+        ScreenPoint16 *corner;
+        ScreenPoint16 *jitter_corner;
+        ScreenPoint16 *jitter_point;
+        ScreenPoint16 *segment_start;
         DirectionalActorEffectBody *node;
         GameWork *global_base;
         s32 corner_index;
@@ -127,7 +128,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         s32 step;
         s32 depth_bucket;
         u32 address_mask;
-        Row_818E747C_Point3 *world_base;
+        SVECTOR *world_base;
         s32 corner_offset;
         ObjectNodeHeader *next_node;
 
@@ -137,15 +138,15 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         screen_base = screen_points;
         strip_base = strip_points;
 
-        world_points[4].x = (s16)(node->x + 0x20);
-        world_points[4].y = (s16)(node->y + 0x20);
-        world_points[4].z = node->z;
+        world_points[4].vx = (s16)(node->x + 0x20);
+        world_points[4].vy = (s16)(node->y + 0x20);
+        world_points[4].vz = node->z;
         for (corner_index = 3; corner_index >= 0; corner_index--) {
-            world_base[corner_index].x = (s16)(node->x +
+            world_base[corner_index].vx = (s16)(node->x +
                                     ((corner_index >> 1) << 6));
-            world_base[corner_index].y = (s16)(node->y +
+            world_base[corner_index].vy = (s16)(node->y +
                                     ((corner_index % 2) << 6));
-        world_base[corner_index].z = (node->z +
+            world_base[corner_index].vz = (node->z +
                                     node->z_offset);
         }
         func_80065770(world_points, screen_points, depths, scratch, projection_aux, 5);
@@ -158,9 +159,9 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         for (corner_index = 3; corner_index >= 0; corner_index--) {
             depth_bucket = ((s32)depths[4] + depths[corner_index]) >> 3;
             if ((u32)depth_bucket < 0x1E0U) {
-                Row_818E747C_Point2 *segment_end;
+                ScreenPoint16 *segment_end;
 
-                step = ((s32)corner->y - screen_points[4].y) >> 2;
+                step = ((s32)corner->vy - screen_points[4].vy) >> 2;
                 if (step == 0) {
                     step = 1;
                 }
@@ -175,15 +176,15 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                         u32 half_step;
                         s16 corner_x;
 
-                        jitter_point->y = (s16)((u16)screen_points[4].y +
+                        jitter_point->vy = (s16)((u16)screen_points[4].vy +
                                                 row_offset);
                         x_jitter = rand() % step;
                         segment_index--;
                         row_offset -= step;
-                        half_step = jitter_corner->x;
+                        half_step = jitter_corner->vx;
                         corner_x = half_step;
                         half_step = step >> 1;
-                        jitter_point->x = (s16)(corner_x +
+                        jitter_point->vx = (s16)(corner_x +
                                                 x_jitter - half_step);
                         jitter_point--;
                     } while (segment_index > 0);
@@ -214,24 +215,24 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                             GetTPage(0, 1, 0x2C0, 0x100);
                         primitive->clut = GetClut(0xA0, 0x1F7);
 
-                        vertex_y = segment_start->y;
+                        vertex_y = segment_start->vy;
                         primitive->y2 = (u16)vertex_y;
                         primitive->y0 = (u16)vertex_y;
                         next_index = segment_index + 1;
                         segment_end = &strip_base[next_index];
-                        vertex_y = segment_end->y;
+                        vertex_y = segment_end->vy;
                         primitive->y3 = (u16)vertex_y;
                         primitive->y1 = (u16)vertex_y;
 
-                        step = ((s32)((Row_818E747C_Point2 *)((u8 *)screen_base + screen_offset))->y -
-                                      (s32)screen_points[4].y) >> 4;
+                        step = ((s32)((ScreenPoint16 *)((u8 *)screen_base + screen_offset))->vy -
+                                      (s32)screen_points[4].vy) >> 4;
                         if (step == 0) {
                             step = 1;
                         }
                         primitive->x0 =
-                            (u16)(segment_start->x - step);
+                            (u16)(segment_start->vx - step);
                         primitive->x1 =
-                            (u16)(segment_end->x - step);
+                            (u16)(segment_end->vx - step);
                         primitive->x2 =
                             (s16)(primitive->x0 + step);
                         primitive->x3 =
@@ -282,18 +283,16 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 
 /* Copies one of six table pairs into the linked record's scale fields, defaulting to pair zero. */
 void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index) {
-    u16 value_pairs[12];
-    s32 shifted_index;
+    TargetSpriteScale value_pairs[6];
     SpriteFrameState *linked_record;
-    Row_818E786C_S_8002506C_2 *pair;
+    TargetSpriteScale *pair;
 
-    __builtin_memcpy(value_pairs, target_sprite_scale_pairs, 24);
-    if ((u32)(pair_index & 0xFFFF) >= 6U) {
+    __builtin_memcpy(value_pairs, target_sprite_scale_pairs, sizeof(value_pairs));
+    if ((u16)pair_index >= 6U) {
         pair_index = 0;
     }
-    shifted_index = pair_index << 0x10;
-    pair = (u8 *)value_pairs + (shifted_index >> 0xE);
+    pair = &value_pairs[(s16)pair_index];
     linked_record = NODE_HEADER(record_field)->sprite;
-    linked_record->scale_x = (u16)pair->unk_00;
-    linked_record->scale_y = (u16)pair->unk_02;
+    linked_record->scale_x = pair->x;
+    linked_record->scale_y = pair->y;
 }

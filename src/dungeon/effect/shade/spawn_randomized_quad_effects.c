@@ -27,18 +27,10 @@ void spawn_randomized_quad_effects(void) {
     RotatingFadeQuadBody *quad_data;
     s32 quad_index;
     s32 row_start;
-    s32 index_or_coord;
-    s32 right_offset;
-    s32 right_y;
-    s32 below_y;
-    s32 diagonal_y;
-    s32 effect_or_x;
-    s32 right_z;
-    s32 below_z;
-    s32 diagonal_z;
-    s32 addr_or_coord;
-    s32 rounded_index;
-    u8 *count_page;
+    s32 next_column;
+    s32 center_x;
+    s32 center_y;
+    s32 center_z;
 
     for (quad_index = 0; quad_index < particle_quad_count; quad_index++) {
         vertices = particle_quad_vertices;
@@ -48,18 +40,17 @@ void spawn_randomized_quad_effects(void) {
             register_node(effect, build_sorted_effect_quads);
 
             row_start = quad_index & ~0xF;
-            index_or_coord = (quad_index + 1) & 0xF;
-            right_offset = (row_start + index_or_coord) * 8;
-            right = (SVECTOR *)((unsigned long)right_offset + (unsigned long)vertices);
-            below = (SVECTOR *)((unsigned long)((quad_index + 0x10) * 8) + (unsigned long)vertices);
+            next_column = (quad_index + 1) & 0xF;
+            right = &vertices[row_start + next_column];
+            below = vertices + (u32)(quad_index + 0x10);
 
             motion = effect->position;
-            effect_or_x = (vertices[quad_index].vx + right->vx + below->vx + (diagonal = &vertices[row_start + 0x10 + index_or_coord])->vx) >> 2;
-            right_y = (vertices[quad_index].vy + right->vy + below->vy + diagonal->vy) >> 2;
-            below_y = (vertices[quad_index].vz + right->vz + below->vz + diagonal->vz) >> 2;
-            motion->x.w.i = effect_or_x;
-            motion->y.w.i = right_y;
-            motion->z.w.i = below_y;
+            center_x = (vertices[quad_index].vx + right->vx + below->vx + (diagonal = &vertices[row_start + 0x10 + next_column])->vx) >> 2;
+            center_y = (vertices[quad_index].vy + right->vy + below->vy + diagonal->vy) >> 2;
+            center_z = (vertices[quad_index].vz + right->vz + below->vz + diagonal->vz) >> 2;
+            motion->x.w.i = center_x;
+            motion->y.w.i = center_y;
+            motion->z.w.i = center_z;
 
             motion->velocity_x.v = ((rand() & 0xF) - 8) << 0x10;
             motion->velocity_y.v = ((rand() & 0xF) - 8) << 0x10;
@@ -78,7 +69,7 @@ void spawn_randomized_quad_effects(void) {
             quad_data->vertices[1].z = right->vz;
             *(s32 *)&quad_data->vertices[2] = *(s32 *)&D_80026648[quad_index];
             quad_data->vertices[2].z = below->vz;
-            *(s32 *)&quad_data->vertices[3] = *(s32 *)((u8 *)D_80026648 + right_offset);
+            *(s32 *)&quad_data->vertices[3] = *(s32 *)&D_80026648[row_start + next_column];
             quad_data->vertices[3].z = diagonal->vz;
 
             /* BYTES: Using the named color member for both stores changes their setup. */

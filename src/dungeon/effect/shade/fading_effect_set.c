@@ -512,21 +512,16 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     depth = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
     scratch->depth_bucket = depth;
     if ((u32)depth < 0x1E0U) {
-        unsigned long entry_addr;
         u32 *ot_base;
         s32 low_mask;
         low_mask = 0x00FFFFFF;
-        entry_addr = depth << 2;
         ot_base = scratch->ordering_table;
-        depth = 0xFF000000;
-        /* BYTES: The depth calculation and link write change when the table is indexed directly. */
-        entry_addr += (unsigned long)ot_base;
-        ((GpuLinkTag *)&packet->tag)->addr = *(u32 *)entry_addr & low_mask;
+        ((GpuLinkTag *)&packet->tag)->addr = ot_base[depth] & low_mask;
 
         index = scratch->depth_bucket;
         ordering_table = scratch->ordering_table;
         ordering_table[index] =
-            (ordering_table[index] & depth) |
+            (ordering_table[index] & 0xFF000000) |
             ((unsigned long)packet & low_mask);
     }
 
@@ -544,7 +539,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
     SpriteFrameState *target_sprite;
     SpriteFrameState *lookup_2;
     ObjectPosition *source_motion;
-    ObjectPosition *linked_motion;
+    void *destination;
     ActorRecord *linked_root;
     ActorRecord *linked_root_2;
     ActorRecord *linked_root_3;
@@ -600,7 +595,10 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         input_ctrl->saved = *input_motion;
         linked_root = root->target;
         if (linked_root != 0) {
-            linked_motion = NODE_HEADER(linked_root)->position;
+            ObjectPosition *linked_motion;
+
+            destination = NODE_HEADER(linked_root)->position;
+            linked_motion = destination;
 
             origin_coord = input_motion->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
@@ -684,18 +682,20 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         } while (steps < 8);
 
         {
+            Fixed1616 *target;
 
-            linked_motion = (ObjectPosition *)input_ctrl->target;
-            linked_motion->z.v = 0;
-            linked_motion->y.v = 0;
+            destination = input_ctrl->target;
+            target = destination;
+            target[2].v = 0;
+            target[1].v = 0;
             input_ctrl->target[0].v = 0;
-            linked_motion->x.w.i = ((end_x << 16) >> 10) + 32;
-            linked_motion->y.w.i = ((end_y << 16) >> 10) + 32;
-            linked_motion->z.w.i = -1024;
-            linked_motion->z.w.i = sample_terrain_surface_height((u16)linked_motion->x.w.i,
-                (u16)linked_motion->y.w.i, -1024);
-            if ((s16)linked_motion->z.w.i >= 513) {
-                linked_motion->z.w.i = input_motion->z.w.i + 32;
+            target[0].w.i = ((end_x << 16) >> 10) + 32;
+            target[1].w.i = ((end_y << 16) >> 10) + 32;
+            target[2].w.i = -1024;
+            target[2].w.i = sample_terrain_surface_height((u16)target[0].w.i,
+                (u16)target[1].w.i, -1024);
+            if ((s16)target[2].w.i >= 513) {
+                target[2].w.i = input_motion->z.w.i + 32;
             }
         }
 

@@ -282,7 +282,7 @@ bump_state_9b:
                     >> 9) & 7], 0, 1);
             }
             process_unflagged_linked_entries(actor->next_actor_header);
-            end_base = (s32 *)(&g_dungeon_status.turn_scale);
+            end_base = &g_dungeon_status;
             end_mask = ~ACTOR_ELEMENT_MASK;
             end_base->flags = (u16) (end_base->flags | 0x412);
             player->actor.unk_8C.handler = handle_player_input;

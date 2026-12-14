@@ -43,11 +43,12 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
 {
     s16 offset[3];
     ObjectNodeHeader *object;
-    u8 *work;
+    void *grid_or_sprite;
     ObjectNodeHeader *caster_node;
     ActorRecord *source;
     S_81988800_4 *actor;
-    u8 *unused_fields;
+    void *actor_or_sprite;
+    SpriteFrameState *tile;
     s32 timer;
 
     timer = (u16)state_data->ticks_left;
@@ -69,7 +70,8 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
     {
         TargetFragmentEmitterBody *spawn_data;
         if (*state_data->spell.context & 0x80) {
-            actor = (S_81988800_4 *)primary_actor_record;
+            actor_or_sprite = primary_actor_record;
+            actor = actor_or_sprite;
             state_data->ticks_left = 10;
             actor->unk_A6--;
             actor->unk_A8 = state_data->spell.spell_id;
@@ -130,18 +132,19 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
             if (object != 0) {
                 object->update_callback = update_directional_grid_segments;
                 register_node(object, &D_80024D58);
-                actor = (void *)((u8 *)(&reference_tile_object));
+                actor_or_sprite = &reference_tile_object;
+                tile = actor_or_sprite;
                 offset[0] = (primary_actor_record->facing >> 9) & 7;
-                work = NODE_BODY(object);
-                ((DirectionalGridEffectBody *)work)->origin.vx = (((u8 *)actor)[0x24] << 6) + 0x20;
-                ((DirectionalGridEffectBody *)work)->origin.vy = (((u8 *)actor)[0x25] << 6) + 0x20;
-                ((DirectionalGridEffectBody *)work)->origin.vz = position_data->z.w.i;
+                grid_or_sprite = NODE_BODY(object);
+                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vx = (tile->tile_x << 6) + 0x20;
+                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vy = (tile->tile_y << 6) + 0x20;
+                ((DirectionalGridEffectBody *)grid_or_sprite)->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
-                    ((DirectionalGridEffectBody *)work)->entries[entry_index].angle = 0;
-                    ((DirectionalGridEffectBody *)work)->entries[entry_index].height = 0;
+                    ((DirectionalGridEffectBody *)grid_or_sprite)->entries[entry_index].angle = 0;
+                    ((DirectionalGridEffectBody *)grid_or_sprite)->entries[entry_index].height = 0;
                 }
-                ((DirectionalGridEffectBody *)work)->unk_00 = state_data;
-                ((DirectionalGridEffectBody *)work)->stage = 0;
+                ((DirectionalGridEffectBody *)grid_or_sprite)->unk_00 = state_data;
+                ((DirectionalGridEffectBody *)grid_or_sprite)->stage = 0;
             }
             state_data->ticks_left = 0x3D;
             state_data->spell.phase++;
@@ -156,9 +159,10 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
             if (target != 0) {
 
                 ActorRecord *list_head = target;
-                work = ((u8 *)(&reference_tile_object));
+                grid_or_sprite = &reference_tile_object;
 loop:
-                target = find_eligible_nearby_entry(work[0x24], work[0x25], list_head, target);
+                target = find_eligible_nearby_entry(((SpriteFrameState *)grid_or_sprite)->tile_x,
+                    ((SpriteFrameState *)grid_or_sprite)->tile_y, list_head, target);
                 if (target != 0) {
                     if (!(target->flags1C & 0x2000)) {
                         apply_attack_power_and_element_effects(target, 0x10, state_data->spell.variant, 10,
@@ -189,35 +193,35 @@ loop:
 
 /* Projects linked items into textured quads and adds them to the ordering table. */
 s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
-    u16 world_pos[4];
+    SVECTOR world_pos;
     ScreenPoint16 screen_points[2];
     s32 projection_scratch;
     TargetFragmentEmitterBody *node = first_item;
     GameWork *render_state = &g_game_work;
-    void *screen_base = screen_points;
+    s32 *screen_base = (s32 *)screen_points;
     ObjectNodeHeader *next_node;
 
     for (;;) {
         TargetFragmentEmitterBody *item = node;
-        void *screen_point;
+        s32 *screen_point;
         s32 point_index;
         u32 depth_index;
         s32 half_width;
         u16 center_z;
 
-        world_pos[0] = item->x.w.i;
-        world_pos[1] = item->y.w.i;
+        world_pos.vx = item->x.w.i;
+        world_pos.vy = item->y.w.i;
         center_z = item->z.w.i;
-        world_pos[2] = center_z;
-        world_pos[2] = center_z - ((s32)(item->angle << 16) >> 17);
+        world_pos.vz = center_z;
+        world_pos.vz = center_z - ((s32)(item->angle << 16) >> 17);
 
         point_index = 0;
         screen_point = screen_base;
         do {
-            depth_index = RotTransPers(world_pos, screen_point, &projection_scratch, &projection_scratch) - 8;
-            screen_point = (u8 *)screen_point + 4;
+            depth_index = RotTransPers(&world_pos, screen_point, &projection_scratch, &projection_scratch) - 8;
+            screen_point++;
             point_index++;
-            world_pos[2] += item->angle;
+            world_pos.vz += item->angle;
         } while (point_index < 2);
 
         half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;

@@ -13,20 +13,6 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
-/* One 32-byte face contains four position and normal indices and the
- * texture coordinates copied to the projected POLY_GT4. */
-typedef struct ShadedModelQuad {
-    u16 vertices[4];
-    u32 uv0_clut;
-    u32 uv1_tpage;
-    u16 normals[4];
-    u8 pad18[2];
-    u16 uv2;
-    u16 uv3;
-    u8 type;
-    s8 end;
-} ShadedModelQuad;
-
 /* Transform, shade, and enqueue visible textured quads for the model. */
 void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *translation, SpriteFrameState *sprite, s16 depth_bias)
 {
@@ -118,22 +104,22 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     for (;;) {
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
     indices = face->vertices;
-    vertex_xy = *(s32 *)&positions[indices[0]].vx;
+    vertex_xy = *(s32 *)&positions[indices[0]];
     vertex_index = indices[1];
-    *(s32 *)&scratch->vertices[0].vx = vertex_xy;
+    *(s32 *)&scratch->vertices[0] = vertex_xy;
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex_xy = *(s32 *)&positions[vertex_index].vx;
+    vertex_xy = *(s32 *)&positions[vertex_index];
     vertex2_pos = (SVECTOR *)(indices[2] * 8 + (unsigned long)positions);
-    *(s32 *)&scratch->vertices[1].vx = vertex_xy;
+    *(s32 *)&scratch->vertices[1] = vertex_xy;
     /* Reading indices[3] here changes the order of the vertex loads. */
     last_index = *(u16 *)((u8 *)indices + 6);
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex2_xy = *(s32 *)&vertex2_pos->vx;
+    vertex2_xy = *(s32 *)vertex2_pos;
     vertex3_pos = (SVECTOR *)(last_index * 8 + (unsigned long)positions);
-    *(s32 *)&scratch->vertices[2].vx = vertex2_xy;
+    *(s32 *)&scratch->vertices[2] = vertex2_xy;
     z_index = indices[0];
     /* BYTES: Each packed vertex XY is loaded and stored as one word. */
-    vertex3_xy = *(s32 *)&vertex3_pos->vx;
+    vertex3_xy = *(s32 *)vertex3_pos;
 
     vertex_z = positions[z_index].vz;
     scratch->vertices[0].vz = vertex_z;
@@ -150,7 +136,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 
     z_index = indices[3];
     vertex3 = &scratch->vertices[3];
-    *(s32 *)&scratch->vertices[3].vx = vertex3_xy;
+    *(s32 *)&scratch->vertices[3] = vertex3_xy;
     vertex3_z = positions[z_index].vz;
 
     scratch->vertices[3].vz = vertex3_z;

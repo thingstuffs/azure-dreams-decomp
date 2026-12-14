@@ -52,7 +52,7 @@ typedef struct {
 
 extern const u16 strip_texture_rect[4];
 extern const u16 strip_small_texture_rect[4];
-extern const s16 strip_direction_steps[8][2];
+extern const SignedPair16 strip_direction_steps[8];
 void *get_unused_text_buffer(void);
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"

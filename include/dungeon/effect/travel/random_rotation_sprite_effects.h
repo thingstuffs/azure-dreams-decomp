@@ -50,16 +50,13 @@ typedef struct CountedSpriteEffectBody {
 typedef struct SpriteEffectWithDataBody {
     LaunchedEffectBody *owner;
 } SpriteEffectWithDataBody;
-typedef struct ovl_18b8824_81898EBC_Scratch {
+typedef struct LaunchedEffectScratch {
     ObjectPosition target;
-    s16 ovl_18b8824_81898EBC_probe[3];
+    s16 probe[3]; /* attachment XYZ, then per-axis travel distances */
     u8 result_gap[2];
-    s16 ovl_18b8824_81898EBC_result;
-    u16 ovl_18b8824_81898EBC_map_flags;
-} ovl_18b8824_81898EBC_Scratch;
-#define ovl_18b8824_81898EBC_probe scratch.ovl_18b8824_81898EBC_probe
-#define ovl_18b8824_81898EBC_result scratch.ovl_18b8824_81898EBC_result
-#define ovl_18b8824_81898EBC_map_flags scratch.ovl_18b8824_81898EBC_map_flags
+    s16 result;
+    u16 map_flags;
+} LaunchedEffectScratch;
 extern void register_node(void *, void *);
 extern u8 random_rotation_particle_source[];
 #include "shared/sprite_source.h"

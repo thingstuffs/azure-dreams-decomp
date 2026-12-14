@@ -40,8 +40,8 @@ typedef struct SpriteFadeCountdownBody {
 
 extern u8 directional_effect_entries[];
 #include "dungeon/effect/sprite/directional_entries.h"
-extern s32 D_800DEB70;
-s32 get_spell_range();
+#include "dungeon/effect/sprite/shared_entries.h"
+s32 get_spell_range(s16 entry_index);
 extern SpriteSourceEntry directional_spell_launch_sprite_frames;
 void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

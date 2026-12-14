@@ -42,8 +42,8 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
             spawn_index += 1;
             if (particle != NULL) {
                 func_7010B864(particle, emitter, position, spawn_context);
-                particle->unk_3E = 0xA;
-                particle->unk_40 = 0xA;
+                particle->body.remaining_ticks = 0xA;
+                particle->body.initial_ticks = 0xA;
                 particle->header.update_callback = &D_8010B4EC;
                 particle_state = particle->header.position;
                 particle_state->velocity_x.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
@@ -60,8 +60,9 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
         u16 *active_count = emitted_effect_counter;
         u16 next_active_count;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(emitter)->flags;
+
+        *flag_word |= 0x8000;
         next_active_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = next_active_count;

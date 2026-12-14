@@ -200,7 +200,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
         for (segment = 0; segment < 8; segment++) {
             GpuContext *render_context;
             s32 end_y_scaled;
-            B22_81892C5C_S_81892C5C_4 *polyline;
+            ThreePointLinePacket *polyline;
             s32 start_angle;
             s32 angle_base;
             s32 mid_angle;
@@ -211,16 +211,16 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             render_context = ot_ctx->draw_buffer;
             polyline = render_context->packetCursor;
             render_context->packetCursor = polyline + 1;
-            polyline->unk_03 = 5;
-            polyline->unk_07 = 0x48;
-            polyline->unk_14 = 0x55555555;
-            polyline->unk_07 |= 2;
+            polyline->tag.len = 5;
+            polyline->code = 0x48;
+            polyline->terminator = 0x55555555;
+            polyline->code |= 2;
             angle_base = angle_step << 1;
             start_angle = segment * angle_base;
             height = effect->frame;
-            polyline->unk_05 = 0;
-            polyline->unk_06 = 0;
-            polyline->unk_04 =
+            polyline->g = 0;
+            polyline->b = 0;
+            polyline->r =
                 (s8)(-0x80 - (height << 4));
 
             x_trig = rsin(start_angle);
@@ -257,12 +257,12 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
                     &scratch->depth_cue, &scratch->gte_flag);
             }
 
-            polyline->unk_08 = scratch->screen[0].x;
-            polyline->unk_0A = scratch->screen[0].y;
-            polyline->unk_0C = scratch->screen[1].x;
-            polyline->unk_0E = scratch->screen[1].y;
-            polyline->unk_10 = scratch->screen[2].x;
-            polyline->unk_12 = scratch->screen[2].y;
+            polyline->x0 = scratch->screen[0].x;
+            polyline->y0 = scratch->screen[0].y;
+            polyline->x1 = scratch->screen[1].x;
+            polyline->y1 = scratch->screen[1].y;
+            polyline->x2 = scratch->screen[2].x;
+            polyline->y2 = scratch->screen[2].y;
 
             {
                 u32 otz = scratch->ot_index;
@@ -423,9 +423,6 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 
-#define probe scratch.probe
-#define result scratch.result
-#define map_flags scratch.map_flags
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
 void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
@@ -437,7 +434,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     ObjectNodeHeader *owner_data;
     SpriteFrameState *owner_node;
     ObjectPosition *owner_motion;
-    B22_81893474_Scratch scratch;
+    LaunchedProjectileScratch scratch;
     register SpriteFrameState *origin;
     s32 target_z;
     s32 direction_bits;
@@ -463,7 +460,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             owner->facing = get_rounded_facing_and_rounding_flag(
                 node->tile_x, node->tile_y,
                 origin->tile_x + dir_step_x[offset >> 1],
-                origin->tile_y + dir_step_y[offset >> 1], &result);
+                origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
         }
         state->timer = 0;
         state->spell.phase++;
@@ -474,7 +471,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     case 1:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
-        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, probe, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
             if (!(owner_data->sprite->flags & 0x8000)) {
                 break;
             }
@@ -485,9 +482,9 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         source_z = (u16)owner_motion->z.w.i;
         motion->z.w.i = source_z;
         if (!(owner_data->sprite->flags & 0x8000)) {
-            motion->x.w.i += probe[0];
-            motion->y.w.i += probe[1];
-            motion->z.w.i += probe[2];
+            motion->x.w.i += scratch.probe.vx;
+            motion->y.w.i += scratch.probe.vy;
+            motion->z.w.i += scratch.probe.vz;
         } else {
             motion->z.w.i = source_z - 0x40;
         }
@@ -529,8 +526,8 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         }
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         state->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &map_flags);
-        if ((map_flags & 0x3300) != 0 ||
+        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
+        if ((scratch.map_flags & 0x3300) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
             (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0 ||
             (increment_bounded_counter() << 16) == 0) {
@@ -550,10 +547,10 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
 
             delta_x = target_pos->x.w.i - motion->x.w.i;
             delta_x = abs(delta_x);
-            probe[0] = delta_x;
+            scratch.probe.vx = delta_x;
             delta_y = target_pos->y.w.i - motion->y.w.i;
             delta_y = abs(delta_y);
-            probe[1] = delta_y;
+            scratch.probe.vy = delta_y;
             {
                 s32 motion_z;
 
@@ -562,7 +559,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
                 delta_z -= motion_z;
             }
             delta_z = abs(delta_z);
-            probe[2] = delta_z;
+            scratch.probe.vz = delta_z;
         }
         state->duration = 12;
         motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;

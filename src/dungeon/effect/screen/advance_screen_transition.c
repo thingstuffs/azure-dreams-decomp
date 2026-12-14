@@ -9,18 +9,12 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/system.h"
 #include "engine/graphics.h"
+#include "sdk/libgpu_types.h"
 #include "engine/resource.h"
 #include "slus.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/sprite/linked_object_chain.h"
 #include "dungeon/data.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Rect;
 
 #include "dungeon/effect/sprite_effect_count_data.h"
 
@@ -38,9 +32,10 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     switch (body->spell.phase) {
     case 0:
 
+    /* Packed VRAM rectangle at (928, 256), 32 by 64. */
     rect_words[0] = 0x010003A0;
     rect_words[1] = 0x00400020;
-    decode_and_upload_image(screen_transition_compressed_image, (Rect *)rect_words);
+    decode_and_upload_image(screen_transition_compressed_image, (RECT *)rect_words);
     upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
     linked_effect_chain_updated[0] = 1;
     linked_effect_chain_attack_option = body->spell.variant;

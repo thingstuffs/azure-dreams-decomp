@@ -167,7 +167,7 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
                 visual->flags = sprite_color;
             }
             target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
-                (s16) (sprite_work = get_spell_range(5, launch_source)));
+                (s16) (sprite_work = get_spell_range(5)));
             owner->target = target;
             if (target == 0) {
                 distance_sum = 0;
@@ -395,7 +395,7 @@ spawn_trail:
                 {
                     SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
 
-                    hit_texture = (SpriteSourceEntry *)&D_800DEB70;
+                    hit_texture = D_800DEB70;
                     visual->frame_entry = hit_texture;
                     hit_source = hit_texture->source;
                     visual->frame_index = 0;

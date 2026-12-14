@@ -371,7 +371,7 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s32 offset_x, s32 
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        state = (CyclingOffsetParticleBody *)(effect + 1);
+        state = NODE_BODY(effect);
         state->frames_left = effect_value;
         state->rise_speed = (s32) ((rand() & 0x1FFFF) + 0x10000);
         effect->update_callback = &cycle_moving_effect_phase;
@@ -427,14 +427,13 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     s32 state;
     SpriteFrameState *target_graphics;
     ObjectNodeHeader *impact;
-    s32 impact_position;
-    s32 impact_sprite;
-    s32 particle_count_m;
-    ObjectNodeHeader *caster_node;
-    ObjectPosition *origin;
+    s32 offset_x;
+    s32 offset_y;
+    s32 particle_index;
+    void *node_or_sprite;
+    ObjectPosition *node_position;
     SpriteFrameState *source_sprite;
     ActorRecord *target;
-    u8 *direction_table;
     s32 default_steps;
     s32 tile_distance;
     s32 source_coord;
@@ -445,8 +444,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
     source = effect->spell.caster;
     velocity_table = textured_particle_direction_offsets;
-    caster_node = NODE_HEADER(source);
-    origin = caster_node->position;
+    node_or_sprite = NODE_HEADER(source);
+    node_position = ((ObjectNodeHeader *)node_or_sprite)->position;
     effect->unk_82++;
     state = effect->spell.phase;
 
@@ -465,15 +464,15 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         effect->spell.phase++;
 
     case 1:
-        source_sprite = caster_node->sprite;
+        source_sprite = ((ObjectNodeHeader *)node_or_sprite)->sprite;
         if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, offset, 0) != 0) ||
-            (caster_node->sprite->flags & 0x8000)) {
-            motion->x.w.i = origin->x.w.i;
-            motion->y.w.i = origin->y.w.i;
-            origin_height = origin->z.w.i;
+            (((ObjectNodeHeader *)node_or_sprite)->sprite->flags & 0x8000)) {
+            motion->x.w.i = node_position->x.w.i;
+            motion->y.w.i = node_position->y.w.i;
+            origin_height = node_position->z.w.i;
             motion->z.w.i = origin_height;
 
-            if (!(caster_node->sprite->flags & 0x8000)) {
+            if (!(((ObjectNodeHeader *)node_or_sprite)->sprite->flags & 0x8000)) {
                 motion->x.w.i = (u16)((u16)(motion->x.w.i) + (offset[0]));
                 motion->y.w.i = (u16)((u16)(motion->y.w.i) + (offset[1]));
                 motion->z.w.i = (u16)((u16)(motion->z.w.i) + (offset[2]));
@@ -493,8 +492,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 target = source->target;
                 if (target != 0) {
                     target_height = target->ground_height;
-                    direction_table = target_height;
-                    effect->unk_78 = direction_table;
+                    effect->unk_78 = target_height;
                     target_graphics = NODE_HEADER(source)->sprite;
                     effect->unk_A2 = target_graphics->tile_x + (u8)dir_step_x[effect->unk_7E];
                     effect->unk_A3 = target_graphics->tile_y + (u8)dir_step_y[effect->unk_7E];
@@ -550,7 +548,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             break;
         }
 
-        particle_count_m = 0;
+        particle_index = 0;
         do {
             s32 heading;
             s32 particle_color;
@@ -560,8 +558,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             intensity = (random_intensity & 0xFF) | 0x80;
             heading = effect->unk_7E;
             spawn_scattered_point_particle(NODE_HEADER(effect), heading, particle_color, intensity, 0, 0, 0);
-            particle_count_m++;
-        } while (particle_count_m < 4);
+            particle_index++;
+        } while (particle_index < 4);
 
         effect->unk_7B--;
         if (effect->unk_7B <= 0) {
@@ -586,26 +584,30 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
                 impact = allocate_flagged_object_node(0x212);
                 if (impact != 0) {
+                    SpriteFrameState *impact_sprite;
+
                     impact->update_callback = grow_timed_sprite_effect;
                     register_node(impact, draw_linked_sprites_clipped);
-                    impact_sprite = (s32)(impact->sprite);
-                    ((SpriteFrameState *)impact_sprite)->tpage_abr = 0;
-                    ((SpriteFrameState *)impact_sprite)->flags |= 0xC;
-                    impact_position = (s32)(impact->position);
-                    ((ObjectPosition *)(void *)impact_position)->x.w.i = ((u16) motion->x.w.i);
-                    ((ObjectPosition *)(void *)impact_position)->y.w.i = ((u16) motion->y.w.i);
-                    ((ObjectPosition *)(void *)impact_position)->z.v = motion->z.v;
+                    node_or_sprite = impact->sprite;
+                    impact_sprite = node_or_sprite;
+                    impact_sprite->tpage_abr = 0;
+                    impact_sprite->flags |= 0xC;
+                    node_position = impact->position;
+                    node_position->x.w.i = ((u16) motion->x.w.i);
+                    node_position->y.w.i = ((u16) motion->y.w.i);
+                    node_position->z.v = motion->z.v;
                     animation = projectile_impact_sprite_source;
-                    impact_sprite = (s32)(impact->sprite);
-                    ((SpriteFrameState *)impact_sprite)->source = animation;
-                    ((SpriteFrameState *)impact_sprite)->color.c.b = random_intensity;
-                    ((SpriteFrameState *)impact_sprite)->color.c.g = random_intensity;
-                    ((SpriteFrameState *)impact_sprite)->color.c.r = random_intensity;
-                    ((SpriteFrameState *)impact_sprite)->scale_y = 1;
-                    ((SpriteFrameState *)impact_sprite)->scale_x = 1;
-                    ((SpriteFrameState *)impact_sprite)->flags ^= 0xC;
+                    node_or_sprite = impact->sprite;
+                    impact_sprite = node_or_sprite;
+                    impact_sprite->source = animation;
+                    impact_sprite->color.c.b = random_intensity;
+                    impact_sprite->color.c.g = random_intensity;
+                    impact_sprite->color.c.r = random_intensity;
+                    impact_sprite->scale_y = 1;
+                    impact_sprite->scale_x = 1;
+                    impact_sprite->flags ^= 0xC;
                     height_target = source->target;
-                    ((ObjectPosition *)(void *)impact_position)->z.w.i =
+                    node_position->z.w.i =
                         height_target->ground_height;
                 }
                 height_target = source->target;
@@ -624,66 +626,65 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             motion->y.v += motion->velocity_y.v;
             motion->z.v += motion->velocity_z.v;
 
-            random_intensity = rand();
-            impact_position = random_intensity & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
-            impact_position = rand() & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
-            impact_position = rand() & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
-            impact_position = rand() & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
-            impact_position = rand() & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
-            impact_position = rand() & 0xF;
-            impact_position -= 8;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0xF;
-            impact_sprite -= 8;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_offset_paletted_sprite(effect, motion, sprite, impact_position, impact_sprite,
+            offset_x = rand() & 0xF;
+            offset_x -= 8;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0xF;
+            offset_y -= 8;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_offset_paletted_sprite(effect, motion, sprite, offset_x, offset_y,
                 (s16)((rand() & 0xF) - 8));
             break;
         }
@@ -715,31 +716,29 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     {
         void *animation;
         SpriteFrameState *particle_sprite;
-        ObjectPosition *particle_position;
         s32 particle_kind;
         u16 direction_preload;
         s32 animation_mode;
         u16 previous_phase;
-        s32 side;
         s32 jitter;
         s32 coord;
         s32 height;
         u16 scale_step;
 
-        particle_count_m = 0;
+        particle_index = 0;
         do {
-            particle_count_m++;
-            impact_sprite = rand() & 0x3F;
-            impact_sprite -= 0x20;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_cycling_offset_particle(NODE_HEADER(effect), impact_sprite,
+            particle_index++;
+            offset_y = rand() & 0x3F;
+            offset_y -= 0x20;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_cycling_offset_particle(NODE_HEADER(effect), offset_y,
                 (s16)((rand() & 0x3F) - 0x20),
                 (s16)(-(effect->unk_86 * 2) + 0x10), 0x1E);
-        } while (particle_count_m < 2);
+        } while (particle_index < 2);
 
         particle_kind = 0x212;
-        side = effect->unk_86 & 3;
+        particle_index = effect->unk_86 & 3;
         impact = allocate_flagged_object_node(particle_kind);
         if (impact != 0) {
             MotionState *particle = NODE_BODY(impact);
@@ -750,36 +749,36 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             particle_sprite = impact->sprite;
             particle_sprite->tpage_abr = 0;
             particle_sprite->flags |= 0xC;
-            particle_position = impact->position;
+            node_position = impact->position;
             jitter = rand() & 0xF;
             coord = ((u16) motion->x.w.i);
             coord -= 8;
             coord += jitter;
-            particle_position->x.w.i = coord;
+            node_position->x.w.i = coord;
             jitter = rand() & 0xF;
             coord = ((u16) motion->y.w.i);
             coord -= 8;
             coord += jitter;
-            particle_position->y.w.i = coord;
+            node_position->y.w.i = coord;
             if (rand() & 1) {
                 particle_sprite->flags |= 1;
             }
 
-            switch (side) {
+            switch (particle_index) {
             case 0:
-                particle_position->y.w.i = ((u16) motion->y.w.i) + 8;
+                node_position->y.w.i = ((u16) motion->y.w.i) + 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case 1:
-                particle_position->x.w.i = ((u16) motion->x.w.i) - 8;
+                node_position->x.w.i = ((u16) motion->x.w.i) - 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case 2:
-                particle_position->x.w.i = ((u16) motion->x.w.i) + 8;
+                node_position->x.w.i = ((u16) motion->x.w.i) + 8;
                 particle_sprite->depth_bias = 7;
                 break;
             case 3:
-                particle_position->y.w.i = ((u16) motion->y.w.i) - 8;
+                node_position->y.w.i = ((u16) motion->y.w.i) - 8;
                 particle_sprite->depth_bias = -7;
                 break;
             }
@@ -787,7 +786,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             animation = countdown_sprite_entries;
             height = (motion->z.v);
             animation_mode = 0;
-            particle_position->z.v = height;
+            node_position->z.v = height;
             {
                 SpriteFrameState *scaled_sprite;
                 s32 scale;
@@ -823,20 +822,20 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         s32 target_flag;
         u16 scale_step;
 
-        particle_count_m = 0;
+        particle_index = 0;
         do {
-            particle_count_m++;
-            impact_position = rand() & 0x3F;
-            impact_position -= 0x20;
-            impact_position <<= 16;
-            impact_position >>= 16;
-            impact_sprite = rand() & 0x3F;
-            impact_sprite -= 0x20;
-            impact_sprite <<= 16;
-            impact_sprite >>= 16;
-            create_cycling_offset_particle(NODE_HEADER(effect), impact_position, impact_sprite,
+            particle_index++;
+            offset_x = rand() & 0x3F;
+            offset_x -= 0x20;
+            offset_x <<= 16;
+            offset_x >>= 16;
+            offset_y = rand() & 0x3F;
+            offset_y -= 0x20;
+            offset_y <<= 16;
+            offset_y >>= 16;
+            create_cycling_offset_particle(NODE_HEADER(effect), offset_x, offset_y,
                 (s16)(-0x20 - (rand() & 0x3F)), 0x1E);
-        } while (particle_count_m < 2);
+        } while (particle_index < 2);
 
         scale_step = effect->unk_86 - 2;
         effect->unk_86 = scale_step;

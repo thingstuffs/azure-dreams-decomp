@@ -335,7 +335,7 @@ s32 draw_chained_mesh_records(StarEdgeEffectBody *record, ObjectPosition *contex
         if (node == 0) {
             return 0;
         }
-        record = (StarEdgeEffectBody *)(node + 1);
+        record = NODE_BODY(node);
         context = node->position;
         data = node->sprite;
     }
@@ -471,12 +471,11 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
 /* Add the object increment to the target and flag completion when its countdown expires. */
 void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, ObjectPosition *unused, SpriteFrameState *target) {
     RandomRadialVectorEffectBody *object_data = object;
-    u8 *global_base = (u8 *)&point_cloud_update_flag - 0x694C;
     u16 remaining;
 
     target->angle_z += object_data->spin_rate;
     remaining = object_data->intensity - 0x20;
-    *(s16 *)(global_base + 0x694C) = 1;
+    point_cloud_update_flag[0] = 1;
     object_data->intensity = remaining;
     if ((s16)remaining <= 0) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
@@ -1098,7 +1097,11 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     u16 origin_offset[4];
     PointTable direction_steps;
     ActorRecord *owner;
-    ObjectNodeHeader *object;
+    ObjectNodeHeader *owner_node;
+    ObjectNodeHeader *flash_node;
+    ObjectNodeHeader *star_node;
+    /* The owner and spawn headers share this temporary with the target position. */
+    void *object;
     void *object_data;
     ObjectNodeHeader *effect_object;
     SpriteFrameState *owner_sprite;
@@ -1128,7 +1131,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     direction_steps = projectile_direction_steps;
     state_index = effect->spell.phase;
     object = NODE_HEADER(owner);
-    object_data = object->position;
+    owner_node = object;
+    object_data = owner_node->position;
 
     switch (state_index) {
 
@@ -1146,9 +1150,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->spell.phase += 1;
 
     case 1:
-        origin_sprite = object->sprite;
+        origin_sprite = owner_node->sprite;
         if (get_sprite_attachment_vector(origin_sprite->source, origin_sprite, origin_offset, 0) == 0) {
-            if (!(object->sprite->flags & 0x8000)) {
+            if (!(owner_node->sprite->flags & 0x8000)) {
                 return;
             }
         }
@@ -1160,7 +1164,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             owner_z = (u16)owner_pos->z.w.i;
         }
         motion->z.w.i = owner_z;
-        if (!(object->sprite->flags & 0x8000)) {
+        if (!(owner_node->sprite->flags & 0x8000)) {
             motion->x.w.i = (u16)motion->x.w.i + origin_offset[0];
             motion->y.w.i = (u16)motion->y.w.i + origin_offset[1];
             effect_z = (u16)motion->z.w.i + origin_offset[2];
@@ -1187,11 +1191,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         hit_target = owner->target;
         offset_value = 0x10;
         if (hit_target != 0) {
-            /* BYTES: Reusing object for the target position pointer preserves allocation. */
-            object = (void *)NODE_HEADER(hit_target)->position;
+            object = NODE_HEADER(hit_target)->position;
             {
-                /* BYTES: Typed view of reused object pointer. */
-                ObjectPosition *tpos = (ObjectPosition *)object;
+                ObjectPosition *tpos = object;
                 effect->target_x = (u16)tpos->x.w.i;
                 effect->target_y = (u16)tpos->y.w.i;
                 {
@@ -1246,24 +1248,25 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         do {
             ProjectileTrailFlashBody *flash;
             object = allocate_flagged_object_node(0x12);
-            flash = NODE_BODY(object);
-            if (object != 0) {
+            flash_node = object;
+            flash = NODE_BODY(flash_node);
+            if (flash_node != 0) {
                 flash->remaining_ticks = 8;
                 flash->duration = 8;
-                object->update_callback = update_projectile_trail_flash;
-                register_node(object, project_sprite_chain);
+                flash_node->update_callback = update_projectile_trail_flash;
+                register_node(flash_node, project_sprite_chain);
 
-                spawn_sprite = object->sprite;
+                spawn_sprite = flash_node->sprite;
 
                 spawn_sprite->tpage_abr = 0x20;
                 spawn_sprite->flags |= 0xC;
                 {
-                    ObjectPosition *spawn_pos = object->position;
+                    ObjectPosition *spawn_pos = flash_node->position;
                     spawn_pos->x.w.i = (u16)motion->x.w.i;
                     spawn_pos->y.w.i = (u16)motion->y.w.i;
                     spawn_pos->z.w.i = (u16)motion->z.w.i;
                 }
-                spawn_sprite = object->sprite;
+                spawn_sprite = flash_node->sprite;
                 spawn_sprite->scale_y = 0x1000;
                 spawn_sprite->scale_x = 0x1000;
                 spawn_sprite->color.c.g = trail_color;
@@ -1294,11 +1297,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                     {
                         effect->spell.phase = 3;
                         effect->timer = 0;
-                        /* BYTES: Reusing object for the target position pointer preserves allocation. */
-                        object = (void *)NODE_HEADER(owner->target)->position;
+                        object = NODE_HEADER(owner->target)->position;
                         {
-                            /* BYTES: Typed view of reused object pointer. */
-                            ObjectPosition *tpos = (ObjectPosition *)object;
+                            ObjectPosition *tpos = object;
                             motion->x.w.i = (u16)tpos->x.w.i;
                             motion->y.w.i = (u16)tpos->y.w.i;
                         }
@@ -1336,19 +1337,20 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         }
 
         object = allocate_flagged_object_node(0x12);
-        object_data = NODE_BODY(object);
-        if (object != 0) {
+        star_node = object;
+        object_data = NODE_BODY(star_node);
+        if (star_node != 0) {
             StarSequenceBody *star = object_data;
             star->frame = 8;
             star->initial_count = 8;
             star->radius = 0x30;
             star->base_angle = -0xDE;
-            object->update_callback = initialize_star_effect_sequence;
-            spawn_sprite = object->sprite;
+            star_node->update_callback = initialize_star_effect_sequence;
+            spawn_sprite = star_node->sprite;
             spawn_sprite->tpage_abr = 0x20;
             spawn_sprite->flags |= 0xC;
             {
-                ObjectPosition *spawn_pos = object->position;
+                ObjectPosition *spawn_pos = star_node->position;
                 spawn_pos->x.w.i = (u16)motion->x.w.i;
                 spawn_pos->y.w.i = (u16)motion->y.w.i;
                 spawn_pos->z.w.i = (u16)motion->z.w.i;
@@ -1417,11 +1419,9 @@ loop_0:
         red_scaled = (red_scaled - effect->timer) * 32;
         effect->red = red_scaled / 0x28;
 
-        /* BYTES: Reusing object for the target position pointer preserves allocation. */
-        object = (void *)NODE_HEADER(owner->target)->position;
+        object = NODE_HEADER(owner->target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
-            /* BYTES: Typed view of reused object pointer. */
-            ObjectPosition *tpos = (ObjectPosition *)object;
+            ObjectPosition *tpos = object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
@@ -1447,11 +1447,9 @@ loop_0:
             effect->red = ((0x46 - effect->timer) * 0xE0) / 0x23;
         }
 
-        /* BYTES: Reusing object for the target position pointer preserves allocation. */
-        object = (void *)NODE_HEADER(owner->target)->position;
+        object = NODE_HEADER(owner->target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
-            /* BYTES: Typed view of reused object pointer. */
-            ObjectPosition *tpos = (ObjectPosition *)object;
+            ObjectPosition *tpos = object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
             create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,

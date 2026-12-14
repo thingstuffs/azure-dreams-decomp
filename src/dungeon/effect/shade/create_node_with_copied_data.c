@@ -4,21 +4,11 @@
 #include "dungeon/effect/shade.h"
 #include "engine/node.h"
 
-typedef struct S_818C2E40_1 {
-    void * unk_00;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s8 unk_0A;
-} S_818C2E40_1;   /* fields in func_818C2E40 */
-
-
-
-/* Allocate and initialize a node with the supplied value and 24 bytes of data. */
-void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data)
+/* Allocate and initialize a node with the directed spell and its motion. */
+void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *initial_data)
 {
     ObjectNodeHeader *node;
-    S_818C2E40_1 *fields;
+    MotionCopyQuadBody *fields;
     SpriteFrameState *display;
     ObjectPosition *node_data;
 
@@ -28,11 +18,11 @@ void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data)
         node->update_callback = D_800240C0;
         register_node(node, D_800241D4);
         fields = NODE_BODY(node);
-        fields->unk_00 = node_value;
-        fields->unk_04 = 0;
+        fields->owner = owner;
+        fields->timer = 0;
         fields->unk_06 = 0;
-        fields->unk_08 = 0x7DCF;
-        fields->unk_0A = 0;
+        fields->clut = 0x7DCF;
+        fields->intensity = 0;
 
         display = node->sprite;
         display->scale_y = 0x1000;

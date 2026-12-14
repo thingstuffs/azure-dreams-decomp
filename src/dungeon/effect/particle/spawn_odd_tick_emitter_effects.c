@@ -16,7 +16,7 @@ typedef struct S_7FFE99BC_3 {
 } S_7FFE99BC_3;   /* emitter source in spawn_odd_tick_emitter_effects */
 
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
-void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_param_1, s32 spawn_param_2) {
+void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 spawn_param_2) {
     s16 tick;
     u16 ticks_left;
     ObjectPosition *effect_state;
@@ -28,17 +28,17 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_par
     if ((tick < 0x17) && (tick & 1)) {
         effect = func_7003CF18(0x212);
         if (effect != NULL) {
-            func_7010C274(effect, emitter, spawn_param_1, spawn_param_2);
-            effect->unk_3E = 0x1E;
-            effect->unk_40 = 0x1E;
+            func_7010C274(effect, emitter, origin, spawn_param_2);
+            effect->body.remaining_ticks = 0x1E;
+            effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = &D_8010BF40;
             effect_state = effect->header.position;
             effect_state->z.w.i =
                 (u16)(effect_state->z.w.i -
                 (emitter_height_offsets[(u8)((S_7FFE99BC_3 *)(emitter->source))->unk_13] >> 1));
             effect_config = effect->header.sprite;
-            effect->command = odd_tick_emitter_sprite_command;
-            effect_config->source = &effect->command;
+            effect->body.command = odd_tick_emitter_sprite_command;
+            effect_config->source = &effect->body.command;
             effect_config->scale_y = 0x3E8;
             effect_config->scale_x = 0x3E8;
             effect_config->depth_bias = 0x64;
@@ -50,8 +50,9 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_par
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        (*(u16 *)((u8 *)emitter + -2)) |= 0x8000;
+        u16 *flag_word = &NODE_HEADER(emitter)->flags;
+
+        *flag_word |= 0x8000;
         next_count = *active_count - 1;
         particle_object_flags |= 0x8000;
         *active_count = next_count;

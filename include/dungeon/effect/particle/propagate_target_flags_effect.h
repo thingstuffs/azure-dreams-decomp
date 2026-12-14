@@ -125,7 +125,7 @@ extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;
 extern PackedVec3 staged_particle_sprite_data;
 void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
-void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *transform);
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, struct ObjectPosition *position, struct SpriteFrameState *render_state);
 void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void count_down_effect_by_eight(PointRecord *point);

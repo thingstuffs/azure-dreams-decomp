@@ -14,7 +14,7 @@ typedef struct S_7FFEA9D4_3 {
 } S_7FFEA9D4_3;
 
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
-void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param_1, s32 init_param_2) {
+void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 init_param_2) {
     s32 z_offset;
     s32 spawn_count;
     s32 rand_value;
@@ -24,7 +24,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
     u16 age_or_flags;
     u16 ticks_left;
     u16 active_count;
-    u16 *header;
+    u16 *flag_word;
     ObjectPosition *position;
     S_7FFEA9D4_3 *emitter_data;
     EmitterParticleNode *particle;
@@ -37,10 +37,10 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
             particle = func_7003CF18(0x212);
             spawn_count += 1;
             if (particle != NULL) {
-                func_7010CD00(particle, emitter, init_param_1, init_param_2);
+                func_7010CD00(particle, emitter, origin, init_param_2);
                 position = particle->header.position;
-                particle->unk_3E = 8;
-                particle->unk_40 = 8;
+                particle->body.remaining_ticks = 8;
+                particle->body.initial_ticks = 8;
                 particle->header.update_callback = &D_8010C994;
                 rand_value = func_700750E0();
                 pos_x = (u16)position->x.w.i;
@@ -53,7 +53,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
                 pos_y += rand_value & 0x3F;
                 position->y.w.i = pos_y;
                 emitter_data = emitter->source;
-                particle->origin_z = position->z.w.i;
+                particle->body.origin_z = position->z.w.i;
                 rand_value = func_700750E0();
                 z_offset = emitter_height_offsets[emitter_data->unk_13];
                 pos_z = (u16)position->z.w.i;
@@ -68,10 +68,9 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
     ticks_left = emitter->lifetime - 1;
     emitter->lifetime = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        header = (u16 *)emitter - 1;
+        flag_word = &NODE_HEADER(emitter)->flags;
         z_offset = (s32)emitted_effect_counter;
-        /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
-        *header |= 0x8000;
+        *flag_word |= 0x8000;
         active_count = *(u16 *)z_offset - 1;
         particle_object_flags |= 0x8000;
         *(u16 *)z_offset = active_count;

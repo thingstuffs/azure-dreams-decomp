@@ -28,6 +28,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     u16 target_cell_x;
     u16 target_cell_y[1];
     long index;
+    void *destination;
     s32 diff;
     register void (*child_update)(void);
     s32 origin_coord;
@@ -81,13 +82,15 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         ctrl->saved = *motion;
         linked_root = root->target;
         if (linked_root != 0) {
-            /* BYTES: A separate position pointer changes the target coordinate setup. */
-            index = (long)NODE_HEADER(linked_root)->position;
+            ObjectPosition *target_motion;
+
+            destination = NODE_HEADER(linked_root)->position;
+            target_motion = destination;
 
             origin_coord = motion->x.w.i;
-            delta.vx = __builtin_abs(((ObjectPosition *)index)->x.w.i - origin_coord);
+            delta.vx = __builtin_abs(target_motion->x.w.i - origin_coord);
 
-            delta.vy = __builtin_abs(((ObjectPosition *)index)->y.w.i - motion->y.w.i);
+            delta.vy = __builtin_abs(target_motion->y.w.i - motion->y.w.i);
 
             linked_root = root->target;
             origin_coord = motion->z.w.i;
@@ -98,8 +101,8 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             ctrl->cell_x = target_sprite->tile_x;
             ctrl->cell_y = target_sprite->tile_y;
 
-            ctrl->target[0].v = ((ObjectPosition *)index)->x.v;
-            ctrl->target[1].v = ((ObjectPosition *)index)->y.v;
+            ctrl->target[0].v = target_motion->x.v;
+            ctrl->target[1].v = target_motion->y.v;
             linked_root = root->target;
             diff = (u16)linked_root->ground_height;
             ctrl->target[2].w.frac = 0;
@@ -160,7 +163,8 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             {
                 Fixed1616 *target;
 
-                target = ctrl->target;
+                destination = ctrl->target;
+                target = destination;
                 target[2].v = 0;
                 target[1].v = 0;
                 ctrl->target[0].v = 0;

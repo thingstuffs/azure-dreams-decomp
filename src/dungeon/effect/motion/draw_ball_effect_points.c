@@ -21,7 +21,7 @@ typedef struct BallPointScratch {
     u8 pad_08[0x10];
     void *packet_cursor;
     u8 pad_1C[4];
-    GpuLinkTag *ordering_table;
+    u32 *ordering_table;
     u8 pad_24[0x6C];
     s32 depth_cue;
     s32 gte_flag;
@@ -50,7 +50,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
 
         render_ctx = g_game_work.draw_buffer;
         packet_start = render_ctx->packetCursor;
-        scratch->ordering_table = (GpuLinkTag *)&render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+        scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
         scratch->packet_cursor = packet_start;
 
         for (;;) {
@@ -73,14 +73,12 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
                 tile->rgb.channels.b = color_value >> 8;
                 tile->tag.len = 2;
                 tile->rgb.channels.code = 0x6A;
-                tile->tag.addr = scratch->ordering_table[scratch->ot_index].addr;
-                scratch->ordering_table[scratch->ot_index].addr = (u32)tile;
+                addPrim(&scratch->ordering_table[scratch->ot_index], tile);
                 draw_mode = scratch->packet_cursor;
                 scratch->packet_cursor = draw_mode + 1;
                 draw_page = GetTPage(0, 1, 0, 0);
                 SetDrawMode(draw_mode, 0, 0, draw_page, 0);
-                ((GpuLinkTag *)&draw_mode->tag)->addr = scratch->ordering_table[scratch->ot_index].addr;
-                scratch->ordering_table[scratch->ot_index].addr = (u32)draw_mode;
+                addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
             }
             next_node = NODE_HEADER(point)->chain_next;
             if (next_node != 0) {

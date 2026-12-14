@@ -7,22 +7,13 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/data.h"
 
-typedef struct S_818C32F4_1 {
-    DirectedMovementSpell *owner;
-    s16 unk_04;
-    s16 unk_06;
-} S_818C32F4_1;
-
-
-
-
 /* Creates an object with the supplied identifier, data, and visual template. */
 s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *source_data, SpriteFrameState *visual_template) {
     u16 angle;
     void *init_data;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
-    S_818C32F4_1 *object_state;
+    DimmedCopyBody *object_state;
     ObjectPosition *object_data;
 
     object = allocate_flagged_object_node(0x212);
@@ -30,7 +21,7 @@ s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *s
         object->update_callback = D_80024A08;
         object_state = NODE_BODY(object);
         object_state->owner = source->owner;
-        object_state->unk_04 = 0;
+        object_state->elapsed_ticks = 0;
         object_state->unk_06 = 0;
         visual = object->sprite;
         visual->color.word = visual_template->color.word;

@@ -377,32 +377,28 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
 
 /* Updates a moving effect, its particles, target color animation, and cleanup. */
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
-    s16 origin_offset[4];
+    SVECTOR origin_offset;
     EffectDirectionOffsets direction_offsets;
     SpriteFrameState *display = effect_display;
     ActorRecord *owner;
-    void *entity;
+    ObjectNodeHeader *entity;
+    s32 index;
     ObjectNodeHeader *source;
     ObjectPosition *source_position;
-    u8 *copy_page;
-    void *copy_source;
-    void **jump_table;
+    ObjectPosition *copy_source;
     s32 state;
 
     owner = effect_data->spell.caster;
-    copy_page = (u8 *)0x80020000;
     direction_offsets = transition_direction_offsets;
     state = effect_data->spell.phase;
     entity = NODE_HEADER(owner);
-    source_position = ((ObjectNodeHeader *)entity)->position;
+    source_position = entity->position;
     switch (state) {
     case 0:
         display->color.word = 0x00808080;
         display->scale_y = 0x1000;
         display->scale_x = 0x1000;
-        copy_page = (u8 *)0x80020000;
-        copy_source = moving_effect_sprite_command;
-        memcpy(effect_data->sprite_data.bytes, copy_source, 12);
+        memcpy(effect_data->sprite_data.bytes, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
         display->source = effect_data->sprite_data.bytes;
         {
             u32 owner_bits = (u16)owner->facing;
@@ -414,12 +410,11 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
     case 1:
     {
-        ObjectNodeHeader *owner_hdr = entity;
-        SpriteFrameState *record = owner_hdr->sprite;
-        void *has_origin;
+        SpriteFrameState *record = entity->sprite;
+        struct SpriteAttachmentEntry *attachment;
 
-        has_origin = get_sprite_attachment_vector((struct SpriteAttachmentEntry *)record->source, record, (SVECTOR *)origin_offset, 0);
-        if (has_origin == 0 && !(owner_hdr->sprite->flags & 0x8000)) {
+        attachment = get_sprite_attachment_vector(record->source, record, &origin_offset, 0);
+        if (attachment == 0 && !(entity->sprite->flags & 0x8000)) {
             break;
         }
 
@@ -428,10 +423,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         state = (u16)source_position->z.w.i;
         effect_pos->z.w.i = state;
 
-        if (!(owner_hdr->sprite->flags & 0x8000)) {
-            effect_pos->x.w.i += (u16)origin_offset[0];
-            effect_pos->y.w.i += (u16)origin_offset[1];
-            effect_pos->z.w.i += (u16)origin_offset[2];
+        if (!(entity->sprite->flags & 0x8000)) {
+            effect_pos->x.w.i += (u16)origin_offset.vx;
+            effect_pos->y.w.i += (u16)origin_offset.vy;
+            effect_pos->z.w.i += (u16)origin_offset.vz;
             {
                 ObjectNodeHeader *task = NODE_HEADER(effect_data);
 
@@ -524,7 +519,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
     case 2:
     {
-        for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
+        for (index = 0; index < 4; index++) {
             {
                 s32 random = rand();
                 ObjectNodeHeader *task;
@@ -541,10 +536,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         if (effect_data->sprite_phase == 0) {
             effect_data->sprite_phase = 1;
-            effect_data->sprite_data.fields.unk_9C += 0x18;
+            effect_data->sprite_data.fields.u0 += 0x18;
         } else {
             effect_data->sprite_phase = 0;
-            effect_data->sprite_data.fields.unk_9C -= 0x18;
+            effect_data->sprite_data.fields.u0 -= 0x18;
         }
 
         {
@@ -613,10 +608,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     {
         if (effect_data->sprite_phase == 0) {
             effect_data->sprite_phase = 1;
-            effect_data->sprite_data.fields.unk_9C += 0x18;
+            effect_data->sprite_data.fields.u0 += 0x18;
         } else {
             effect_data->sprite_phase = 0;
-            effect_data->sprite_data.fields.unk_9C -= 0x18;
+            effect_data->sprite_data.fields.u0 -= 0x18;
         }
 
         source = allocate_flagged_object_node(0x212);
@@ -627,8 +622,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 RotatingFadeBody *anim;
                 ObjectPosition *target_pos;
                 ObjectPosition *spawn_pos;
-                entity = NODE_BODY(source);
-                anim = entity;
+                anim = NODE_BODY(source);
                 {
                     u16 spawn_count = effect_data->timer;
                     anim->radius = 0x80;
@@ -650,8 +644,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                     spawn_display->tpage_abr = 0x20;
                     spawn_display->flags |= 0x0C;
                 }
-                display = (SpriteFrameState *)source->position;
-                spawn_pos = (ObjectPosition *)display;
+                spawn_pos = source->position;
 
                 trig = rsin(anim->angle);
                 spawn_pos->x.v = anim->center_x +
@@ -696,13 +689,13 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             if (effect_data->sprite_phase == 0) {
                 effect_data->sprite_phase = 1;
-                effect_data->sprite_data.fields.unk_9C += 0x18;
+                effect_data->sprite_data.fields.u0 += 0x18;
             } else {
                 effect_data->sprite_phase = 0;
-                effect_data->sprite_data.fields.unk_9C -= 0x18;
+                effect_data->sprite_data.fields.u0 -= 0x18;
             }
 
-            for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
+            for (index = 0; index < 4; index++) {
                 {
                     s32 random = rand();
                     ObjectNodeHeader *task;

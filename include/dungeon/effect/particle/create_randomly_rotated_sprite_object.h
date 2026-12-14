@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_18B2800_H
 #define DUNGEON_OVL_18B2800_H
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
@@ -39,14 +40,13 @@ typedef struct EffectTargetPosition {
     Fixed1616 x, y, z;
     u8 pad_0C[4];
 } EffectTargetPosition;
-typedef struct B22_81893474_Scratch {
+typedef struct LaunchedProjectileScratch {
     EffectTargetPosition work;
     u8 gap[8];
-    s16 probe[3];
-    u8 result_gap[2];
+    SVECTOR probe;
     s16 result;
     u16 map_flags;
-} B22_81893474_Scratch;
+} LaunchedProjectileScratch;
 typedef struct AnimatedSpriteBurstBody {
     LaunchedProjectileSpellBody *counter_state;
     u16 update_count;
@@ -62,20 +62,15 @@ typedef struct TimedTransformCopyEffectBody {
     s16 frame;
     s16 frame_limit;
 } TimedTransformCopyEffectBody;
-typedef struct B22_81892C5C_S_81892C5C_4 {
-    u8 pad_00[0x3]; u8 unk_03;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 unk_07;
-    u16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    u32 unk_14;
-} B22_81892C5C_S_81892C5C_4;
+/* Flat polyline, three screen points and the GPU end marker. */
+typedef struct ThreePointLinePacket {
+    GpuLinkTag tag;
+    u8 r, g, b, code;
+    u16 x0, y0;
+    u16 x1, y1;
+    u16 x2, y2;
+    u32 terminator;
+} ThreePointLinePacket;
 /* Body of the spinning sprite create_randomly_rotated_sprite_object makes: the spell whose update count it
  * advances, and the updates counted against the limit at which it is removed. */
 typedef struct AcceleratingSpinSpriteBody {
