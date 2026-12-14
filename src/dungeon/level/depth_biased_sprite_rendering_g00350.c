@@ -196,7 +196,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                     u16 bottom_y = scratch_view->projected_vertices[3].y;
                     u16 screen_y = scratch_view->screen_origin.y;
 
-                    ((GpuLinkTag *)&packet->tag)->len = 9;
+                    setlen(packet, 9);
                     packet->y3 = bottom_y + screen_y;
                 }
 

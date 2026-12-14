@@ -273,7 +273,7 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
     scratch->ordering_table = &render_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_buffer->packetCursor;
     render_buffer->packetCursor = packet + 1;
-    ((GpuLinkTag *)&packet->tag)->len = 0x0C;
+    setlen(packet, 0x0C);
     packet->code = 0x3E;
 
     texture_id = GetTPage(0, 3, 0x300, 0x100);

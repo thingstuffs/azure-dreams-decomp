@@ -698,7 +698,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
             scratch->length >>= 1;
             {
                 quad = packet_cursor;
-                ((GpuLinkTag *)&quad->tag)->len = 8;
+                setlen(quad, 8);
                 quad->code = 58;
             }
             {

@@ -2028,14 +2028,12 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             }
             blend_mode = 1;
             packet->b = shade_or_page >> 8;
-            ((u8 *)&packet->tag)[3] = 2;
+            setlen(packet, 2);
             tile_code = 0x6A;
             page_x = pixel_mode;
             packet->code = tile_code;
 
-            ((GpuLinkTag *)packet)->addr =
-                ((GpuLinkTag *)(scratch->ot
-                    + scratch->index))->addr;
+            setaddr(packet, getaddr(scratch->ot + scratch->index));
             {
                 u32 *ot_entry;
                 u32 ot_tag;
@@ -2050,9 +2048,7 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *verte
             shade_or_page = GetTPage(pixel_mode, blend_mode, page_x, pixel_mode);
             SetDrawMode(mode_packet, 0, 0, (u16)shade_or_page, 0);
 
-            ((GpuLinkTag *)mode_packet)->addr =
-                ((GpuLinkTag *)(scratch->ot
-                    + scratch->index))->addr;
+            setaddr(mode_packet, getaddr(scratch->ot + scratch->index));
             mode_address = (u32)mode_packet & 0x00FFFFFF;
             scratch->ot[scratch->index] =
                 (scratch->ot[scratch->index] & 0xFF000000) |

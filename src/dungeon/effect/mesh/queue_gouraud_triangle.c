@@ -30,7 +30,7 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     packet = state->packetCursor;
     state->packetCursor = packet + 1;
 
-    ((GpuLinkTag *)&packet->tag)->len = 9;
+    setlen(packet, 9);
     packet->code = 0x36;
     texture_page = GetTPage(0, 3, 0x300, 0x100);
     screen_xy1 = &scratch->screen[1];

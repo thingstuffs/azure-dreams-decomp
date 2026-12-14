@@ -7,6 +7,7 @@
 #include "shared/entity.h"
 #include "dungeon/effect/sprite/advance_fading_effect.h"
 #include "dungeon/effect.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -240,7 +241,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     line_or_red = line;
     render_ctx->packetCursor = packet + 1;
 
-    ((GpuLinkTag *)&packet->tag)->len = 4;
+    setlen(packet, 4);
     packet->code = 0x50;
 
     scratch->start_x = (u16)line_or_red->saved.x.w.i;
@@ -414,8 +415,8 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
         entry_offset = depth_or_tag << 2;
         ot_base = scratch->ordering_table;
         depth_or_tag = 0xFF000000;
-        /* BYTES: Keep the byte offset until the load so the shift precedes the table lookup. */
-        ((GpuLinkTag *)&packet->tag)->addr = ot_base[entry_offset >> 2] & low_mask;
+        /* The byte offset is kept until the load, so the shift precedes the table lookup. */
+        setaddr(packet, ot_base[entry_offset >> 2] & low_mask);
 
         phase_or_depth = scratch->depth_bucket;
         ordering_table = scratch->ordering_table;

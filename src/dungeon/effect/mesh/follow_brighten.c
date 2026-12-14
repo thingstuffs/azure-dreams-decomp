@@ -227,7 +227,7 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
     ctx = render_state->draw_buffer;
     line_prim = ctx->packetCursor;
     ctx->packetCursor = line_prim + 1;
-    ((GpuLinkTag *)&line_prim->tag)->len = 4;
+    setlen(line_prim, 4);
     line_code = 0x52;
     color_phase = (s32)globals_page >> 31;
     line_prim->code = line_code;
@@ -299,15 +299,11 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
     if (((u32) depth) < 0x1E0U)
     {
       DR_MODE *draw_mode_prim;
-      ((GpuLinkTag *)&line_prim->tag)->addr =
-          ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr;
-      ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr = (unsigned long)line_prim;
+      addPrim(scratch->ordering_table + scratch->ot_index, line_prim);
       draw_mode_prim = render_state->draw_buffer->packetCursor;
       render_state->draw_buffer->packetCursor = draw_mode_prim + 1;
       SetDrawMode(draw_mode_prim, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-      ((GpuLinkTag *)&draw_mode_prim->tag)->addr =
-          ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr;
-      ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr = (unsigned long)draw_mode_prim;
+      addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_prim);
     }
     segment -= 1;
   }

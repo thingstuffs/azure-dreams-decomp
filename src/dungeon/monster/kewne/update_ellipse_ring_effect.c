@@ -65,7 +65,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
         rect_packet = rect_page->packetCursor;
         rect_page->packetCursor = rect_packet + 1;
         *(u32 *)&rect_packet->r0 = 0x60000000;
-        ((GpuLinkTag *)&rect_packet->tag)->len = 3;
+        setlen(rect_packet, 3);
         rect_packet->x0 = draw_region.area.x;
         draw_y = draw_region.area.y;
         if (adjust_y != 0) {

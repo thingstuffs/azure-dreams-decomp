@@ -1274,7 +1274,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                                     prim->g0 = (prim->g0 * render_params->color[1]) >> 7;
                                     prim->b0 = (prim->b0 * render_params->color[2]) >> 7;
                                 }
-                                ((GpuLinkTag *)&prim->tag)->len = 9;
+                                setlen(prim, 9);
                                 AddPrim(scratch->ot + scratch->depth, prim);
                                 prim += 1;
                             }

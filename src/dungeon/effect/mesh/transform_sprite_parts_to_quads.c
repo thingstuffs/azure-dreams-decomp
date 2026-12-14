@@ -188,7 +188,7 @@ void transform_sprite_parts_to_quads(void *payload, ObjectPosition *position, Sp
                     *(s32 *)&packet->r3 = 0;
                     /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
                     *(s32 *)&packet->r2 = 0;
-                    ((GpuLinkTag *)&packet->tag)->len = 0xC;
+                    setlen(packet, 0xC);
                     /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */
                     *(s32 *)&packet->r1 = color;
                     /* BYTES: Each vertex color and its command or padding byte are written together. Separate members generate four byte stores. */

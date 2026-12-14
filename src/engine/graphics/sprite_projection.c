@@ -7,6 +7,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/entity.h"
 #include "engine/graphics.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -327,8 +328,8 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                         u32 depth = scratch->sort_depth;
                         u32 depth_offset = scratch->depth_offset;
                         if (depth + depth_offset < 0x1D6U) {
-                            ((GpuLinkTag *)packet)->addr = ((GpuLinkTag *)(scratch->ordering_table + depth + depth_offset))->addr;
-                            ((GpuLinkTag *)(scratch->ordering_table + scratch->sort_depth + scratch->depth_offset))->addr = (u32)packet;
+                            setaddr(packet, getaddr(scratch->ordering_table + depth + depth_offset));
+                            setaddr(scratch->ordering_table + scratch->sort_depth + scratch->depth_offset, packet);
                         }
                     }
                     packet++;

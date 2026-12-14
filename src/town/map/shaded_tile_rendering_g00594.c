@@ -7,6 +7,7 @@
 #include "town/map/wide_culling_data.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/lit_mesh.h"
 #include "town/map.h"
@@ -294,7 +295,7 @@ void render_shaded_map_tiles(void) {
                             if ((u32)work_value >= 0x200U) {
                                 scratch.ptr->depth = 0x1FF;
                             }
-                            ((GpuLinkTag *)&packet->tag)->len = 9;
+                            setlen(packet, 9);
                             packet->tag = (s32) ((packet->tag & tag_high_mask)
                                 | (((u32 *)scratch.ptr->ordering_table_address)[scratch.ptr->depth] & tag_low_mask));
                             depth_bucket = (scratch.ptr->depth * 4) + scratch.ptr->ordering_table_address;
@@ -442,7 +443,7 @@ void render_shaded_map_tiles(void) {
                                         (normal->z < 0))
                                         && !(normal->xy & 0x0FFF0FFF)))
                                         && ((u32) scratch.ptr->depth < 0x200U)) {
-                                        ((GpuLinkTag *)&packet->tag)->len = 9;
+                                        setlen(packet, 9);
                                         packet->color.word =
                                             (s32) scratch.ptr->lit_color;
                                         if (scratch.ptr->face_flags & 1) {
@@ -460,7 +461,7 @@ void render_shaded_map_tiles(void) {
                                                 packet->uv_page.word = packed_xy;
                                                 work_bits = scratch.ptr->flat_color;
                                                 work_value = 5;
-                                                ((GpuLinkTag *)&packet->tag)->len = work_value;
+                                                setlen(packet, work_value);
                                                 packet->color.word =
                                                     work_bits;
                                                 work_value = scratch.ptr->depth;
@@ -483,7 +484,7 @@ void render_shaded_map_tiles(void) {
                                                 work_bits &= tag_high_mask;
                                                 work_bits |= work_value;
                                                 *work_ptr = work_bits;
-                                                ((GpuLinkTag *)&packet->tag)->len = one;
+                                                setlen(packet, one);
                                                 work_bits = scratch.ptr->draw_mode;
                                                 work_value = 0xE1000000;
                                                 work_bits &= 0x9FF;
@@ -875,7 +876,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                                 shade_factor = vertex_z << 2;
                             }
                             gte_ldir0(shade_factor);
-                            ((u8 *)&quad->tag)[3] = 9;
+                            setlen(quad, 9);
                             gte_ncds_nn();
                             gte_strgb(&quad->r0);
 

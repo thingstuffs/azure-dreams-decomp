@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libgpu.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu_packets.h"
 
@@ -46,7 +47,7 @@ void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_G
     color_0 = &packet->r0;
     multiply_rgb_tint_saturated(color_0, tint_a);
     multiply_rgb_tint_saturated(color_0, tint_b);
-    ((GpuLinkTag *)&packet->tag)->len = 0xC;
+    setlen(packet, 0xC);
     packet->code = (u8) command->code;
     packet->u0 = (u8) command->u0;
     packet->clut = (u16) command->clut;

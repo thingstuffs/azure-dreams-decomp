@@ -3,6 +3,7 @@
 #include "slus/stream_cue.h"
 #include "engine/entity/effect_slots.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "sdk/libgpu.h"
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/motion.h"
@@ -70,7 +71,7 @@ s32 draw_snowman_point_chain(u8 *item_data, u16 *coords)
 
             /* BYTES: The tile color and command are loaded and stored together. Copying the individual members uses four byte loads and stores. */
             *(u32 *)&packet->r0 = *(u32 *)(item_data + 8);
-            ((GpuLinkTag *)&packet->tag)->len = 2;
+            setlen(packet, 2);
             r = packet->r0;
             g = packet->g0;
             b = packet->b0;

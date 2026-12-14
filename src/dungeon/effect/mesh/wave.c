@@ -5,6 +5,7 @@
 #include "shared/object_node_flags.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
+#include "sdk/libgpu.h"
 /* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -181,7 +182,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
             projected_y = scratch->projected_vertices[3].y;
             screen_y = scratch->screen_origin.y;
-            ((GpuLinkTag *) &packet->tag)->len = 9;
+            setlen(packet, 9);
             packet->y3 = projected_y + screen_y;
             texture_right = scratch->uv_u_extent + (scratch->uv_u_start - 1);
             scratch->uv_u_extent = texture_right;
@@ -252,7 +253,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             wave_index = 0;
             if (wave->wave_axis == 0) {
                 do {
-                    ((GpuLinkTag *) &packet->tag)->len = 9;
+                    setlen(packet, 9);
                     *packet = base_quad;
                     packet->x0 = packet->x0
                         + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
@@ -292,7 +293,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             }
             else {
                 do {
-                    ((GpuLinkTag *) &packet->tag)->len = 9;
+                    setlen(packet, 9);
                     *packet = base_quad;
                     packet->y0 = packet->y0
                         + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
@@ -485,7 +486,6 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
-            GpuLinkTag *tile_link = (GpuLinkTag *)&packet->tag;
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
@@ -507,10 +507,10 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
                 color_or_tpage += 0xFF;
             }
             packet->b = color_or_tpage >> 8;
-            tile_link->len = 2;
+            setlen(packet, 2);
             packet->code = 0x6A;
 
-            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            setaddr(packet, getaddr(&scratch->ot[scratch->index]));
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->cursor;
@@ -518,7 +518,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
             color_or_tpage = GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            ((GpuLinkTag *)&mode_packet->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            setaddr(mode_packet, getaddr(&scratch->ot[scratch->index]));
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
         }
 

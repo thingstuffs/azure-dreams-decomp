@@ -18,7 +18,7 @@ typedef struct SegmentedLineState {
 /* Projection workspace in the scratchpad while the lines are built. */
 typedef struct SegmentedLineScratch {
     u8 pad_00[0x24];
-    GpuLinkTag *ordering_table;
+    u32 *ordering_table;
     u16 flags;
     u8 pad_2A[0xA];
     VECTOR scale;

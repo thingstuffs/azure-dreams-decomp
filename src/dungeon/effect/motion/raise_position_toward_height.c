@@ -102,7 +102,6 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = tile->r * point->brightness;
@@ -123,18 +122,16 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
             }
             tile->b = color_value >> 8;
 
-            tile_link->len = 2;
+            setlen(tile, 2);
             tile->code = 0x6A;
-            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
+            addPrim(&scratch->ot[scratch->index], tile);
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = func_80066460(0, 1, 0, 0);
             SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
 
-            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)draw_mode;
+            addPrim(&scratch->ot[scratch->index], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;

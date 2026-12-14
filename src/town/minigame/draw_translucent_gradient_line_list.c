@@ -63,12 +63,10 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
             }
             bucket_addr = min_depth * 4;
         }
-        line_packet->tag.addr = ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr;
-        ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr = (unsigned long)line_packet;
-        mode_packet->tag = (mode_packet->tag & 0xFF000000) |
-            ((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG].addr;
+        addPrim(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG], line_packet);
+        setaddr(mode_packet, getaddr(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG]));
         bucket_addr += (u32)arena_ptr->draw_buffer;
-        ((GpuLinkTag *)bucket_addr)[FIRST_DEPTH_TAG].addr = (u32)mode_packet;
+        setaddr(&((GpuLinkTag *)bucket_addr)[FIRST_DEPTH_TAG], mode_packet);
         next = NODE_HEADER(entry)->chain_next;
         if (next == 0) {
             break;

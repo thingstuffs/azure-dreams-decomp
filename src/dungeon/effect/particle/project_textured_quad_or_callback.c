@@ -152,7 +152,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 (((u16)((u16)packet->x3 + 0x20) < 0x181) &&
                  ((u16)((u16)packet->y3 + 0x20) < 0x121))
                 ) {
-                ((GpuLinkTag *)&packet->tag)->len = 9;
+                setlen(packet, 9);
                 packet->code = 0x2C;
                 material->flags &= 0x7FFF;
 
@@ -467,9 +467,9 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                             u32 *ordering_slot;
                             /* BYTES: Color and command are written together. Separate members generate four byte stores. */
                             *(s32 *)&quad->r0 = material->color.word;
-                            ((GpuLinkTag *)&quad->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+                            setaddr(quad, getaddr(&scratch->ordering_table[scratch->ot_index]));
                             ordering_slot = (u32 *)(scratch->ot_index * 4 + (unsigned long)scratch->ordering_table);
-                            ((GpuLinkTag *)ordering_slot)->addr = (u32)quad;
+                            setaddr(ordering_slot, quad);
                         }
                     }
                 }
@@ -545,7 +545,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
                                       render_data->divisor);
             blue = (u8)((point_packet->b0 * render_data->intensity) /
                         render_data->divisor);
-            ((GpuLinkTag *)&point_packet->tag)->len = 2;
+            setlen(point_packet, 2);
             point_packet->code = 0x6A;
             point_packet->b0 = blue;
 

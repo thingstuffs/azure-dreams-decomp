@@ -290,7 +290,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
             }
             coord_work = visible_abc | visible_d;
             if (coord_work != 0) {
-                ((GpuLinkTag *)&packet_next->tag)->len = 9;
+                setlen(packet_next, 9);
                 sprite->flags = (u16) (sprite->flags & 0x7FFF);
                 coord_work = scratch->texture_width;
                 coord_end = scratch->texture_u;

@@ -352,7 +352,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                         sprite_fourth_visible = visibility_y < 0x121U;
                     }
                     if ((sprite_triple_visible | sprite_fourth_visible) != 0) {
-                        ((GpuLinkTag *)&quad->tag)->len = 9;
+                        setlen(quad, 9);
                         texture_extent = ((s32) (scr->uv_u_extent)) - 1;
                         texture_right = texture_extent + ((s32) (scr->uv_u_start));
                         scr->uv_u_extent = texture_right;
@@ -459,7 +459,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                                 (u16) (((s32) (scr->projected_vertices[3].x)) + ((s32) (scr->screen_origin.x)));
                             quad->y3 =
                                 (u16) (((s32) (scr->projected_vertices[3].y)) + ((s32) (scr->screen_origin.y)));
-                            ((GpuLinkTag *)&quad->tag)->len = 9;
+                            setlen(quad, 9);
                             *(s32 *)&quad->u0 =
                                 (((s32) (scr->uv_v_start)) + ((s32) (scr->uv_u_start)))
                             + 0x7FC00000;

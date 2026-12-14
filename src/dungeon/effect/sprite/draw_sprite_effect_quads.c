@@ -1,5 +1,6 @@
 #include "common.h"
 #include "dungeon/effect/sprite.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu_packets.h"
@@ -177,7 +178,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         }
                         clip_test = any_visible | corner_visible;
                         if (clip_test != 0) {
-                            ((GpuLinkTag *)&packet->tag)->len = 9;
+                            setlen(packet, 9);
                             scratch->uv_u_extent += scratch->uv_u_start;
                             if (scratch->uv_u_extent & 0x100) {
                                 scratch->uv_u_extent -= 1;
@@ -259,8 +260,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                             /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
                             *(s32 *)&packet->r0 = part->color.word;
                             if (!(sprite->flags & 0x8000)) {
-                                ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)(scratch->ordering_table + scratch->sort_depth))->addr;
-                                ((GpuLinkTag *)(scratch->ordering_table + scratch->sort_depth))->addr = (u32)packet;
+                                addPrim(scratch->ordering_table + scratch->sort_depth, packet);
                             }
                             packet++;
                         }

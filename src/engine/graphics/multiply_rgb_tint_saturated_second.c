@@ -2,6 +2,7 @@
 #include "shared/vector.h"
 #include "shared/gpu_packets.h"
 #include "engine/graphics.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
 #include "slus/display_commands.h"
@@ -23,7 +24,6 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
     ShadedFanTriangle *template;
     FlatFanTriangle *flat_tri;
     ShadedFanTriangle *shaded_tri;
-    GpuLinkTag *tag;
     PacketColorWords *colors;
     void *field_ptr;
     u8 flags;
@@ -81,11 +81,10 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
         }
         ((POLY_FT4 *)shaded_tri)->x0 = ((s8 *)&style->extent)[0] + center_x;
         ((POLY_FT4 *)shaded_tri)->y0 = ((s8 *)&style->extent)[1] + center_y;
-        tag = (GpuLinkTag *)&shaded_tri->tag;
         if (shaded == 0) {
-            tag->len = 4;
+            setlen(shaded_tri, 4);
         } else {
-            tag->len = 6;
+            setlen(shaded_tri, 6);
         }
         field_ptr = &shaded_tri->center_color;
         ((ShadedFanTriangle *)primitives)->center_color = style->center_color;

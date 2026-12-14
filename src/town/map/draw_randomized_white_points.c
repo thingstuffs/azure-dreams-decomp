@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_moving_views.h"
+#include "sdk/libgpu.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
@@ -39,7 +40,7 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             arena = render_state->draw_buffer;
             packet = arena->packetCursor;
             arena->packetCursor = packet + 1;
-            ((u8 *)&packet->tag)[3] = 2;
+            setlen(packet, 2);
             packet->code = 0x68;
             packet->r0 = 0xFF;
             packet->g0 = 0xFF;

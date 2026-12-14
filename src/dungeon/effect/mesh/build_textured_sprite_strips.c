@@ -265,7 +265,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             packet->y2 = (s16) (scratch->projected_vertices[2].y + scratch->screen_origin.y);
             packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
             packet->y3 = (s16) (scratch->projected_vertices[3].y + scratch->screen_origin.y);
-            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            setlen(packet, quad_words);
             {
                 s32 width = scratch->uv_u_extent;
                 s32 u_start = scratch->uv_u_start;
@@ -359,7 +359,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             first_link = scratch->ordering_table;
             packet = packet + 1;
             *first_link = (*first_link & length_mask) | first_addr;
-            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            setlen(packet, quad_words);
 
             *packet = *first_quad;
             row_index = 1;
@@ -374,7 +374,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             packet = packet + 1;
             *second_link = (*second_link & length_mask) | second_addr;
             do {
-            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            setlen(packet, quad_words);
             *packet = *first_quad;
             packet->y0 = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
             packet->y1 = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
@@ -414,7 +414,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             left_row_link = scratch->ordering_table;
             packet = packet + 1;
             *left_row_link = (*left_row_link & length_mask) | left_row_addr;
-            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            setlen(packet, quad_words);
             *packet = *row_quad;
             wrapped_v_offset += 0x10;
             row_index += 1;
@@ -582,7 +582,6 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            GpuLinkTag *tile_link = (GpuLinkTag *)&tile->tag;
             *(u32 *)&tile->r = point->color;
 
             color_value = (s32)tile->r * point->brightness;
@@ -603,18 +602,16 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
             }
             tile->b = color_value >> 8;
 
-            tile_link->len = 2;
+            setlen(tile, 2);
             tile->code = 0x6A;
-            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
+            addPrim(&scratch->ot[scratch->index], tile);
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
             SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
 
-            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)draw_mode;
+            addPrim(&scratch->ot[scratch->index], draw_mode);
         }
 
         next_node = NODE_HEADER(point)->chain_next;

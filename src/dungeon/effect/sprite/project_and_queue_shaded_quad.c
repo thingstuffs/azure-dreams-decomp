@@ -117,7 +117,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             *(u32 *)&packet->red2 = quad->colors[2].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
             *(u32 *)&packet->red3 = quad->colors[3].unsigned_word;
-            ((GpuLinkTag *)&packet->tag)->len = 8;
+            setlen(packet, 8);
             packet->code = 0x3A;
 
             packet->tag = (packet->tag & 0xFF000000) |

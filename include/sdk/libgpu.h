@@ -17,7 +17,9 @@ struct POLY_FT4;
 struct POLY_G3;
 struct POLY_G4;
 
-/* Ordering-table links occupy the low 24 bits of the packet tag. */
+/* Ordering-table links occupy the low 24 bits of the packet tag; the high byte is the command-word count.
+ * Spelled as the Psy-Q libgpu.h packet macros (P_TAG there, GpuLinkTag here). */
+#define setlen(packet, length) (((struct GpuLinkTag *)(packet))->len = (u8)(length))
 #define setaddr(packet, address) (((struct GpuLinkTag *)(packet))->addr = (unsigned long)(address))
 #define getaddr(packet) ((u32)((struct GpuLinkTag *)(packet))->addr)
 #define addPrim(ordering_table, primitive) \

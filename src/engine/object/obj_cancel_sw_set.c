@@ -255,7 +255,7 @@ sprite_loop:
                 projected_xy3 = *(s32 *)&scratch->projected_vertices[3];
                 /* BYTES: packed projected XY word store into POLY_FT4. */
                 *(s32 *)&primitive->x3 = projected_xy3;
-                ((GpuLinkTag *)&primitive->tag)->len = 9;
+                setlen(primitive, 9);
                 context->flags &= 0x7FFF;
 
                 sum_u = scratch->uv_u_extent + scratch->uv_u_start;

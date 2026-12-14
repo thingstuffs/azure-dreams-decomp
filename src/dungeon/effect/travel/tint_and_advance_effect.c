@@ -772,7 +772,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         if (scratch->sort_depth < 0x1E0) {
             DR_MODE *mode;
             s32 color = appearance->color.word;
-            ((GpuLinkTag *)&packet->tag)->len = 2;
+            setlen(packet, 2);
             /* BYTES: The color word is copied before the primitive code is set. */
             *(u32 *)&packet->r0 = color;
             packet->code = 0x6A;

@@ -3,6 +3,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libc.h"
+#include "sdk/libgpu.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 /* Staged target effects, moving sprite fades, linked quad rendering, and five-point animation. */
@@ -706,9 +707,7 @@ s32 project_linked_shape_quads(void *shape_data)
                     primitive->v1 = tex_coord3;
                     primitive->v0 = tex_coord3;
 
-                    ((GpuLinkTag *)primitive)->addr =
-                        ((GpuLinkTag *)&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask])->addr;
-                    ((GpuLinkTag *)&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask])->addr = (u32)primitive;
+                    addPrim(&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask], primitive);
 
                     point_index = next_index;
                 } while (point_index < 4);

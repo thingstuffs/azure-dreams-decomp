@@ -29,6 +29,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
+#include "sdk/libgpu.h"
 #include "sdk/memory.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
@@ -124,7 +125,6 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
-            GpuLinkTag *tile_link = (GpuLinkTag *)&packet->tag;
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
@@ -146,10 +146,10 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
                 color_or_tpage += 0xFF;
             }
             packet->b = color_or_tpage >> 8;
-            tile_link->len = 2;
+            setlen(packet, 2);
             packet->code = 0x6A;
 
-            tile_link->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            setaddr(packet, getaddr(&scratch->ot[scratch->index]));
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->cursor;
@@ -157,7 +157,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
             color_or_tpage = GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            ((GpuLinkTag *)&mode_packet->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            setaddr(mode_packet, getaddr(&scratch->ot[scratch->index]));
             scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
         }
 

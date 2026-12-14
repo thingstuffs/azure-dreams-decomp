@@ -238,7 +238,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                         visible_3 = ((u16) (prim->y3 + 0x20)) < 0x121;
                     }
                     if (visible_012 | visible_3) {
-                        ((u8 *)&prim->tag)[3] = 9; /* packet length in words */
+                        setlen(prim, 9); /* packet length in words */
                         render_state->flags &= 0x7FFF;
                         u_end = scratch->uv_u_extent + scratch->uv_u_start;
                         scratch->uv_u_extent = u_end;

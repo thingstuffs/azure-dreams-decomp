@@ -31,7 +31,7 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object) {
     rect_packet = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = rect_packet + 1;
     *(s32 *)&rect_packet->r0 = 0x60000000;
-    ((GpuLinkTag *)&rect_packet->tag)->len = 3;
+    setlen(rect_packet, 3);
     *(s32 *)&rect_packet->x0 = draw_rect[0];
     rect_y = rect_packet->y0;
     if (adjust_y) {

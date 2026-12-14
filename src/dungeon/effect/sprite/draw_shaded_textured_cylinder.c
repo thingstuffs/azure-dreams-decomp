@@ -42,7 +42,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim = context->packetCursor;
 
         context->packetCursor = prim + 1;
-        ((GpuLinkTag *)&prim->tag)->len = 12;
+        setlen(prim, 12);
         prim->code = 0x3C;
 
         if (blend_mode == 4) {
@@ -122,8 +122,8 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
             u32 depth = scratch->ot_index;
 
             if (depth < 0x1E0U) {
-                ((GpuLinkTag *)&prim->tag)->addr = scratch->ordering_table[depth];
-                ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr = (u32)prim;
+                setaddr(prim, scratch->ordering_table[depth]);
+                setaddr(scratch->ordering_table + scratch->ot_index, prim);
             }
         }
     }

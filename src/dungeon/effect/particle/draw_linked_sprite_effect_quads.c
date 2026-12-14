@@ -1,6 +1,7 @@
 #include "engine/scene.h"
 #include "dungeon/effect/screen.h"
 #include "slus.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/vector.h"
@@ -621,8 +622,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                                 column_limit = last_vertex - first_cell;
                             }
 
-                            ((GpuLinkTag *)quad)->addr = ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
-                            ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)quad;
+                            addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], quad);
                         } while (column < column_limit);
                     }
                     row++;
@@ -643,8 +643,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
             texture_page = func_80066460(0, 2, 0, 0);
             SetDrawMode(draw_mode, 0, 0, texture_page & 0xffff, 0);
 
-            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
-            ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)draw_mode;
+            addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], draw_mode);
         }
 
         next_node = NODE_HEADER(effect_data)->chain_next;

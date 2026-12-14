@@ -82,19 +82,16 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            GpuLinkTag *tile_link = (GpuLinkTag *)&tile_prim->tag;
             *(u32 *)&tile_prim->r = object->color;
 
             tile_prim->r = (tile_prim->r * object->intensity) / 0x100;
             tile_prim->g = (tile_prim->g * object->intensity) / 0x100;
             tile_prim->b = (tile_prim->b * object->intensity) / 0x100;
 
-            tile_link->len = 2;
+            setlen(tile_prim, 2);
             tile_prim->code = 0x6A;
 
-            tile_link->addr =
-                ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile_prim;
+            addPrim(&scratch->ot[scratch->index], tile_prim);
 
             prim = scratch->cursor;
             next_prim = prim + 1;
@@ -102,8 +99,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             draw_mode = GetTPage(0, 1, 0, 0);
             SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
 
-            ((GpuLinkTag *)prim)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
-            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (unsigned long)prim;
+            addPrim(&scratch->ot[scratch->index], prim);
         }
         next_object = NODE_HEADER(object)->chain_next;
         if (next_object == 0) {

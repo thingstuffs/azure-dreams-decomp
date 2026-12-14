@@ -7,6 +7,7 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/effect/shade/fading_effect_set.h"
 #include "dungeon/effect.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
@@ -342,7 +343,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     line = line_data;
     render_ctx->packetCursor = packet + 1;
 
-    ((GpuLinkTag *)&packet->tag)->len = 4;
+    setlen(packet, 4);
     packet->code = 0x50;
 
     scratch->start_x = (u16)line->saved.x.w.i;
@@ -516,7 +517,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
         s32 low_mask;
         low_mask = 0x00FFFFFF;
         ot_base = scratch->ordering_table;
-        ((GpuLinkTag *)&packet->tag)->addr = ot_base[depth] & low_mask;
+        setaddr(packet, ot_base[depth] & low_mask);
 
         index = scratch->depth_bucket;
         ordering_table = scratch->ordering_table;

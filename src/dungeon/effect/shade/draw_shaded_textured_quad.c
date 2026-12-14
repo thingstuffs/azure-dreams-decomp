@@ -49,7 +49,7 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     scratch->vertices[3].vz = vertex_coord;
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
-    ((GpuLinkTag *)&poly->tag)->len = 12;
+    setlen(poly, 12);
     poly->code = 0x3E;
     poly->tpage = GetTPage(0, 1, 0x280, 0x100);
     poly->clut = sprite->clut;
@@ -95,29 +95,14 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
                      GetTPage(reset_depth, reset_blend, reset_page_x, reset_page_y) & 0xFFFF,
                      &texture_window);
         tex_depth = 0; blend_mode = 1; page_x = 0x280;
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ((GpuLinkTag *)draw_mode)->addr = ot->addr; }
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ot->addr = (u32)draw_mode; }
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ((GpuLinkTag *)poly)->addr = ot->addr; }
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ot->addr = (u32)poly; }
+        addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
+        addPrim(&scratch->ordering_table[scratch->ot_index], poly);
         texture_window.y = 0x80; texture_window.x = 0; texture_window.h = 0x40; texture_window.w = 0x40;
         draw_mode_2 = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode_2 + 1;
         SetDrawMode(draw_mode_2, 0, 0,
                      GetTPage(tex_depth, blend_mode, page_x, 0x100) & 0xFFFF, &texture_window);
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ((GpuLinkTag *)draw_mode_2)->addr = ot->addr; }
-        { GpuLinkTag *ot;
-            ot = (GpuLinkTag *)((scratch->ot_index << 2) + (u32)scratch->ordering_table);
-            ot->addr = (u32)draw_mode_2; }
+        addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_2);
     }
     return 0;
 }

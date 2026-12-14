@@ -44,7 +44,7 @@ s32 queue_projected_mesh_points_and_texture_packets(u8 *item_data, u16 *coords)
 
             /* BYTES: The tile color and command are loaded and stored together. Copying the individual members uses four byte loads and stores. */
             *(u32 *)&packet->r0 = *(u32 *)(item_data + 8);
-            ((GpuLinkTag *)&packet->tag)->len = 2;
+            setlen(packet, 2);
             r = packet->r0;
             g = packet->g0;
             b = packet->b0;

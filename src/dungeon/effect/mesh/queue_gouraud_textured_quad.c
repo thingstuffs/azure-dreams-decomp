@@ -14,7 +14,6 @@
  */
 s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) {
     POLY_GT4 *quad;
-    GpuLinkTag *tag;
     GpuContext *context;
     s16 texture_page;
     RadialBandQuadScratch *band;
@@ -35,8 +34,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     band->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
     quad = context->packetCursor;
     context->packetCursor = quad + 1;
-    tag = (GpuLinkTag *)&quad->tag;
-    tag->len = 0xC;
+    setlen(quad, 0xC);
     quad->code = 0x3E;
     texture_page = GetTPage(0, 3, 0x300, 0x100);
     screen0 = &band->screen[0].x;
@@ -95,8 +93,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     quad->x3 = band->screen[3].x;
     quad->y3 = band->screen[3].y;
     if (band->ot_index < 0x1E0U) {
-        tag->addr = ((GpuLinkTag *)(band->ordering_table + band->ot_index))->addr;
-        ((GpuLinkTag *)(band->ordering_table + band->ot_index))->addr = (u32)quad;
+        addPrim(band->ordering_table + band->ot_index, quad);
     }
     return 0;
 }

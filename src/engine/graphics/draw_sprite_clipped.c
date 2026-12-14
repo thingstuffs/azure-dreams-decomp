@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
 
@@ -176,7 +177,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
             }
 
             if (any_visible | visible_3) {
-                ((GpuLinkTag *)&packet->tag)->len = 9;
+                setlen(packet, 9);
                 *&sprite->flags &= 0x7FFF;
 
                 scratchpad->uv_u_extent += scratchpad->uv_u_start;

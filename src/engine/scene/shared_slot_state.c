@@ -250,7 +250,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             packet->v3 = bottom_v + 0xFF;
             packet->v2 = bottom_v;
         }
-        ((GpuLinkTag *)&packet->tag)->len = 9;
+        setlen(packet, 9);
         packet->code = 0x2C;
 
         {

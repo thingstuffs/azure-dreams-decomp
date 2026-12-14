@@ -28,7 +28,7 @@ void draw_segmented_motion_lines(SegmentedLineState *state,
     u16 draw_page;
     u16 saved_depth_bias = depth_bias;
 
-    scratch->ordering_table = (GpuLinkTag *)&initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->rotation.t[0] = position->x.w.i;
     scratch->rotation.t[1] = position->y.w.i;
     scratch->rotation.t[2] = position->z.w.i;
@@ -76,14 +76,12 @@ void draw_segmented_motion_lines(SegmentedLineState *state,
             if (scratch->flags & 4) line->code |= 2;
             else line->code &= 0xFD;
         }
-        ((GpuLinkTag *)&line->tag.word)->addr = scratch->ordering_table[scratch->depth].addr;
-        scratch->ordering_table[scratch->depth].addr = (unsigned long)line;
+        addPrim(&scratch->ordering_table[scratch->depth], line);
     }
     draw_mode = (*context_ref)->packetCursor;
     (*context_ref)->packetCursor = draw_mode + 1;
     draw_page = GetTPage(0, 1, 0, 0);
     SetDrawMode(draw_mode, 0, 0, draw_page, 0);
-    ((GpuLinkTag *)&draw_mode->tag)->addr = scratch->ordering_table[scratch->depth].addr;
-    scratch->ordering_table[scratch->depth].addr = (unsigned long)draw_mode;
+    addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     PopMatrix();
 }

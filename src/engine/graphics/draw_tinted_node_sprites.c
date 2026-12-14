@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -179,7 +180,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                         if (work->command.v0 + work->command.height >= 0x100) {
                             work->command.height = work->command.height - 1;
                         }
-                        ((GpuLinkTag *)&packet->tag)->len = 9;
+                        setlen(packet, 9);
                         /* BYTES: packed RGB+code word store into POLY_FT4. */
                         *(u32 *)&packet->r0 = work->block.words[0];
                         multiply_rgb_tint_saturated(&packet->r0, &work->parent_tint);

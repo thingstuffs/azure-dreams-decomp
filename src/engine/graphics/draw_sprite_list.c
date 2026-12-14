@@ -136,7 +136,7 @@ void draw_sprite_list(void)
             prim->v2 = v_end;
         }
 
-        ((GpuLinkTag *)&prim->tag)->len = 9;
+        setlen(prim, 9);
         prim->code = 0x2C;
         prim->b0 = 0x80;
         prim->g0 = 0x80;

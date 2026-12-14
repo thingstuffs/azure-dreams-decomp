@@ -145,7 +145,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         u16 origin_coord;
         line_packet = render_ctx->packetCursor;
         render_ctx->packetCursor = line_packet + 1;
-        ((GpuLinkTag *)&line_packet->tag)->len = 4;
+        setlen(line_packet, 4);
         line_packet->code = 0x52;
         line_packet->r0 = effect_data->red;
         line_packet->g0 = effect_data->green;
@@ -252,7 +252,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         packet = (*gfx_pool)->packetCursor;
         (*gfx_pool)->packetCursor = packet + 1;
 
-        ((GpuLinkTag *)&packet->tag)->len = 8;
+        setlen(packet, 8);
         packet->code = 0x3A;
         packet->red0 = shape->red;
         packet->green0 = shape->green;
@@ -329,7 +329,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
             u32 addr_mask = 0x00FFFFFF;
             u32 length_mask = 0xFF000000;
 
-            ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[depth])->addr;
+            setaddr(packet, getaddr(&scratch->ordering_table[depth]));
             *(u32 *)((u8 *)scratch->ordering_table + scratch->ot_index * 4) =
                 (scratch->ordering_table[scratch->ot_index] & length_mask) |
                 ((u32)packet & addr_mask);
@@ -441,7 +441,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             quad = (*pool)->packetCursor;
             (*pool)->packetCursor = quad + 1;
         }
-        ((GpuLinkTag *)&quad->tag)->len = 8;
+        setlen(quad, 8);
         quad->code = 0x3A;
         quad->red0 = effect->red;
         quad->green0 = effect->green;
@@ -510,7 +510,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             ot_slot = (u32)link << 2;
             angle_x_or_mask = (s32)0xFF000000;
             ot_slot += (unsigned long)scratch->ordering_table;
-            ((GpuLinkTag *)&quad->tag)->addr = ((GpuLinkTag *)ot_slot)->addr;
+            setaddr(quad, getaddr((u32 *)ot_slot));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
@@ -523,7 +523,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             SetDrawMode(mode, 0, 0,
                           GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
-            ((GpuLinkTag *)&mode->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+            setaddr(mode, getaddr(&scratch->ordering_table[scratch->ot_index]));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
@@ -534,7 +534,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             quad = (*pool)->packetCursor;
             (*pool)->packetCursor = quad + 1;
         }
-        ((GpuLinkTag *)&quad->tag)->len = 8;
+        setlen(quad, 8);
         quad->code = 0x3A;
         quad->red0 = effect->red;
         quad->green0 = effect->green;
@@ -594,7 +594,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             ot_slot2 = (u32)link << 2;
             angle_x_or_mask = (s32)0xFF000000;
             ot_slot2 += (unsigned long)scratch->ordering_table;
-            ((GpuLinkTag *)&quad->tag)->addr = ((GpuLinkTag *)ot_slot2)->addr;
+            setaddr(quad, getaddr((u32 *)ot_slot2));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
@@ -607,7 +607,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             SetDrawMode(mode, 0, 0,
                           GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
-            ((GpuLinkTag *)&mode->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+            setaddr(mode, getaddr(&scratch->ordering_table[scratch->ot_index]));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);

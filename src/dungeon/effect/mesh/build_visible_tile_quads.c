@@ -85,7 +85,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
                     *(u16 *)&prim->u2 = style->uv2;
                     /* BYTES: The packed style UV pair is stored together. Separate members generate two byte stores. */
                     *(u16 *)&prim->u3 = style->uv3;
-                    ((GpuLinkTag *)&prim->tag)->len = 9;
+                    setlen(prim, 9);
                     AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                     prim++;
                 }

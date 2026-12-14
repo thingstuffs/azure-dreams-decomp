@@ -4,6 +4,7 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libc.h"
+#include "sdk/libgpu.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/effect/mesh/projectile_trail_flash.h"
 #include "dungeon/effect/mesh/star_edge_effect.h"
@@ -16,7 +17,6 @@
 #include "dungeon/actor/status.h"
 #include "engine/graphics.h"
 #include "dungeon/item/message.h"
-#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/line_packet.h"
 #include "dungeon/system.h"
@@ -159,7 +159,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                   ((u16)(packet->y2 + 0x20) < 0x121)) |
                  (((u16)(packet->x3 + 0x20) < 0x181) &&
                   ((u16)(packet->y3 + 0x20) < 0x121)))) {
-                ((GpuLinkTag *)&packet->tag)->len = 9;
+                setlen(packet, 9);
                 packet->code = 0x2C;
                 object->flags &= 0x7FFF;
 
@@ -360,7 +360,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     GameWork *global;
     register void *cursor;
     GpuContext *cur_state;
-    GpuLinkTag *tag;
+    u8 *tag;
     GpuContext *frame;
     TILE_1 *point_packet;
     DR_MODE *draw_mode_packet;
@@ -431,23 +431,20 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     point_packet->b0 =
                         (u8)((point_packet->b0 *
                         points->intensity) / points->divisor);
-                    ((GpuLinkTag *)&point_packet->tag)->len = 2;
+                    setlen(point_packet, 2);
                     point_packet->code = 0x6A;
-                    ((GpuLinkTag *)point_packet)->addr =
-                        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
+                    setaddr(point_packet, getaddr(&scratch->ordering_table[scratch->ot_index]));
                     tail = (u8 *)((u32)scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
-                    ((GpuLinkTag *)tail)->addr = (u32)point_packet;
+                    setaddr(tail, point_packet);
                     draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-                    ((GpuLinkTag *)draw_mode_packet)->addr =
-                        ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
-                    tag = (GpuLinkTag *)((u32)scratch->ot_index * 4);
-                    tag = (GpuLinkTag *)((u8 *)tag +
-                                                (u32)scratch->ordering_table);
-                    tag->addr = (u32)draw_mode_packet;
+                    setaddr(draw_mode_packet, getaddr(&scratch->ordering_table[scratch->ot_index]));
+                    tag = (u8 *)((u32)scratch->ot_index * 4);
+                    tag += (u32)scratch->ordering_table;
+                    setaddr(tag, draw_mode_packet);
                     point_count = points->point_count;
                 } else {
                     point_count = points->point_count;
@@ -531,7 +528,7 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
                                       render_data->divisor);
             blue = (u8)((point_packet->b0 * render_data->intensity) /
                         render_data->divisor);
-            ((GpuLinkTag *)&point_packet->tag)->len = 2;
+            setlen(point_packet, 2);
             point_packet->code = 0x6A;
             point_packet->b0 = blue;
 

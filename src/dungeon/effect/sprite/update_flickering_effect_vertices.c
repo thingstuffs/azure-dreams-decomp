@@ -425,7 +425,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
                 u32 length_mask = 0xFF000000;
 
                 byte_offset = depth_index * 4;
-                ((GpuLinkTag *)triangle)->addr = ((GpuLinkTag *)&(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index])->addr;
+                setaddr(triangle, getaddr(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index]));
                 ot_entry_base = (u32 *)(byte_offset + (long)render_context->draw_buffer);
                 ot_tag = ((TrailOrderEntry *)ot_entry_base)->tag;
                 (*(u32 *)((u8 *)ot_entry_base + 0xB0)) = (ot_tag & length_mask) |

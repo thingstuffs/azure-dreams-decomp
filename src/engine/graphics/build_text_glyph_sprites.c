@@ -42,8 +42,7 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
                     SetSemiTrans(sprite, 1);
                 }
                 if (!(text->flags & 2)) {
-                    sprite->tag.addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
-                    ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr = (u32) sprite;
+                    addPrim(&draw_work->draw_buffer->orderTag[0], sprite);
                 }
                 char_index++;
             }
@@ -53,8 +52,7 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
             DR_MODE *draw_mode = draw_work->draw_buffer->packetCursor;
             draw_work->draw_buffer->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
-            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
-            ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr = (u32) draw_mode;
+            addPrim(&draw_work->draw_buffer->orderTag[0], draw_mode);
         }
         next_node = NODE_HEADER(text_record)->chain_next;
         if (next_node == 0)

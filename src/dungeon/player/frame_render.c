@@ -118,7 +118,7 @@ void queue_framebuffer_strip_quads(void) {
     {
         POLY_F4 *quad = packet;
         strip_y = quad->y1;
-        ((GpuLinkTag *)&quad->tag)->len = 5;
+        setlen(quad, 5);
         quad->y0 = strip_y;
         quad->y3 = strip_y + 0xE;
         quad->y2 = strip_y + 0xE;
@@ -150,7 +150,7 @@ void queue_framebuffer_strip_quads(void) {
     {
         POLY_F4 *quad = packet;
         other_strip_y = quad->y1;
-        ((GpuLinkTag *)&quad->tag)->len = 5;
+        setlen(quad, 5);
         quad->y0 = other_strip_y;
         quad->y3 = other_strip_y + 0xE;
         quad->y2 = other_strip_y + 0xE;

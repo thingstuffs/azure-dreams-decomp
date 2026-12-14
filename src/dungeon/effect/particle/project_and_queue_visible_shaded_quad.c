@@ -141,7 +141,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
             *(u32 *)&packet->red2 = quad->colors[2].word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
             *(u32 *)&packet->red3 = quad->colors[3].word;
-            ((GpuLinkTag *)&packet->tag)->len = 8;
+            setlen(packet, 8);
             packet->code = 0x3A;
 
             packet->tag = (packet->tag & 0xFF000000) |
@@ -228,18 +228,18 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
             packet->r0 = (packet->r0 * record->scale) / record->scale_max;
             packet->g0 = (packet->g0 * record->scale) / record->scale_max;
             blue = (packet->b0 * record->scale) / record->scale_max;
-            ((GpuLinkTag *)&packet->tag)->len = 2;
+            setlen(packet, 2);
             packet->code = 0x6A;
             packet->b0 = blue;
 
-            ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->sort_depth])->addr;
+            setaddr(packet, getaddr(&scratch->ordering_table[scratch->sort_depth]));
             scratch->ordering_table[scratch->sort_depth] = (scratch->ordering_table[scratch->sort_depth] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-            ((GpuLinkTag *)&mode_packet->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->sort_depth])->addr;
+            setaddr(mode_packet, getaddr(&scratch->ordering_table[scratch->sort_depth]));
             scratch->ordering_table[scratch->sort_depth] = (scratch->ordering_table[scratch->sort_depth] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
         }
 

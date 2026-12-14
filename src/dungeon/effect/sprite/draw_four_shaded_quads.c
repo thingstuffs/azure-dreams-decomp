@@ -59,7 +59,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         packet = render_ctx->packetCursor;
         render_ctx->packetCursor = packet + 1;
 
-        ((GpuLinkTag *)&packet->tag)->len = 0x0C;
+        setlen(packet, 0x0C);
         packet->code = 0x3E;
         packet->tpage = GetTPage(0, 1, 0x280, 0x100);
         packet->clut = effect->clut;
@@ -208,30 +208,8 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             page_blend = 1;
             page_x = 0x280;
 
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)draw_mode)->addr = ot->addr;
-            }
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ot->addr = (u32)draw_mode;
-            }
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)&packet->tag)->addr = ot->addr;
-            }
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ot->addr = (u32)packet;
-            }
+            addPrim(projected_ordering_entry(scratch), draw_mode);
+            addPrim(projected_ordering_entry(scratch), packet);
 
             tile_window.x = 0;
             tile_window.y = 0x80;
@@ -242,18 +220,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             tile_ctx->packetCursor = draw_mode_2 + 1;
             SetDrawMode(draw_mode_2, 0, 0, GetTPage(page_depth, page_blend, page_x, 0x100), &tile_window);
 
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ((GpuLinkTag *)draw_mode_2)->addr = ot->addr;
-            }
-            {
-                GpuLinkTag *ot;
-
-                ot = projected_ordering_entry(scratch);
-                ot->addr = (u32)draw_mode_2;
-            }
+            addPrim(projected_ordering_entry(scratch), draw_mode_2);
         }
         quad_index++;
     } while (quad_index < 4);

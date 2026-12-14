@@ -182,7 +182,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             + (scratch->screen_origin.x));
         projected_y = scratch->projected_vertices[3].y;
         screen_y = scratch->screen_origin.y;
-        ((GpuLinkTag *) &packet->tag)->len = 9;
+        setlen(packet, 9);
         packet->y3 = (projected_y + screen_y);
         width_minus_one = (scratch->uv_u_extent) - 1;
         edge_value = width_minus_one + (scratch->uv_u_start);
@@ -264,7 +264,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         row_index = 0;
         wave_phase = effect->ramp_level;
         do {
-            ((GpuLinkTag *) &packet->tag)->len = 9;
+            setlen(packet, 9);
             {
                 Blk16 *packet_dst = (Blk16 *) packet;
                 Blk16 *packet_src = (Blk16 *) quad_copies;
