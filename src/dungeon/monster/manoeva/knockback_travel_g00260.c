@@ -41,7 +41,7 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     Work *work;
-    u8 *special_data;
+    DungeonItemEntry *special_data;
     s32 offset_x_index;
     s32 owner_byte;
     s32 offset_y_index;
@@ -51,7 +51,7 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     if (context_arg->target == dungeon_actor_ring_anchor) {
         special_data = context_arg->target->weapon;
         if (special_data != 0) {
-            if (special_data[1] == 15 && special_data[0] == 8) {
+            if (special_data->kind == 15 && special_data->subtype == 8) {
                 return;
             }
         }

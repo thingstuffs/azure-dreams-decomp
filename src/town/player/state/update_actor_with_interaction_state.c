@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "shared/position_query.h"
 struct TownPlayerRecord;
 #include "common.h"
@@ -17,7 +18,6 @@ struct TownPlayerRecord;
 
 extern void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 
 
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */

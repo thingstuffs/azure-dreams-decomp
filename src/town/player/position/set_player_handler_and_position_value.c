@@ -1,7 +1,7 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "town/person/position.h"
 #include "town/player/motion.h"
 #include "town/player/position.h"

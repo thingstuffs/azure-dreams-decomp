@@ -1,5 +1,6 @@
 #ifndef MODULES_TOWN_PLAYER_INIT_H
 #define MODULES_TOWN_PLAYER_INIT_H
+#include "shared/town_handler_entries.h"
 #include "town/scene/corrected_probe_samples_data.h"
 struct SpriteFrameState;
 
@@ -57,7 +58,6 @@ extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
 
 #include "town/data.h"
-extern s32 player_reset_direction_frames;
 extern u8 window_node_list_storage[];
 
 

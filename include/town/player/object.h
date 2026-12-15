@@ -104,7 +104,7 @@ void adjust_object_motion_at_threshold(s32 context, ObjectPosition *record, s32 
 
 void damp_velocity_toward_input_limits(ObjectPosition *object);
 
-extern s32 *town_player_handler_entries[];
+extern u8 **town_player_handler_entries[];
 
 struct ObjectPosition;
 

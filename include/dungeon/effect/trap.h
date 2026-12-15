@@ -113,7 +113,6 @@ extern u8 owned_tile_center_sprite_sources[];
 extern u8 poison_trap_text[17];
 extern u8 random_status_effect_text[];
 extern u8 random_trap_outcome_text[];
-extern s32 sleep_status_label;
 extern u8 step_trap_burst_parameters[];
 extern u8 trap_first_item_reduced_text[18];
 extern u8 trap_first_item_unchanged_text[18];

@@ -124,28 +124,28 @@ void format_and_display_entity_stats(ActorRecord *stats, ItemMenuPart **panels) 
                   format_gauge_text(text, stats), 0, 0x48, 0xC0);
 }
 
-/* Collect nonzero record values, including the extra value for the selected record. */
-void collect_selected_record_values(s32 *output, ActorRecord *record) {
-    s32 *write_ptr;
-    s32 extra_value;
-    s32 first_value;
-    s32 second_value;
+/* Collect equipped items and the player's additional display item. */
+void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *record) {
+    DungeonItemEntry **write_ptr;
+    DungeonItemEntry *extra_value;
+    DungeonItemEntry *first_value;
+    DungeonItemEntry *second_value;
 
     write_ptr = output;
-    first_value = ((s32)record->weapon);
+    first_value = record->weapon;
     if (first_value != 0) {
-        *write_ptr = first_value;
+        write_ptr[0] = first_value;
         write_ptr += 1;
     }
-    second_value = (*(s32 *)&record->shield);
+    second_value = record->shield.item;
     if (second_value != 0) {
-        *write_ptr = second_value;
+        write_ptr[0] = second_value;
         write_ptr += 1;
     }
     if (record == &primary_actor_record->actor) {
-        extra_value = primary_actor_record->unk_D8;
+        extra_value = primary_actor_record->additional_display_item;
         if (extra_value != 0) {
-            *write_ptr = extra_value;
+            write_ptr[0] = extra_value;
         }
     }
 }
@@ -167,32 +167,38 @@ u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text) {
 
 /* Populate up to three display rows with entry text and positioned icons. */
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
-    s32 scratch[10];
+    struct {
+        DungeonItemEntry *entries[3];
+        s32 pad_0C;
+        u8 detail_text[16];
+        s32 text_style;
+        s32 pad_24;
+    } scratch;
     s16 icon_y;
     s32 text_y;
     s32 row_index;
-    void **entry_slot;
-    void *entry;
+    DungeonItemEntry **entry_slot;
+    DungeonItemEntry *entry;
     DungeonItemEntry *entry_info;
     ItemMenuPartPosition *icon;
     ItemMenuPart **row_display;
 
     row_display = display;
-    bzero( &scratch[0], 0xC);
-    collect_selected_record_values(scratch, actor);
+    bzero(scratch.entries, 0xC);
+    collect_selected_record_values(scratch.entries, actor);
     row_index = 0;
     icon_y = 0x66;
     text_y = 0xD8;
     for (; row_index < 3; row_index++) {
-        entry_slot = (void **)((s32)(row_index << 2) + (long)&scratch[0]);
+        entry_slot = (DungeonItemEntry **)((s32)(row_index << 2) + (long)&scratch.entries[0]);
         row_display = display + row_index;
         entry = *entry_slot;
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch[8]), scratch[8], 0x58,
+        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58,
             text_y);
-        set_storage_entry_text(row_display[9], format_optional_signed_value(*entry_slot, &scratch[4]), 0, 0xA0, text_y);
+        set_storage_entry_text(row_display[9], format_optional_signed_value(*entry_slot, scratch.detail_text), 0, 0xA0, text_y);
         entry_info = *entry_slot;
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[12]->position->x = -0x30;

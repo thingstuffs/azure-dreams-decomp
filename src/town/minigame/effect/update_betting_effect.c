@@ -302,7 +302,7 @@ void update_betting_effect(TownEffect *input)
             SD_Call(0x508);
             {
                 s32 y_speed = 0x18000;
-                s32 *animation = town_scene_record_handlers;
+                u8 **animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
                 child_motion->velocity_z.v = 0xFFF40000;
@@ -324,7 +324,7 @@ void update_betting_effect(TownEffect *input)
         case 36:
             SD_Call(0x508);
             {
-                s32 *animation = town_scene_record_handlers;
+                u8 **animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
                 child_motion->velocity_z.v = 0xFFF80000;
@@ -348,7 +348,7 @@ void update_betting_effect(TownEffect *input)
             break;
         }
         {
-            s32 *animation = town_scene_record_handlers;
+            u8 **animation = town_scene_record_handlers;
             ObjectPosition *child_motion;
             child_motion = &view_reference_entity;
             child_motion->velocity_z.v = 0xFFFB0000;
@@ -404,7 +404,7 @@ void update_betting_effect(TownEffect *input)
             break;
         }
         {
-            s32 *animation = town_scene_record_handlers;
+            u8 **animation = town_scene_record_handlers;
             ObjectPosition *child_motion;
             child->phase = 4;
             child_motion = &view_reference_entity;

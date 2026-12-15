@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "shared/position_query.h"
 struct TownPlayerRecord;
 #include "town/scene/collision.h"
@@ -18,10 +19,8 @@ struct TownPlayerRecord;
 #include "town/shop.h"
 
 void submit_object_resource_data();
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"

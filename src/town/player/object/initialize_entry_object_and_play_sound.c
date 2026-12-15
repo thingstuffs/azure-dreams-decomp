@@ -1,3 +1,4 @@
+#include "shared/town_handler_entries.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
 #include "shared/town_handler.h"
@@ -7,7 +8,6 @@
 #include "town/player/motion.h"
 
 
-extern s32 periodic_action_direction_frames[];
 
 /* Set the object's handler, state, and entry-specific value, then update the table target. */
 void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, struct SpriteFrameState *sprite) {

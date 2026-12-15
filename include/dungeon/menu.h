@@ -119,7 +119,7 @@ struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *
 void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 descriptor_value);
 s8 *find_record_list_end(s8 *record);
 void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index);
-void wrap_position_and_set_state_value(s32 state_value);
+void wrap_position_and_set_state_value(char *label);
 
 void copy_cached_hud_rectangle_to_fixed_position(void);
 void draw_item_map_markers(void);

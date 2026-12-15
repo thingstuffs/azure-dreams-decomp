@@ -607,11 +607,11 @@ void display_fixed_item_action_message(void) {
 
 
 /* Selects a value from object flags and the highest matching state index. */
-s32 select_status_text(void *object) {
+char *select_status_text(void *object) {
     s32 state_result;
     s32 state_index;
     s32 special_index;
-    s32 selected_value;
+    char *selected_value;
 
     if (*((u8 *)object + 0x13) != 0) {
         if (*((u8 *)object + 0x25) == 0) {

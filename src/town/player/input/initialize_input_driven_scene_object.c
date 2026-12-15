@@ -1,10 +1,10 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_handler_entries.h"
 #include "town/player/input.h"
 #include "town/player/state.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h" /* extern */
 #include "town/player/position_handlers.h"
 
 

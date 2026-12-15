@@ -52,7 +52,7 @@ s32 count_free_item_slots(void);
 #include "shared/entity.h"
 void advance_five_step_fixed_point_ramp(ShopRecordResetObject *object);
 void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
-void collect_selected_record_values(s32 *output, ActorRecord *record);
+void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *record);
 void close_twin_shop(ObjectNodeHeader *shop);
 s32 count_town_items_at_fixed_table(void);
 void ease_rgb_to_neutral_gray(u8 *object);

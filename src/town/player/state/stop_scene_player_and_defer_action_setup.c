@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/record.h"
 struct TownPlayerRecord;
@@ -8,7 +9,6 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/scene/hooks.h"
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 
 

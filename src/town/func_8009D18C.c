@@ -1,4 +1,5 @@
 /* Recovered retail twin. */
+#include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/record.h"
 #include "shared/object_node.h"
@@ -9,7 +10,6 @@
 #include "town/player/object.h"
 
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 
 

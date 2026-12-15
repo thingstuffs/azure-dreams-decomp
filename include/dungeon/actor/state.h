@@ -63,7 +63,6 @@ extern s32 brainwash_period[];
 extern s32 brainwash_player_side_prefix_text[];
 extern s32 brainwash_protected_message[];
 extern u8 confused_message[];
-extern s32 confusion_status_label[];
 extern u8 poison_failed_message[];
 extern u8 poisoned_message[];
 extern u8 species_default_ability[];

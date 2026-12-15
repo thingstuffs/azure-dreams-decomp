@@ -146,7 +146,6 @@ extern u8 feed_refused_anorexia_text[];
 extern u8 feed_small_mp_gain_text[];
 extern u8 magic_bind_applied_message[37];
 extern u8 magic_bind_failed_message[27];
-extern s32 magic_bind_status_label;
 extern u8 party_stage_advanced_message[];
 extern u8 status_flag_blocked_action_message[];
 void draw_paired_clipped_sprites(void *left_object, void *right_object);

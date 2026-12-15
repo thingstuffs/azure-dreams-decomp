@@ -2,9 +2,9 @@
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/menu.h"
+#include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 
-extern s32 poison_status_label[];
 #include "shared/dungeon_floor.h"
 
 /* Attempt to apply a status effect to the target and report success or failure. */

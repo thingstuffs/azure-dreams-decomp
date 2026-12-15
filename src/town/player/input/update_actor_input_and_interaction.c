@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "town/player/action_initializers.h"
 #include "town/player/direction_entry_status_g00538.h"
 struct TownPlayerRecord;
@@ -22,7 +23,6 @@ struct TownPlayerRecord;
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
 extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *action_state, ObjectPosition *position,void *context);
 /* Updates the actor and dispatches town actions from input and interaction state. */
 void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *actor, SpriteFrameState *sprite)
 {

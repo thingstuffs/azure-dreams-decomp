@@ -38,6 +38,6 @@ void init_tick_countdown_record(struct TownPlayerRecord *record, struct ObjectPo
 
 void init_input_angle_random_timer_action(struct TownPlayerRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-extern s32 countdown_handler_direction_frames;
-extern s32 linked_position_direction_frames;
+extern u8 *countdown_handler_direction_frames[2];
+extern u8 *linked_position_direction_frames[2];
 #endif

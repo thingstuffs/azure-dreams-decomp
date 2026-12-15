@@ -5,6 +5,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
 #include "dungeon/menu.h"
+#include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 
 

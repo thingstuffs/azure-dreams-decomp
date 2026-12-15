@@ -1,4 +1,5 @@
 /* Recovered retail twin. */
+#include "shared/town_handler_entries.h"
 #include "common.h"
 #include "town/player/record.h"
 #include "m2c_compat.h"
@@ -7,7 +8,6 @@
 #include "town.h"
 #include "town/player.h"
 
-extern s32 D_800D00C0[];
 
 /* Selects the slot-six direction frames and installs update_countdown_and_fallback with count six. */
 void initialize_action_object_type_six(TownPlayerRecord *record, void *ptr, SpriteFrameState *sprite) {

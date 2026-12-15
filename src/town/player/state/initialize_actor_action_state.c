@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/scene_action_setup.h"
 #include "shared/entity.h"
@@ -6,7 +7,6 @@
 #include "shared/town_object.h"
 #include "town/player/state.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"  /* extern */
 
 
 /* Initializes an object and its associated state. */

@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/action_reset_data.h"
 #include "shared/town_handler_entries.h"
@@ -7,7 +8,6 @@
 #include "town/player/position_handlers.h"
 #include "town/player/object.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"  /* extern */
 #include "town/player/object/entity_record_fields.h"                     /* extern */
 
 /* Initializes an object with default state and clears the shared flag. */

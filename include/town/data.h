@@ -86,7 +86,7 @@ extern s32 person_menu_object_entries[ ];
 extern s32 person_reaction_object_entries[ ];
 extern s8 person_slot_reset_byte;
 extern s32 pickup_reward_total[ ];
-extern s32 player_event_handler_entries;
+extern u8 *player_event_handler_entries[2];
 /* Up to eight four-word rectangles (min X, max X, min Y, max Y).
  * A 0x80000000 minimum X marks the end, including at word 32 in mode 10. */
 extern s32 player_blocking_rects[33];
@@ -105,7 +105,7 @@ extern ObjectNodeHeader *slot_bet_display_object;
 extern s16 slot_payout_digits[ 8 ];
 extern u8 snowball_actor_sprites[ ];
 extern u8 tako_particle_sprite_data[ ];
-extern s32 timed_scene_handler_entries;
+extern u8 *timed_scene_handler_entries[];
 extern struct ActorRecord town_actor_scratch;
 extern u16 town_facing_angles[ ];
 /* Two rows of three sprite sources used by the Yorozu prop animation. */

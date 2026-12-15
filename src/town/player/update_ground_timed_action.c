@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "shared/position_query.h"
 #include "common.h"
 #include "town/scene/collision.h"
@@ -14,7 +15,6 @@
 #include "town.h"
 #include "town/player.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/action_initializers.h"
 #include "town/player/position.h"

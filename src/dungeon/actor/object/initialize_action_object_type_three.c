@@ -89,7 +89,7 @@ void initialize_action_object_with_counter(TownPlayerRecord *record, ObjectPosit
 }
 
 /* Selects movement_action_handler_table and installs update_actor_movement_and_interaction. */
-void initialize_actor_movement_interaction_action(TownPlayerRecord *state, ObjectPosition *unused, void *context) {
+void initialize_actor_movement_interaction_action(TownPlayerRecord *state, ObjectPosition *unused, SpriteFrameState *context) {
     dispatch_selected_entry_if_nonzero(movement_action_handler_table, state, context);
     state->action_callback = update_actor_movement_and_interaction;
 }
@@ -117,7 +117,7 @@ void initialize_input_driven_scene_object(TownPlayerRecord *record, ObjectPositi
 }
 
 /* Selects D_800D0148 and installs update_threshold_object_with_interaction. */
-void initialize_threshold_interaction_object(TownPlayerRecord *record, void *unused, void *context) {
+void initialize_threshold_interaction_object(TownPlayerRecord *record, void *unused, SpriteFrameState *context) {
     dispatch_selected_entry_if_nonzero(threshold_interaction_entries, record, context);
     record->action_callback = update_threshold_object_with_interaction;
 }

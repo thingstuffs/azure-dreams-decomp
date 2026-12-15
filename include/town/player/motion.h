@@ -70,7 +70,7 @@ void initialize_player_motion_parameters(struct TownPlayerRecord *record, Object
 
 void initialize_motion_action(struct TownPlayerRecord *entity, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-extern int motion_interpolation_direction_frames[];
+extern u8 *motion_interpolation_direction_frames[];
 extern IntVector3 player_halfway_target;
 
 #endif

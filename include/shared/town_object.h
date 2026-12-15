@@ -53,7 +53,7 @@ typedef struct TownObjectRecord {
     /* 0x3A */ u8 pad_3A[0x4];
     /* 0x3E */ s16 step_sound_timer;
     /* 0x40 */ s32 index_slot;
-    /* 0x44 */ s32 **handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */
+    /* 0x44 */ u8 ***handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */
     /* 0x48 */ s32 creation_argument; /* creation argument word stored by spawn_town_entry_object */
     /* 0x4C */ u8 item_subtype; /* The id half of one kind/id pair: the item id within its category for window and shop items; event objects test the same encoding, and the emote and falling objects store it. */
     /* 0x4D */ u8 item_kind; /* The kind half of the same pair: the item category of window and shop items; event objects test it, and the emote and falling objects store it. */

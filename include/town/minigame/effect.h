@@ -57,7 +57,7 @@ void retire_transient_line_effect(struct TownCollectionLine *record);
 void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, ObjectPosition *out_record, struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];
-extern u8 D_800D0080[];
+extern u8 *D_800D0080[];
 extern SpriteSourceEntry randomized_trail_particle_frames[];
 
 extern s32 transition_mode_sources[];

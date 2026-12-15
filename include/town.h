@@ -126,10 +126,10 @@ extern s32 D_80019B98;
 extern s32 D_8001B178;
 extern u8 D_80022C9C[];
 extern u8 D_80025A8C[];
-extern s32 height_interpolation_direction_frames;
-extern s32 sixty_tick_target_action_direction_frames;
-extern s32 short_record_action_direction_frames;
-extern s32 extended_record_action_direction_frames;
+extern u8 *height_interpolation_direction_frames[2];
+extern u8 *sixty_tick_target_action_direction_frames[];
+extern u8 *short_record_action_direction_frames[2];
+extern u8 *extended_record_action_direction_frames[2];
 extern s16 devkit_slot_reset_flag_id[];
 
 void create_shrinking_white_fade_effect(struct IntVector3 *position);

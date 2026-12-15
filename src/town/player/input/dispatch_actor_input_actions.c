@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "town/scene/collision.h"
 struct TownPlayerRecord;
 #include "town/player/init_movement_action.h"
@@ -19,7 +20,6 @@ struct TownPlayerRecord;
 #include "town.h"
 extern void submit_object_resource_data();
 struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, ObjectPosition *, void *);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"

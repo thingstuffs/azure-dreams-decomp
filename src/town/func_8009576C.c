@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "town/player/position_handlers.h"
 /* Recovered retail twin. */
 #include "shared/position_query.h"
@@ -10,7 +11,6 @@
 #include "town.h"
 #include "town/system.h"
 
-void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, ObjectPosition *ptr, void *ptr2);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"

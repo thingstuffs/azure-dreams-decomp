@@ -17,7 +17,7 @@
  * velocity, and installs tick_countdown_and_initialize_target with count 60.
  */
 void init_sixty_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(&sixty_tick_target_action_direction_frames, object, sprite);
+    dispatch_selected_entry_if_nonzero(sixty_tick_target_action_direction_frames, object, sprite);
     town_action_reset_byte[0] = 0;
     object->sub_callback = &tick_countdown_and_initialize_target;
     object->timer = 0x3C;

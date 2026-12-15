@@ -209,7 +209,7 @@ typedef struct ActorRecord {
     /* 0x045 */ unsigned char approach_direction; /* direction, relative to the player's facing, of the player-adjacent tile this actor keeps station on or approaches (target tile = player tile + dir_step[(approach_direction + player facing >> 9) & 7]); familiars load it from the saved familiar direction, init_monster_from_stats starts monsters at 6 */
     /* 0x046 */ unsigned short action_flags; /* action selection flags; bit 0x8000 is cleared after pending actor updates */
     /* 0x048 */ DungeonItemEntry carried_item; /* the item this actor carries and drops: defeat passes the whole entry to item spawning, the town shop row and the fusion copy use the same four bytes; kind zero means no item, and bit 0x20 of the last byte prevents the defeat drop (fusion preserves entries carrying it); whole-entry copies stay word views */
-    /* 0x04C */ void * weapon; /* player: equipped sword/wand record pointer; actor snapshots serialize it as an index in the 20-slot item table */
+    /* 0x04C */ DungeonItemEntry *weapon; /* player: equipped sword/wand record pointer; actor snapshots serialize it as an index in the 20-slot item table */
     /* 0x050 */ union {
         struct {
             unsigned short low; /* actor snapshots serialize it as one item-table index */
@@ -345,7 +345,7 @@ typedef struct PlayerRecord {
     unsigned char pad_D0[2];
     /* 0x0D2 */ unsigned char unk_D2;
     /* 0x0D3 */ unsigned char pad_D3[5];
-    /* 0x0D8 */ int unk_D8;
+    /* 0x0D8 */ DungeonItemEntry *additional_display_item;
     /* 0x0DC */ unsigned char pad_DC[8];
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */
     /* 0x0EC */ unsigned char pad_EC[4];

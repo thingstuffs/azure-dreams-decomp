@@ -1,10 +1,10 @@
+#include "shared/town_handler.h"
 #include "town/player/position_handlers.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
 #include "shared/town_object.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"  /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                     /* extern */
 #include "town/player/action_initializers.h"
 #include "town/player/position.h"

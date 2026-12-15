@@ -915,7 +915,6 @@ s32 check_trap_record_and_trigger_effects(ActorRecord *record_data) {
     return 1;
 }
 
-extern s32 poison_status_label;
 
 
 /* Run the 8-slot request for the object with the budget the global mode picks; on refusal give the fallback cue, otherwise apply the effect and raise the tile marker unless the owning entry is flagged. */
@@ -936,7 +935,7 @@ s32 attempt_poison_trap(ActorRecord *object) {
     }
     adjust_source_value_and_finalize(object, poison_trap_text);
     if (object->species == 0) {
-        wrap_position_and_set_state_value(poison_status_label);
+        wrap_position_and_set_state_value(poison_status_label[0]);
     }
     entry = NODE_HEADER(object)->sprite;
     if (!(entry->flags & 0x8000)) {

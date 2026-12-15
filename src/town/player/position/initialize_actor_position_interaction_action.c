@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
 #include "m2c_compat.h"
@@ -5,7 +6,6 @@
 #include "town/player.h"
 #include "town/player/position.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"  /* extern */
 
 
 

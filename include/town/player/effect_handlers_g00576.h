@@ -16,7 +16,7 @@ struct SpriteFrameState;
 
 #include "engine/node.h"
 /* extern */
-extern M2C_UNK bicycle_ride_direction_frames;
+extern u8 bicycle_ride_direction_frames[];
 
 /* Functions defined in this translation unit. */
 void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused, struct SpriteFrameState *destination);

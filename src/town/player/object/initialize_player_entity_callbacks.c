@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/record.h"
 #include "shared/object_node.h"
@@ -7,7 +8,6 @@
 #include "town/player/approach_player_angle_target_g01125.h"
 
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 
 

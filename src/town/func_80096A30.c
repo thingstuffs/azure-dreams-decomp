@@ -12,7 +12,7 @@
 #include "town/player/action_initializers.h"
 
 void init_countdown_handler_action(TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(&countdown_handler_direction_frames, record, sprite);
+    dispatch_selected_entry_if_nonzero(countdown_handler_direction_frames, record, sprite);
     record->action_callback = invoke_handler_when_countdown_expires;
     record->timer = 1;
 }

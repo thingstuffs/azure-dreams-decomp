@@ -1,6 +1,6 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "town/player.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"

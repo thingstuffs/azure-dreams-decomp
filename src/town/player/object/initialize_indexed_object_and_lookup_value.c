@@ -1,3 +1,4 @@
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
 #include "shared/object_index_slots.h"
@@ -6,7 +7,6 @@
 #include "town/player/object.h"
 #include "town/player/record.h"
 
-extern void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, struct SpriteFrameState *sprite);
 
 /* Clears the object's slot flag and initializes its state pointer and lookup result. */
 void initialize_indexed_object_and_lookup_value(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

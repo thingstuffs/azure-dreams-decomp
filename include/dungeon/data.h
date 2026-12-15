@@ -350,7 +350,6 @@ extern u8 ashra_action_continuation_address[];
 extern u8 return_effect_sprite_source[];
 extern s32 actor_fade_draw_address;
 extern s32 attached_fade_draw_address;
-extern s32 blind_status_label;
 extern u8 destination_motion_resume_address[];
 extern void *floor_exit_screen_rectangle;
 extern u8 fusion_period[];

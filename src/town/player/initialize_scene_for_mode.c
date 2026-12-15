@@ -176,7 +176,7 @@ void synchronize_mode_and_pending_callback(void) {
 /* Initialize the global record using its preceding value and player_reset_direction_frames. */
 void initialize_global_scene_record(void) {
     TownPlayerRecord *record = &scene_object_payload_alias;
-    dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, record, NODE_HEADER(record)->sprite);
+    dispatch_selected_entry_if_nonzero(player_reset_direction_frames, record, NODE_HEADER(record)->sprite);
 }
 
 /* plt_init_sleep_set: set the sleep initialization pointer. */

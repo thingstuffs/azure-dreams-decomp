@@ -86,7 +86,7 @@ typedef struct CallbackArgumentPair {
 
 void dispatch_packed_value_pairs(CallbackArgumentPair *pairs, s32 pairCount);
 
-s32 select_status_text(void *object);
+char *select_status_text(void *object);
 
 void advance_timed_intensity_ramp(GrayscaleRampBody *ramp);
 
@@ -98,10 +98,18 @@ void clear_fixed_item_mark_flag(void);
 
 extern u8 D_80089074[];
 extern s32 D_800A5D5C;
-extern s32 D_800DCF08[];
-extern s32 D_800DCF3C;
-extern s32 D_800DCF44;
-extern s32 D_800DCF48;
+extern char *D_800DCF08[];
+/* Named element imports share the table above. Their own relocations keep the
+ * bindings used by the individual status handlers. */
+extern char *sleep_status_label;
+extern char *confusion_status_label[];
+extern char *blind_status_label;
+extern char *paralysis_status_label;
+extern char *poison_status_label[];
+extern char *magic_bind_status_label;
+extern char *D_800DCF3C;
+extern char *D_800DCF44;
+extern char *D_800DCF48;
 
 void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value);
 

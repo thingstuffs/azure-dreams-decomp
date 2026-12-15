@@ -75,7 +75,7 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 }
 
 /* Returns the global in mode 1, otherwise calls the default handler. */
-s32 get_monster_status_label(ActorRecord *entry) {
+char *get_monster_status_label(ActorRecord *entry) {
     if (runtime_dispatch_state.mode != 1) {
         return select_status_text(entry);
     }
@@ -89,7 +89,7 @@ void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **displ
     memcpy(text, D_800892C0, 5);
     strcat(text, entry->name);
     strcat(text, D_8008933C);
-    strcat(text, (u8 *)get_monster_status_label(entry));
+    strcat(text, get_monster_status_label(entry));
     set_display_entry_text_and_position(display[4], text, 0, 0x47, 0x88);
 }
 

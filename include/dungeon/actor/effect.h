@@ -158,7 +158,6 @@ extern u8 blind_failed_message[];
 extern u8 blinded_message[];
 extern s32 item_lost_message;
 extern u8 paralysis_failed_message[];
-extern s32 paralysis_status_label;
 extern u8 paralyzed_message[];
 void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
 s32 select_random_eligible_item_entry(void *actor);

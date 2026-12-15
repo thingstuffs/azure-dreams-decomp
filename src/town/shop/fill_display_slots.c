@@ -25,7 +25,7 @@ void fill_display_slots(ActorRecord *source, ItemMenuPart **output) {
         index += 1;
     } while (index < 3);
     bzero(entries, 0xC);
-    collect_selected_record_values((s32 *)entries, source);
+    collect_selected_record_values(entries, source);
     index = 0;
     has_room = slot_count < 3;
     scan_base = slot_count;

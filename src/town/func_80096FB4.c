@@ -1,8 +1,8 @@
 /* Recovered retail twin. */
+#include "shared/town_handler.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
 
-#include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "slus.h"
 #include "town.h"
