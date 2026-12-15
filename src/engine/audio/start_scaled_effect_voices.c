@@ -4,7 +4,7 @@
 #include "engine/audio.h"
 #include "engine/entity.h"
 
-extern u16 primary_voice_volume_scale_alias[8];   /* size>8 forces %hi/%lo addressing */
+#include "slus/data.h"
 
 /*
  * Stops matching effect voices, scales the primary gain, and splits it into primary and secondary

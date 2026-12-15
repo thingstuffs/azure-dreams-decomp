@@ -3,7 +3,7 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/bank_table.h"
 
-extern s16 audio_current_bank_slot[8]; /* forced hi/lo access via size > 8 (see gp-vs-hilo-extern-size) */
+#include "slus/data.h"
 
 /* Returns the tone record of the current bank for the command's program (its first word) and the given tone. */
 VagAtr *audio_get_current_bank_tone_record(void *row_data, s32 column) {

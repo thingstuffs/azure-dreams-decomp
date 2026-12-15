@@ -13,7 +13,7 @@
 typedef struct {
     s16 screen[2];
     s32 outer;
-} Scratch;
+} LayeredStripProjectionWork;
 
 #include "dungeon/data.h"
 
@@ -41,7 +41,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     MandaraStripMaterial material;
     SVECTOR vertices[4];
     VertexTransformRequest projection;
-    Scratch scratch;
+    LayeredStripProjectionWork scratch;
     MandaraWavyStripBody *object;
     VertexTransformRequest *projection_ptr;
     s32 bottom_y;

@@ -1600,19 +1600,19 @@ void blend_entity_toward_target_state(DungeonOpeningCameraWork *camera) {
 
 typedef void (*Callback)(s16, s16, s16, s16);
 
-typedef struct CallbackEntry {
+typedef struct IndexedEffectCallbackEntry {
     Callback callback;
     s16 stored_arg0;
     s16 stored_arg1;
     s16 stored_arg2;
     s16 stored_arg3;
-} CallbackEntry;
+} IndexedEffectCallbackEntry;
 
-extern CallbackEntry *special_floor_callback_lists[4];
+extern IndexedEffectCallbackEntry *special_floor_callback_lists[4];
 
 /* Runs the selected callback list (after submitting its CD entry) with each entry's stored arguments. */
 void run_indexed_callback_list(s16 list_index) {
-    CallbackEntry *entry;
+    IndexedEffectCallbackEntry *entry;
 
     load_indexed_item_module(special_floor_callback_modules[list_index]);
     entry = special_floor_callback_lists[list_index];

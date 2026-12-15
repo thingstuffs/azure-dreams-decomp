@@ -44,22 +44,6 @@ typedef struct dungeon_setup_8028325C_S_8001625C_2 {
     s32 unk_04;
     s32 unk_08;
 } dungeon_setup_8028325C_S_8001625C_2;
-typedef struct dungeon_setup_8028325C_S_8001625C_3 {
-    s8 unk_00;
-} dungeon_setup_8028325C_S_8001625C_3;
-typedef struct dungeon_setup_802835B8_S_800165B8_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    u8 pad_14[0x86];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x5];
-    u16 unk_A2;
-    u8 pad_A4[0x38];
-    s32 unk_DC;
-    s32 unk_E0;
-} dungeon_setup_802835B8_S_800165B8_1;
 typedef struct dungeon_setup_802835B8_S_800165B8_3 {
     u8 pad_00[0x8];
     s32 unk_08;
@@ -77,50 +61,9 @@ typedef struct dungeon_setup_802835B8_S_800165B8_3 {
     s32 unk_28;
     void * unk_2C;
 } dungeon_setup_802835B8_S_800165B8_3;
-typedef struct dungeon_setup_802835B8_S_800165B8_5 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x14];
-    s8 unk_40;
-    s8 unk_41;
-    s8 unk_42;
-    u8 pad_43[0x15];
-    void * unk_58;
-    void * unk_5C;
-    u8 pad_60[0x28];
-    s16 unk_88;
-} dungeon_setup_802835B8_S_800165B8_5;
-typedef struct dungeon_setup_802835B8_S_800165B8_6 {
-    u8 pad_00[0xFA];
-    u8 unk_FA;
-} dungeon_setup_802835B8_S_800165B8_6;
-typedef struct dungeon_setup_802835B8_S_800165B8_10 {
-    u8 pad_00[0x3714];
-    u16 unk_3714;
-} dungeon_setup_802835B8_S_800165B8_10;
 typedef struct {
     u8 bytes[13];
 } __attribute__((packed)) dungeon_setup_802835B8_Copy13;
-typedef struct dungeon_setup_8028403C_S_8001703C_0 {
-    s32 unk_00;
-} dungeon_setup_8028403C_S_8001703C_0;
-typedef struct dungeon_setup_8028403C_S_8001703C_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x2];
-    s32 unk_08;
-    s16 unk_0C;
-    u8 pad_0E[0x2];
-    s32 unk_10;
-    s16 unk_14;
-    u8 pad_16[0x2];
-    s32 unk_18;
-    s16 unk_1C;
-} dungeon_setup_8028403C_S_8001703C_1;
 typedef struct
 {
     u8 value[4];
@@ -164,7 +107,7 @@ extern M2C_UNK D_80080E20;
 extern M2C_UNK D_80080E30;
 extern M2C_UNK D_80080EE8;
 extern s8 D_800DCF58;
-extern s16 pickup_event_latch;
+#include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
 extern u8 dungeon_resource_buffer[];
@@ -194,14 +137,12 @@ extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototy
 extern void process_global_buffer_and_submit(void);
 extern void *create_pulsing_effect_object(void);
 extern s32 dungeon_mode_state;
-extern u8 random_pickup_enabled;
 extern s8 D_80082A3B;
 extern u8 D_80089AA0[];
 extern u8 player_attack_frame_groups;
 extern u8 player_attack_followup_frames;
 extern u8 player_attack_frame_groups_alt;
 extern s32 attack_followup_actor_sprite_sources[];
-extern void *actor_default_frames[];
 #include "dungeon/player/input.h"
 extern void *dungeon_menu_action_state[];
 extern u8 monster_resource_cache_slots[];

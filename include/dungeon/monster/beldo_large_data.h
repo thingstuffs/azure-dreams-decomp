@@ -28,4 +28,8 @@ typedef struct BeldoScriptControl {
     u8 transition_phase;
 } BeldoScriptControl;
 
+/* Packed directions copied by the encounter script and its particle effect. */
+typedef struct { u32 v; } __attribute__((packed)) UA32;
+typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
+
 #endif

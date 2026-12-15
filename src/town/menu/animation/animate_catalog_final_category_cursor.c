@@ -12,15 +12,15 @@ typedef struct HalfFields {
     u16 y;
 } HalfFields;
 
-typedef struct Pair {
+typedef struct CatalogCursorFieldPair {
     u8 pad0[4];
     HalfFields *first;
     HalfFields *second;
-} Pair;
+} CatalogCursorFieldPair;
 
 typedef struct Pool {
     void **slots[97];
-    Pair *pair;
+    CatalogCursorFieldPair *pair;
 } Pool;
 
 typedef struct TownObject {
@@ -42,7 +42,7 @@ void animate_catalog_final_category_cursor(TownObject *obj)
     s32 index_base;
     s32 side_stride16;
     s32 side_stride8;
-    Pair *pair;
+    CatalogCursorFieldPair *pair;
     HalfFields *primary;
     HalfFields *secondary;
 

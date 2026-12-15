@@ -55,6 +55,7 @@ typedef struct {
     u8 pad52[2];
     s16 step;
 } State;
+/* ABI view of the transition target coordinates updated by this overlay. */
 typedef struct {
     u8 pad0[2];
     s16 cur_x;
@@ -73,59 +74,18 @@ typedef struct {
 typedef struct S_func_819615E4_3 {
     void *unk_00;
 } S_func_819615E4_3;
-typedef struct {
-    u8 pad0[8];
-    void *field8;
-    void *fieldC;
-    void *field10;
-    u8 pad14[0xC];
-    u32 field20;
-} TempObj;
-typedef struct {
-    u8 pad0[8];
-    void *field8;
-    u8 padC[8];
-    s16 field14;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} TempChild;
-typedef struct {
-    u8 pad0[4];
-    s16 field4;
-    u8 pad6[2];
-    s8 field8;
-    s8 field9;
-    s8 fieldA;
-    s8 fieldB;
-    u8 padC[4];
-    s16 field10;
-    s16 field12;
-    s16 field14;
-    u8 pad16[2];
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    u8 pad1E[2];
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 pad26[2];
-    s16 field28;
-    s16 field2A;
-    s16 field2C;
-    u8 pad2E[0x1E];
-    s16 field4C;
-} TempOutput;
+/* ABI view of one packed screen coordinate and depth entry in Quad. */
 typedef struct QuadVertex {
     u32 xy;
     u16 z;
     u16 pad;
 } QuadVertex;
+/* ABI view of the semitransparent quad callback's vertex data. */
 typedef struct Quad {
     u8 pad_00[0x10];
     QuadVertex v[4];
 } Quad;
+/* ABI view of the sprite source fields read by the semitransparent quad callback. */
 typedef struct Texture {
     u8 pad_00[0x4];
     u16 tpage;
@@ -149,6 +109,7 @@ typedef struct {
     Word f20;
     Word f24;
 } Record;
+/* ABI view of the origin and indexed quad inputs for shaded quad construction. */
 typedef struct {
     u16 index0;
     u16 index1;
@@ -219,10 +180,6 @@ typedef struct S_81960530_2 {
     u16 unk_00;
     u16 unk_02;
 } S_81960530_2;
-typedef struct S_81960530_3 {
-    u8 pad_00[0x10];
-    u16 unk_10;
-} S_81960530_3;
 typedef struct S_81960530_4 {
     u16 unk_00;
     u16 unk_02;
@@ -255,11 +212,6 @@ typedef struct S_81960530_9 {
     u8 pad_00[0x4];
     s16 unk_04;
 } S_81960530_9;
-typedef struct {
-    u16 *tiles;
-    u8 pad04[0x10];
-    s16 row_shift;
-} DungeonMap;
 typedef struct S_8195FD40_0 {
     u8 pad_00[0x20];
     u32 *ordering_table;
@@ -307,6 +259,7 @@ typedef struct S_8195FB34_3 {
     u8 pad_06[0x46];
     s16 unk_4C;
 } S_8195FB34_3;
+/* ABI view of the scratchpad workspace for height-grid quad construction. */
 typedef struct HeightGridQuadScratch {
     u8 pad_00[8];
     s32 texture_u;

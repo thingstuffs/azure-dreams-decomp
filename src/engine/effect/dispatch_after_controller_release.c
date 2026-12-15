@@ -4,7 +4,6 @@
 #include "engine/graphics.h"
 #include "engine/text.h"
 
-extern void *(*effect_state_callbacks[])(void *);
 
 /* If both flags are set, wait for readiness and return the selected callback's result; otherwise return zero. */
 void *dispatch_after_controller_release(void *data) {

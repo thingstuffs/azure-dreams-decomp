@@ -30,7 +30,7 @@ extern s32 D_80086D8C;
 extern s32 movie_frame_number, movie_stop_frame, movie_strip_x_offset, movie_strip_y_offset, movie_rgb24_mode, D_801781E4;
 extern u8 movie_cd_status[8];
 extern MovieState *active_movie;
-extern s32 movie_frame_control;
+#include "slus/data.h"
 extern u8 movie_work_buffer[];
 extern s32 movie_start_sector, movie_volume;
 

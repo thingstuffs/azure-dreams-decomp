@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "town/scene/collision.h"
 
-extern CollisionBounds *person_transform_defaults[6];
+#include "town/person/current_transform_object_data.h"
 
 typedef struct TownMotionListNode {
     struct TownMotionListNode *prev;

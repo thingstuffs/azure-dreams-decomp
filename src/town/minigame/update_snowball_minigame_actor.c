@@ -27,7 +27,7 @@
 #define NULL 0
 #endif
 
-extern s32 town_target_height_offset;
+#include "town/menu/indexed_effect_vectors_g00583.h"
 
 /* Updates actor movement, animation, scoring, and departure through its state sequence. */
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite)

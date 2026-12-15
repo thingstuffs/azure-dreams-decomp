@@ -8,4 +8,7 @@ typedef struct SoundStreamResourceEntry {
     s32 field_0;
 } SoundStreamResourceEntry;
 
+extern SoundStreamResourceEntry *sound_stream_resource_entries[];
+extern SoundStreamResourceEntry *sound_stream_buffer_entries[2];
+
 #endif

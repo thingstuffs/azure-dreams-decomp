@@ -13,7 +13,6 @@
  * idiom: (cat<<23) | (id & 0x7FFFFF)). */
 typedef SoundStreamResourceEntry S_8006E704;
 
-extern SoundStreamResourceEntry *sound_stream_resource_entries[];
 /* S_80080AF3 : a single scalar byte, gp-relative (<=8B). Kept a plain scalar
  * (not wrapped in a struct) because this function's only access is a bare
  * lb of the symbol itself, with no offset. */
@@ -22,12 +21,7 @@ extern s8 sound_stream_state_index;
  * the "current"/"toggled" slot selector D_80080AFC (0 or 1). Its TRUE finite
  * size (2, not an oversized/incomplete decl) is load-bearing for codegen --
  * see globals/learnings. */
-extern SoundStreamResourceEntry *sound_stream_buffer_entries[2];
-/* Declared oversized (>8B) so their ADDRESS is taken via %hi/%lo, matching
- * the target's lui/addiu pair (their contents are never dereferenced --
- * only the low 23 bits of the address itself are used as a packed id). */
-extern s32 sound_stream_secondary_marker_address[4];
-extern s32 sound_stream_primary_marker_address[4];
+#include "slus/data.h"
 
 extern void drain_audio_commands_and_service_channels(void);
 extern void wait_until_sound_idle(void);

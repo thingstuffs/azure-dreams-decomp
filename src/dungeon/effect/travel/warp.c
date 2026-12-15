@@ -128,7 +128,7 @@ void run_warp_effect_sequence(EventState *event) {
         break;
 
     case 5:
-        if (*(s16 *)warp_effect_counters == 0) {
+        if ((s16)warp_effect_counters[0] == 0) {
             {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -148,7 +148,7 @@ void run_warp_effect_sequence(EventState *event) {
             event->mode20 = 0;
         }
     }
-    *(s16 *)warp_effect_counters = 0;
+    warp_effect_counters[0] = 0;
 }
 
 #include "shared/slus_callbacks.h"

@@ -4,7 +4,7 @@
 #include "engine/audio/ram_block.h"
 #include "engine/audio/bank_table.h"
 
-extern s32 audio_slot_service_word[3]; /* forced hi/lo via size > 8 */
+#include "slus/data.h"
 
 /* Resets the sound slot tables to their free defaults and restores the global counter. */
 void reset_sound_slots(void)

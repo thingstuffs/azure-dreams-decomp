@@ -49,9 +49,9 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
     }
 }
 
-typedef struct Packet Packet;
+typedef struct SpriteAttachmentPacket SpriteAttachmentPacket;
 
-struct Packet {
+struct SpriteAttachmentPacket {
     u32 tag;
     u32 packet_word;
     u16 x0;
@@ -74,7 +74,7 @@ struct Packet {
 
 /* The attachment callback as this renderer calls it: its result is read as a word (positive: the physical
  * address of the command to resume at; otherwise the next free packet). */
-typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, Packet *);
+typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, SpriteAttachmentPacket *);
 
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
@@ -83,7 +83,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *render_state = &g_game_work;
     GpuContext *draw_context;
-    Packet *packet;
+    SpriteAttachmentPacket *packet;
     SpritePartCommand *command;
     u32 projected_depth;
     u32 sort_depth;
@@ -342,7 +342,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     if (callback_result > 0) {
                         command = (SpritePartCommand *)(callback_result | 0x80000000U);
                     } else {
-                        packet = (Packet *)callback_result;
+                        packet = (SpriteAttachmentPacket *)callback_result;
                     }
                     scratch->sort_depth = scratch->depth_offset;
                 }

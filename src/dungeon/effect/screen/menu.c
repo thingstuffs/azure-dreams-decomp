@@ -562,15 +562,6 @@ typedef struct Position {
     s16 y;
 } Position;
 
-typedef struct {
-    u8 pad0[3];
-    u8 size;
-    u32 code;
-    u16 x;
-    s16 y;
-    u32 data;
-} Packet;
-
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
@@ -580,7 +571,7 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
     GpuContext *context;
     void *draw_context;
     u32 *ordering_table;
-    Packet *area_packet;
+    DR_AREA *area_packet;
     u16 saved_clear_bg;
     s16 shift_y;
     s32 y;
@@ -590,7 +581,7 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
     shift_y = context != upper_draw_context;
     area_packet = context->packetCursor;
     ordering_table = &context->orderTag[528];
-    context->packetCursor = (u8 *)area_packet + 0xC;
+    context->packetCursor = area_packet + 1;
     draw_context = g_game_work.draw_buffer;
     SetDrawArea(area_packet, draw_context);
     AddPrim(ordering_table, area_packet);
@@ -608,26 +599,26 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
         draw_transformed_sprite_parts(&draw_pos, sprite, (unsigned long)ordering_table, draw_flags);
 
         if ((u16)saved_clear_bg != 0) {
-            Packet *clear_packet;
+            EllipseFillPacket *clear_packet;
 
             context = *context_slot;
             clear_packet = context->packetCursor;
             context->packetCursor = (u8 *)clear_packet + 0x10;
-            clear_packet->code = 0x60000000;
-            clear_packet->size = 3;
+            clear_packet->command = 0x60000000;
+            clear_packet->type = 3;
             clear_packet->x = ((Position *)clip_rect)->x;
             y = ((Position *)clip_rect)->y;
             if (shift_y) {
                 y -= 0xE0;
             }
             clear_packet->y = y;
-            clear_packet->data = *(u32 *)((u8 *)clip_rect + 4);
+            clear_packet->wordC = *(u32 *)((u8 *)clip_rect + 4);
             AddPrim(ordering_table, clear_packet);
         }
 
         context = *context_slot;
         area_packet = context->packetCursor;
-        context->packetCursor = (u8 *)area_packet + 0xC;
+        context->packetCursor = area_packet + 1;
         SetDrawArea(area_packet, clip_rect);
         AddPrim(ordering_table, area_packet);
     }

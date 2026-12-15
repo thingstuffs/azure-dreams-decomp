@@ -8,7 +8,7 @@
 
 
 
-typedef struct Packet {
+typedef struct SceneFlagTestCall {
     s32 handler;
     s32 descriptor;
     s32 pad8;
@@ -24,13 +24,13 @@ typedef struct Packet {
     s32 handler_arg1;
     s32 handler_arg2;
     s32 handler_arg3;
-} Packet;
+} SceneFlagTestCall;
 
-typedef void (*PacketHandler)(Packet *);
+typedef void (*PacketHandler)(SceneFlagTestCall *);
 
 /* flgtst: dispatches a packet containing the handler arguments and current global state. */
 void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_arg3) {
-    Packet packet;
+    SceneFlagTestCall packet;
     ScriptController *controller = &runtime_script_state;
 
     packet.handler = 0x80016000;

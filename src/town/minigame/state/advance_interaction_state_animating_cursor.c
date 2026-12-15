@@ -9,12 +9,8 @@
 #include "town/person.h"
 #include "shared/game_state.h"
 
-typedef struct Entry {
-    u8 bytes[8];
-} Entry;
-
 typedef struct EntryPair {
-    Entry entries[2];
+    RECT entries[2];
 } EntryPair;
 
 extern EntryPair interaction_cursor_vram_rects;

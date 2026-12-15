@@ -567,8 +567,6 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
 /* Advance the entity along its stored path and update its movement state. */
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    SpriteTableView *entity_view = (SpriteTableView *)sprite;
-    u8 *anim_table;
     s32 old_x;
     s32 old_y;
     s32 new_x;
@@ -582,8 +580,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
     }
 
-    anim_table = entity_view->frame_table;
-    if (anim_table != zu_default_frames) {
+    if (sprite->frameTable != zu_default_frames) {
         sprite->frameTable = zu_default_frames;
         select_sprite_entry(
             sprite,
@@ -592,22 +589,22 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->unk_A0.parts.low = 0;
     }
 
-    old_x = entity_view->tile_x;
-    old_y = entity_view->tile_y;
+    old_x = sprite->tile_x;
+    old_y = sprite->tile_y;
     cell_mask = 0x3000;
     if (actor->flags1C & 0x2000) {
         cell_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, cell_mask);
 
-    entity_view->tile_x =
+    sprite->tile_x =
         actor->path_x[actor->unk_8A];
-    entity_view->tile_y =
+    sprite->tile_y =
         actor->path_y[actor->unk_8A];
     actor->unk_8A++;
 
-    new_x = entity_view->tile_x;
-    new_y = entity_view->tile_y;
+    new_x = sprite->tile_x;
+    new_y = sprite->tile_y;
     cell_mask = 0x3000;
     if (actor->flags1C & 0x2000) {
         cell_mask = 0x300;
@@ -615,7 +612,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     cycle_map_cell_flags(new_x, new_y, cell_mask);
 
     actor->facing = (s16)get_rounded_facing_and_rounding_flag(
-        old_x, old_y, entity_view->tile_x, entity_view->tile_y,
+        old_x, old_y, sprite->tile_x, sprite->tile_y,
         &body->action_state_flags);
     actor->flags1C |= 0x40000000;
     body->action_id = 0xF;

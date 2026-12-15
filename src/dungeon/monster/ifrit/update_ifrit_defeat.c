@@ -1,3 +1,4 @@
+#include "shared/vector.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/ifrit.h"
@@ -25,11 +26,6 @@ typedef struct {
     u16 h;
 } __attribute__((packed)) Rect;
 
-typedef struct {
-    s16 x;
-    s16 y;
-} Point;
-
 extern Rect ifrit_texture_rects;
 
 
@@ -44,7 +40,7 @@ extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect
 void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     Rect rect;
-    Point center;
+    SignedPair16 center;
     s32 particles_left;
     ObjectNodeHeader *spawned_object;
     void *particle_callback;
@@ -140,7 +136,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
         {
             void *center_object;
             Rect *rect_ptr;
-            Point *center_ptr;
+            SignedPair16 *center_ptr;
             s16 center_y;
 
             center_object = body;

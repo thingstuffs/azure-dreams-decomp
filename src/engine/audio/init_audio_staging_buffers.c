@@ -4,7 +4,6 @@
 #include "engine/audio/staging_destinations_data.h"
 #include "slus/data.h"
 
-extern s32 audio_staging_sizes[4];
 
 /* Initializes staging-buffer destinations and their parallel offset and size tables. */
 void init_audio_staging_buffers(void) {

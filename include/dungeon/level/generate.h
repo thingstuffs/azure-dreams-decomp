@@ -98,15 +98,11 @@ extern s8 D_80012D52;
 void audio_load_sound_effect_bank(s16 record_id);
 extern s32 load_sound_set(s16 state_index);
 extern void func_8004450C(s16);
-extern SoundStreamResourceEntry *sound_stream_resource_entries[];
 extern s8 sound_stream_state_index;
-extern SoundStreamResourceEntry *sound_stream_buffer_entries[2];
 extern s16 sound_stream_buffer_index;
-extern s32 sound_stream_primary_marker_address[4];
-extern s32 sound_stream_secondary_marker_address[4];
+#include "slus/data.h"
 void set_sound_payload_slot(int value);
 s16 test_sound_channel_availability();
-extern u8 sound_effect_loaded_record_ids[];
 extern s32 dungeon_mode_state;
 extern s32 generation_room_columns;
 extern s32 generation_room_rows;

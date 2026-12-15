@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":449,"goto":223,"local_externs":1889,"m2c_macros":217,"pointer_casts":5132,"sign_views":764,"volatile":47},"by_file":{
+{"by_class":{"generated_layouts":449,"goto":223,"local_externs":1876,"m2c_macros":217,"pointer_casts":5126,"sign_views":764,"volatile":47},"by_file":{
 "src/dungeon":{
 "D_80283000.c":[150,{"<global>":[150,0,0,0,0,0,13]}],
 "D_80283034.c":[200,{"<global>":[200,0,0,0,0,0,18]}],
@@ -11,7 +11,7 @@
 "func_800C497C.c":[220,{"advance_actor_along_path_points#1":[220,0,0,0,0,0,4]}],
 "func_800D7364.c":[276,{"initialize_nine_entry_links#1":[276,0,0,0,0,0,12]}],
 "func_80F90A60.c":[706,{"<global>":[16,3],"update_actor_timed_visual#1":[690,0,0,0,0,0,3]}],
-"func_80FE31A0.c":[1471,{"<global>":[288,2],"update_item_use_effect_and_idle_return#1":[1183,0,0,0,0,0,3,1]}],
+"func_80FE31A0.c":[1456,{"<global>":[273,2],"update_item_use_effect_and_idle_return#1":[1183,0,0,0,0,0,3,1]}],
 "func_8100E664.c":[2594,{"<global>":[106,1],"restore_bank_actor_callback#1":[2488,0,0,0,1,0,6]}],
 "func_8127E460.c":[348,{"reset_state_occupied_entries#1":[301,0,0,0,0,0,15]}]
 },
@@ -183,7 +183,7 @@
 "create_converging_fading_particle.c":[413,{"<global>":[11,1]}],
 "create_display_spawner_effect.c":[4844,{"<global>":[262,4],"create_display_spawner_effect#1":[260,0,0,0,0,0,3],"spawn_free_slot_display_effect#1":[569,0,0,0,0,0,7],"update_palette_particle_transition#1":[3392,0,0,0,0,0,4,1]}],
 "create_eight_part_textured_ribbon.c":[1316,{"create_eight_part_textured_ribbon#1":[1316,0,0,0,0,0,7]}],
-"create_forward_layered_sprite_pulse.c":[467,{"<global>":[37,1],"create_forward_layered_sprite_pulse#1":[430,0,0,0,0,0,1]}],
+"create_forward_layered_sprite_pulse.c":[434,{"<global>":[4,1],"create_forward_layered_sprite_pulse#1":[430,0,0,0,0,0,1]}],
 "create_jittered_landing_spark.c":[329,{"<global>":[5,0,1]}],
 "create_ribbon_head_sprite.c":[304,{"<global>":[4,1,0,1]}],
 "create_short_lived_red_spark.c":[390,{"<global>":[6,1]}],
@@ -209,7 +209,7 @@
 "spawn_periodic_source_effect.c":[316,{"<global>":[20,1,1],"spawn_periodic_source_effect#1":[296,0,1,0,0,0,1]}],
 "spawn_scattered_emitter_particles.c":[380,{"<global>":[4,1]}],
 "spawn_young_emitter_particles.c":[415,{"<global>":[20,1,1],"spawn_young_emitter_particles#1":[395,0,1,0,0,0,2]}],
-"tick_rotating_rect_effect.c":[192,{"<global>":[63,2]}],
+"tick_rotating_rect_effect.c":[180,{"<global>":[51,2]}],
 "update_actor_effect_particles_and_cleanup.c":[3488,{"<global>":[222,1],"draw_actor_effect_points#1":[382,0,0,0,0,0,2],"update_actor_effect_particles_and_cleanup#1":[2159,0,0,0,1]}],
 "update_attached_sprite_burst.c":[1333,{"update_attached_sprite_burst#1":[1333,0,0,0,0,0,3]}],
 "update_brightening_fading_effect.c":[13050,{"<global>":[105,10],"allocate_nine_position_objects#1":[345,0,1],"animate_tile_heights_and_transition#1":[630,0,0,0,0,0,1],"build_shaded_textured_quad#1":[1031,0,0,0,0,0,4],"create_animated_tile_grid#1":[308,0,1,0,0,0,3],"create_settling_tile_object#1":[307,0,0,0,0,0,1],"create_terrain_tile_quad#1":[1014,0,0,0,0,0,7],"draw_depth_biased_textured_quad#1":[864,0,1,0,0,0,7],"flag_nearby_seven_by_seven_tiles#1":[373,0,0,0,0,0,2],"interpolate_target_and_finish_transition#1":[859,0,1,0,0,0,1],"project_and_queue_semitransparent_quad#1":[507,0,0,0,0,0,1,2],"project_height_grid_object_quad#1":[1511,0,2,0,0,0,13],"restore_saved_map_tile_region#1":[187,0,0,0,0,0,1],"select_containing_cell_surface#1":[856,0,8,0,0,0,13],"update_brightening_fading_effect#1":[348,0,0,0,0,0,1],"update_directional_actor_effect#1":[687,0,1,0,0,0,3,1],"update_shaking_tile_mesh#1":[223,0,0,0,0,0,1]}],
@@ -219,7 +219,7 @@
 "update_interpolated_ribbon.c":[772,{"<global>":[56,0,2],"update_interpolated_ribbon#1":[716,0,2]}],
 "update_random_particle_field.c":[1596,{"drop_particle_to_terrain_and_spawn_impact#1":[702,0,1]}],
 "update_randomized_motion_and_completion.c":[302,{"<global>":[6,1],"update_randomized_motion_and_completion#1":[296,0,0,0,0,0,2]}],
-"update_reverse_rotating_clipped_sprite.c":[235,{"<global>":[63,2]}],
+"update_reverse_rotating_clipped_sprite.c":[223,{"<global>":[51,2]}],
 "update_spark_emitter_effect.c":[1729,{"<global>":[9,2,0,2],"update_spark_emitter_effect#1":[1720,0,0,0,1]}],
 "update_staged_color_flash_effect.c":[3430,{"draw_layered_vertical_sprite_chain#1":[1099,0,0,0,0,0,8],"update_staged_color_flash_effect#1":[345,0,0,0,0,0,3]}],
 "update_staged_particle_emitter.c":[1037,{"<global>":[90,5]}],
@@ -230,7 +230,7 @@
 "advance_screen_transition.c":[657,{"advance_screen_transition#1":[657,0,0,0,0,0,4,1]}],
 "change.c":[6381,{"<global>":[76,7,1],"apply_attack_power_and_element_effects#1":[863,0,0,0,0,0,1],"draw_fullscreen_fade#1":[306,0,0,0,0,0,1],"get_masked_record_flags#1":[309,0,0,0,0,0,1],"pack_and_submit_cell_height_levels#1":[541,0,0,0,0,0,1],"resolve_attack_damage_and_effects#1":[1869,0,0,0,0,0,5,1]}],
 "create_linked_effect_segments.c":[507,{"<global>":[13,3,0,2]}],
-"menu.c":[17032,{"<global>":[1144,66,2],"create_five_point_effect#1":[385,0,0,0,0,0,1],"create_item_target_selector#1":[615,0,1,0,0,0,3],"create_timed_model_effect#1":[213,0,0,0,0,0,3],"draw_particle_effect_primitives#1":[756,0,0,0,0,0,8],"draw_projected_quad_with_depth_bias#1":[779,0,0,0,0,0,4],"draw_shaded_vertical_quad#1":[595,0,0,0,0,0,6],"draw_sprite_or_fill_rect#1":[545,0,0,0,0,0,2],"draw_textured_ellipse#1":[339,0,0,0,0,0,1],"draw_textured_ellipse_segments#1":[986,0,0,0,1,0,17],"draw_transformed_sprite_parts#1":[2032,0,0,0,0,0,10,3],"draw_transformed_sprite_with_clip_rect#1":[342,0,0,0,0,0,9],"update_arcing_effect#1":[923,0,0,0,0,0,2],"update_five_point_effect#1":[1110,0,0,0,0,0,1],"update_item_target_marker#1":[1395,0,0,0,0,0,7],"update_pulsing_color_fade#1":[377,0,1,0,0,0,1],"update_selection_tile_markers#1":[729,0,0,0,0,0,1]}],
+"menu.c":[16997,{"<global>":[1117,66,2],"create_five_point_effect#1":[385,0,0,0,0,0,1],"create_item_target_selector#1":[615,0,1,0,0,0,3],"create_timed_model_effect#1":[213,0,0,0,0,0,3],"draw_particle_effect_primitives#1":[756,0,0,0,0,0,8],"draw_projected_quad_with_depth_bias#1":[779,0,0,0,0,0,4],"draw_shaded_vertical_quad#1":[595,0,0,0,0,0,6],"draw_sprite_or_fill_rect#1":[545,0,0,0,0,0,2],"draw_textured_ellipse#1":[339,0,0,0,0,0,1],"draw_textured_ellipse_segments#1":[986,0,0,0,1,0,17],"draw_transformed_sprite_parts#1":[2032,0,0,0,0,0,10,3],"draw_transformed_sprite_with_clip_rect#1":[334,0,0,0,0,0,7],"update_arcing_effect#1":[923,0,0,0,0,0,2],"update_five_point_effect#1":[1110,0,0,0,0,0,1],"update_item_target_marker#1":[1395,0,0,0,0,0,7],"update_pulsing_color_fade#1":[377,0,1,0,0,0,1],"update_selection_tile_markers#1":[729,0,0,0,0,0,1]}],
 "screen.c":[334,{"advance_linked_segment_flash#1":[334,0,0,0,0,0,1]}],
 "transform_shade_and_queue_model_quads.c":[1916,{"<global>":[46,2],"queue_linked_visible_rectangle_copies#1":[175,0,0,0,0,0,1],"queue_visible_rectangle_copy#1":[314,0,0,0,0,0,1],"transform_shade_and_queue_model_quads#1":[1240,0,0,0,0,1,18]}],
 "update_actor_effect_sequence.c":[210,{"<global>":[5,1],"create_screen_ellipse_effect#1":[205,0,0,0,0,0,1]}]
@@ -299,9 +299,9 @@
 "src/dungeon/effect/travel":{
 "cycle_seven_color_fade.c":[7560,{"advance_movement_toward_reachable_tile#1":[1945,0,0,0,1,0,2],"draw_indexed_shaded_quad#1":[873,0,0,0,0,0,4]}],
 "follow_brighten.c":[2043,{"follow_brighten#1":[1931,0,0,0,0,0,8,1]}],
-"tint_and_advance_effect.c":[5588,{"<global>":[76,2],"create_tinted_travel_sprite#1":[240,0,0,0,0,0,1],"queue_projected_point_primitives#1":[479,0,0,0,0,0,4],"spawn_ring_effects#1":[351,0,0,0,0,0,4],"update_accelerating_condition_projectile#1":[1807,0,0,0,0,0,1]}],
+"tint_and_advance_effect.c":[5589,{"<global>":[76,2],"create_tinted_travel_sprite#1":[240,0,0,0,0,0,1],"queue_projected_point_primitives#1":[479,0,0,0,0,0,4],"spawn_ring_effects#1":[351,0,0,0,0,0,4]}],
 "update_directional_actor_effect_entry.c":[62,{"<global>":[62,1]}],
-"warp.c":[8075,{"<global>":[412,17],"create_fading_copy_effect#1":[242,0,0,0,0,0,1],"create_linked_sprite_pieces#1":[509,0,0,0,0,0,2],"create_warp_follower_sprite#1":[243,0,0,0,0,0,1],"dir_step#1":[30,0,0,0,0,0,1],"run_warp_cutscene#1":[673,0,0,0,0,0,1],"run_warp_effect_sequence#1":[665,0,0,0,0,0,9,1],"update_warp_camera_and_effects#1":[1516,0,0,0,0,0,2]}]
+"warp.c":[8074,{"<global>":[412,17],"create_fading_copy_effect#1":[242,0,0,0,0,0,1],"create_linked_sprite_pieces#1":[509,0,0,0,0,0,2],"create_warp_follower_sprite#1":[243,0,0,0,0,0,1],"dir_step#1":[30,0,0,0,0,0,1],"run_warp_cutscene#1":[673,0,0,0,0,0,1],"run_warp_effect_sequence#1":[664,0,0,0,0,0,7,1],"update_warp_camera_and_effects#1":[1516,0,0,0,0,0,2]}]
 },
 "src/dungeon/item":{
 "advance_countdown_and_complete.c":[64,{"<global>":[24,0,1],"advance_countdown_and_complete#1":[40,0,1]}],
@@ -530,7 +530,7 @@
 "advance_actor_transition_sequence.c":[745,{"<global>":[18,1],"advance_actor_transition_sequence#1":[727,0,0,0,0,0,3]}],
 "advance_beldo_large_particle.c":[406,{"<global>":[15,1]}],
 "advance_encounter_actor_effect_phase.c":[1296,{"<global>":[29,3]}],
-"advance_linked_actor_motion_script.c":[5168,{"<global>":[200,3,10],"advance_linked_actor_motion_script#1":[4940,0,10,0,1,0,25]}],
+"advance_linked_actor_motion_script.c":[5135,{"<global>":[167,3,10],"advance_linked_actor_motion_script#1":[4940,0,10,0,1,0,25]}],
 "advance_multi_form_turn_path.c":[579,{"<global>":[15,1],"advance_multi_form_turn_path#1":[564,0,0,0,0,0,1]}],
 "advance_selected_actor_action.c":[1155,{"advance_selected_actor_action#1":[1155,0,0,0,0,0,4,1]}],
 "advance_timed_actor_effect_sequence.c":[635,{"advance_timed_actor_effect_sequence#1":[635,0,0,0,1,0,2]}],
@@ -746,7 +746,7 @@
 "spawn_ifrit_slot_a.c":[394,{"<global>":[22,2,0,2]}],
 "spawn_ifrit_slot_d.c":[380,{"<global>":[8,1,0,2]}],
 "spawn_ifrit_slot_g.c":[387,{"<global>":[14,1]}],
-"update_ifrit_defeat.c":[951,{"<global>":[63,2],"update_ifrit_defeat#1":[888,0,0,0,0,0,3]}],
+"update_ifrit_defeat.c":[939,{"<global>":[51,2],"update_ifrit_defeat#1":[888,0,0,0,0,0,3]}],
 "update_sleeping_ifrit.c":[616,{"<global>":[11,1],"update_sleeping_ifrit#1":[605,0,0,0,0,0,1]}]
 },
 "src/dungeon/monster/kewne":{
@@ -807,7 +807,7 @@
 "spawn_killer_slot_c.c":[422,{"<global>":[23,2,0,2],"spawn_killer_slot_c#1":[399,0,0,0,0,0,1]}],
 "spawn_killer_slot_d.c":[401,{"<global>":[45,4,0,3],"spawn_killer_slot_d#1":[356,0,0,0,0,0,1]}],
 "update_directional_grid_movement.c":[616,{"<global>":[4,1]}],
-"update_item_use.c":[1378,{"<global>":[158,3,2],"update_item_use#1":[1220,0,2,0,0,0,2,1]}],
+"update_item_use.c":[1363,{"<global>":[143,3,2],"update_item_use#1":[1220,0,2,0,0,0,2,1]}],
 "update_killer_behavior.c":[1054,{"<global>":[4,1]}],
 "validate_direction_and_initialize_action.c":[458,{"<global>":[24,1]}]
 },
@@ -1026,7 +1026,7 @@
 "create_configured_overlay_actor_third.c":[408,{"<global>":[12,2]}],
 "entry_transform_rotated_vertices.c":[1143,{"<global>":[58,0,1],"draw_linked_gradient_quads#1":[1085,0,1,0,3,0,9]}],
 "spawn_zu_slot_f.c":[406,{"<global>":[12,2]}],
-"update_zu_movement.c":[12434,{"<global>":[417,22,1],"advance_zu_path#1":[350,0,0,0,0,0,1],"restore_zu_to_tile#1":[770,0,0,0,0,0,1],"update_zu_movement#1":[1333,0,0,0,0,0,1],"update_zu_spell_action#1":[939,0,0,0,0,0,0,1],"update_zu_windup_strike#1":[1228,0,1,0,0,0,1]}]
+"update_zu_movement.c":[12416,{"<global>":[417,22,1],"restore_zu_to_tile#1":[770,0,0,0,0,0,1],"update_zu_movement#1":[1333,0,0,0,0,0,1],"update_zu_spell_action#1":[939,0,0,0,0,0,0,1],"update_zu_windup_strike#1":[1228,0,1,0,0,0,1]}]
 },
 "src/dungeon/player":{
 "advance_actor_death_transition.c":[275,{"<global>":[4,1],"advance_actor_death_transition#1":[271,0,0,0,0,0,1]}],
@@ -1138,16 +1138,13 @@
 "dispatch_audio_command.c":[156,{"<global>":[7,1]}],
 "entry_set_cd_audio_mix_mode.c":[97,{"<global>":[15,2]}],
 "entry_test_sound_channel_availability.c":[172,{"<global>":[18,1,1],"stop_flagged_sound_voices#1":[154,0,1,0,1]}],
-"init_audio_staging_buffers.c":[130,{"<global>":[7,1]}],
 "init_shaded_line_effect_sequence.c":[138,{"init_shaded_line_effect_sequence#1":[138,0,0,0,0,0,1]}],
 "reset_audio_status.c":[216,{"<global>":[6,1]}],
 "select_marker_table.c":[82,{"<global>":[20,1,1]}],
-"service_audio_channels.c":[37,{"<global>":[7,1]}],
 "sound_begin_cd_playback_setup.c":[109,{"sound_begin_cd_playback_setup#1":[109,0,0,0,0,0,1]}],
 "sound_load_pending_bank_slot.c":[140,{"<global>":[16,2]}],
 "sound_scale_pitch_by_fractional_note.c":[799,{"_spu_pitch2note#1":[349,0,0,0,1]}],
-"sound_stream_load.c":[272,{"load_sound_set#1":[111,0,1]}],
-"start_scaled_effect_voices.c":[140,{"<global>":[7,1]}]
+"sound_stream_load.c":[272,{"load_sound_set#1":[111,0,1]}]
 },
 "src/engine/audio/sequence":{
 "activate_sequence_slot.c":[177,{"activate_sequence_slot#1":[177,0,0,0,1]}],
@@ -1155,13 +1152,11 @@
 "audio_apply_channel_control.c":[1422,{"audio_apply_channel_control#1":[1422,0,1,0,0,0,5]}],
 "audio_configure_explicit_voice.c":[442,{"<global>":[28,1,1],"audio_configure_explicit_voice#1":[414,0,1]}],
 "audio_dispatch_midi_event.c":[616,{"<global>":[6,1],"audio_dispatch_midi_event#1":[610,0,0,0,0,0,2]}],
-"audio_get_current_bank_tone_record.c":[65,{"<global>":[7,1]}],
 "audio_initialize_resident_sequence.c":[40,{"audio_initialize_resident_sequence#1":[40,0,0,0,0,0,1]}],
 "audio_read_compact_sequence_event.c":[429,{"audio_read_compact_sequence_event#1":[429,0,0,0,1]}],
 "audio_refresh_all_voice_volumes.c":[71,{"<global>":[7,1]}],
 "audio_refresh_sequence_voice_volumes.c":[90,{"<global>":[7,1]}],
 "audio_reset_all_voices.c":[245,{"<global>":[68,1,1]}],
-"audio_reset_and_release_sequence_banks.c":[97,{"<global>":[7,1]}],
 "audio_stop_matching_effect_voices.c":[200,{"audio_stop_matching_effect_voices#1":[200,0,0,0,1]}],
 "audio_update_voice_pitch.c":[342,{"<global>":[6,1]}],
 "audio_update_voice_vibrato.c":[327,{"audio_update_voice_vibrato#1":[327,0,0,0,0,0,1]}],
@@ -1180,7 +1175,6 @@
 "src/engine/audio/slots":{
 "copy_sound_slot_info.c":[98,{"<global>":[6,1]}],
 "reserve_sound_ram_block.c":[487,{"reserve_sound_ram_block#1":[487,0,0,0,3]}],
-"reset_sound_slots.c":[152,{"<global>":[7,1]}],
 "transfer_sound_slot_body_to_spu.c":[116,{"<global>":[6,1]}]
 },
 "src/engine/audio/spu":{
@@ -1203,7 +1197,6 @@
 },
 "src/engine/effect":{
 "create_cd_cue_effect.c":[353,{"create_cd_cue_effect#1":[353,0,0,0,0,0,3]}],
-"dispatch_after_controller_release.c":[89,{"<global>":[14,1]}],
 "fade_color_to_gray.c":[133,{"fade_color_to_gray#1":[133,0,0,0,0,0,0,3]}],
 "fade_effect_parts.c":[153,{"<global>":[4,1]}],
 "fade_manager_step_out.c":[142,{"<global>":[4,1]}],
@@ -1287,7 +1280,6 @@
 "src/engine/message":{
 "end_status_effect_message.c":[1633,{"end_status_effect_message#1":[1633,0,0,0,0,0,4,1]}],
 "process_message_control_bytes.c":[323,{"process_message_control_bytes#1":[323,0,0,0,0,0,1]}],
-"run_indexed_handler_and_set_next.c":[37,{"<global>":[12,1]}],
 "run_message_table_handler.c":[80,{"run_message_table_handler#1":[70,0,0,0,0,0,1]}],
 "scroll_message_rows.c":[271,{"scroll_message_rows#1":[271,0,0,0,1]}],
 "sync_message_window_data.c":[212,{"<global>":[18,2]}],
@@ -1338,7 +1330,7 @@
 "entry_itm_mon_koyaw_set.c":[166,{"<global>":[18,1],"refresh_monster_items_from_creature_records#1":[148,0,0,0,0,0,2]}],
 "flag_nodes_with_callback_for_removal.c":[58,{"<global>":[9,2]}],
 "has_enough_available_nodes.c":[122,{"<global>":[10,2]}],
-"init_double_buffered_gpu_environments.c":[211,{"<global>":[26,2],"init_double_buffered_gpu_environments#1":[185,0,0,0,0,0,2]}],
+"init_double_buffered_gpu_environments.c":[204,{"<global>":[19,1],"init_double_buffered_gpu_environments#1":[185,0,0,0,0,0,2]}],
 "inline_fn.c":[201,{"<global>":[24,2]}],
 "load_indexed_resource_package.c":[26,{"<global>":[9,1]}],
 "load_resource_and_mirror_palette.c":[69,{"<global>":[20,1,1]}],
@@ -1347,7 +1339,7 @@
 "propagate_task_flag_to_parent.c":[68,{"<global>":[4,1]}],
 "remove_marked_active_nodes.c":[90,{"<global>":[5,1]}],
 "reset_game_state_preserving_session_fields.c":[166,{"reset_game_state_preserving_session_fields#1":[166,0,0,0,0,0,4]}],
-"reset_node_pool.c":[190,{"<global>":[17,3]}],
+"reset_node_pool.c":[183,{"<global>":[10,2]}],
 "restore_actor_stats_from_snapshot.c":[43,{"restore_actor_stats_from_snapshot#1":[43,0,0,0,0,0,2]}],
 "runtime_load_packed_resource_chunks.c":[244,{"<global>":[13,2],"runtime_load_packed_resource_chunks#1":[231,0,0,0,0,0,1]}],
 "shared_slot_state.c":[1439,{"draw_cd_wait_sprite_trail#1":[1035,0,0,0,0,0,7]}],
@@ -1392,7 +1384,6 @@
 },
 "src/engine/texture":{
 "build_reverse_indexed_chain.c":[93,{"<global>":[18,0,1],"build_reverse_indexed_chain#1":[75,0,1]}],
-"lookup_masked_byte_table.c":[43,{"<global>":[6,1]}],
 "offset_sprite_part_chains.c":[274,{"<global>":[16,0,1],"offset_sprite_part_chains#1":[258,0,1,0,0,0,2]}],
 "register_and_upload_sprite_resource.c":[133,{"<global>":[23,1]}],
 "register_sprite_resource.c":[147,{"<global>":[23,1]}],
@@ -1511,7 +1502,7 @@
 "src/slus":{
 "b1b_b1c_table_owned.c":[16,{"<global>":[16,1]}],
 "code.c":[4087,{"<global>":[295,13,2],"_spu_FsetDelayR#1":[29,0,0,0,0,1],"_spu_FsetDelayW#1":[29,0,0,0,0,1],"advance_packed_record_by_type#1":[69,0,0,0,0,0,3],"advance_sprite_animation_and_textures#1":[23,0,0,0,0,0,1],"build_menu_backdrop_display_buffers#1":[47,0,0,0,0,0,1],"compare_selection_menu_entry_order#1":[68,0,0,0,0,0,2]}],
-"code2.c":[1043,{"<global>":[215,8,1],"item_clear_recorded_category_pair#1":[77,0,0,0,0,0,2],"set_current_and_previous_menu_selection#1":[42,0,0,0,0,0,2],"set_scene_phase_callback#1":[41,0,1,0,0,0,1]}],
+"code2.c":[1035,{"<global>":[207,7,1],"item_clear_recorded_category_pair#1":[77,0,0,0,0,0,2],"set_current_and_previous_menu_selection#1":[42,0,0,0,0,0,2],"set_scene_phase_callback#1":[41,0,1,0,0,0,1]}],
 "konami_runtime_directory.c":[235,{"find_or_load_runtime_resource_key#1":[74,0,0,0,0,0,1]}],
 "konami_runtime_w_80038AB8.c":[805,{"<global>":[552,0,0,0,0,0,3],"interpret_script_opcodes#1":[253,0,0,0,2]}],
 "sound_dma_lifecycle.c":[1299,{"_spu_Fw1ts#1":[40,0,0,0,0,2],"_spu_init#1":[430,0,0,0,0,1],"_spu_t#1":[404,0,0,0,0,0,2]}],
@@ -1744,7 +1735,7 @@
 "draw_random_tinted_quad_pair.c":[1031,{"draw_random_tinted_quad_pair#1":[1031,0,0,0,0,0,1,8]}],
 "draw_vram_glyph_text.c":[133,{"<global>":[13,0,1],"draw_vram_glyph_text#1":[120,0,1,0,0,0,2]}],
 "fukidasi_set.c":[228,{"<global>":[12,2],"fukidasi_set#1":[216,0,0,0,0,0,0,1]}],
-"initialize_catalog_glyph_cache.c":[120,{"<global>":[27,1]}],
+"initialize_catalog_glyph_cache.c":[100,{"<global>":[7,1]}],
 "initialize_menu_item_positions.c":[217,{"<global>":[14,1]}],
 "initialize_menu_primitive_entries.c":[193,{"<global>":[12,1]}],
 "initialize_menu_primitive_settings.c":[194,{"<global>":[35,5]}],
@@ -1819,7 +1810,7 @@
 "update_minigame_outbound_motion.c":[226,{"<global>":[50,0,2],"update_minigame_outbound_motion#1":[176,0,2]}],
 "update_motion_spawn_particles.c":[1059,{"<global>":[47,1],"update_motion_spawn_particles#1":[1012,0,0,0,0,0,3]}],
 "update_path_following_actor.c":[1640,{"<global>":[5,1]}],
-"update_snowball_minigame_actor.c":[2128,{"<global>":[4,1],"update_snowball_minigame_actor#1":[2124,0,0,0,0,0,0,1]}],
+"update_snowball_minigame_actor.c":[2124,{"update_snowball_minigame_actor#1":[2124,0,0,0,0,0,0,1]}],
 "update_tako_minigame.c":[931,{"<global>":[7,1],"update_tako_minigame#1":[924,0,0,0,0,0,0,1]}],
 "update_tako_target.c":[665,{"<global>":[7,1],"update_tako_target#1":[658,0,0,0,0,0,1]}]
 },
@@ -1843,7 +1834,7 @@
 },
 "src/town/minigame/state":{
 "advance_actor_state_nearby_activation.c":[265,{"<global>":[13,1]}],
-"advance_interaction_state_animating_cursor.c":[462,{"<global>":[30,1]}],
+"advance_interaction_state_animating_cursor.c":[449,{"<global>":[17,1]}],
 "process_slot_machine_state.c":[2401,{"<global>":[16,3]}]
 },
 "src/town/person":{
@@ -1885,7 +1876,7 @@
 "start_reaction_raise.c":[49,{"<global>":[6,1]}],
 "start_selfy_magic_fade.c":[74,{"start_selfi_magic_fade#1":[74,0,0,0,0,0,1]}],
 "transform_state_g00657.c":[173,{"update_transform_state_value#1":[64,0,0,0,0,0,1]}],
-"trget_psn_ang_set.c":[210,{"<global>":[51,0,2],"trget_psn_ang_set#1":[159,0,2]}],
+"trget_psn_ang_set.c":[197,{"<global>":[38,0,2],"trget_psn_ang_set#1":[159,0,2]}],
 "update_person_view_and_record.c":[420,{"update_person_view_and_record#1":[420,0,0,0,0,0,3,1]}],
 "variant_render_object_g00684.c":[557,{"create_and_invoke_render_object#1":[157,0,0,0,0,0,1],"invoke_object_handler#1":[30,0,1],"update_entity_relative_position#1":[159,0,0,0,0,0,1]}]
 },
@@ -2462,4 +2453,4 @@
 "paged_entry_brightness.c":[304,{"populate_paged_entries_with_brightness#1":[258,0,0,0,0,0,1]}],
 "shop_object_value_format.c":[277,{"<global>":[6,1]}]
 }
-},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":168,"file_local_macro_casts":36,"generic_index_views":109,"header_macro_casts":6908,"signedness_unions":10,"source_local_single_function_types":190,"unions_total":182},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/dungeon/monster/block.h::CB_80174D14_S_80C97514_7.unk_0C#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/records/Rec_D_80082D58.h::Rec_D_80082D58.unk_98#1","include/records/Rec_func_8008ACDC_arg0.h::Rec_func_8008ACDC_arg0.unk_8C#1","include/records/Rec_func_8009431C_arg0.h::Rec_func_8009431C_arg0.unk_00#1","include/records/Rec_func_8009EE9C_arg0.h::Rec_func_8009EE9C_arg0.unk_50#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1","include/town/shop/item_menu_cursor_transition_g00601.h::ItemMenuTransition.rows#1","src/dungeon/actor/create_six_trailing_effects.c::create_six_trailing_effects.pointers#1","src/dungeon/monster/cyclone/update_radial_motion_or_complete.c::update_radial_motion_or_complete.body_view#1","src/dungeon/monster/kid/advance_actor_replacement_sequence.c::S_80174B20_9.unk_0C#1","src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1#1"],"schema_version":3}
+},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":157,"file_local_macro_casts":36,"generic_index_views":109,"header_macro_casts":6908,"signedness_unions":10,"source_local_single_function_types":181,"unions_total":182},"bad_label_sites":["include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left#1","include/dungeon/menu/select.h::S_80026190_15.unk_14A0#1","include/dungeon/monster/block.h::CB_80174D14_S_80C97514_7.unk_0C#1","include/modules/dungeon_dungeon_setup.h::dungeon_setup_80284068_CursorPtr.dungeon_setup_80284068_CursorPtr#1","include/modules/town_ovl_3fe0d0_p00.h::ScenePointerStorage.ScenePointerStorage#1","include/records/Rec_D_80082D58.h::Rec_D_80082D58.unk_98#1","include/records/Rec_func_8008ACDC_arg0.h::Rec_func_8008ACDC_arg0.unk_8C#1","include/records/Rec_func_8009431C_arg0.h::Rec_func_8009431C_arg0.unk_00#1","include/records/Rec_func_8009EE9C_arg0.h::Rec_func_8009EE9C_arg0.unk_50#1","include/shared/entity.h::ActorRecord.shield#1","include/shared/entity.h::ActorRecord.unk_8C#1","include/shared/entity.h::ActorRecord.unk_A4#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.state_callback#1","include/town/menu/catalog.h::CatalogDisplay.parts#1","include/town/shop/item_menu_cursor_transition_g00601.h::ItemMenuTransition.rows#1","src/dungeon/actor/create_six_trailing_effects.c::create_six_trailing_effects.pointers#1","src/dungeon/monster/cyclone/update_radial_motion_or_complete.c::update_radial_motion_or_complete.body_view#1","src/dungeon/monster/kid/advance_actor_replacement_sequence.c::S_80174B20_9.unk_0C#1","src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1#1"],"schema_version":3}

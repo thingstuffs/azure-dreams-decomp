@@ -1,3 +1,4 @@
+#include "shared/vec3s.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/node/allocation.h"
 #include "common.h"
@@ -20,11 +21,6 @@
 #include "dungeon/monster/killer_frames.h"
 
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} ShortVec;
 
 typedef struct ActionState {
     u8 pad_00[0x8C];
@@ -106,7 +102,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
     void *target;
     u8 *item_slot;
     ActorSprite *effect_sprite;
-    ShortVec sound_pos;
+    Vec3s sound_pos;
     u8 phase;
     u32 kind_index;
 

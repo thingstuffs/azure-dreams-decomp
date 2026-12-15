@@ -63,30 +63,9 @@ extern s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
 
 /* Spawn an effect at an offset from its parent with randomized motion. */
 
-typedef struct S_80BC1880_0 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0xB];
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-} S_80BC1880_0;
 
    /* the 0x2 bytes before arg0 in func_80171080, addressed as arg0[-1] */
 
-typedef struct S_80BC1880_1 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
-    u8 pad_05[0x15];
-    s16 unk_1A;
-    s16 unk_1C;
-} S_80BC1880_1;
 
 
 

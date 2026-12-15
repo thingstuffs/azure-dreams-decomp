@@ -71,8 +71,6 @@ typedef struct S_80171D74_21 {
     u16 unk_04;
 } S_80171D74_21;
 
-typedef struct { u32 v; } __attribute__((packed)) UA32;
-typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
 
 
 static __inline__ Resource10DirectionOffset *script_direction_at(Resource10DirectionOffset *base, u16 angle) {

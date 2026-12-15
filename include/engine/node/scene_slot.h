@@ -11,4 +11,6 @@ typedef struct SceneNodeSlot {
     u8 payload[0x104];
 } SceneNodeSlot;
 
+extern SceneNodeSlot scene_node_pool[0x100];
+
 #endif

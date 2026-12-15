@@ -3,7 +3,7 @@
 #include "engine/audio/slots.h"
 #include "engine/audio/bank_table.h"
 
-extern int audio_slot_service_word[3]; /* forced hi/lo via size > 8 */
+#include "slus/data.h"
 
 /* Runs frame updates, processes active slots among the first eight, and resets the slot table. */
 void audio_reset_and_release_sequence_banks(void)

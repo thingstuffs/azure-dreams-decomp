@@ -1,3 +1,4 @@
+#include "shared/vec3s.h"
 #include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
@@ -17,11 +18,6 @@
 #include "dungeon/player/object.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} ShortVec;
 
 typedef struct S_func_80FDD1A0_1 {
     u8 pad_00[0x8C];
@@ -77,7 +73,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
     ActorRecord *target;
     u8 *item_slot;
     SpriteFrameState *effect_sprite;
-    ShortVec sound_pos;
+    Vec3s sound_pos;
     u8 phase;
     u32 kind_index;
 

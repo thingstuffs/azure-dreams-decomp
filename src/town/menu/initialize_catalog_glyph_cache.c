@@ -4,13 +4,7 @@
 #include "town/menu.h"
 #include "town/data.h"
 
-typedef struct Entry Entry;
-
-struct Entry {
-    Entry *next;
-    s16 value;
-    s16 state;
-};
+#include "town/menu/catalog_glyph_data.h"
 
 extern Entry catalog_cache_nodes[32];
 

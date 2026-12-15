@@ -10,17 +10,17 @@
 
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
-typedef struct Work {
+typedef struct TimedRectangleWork {
     RECT rect;
     SignedPair16 pos;
-} Work;
+} TimedRectangleWork;
 
 #include "dungeon/data.h"
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite)
 {
-    Work work;
+    TimedRectangleWork work;
     s16 next_frame;
     s16 state;
     s16 frame;

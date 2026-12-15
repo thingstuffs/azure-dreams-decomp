@@ -111,7 +111,6 @@ void bind_global_triplet_source(struct Vec3s *state)
     game_view_state_alias.slot[0].callback = copy_view_source_position;
 }
 
-extern unsigned char audio_force_center_pan[16];
 
 /* Enables audio_force_center_pan and returns one. */
 int audio_enable_mono_mix(void) {

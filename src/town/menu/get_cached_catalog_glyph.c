@@ -5,13 +5,7 @@
 #include "sdk/libapi.h"
 #include "town/menu.h"
 
-typedef struct Entry Entry;
-
-struct Entry {
-    Entry *next;
-    s16 value;
-    s16 state;
-};
+#include "town/menu/catalog_glyph_data.h"
 
 
 /* Returns cached glyph data, loading it on a miss and updating cache order. */

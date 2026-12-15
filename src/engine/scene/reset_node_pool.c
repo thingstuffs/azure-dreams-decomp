@@ -3,7 +3,6 @@
 #include "slus.h"
 #include "engine/node/scene_slot.h"
 
-extern SceneNodeSlot scene_node_pool[0x100];
 
 
 extern void * free_node_list_head;

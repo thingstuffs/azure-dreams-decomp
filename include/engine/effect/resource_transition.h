@@ -9,4 +9,6 @@ typedef struct ResourceTransitionBody {
     u8 image_ready;
     u8 data_ready;
 } ResourceTransitionBody;
+extern void *(*effect_state_callbacks[])(void *);
+
 #endif

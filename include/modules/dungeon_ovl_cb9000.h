@@ -410,4 +410,6 @@ void spin_and_fade_gray_sprite_slot_f(TimedPrimitiveFade *effect, s32 unused, Sp
 void func_8016EBE8(u8 *task, void *context, u8 *input);
 void finish_block_floor_trap_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
+extern u8 texture_masked_byte_values[];
+
 #endif

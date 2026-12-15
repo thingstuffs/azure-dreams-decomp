@@ -326,7 +326,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         break;
 
     case 17:
-        if (*(s16 *)tint_effect_update_count == 0) {
+        if ((s16)tint_effect_update_count[0] == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_HEADER(self)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

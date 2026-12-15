@@ -15,8 +15,6 @@
 #define NULL 0
 #endif
 
-typedef struct { u32 v; } __attribute__((packed)) UA32;
-typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
 
 extern Table32 beldo_direction_steps;
 

@@ -26,6 +26,7 @@ typedef struct {
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
  * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per strip; the node
  * allocator clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
+/* ABI view of the wave particle body used by this overlay's update callbacks. */
 typedef struct ParticleState {
     s16 phase;
     s16 unk_02; /* fade duration or timed-wave frame, according to installed callback */

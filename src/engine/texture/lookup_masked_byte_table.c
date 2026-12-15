@@ -3,7 +3,6 @@
 
 #include "modules/dungeon_ovl_cb9000.h"
 
-extern u8 texture_masked_byte_values[];
 
 /* Select one of the eight bytes using the actor's low property bits. */
 s32 lookup_masked_byte_table(ActorRecord *actor) {

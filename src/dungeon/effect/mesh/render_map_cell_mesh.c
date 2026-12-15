@@ -96,14 +96,14 @@ typedef struct {
     u16 blend;                  /* 0x178 */
     u16 pad_17A;
     u8 *packet_end;             /* 0x17C */
-} RenderScratch;
+} MapCellMeshScratch;
 
 
 /* Render visible dungeon cells as lit, textured polygons in the ordering table. */
 void render_map_cell_mesh(void) {
     s16 surface_height;
-    RenderScratch *scratch;
-    RenderScratch *view_scratch;
+    MapCellMeshScratch *scratch;
+    MapCellMeshScratch *view_scratch;
     SVECTOR view_corners[6];
     s32 *ot_entry;
     s32 neighbor_index;
@@ -168,7 +168,7 @@ void render_map_cell_mesh(void) {
 
     scene = &g_game_work;
     render_flags = GAME_STATE->log.head.flags;
-    view_scratch = (RenderScratch *)0x1F800000;
+    view_scratch = (MapCellMeshScratch *)0x1F800000;
     view = &scene->view;
     map = &scene->map;
     cells = (DungeonGenerationCell *)map->cells;

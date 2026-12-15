@@ -1,7 +1,7 @@
 #include "common.h"
 #include "engine/audio.h"
 
-extern int audio_pending_channel_flags_alias[3]; /* size > 8 to force %hi/%lo addressing (see gp-vs-hilo notes) */
+#include "slus/data.h"
 
 /* Reactivates a pending locked channel and updates audio tasks. */
 void service_audio_channels(void)

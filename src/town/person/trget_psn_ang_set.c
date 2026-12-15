@@ -20,18 +20,13 @@ typedef struct S_800C4D80_2 {
 } S_800C4D80_2;   /* child in trget_psn_ang_set */
 
 
-typedef struct {
-    s32 unused;
-    void *object;
-} TownEntry;
-
 
 
 
 /* trget_psn_ang_set: set the matching person's angle from the table and refresh its child state. */
 void trget_psn_ang_set(s8 object_slot, s8 angle_index)
 {
-    TownEntry *table;
+    ObjectIndexSlot *table;
     s32 object_index;
     void *object_kind;
     u16 angle;

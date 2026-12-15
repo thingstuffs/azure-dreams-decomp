@@ -16,6 +16,7 @@ struct LinkedParticleEffectBody;
 
 struct S_807AFC9C_4;
 struct S_807B09A0_0;
+/* ABI view of this overlay's packed unit direction table. */
 typedef struct DirectionOffsets {
     u16 x0;
     u16 y0;
@@ -65,6 +66,7 @@ void reset_active_object_action(void);
 void emit_scattered_animated_particles(struct S_807B09A0_0 *emitter);
 s32 render_particle_effect_object(struct S_807B09A0_0 *object, s32 caller_a1, SpriteFrameState *caller_a2);
 void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state);
+/* ABI view of the local projection word passed to the GTE helper. */
 typedef struct {
     s32 projection_flag;
 } ParticleProjectionWork;

@@ -13,9 +13,5 @@ typedef struct ObjectPayloadView {
 } ObjectPayloadView;
 
 /* Catalog object data pointer at +0x08; extent 0x0C. */
-typedef struct CatalogObjectPayloadView {
-    unsigned char pad_00[0x8];
-    void * aux;
-} CatalogObjectPayloadView;
 
 #endif

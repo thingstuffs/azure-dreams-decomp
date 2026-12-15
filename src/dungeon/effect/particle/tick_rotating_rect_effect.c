@@ -1,3 +1,4 @@
+#include "shared/vector.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
@@ -10,11 +11,6 @@ typedef struct {
     u16 h;
 } __attribute__((packed)) Rect;
 
-typedef struct {
-    s16 x;
-    s16 y;
-} Point;
-
 extern Rect rotating_rect_effect_clip_rect;
 extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
@@ -22,7 +18,7 @@ extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *phase_state)
 {
     Rect rect;
-    Point center;
+    SignedPair16 center;
     u16 timer;
 
     rect = rotating_rect_effect_clip_rect;

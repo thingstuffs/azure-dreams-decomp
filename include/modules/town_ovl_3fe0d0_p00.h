@@ -13,6 +13,7 @@ typedef struct {
     SceneCallType2 callback;
     s32 unused;
 } CallbackEntry;
+/* ABI view of the record arm of the scene context pointer slot. */
 typedef struct {
     void *_0;
     s32 _4;

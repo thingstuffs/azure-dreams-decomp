@@ -21,7 +21,7 @@ typedef struct {
     /* 0x174 */ u16 second;
     /* 0x176 */ u8 mask;
     /* 0x177 */ u8 cnt;
-} Scratch;
+} FilteredGlyphScratch;
 
 
 /* Builds a filtered 4-bit glyph bitmap for the requested character. */
@@ -30,7 +30,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination) {
     s16 row;
     s16 col;
     s16 neighbor_bit;
-    Scratch *scratch;
+    FilteredGlyphScratch *scratch;
     s32 glyph_code;
     s32 glyph_addr;
     u8 pixel_pair_0;
@@ -43,7 +43,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination) {
     u8 pixel_pair_7;
     u16 gap_offset;
 
-    scratch = (Scratch *)0x1F800000;
+    scratch = (FilteredGlyphScratch *)0x1F800000;
     glyph_code = char_code & 0xFFFF;
     glyph_addr = Krom2RawAdd(glyph_code);
     scratch->src = (u16 *)glyph_addr;

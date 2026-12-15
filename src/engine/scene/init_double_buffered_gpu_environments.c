@@ -5,7 +5,7 @@
 /* The second context is imported at its eight-byte clip rectangle. */
 typedef struct { s16 x, y, w, h; } EnvironmentRect;
 extern EnvironmentRect lower_draw_context;
-extern s32 lower_background_flag[3]; /* Separate import at the second draw environment's isbg word. */
+#include "slus/data.h"
 
 /* Initialise double-buffered draw/display environments for a 320x224 screen with background clearing. */
 void init_double_buffered_gpu_environments(void)

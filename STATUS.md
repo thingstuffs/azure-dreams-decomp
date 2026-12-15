@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-15T15:08:45Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-15T23:08:17Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -13,7 +13,7 @@ Generated 2026-12-15T15:08:45Z. Baseline: first-pass text frozen 2026-09-07.
 | **Byte-identical to retail** | 21,098 of 21,692 rows (97.3%), 8,018,560 bytes; 594 unverified |
 | **Code that is C** | 100.0% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,781,272 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,916 at the first pass) |
-| **Readability** | L3 87.8%, L4 12.5%, L5 12.0% of bytes (levels below) |
+| **Readability** | L3 87.8%, L4 12.5%, L5 11.9% of bytes (levels below) |
 
 
 ## Not yet C
@@ -74,7 +74,7 @@ Baseline NOT exact: 0 rows
 | L2 | 8,018,560 | 96.8% |
 | L3 | 7,273,228 | 87.8% |
 | L4 | 1,035,264 | 12.5% |
-| L5 | 992,784 | 12.0% |
+| L5 | 987,364 | 11.9% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
@@ -90,6 +90,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 |---|---:|---:|---:|
 | goto | 122 | 366,760 | 4.4% |
 | inline asm outside macros | 6 | 7,608 | 0.1% |
+| any fidelity site | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed | 1,595 | 2,673,912 | 32.3% |
 | do{}while(0) scheduling barrier | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
@@ -108,7 +109,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | computed-goto jump table | 316 | 436,488 | 5.3% | 0 | 0 | 0.0% |
 | inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 6 | 7,608 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
-| any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2654 | 1,280,740 | 15.5% | 0 | 0 | 0.0% |
+| any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2654 | 1,280,740 | 15.5% | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2654 | 1,280,740 | 15.5% | 1595 | 2,673,912 | 32.3% |
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 668 | 489,140 | 5.9% | 0 | 0 | 0.0% |
 | maspsx marker pins (scaffolding) | 394 | 347,664 | 4.2% | 0 | 0 | 0.0% |
