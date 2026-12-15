@@ -712,7 +712,11 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             void *actor_position;
             /* BYTES: Non-struct stores preserve store scheduling around primary_actor_record load. */
             *(u16 *)&sprite->tpage_abr = (u16)bits;
-            *(s16 *)&sprite->depth_bias = 8;
+            {
+                s16 *depth_bias = &sprite->depth_bias;
+
+                *depth_bias = 8;
+            }
             actor_position = primary_actor_record;
             sprite->flags = (u16)(sprite->flags | 0xC);
             position = particle->position;

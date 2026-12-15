@@ -178,7 +178,11 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
         target = &view_reference_entity;
         motion->x.v = target->x.v;
-        (*(s32 *)((u8 *)motion + 4)) = target->y.v;
+        {
+            s32 *y = &motion->y.v;
+
+            *y = target->y.v;
+        }
         motion->z.v =
             target->z.v + town_target_height_offset - 0x80000;
         if ((world->pressed_buttons) & 0x40) {

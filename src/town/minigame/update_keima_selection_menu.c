@@ -125,10 +125,13 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         if ((input->pressed_buttons) & 0x40) {
             s32 *money = &town_money;
 
+            s16 *quantity_field = &entity->quantity;
+            s16 *selection_field = &entity->selection;
+
             SD_Call(AUDIO_MENU_CONFIRM);
-            (*(s16 *)((u8 *)entity + 8)) = 1;
+            *quantity_field = 1;
             *money -= 100;
-            keima_selection_mask = option_ids.value[(*(s16 *)((u8 *)entity + 6))];
+            keima_selection_mask = option_ids.value[*selection_field];
             set_resident_bit(0x592);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             entity->timer = -1;

@@ -1614,7 +1614,11 @@ snap_target_tile:
             }
             x_or_mask |= 0xFFFF;
             dungeon_floor_flags &= x_or_mask;
-            *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+            {
+                u16 *node_flags = &NODE_HEADER(effect)->flags;
+
+                *node_flags |= NODE_REMOVE;
+            }
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         mark_all_actors_with_high_flag();

@@ -642,8 +642,10 @@ void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 or
 /* Sets the object state for the selected mode and flags. */
 void set_window_sprite_for_mode(void *owner, SpriteFrameState *object, s32 mode, s32 flags) {
     if (mode == 2) {
+        s32 *resource = &object->animation_resource;
+
         ((TownObjectRecord *)owner)->shared_animation = 1;
-        (*(s32 *)((u8 *)object + (0x28))) = loaded_town_resource_attributes[0];
+        *resource = loaded_town_resource_attributes[0];
         select_sprite_entry(object, shared_animation_sprite_table_index, 0);
         return;
     }

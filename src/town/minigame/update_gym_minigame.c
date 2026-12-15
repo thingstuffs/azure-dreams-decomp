@@ -137,7 +137,11 @@ void update_gym_minigame(GymState *state_obj) {
                 flag_one = 1;
                 gym_lane = flag_one;
                 motion->y.v = 0x03800000;
-                (*(s32 *)((u8 *)motion + 0x10)) = 0;
+                {
+                    s32 *velocity_y = &motion->velocity_y.v;
+
+                    *velocity_y = 0;
+                }
                 gym_lane_delay = 0;
                 view_reference_entity.x.v = gym_view_reference_x << 16;
 

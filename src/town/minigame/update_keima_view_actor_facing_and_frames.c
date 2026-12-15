@@ -48,7 +48,11 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         /* fallthrough */
     case 2:
         if (state_base->state == 2) {
-            (*(void * *)((u8 *)entity_data + 0x2C)) = minigame_motion_frames;
+            {
+                void **frame_slot = &entity_data->frameTable;
+
+                *frame_slot = minigame_motion_frames;
+            }
             select_sprite_entry(entity_data,
                 minigame_motion_frames[((*(s16 *)(D_80083220 + 8) +
                     caller_obj->facing + 0x100) >> 9) & 7],
@@ -61,7 +65,11 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF >= magnitude) {
-            (*(void * *)((u8 *)entity_data + 0x2C)) = town_minigame_directional_frames;
+            {
+                void **frame_slot = &entity_data->frameTable;
+
+                *frame_slot = town_minigame_directional_frames;
+            }
             select_sprite_entry(entity_data,
                 town_minigame_directional_frames[((view_facing_angle_alias + caller_obj->facing + 0x100) >> 9) & 7],
                 0);
@@ -74,7 +82,11 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = abs(magnitude);
         if (0xFFFF < magnitude) {
             direction_table = minigame_motion_frames;
-            (*(void * *)((u8 *)entity_data + 0x2C)) = direction_table;
+            {
+                void **frame_slot = &entity_data->frameTable;
+
+                *frame_slot = direction_table;
+            }
             select_sprite_entry(entity_data,
                 direction_table[((view_facing_angle_alias + caller_obj->facing + 0x100) >> 9) & 7],
                 0);

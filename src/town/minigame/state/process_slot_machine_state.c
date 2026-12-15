@@ -86,9 +86,15 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         stop_scene_player_and_defer_action_setup();
         money[0] -= 100;
     }
-        (*(u16 *)((u8 *)state + (0x64))) = 1;
-        (*(u16 *)((u8 *)state + (0x5E))) = 5;
-        (*(s16 *)((u8 *)state + (0x5C))) = 2;
+        {
+            u16 *count = &state->count;
+            s16 *timer = &state->timer;
+            s16 *mode = &state->mode;
+
+            *count = 1;
+            *timer = 5;
+            *mode = 2;
+        }
         return;
 
     case 2:
@@ -423,7 +429,11 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                 } else if (digits[0] != 0) {
                     digits[0]--;
                     payout_state->denomination = 0;
-                    sprite->clut = (u16)((*(u16 *)((u8 *)sprite + (0x12))) + 5);
+                    {
+                        u16 *clut = &sprite->clut;
+
+                        *clut = (u16)(*clut + 5);
+                    }
                 }
                 {
                     SpriteFrameState *glyph = sprite;
