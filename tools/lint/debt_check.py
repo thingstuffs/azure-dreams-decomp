@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
@@ -537,6 +537,190 @@ def include_macro_events(root, source, text, cache):
     return events
 
 
+# A cast spelled through a pointer typedef name, `(Handler)x` or `(BytePtr)x`, is a pointer cast (owner 15 Dec 2026,
+# measure v8 rule R11; amendment 12-15h: object pointers too): score.cast_sites sees only parentheses holding a `*`,
+# so the typedef spelling would hide a counted cast.  Names: the pointer typedefs of the census root's headers
+# (include/ and src/) and of the file itself, with every declarator of a typedef, `(* const N)`, declarators after a
+# struct / union / enum body, and typedefs of such a typedef (chains followed); line and block comments declare
+# nothing.  The measure (finish_line R11) reads them with the same code.
+TYPEDEF_WORD = re.compile(r'\btypedef\b')
+FN_DECLARATOR = re.compile(r'\s*(.*?)\(\s*\*\s*(?:(?:const|volatile)\s+)*(\w+)\s*\)\s*\((.*)\)\s*$', re.S)
+ARRAY_POINTER_DECLARATOR = re.compile(r'\s*(.*?)\(\s*\*\s*(?:(?:const|volatile)\s+)*(\w+)\s*\)\s*(\[[^()]*\])\s*$', re.S)
+OBJECT_POINTER_DECLARATOR = re.compile(r'\s*([^*()\[\]]*?)\s*((?:\*\s*(?:(?:const|volatile)\s+)*)+)(\w+)\s*$', re.S)
+PLAIN_DECLARATOR = re.compile(r'\s*((?:[A-Za-z_]\w*\s+)*)([A-Za-z_]\w*)\s*$')
+CAST_TYPE_WORDS = {'void', 'char', 'short', 'int', 'long', 'signed', 'unsigned', 'float', 'double', 'const', 'volatile',
+                   'u8', 's8', 'u16', 's16', 'u32', 's32', 'u64', 's64', 'uptr', 'u_char', 'u_short', 'u_int', 'u_long',
+                   '*'}
+
+
+def top_commas(text):
+    """text split at its top-level commas (outside parentheses and brackets)."""
+    parts, depth, start = [], 0, 0
+    for k, ch in enumerate(text):
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        elif ch == ',' and depth == 0:
+            parts.append(text[start:k])
+            start = k + 1
+    return parts + [text[start:]]
+
+
+def typedef_statements(text):
+    """[(head, declarators)] of the typedefs of text (comments removed): head is the `struct|union|enum [Tag]` of a
+    typedef with a body (declarators: the text after the body), else None (declarators: base type and declarators)."""
+    out, pos = [], 0
+    while True:
+        m = TYPEDEF_WORD.search(text, pos)
+        if not m:
+            return out
+        k = m.end()
+        while k < len(text) and text[k] not in ';{':
+            k += 1
+        if k >= len(text):
+            return out
+        if text[k] == ';':
+            out.append((None, text[m.end():k]))
+            pos = k + 1
+            continue
+        depth, q = 0, k
+        while q < len(text):
+            if text[q] == '{':
+                depth += 1
+            elif text[q] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            q += 1
+        e = text.find(';', q)
+        if e < 0:
+            return out
+        out.append((' '.join(text[m.end():k].split()) or 'struct', text[q + 1:e]))
+        pos = e + 1
+
+
+def pointer_typedef_decls(text):
+    """The typedefs of text that name a pointer type (measure v8 R11, rulings 12-15d/h): [('fn', name, 'R (*)(P)')]
+    for a declarator `(*N)(P)` / `(* const N)(P)`, [('ptr', name, 'T *')] for `*N` / `* const N` / `(*N)[k]` (an object
+    pointer, also after a struct / union / enum body), and [('alias', name, base)] for a plain declarator whose base
+    is one type name (`typedef Handler Handler2;`: a typedef of another typedef).  Every declarator of a typedef is
+    read; block and line comments are ignored."""
+    if 'typedef' not in text:
+        return []
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    text = re.sub(r'//[^\n]*', ' ', text)
+    out = []
+    for head, body in typedef_statements(text):
+        decls = top_commas(body)
+        base = None
+        if head is not None:
+            plain = [PLAIN_DECLARATOR.match(d) for d in decls]
+            plain = [p.group(2) for p in plain if p and not p.group(1).strip()]
+            base = head if len(head.split()) > 1 else (plain[0] if plain else 'anonymous ' + head)
+        for k, d in enumerate(decls):
+            first = head is None and k == 0
+            f = FN_DECLARATOR.match(d)
+            a = ARRAY_POINTER_DECLARATOR.match(d)
+            o = OBJECT_POINTER_DECLARATOR.match(d)
+            p = PLAIN_DECLARATOR.match(d)
+            if f and (first or (base and not f.group(1).strip())):
+                base = ' '.join(f.group(1).split()) if first else base
+                out.append(('fn', f.group(2), '%s (*)(%s)' % (base, ' '.join(f.group(3).split()))))
+            elif a and (first or (base and not a.group(1).strip())):
+                base = ' '.join(a.group(1).split()) if first else base
+                out.append(('ptr', a.group(2), '%s (*)%s' % (base, ''.join(a.group(3).split()))))
+            elif o and (first or (base and not o.group(1).strip())):
+                base = ' '.join(o.group(1).split()) if first else base
+                if base:
+                    out.append(('ptr', o.group(3), '%s %s' % (base, '*' * o.group(2).count('*'))))
+            elif p:
+                words = [w for w in p.group(1).split() if w not in ('const', 'volatile')]
+                base = ' '.join(words) if first else base
+                if base and re.fullmatch(r'[A-Za-z_]\w*', base) and p.group(2) != base and (first or not words):
+                    out.append(('alias', p.group(2), base))
+    return out
+
+
+def resolve_pointer_typedefs(decls, known=None):
+    """{name: set of spellings} of the pointer typedefs in `decls` (pointer_typedef_decls), alias chains followed to
+    a fixpoint through `decls` and `known` ({name: spellings} declared elsewhere, e.g. the headers)."""
+    known = known or {}
+    out = defaultdict(set)
+    for kind, name, x in decls:
+        if kind in ('fn', 'ptr'):
+            out[name].add(x)
+    aliases = [(name, x) for kind, name, x in decls if kind == 'alias']
+    changed = True
+    while changed:
+        changed = False
+        for name, base in aliases:
+            got = out.get(base, set()) | set(known.get(base, ()))
+            if got - out[name]:
+                out[name] |= got
+                changed = True
+    return {n: v for n, v in out.items() if v}
+
+
+
+_HEADER_FN_TYPEDEFS = {}
+
+
+def fn_pointer_typedef_names(text, known=frozenset()):
+    """Names of the pointer typedefs declared in text (pointer_typedef_decls), its aliases of a name in `known`
+    included."""
+    return set(resolve_pointer_typedefs(pointer_typedef_decls(text), {n: {n} for n in known}))
+
+
+def header_fn_typedefs(root=None):
+    """Pointer typedef names of the headers of root (include/**/*.h, src/**/*.h; default: the tree holding this
+    tool), resolved together; read once per root."""
+    root = Path(root) if root is not None else TOOLS.parent
+    key = str(root)
+    if key not in _HEADER_FN_TYPEDEFS:
+        decls = []
+        for base in ('include', 'src'):
+            for path in sorted((root / base).rglob('*.h')):
+                decls += pointer_typedef_decls(path.read_text(errors='replace'))
+        _HEADER_FN_TYPEDEFS[key] = frozenset(resolve_pointer_typedefs(decls))
+    return _HEADER_FN_TYPEDEFS[key]
+
+
+def fn_typedef_cast_sites(tokens, pairs, names, casts=()):
+    """(open, close) of the casts `(N)operand` (N a function-pointer typedef name, optionally const / volatile): the
+    casts score.cast_sites leaves out.  Same operand and sizeof filters; a parenthesised name after a word or `]` is
+    a call or a declarator, not a cast, and after `)` it is one only when that `)` closes a cast: one of `casts`
+    (score's [(open, close)]), a typedef cast found here, or parentheses holding only type words."""
+    out = []
+    if not names:
+        return out
+    opens = {a for a, _ in casts}
+    close_of = {e: o for o, e in pairs.items()}
+    for i, token in enumerate(tokens):
+        if token.value != '(' or i not in pairs:
+            continue
+        end = pairs[i]
+        inner = [t.value for t in tokens[i + 1:end] if t.value not in ('const', 'volatile')]
+        if len(inner) != 1 or inner[0] not in names or end + 1 >= len(tokens):
+            continue
+        after = tokens[end + 1]
+        if after.kind not in {'id', 'number', 'literal'} and after.value not in {'(', '*', '&', '+', '-', '~', '!'}:
+            continue
+        if i and tokens[i - 1].value in {'sizeof', '_Alignof', '__alignof__', 'typeof', '__typeof__'}:
+            continue
+        if i and ((tokens[i - 1].kind == 'id' and tokens[i - 1].value not in ('return', 'case', 'else'))
+                  or tokens[i - 1].value == ']'):
+            continue
+        if i and tokens[i - 1].value == ')':
+            o = close_of.get(i - 1)
+            group = [t.value for t in tokens[o + 1:i - 1]] if o is not None else []
+            if not (o in opens or (group and all(v in CAST_TYPE_WORDS or v in names for v in group))):
+                continue
+        opens.add(i)
+        out.append((i, end))
+    return out
+
+
 def lexical_casts(text):
     tokens = c.lex(text)
     pairs, _ = c.pairs_of(tokens)
@@ -906,7 +1090,7 @@ def integer_pointer_cast_sites(tokens, pairs, definitions):
     return sites
 
 
-def analyze(path, text, macro_casts=False, header_events=()):
+def analyze(path, text, macro_casts=False, header_events=(), fn_typedefs=None):
     tokens = c.lex(text)
     pairs, warnings = c.pairs_of(tokens)
     definitions = list(c.definitions(tokens, pairs))
@@ -989,7 +1173,9 @@ def analyze(path, text, macro_casts=False, header_events=()):
         if i not in excluded:
             counts[owners[i]]['local_externs'] += 1
             extern_split[extern_split_kind(tokens, pairs, i)] += 1
-    for a, b in c.cast_sites(tokens, pairs):
+    head = header_fn_typedefs() if fn_typedefs is None else fn_typedefs
+    lexical = c.cast_sites(tokens, pairs)
+    for a, b in lexical + fn_typedef_cast_sites(tokens, pairs, head | fn_pointer_typedef_names(text, head), lexical):
         if not any(i in excluded for i in range(a, b + 1)):
             counts[owners[a]]['pointer_casts'] += 1
     integer_casts = []
@@ -1083,6 +1269,7 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
     fixed_width_copies = []
     header_cache = {}
     tool_hash, headers_hash = report_cache_keys(root) if cache_dir is not None else ('', '')
+    fn_typedefs = header_fn_typedefs(root)       # the census root's own headers (headers_hash covers them)
     for rel in selected:
         path = root / rel
         # Refuse silently skipped inputs and keep reads bounded in size.
@@ -1091,13 +1278,13 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
         text = path.read_text()
         if cache_dir is None:
             header_events = include_macro_events(root, path, text, header_cache) if macro_casts else ()
-            source = analyze(rel, text, macro_casts, header_events)
+            source = analyze(rel, text, macro_casts, header_events, fn_typedefs)
         else:
             key = hashlib.sha256((tool_hash + headers_hash + str(macro_casts)).encode()
                                  + text.encode()).hexdigest()
             def analyze_source():
                 events = include_macro_events(root, path, text, header_cache) if macro_casts else ()
-                return analyze(rel, text, macro_casts, events)
+                return analyze(rel, text, macro_casts, events, fn_typedefs)
             source = cache_value(cache_dir / 'sources', rel, key, analyze_source)
         scopes = source['scopes']
         functions[rel] = scopes

@@ -571,5 +571,73 @@ class FixedWidthCopies(unittest.TestCase):
             self.assertEqual(rows, ['file\tfixed_width_copies\tlines', 'include/c.h\t1\t1', 'src/a.c\t2\t3,5'])
 
 
+
+class FunctionPointerTypedefCasts(unittest.TestCase):
+    """A cast spelled through a pointer typedef name counts like the spelled-out cast (owner 15 Dec 2026; object
+    pointers too, amendment 12-15h)."""
+    TEXT = ('typedef void (*LocalFn)(int);\n'
+            'void f(Obj *o) { o->a = (LocalFn)o->raw; o->b = (void (*)(int))o->raw; o->c = (const LocalFn)g;\n'
+            '  n = sizeof(LocalFn); call(LocalFn); }\n'
+            'void k(Obj *o) {\n    /* BYTES: kept for the schedule */\n    o->a = (LocalFn)o->raw;\n}\n')
+
+    def test_typedef_casts_count(self):
+        scopes = D.analyze('src/test/example.c', self.TEXT)['scopes']
+        self.assertEqual(scopes['f#1']['counts']['pointer_casts'], 3)
+        self.assertEqual(scopes['k#1']['counts'].get('pointer_casts', 0), 0)    # inside a BYTES: span
+
+    def test_names(self):
+        self.assertEqual(D.fn_pointer_typedef_names(self.TEXT), {'LocalFn'})
+        self.assertEqual(D.fn_pointer_typedef_names('/* typedef void (*Gone)(void); */ int x;'), set())
+        self.assertEqual(D.fn_pointer_typedef_names('// typedef void (*Ghost)(int);\nint x;'), set())
+
+    def test_typedef_forms(self):
+        # amendment 12-15h: (* const N), every declarator, typedef-of-typedef chains (also of a header name)
+        text = ('typedef void (* const CHandler)(int);\ntypedef void (*FnA)(int), (*FnB)(void);\n'
+                'typedef FnA FnA2;\ntypedef const FnA2 FnA3, FnA4;\ntypedef HeadFn HeadAlias;\ntypedef int Plain;\n'
+                'typedef Plain Plain2;\n')
+        self.assertEqual(D.fn_pointer_typedef_names(text, frozenset({'HeadFn'})),
+                         {'CHandler', 'FnA', 'FnB', 'FnA2', 'FnA3', 'FnA4', 'HeadAlias'})
+
+    def test_typedef_cast_after_another_cast(self):
+        text = ('typedef void (*Handler)(int);\n'
+                'void f(Obj *o) { o->raw = (void *)(Handler)o->cb; o->n = (u32)(Handler)g; x = (y)(Handler); }\n')
+        self.assertEqual(D.analyze('src/a.c', text)['scopes']['f#1']['counts']['pointer_casts'], 3)
+        spelled = 'void f(Obj *o) { o->raw = (void *)(void (*)(int))o->cb; }\n'
+        respelled = 'typedef void (*Handler)(int);\nvoid f(Obj *o) { o->raw = (void *)(Handler)o->cb; }\n'
+        self.assertEqual(D.analyze('src/a.c', spelled)['scopes']['f#1']['counts']['pointer_casts'],
+                         D.analyze('src/a.c', respelled)['scopes']['f#1']['counts']['pointer_casts'])
+
+    def test_cast_only_typedef_in_c_file(self):
+        text = 'typedef void (*OnlyCast)(void);\nvoid f(void *p) { call_it((OnlyCast)p); }\n'
+        self.assertEqual(D.analyze('src/a.c', text)['scopes']['f#1']['counts']['pointer_casts'], 1)
+
+    def test_object_pointer_typedefs(self):
+        # ruling 12-15h: any pointer typedef counts as the pointer cast it spells (`(BytePtr)x` with typedef u8 *BytePtr)
+        text = ('typedef u8 *BytePtr;\ntypedef struct Node { int a; } Node, *NodePtr;\ntypedef struct { int b; } *OnlyPtr;\n'
+                'typedef BytePtr BytePtr2;\ntypedef int (*RowPtr)[4];\ntypedef u8 Byte, *Bytes, **BytesPtr;\n'
+                'typedef u8 *ByteArray[4];\ntypedef Node Node2;\n'
+                'void f(Obj *o) { p = (BytePtr)o->raw; q = (NodePtr)o->raw; r = (OnlyPtr)o->raw; s = (BytePtr2)o->raw;\n'
+                '  t = (RowPtr)o->raw; u = (Bytes)o->raw; v = (BytesPtr)o->raw; w = (Byte)o->n; x = (Node2 *)o->raw; }\n')
+        self.assertEqual(D.fn_pointer_typedef_names(text),
+                         {'BytePtr', 'NodePtr', 'OnlyPtr', 'BytePtr2', 'RowPtr', 'Bytes', 'BytesPtr'})
+        # seven typedef-spelled casts and the `*`-spelled (Node2 *) one; (Byte) is no pointer cast
+        self.assertEqual(D.analyze('src/a.c', text)['scopes']['f#1']['counts']['pointer_casts'], 8)
+        spelled = 'void f(Obj *o) { p = (u8 *)o->raw; }\n'
+        respelled = 'typedef u8 *BytePtr;\nvoid f(Obj *o) { p = (BytePtr)o->raw; }\n'
+        self.assertEqual(D.analyze('src/a.c', spelled)['scopes']['f#1']['counts']['pointer_casts'],
+                         D.analyze('src/a.c', respelled)['scopes']['f#1']['counts']['pointer_casts'])
+
+    def test_header_typedefs_follow_root(self):
+        # the census reads header typedefs from its own root, not from the tree that holds the tool
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'include').mkdir()
+            (root / 'src').mkdir()
+            (root / 'include/new.h').write_text('typedef void (*BrandNewHandler)(int);\ntypedef BrandNewHandler Alias;\n')
+            (root / 'src/a.c').write_text('void f(Obj *o) { o->cb = (BrandNewHandler)o->raw; o->d = (Alias)o->raw; }\n')
+            summary = D.census(root, None, False, None)
+            self.assertEqual(summary['by_class'].get('pointer_casts', 0), 2)
+
+
 if __name__ == '__main__':
     unittest.main()
