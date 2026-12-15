@@ -19,8 +19,10 @@
 #include "shared/dungeon_floor.h"
 
 
+struct DroppedObjectMotionBody;
 /* Apply an entity event or mark eligible slots, then finish the event. */
-s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type, void *event_arg) {
+s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type,
+    struct DroppedObjectMotionBody *event_arg) {
     void *message_arg;
     DungeonItemEntry *slot;
     DungeonGlobalStatus *event_state;

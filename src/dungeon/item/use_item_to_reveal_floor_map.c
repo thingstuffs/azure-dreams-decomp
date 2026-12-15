@@ -20,11 +20,13 @@
 #include "dungeon/system.h"
 #include "dungeon/item/message.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Applies an item to the target and removes it when consumed. */
-s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 target_kind, s32 target_data)
+s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 target_kind,
+    struct DroppedObjectMotionBody *target_data)
 {
     if (target_kind == 13) {
         return resolve_item_attack(item, target_data);

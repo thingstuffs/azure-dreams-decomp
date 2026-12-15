@@ -26,8 +26,9 @@
 struct DungeonItemEntry;
 
 
+struct DroppedObjectMotionBody;
 /* Applies data to an object, updates its slots, and handles delayed consumption. */
-s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void *context)
+s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, struct DroppedObjectMotionBody *context)
 {
     u8 *slot_scan;
     SpriteFrameState *object_sprite;

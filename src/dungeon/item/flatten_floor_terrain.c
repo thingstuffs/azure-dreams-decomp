@@ -24,8 +24,10 @@
 #include "dungeon/level/floor_object_positions.h"
 
 
+struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
-s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id, void *context) {
+s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id,
+    struct DroppedObjectMotionBody *context) {
     s32 *dungeon_state = ((s32 *)(&g_game_work));
     MapGrid *grid_info;
     s32 grid_base;

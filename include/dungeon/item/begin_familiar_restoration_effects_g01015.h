@@ -40,7 +40,8 @@ extern u8 D_800C152C[];
 extern u8 full_recovery_circle_sprite_sources[];
 extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
-s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 void clear_item_slot(DungeonItemEntry *slot);
 /* extern */
 /* extern */
@@ -52,7 +53,8 @@ extern s32 D_800C1718[4];
 
 /* Functions defined in this translation unit. */
 s32 begin_familiar_restoration_effects(void);
-s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, struct DungeonItemEntry *action_id, s16 action_type, s32 action_arg);
+s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, struct DungeonItemEntry *action_id, s16 action_type,
+    struct DroppedObjectMotionBody *action_arg);
 void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPosition *render_source, SpriteFrameState *effect_data);
 void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z);
 

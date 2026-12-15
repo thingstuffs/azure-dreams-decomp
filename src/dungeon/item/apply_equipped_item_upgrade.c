@@ -19,8 +19,10 @@ struct DungeonItemEntry;
 
 #include "shared/dungeon_floor.h"
 
+struct DroppedObjectMotionBody;
 /* Applies an item effect to its target and prepares the resulting message. */
-s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type, void *effect_value) {
+s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type,
+    struct DroppedObjectMotionBody *effect_value) {
     ActorRecord *actor;
     u8 *text_target;
     register u8 *text_cursor;

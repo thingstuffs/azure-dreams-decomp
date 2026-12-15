@@ -998,7 +998,7 @@ check_completion:
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
-            if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, (s32)(unsigned long)object_data) != 0) {
+            if (dispatch_dungeon_category_action(hit_object, (DungeonItemEntry *)object->item, 0xD, object_data) != 0) {
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */

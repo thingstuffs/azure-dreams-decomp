@@ -21,11 +21,13 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Apply a target action or update the current item and display its result message. */
-s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *action, s16 action_type, s32 action_arg)
+s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *action, s16 action_type,
+    struct DroppedObjectMotionBody *action_arg)
 {
     DungeonMenuItemSelection *item_state;
     void *message;

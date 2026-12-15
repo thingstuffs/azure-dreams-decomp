@@ -10,7 +10,11 @@
 #include "dungeon/level/trap_request_blocked.h"
 
 
-typedef s32 (*D_800DF2A8_fn)(void *, s16, s32);
+struct ActorRecord;
+/* One floor trap effect: the actor on the trap, the floor object's slot index and
+ * the same index in the high half (call_slot_handler_and_update_status).
+ * Handlers that read only the actor declare a prefix of this list. */
+typedef s32 (*D_800DF2A8_fn)(struct ActorRecord *actor, s16 slot_index, s32 slot_bits);
 
 /* extern */
 /* extern */

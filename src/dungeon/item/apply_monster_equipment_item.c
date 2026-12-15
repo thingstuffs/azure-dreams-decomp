@@ -25,8 +25,10 @@
 struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
 
+struct DroppedObjectMotionBody;
 /* Applies an entity action to a target and updates the pending count. */
-s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, s16 action, void *context) {
+s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, s16 action,
+    struct DroppedObjectMotionBody *context) {
     u8 *entity_value;
     u8 *event_value;
     u8 *external_entity_value;

@@ -22,8 +22,10 @@
 #include "dungeon/effect/shade.h"
 
 
+struct DroppedObjectMotionBody;
 /* Changes the target's element, updates its slots, and displays the result. */
-s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mode, s32 unused)
+s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mode,
+    struct DroppedObjectMotionBody *unused)
 {
 
     u8 *message;

@@ -20,24 +20,26 @@
 
 
 /* Dispatches an action handler after processing special cases and updating dungeon state. */
-s32 dispatch_dungeon_category_action(ActorRecord *actor, void *action, s16 dispatch_mode, s32 handler_param) {
+s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *action, s16 dispatch_mode,
+    struct DroppedObjectMotionBody *handler_param) {
     s32 action_index;
     s32 type_index;
     u32 handler_entry;
     u32 handler_tag;
     s16 result;
     SpriteFrameState *linked_entity;
-    void (*handler)(void *, void *, s16, s32);
+    s32 (*handler)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
-    if (*((u8 *)action + 1) == ITEM_KIND_EGG) {
+    if (action->kind == ITEM_KIND_EGG) {
         if ((s16)dispatch_mode != 0x15) {
-            create_egg_bomb_effect(actor, action, dispatch_mode);
+            /* The egg effect copies the entry as one word. */
+            create_egg_bomb_effect(actor, (s32 *)action, dispatch_mode);
             return;
         }
     }
-    type_index = *((u8 *)action + 1) - 1;
-    action_index = *((u8 *)action + 0) - 1;
-    if (*((u8 *)action + 1) == ITEM_KIND_TRAP) {
+    type_index = action->kind - 1;
+    action_index = action->subtype - 1;
+    if (action->kind == ITEM_KIND_TRAP) {
         linked_entity = NODE_HEADER(actor)->sprite;
         result = find_entry_at_tile_coordinates(linked_entity->tile_x, linked_entity->tile_y,
             actor->ground_height);
@@ -50,7 +52,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, void *action, s16 dispa
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     handler_entry = dungeon_category_action_handlers[type_index][action_index];
     handler_tag = handler_entry >> 0x18;
-    handler = (void (*)(void *, void *, s16, s32))((handler_entry & 0xFFFFFF) | 0x80000000);
+    handler = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
+        ((handler_entry & 0xFFFFFF) | 0x80000000);
     if (handler_tag != 0) {
         bank_selector_no_op(handler_tag - 1);
     }

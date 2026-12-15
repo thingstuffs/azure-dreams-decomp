@@ -13,14 +13,16 @@
 #include "dungeon/system.h"
 #include "dungeon/item/message.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *request, s32 record_data); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 #include "dungeon/item/category.h"
 #include "shared/dungeon_floor.h"
 
 /* Dispatch an item action using its category flags and target selector, then decrement the counter. */
-s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16 action_type, s32 action_value) {
+s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *action_value) {
     s32 item_index;
     s32 category_index;
     ItemRecord *item_entries;

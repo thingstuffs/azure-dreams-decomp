@@ -21,14 +21,16 @@
 
 #include "dungeon/data.h"
 
+struct DroppedObjectMotionBody;
 /* Applies an action to a target or held item and updates the action counter. */
-s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 action_kind, void *context) {
+s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action, s16 action_kind,
+    struct DroppedObjectMotionBody *context) {
     ActorRecord *state;
     DungeonItemEntry *item;
     u8 *action_value;
     register u8 *value;
     u8 *text_patch;
-    void *call_context = context;
+    struct DroppedObjectMotionBody *call_context = context;
     u8 *value_arg;
     u8 *result_value;
     u8 item_type;
@@ -38,15 +40,15 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
     }
 
     state = dungeon_actor_ring_anchor;
-    if (target == (u32)state) {
+    if (target == state) {
         ((PlayerRecord *)state)->pending_item_action = action;
         begin_mode_selected_item_action(state, ((&view_reference_entity)), ((&reference_tile_object)), state);
         action->flags &= (u8)~0x20;
         return 0;
     }
 
-    if (target <= 0x9FFFFFFF) {
-        ActorRecord *actor = (ActorRecord *)target;
+    if ((u32)target <= 0x9FFFFFFF) { /* not the KSEG1 alias of the deferred re-entry */
+        ActorRecord *actor = target;
 
         display_actor_item_status_message(target, action);
 

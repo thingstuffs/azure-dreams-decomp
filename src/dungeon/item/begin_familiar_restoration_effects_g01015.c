@@ -37,8 +37,10 @@ s32 begin_familiar_restoration_effects(void)
     return 1;
 }
 
+struct DroppedObjectMotionBody;
 /* Dispatches a target action according to its type and address. */
-s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type, s32 action_arg) {
+s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
+    struct DroppedObjectMotionBody *action_arg) {
     SpriteFrameState *target_data;
 
     if (action_type == 0xD) {

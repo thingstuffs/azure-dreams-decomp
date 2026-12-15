@@ -33,7 +33,9 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_position, SpriteFrameState *target_ptr, ActorRecord *angle_ptr);
 void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
-s32 dispatch_dungeon_category_action(ActorRecord *actor, void *action, s16 dispatch_mode, s32 handler_param);
+struct DroppedObjectMotionBody;
+s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *action, s16 dispatch_mode,
+    struct DroppedObjectMotionBody *handler_param);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
 void select_player_motion_animation(void *entity, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *state);
 void set_familiar_formation_offset(s32 entry_index, s8 value);

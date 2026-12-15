@@ -89,7 +89,7 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct
 extern s32 generate_random_value(void);
 
 /* Checks an entity's flags and random roll before attempting its parent-based action. */
-s32 check_trap_trigger_chance(ActorRecord *entity, s32 input_a, s32 input_b, s32 input_c)
+s32 check_trap_trigger_chance(ActorRecord *entity)
 {
     SpriteFrameState *parent;
     s32 action_result;
@@ -240,7 +240,7 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
 extern s32 generate_random_value(void);
 
 /* Attempts a random status effect and plays its visual and sound effects on success. */
-s32 attempt_random_status_effect(ActorRecord *entity, s32 rng_input_a, s32 rng_input_b, s32 rng_input_c)
+s32 attempt_random_status_effect(ActorRecord *entity)
 {
     u8 notify_failure = 0;
     s32 random_value;
@@ -284,7 +284,7 @@ s32 attempt_random_status_effect(ActorRecord *entity, s32 rng_input_a, s32 rng_i
 extern s32 generate_random_value(void);
 
 /* Resolve a ranged random check, apply its effects, and return the outcome. */
-s32 resolve_random_trap_outcome(ActorRecord *entity, s32 forwarded_1, s32 forwarded_2, s32 forwarded_3) {
+s32 resolve_random_trap_outcome(ActorRecord *entity) {
     s16 roll;
     s32 random_value;
     s32 remainder;
@@ -780,7 +780,7 @@ extern s32 generate_random_value(void);
 
 
 /* Spawn a sprite effect for the source or invoke its fallback action. */
-s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2, s32 rng_arg_3)
+s32 spawn_source_sprite_effect(ActorRecord *source)
 {
     s32 random;
     s16 roll;
@@ -1265,7 +1265,7 @@ extern s32 generate_random_value(void);
 
 /* Rolls an actor effect chance, queues a pending action on success, and displays the failure message
    otherwise. */
-s32 roll_trap_trigger_chance(ActorRecord *ptr, s32 unused1, s32 unused2, s32 unused3)
+s32 roll_trap_trigger_chance(ActorRecord *ptr)
 {
     s32 source_value;
     register s16 divisor;
@@ -1740,7 +1740,7 @@ s32 generate_random_value(void);
 
 /* Rolls against two linked item slots, reduces eligible amounts, reports outcomes, and emits a burst
    on success. */
-s32 update_trap_effect_grid(ActorRecord *record, s32 unused1, s32 unused2, s32 unused3) {
+s32 update_trap_effect_grid(ActorRecord *record) {
     s32 randomValueSecond;
     s32 randomValueFirst;
     void *secondLookupValue;

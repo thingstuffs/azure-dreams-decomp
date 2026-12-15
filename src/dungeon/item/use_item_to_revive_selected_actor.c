@@ -21,8 +21,10 @@
 #include "shared/dungeon_floor.h"
 extern void *familiar_record_slots[];
 
+struct DroppedObjectMotionBody;
 /* Processes an entity action and updates the selected target or reports failure. */
-s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *action, s16 action_type, void *context) {
+s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *action, s16 action_type,
+    struct DroppedObjectMotionBody *context) {
     s32 target_index;
     s32 flags_mask;
     s32 target_updated;

@@ -16,7 +16,7 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
     u32 entry_index;
     u32 callback_entry;
     u32 bank;
-    s32 (*callback)(s32, void *, s32, s32);
+    s32 (*callback)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
     state = object->action_phase;
     if (state == 0 || state == 16) {
@@ -27,11 +27,14 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
         callback_row = callback_table[row_index];
         callback_entry = callback_row[entry_index];
         bank = callback_entry >> 0x18;
-        callback = (s32 (*)(s32, void *, s32, s32))((callback_entry & 0xFFFFFF) | 0x80000000);
+        callback = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
+            ((callback_entry & 0xFFFFFF) | 0x80000000);
         if (bank != 0) {
             bank_selector_no_op(--bank);
         }
-        if (callback((s32)context | 0xA0000000, callback_data, 0, 0) != 0) {
+        /* The handler is re-entered with the KSEG1 alias of the actor, so its
+         * `target == dungeon_actor_ring_anchor` deferral test fails this time. */
+        if (callback((ActorRecord *)((unsigned long)context | 0xA0000000), callback_data, 0, 0) != 0) {
             player->pending_item_action = 0;
             object->action_phase += 1;
             return;

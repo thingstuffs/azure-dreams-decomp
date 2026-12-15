@@ -18,7 +18,8 @@
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
@@ -29,7 +30,8 @@ extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped:
  * handler. Other targets receive item messages and feeding or placement handling before the
  * pending action is cleared.
  */
-s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_type, s32 action_arg) {
+s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_type,
+    struct DroppedObjectMotionBody *action_arg) {
     DungeonMenuItemSelection *entity_state;
     void *message_pos;
     void *saved_message_pos;

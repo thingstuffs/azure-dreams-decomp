@@ -16,13 +16,15 @@
 #include "engine/scene.h"
 #include "dungeon/item/message.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "dungeon/item.h"
 #include "dungeon/player.h"
 
 /* Applies a target action or processes occupied player slots and updates the action count. */
-s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 action_type, s32 action_arg) {
+s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 action_type,
+    struct DroppedObjectMotionBody *action_arg) {
     s32 slot;
     void *message_end;
     void *message_start;

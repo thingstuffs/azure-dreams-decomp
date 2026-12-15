@@ -27,12 +27,14 @@ typedef struct {
 #include "dungeon/item/state.h"
 #include "dungeon/system.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 
 /* Handles an item action for a target and updates dungeon record flags. */
-s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 action, s32 action_param)
+s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 action,
+    struct DroppedObjectMotionBody *action_param)
 {
     DungeonRecord *record;
     SpriteFrameState *record_obj;

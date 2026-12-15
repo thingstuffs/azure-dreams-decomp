@@ -23,12 +23,14 @@
 
 
 /* extern */
-s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */           /* extern */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "shared/dungeon_floor.h"
 
 /* Handles an object operation and updates its state or triggers its effect. */
-s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, s16 operation, s32 context) {
+s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, s16 operation,
+    struct DroppedObjectMotionBody *context) {
     SpriteFrameState *object_data;
     s32 result;
 

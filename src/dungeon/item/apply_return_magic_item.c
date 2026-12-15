@@ -21,11 +21,13 @@
 #include "engine/runtime.h"
 #include "dungeon/item/message.h"
 
-extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+struct DroppedObjectMotionBody;
+extern s32 resolve_item_attack(struct DungeonItemEntry *request, void *record_data);
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Apply an event to the target and update the event count on completion. */
-s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 target_type, s32 target_record) {
+s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 target_type,
+    struct DroppedObjectMotionBody *target_record) {
     SpriteFrameState *entity_info;
 
     if (target_type == 0xD) {
