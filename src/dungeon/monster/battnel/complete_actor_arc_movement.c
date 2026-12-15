@@ -76,12 +76,8 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         spend_actor_mp(entity, 4);
         advance_status_timers(entity);
 
-        {
-            DungeonGlobalStatus *global_state = &g_dungeon_status;
-
-            if (global_state->activity_counts.parts.pending_movement_count != 0) {
-                global_state->activity_counts.parts.pending_movement_count--;
-            }
+        if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
         entity_flags = entity->flags1C;

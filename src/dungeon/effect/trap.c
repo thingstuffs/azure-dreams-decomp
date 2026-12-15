@@ -157,27 +157,21 @@ void advance_timed_z_transition(s16 *transition) {
             if ((s32)(frames_left << 16) > 0) {
                 return;
             }
-            {
-                DungeonGlobalStatus *settings = &g_dungeon_status;
-                transition[1] = (u16)transition[1] + 1;
-                state->view_rotation_offset.view_rotation_offset_z = -0x800;
-                settings->activity_counts.parts.pending_action_count = settings->activity_counts.parts.pending_action_count - 1;
-                display_formatted_context_message(z_transition_flip_text);
-            }
+            transition[1] = (u16)transition[1] + 1;
+            state->view_rotation_offset.view_rotation_offset_z = -0x800;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+            display_formatted_context_message(z_transition_flip_text);
         }
         return;
 
     case 1:
-    {
-        DungeonGlobalStatus *settings = &g_dungeon_status;
-        if ((settings->flags & 0x10) &&
-            ((get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) << 16) == 0)) {
-            transition[2] = 0x10;
-            transition[1] = (u16)transition[1] + 1;
-            settings->activity_counts.parts.pending_action_count = settings->activity_counts.parts.pending_action_count + 1;
-            initialize_timed_motion_step(0x10, 8);
-            play_sound_if_enabled(0x818);
-        }
+    if ((g_dungeon_status.flags & 0x10) &&
+        ((get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) << 16) == 0)) {
+        transition[2] = 0x10;
+        transition[1] = (u16)transition[1] + 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+        initialize_timed_motion_step(0x10, 8);
+        play_sound_if_enabled(0x818);
     }
         return;
 

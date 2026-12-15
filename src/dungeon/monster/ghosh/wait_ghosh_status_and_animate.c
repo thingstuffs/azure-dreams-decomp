@@ -132,20 +132,14 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             actor->unk_8C.address = ghosh_action_resume_address;
             return;
         }
-        {
-            DungeonGlobalStatus *counter_update = &g_dungeon_status;
-            counter_update->activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
     case 2:
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *counter_update = &g_dungeon_status;
-            counter_update->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->unk_8C.address = ghosh_action_resume_address;
         break;
     default:

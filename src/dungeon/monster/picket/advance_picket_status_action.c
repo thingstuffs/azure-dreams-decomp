@@ -83,11 +83,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
                 break;
             }
 
-            {
-                DungeonGlobalStatus *system_state = &g_dungeon_status;
-
-                system_state->activity_counts.parts.pending_action_count++;
-            }
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             in_action->action_phase++;
             return;
         }

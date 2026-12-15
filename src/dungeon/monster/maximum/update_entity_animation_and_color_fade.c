@@ -173,10 +173,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
                 return;
             }
         }
-        {
-            DungeonGlobalStatus *counter = &g_dungeon_status;
-            counter->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         entity->flags1C &= 0xEFFFFFFF;
         sprite->color.word = 0x808080;
         entity->flags1C &= ~ACTOR_ASLEEP;

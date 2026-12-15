@@ -137,12 +137,8 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         select_sprite_entry(sprite,(u8)(kid_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
             0);
 
-        {
-            DungeonGlobalStatus *global_state = &g_dungeon_status;
-
-            if ((global_state->pending_display_owner) == NODE_HEADER(actor)) {
-                (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
-            }
+        if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
+            (*(u32 *)&g_dungeon_status.pending_display_owner) &= 0x7FFFFFFF;
         }
         body->unk_8C.handler = update_kid_behavior;
         return;

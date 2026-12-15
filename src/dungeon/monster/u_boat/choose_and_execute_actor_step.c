@@ -293,11 +293,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     actor->action_flags &= 0x7FFF;
     work_data->route_room = position->room_index;
     actor->pending_turn_updates--;
-    {
-        DungeonGlobalStatus *turn_state_tail = &g_dungeon_status;
-
-        turn_state_tail->activity_counts.parts.pending_movement_count++;
-    }
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor->pending_turn_updates == 0) {
         actor->movement_queue_state &= 0x7F;
         return;

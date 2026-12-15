@@ -685,3 +685,32 @@ the path and the exact payload hash.
 Arrays of record types, preprocessor-built initializers and text assembled
 through byte stores require other evidence. The scanner also skips comments
 and preprocessor include filenames.
+
+## Bare blocks
+
+`python3 tools/lint/bare_blocks.py --summary` lists the brace blocks in `src/` function bodies that are not the
+body of a function, `if`/`else`/`for`/`while`/`do`/`switch`, a struct/union/enum or an initializer: a C89
+compound statement opened where a statement may open, often only to declare a temporary in the middle of a
+function. Each is one row (`--tsv OUT` writes them all) of class `scoped_temp` (declares a temporary and uses it),
+`case_block` (the whole arm after a `case`/`default` label), `macro_expansion` (the written-out body of a
+block-bodied macro in `include/` or the file, which should be used instead) or `other`; the shape column
+normalizes the block (temporaries t0, t1, ...; any run without one collapses to E) so repeated devices group.
+`--summary` also counts, report-only, pointer temporaries that only ever hold a member's address and are only
+used as `*t`, inside and outside bare blocks.
+
+Monitor: `python3 tools/lint/bare_blocks.py --base MASTER [--head REV]` exits 1 when HEAD adds a `scoped_temp` or
+`other` block that has no adjacent `/* SCOPE: <one-line reason> */` comment (before its `{`, or first inside it).
+A BYTES marker does not count: debt_check exempts the whole site a BYTES marker names, so before a `{` it would
+also hide the block's casts. Rows are counted per function (case blocks apart), so moved code, renamed files and edits inside an
+existing block are not new, and a named macro use is never a row. `--rev REV` scans a revision through `git archive` without touching the
+working tree.
+
+On master a777e706b9 removing the braces (declarations moved to the head of the enclosing block) compiled to the
+same assembly for 2,560 of the 2,565 blocks whose variant compiled: the braces themselves are almost never what
+the compiler needs. When a temporary is needed, it is usually a pointer to a member, used as `*t`: a store or
+read through it is a memory reference gcc does not mark as a structure member, and its scheduler treats such a
+reference differently against a fixed-address scalar (`true_dependence` in sched.c). Sometimes the real cause is a
+read elsewhere spelled through a scalar alias of a member: in update_keima_view_actor_facing_and_frames.c the
+camera angle read as the GameWork member let the plain frame-table stores match. That was not the cause for the
+object flag word (`D_800814A0` is a small-data scalar in those units) nor for set_scene_position_triple (an int
+array view of the position record matches); check each case.

@@ -1633,10 +1633,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                 controller->unk_8C.handler = dispatch_grineut_actions;
                 return;
             }
-            {
-                DungeonGlobalStatus *dungeon_counters = &g_dungeon_status;
-                dungeon_counters->activity_counts.parts.pending_action_count++;
-            }
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             controller->action_phase++;
             return;
         } else {
@@ -1708,10 +1705,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                     controller->unk_8C.handler = dispatch_grineut_actions;
                     return;
                 }
-                {
-                    DungeonGlobalStatus *dungeon_counters = &g_dungeon_status;
-                    dungeon_counters->activity_counts.parts.pending_action_count++;
-                }
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 controller->action_phase++;
                 return;
             }

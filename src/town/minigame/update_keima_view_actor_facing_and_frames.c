@@ -12,6 +12,7 @@
 #include "town/minigame.h"
 #include "town/data.h"
 #include "slus/data.h"
+#include "shared/game_work.h"
 
 
 
@@ -41,20 +42,16 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         entity_data->frameTable = town_minigame_directional_frames;
         entity_data->animation_resource = initial_magnitude;
         select_sprite_entry(entity_data,
-            town_minigame_directional_frames[((view_facing_angle_alias +
+            town_minigame_directional_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
                 caller_obj->facing + 0x100) >> 9) & 7],
             0);
         object->state++;
         /* fallthrough */
     case 2:
         if (state_base->state == 2) {
-            {
-                void **frame_slot = &entity_data->frameTable;
-
-                *frame_slot = minigame_motion_frames;
-            }
+            entity_data->frameTable = minigame_motion_frames;
             select_sprite_entry(entity_data,
-                minigame_motion_frames[((*(s16 *)(D_80083220 + 8) +
+                minigame_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
                     caller_obj->facing + 0x100) >> 9) & 7],
                 0);
             object->state++;
@@ -65,13 +62,9 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF >= magnitude) {
-            {
-                void **frame_slot = &entity_data->frameTable;
-
-                *frame_slot = town_minigame_directional_frames;
-            }
+            entity_data->frameTable = town_minigame_directional_frames;
             select_sprite_entry(entity_data,
-                town_minigame_directional_frames[((view_facing_angle_alias + caller_obj->facing + 0x100) >> 9) & 7],
+                town_minigame_directional_frames[((g_game_work.view.camera_rotation.parts.viewAngle + caller_obj->facing + 0x100) >> 9) & 7],
                 0);
             object->state++;
         }
@@ -82,13 +75,9 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = abs(magnitude);
         if (0xFFFF < magnitude) {
             direction_table = minigame_motion_frames;
-            {
-                void **frame_slot = &entity_data->frameTable;
-
-                *frame_slot = direction_table;
-            }
+            entity_data->frameTable = direction_table;
             select_sprite_entry(entity_data,
-                direction_table[((view_facing_angle_alias + caller_obj->facing + 0x100) >> 9) & 7],
+                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + caller_obj->facing + 0x100) >> 9) & 7],
                 0);
             object->state--;
         }

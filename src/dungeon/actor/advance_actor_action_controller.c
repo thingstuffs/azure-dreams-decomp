@@ -139,10 +139,7 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *system_base = &g_dungeon_status;
-            system_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
     default:
         return;

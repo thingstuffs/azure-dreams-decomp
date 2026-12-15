@@ -1286,13 +1286,10 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
                     0);
             }
         }
-        {
-            DungeonGlobalStatus *status = &g_dungeon_status;
-            if (status->active_actor != 0) {
-                return;
-            }
-            status->activity_counts.parts.pending_action_count--;
+        if (g_dungeon_status.active_actor != 0) {
+            return;
         }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
         body->unk_8C.handler = dispatch_dragon_actions;
         advance_status_timers(actor);
@@ -1604,10 +1601,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *system_base = &g_dungeon_status;
-            system_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         break;
     default:

@@ -190,10 +190,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             break;
         }
         action->action_phase++;
-        {
-            DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-            dungeon_state->activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
 
     }
@@ -238,10 +235,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         frame_index &= 7;
         frame = frame_index + local_table_5;
         select_sprite_entry(entity, *frame, 0);
-        {
-            DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-            dungeon_state->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
 
     }

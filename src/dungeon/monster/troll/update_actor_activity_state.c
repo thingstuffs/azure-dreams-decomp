@@ -208,11 +208,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
         if (!(animation->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *counter_base = &g_dungeon_status;
-
-            counter_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         {
 
             switch (actor->carried_item.subtype) {
@@ -389,11 +385,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
         }
 
 increment_counter:
-        {
-            DungeonGlobalStatus *counter_base = &g_dungeon_status;
-
-            counter_base->activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
 increment_state:
         controller->action_phase++;
         return;
@@ -402,11 +394,7 @@ increment_state:
         if (!(animation->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *counter_base = &g_dungeon_status;
-
-            counter_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         controller->unk_8C.handler = update_troll_behavior;
         return;
 

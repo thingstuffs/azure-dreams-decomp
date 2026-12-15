@@ -19,12 +19,9 @@ void announce_familiar_defeat(ActorRecord *input_data) {
     saved_input = input_data;
     if (!(GAME_STATE->log.head.flags & 1)) {
         event_flag = &dungeon_event_pending_flag;
-        {
-            DungeonGlobalStatus *counter_state = &g_dungeon_status;
-            counter = counter_state->activity_counts.parts.pending_action_count;
-            *event_flag = 1;
-            counter_state->activity_counts.parts.pending_action_count = counter + 1;
-        }
+        counter = g_dungeon_status.activity_counts.parts.pending_action_count;
+        *event_flag = 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = counter + 1;
     }
     initial_result = get_unused_text_buffer();
     result = expand_text_control_codes(familiar_defeated_message, append_entity_display_text(saved_input, initial_result));

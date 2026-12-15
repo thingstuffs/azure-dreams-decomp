@@ -330,11 +330,7 @@ loop_setup:
     actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     move_state->route_room = position_arg->room_index;
     actor_arg->pending_turn_updates--;
-    {
-        DungeonGlobalStatus *counter_state = &g_dungeon_status;
-
-        counter_state->activity_counts.parts.pending_movement_count++;
-    }
+    g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_arg->pending_turn_updates == 0) {
         actor_arg->movement_queue_state &= 0x7F;
         return;

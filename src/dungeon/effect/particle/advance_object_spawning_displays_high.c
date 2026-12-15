@@ -851,13 +851,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 target_actor->flags1C = (u32)component;
                 model_color->color.unsigned_word = particle_value;
             }
-            {
-                DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-                bits_2 = dungeon_state->activity_counts.parts.pending_action_count;
-                dungeon_state->active_actor = 0;
-                reference_tile_object.depth_bias = 0;
-                dungeon_state->activity_counts.parts.pending_action_count = (u16)(bits_2 - 1);
-            }
+            bits_2 = g_dungeon_status.activity_counts.parts.pending_action_count;
+            g_dungeon_status.active_actor = 0;
+            reference_tile_object.depth_bias = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(bits_2 - 1);
             NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | 0x8000);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

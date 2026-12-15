@@ -1673,10 +1673,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        {
-            DungeonGlobalStatus *system_base = &g_dungeon_status;
-            system_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         break;
     default:

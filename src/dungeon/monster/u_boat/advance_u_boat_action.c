@@ -43,11 +43,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
         select_sprite_entry(sprite,
             uboat_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
-        {
-            DungeonGlobalStatus *counter_base = &g_dungeon_status;
-
-            counter_base->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         action->action_phase++;
         return;
     case 1:
@@ -130,12 +126,8 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             action->unk_8C.handler = update_actor_turn_and_action;
             return;
         }
-        {
-            DungeonGlobalStatus *counter_base = &g_dungeon_status;
-
-            action->action_phase++;
-            counter_base->activity_counts.parts.pending_action_count++;
-        }
+        action->action_phase++;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
     case 2:
         if (!(sprite->flags & 0xE000)) {

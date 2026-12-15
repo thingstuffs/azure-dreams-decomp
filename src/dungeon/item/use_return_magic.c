@@ -71,9 +71,6 @@ s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_typ
         return 0;
     }
     display_item_status_message(entity, item, action_type);
-    {
-        DungeonGlobalStatus *counter = &g_dungeon_status;
-        counter->activity_counts.parts.pending_action_count--;
-    }
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

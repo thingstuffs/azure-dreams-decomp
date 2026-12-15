@@ -1545,12 +1545,8 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(sprite,(u8)(univern_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
             0);
 
-        {
-            DungeonGlobalStatus *global_state = &g_dungeon_status;
-
-            if ((global_state->pending_display_owner) == NODE_HEADER(actor)) {
-                (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
-            }
+        if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
+            (*(u32 *)&g_dungeon_status.pending_display_owner) &= 0x7FFFFFFF;
         }
         body->unk_8C.handler = dispatch_univern_actions;
         return;
@@ -1749,10 +1745,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
             0);
         update_actor_status_and_mp(entity);
 
-        {
-            DungeonGlobalStatus *globals = &g_dungeon_status;
-            globals->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->action_phase = 2;
         return;
 
@@ -1849,10 +1842,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
             clear_mask = ~0x200U;
             break;
         }
-        {
-            DungeonGlobalStatus *globals = &g_dungeon_status;
-            globals->activity_counts.parts.pending_action_count++;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
 
@@ -1896,10 +1886,7 @@ advance_state:
         entity->flags1C |= ACTOR_GROUNDED;
         actor->action_state_flags |= 0x4000;
         motion->velocity_z.v = 0;
-        {
-            DungeonGlobalStatus *globals = &g_dungeon_status;
-            globals->activity_counts.parts.pending_action_count--;
-        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~ACTOR_ASLEEP;
         actor->unk_8C.handler = dispatch_univern_actions;
         return;

@@ -118,11 +118,8 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 
     case 4:
         if ((s16)child_effects_alive_count[0] == 0) {
-            {
-                DungeonGlobalStatus *sequence_state = &g_dungeon_status;
-                sequence_state->activity_counts.parts.pending_action_count--;
-                sequence_state->active_actor = 0;
-            }
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
+            g_dungeon_status.active_actor = 0;
             NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
