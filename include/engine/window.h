@@ -4,7 +4,7 @@
 
 #include "common.h"
 #include "engine/window/params.h"
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -34,20 +34,20 @@ void confirm_menu_choice(struct WindowOverlayBody *object, ObjectPosition *posit
 void confirm_timed_menu_choice(struct WindowOverlayBody *object);
 
 /* create_blinking_cursor_object.c */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_80081FDC *record, struct WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value, struct ScriptController *owner);
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *record, struct WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value, struct ScriptController *owner);
 
 /* create_cursor_object.c */
-void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, struct WindowOverlayBody *window, s16 state_value, struct ScriptController *owner);
+void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *record, struct WindowOverlayBody *window, s16 state_value, struct ScriptController *owner);
 
 
 /* create_runtime_task.c */
 void initialize_message_window_runtime_task(void);
 
 /* create_window_object.c */
-void create_window_object(void *object_addr, Rec_D_80081FDC *model, struct ScriptController *config);
+void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model, struct ScriptController *config);
 
 /* create_window_overlay_object.c */
-void create_window_overlay_object(void *node_addr, Rec_D_80081FDC *display, struct MessageWindowImage *image, WindowObjectBody *parent, s32 option, struct ScriptController *owner);
+void create_window_overlay_object(struct ObjectNodeHeader *node_addr, WindowModel *display, struct MessageWindowImage *image, WindowObjectBody *parent, s32 option, struct ScriptController *owner);
 
 /* draw_window_rects.c */
 void draw_window_rects(DRAW_DESC *desc);
@@ -65,7 +65,7 @@ void handle_wrapping_menu_cursor_input(struct WindowOverlayBody *window, ObjectP
 void display_speaker_name_plate(struct AttachedMessageWindowBody *state);
 
 /* init_cursor_color_object.c */
-void init_cursor_color_object(struct MenuChoiceCursorStorage *object, Rec_D_80081FDC *model, struct WindowOverlayBody *overlay, s16 index, s16 table_index, struct ScriptController *owner);
+void init_cursor_color_object(struct MenuChoiceCursorStorage *object, WindowModel *model, struct WindowOverlayBody *overlay, s16 index, s16 table_index, struct ScriptController *owner);
 
 /* init_cursor_sprite_object.c */
 #include "engine/window/cursor_init.h"

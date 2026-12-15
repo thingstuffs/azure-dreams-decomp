@@ -7,7 +7,7 @@ void update_window_extents(DRAW_DESC *draw, s32 offset) {
     s16 signed_offset = (s16)offset;
     s32 input_offset = offset;
 
-    draw->render.model->unk_10 = signed_offset;
+    draw->render.model->offset_x = signed_offset;
     if (signed_offset >= 0x37) {
         draw->textured.origin.x = -0x38;
         draw->textured.size.width = 0x30;

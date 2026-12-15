@@ -12,6 +12,8 @@ typedef struct TimedSpriteSpellBody {
     s32 child_flags;
     u8 reserved_14[0x3C];
     s16 travel_ticks;
+    s16 frame; /* texture frame index: draw_animated_projectile_quads, the node's draw callback, increments it each
+                * draw and wraps it from 12 to 8 */
 } TimedSpriteSpellBody;
 
 /* One source entry is read at this address; the allocation extent is unproved. */

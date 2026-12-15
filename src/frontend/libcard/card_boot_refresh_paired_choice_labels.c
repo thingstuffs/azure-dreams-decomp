@@ -34,7 +34,7 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *state)
         id = (*row)[slot];
         entry = state->pointers[id + 2];
         if (entry->payload.word != 0) {
-            initialize_scaled_entry_cursor(&state->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.word);
+            initialize_scaled_entry_cursor(&state->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.data);
         }
 
         first_link = state->pointers[slot];

@@ -16,7 +16,7 @@ enum {
  * select_menu_initializer_from_message_handler, which picks the menu initializer by the linked message
  * window's handler; the menu handlers after it move the cursor, confirm and hand back to the selector.
  * The creator links the script controller's message window at +0x74; the cursor initializers take the
- * source rectangle at the start of the body. */
+ * overlay body itself. */
 typedef struct WindowOverlayBody {
     DRAW_DESC draw;
     WindowObjectBody *parent; /* the window object body that made this overlay; index selects its state and finished bytes */

@@ -10,13 +10,8 @@
 #include "engine/texture/packing_state.h"
 
 
-typedef struct {
-    u8 pad00[0xC];
-    u8 *unk0C;
-} S_80047468_arg1;
-
 /* Packs an image into the texture page region at (32, 128), decodes it, and uploads it. */
 
-void pack_texture_into_vram_narrow(SpritePartCommand *part, S_80047468_arg1 *source, s32 data_offset);
+void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle, s32 data_offset);
 
 #endif

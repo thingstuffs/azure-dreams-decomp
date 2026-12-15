@@ -1,4 +1,4 @@
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 #include "common.h"
 
 #include "engine/window.h"
@@ -7,8 +7,8 @@
 
 /* Decrease the stored value, clamp negatives to zero, and advance state below 0x100. */
 void scroll_window_x(WindowObjectBody *state) {
-    Rec_D_80081FDC *value_data;
-    Rec_D_80081FDC *clamp_data;
+    WindowModel *value_data;
+    WindowModel *clamp_data;
 
     value_data = state->render.model;
     value_data->rotation_x = value_data->rotation_x - 0xA0;
@@ -17,7 +17,7 @@ void scroll_window_x(WindowObjectBody *state) {
         clamp_data->rotation_x = 0;
     }
     if (state->render.model->rotation_x < 0x100) {
-        create_window_overlay_object(&scrolling_window_node_storage, scrolling_window_display_storage, &message_window_object_template, state, 1, state->controller);
+        create_window_overlay_object(scrolling_window_node_storage, scrolling_window_display_storage, &message_window_object_template, state, 1, state->controller);
         state->child_state[1] = 0;
         state->handler = &scroll_window_x_down_to_zero;
     }

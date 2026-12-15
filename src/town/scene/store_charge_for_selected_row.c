@@ -5,7 +5,6 @@
 #include "shared/town_root.h"
 #include "town/data.h"
 
-typedef s32 (*Callback)(void *);
 
 /* Call the handler with the current kind and store its result in the current slot and global. */
 void store_charge_for_selected_row(void) {
@@ -19,7 +18,7 @@ void store_charge_for_selected_row(void) {
     request[1] = 0x19;
     request[0] = kind;
     slot->row_index = kind;
-    handler_result = ((Callback)(town_scene_root->services->get_item_buy_money))(request);
+    handler_result = town_scene_root->services->get_item_buy_money(request);
     scene_charge = handler_result;
     slot->charge = handler_result;
 }

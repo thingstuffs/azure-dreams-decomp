@@ -25,7 +25,7 @@ void card_dev_update_slot_pair_rows(CardDevSlotMenu *panel) {
         entry = panel->entry_table[mapped_slot + 2];
         if (entry->display.payload.word != 0) {
             initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[mapped_slot],
-                          card_dev_paired_choice_data.entries[slot], &entry->display.payload.word);
+                          card_dev_paired_choice_data.entries[slot], &entry->display.payload.data);
         }
         mapped_slot = slot_map[panel->selection][slot];
         panel->entry_table[slot]->display.block->words[0] =

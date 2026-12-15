@@ -16,6 +16,7 @@
 #include "shared/object_node.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
+#include "engine/entity.h"
 #include "dungeon/player/item.h"
 
 #ifndef NULL
@@ -41,8 +42,6 @@ extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
 s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 void clear_item_slot(DungeonItemEntry *slot);
-extern void clear_slots_of_type(void *obj, s8 index);
-extern void apply_entity_effects(void *entity);
 /* extern */
 /* extern */
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, struct SpriteFrameState *value_record);

@@ -14,7 +14,7 @@ struct ObjectNodeHeader;
 #include "m2c_compat.h"
 struct ObjectNodeHeader;
 
-struct Rec_D_80081FDC;
+struct WindowModel;
 
 #include "engine/window/params.h"
 
@@ -39,6 +39,6 @@ extern u8 town_map_status;
 s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct Rec_D_80081FDC *context);
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct WindowModel *context);
 
 #endif

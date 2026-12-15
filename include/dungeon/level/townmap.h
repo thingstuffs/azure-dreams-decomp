@@ -43,7 +43,7 @@ void write_town_map_resource_command(s32 entry_index);
 s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
-void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object);
+void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, WindowModel *target_object);
 void run_map_object_callback(TownMapBody *object, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 void lower_town_map_object_value_to_input(TownMapBody *state);

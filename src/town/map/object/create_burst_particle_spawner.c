@@ -4,7 +4,7 @@
 #include "town/map.h"
 #include "engine/runtime.h"
 
-extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+#include "engine/node/allocation.h"
 
 /* Creates an object and initializes its data pointer and three input values. */
 #include "town/map/object.h"

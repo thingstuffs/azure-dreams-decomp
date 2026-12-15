@@ -18,7 +18,7 @@ void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *se
             output = &panel->entry_table[slot + 2]->display;
             updated = 1;
             if (enabled[slot] != 0) {
-                initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[slot], &card_dev_choice_cursor_data, &output->payload.word);
+                initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[slot], &card_dev_choice_cursor_data, &output->payload.data);
             } else {
                 output->payload.word = 0;
                 panel->cursors[slot].output = 0;

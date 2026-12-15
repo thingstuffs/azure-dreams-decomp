@@ -6,7 +6,8 @@
 /* S_80047694: caller-side view of an entity/state struct.
  *   field_8  (0x08): the sprite part command list (passed on to callees)
  *   field_14 (0x14): u16 flags; bit 0x400 selects the upload_eligible_entries_by_mode path
- *   field_28 (0x28): pointer to the source record pointer passed on to callees
+ *   field_28 (0x28): the slot holding the loaded SpriteBundle, passed on to the uploaders (SpriteFrameState's
+ *                    animation_resource word; that member stays int until its pointee is decided, P8b)
  */
 struct S_80047694 {
     u8 pad_0[0x8];
@@ -14,7 +15,7 @@ struct S_80047694 {
     u8 pad_C[0x8];
     u16 field_14;
     u8 pad_16[0x28 - 0x16];
-    void **field_28;
+    struct SpriteBundle **field_28;
 };
 
 /* Dispatch entries and cursor to a handler selected by state flags and global mode. */

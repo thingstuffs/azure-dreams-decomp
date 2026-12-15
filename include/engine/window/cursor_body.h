@@ -1,7 +1,7 @@
 #ifndef ENGINE_WINDOW_CURSOR_BODY_H
 #define ENGINE_WINDOW_CURSOR_BODY_H
 #include "common.h"
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 #include "engine/object/runtime_linked_node.h"
 struct WindowOverlayBody;
 struct ScriptController;
@@ -13,7 +13,7 @@ struct MessageWindowImage;
  * init_unit_scale_record, and its third word is 0 or the node's extra drawer, which the walker calls with the
  * node body. */
 typedef struct WindowRenderPrefix {
-    Rec_D_80081FDC *model;
+    WindowModel *model;
     struct MessageWindowImage *image;
     void (*draw_callback)(struct WindowDrawDescriptor *);
 } WindowRenderPrefix;

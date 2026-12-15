@@ -7,7 +7,10 @@
 
 #include "shared/sprite_part_command.h"
 
-/* Color and lifetime of the rotating primitive created by the Block burst. */
+/* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
+ * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;
+ * fade_timed_primitive_effect (the modules' spin_and_fade_gray_sprite_slot_*) scales the gray into the sprite colour
+ * by ticks / 5 each update and removes the node when ticks reaches zero. */
 typedef struct TimedPrimitiveFade {
     u8 red, green, blue;
     u8 pad_03[0x21];

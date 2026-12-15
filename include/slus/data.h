@@ -18,7 +18,7 @@ struct ResourceTransitionBody;
 #include "engine/window/params.h"
 
 struct InputRecord;
-struct Rec_D_80081FDC;
+struct WindowModel;
 struct RECT;
 
 /* Data declarations. */
@@ -69,8 +69,11 @@ extern u8 script_group_callback_tables[ ];
 extern u8 town_map_resource_stream[ ];
 extern u8 D_801D8D7A[ 12 ];
 extern u8 D_801E964E[ 12 ];
-extern u8 attached_window_node_storage[ ];
-extern struct Rec_D_80081FDC attached_window_object_storage[];
+/* WINDOW_NODE_STORAGE: 0x124-byte static storage of one runtime node (the four are 0x124 apart from 0x800820A8);
+ * initialize_runtime_node_storage clears 0x49 words, links the leading ObjectNodeHeader and carves the position
+ * and sprite records from the tail.  Declared as an unsized array so no .extern size reaches the assembly. */
+extern ObjectNodeHeader attached_window_node_storage[]; /* WINDOW_NODE_STORAGE */
+extern struct WindowModel attached_window_object_storage[];
 extern s16 audio_active_sequence_sub_id[ 8 ];
 extern s16 audio_current_bank_slot[ 8 ];
 extern s32 audio_event_data_counts[ 16 ];
@@ -111,8 +114,8 @@ extern SpritePartCommand cursor_texture_template_3[];
 extern SpritePartCommand cursor_texture_template_4[];
 extern SpritePartCommand cursor_texture_template_5[];
 extern s16 cursor_variant_values[];
-extern struct Rec_D_80081FDC default_window_model_storage;
-extern u8 default_window_node_storage[ ];
+extern struct WindowModel default_window_model_storage;
+extern ObjectNodeHeader default_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern char direct_load_resource_descriptor;
 extern s32 dispatch_entry_resource_values[ ];
 extern u8 entity_class_lookup[ 9 ];
@@ -225,8 +228,8 @@ extern u8 scene_variant_texture_resource_6[ 8 ];
 extern u8 scene_variant_texture_resource_7[ 8 ];
 extern u8 scene_variant_texture_resource_8[ 8 ];
 extern s32 script_command_resource_indices[ 32 ];
-extern struct Rec_D_80081FDC scrolling_window_display_storage[];
-extern u8 scrolling_window_node_storage[ ];
+extern struct WindowModel scrolling_window_display_storage[];
+extern ObjectNodeHeader scrolling_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct InputRecord *second_house_rank_map_table[];
 extern s32 secondary_mode_resource_table;
 extern u8 secondary_packet_limit_indices[ 256 ];
@@ -274,8 +277,8 @@ extern M2C_UNK town_scene_setup_resource;
 extern u8 town_transition_map_descriptor[ 12 ];
 extern u8 transition_data_resource;
 extern unsigned char transition_texture_resource[ 12 ];
-extern u8 triggered_cursor_node_storage[ ];
-extern struct Rec_D_80081FDC triggered_cursor_record_storage[];
+extern ObjectNodeHeader triggered_cursor_node_storage[]; /* WINDOW_NODE_STORAGE */
+extern struct WindowModel triggered_cursor_record_storage[];
 extern s32 user_name_window_value[ ];
 extern s16 voice_packed_tone[ ];
 extern s16 voice_tremolo_left_volume_alias[ 8 ];

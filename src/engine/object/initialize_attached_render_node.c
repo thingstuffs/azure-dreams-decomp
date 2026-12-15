@@ -11,7 +11,7 @@ s32 attached_node_initial_word_18 = 0x00100030;
 
 
 /* Registers an attached message-window node with fade, drawing and update callbacks and variant data. */
-void initialize_attached_message_window_node(void *node_storage, Rec_D_80081FDC *attached_object, WindowObjectBody *parent, s16 object_id, ScriptController *owner)
+void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, WindowModel *attached_object, WindowObjectBody *parent, s16 object_id, ScriptController *owner)
 {
     ObjectNodeHeader *node;
     AttachedMessageWindowBody *object;
@@ -59,7 +59,7 @@ void initialize_attached_message_window_node(void *node_storage, Rec_D_80081FDC 
         render_state->frame_ticks = 0;
         object->owner = owner;
         object->speaker_id = owner->camera_target_slot;
-        object->draw.render.model->unk_34 =
+        object->draw.render.model->translation_y =
             attached_node_variant_data[object->owner->mode];
     }
 }

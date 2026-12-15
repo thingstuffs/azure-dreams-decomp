@@ -24,15 +24,19 @@ typedef struct TownPositionState {
     /* 0x40 */ void *default_script;
 } TownPositionState;
 
-/* Root +24: +68 reaches another record, +70 reaches a buffer/map state.
- * Similarity to other shared layouts alone does not identify those objects. */
-/* Resource/table graph reached through the town scene root at +0x24.
- * Scene serializers follow gridRows; its allocating initializer remains untraced. */
+struct ObjectNodeHeader;
+struct ItemCategory;
+struct GameWork;
+
+/* Resource/table graph reached through the town scene root at +0x24: initialize_town_resource_context publishes
+ * the static town_resource_links table there (src/town/menu/window.c).  The members below are typed from that
+ * table's words in TOWN_TOWN.BIN (foff 0x568BC, vma 0x800D401C). */
 typedef struct TownResourceLinks {
     /* 0x00 */ unsigned char pad_00[0x68];
-    /* 0x68 */ void *unk_68;
-    /* 0x6C */ void *gridRows; /* grid row directory with 0x14-byte entries; row +0x0C points to cell records */
-    /* 0x70 */ void *unk_70;
+    /* 0x68 */ struct ObjectNodeHeader *scene_anchor; /* 0x80083498 = scene_object_list_anchor; readers take its position */
+    /* 0x6C */ struct ItemCategory *item_categories; /* 0x80073414 = item_category_groups (0x14-byte ItemCategory
+                                                       * entries; entry +0x0C points to the category's item records) */
+    /* 0x70 */ struct GameWork *game_work; /* 0x80083160 = g_game_work; the blit reads its map grid */
 } TownResourceLinks;
 
 /* Root +40 has indexed eight-byte views as well as these fixed fields.
@@ -59,36 +63,10 @@ typedef struct TownProgressState {
 } TownProgressState;
 
 /* Exact access views shared across registered binary consumers. */
-/* Item-panel callback's selected value, separate from motion and event entries. */
-typedef struct TownPanelSelectionView {
-    unsigned char pad_00[8];
-    int z;
-} TownPanelSelectionView;
-
-/* Format callback's kind value, separate from coordinate Z. */
-
 /* Town resource group selector at +0xA, separate from signed motion height. */
 typedef struct TownResourceGroupView {
     unsigned char pad_00[0xA];
     short unk_0A;
 } TownResourceGroupView;
-
-/* Town search work reads the pointer and its signed high half in distinct paths.
- * Preserve both live alternatives; this view cannot become ObjectPayloadView. */
-
-/* Resource holder reached through TownResourceLinks, without allocator proof. */
-typedef struct TownNestedPayloadView {
-    unsigned char pad_00[8];
-    void *unk_08;
-} TownNestedPayloadView;
-
-/* Signed nested resource value; its +0xA offset alone does not establish height. */
-typedef struct TownNestedRecordValueView {
-    unsigned char pad_00[0xA];
-    short unk_0A;
-} TownNestedRecordValueView;
-
-/* Destination Y word rooted at the town context's +0x1C position state.
- * Keep this separate from the delayed effect's Z coordinate. */
 
 #endif

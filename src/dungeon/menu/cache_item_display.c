@@ -233,7 +233,7 @@ void refresh_item_cursor_graphics(MenuPanelState *panel)
     if (panel->visible_count != 0) {
         if (panel->list->script_pending == 0) {
             initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
-                                                   (s32 *)panel->parts[4]);
+                                                   &panel->parts[4]->handler);
         } else {
             panel->cursor.output = 0;
             panel->parts[4]->handler = cached_fixed_storage_cursor;

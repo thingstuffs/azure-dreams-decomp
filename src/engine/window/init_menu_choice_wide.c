@@ -3,7 +3,7 @@
 #include "engine/window/choice_info.h"
 #include "slus/window_choice_data.h"
 #include "engine/window/cursor_init.h"
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 
 /* Copies the marker, applies the position offset, and installs the next callback. */
 void init_menu_choice_wide(WindowOverlayBody *state) {

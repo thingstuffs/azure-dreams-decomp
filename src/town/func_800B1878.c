@@ -12,7 +12,7 @@
 struct ItemMenuTransition;
 
 
-extern ObjectNodeHeader *allocate_list_node(s32 value, ObjectNodeHeader **list_head);
+#include "engine/node/allocation.h"
 
 /* Create and initialize a child object at (x, y), marking allocation failure for cleanup. */
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 resource_id,

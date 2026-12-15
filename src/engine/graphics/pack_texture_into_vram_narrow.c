@@ -4,7 +4,7 @@
 #include "engine/graphics.h"
 
 /* Packs and uploads a texture in a 32-word by 128-row VRAM area, resetting on a generation change. */
-void pack_texture_into_vram_narrow(SpritePartCommand *part, S_80047468_arg1 *source, s32 data_offset)
+void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle, s32 data_offset)
 {
     int vram_x;
     s32 word_width;
@@ -45,7 +45,7 @@ void pack_texture_into_vram_narrow(SpritePartCommand *part, S_80047468_arg1 *sou
     part->data.texture.u0 = (((u8)narrow_texture_pack_x) * 4) - 0x80;
     part->data.texture.v0 = ((u8)narrow_texture_pack_y) + 0x80;
     narrow_texture_pack_y += rect.h;
-    decode_upload_image_from_wrapping_buffer((source->unk0C + data_offset), &rect);
+    decode_upload_image_from_wrapping_buffer((bundle->image_data + data_offset), &rect);
 }
 u16 narrow_texture_pack_x = 0;
 u16 narrow_texture_pack_y = 0;

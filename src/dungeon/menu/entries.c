@@ -795,7 +795,7 @@ void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts)
 
     parts->labels[0]->handler = &menu_panel_primary_label_commands;
     parts->labels[1]->handler = &menu_panel_ratio_indicator_commands;
-    initialize_scaled_entry_cursor(&panel->cursor, &name_list_cursor_template, parts->cursor_value);
+    initialize_scaled_entry_cursor(&panel->cursor, &name_list_cursor_template, &parts->cursor->handler);
     parts->auxiliary_label->handler = 0;
     parts->top_row->handler = 0;
     parts->top_row->position->x = 0x58;

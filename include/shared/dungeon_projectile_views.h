@@ -37,18 +37,6 @@ typedef struct ProjectileSprite {
     u8 tile_y; /* map row in 64-world-unit tiles */
 } ProjectileSprite;
 
-/* Caster/target slice of actor work, initialized through the actor constructors.
- * func_80024020 selects the target and stores its tile for the projectile and its particles. */
-typedef struct ProjectileActor {
-    u8 pad_00[0x2A];
-    s16 facing; /* facing angle used for the heading scan; 0x1000 units per turn */
-    u8 pad_2C[0x34];
-    union { void *p; s32 s; } target; /* target actor work pointer returned by scan_monster_along_heading, or zero */
-    u8 pad_64[0x0E];
-    s8 target_tile_x; /* target tile column; interpreted as signed when constructing the target position */
-    s8 target_tile_y; /* target tile row; interpreted as signed when constructing the target position */
-} ProjectileActor;
-
 /* Object-header slice used by actor and projectile producers; allocate_list_node sets the part pointers.
  * Actor/effect constructors install the update callback at +0x10; work begins at node +0x20. */
 typedef struct ProjectileObject {
@@ -83,12 +71,6 @@ typedef struct {
     s32 rz;
 } ProjectileTargetTransform;
 
-
-/* Projectile render-work slice within the pooled object; func_800248F8 advances its texture frame. */
-typedef struct {
-    u8 pad0[0x52];
-    s16 frame; /* texture frame index; incremented each draw and wrapped from 12 to 8 */
-} RenderRecord;
 
 /* Two-byte flags immediately before particle work, initialized by allocate_list_node.
  * update_timed_sprite_effect addresses this prefix with [-1] on completion. */

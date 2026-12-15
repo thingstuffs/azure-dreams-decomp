@@ -14,7 +14,7 @@ void lookup_lshop_value(s32 group_index, s32 entry_index) {
 
     root = town_scene_root;
     level = root->unk_24;
-    groups = level->gridRows;
+    groups = level->item_categories;
     entries = groups[group_index].records;
     prepare_shared_text_buffer(entries[entry_index].text_08);
 }

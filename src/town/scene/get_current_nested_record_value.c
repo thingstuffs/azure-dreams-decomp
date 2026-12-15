@@ -9,7 +9,7 @@
 
 /* Return the integer part of the scene anchor's Z coordinate. */
 s32 get_current_nested_record_value(void) {
-    ObjectNodeHeader *anchor = town_scene_root->unk_24->unk_68;
+    ObjectNodeHeader *anchor = town_scene_root->unk_24->scene_anchor;
 
     return anchor->position->z.w.i;
 }

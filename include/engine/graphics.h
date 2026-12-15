@@ -27,6 +27,7 @@ struct SVECTOR;
 struct CardDisplayNode;
 struct DispatchVramRow;
 struct SpritePartCommand;
+struct SpriteBundle;
 struct S_80047784;
 struct POLY_FT4;
 struct POLY_GT4;
@@ -286,13 +287,13 @@ s32 update_vsync_frame_id(s32 id_mode);
 void upload_dispatch_entry_vram_rows(u16 entry_index);
 
 /* upload_eligible_entries_by_mode.c */
-void upload_eligible_entries_by_mode(struct SpritePartCommand *entries, void **shared_value);
+void upload_eligible_entries_by_mode(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_entry_textures_narrow.c */
-void upload_entry_textures_narrow(struct SpritePartCommand *entries, void **source_record_ptr);
+void upload_entry_textures_narrow(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_entry_textures_wide.c */
-void upload_entry_textures_wide(struct SpritePartCommand *entries, void **source_record_ptr);
+void upload_entry_textures_wide(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_image_blocks.c */
 void upload_tile_image_blocks(s32 image_addr, s32 tile_id, s32 num_blocks);

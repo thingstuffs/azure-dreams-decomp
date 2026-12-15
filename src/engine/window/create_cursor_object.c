@@ -3,7 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 #include "engine/message.h"
 #include "engine/window/choice_info.h"
 #include "engine/node.h"
@@ -14,7 +14,7 @@
 #include "engine/object.h"
 
 /* Initializes and links a task, then sets up its source record, state, and rendering data. */
-void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, WindowOverlayBody *window, s16 state_value, struct ScriptController *owner) {
+void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *record, WindowOverlayBody *window, s16 state_value, struct ScriptController *owner) {
     MessageWindow *message;
     WindowCursorBody *state;
     SpriteFrameState *render_data;
@@ -30,10 +30,10 @@ void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, WindowOverl
     state->cursor_offset = state_value;
     init_unit_scale_record(record, window->draw.render.model);
     state->render.model = record;
-    record->unk_60 = 6;
-    state->render.model->unk_10 = 0x10C;
+    record->ordering_depth = 6;
+    state->render.model->offset_x = 0x10C;
     message = window->message;
-    state->render.model->unk_14 =
+    state->render.model->offset_y =
         cursor_variant_values[message->controller->mode];
     state->render.image = 0;
     state->render.draw_callback = 0;

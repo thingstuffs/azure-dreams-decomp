@@ -18,11 +18,7 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3s;
+#include "shared/vec3s.h"
 
 
 

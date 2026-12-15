@@ -6,8 +6,8 @@
 
 /* Raises field +8 by 0x200; clamps and releases the town map record once it exceeds 0x800. */
 void raise_town_map_record_value(TownMapBody *body) {
-    Rec_D_80081FDC *record;
-    Rec_D_80081FDC *first_record;
+    WindowModel *record;
+    WindowModel *first_record;
     u16 value;
 
     first_record = body->context;

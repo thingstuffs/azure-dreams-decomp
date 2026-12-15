@@ -37,7 +37,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     SpriteLinkedScratch *scratch;
     ObjectPosition *transform;
     SpriteFrameState *context;
-    Rec_D_80081FDC *object;
+    WindowModel *object;
     SpritePartCommand *part;
     u8 *sprite;
     POLY_FT4 *primitive;
@@ -99,13 +99,13 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     while (1) {
         object = node->model;
         callback = node->draw_callback;
-        scratch->ordering_depth = object->unk_60;
+        scratch->ordering_depth = object->ordering_depth;
         context_flags = context->flags;
         part = context->source;
         scratch->context_flags = context_flags;
-        scratch->input.vx = object->unk_20;
-        scratch->input.vy = object->unk_24;
-        scratch->input.vz = object->unk_28;
+        scratch->input.vx = object->scale_x;
+        scratch->input.vy = object->scale_y;
+        scratch->input.vz = object->scale_z;
 
         if (object->parent == 0) {
             scratch->translation.vx = transform->x.w.i;
@@ -124,16 +124,16 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             object->matrix.translation_y = scratch->matrix.translation_y;
             object->matrix.translation_z = scratch->matrix.translation_z;
 
-            scratch->translation.vx = object->unk_10;
-            scratch->translation.vy = object->unk_14;
-            scratch->translation.vz = object->unk_18;
+            scratch->translation.vx = object->offset_x;
+            scratch->translation.vy = object->offset_y;
+            scratch->translation.vz = object->offset_z;
             TransMatrix(work_matrix, translation);
             RotMatrix(object_render_rotation_angles, work_matrix);
             CompMatrix(matrix, work_matrix, matrix);
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
         } else {
-            TransMatrix(matrix, &object->unk_30);
+            TransMatrix(matrix, &object->translation_x);
             RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
             /* The eight cached words are the packed rotation and translation of a MATRIX. */
@@ -148,9 +148,9 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             object->matrix.translation_y = scratch->matrix.translation_y;
             object->matrix.translation_z = scratch->matrix.translation_z;
 
-            scratch->translation.vx = object->unk_10;
-            scratch->translation.vy = object->unk_14;
-            scratch->translation.vz = object->unk_18;
+            scratch->translation.vx = object->offset_x;
+            scratch->translation.vy = object->offset_y;
+            scratch->translation.vz = object->offset_z;
             TransMatrix(work_matrix, &scratch->translation);
             RotMatrix(object_render_rotation_angles, work_matrix);
             CompMatrix(matrix, work_matrix, matrix);

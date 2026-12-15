@@ -14,7 +14,7 @@ s32 check_selected_entry_8(DungeonItemEntry *item) {
     ItemCategory *categories;
     ItemRecord *records;
 
-    categories = town_scene_root->unk_24->gridRows;
+    categories = town_scene_root->unk_24->item_categories;
     records = categories[item->kind].records;
     entry_value = (s16)records[item->subtype].flags;
     if (query_priority_event_state() == 0) {

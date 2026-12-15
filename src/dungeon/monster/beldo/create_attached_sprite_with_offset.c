@@ -19,7 +19,7 @@ typedef struct {
     s32 d;
 } SpriteCopyChunk;
 
-extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
+#include "engine/node/allocation.h"
 extern s32 register_node();
 
 /* Creates an attached sprite object with copied appearance and an optional position offset. */

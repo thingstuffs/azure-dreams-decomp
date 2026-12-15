@@ -4,10 +4,10 @@
 #include "shared/sprite_part_command.h"
 
 /* Packs and uploads entries with flags 0x60 clear using data offsets stored before the array. */
-void upload_entry_textures_narrow(SpritePartCommand *entries, void **source_record_ptr)
+void upload_entry_textures_narrow(SpritePartCommand *entries, SpriteBundle **bundle_slot)
 {
     SpritePartCommand *entry = entries;
-    void **source_record = source_record_ptr;
+    SpriteBundle **source_record = bundle_slot;
     u16 *data_offsets = (u16 *)entries;
 
     do {

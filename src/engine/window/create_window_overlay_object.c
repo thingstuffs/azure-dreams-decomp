@@ -14,7 +14,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Link the menu overlay to the window, clear the image and select the mode-specific draw parameters. */
-void create_window_overlay_object(void *node_addr, Rec_D_80081FDC *display, MessageWindowImage *image, WindowObjectBody *parent,
+void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *display, MessageWindowImage *image, WindowObjectBody *parent,
                                   s32 option, ScriptController *owner) {
     ObjectNodeHeader *node;
     WindowOverlayBody *overlay;
@@ -53,6 +53,6 @@ void create_window_overlay_object(void *node_addr, Rec_D_80081FDC *display, Mess
     overlay->draw.solid.texture_size.height = window_overlay_field_36_values[message->controller->mode];
     copy_window_offset_rectangle(&overlay->draw.textured, overlay->message);
     render_data->source = window_overlay_render_variants[message->controller->mode];
-    overlay->draw.render.model->unk_34 =
+    overlay->draw.render.model->translation_y =
         window_overlay_model_values[message->controller->mode];
 }

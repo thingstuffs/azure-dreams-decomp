@@ -22,7 +22,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     ui->widgets->record_widget->position->y = 0x2F;
     build_shop_panel_records(header);
     position_shop_row_widgets(ui);
-    initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, (int *)&ui->widgets->cursor->handler);
+    initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, &ui->widgets->cursor->handler);
     row = 4;
     lower_y = 0xC8;
     right_y = 0x55;

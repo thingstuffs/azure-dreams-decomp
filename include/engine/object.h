@@ -5,7 +5,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 
 struct ScriptController;
 struct WindowObjectBody;
@@ -41,7 +41,7 @@ void set_resident_bits_for_matching_key(s16 key);
 s32 get_speaker_name(s32 entry_index);
 
 /* initialize_attached_render_node.c */
-void initialize_attached_message_window_node(void *node_storage, Rec_D_80081FDC *attached_object, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
+void initialize_attached_message_window_node(struct ObjectNodeHeader *node_storage, WindowModel *attached_object, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
 
 /* obj_cancel_sw_set.c */
 #include "slus/gp_shared_8099c.h"
@@ -58,7 +58,7 @@ void clear_word(s32 *value);
 void *find_free_pool_record(void);
 
 /* init_unit_scale_record.c */
-void init_unit_scale_record(Rec_D_80081FDC *state, Rec_D_80081FDC *parent);
+void init_unit_scale_record(WindowModel *state, WindowModel *parent);
 
 /* is_node_registered.c */
 s32 is_node_registered(void *record_data);

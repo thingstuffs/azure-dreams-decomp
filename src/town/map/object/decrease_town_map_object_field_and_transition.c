@@ -11,9 +11,9 @@ void lower_town_map_object_value_to_input(TownMapBody *body)
 {
     void *next_update;
 
-    body->context->unk_0A = body->context->unk_0A - 0x100;
-    if (body->context->unk_0A < 0) {
-        body->context->unk_0A = 0;
+    body->context->rotation_y = body->context->rotation_y - 0x100;
+    if (body->context->rotation_y < 0) {
+        body->context->rotation_y = 0;
         body->update = handle_town_map_input;
         body->timer = (s8)town_map_state_ids[body->type_id];
         next_update = town_map_state_values[body->type_id];

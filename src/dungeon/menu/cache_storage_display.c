@@ -253,7 +253,7 @@ void refresh_storage_header(CachedStoragePanel *panel)
     if (panel->extra_entry_count != 0) {
         if (panel->list->script_pending == 0) {
             initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
-                                                   (s32 *)panel->parts[2]);
+                                                   &panel->parts[2]->handler);
         } else {
             panel->cursor.output = 0;
             panel->parts[2]->handler = cached_fixed_storage_cursor;

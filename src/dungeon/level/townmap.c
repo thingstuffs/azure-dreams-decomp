@@ -51,11 +51,11 @@ void write_town_map_resource_command(s32 entry_index) {
 s32 town_map_set(u8 *entries, s32 entry_count) {
     register s32 count;
     ObjectNodeHeader *objects[11];
-    Rec_D_80081FDC *resources[11];
+    WindowModel *resources[11];
     ObjectNodeHeader **object_cursor;
-    Rec_D_80081FDC **resource_cursor;
+    WindowModel **resource_cursor;
     ObjectNodeHeader *object;
-    Rec_D_80081FDC *resource;
+    WindowModel *resource;
     count = 0;
     object_cursor = objects;
     resource_cursor = resources;
@@ -136,13 +136,13 @@ s32 clear_town_map_status(void) {
 }
 
 /* Sets up a map object's runtime state, mode-specific sprite, callbacks, and selection data. */
-void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object) {
+void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, WindowModel *target_object) {
     ObjectNodeHeader *context = init_context;
-    Rec_D_80081FDC *object = target_object;
+    WindowModel *object = target_object;
     TownMapBody *record;
     ObjectPosition *transform;
     SpriteFrameState *display;
-    Rec_D_80081FDC *parent_model;
+    WindowModel *parent_model;
     const WindowParameters **mode_table;
     const WindowParameters *mode_entry;
 
@@ -160,7 +160,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
     init_unit_scale_record(object, parent_model);
     mode_table = D_800CFB74;
     record->context = object;
-    object->unk_60 = 2;
+    object->ordering_depth = 2;
     record->unk_04 = 0;
     record->type_id = (u16)mode;
     mode_entry = mode_table[mode];
@@ -211,15 +211,15 @@ void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *pos
 
 /* Reduces the map object's field at 0x0A by 256 until zero, then installs its input handler. */
 void lower_town_map_object_value_to_input(TownMapBody *state) {
-    Rec_D_80081FDC *object;
-    Rec_D_80081FDC *checked_object;
+    WindowModel *object;
+    WindowModel *checked_object;
     void *next_value;
 
     object = state->context;
-    object->unk_0A = (u16) (object->unk_0A - 0x100);
+    object->rotation_y = (u16) (object->rotation_y - 0x100);
     checked_object = state->context;
-    if ((s16) checked_object->unk_0A < 0) {
-        checked_object->unk_0A = 0U;
+    if ((s16) checked_object->rotation_y < 0) {
+        checked_object->rotation_y = 0U;
         state->update = handle_town_map_input;
         state->timer = (s16) (s8) town_map_state_ids[state->type_id];
         next_value = town_map_state_values[state->type_id];
@@ -233,9 +233,9 @@ void lower_town_map_object_value_to_input(TownMapBody *state) {
  * restores indexed town-map input state.
  */
 void lower_town_map_value_to_input(TownMapBody *state) {
-    state->context->unk_0A -= 0x200;
-    if ((s16)state->context->unk_0A < 0) {
-        state->context->unk_0A = 0;
+    state->context->rotation_y -= 0x200;
+    if ((s16)state->context->rotation_y < 0) {
+        state->context->rotation_y = 0;
         state->update = handle_town_map_input;
         state->timer = (s8)town_map_state_ids[state->type_id];
         state->next_update = town_map_state_values[state->type_id];
@@ -247,7 +247,7 @@ void lower_town_map_value_to_input(TownMapBody *state) {
  * town-map input state.
  */
 void raise_town_map_value_to_input(TownMapBody *actor) {
-    Rec_D_80081FDC *sub = actor->context;
+    WindowModel *sub = actor->context;
 
     sub->rotation_x += 0x200;
     if ((s16)actor->context->rotation_x > 0) {
@@ -278,7 +278,7 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, Spr
 {
     GameWork *input = &g_game_work;
     u8 *selection_ids = object->entries;
-    Rec_D_80081FDC *display_record;
+    WindowModel *display_record;
     s16 state;
 
     if (town_map_status != 0) {
@@ -322,10 +322,10 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, Spr
         advance_sprite_animation_and_textures(update_context);
         display_record = object->context;
         x = view_reference_entity.x.w.i / 64 - 0x18;
-        display_record->unk_30 = x;
+        display_record->translation_x = x;
         display_record = object->context;
         y = view_reference_entity.y.w.i / 64 - 0x40;
-        display_record->unk_34 = y;
+        display_record->translation_y = y;
         return;
     } else if (state == 10) {
         s32 selection_index;
@@ -360,12 +360,12 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, Spr
         selection_index_4 = object->selection;
         selection_positions = town_building_slot_rectangles;
         selection_id = selection_ids[selection_index_4];
-        object->context->unk_30 = selection_positions[selection_id].x - 0x18;
+        object->context->translation_x = selection_positions[selection_id].x - 0x18;
 
         selection_index_5 = object->selection;
         selection_id = selection_ids[selection_index_5];
         display_record = object->context;
-        display_record->unk_34 = selection_positions[selection_id].y - 0x40;
+        display_record->translation_y = selection_positions[selection_id].y - 0x40;
 
         selection_index_6 = object->selection;
         selection_id = selection_ids[selection_index_6];

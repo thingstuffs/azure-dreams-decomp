@@ -5,11 +5,7 @@
  * a0 is a pointer to a struct whose offset 0 holds a pointer to a small
  * struct of three shorts at offsets 0x0/0x2/0x4. */
 
-struct Vec3s {
-    short x;
-    short y;
-    short z;
-};
+#include "shared/vec3s.h"
 
 struct S_Src {
     struct Vec3s *ptr; /* offset 0x0 */

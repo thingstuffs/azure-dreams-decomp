@@ -20,7 +20,7 @@ u8 *copy_and_terminate_coordinate_entries(u8 *buffer)
 
     result = (DungeonItemEntry *)buffer;
     state = town_scene_root;
-    categories = state->unk_24->gridRows;
+    categories = state->unk_24->item_categories;
     *result = coordinate_entry_list_header;
 
     state = town_scene_root;

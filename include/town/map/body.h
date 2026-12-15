@@ -2,7 +2,7 @@
 #define TOWN_MAP_BODY_H
 
 #include "common.h"
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 
 /* Town map control bodies created by town_map_set (pool flags 0x11).
  * The node header supplies the separate position and sprite pointers. */
@@ -13,7 +13,7 @@ struct SpriteFrameState;
 typedef void (*TownMapUpdate)(struct TownMapBody *, struct ObjectPosition *, struct SpriteFrameState *);
 
 typedef struct TownMapBody {
-    /* 0x00 */ Rec_D_80081FDC *context;
+    /* 0x00 */ WindowModel *context;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ void *window_callback;
     /* 0x0C */ s32 unk_0C;

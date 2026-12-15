@@ -8,7 +8,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Registers a window node, attaches it to its owner, and initializes its model, transform and appearance. */
-void create_window_object(void *object_addr, Rec_D_80081FDC *model, ScriptController *config) {
+void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, ScriptController *config) {
     WindowObjectBody *state;
     ObjectPosition *transform;
     SpriteFrameState *appearance;
@@ -23,8 +23,8 @@ void create_window_object(void *object_addr, Rec_D_80081FDC *model, ScriptContro
     init_unit_scale_record(model, 0);
     state = NODE_BODY(object);
     state->render.model = model;
-    model->unk_60 = 6;
-    state->render.model->unk_10 = 0;
+    model->ordering_depth = 6;
+    state->render.model->offset_x = 0;
     state->render.model->rotation_x = 0x400;
     state->render.image = 0;
     state->render.draw_callback = 0;
@@ -39,7 +39,7 @@ void create_window_object(void *object_addr, Rec_D_80081FDC *model, ScriptContro
     appearance->frame_index = 0;
     appearance->frame_ticks = 0;
     state->controller = config;
-    state->render.model->unk_14 =
+    state->render.model->offset_y =
         window_variant_model_values[config->mode];
     appearance->source =
         window_variant_render_data[state->controller->mode];

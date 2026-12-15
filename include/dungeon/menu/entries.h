@@ -28,7 +28,7 @@ typedef struct MenuRowName {
 } MenuRowName;
 typedef struct MenuPanelParts {
     struct ItemMenuPart *labels[2];
-    s32 *cursor_value;
+    struct ItemMenuPart *cursor; /* the cursor part: the name-list cursor stream writes its handler */
     struct ItemMenuPart *auxiliary_label;
     struct ItemMenuPart *top_row;
     struct ItemMenuPart *progress_bar;
@@ -97,7 +97,6 @@ extern void strncpy();
 extern u8 name_entry_preset_names[];
 char * func_80069E88();
 u32 get_indexed_string_half_length(s32 string_index);
-void flag_object_for_removal(unsigned short *object);
 void reset_object_to_default_data(ObjectNodeHeader *object);
 short SD_Call(int flags);
 extern void set_item_state_from_object(ObjectNodeHeader *object);

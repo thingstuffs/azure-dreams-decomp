@@ -9,7 +9,7 @@
 /* When the menu lists entries, start the cursor stream on part 4 and point part 5 at the cursor frame. */
 void start_item_menu_cursor(ItemMenuObject *object) {
     if (object->menu->count != 0) {
-        initialize_scaled_entry_cursor(&object->cursor, &shop_cursor_template, (int *)&object->parts[4]->handler);
+        initialize_scaled_entry_cursor(&object->cursor, &shop_cursor_template, &object->parts[4]->handler);
         object->parts[5]->handler = cached_item_secondary_cursor;
     }
 }

@@ -13,11 +13,7 @@
 #include "engine/scene.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3s;
+#include "shared/vec3s.h"
 
 /* In this image the call at 0x800249A8 enters build_offset_transform. */
 extern void draw_ball_effect_points(void *, s16, VECTOR *);

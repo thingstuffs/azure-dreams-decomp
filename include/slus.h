@@ -84,7 +84,7 @@ struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
 void *create_item_view_without_event(int object, int value);
-void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, int *cursor);
+void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **cursor);
 void *advance_packed_record_by_type(void *object);
 void glyph_id_to_rect(u32 value, u8 *record);
 void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int width, int height, int column, int row);

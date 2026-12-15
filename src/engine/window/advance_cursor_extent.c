@@ -9,8 +9,8 @@
 /* Rotate the overlay out, unlink it and signal its parent. */
 void advance_cursor_extent(WindowOverlayBody *state)
 {
-    state->draw.render.model->unk_0A += 0x100;
-    if ((s16)state->draw.render.model->unk_0A >= 0x401) {
+    state->draw.render.model->rotation_y += 0x100;
+    if ((s16)state->draw.render.model->rotation_y >= 0x401) {
         unlink_node(NODE_HEADER(state));
         state->handler = noop_after_cursor_extent_completion;
         state->parent->finished[state->index] = 1;

@@ -10,10 +10,10 @@
  * (unused there) -- it should be renamed field_A and reconciled. */
 
 /* Dispatches eligible entries to the selected callback with a shared value and successive words preceding the array. */
-void upload_eligible_entries_by_mode(SpritePartCommand *entries, void **shared_value)
+void upload_eligible_entries_by_mode(SpritePartCommand *entries, SpriteBundle **bundle_slot)
 {
     SpritePartCommand *entry = entries;
-    void **value_ptr = shared_value;
+    SpriteBundle **value_ptr = bundle_slot;
     s32 *value_cursor = (s32 *)entries;
 
     do {

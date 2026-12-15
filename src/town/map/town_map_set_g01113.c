@@ -13,13 +13,13 @@ struct ObjectNodeHeader;
 s32 town_map_set(u8 *entries, s32 entry_count)
 {
     ObjectNodeHeader *objects[12];
-    Rec_D_80081FDC *resources[12];
+    WindowModel *resources[12];
     s32 index = 0;
     ObjectNodeHeader **object_slot = objects;
-    Rec_D_80081FDC **resource_slot = resources;
+    WindowModel **resource_slot = resources;
     ObjectNodeHeader **array_start;
     ObjectNodeHeader *new_object;
-    Rec_D_80081FDC *new_resource;
+    WindowModel *new_resource;
     s32 link_index;
     TownMapBody *linked_data;
     TownMapBody *object_data;
@@ -49,7 +49,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
             } while (object_slot != array_start);
         }
         if (resource_slot != resources) {
-            Rec_D_80081FDC **resource_start = resources;
+            WindowModel **resource_start = resources;
             do {
                 resource_slot--;
                 clear_word(&(*resource_slot)->unk_00);
@@ -92,10 +92,10 @@ s32 clear_town_map_status(void) {
 }
 
 /* Initializes a town object and its state for the selected type. */
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, Rec_D_80081FDC *context)
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, WindowModel *context)
 {
     const WindowParameters *type_data;
-    Rec_D_80081FDC *parent_model;
+    WindowModel *parent_model;
     TownMapBody *state;
     SpriteFrameState *render_data;
     ObjectPosition *transform;
@@ -118,7 +118,7 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
         context_mode = 2;
         type_table = D_800CFB74;
         state->context = context;
-        context->unk_60 = context_mode;
+        context->ordering_depth = context_mode;
     }
     state->unk_04 = 0;
     state->type_id = type_id;

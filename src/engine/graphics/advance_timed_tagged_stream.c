@@ -22,10 +22,10 @@ s32 advance_timed_tagged_stream(FrameState *state)
                 state->node = node + 1;
                 status = 2;
             } else if (node->tag == 1) {
-                state->node = (FrameNode *)node->value;
+                state->node = node->value;
                 status = 1;
             } else if (node->tag == 0) {
-                state->node = (FrameNode *)node->value;
+                state->node = node->value;
                 status = 0;
             }
 

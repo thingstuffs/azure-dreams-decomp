@@ -17,7 +17,7 @@ void blit_nonzero_u16_rectangle(u16 *source, TownBlitRect *rect) {
     u16 *src_cursor;
 
     src_cursor = source;
-    work = town_scene_root->unk_24->unk_70;
+    work = town_scene_root->unk_24->game_work;
     map = &work->map;
     dst_base = work->map.cells;
     for (row = 0; row < rect->height; row++) {

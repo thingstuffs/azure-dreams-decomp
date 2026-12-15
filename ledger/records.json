@@ -8617,9 +8617,9 @@
 "unions": 0,
 "members": 3
 },
-"Rec_D_80081FDC": {
+"WindowModel": {
 "class": "global:D_80081FDC",
-"header": "records/Rec_D_80081FDC.h",
+"header": "engine/window/model.h",
 "sha256": "c9dafdd68885479a19bdb102bd668afeb35fd4e556c2720898e2bbc8e40fd58a",
 "needs_compat": false,
 "compiles": true,

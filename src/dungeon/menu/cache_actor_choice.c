@@ -387,7 +387,7 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
         panel->parts[row + 2]->handler = build_positioned_text_glyphs((u8 *)&panel->packets->labels[row], text, 0);
         row = number;
     } while (row < 5);
-    initialize_scaled_entry_cursor(&panel->cursor, &cached_behavior_cursor_template, (s32 *)panel->parts[12]);
+    initialize_scaled_entry_cursor(&panel->cursor, &cached_behavior_cursor_template, &panel->parts[12]->handler);
 }
 
 void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,

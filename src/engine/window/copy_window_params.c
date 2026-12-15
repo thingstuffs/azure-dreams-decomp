@@ -2,16 +2,16 @@
 
 /* Apply the transform, copy both layers and reset their live texture offsets. */
 void copy_window_params(DRAW_DESC *draw, const WindowParameters *source) {
-    draw->render.model->unk_60 = source->ordering_depth;
-    draw->render.model->unk_10 = source->offset_x;
-    draw->render.model->unk_14 = source->offset_y;
-    draw->render.model->unk_18 = source->offset_z;
-    draw->render.model->unk_30 = source->translation_x;
-    draw->render.model->unk_34 = source->translation_y;
-    draw->render.model->unk_38 = source->translation_z;
+    draw->render.model->ordering_depth = source->ordering_depth;
+    draw->render.model->offset_x = source->offset_x;
+    draw->render.model->offset_y = source->offset_y;
+    draw->render.model->offset_z = source->offset_z;
+    draw->render.model->translation_x = source->translation_x;
+    draw->render.model->translation_y = source->translation_y;
+    draw->render.model->translation_z = source->translation_z;
     draw->render.model->rotation_x = source->rotation_x;
-    draw->render.model->unk_0A = source->rotation_y;
-    draw->render.model->unk_0C = source->rotation_z;
+    draw->render.model->rotation_y = source->rotation_y;
+    draw->render.model->rotation_z = source->rotation_z;
 
     draw->textured.origin = source->textured.origin;
     draw->textured.size = source->textured.size;

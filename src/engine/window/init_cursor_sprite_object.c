@@ -5,7 +5,7 @@
 #include "common.h"
 #include "slus/window_choice_data.h"
 
-#include "records/Rec_D_80081FDC.h"
+#include "engine/window/model.h"
 #include "engine/node.h"
 #include "engine/object.h"
 #include "engine/window.h"
@@ -14,7 +14,7 @@
 #include "slus/window_node_list_data.h"
 
 /* Initializes a sprite node, links it to its owner, and applies its initial display state. */
-void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, Rec_D_80081FDC *transform, WindowOverlayBody *overlay, s16 cursor_offset, s32 sprite_base,
+void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *transform, WindowOverlayBody *overlay, s16 cursor_offset, s32 sprite_base,
     struct ScriptController *owner) {
     ObjectPosition *render_data;
     WindowCursorBody *state;
@@ -32,9 +32,9 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, Rec_D_80081FDC 
     state->cursor_offset = cursor_offset;
     init_unit_scale_record(transform, overlay->draw.render.model);
     state->render.model = transform;
-    transform->unk_60 = 6;
-    state->render.model->unk_10 = 0x47;
-    state->render.model->unk_14 = 2;
+    transform->ordering_depth = 6;
+    state->render.model->offset_x = 0x47;
+    state->render.model->offset_y = 2;
     state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(owner, state);

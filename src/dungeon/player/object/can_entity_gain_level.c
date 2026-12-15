@@ -29,6 +29,7 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
+#include "engine/entity.h"
 extern u8 D_800E0000[];
 /* Checks whether an entity can level up with its current experience. */
 s32 can_entity_gain_level(struct ActorRecord *entity) {
@@ -80,7 +81,6 @@ s32 can_entity_gain_level(struct ActorRecord *entity) {
 #include "shared/sys_flags.h"
 #include "shared/dungeon_status.h"
 
-extern void apply_entity_effects(void *entity); /* Slot contract: loading images do not establish one callee contract. */
 
 
 /* Raise the entity one level, update its stats, XP reward and abilities, and optionally display a message. */

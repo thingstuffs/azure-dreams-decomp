@@ -14,10 +14,10 @@ void card_dev_layout_two_rows(CardDevSlotMenu *panel) {
     entry = &panel->entry_table[2]->display;
     entry->block->fields.x = 0x40;
     entry->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[0], shared_data, &entry->payload.word);
+    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[0], shared_data, &entry->payload.data);
 
     entry = &panel->entry_table[3]->display;
     entry->block->fields.x = 0xC0;
     entry->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[1], shared_data, &entry->payload.word);
+    initialize_scaled_entry_cursor_8004DDBC(&panel->cursors[1], shared_data, &entry->payload.data);
 }

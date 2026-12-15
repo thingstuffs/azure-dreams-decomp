@@ -6,17 +6,17 @@
 #include "town/map.h"
 
 void decrease_town_record_value(TownMapBody *body) {
-    Rec_D_80081FDC *record;
-    Rec_D_80081FDC *first_record;
+    WindowModel *record;
+    WindowModel *first_record;
     u16 value;
 
     first_record = body->context;
-    value = first_record->unk_0A;
+    value = first_record->rotation_y;
     value -= 0x100;
-    first_record->unk_0A = value;
+    first_record->rotation_y = value;
     record = body->context;
-    if (record->unk_0A < -0x400) {
-        record->unk_0A = -0x400;
+    if (record->rotation_y < -0x400) {
+        record->rotation_y = -0x400;
         release_town_map_record(body);
     }
 }

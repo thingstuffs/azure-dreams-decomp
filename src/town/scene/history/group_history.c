@@ -30,7 +30,7 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
     state_base = (s32)page->scene_root->town_state;
     entry_id = entry_index;
     variant = query_priority_event_state();
-    categories = page->scene_root->unk_24->gridRows;
+    categories = page->scene_root->unk_24->item_categories;
     entries = categories[0x18].records;
     group_id = (s16)entries[entry_id].flags;
     group_state = state_base + group_id;

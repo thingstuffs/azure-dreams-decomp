@@ -56,8 +56,8 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
     } else if (state == 9) {
 
         advance_sprite_animation_and_textures(context);
-        object->context->unk_30 = view_reference_entity.x.w.i / 64 - 0x18;
-        object->context->unk_34 = view_reference_entity.y.w.i / 64 - 0x40;
+        object->context->translation_x = view_reference_entity.x.w.i / 64 - 0x18;
+        object->context->translation_y = view_reference_entity.y.w.i / 64 - 0x40;
         return;
     } else if (state == 10) {
         s32 buttons;
@@ -81,11 +81,11 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
         entry_index = object->selection;
         positions = town_building_slot_rectangles;
         entry_id = entries[entry_index];
-        object->context->unk_30 = positions[entry_id].x - 0x18;
+        object->context->translation_x = positions[entry_id].x - 0x18;
 
         entry_index = object->selection;
         entry_id = entries[entry_index];
-        object->context->unk_34 = positions[entry_id].y - 0x40;
+        object->context->translation_y = positions[entry_id].y - 0x40;
 
         entry_index = object->selection;
         town_map_selection = entries[entry_index];

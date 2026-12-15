@@ -95,7 +95,7 @@ void func_80407688(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner
 struct FrameState;
 s32 advance_timed_tagged_stream_8004DCCC(struct FrameState *cursor);
 struct FrameNode;
-void initialize_scaled_entry_cursor_8004DDBC(struct FrameState *cursor, struct FrameNode *entry, s32 *output);
+void initialize_scaled_entry_cursor_8004DDBC(struct FrameState *cursor, struct FrameNode *entry, void **output);
 void *build_positioned_text_glyphs_80051520(u8 *, const u8 *, s32);
 void func_80051804(s32, s32, u8 *);
 void format_int_zero_padded_8005184C(s32, s32, void *);

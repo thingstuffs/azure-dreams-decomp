@@ -291,7 +291,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
 
 
 /* Advance the animation and enqueue a textured quad at the projected position. */
-s32 draw_animated_projectile_quads(RenderRecord *render_record, ObjectPosition *position)
+s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position)
 {
     SVECTOR world_point;
     ScreenPoint16 screen[2];
@@ -299,7 +299,7 @@ s32 draw_animated_projectile_quads(RenderRecord *render_record, ObjectPosition *
     ScreenPoint16 *screen_base = screen;
     s32 half_width;
     s32 *projection_out = &half_width;
-    RenderRecord *frame_record;
+    TimedSpriteSpellBody *frame_record;
     ObjectNodeHeader *next;
     u32 depth;
     s32 endpoint;

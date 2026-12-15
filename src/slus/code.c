@@ -603,7 +603,7 @@ void *create_item_view_without_event(int object, int value)
 
 /* Start a timed stream at entry: scale its duration by the animation tick rate and, when there is an
  * output word, write the entry's value to it. */
-void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, int *cursor) {
+void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **cursor) {
     state->node = entry;
     state->countdown = entry->duration / animation_tick_scale;
     state->output = cursor;

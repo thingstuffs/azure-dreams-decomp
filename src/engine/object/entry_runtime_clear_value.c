@@ -6,10 +6,10 @@
 
 /* Clears each of the twenty 0x64-byte records in runtime_object_pool. */
 void clear_object_pool_records(void) {
-    Rec_D_80081FDC *record;
+    WindowModel *record;
     s32 record_index;
 
-    record = (Rec_D_80081FDC *)runtime_object_pool;
+    record = (WindowModel *)runtime_object_pool;
     record_index = 0;
     do {
         clear_word(&record->unk_00);

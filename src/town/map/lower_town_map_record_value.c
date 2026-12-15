@@ -6,8 +6,8 @@
 #include "town/map.h"
 
 void lower_town_map_record_value(TownMapBody *body) {
-    Rec_D_80081FDC *record;
-    Rec_D_80081FDC *first_record;
+    WindowModel *record;
+    WindowModel *first_record;
     u16 value;
 
     first_record = body->context;

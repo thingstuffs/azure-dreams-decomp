@@ -9,7 +9,6 @@
 
 
 
-typedef s32 (*TownCallback)(s32, u8, s32, s32);
 
 
 /* Invokes the town callback for an enabled entry using its mode and adjusted position. */
@@ -32,7 +31,7 @@ void invoke_enabled_entry_callback(s32 slot_id)
             mode = entry[1];
             x = (entry[0] << 6) + position[0] + 0x20;
             y = position[1] - 0x40;
-            ((TownCallback)town_scene_root->services->callback_264)(
+            town_scene_root->services->callback_264(
                 0xF,
                 mode,
                 x,

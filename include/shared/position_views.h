@@ -10,8 +10,9 @@ typedef struct UnsignedCountdownView {
     unsigned short unk_0A;
 } UnsignedCountdownView;
 
-/* Signed integer halves at +2/+6/+A in a twelve-byte position projection. */
-/* Signed integer halves of a position supplied by the caller; this view owns no separate allocation. */
+/* Signed integer halves at +2/+6/+A of a twelve-byte 16.16 position (x, y, z words).  It views a position the
+ * caller supplies, and it also types the standalone curved_trail_position global, whose integer halves
+ * update_nine_effect_launcher.c reads and writes. */
 typedef struct SignedPositionView {
     unsigned char pad_00[0x2];
     short x; /* signed integer X component, in world units */
@@ -20,18 +21,5 @@ typedef struct SignedPositionView {
     unsigned char pad_08[0x2];
     short z; /* signed integer height component, in world units */
 } SignedPositionView;
-
-/* Signed position integer half at +A; never substituted with an unsigned height view. */
-/* Signed height projection of a caller-owned position record; no separate allocation. */
-
-/* Three signed motion words at +C/+10/+14, preserving the sparse 0x18 extent. */
-/* Three motion increments within a caller-owned position record.
- * add_motion_deltas_to_position adds them to the corresponding 16.16 coordinates. */
-typedef struct MotionDeltaView {
-    unsigned char pad_00[0xC];
-    int velocity_x; /* X increment per motion update, in 16.16 world units */
-    int velocity_y; /* Y increment per motion update, in 16.16 world units */
-    int velocity_z; /* height increment per motion update, in 16.16 world units */
-} MotionDeltaView;
 
 #endif
